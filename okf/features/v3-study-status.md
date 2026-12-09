@@ -19,7 +19,8 @@ Everything below this line is a report of the study thread **[V]**.
 * Live version of the study:
   <https://claude.ai/artifact/L2eeFyY4bNcBcwfYVjmHwE> (artifact
   `9a189385-4483-4e91-a86d-3a33700b6449`, first published 2026-12-09
-  with the component catalogue, version `1796851843-fe08`). It replaces
+  with the component catalogue; version `1796858275-20ab` of 2026-12-09
+  adds the empire overview of section 86). It replaces
   <https://claude.ai/artifact/3q3KWeJVNDjhxizqa9SbVT> (artifact
   `16e76852-…`, last version `1796833187-c6ab`), which belongs to the
   former account and can no longer be updated. The older clickable study
