@@ -28,6 +28,9 @@ Die Entscheidungen und offenen Punkte stehen im OKF dieses Repos:
   (`OUT=<ordner>` setzt einen anderen Ort).
 - Voraussetzungen: Node mit Playwright und Chromium, Python 3, bash; für die Szenarienmessung
   `axe-core` (auflösbar über `require` oder per `AXE=<pfad zu axe.min.js>`).
+- `screenshots/`: Bildschirmfotos aller Ansichten für Desktop, Tablet und Handy (WebP) mit
+  Klickpfaden; erzeugt von `metrik/screenshots.js` und `metrik/screenshots_webp.py`, siehe
+  `screenshots/README.md`.
 - `designsystem-und-zusammenspiel.md`: deutsche Fassung von Designsystem, Abdeckung und Matrix.
 
 ## Veröffentlichen

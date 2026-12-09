@@ -1,0 +1,3346 @@
+{
+ "device": "d",
+ "viewport": {
+  "width": 1400,
+  "height": 900
+ },
+ "stage": 12,
+ "reducedMotion": true,
+ "count": 159,
+ "errors": [],
+ "shots": [
+  {
+   "n": 1,
+   "title": "Karte",
+   "file": "001-karte.webp",
+   "hash": "2f5dac3f49d3d328",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Leiste MENÜ",
+   "file": "002-leiste-menue.webp",
+   "hash": "4c4e41683898c514",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "barButton",
+     "i": 0,
+     "label": "MENÜ"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Leiste KOMMANDO",
+   "file": "003-leiste-kommando.webp",
+   "hash": "d5547a94c51279cb",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "barButton",
+     "i": 1,
+     "label": "KOMMANDO"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Leiste AUFBAU",
+   "file": "004-leiste-aufbau.webp",
+   "hash": "f933c365471d4403",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "barButton",
+     "i": 2,
+     "label": "AUFBAU"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "Leiste FLOTTE",
+   "file": "005-leiste-flotte.webp",
+   "hash": "e841bb462db43b2d",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "barButton",
+     "i": 3,
+     "label": "FLOTTE"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "title": "Leiste REICH",
+   "file": "006-leiste-reich.webp",
+   "hash": "50ed8a66336e15dc",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "barButton",
+     "i": 4,
+     "label": "REICH"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "title": "Leiste HANDEL UND GILDE",
+   "file": "007-leiste-handel-und-gilde.webp",
+   "hash": "e99dc927f1b55430",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "barButton",
+     "i": 5,
+     "label": "HANDEL UND GILDE"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "title": "Leiste WISSEN",
+   "file": "008-leiste-wissen.webp",
+   "hash": "872838d208e19d41",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "barButton",
+     "i": 6,
+     "label": "WISSEN"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "title": "Leiste Animationen",
+   "file": "009-leiste-animationen.webp",
+   "hash": "f2c5fbf706d78cb5",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "barButton",
+     "i": 7,
+     "label": "Animationen"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "title": "Leiste Über diese Studie",
+   "file": "010-leiste-ueber-diese-studie.webp",
+   "hash": "3e8d5f7151c0592d",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "barButton",
+     "i": 8,
+     "label": "Über diese Studie"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "title": "Leiste Profil öffnen",
+   "file": "011-leiste-profil-oeffnen.webp",
+   "hash": "773fe681bec7e478",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "barButton",
+     "i": 9,
+     "label": "Profil öffnen"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "title": "Fenster Kommandozentrale",
+   "file": "012-fenster-kommandozentrale.webp",
+   "hash": "d5547a94c51279cb",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "cmd"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "title": "Fenster Rundgang durch eine Runde",
+   "file": "013-fenster-rundgang-durch-eine-runde.webp",
+   "hash": "b5d72d541f3e8362",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "rundgang"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "title": "Fenster Hof und Lagen",
+   "file": "014-fenster-hof-und-lagen.webp",
+   "hash": "1d8da058c0ef85ad",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "hof"
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "title": "Fenster Reichsverwaltung",
+   "file": "015-fenster-reichsverwaltung.webp",
+   "hash": "78f6be518ce7cc19",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "verwalt"
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "title": "Fenster Was dich braucht",
+   "file": "016-fenster-was-dich-braucht.webp",
+   "hash": "4b827eb8a4d3e521",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "lagebild"
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "title": "Fenster Überblick nach Frage",
+   "file": "017-fenster-ueberblick-nach-frage.webp",
+   "hash": "f0476af04eaaa875",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "ueberblick"
+    }
+   ]
+  },
+  {
+   "n": 18,
+   "title": "Fenster Überblick nach Frage - Wo droht Hunger, wo fehlen Waren?",
+   "file": "018-fenster-ueberblick-nach-frage-wo-droht-hunger-wo-fehlen-ware.webp",
+   "hash": "f77a18b90f94de03",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "ueberblick"
+    },
+    {
+     "do": "tab",
+     "a": "vers"
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "title": "Fenster Überblick nach Frage - Wie steht meine Wirtschaft?",
+   "file": "019-fenster-ueberblick-nach-frage-wie-steht-meine-wirtschaft.webp",
+   "hash": "886458edc4d90f4a",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "ueberblick"
+    },
+    {
+     "do": "tab",
+     "a": "wirt"
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "title": "Fenster Überblick nach Frage - Was ist mir gefährlich?",
+   "file": "020-fenster-ueberblick-nach-frage-was-ist-mir-gefaehrlich.webp",
+   "hash": "6db4f63a800354d4",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "ueberblick"
+    },
+    {
+     "do": "tab",
+     "a": "gef"
+    }
+   ]
+  },
+  {
+   "n": 21,
+   "title": "Fenster Überblick nach Frage - Wie zufrieden sind meine Welten?",
+   "file": "021-fenster-ueberblick-nach-frage-wie-zufrieden-sind-meine-welte.webp",
+   "hash": "2b40fad084a7a60c",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "ueberblick"
+    },
+    {
+     "do": "tab",
+     "a": "stim"
+    }
+   ]
+  },
+  {
+   "n": 22,
+   "title": "Fenster Überblick nach Frage - Was kann ich mir leisten?",
+   "file": "022-fenster-ueberblick-nach-frage-was-kann-ich-mir-leisten.webp",
+   "hash": "d4d652cac767d0d3",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "ueberblick"
+    },
+    {
+     "do": "tab",
+     "a": "kasse"
+    }
+   ]
+  },
+  {
+   "n": 23,
+   "title": "Fenster Einfluss und Korridore",
+   "file": "023-fenster-einfluss-und-korridore.webp",
+   "hash": "9afc55e1819a2360",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "einfluss"
+    }
+   ]
+  },
+  {
+   "n": 24,
+   "title": "Fenster Flotten und Kommandeure",
+   "file": "024-fenster-flotten-und-kommandeure.webp",
+   "hash": "60d27e547af68693",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "flotten"
+    }
+   ]
+  },
+  {
+   "n": 25,
+   "title": "Fenster Flottenbaukasten",
+   "file": "025-fenster-flottenbaukasten.webp",
+   "hash": "f19761dc0b1aef01",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "werft"
+    }
+   ]
+  },
+  {
+   "n": 26,
+   "title": "Fenster Flottenbaukasten - Länge Minimum",
+   "file": "026-fenster-flottenbaukasten-laenge-minimum.webp",
+   "hash": "f8f1217b3f90d997",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "werft"
+    },
+    {
+     "do": "range",
+     "i": 0,
+     "v": "0.7"
+    }
+   ]
+  },
+  {
+   "n": 27,
+   "title": "Fenster Flottenbaukasten - Länge Maximum",
+   "file": "027-fenster-flottenbaukasten-laenge-maximum.webp",
+   "hash": "7c0ff62b7d1fec98",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "werft"
+    },
+    {
+     "do": "range",
+     "i": 0,
+     "v": "1.45"
+    }
+   ]
+  },
+  {
+   "n": 28,
+   "title": "Fenster Flottenbaukasten - Breite Minimum",
+   "file": "028-fenster-flottenbaukasten-breite-minimum.webp",
+   "hash": "212b76e12bbb3201",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "werft"
+    },
+    {
+     "do": "range",
+     "i": 1,
+     "v": "0.7"
+    }
+   ]
+  },
+  {
+   "n": 29,
+   "title": "Fenster Flottenbaukasten - Breite Maximum",
+   "file": "029-fenster-flottenbaukasten-breite-maximum.webp",
+   "hash": "21998ea5bf3a30cb",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "werft"
+    },
+    {
+     "do": "range",
+     "i": 1,
+     "v": "1.45"
+    }
+   ]
+  },
+  {
+   "n": 30,
+   "title": "Fenster Flottenbaukasten - Höhe Minimum",
+   "file": "030-fenster-flottenbaukasten-hoehe-minimum.webp",
+   "hash": "1c8f7f5db8e6c73c",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "werft"
+    },
+    {
+     "do": "range",
+     "i": 2,
+     "v": "0.7"
+    }
+   ]
+  },
+  {
+   "n": 31,
+   "title": "Fenster Flottenbaukasten - Höhe Maximum",
+   "file": "031-fenster-flottenbaukasten-hoehe-maximum.webp",
+   "hash": "ca80a8e664aedab4",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "werft"
+    },
+    {
+     "do": "range",
+     "i": 2,
+     "v": "1.45"
+    }
+   ]
+  },
+  {
+   "n": 32,
+   "title": "Fenster Flottenbaukasten - Bug: spitz bis stumpf Minimum",
+   "file": "032-fenster-flottenbaukasten-bug-spitz-bis-stumpf-minimum.webp",
+   "hash": "175f2624dde1325f",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "werft"
+    },
+    {
+     "do": "range",
+     "i": 3,
+     "v": "-1"
+    }
+   ]
+  },
+  {
+   "n": 33,
+   "title": "Fenster Flottenbaukasten - Bug: spitz bis stumpf Maximum",
+   "file": "033-fenster-flottenbaukasten-bug-spitz-bis-stumpf-maximum.webp",
+   "hash": "8a676e381b307770",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "werft"
+    },
+    {
+     "do": "range",
+     "i": 3,
+     "v": "1"
+    }
+   ]
+  },
+  {
+   "n": 34,
+   "title": "Fenster Flottenbaukasten - Heck: schmal bis breit Minimum",
+   "file": "034-fenster-flottenbaukasten-heck-schmal-bis-breit-minimum.webp",
+   "hash": "5fc11a894bd9625c",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "werft"
+    },
+    {
+     "do": "range",
+     "i": 4,
+     "v": "-1"
+    }
+   ]
+  },
+  {
+   "n": 35,
+   "title": "Fenster Flottenbaukasten - Heck: schmal bis breit Maximum",
+   "file": "035-fenster-flottenbaukasten-heck-schmal-bis-breit-maximum.webp",
+   "hash": "1f404767c8775853",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "werft"
+    },
+    {
+     "do": "range",
+     "i": 4,
+     "v": "1"
+    }
+   ]
+  },
+  {
+   "n": 36,
+   "title": "Fenster Bodenkrieg",
+   "file": "036-fenster-bodenkrieg.webp",
+   "hash": "6ca3a4d83c55018d",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "landkrieg"
+    }
+   ]
+  },
+  {
+   "n": 37,
+   "title": "Fenster Bodenkrieg - TRUPPEN-BAUKASTEN",
+   "file": "037-fenster-bodenkrieg-truppen-baukasten.webp",
+   "hash": "e8753b8346acc3ce",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "landkrieg"
+    },
+    {
+     "do": "tab",
+     "a": "truppen"
+    }
+   ]
+  },
+  {
+   "n": 38,
+   "title": "Fenster Bodenkrieg - REGELN",
+   "file": "038-fenster-bodenkrieg-regeln.webp",
+   "hash": "66279eefd1c5b564",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "landkrieg"
+    },
+    {
+     "do": "tab",
+     "a": "regeln"
+    }
+   ]
+  },
+  {
+   "n": 39,
+   "title": "Fenster Sprungtore",
+   "file": "039-fenster-sprungtore.webp",
+   "hash": "062186c424e9f827",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "tore"
+    }
+   ]
+  },
+  {
+   "n": 40,
+   "title": "Fenster Forschung",
+   "file": "040-fenster-forschung.webp",
+   "hash": "415fa14443c752d3",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "research"
+    }
+   ]
+  },
+  {
+   "n": 41,
+   "title": "Fenster Verbandsangriff",
+   "file": "041-fenster-verbandsangriff.webp",
+   "hash": "3958984178d9625d",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "verband"
+    }
+   ]
+  },
+  {
+   "n": 42,
+   "title": "Fenster Verbandsangriff - VERBÄNDE DURCHSTÖBERN",
+   "file": "042-fenster-verbandsangriff-verbaende-durchstoebern.webp",
+   "hash": "c57e6d7567a7039c",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "verband"
+    },
+    {
+     "do": "tab",
+     "a": "browse"
+    }
+   ]
+  },
+  {
+   "n": 43,
+   "title": "Fenster Börse",
+   "file": "043-fenster-boerse.webp",
+   "hash": "21e60d1df43e1da1",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "boerse"
+    }
+   ]
+  },
+  {
+   "n": 44,
+   "title": "Fenster Imperialer Herold",
+   "file": "044-fenster-imperialer-herold.webp",
+   "hash": "1bd3c9a54c95e86e",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "herold"
+    }
+   ]
+  },
+  {
+   "n": 45,
+   "title": "Fenster Missionen",
+   "file": "045-fenster-missionen.webp",
+   "hash": "7393114b441714bd",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "missionen"
+    }
+   ]
+  },
+  {
+   "n": 46,
+   "title": "Fenster Missionen - FOLGEN",
+   "file": "046-fenster-missionen-folgen.webp",
+   "hash": "56c87d6e406f6327",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "missionen"
+    },
+    {
+     "do": "tab",
+     "a": "folgen"
+    }
+   ]
+  },
+  {
+   "n": 47,
+   "title": "Fenster Missionen - ABGESCHLOSSEN",
+   "file": "047-fenster-missionen-abgeschlossen.webp",
+   "hash": "899ed76898b55d44",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "missionen"
+    },
+    {
+     "do": "tab",
+     "a": "fertig"
+    }
+   ]
+  },
+  {
+   "n": 48,
+   "title": "Fenster Spurenkarte",
+   "file": "048-fenster-spurenkarte.webp",
+   "hash": "8b6ba5e7ca7945cd",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "spuren"
+    }
+   ]
+  },
+  {
+   "n": 49,
+   "title": "Fenster Inventar und Ausrüstung",
+   "file": "049-fenster-inventar-und-ausruestung.webp",
+   "hash": "32b88484145c3167",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "inventar"
+    }
+   ]
+  },
+  {
+   "n": 50,
+   "title": "Fenster Inventar und Ausrüstung - BAUPLÄNE",
+   "file": "050-fenster-inventar-und-ausruestung-bauplaene.webp",
+   "hash": "64cf3a0b19f3a08f",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "inventar"
+    },
+    {
+     "do": "tab",
+     "a": "plan"
+    }
+   ]
+  },
+  {
+   "n": 51,
+   "title": "Fenster Mutterschiffe",
+   "file": "051-fenster-mutterschiffe.webp",
+   "hash": "9c88b2606f826cf9",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "mutter"
+    }
+   ]
+  },
+  {
+   "n": 52,
+   "title": "Fenster Handel und Routen",
+   "file": "052-fenster-handel-und-routen.webp",
+   "hash": "b5ef1e22ac9f6fce",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "handel"
+    }
+   ]
+  },
+  {
+   "n": 53,
+   "title": "Fenster Handel und Routen - MÄRKTE",
+   "file": "053-fenster-handel-und-routen-maerkte.webp",
+   "hash": "bb956148dcef78d5",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "handel"
+    },
+    {
+     "do": "tab",
+     "a": "markt"
+    }
+   ]
+  },
+  {
+   "n": 54,
+   "title": "Fenster Waren und Bedarf",
+   "file": "054-fenster-waren-und-bedarf.webp",
+   "hash": "e7ce59844b6757cc",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "waren"
+    }
+   ]
+  },
+  {
+   "n": 55,
+   "title": "Fenster Waren und Bedarf - WARENKETTEN",
+   "file": "055-fenster-waren-und-bedarf-warenketten.webp",
+   "hash": "ce0ca300ca3ae5aa",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "waren"
+    },
+    {
+     "do": "tab",
+     "a": "ketten"
+    }
+   ]
+  },
+  {
+   "n": 56,
+   "title": "Fenster Waren und Bedarf - WERKSTÄTTEN",
+   "file": "056-fenster-waren-und-bedarf-werkstaetten.webp",
+   "hash": "19b5281dfec4e619",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "waren"
+    },
+    {
+     "do": "tab",
+     "a": "werk"
+    }
+   ]
+  },
+  {
+   "n": 57,
+   "title": "Fenster Waren und Bedarf - KONVOIS UND GELEIT",
+   "file": "057-fenster-waren-und-bedarf-konvois-und-geleit.webp",
+   "hash": "16d921b1b9c0cc66",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "waren"
+    },
+    {
+     "do": "tab",
+     "a": "linien"
+    }
+   ]
+  },
+  {
+   "n": 58,
+   "title": "Fenster Soziales (Freunde, Nachrichten)",
+   "file": "058-fenster-soziales-freunde-nachrichten.webp",
+   "hash": "0eff4737ef2ef3fb",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "soziales"
+    }
+   ]
+  },
+  {
+   "n": 59,
+   "title": "Fenster Soziales (Freunde, Nachrichten) - GILDE",
+   "file": "059-fenster-soziales-freunde-nachrichten-gilde.webp",
+   "hash": "51d8a3612d69e251",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "soziales"
+    },
+    {
+     "do": "tab",
+     "a": "gilde"
+    }
+   ]
+  },
+  {
+   "n": 60,
+   "title": "Fenster Soziales (Freunde, Nachrichten) - NACHRICHTEN",
+   "file": "060-fenster-soziales-freunde-nachrichten-nachrichten.webp",
+   "hash": "fcc1814dd16b09b3",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "soziales"
+    },
+    {
+     "do": "tab",
+     "a": "nachrichten"
+    }
+   ]
+  },
+  {
+   "n": 61,
+   "title": "Fenster Gilde",
+   "file": "061-fenster-gilde.webp",
+   "hash": "4d9c0f66e8e04144",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "gilde"
+    }
+   ]
+  },
+  {
+   "n": 62,
+   "title": "Fenster Gilde - POLITIK",
+   "file": "062-fenster-gilde-politik.webp",
+   "hash": "1ed357024de306e5",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "gilde"
+    },
+    {
+     "do": "tab",
+     "a": "pol"
+    }
+   ]
+  },
+  {
+   "n": 63,
+   "title": "Fenster Gilde - MISSIONEN (2)",
+   "file": "063-fenster-gilde-missionen-2.webp",
+   "hash": "369ae84e1be24922",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "gilde"
+    },
+    {
+     "do": "tab",
+     "a": "gmis"
+    }
+   ]
+  },
+  {
+   "n": 64,
+   "title": "Fenster Gilde - MITGLIEDER",
+   "file": "064-fenster-gilde-mitglieder.webp",
+   "hash": "9129dc82dabe7a69",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "gilde"
+    },
+    {
+     "do": "tab",
+     "a": "mit"
+    }
+   ]
+  },
+  {
+   "n": 65,
+   "title": "Fenster Gilde - RÄNGE & RECHTE",
+   "file": "065-fenster-gilde-raenge-rechte.webp",
+   "hash": "cd8ae7fb76028ef6",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "gilde"
+    },
+    {
+     "do": "tab",
+     "a": "raenge"
+    }
+   ]
+  },
+  {
+   "n": 66,
+   "title": "Fenster Gilde - BEWERBUNGEN (2)",
+   "file": "066-fenster-gilde-bewerbungen-2.webp",
+   "hash": "8624dfec033e4c88",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "gilde"
+    },
+    {
+     "do": "tab",
+     "a": "bew"
+    }
+   ]
+  },
+  {
+   "n": 67,
+   "title": "Fenster Gilde - CHAT",
+   "file": "067-fenster-gilde-chat.webp",
+   "hash": "97f484c8313c465f",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "gilde"
+    },
+    {
+     "do": "tab",
+     "a": "chat"
+    }
+   ]
+  },
+  {
+   "n": 68,
+   "title": "Fenster Gilde - PROTOKOLL",
+   "file": "068-fenster-gilde-protokoll.webp",
+   "hash": "b80919f5f8ea16d8",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "gilde"
+    },
+    {
+     "do": "tab",
+     "a": "log"
+    }
+   ]
+  },
+  {
+   "n": 69,
+   "title": "Fenster Gilde - ALLE GILDEN",
+   "file": "069-fenster-gilde-alle-gilden.webp",
+   "hash": "6e87f2e3cdb0c245",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "gilde"
+    },
+    {
+     "do": "tab",
+     "a": "alle"
+    }
+   ]
+  },
+  {
+   "n": 70,
+   "title": "Fenster Hof und Politik",
+   "file": "070-fenster-hof-und-politik.webp",
+   "hash": "76a993ed2fbd3223",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "politik"
+    }
+   ]
+  },
+  {
+   "n": 71,
+   "title": "Fenster Hof und Politik - GESETZE",
+   "file": "071-fenster-hof-und-politik-gesetze.webp",
+   "hash": "5c3bd3753fc0a383",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "politik"
+    },
+    {
+     "do": "tab",
+     "a": "gesetz"
+    }
+   ]
+  },
+  {
+   "n": 72,
+   "title": "Fenster Hof und Politik - WELTEN",
+   "file": "072-fenster-hof-und-politik-welten.webp",
+   "hash": "806f45d115f2482f",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "politik"
+    },
+    {
+     "do": "tab",
+     "a": "welten"
+    }
+   ]
+  },
+  {
+   "n": 73,
+   "title": "Fenster Hof und Politik - THRONFOLGE",
+   "file": "073-fenster-hof-und-politik-thronfolge.webp",
+   "hash": "16221cdb4494a5bb",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "politik"
+    },
+    {
+     "do": "tab",
+     "a": "thron"
+    }
+   ]
+  },
+  {
+   "n": 74,
+   "title": "Fenster Hof und Politik - VÖLKER",
+   "file": "074-fenster-hof-und-politik-voelker.webp",
+   "hash": "0155877abb8b09a4",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "politik"
+    },
+    {
+     "do": "tab",
+     "a": "volk"
+    }
+   ]
+  },
+  {
+   "n": 75,
+   "title": "Fenster Hof und Politik - HAUS",
+   "file": "075-fenster-hof-und-politik-haus.webp",
+   "hash": "760022ebb065f9fb",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "politik"
+    },
+    {
+     "do": "tab",
+     "a": "haus"
+    }
+   ]
+  },
+  {
+   "n": 76,
+   "title": "Fenster Hof und Politik - BERATER",
+   "file": "076-fenster-hof-und-politik-berater.webp",
+   "hash": "27055e328b3f43d1",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "politik"
+    },
+    {
+     "do": "tab",
+     "a": "rat"
+    }
+   ]
+  },
+  {
+   "n": 77,
+   "title": "Fenster Hof und Politik - INTRIGEN",
+   "file": "077-fenster-hof-und-politik-intrigen.webp",
+   "hash": "3666b8f7bff506dc",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "politik"
+    },
+    {
+     "do": "tab",
+     "a": "intr"
+    }
+   ]
+  },
+  {
+   "n": 78,
+   "title": "Fenster Hof und Politik - LEHEN",
+   "file": "078-fenster-hof-und-politik-lehen.webp",
+   "hash": "a8fc23d0677ce5bc",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "politik"
+    },
+    {
+     "do": "tab",
+     "a": "lehen"
+    }
+   ]
+  },
+  {
+   "n": 79,
+   "title": "Fenster Hof und Politik - SEKTOREN",
+   "file": "079-fenster-hof-und-politik-sektoren.webp",
+   "hash": "c1c532ec631aa50a",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "politik"
+    },
+    {
+     "do": "tab",
+     "a": "sektor"
+    }
+   ]
+  },
+  {
+   "n": 80,
+   "title": "Fenster Hof und Politik - HÄUSER",
+   "file": "080-fenster-hof-und-politik-haeuser.webp",
+   "hash": "8dacc831c1dd5f44",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "politik"
+    },
+    {
+     "do": "tab",
+     "a": "haeuser"
+    }
+   ]
+  },
+  {
+   "n": 81,
+   "title": "Fenster Der Rat",
+   "file": "081-fenster-der-rat.webp",
+   "hash": "164230905e4a49b0",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "rat"
+    }
+   ]
+  },
+  {
+   "n": 82,
+   "title": "Fenster Chronik",
+   "file": "082-fenster-chronik.webp",
+   "hash": "ab8bb3752166eb8f",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "chronik"
+    }
+   ]
+  },
+  {
+   "n": 83,
+   "title": "Fenster Das Reich",
+   "file": "083-fenster-das-reich.webp",
+   "hash": "df8883d06af30e4f",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "reich"
+    }
+   ]
+  },
+  {
+   "n": 84,
+   "title": "Fenster Das Reich - MELDUNGEN",
+   "file": "084-fenster-das-reich-meldungen.webp",
+   "hash": "db07f28bb5964565",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "reich"
+    },
+    {
+     "do": "tab",
+     "a": "meld"
+    }
+   ]
+  },
+  {
+   "n": 85,
+   "title": "Fenster Das Reich - SEKTOREN",
+   "file": "085-fenster-das-reich-sektoren.webp",
+   "hash": "cb7388ba7a399085",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "reich"
+    },
+    {
+     "do": "tab",
+     "a": "sekt"
+    }
+   ]
+  },
+  {
+   "n": 86,
+   "title": "Fenster Das Reich - REGELN",
+   "file": "086-fenster-das-reich-regeln.webp",
+   "hash": "e7e7750f00273fc6",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "reich"
+    },
+    {
+     "do": "tab",
+     "a": "regel"
+    }
+   ]
+  },
+  {
+   "n": 87,
+   "title": "Fenster Highscore",
+   "file": "087-fenster-highscore.webp",
+   "hash": "a56f0a44b197538a",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "highscore"
+    }
+   ]
+  },
+  {
+   "n": 88,
+   "title": "Fenster Erfolge",
+   "file": "088-fenster-erfolge.webp",
+   "hash": "36df6eae4b2297b1",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "erfolge"
+    }
+   ]
+  },
+  {
+   "n": 89,
+   "title": "Fenster Neuigkeiten",
+   "file": "089-fenster-neuigkeiten.webp",
+   "hash": "b47f4ac22b00abb3",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "news"
+    }
+   ]
+  },
+  {
+   "n": 90,
+   "title": "Fenster Über diese Studie",
+   "file": "090-fenster-ueber-diese-studie.webp",
+   "hash": "3e8d5f7151c0592d",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "info"
+    }
+   ]
+  },
+  {
+   "n": 91,
+   "title": "Fenster Profil und Logo",
+   "file": "091-fenster-profil-und-logo.webp",
+   "hash": "773fe681bec7e478",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "profil"
+    }
+   ]
+  },
+  {
+   "n": 92,
+   "title": "Fenster Einstellungen und Konto",
+   "file": "092-fenster-einstellungen-und-konto.webp",
+   "hash": "76371f7b41922f16",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "konto"
+    }
+   ]
+  },
+  {
+   "n": 93,
+   "title": "Fenster Einstellungen und Konto - ANZEIGE UND KARTE",
+   "file": "093-fenster-einstellungen-und-konto-anzeige-und-karte.webp",
+   "hash": "0323a35fe9f445e0",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "konto"
+    },
+    {
+     "do": "tab",
+     "a": "anzeige"
+    }
+   ]
+  },
+  {
+   "n": 94,
+   "title": "Fenster Einstellungen und Konto - ANMELDUNG",
+   "file": "094-fenster-einstellungen-und-konto-anmeldung.webp",
+   "hash": "89970f602070ed1f",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "konto"
+    },
+    {
+     "do": "tab",
+     "a": "login"
+    }
+   ]
+  },
+  {
+   "n": 95,
+   "title": "Fenster Einstellungen und Konto - MELDUNGEN",
+   "file": "095-fenster-einstellungen-und-konto-meldungen.webp",
+   "hash": "82c49045074e5a82",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "konto"
+    },
+    {
+     "do": "tab",
+     "a": "push"
+    }
+   ]
+  },
+  {
+   "n": 96,
+   "title": "Fenster Einstellungen und Konto - SPIEL",
+   "file": "096-fenster-einstellungen-und-konto-spiel.webp",
+   "hash": "496a32015297b424",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "konto"
+    },
+    {
+     "do": "tab",
+     "a": "spiel"
+    }
+   ]
+  },
+  {
+   "n": 97,
+   "title": "Fenster Einstellungen und Konto - AKTIVITÄT",
+   "file": "097-fenster-einstellungen-und-konto-aktivitaet.webp",
+   "hash": "0495b455bd664b9d",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "konto"
+    },
+    {
+     "do": "tab",
+     "a": "akt"
+    }
+   ]
+  },
+  {
+   "n": 98,
+   "title": "Fenster Einstellungen und Konto - HILFE & KONTO",
+   "file": "098-fenster-einstellungen-und-konto-hilfe-konto.webp",
+   "hash": "795beed3ae39afc1",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "konto"
+    },
+    {
+     "do": "tab",
+     "a": "hilfe"
+    }
+   ]
+  },
+  {
+   "n": 99,
+   "title": "Fenster Rundenarchiv",
+   "file": "099-fenster-rundenarchiv.webp",
+   "hash": "4e3a1a56f0a3c5c6",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "archiv"
+    }
+   ]
+  },
+  {
+   "n": 100,
+   "title": "Fenster Bauteilkatalog",
+   "file": "100-fenster-bauteilkatalog.webp",
+   "hash": "1caf33b4ae13cbd6",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "katalog"
+    }
+   ]
+  },
+  {
+   "n": 101,
+   "title": "Fenster Bauteilkatalog - Beispielwert Minimum",
+   "file": "101-fenster-bauteilkatalog-beispielwert-minimum.webp",
+   "hash": "1caf33b4ae13cbd6",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "katalog"
+    },
+    {
+     "do": "range",
+     "i": 0,
+     "v": "0"
+    }
+   ]
+  },
+  {
+   "n": 102,
+   "title": "Fenster Bauteilkatalog - Beispielwert Maximum",
+   "file": "102-fenster-bauteilkatalog-beispielwert-maximum.webp",
+   "hash": "d5bc3f5f3c8cbad2",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "katalog"
+    },
+    {
+     "do": "range",
+     "i": 0,
+     "v": "10"
+    }
+   ]
+  },
+  {
+   "n": 103,
+   "title": "Fenster Bauteilkatalog - MOLEKÜLE",
+   "file": "103-fenster-bauteilkatalog-molekuele.webp",
+   "hash": "ee492b4180afb8eb",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "katalog"
+    },
+    {
+     "do": "tab",
+     "a": "molekuele"
+    }
+   ]
+  },
+  {
+   "n": 104,
+   "title": "Fenster Bauteilkatalog - ORGANISMEN",
+   "file": "104-fenster-bauteilkatalog-organismen.webp",
+   "hash": "df8d599bcdffc1c8",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "katalog"
+    },
+    {
+     "do": "tab",
+     "a": "organismen"
+    }
+   ]
+  },
+  {
+   "n": 105,
+   "title": "Fenster Bauteilkatalog - TOKENS",
+   "file": "105-fenster-bauteilkatalog-tokens.webp",
+   "hash": "84268df19d90bd2f",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "katalog"
+    },
+    {
+     "do": "tab",
+     "a": "tokens"
+    }
+   ]
+  },
+  {
+   "n": 106,
+   "title": "Fenster Admin",
+   "file": "106-fenster-admin.webp",
+   "hash": "7c94773a72189b1d",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "admin"
+    }
+   ]
+  },
+  {
+   "n": 107,
+   "title": "Fenster Admin - SPIELER",
+   "file": "107-fenster-admin-spieler.webp",
+   "hash": "ad59e16fbad333d3",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "admin"
+    },
+    {
+     "do": "tab",
+     "a": "players"
+    }
+   ]
+  },
+  {
+   "n": 108,
+   "title": "Fenster Admin - EREIGNISPROTOKOLL",
+   "file": "108-fenster-admin-ereignisprotokoll.webp",
+   "hash": "2e4704ab39ac2fdd",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "admin"
+    },
+    {
+     "do": "tab",
+     "a": "events"
+    }
+   ]
+  },
+  {
+   "n": 109,
+   "title": "Fenster Admin - AUFTRÄGE",
+   "file": "109-fenster-admin-auftraege.webp",
+   "hash": "b35336fb35a7dde3",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "admin"
+    },
+    {
+     "do": "tab",
+     "a": "orders"
+    }
+   ]
+  },
+  {
+   "n": 110,
+   "title": "Fenster Admin - FEHLER",
+   "file": "110-fenster-admin-fehler.webp",
+   "hash": "c389de370e8c70d9",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "admin"
+    },
+    {
+     "do": "tab",
+     "a": "errors"
+    }
+   ]
+  },
+  {
+   "n": 111,
+   "title": "Fenster Admin - GEMELDETE NACHRICHTEN",
+   "file": "111-fenster-admin-gemeldete-nachrichten.webp",
+   "hash": "ff6d467658047dd3",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "admin"
+    },
+    {
+     "do": "tab",
+     "a": "reports"
+    }
+   ]
+  },
+  {
+   "n": 112,
+   "title": "Fenster Admin - EINLADUNGEN",
+   "file": "112-fenster-admin-einladungen.webp",
+   "hash": "db4233756f7eae37",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "admin"
+    },
+    {
+     "do": "tab",
+     "a": "inv"
+    }
+   ]
+  },
+  {
+   "n": 113,
+   "title": "Fenster Admin - AUTOMATISIERUNG",
+   "file": "113-fenster-admin-automatisierung.webp",
+   "hash": "7fecbd0c137663ec",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "admin"
+    },
+    {
+     "do": "tab",
+     "a": "auto"
+    }
+   ]
+  },
+  {
+   "n": 114,
+   "title": "Fenster Admin - MEHRFACHKONTEN",
+   "file": "114-fenster-admin-mehrfachkonten.webp",
+   "hash": "d44d0a27f8764e74",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "admin"
+    },
+    {
+     "do": "tab",
+     "a": "multi"
+    }
+   ]
+  },
+  {
+   "n": 115,
+   "title": "Fenster Admin - SERVERNACHRICHT",
+   "file": "115-fenster-admin-servernachricht.webp",
+   "hash": "87a5b62c16529bf0",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "openWin",
+     "a": "admin"
+    },
+    {
+     "do": "tab",
+     "a": "ann"
+    }
+   ]
+  },
+  {
+   "n": 116,
+   "title": "Detail Aufstand auf Golgatha",
+   "file": "116-detail-aufstand-auf-golgatha.webp",
+   "hash": "00dacbd9ee2e8b38",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "auf"
+    }
+   ]
+  },
+  {
+   "n": 117,
+   "title": "Detail Das Signal im Eis",
+   "file": "117-detail-das-signal-im-eis.webp",
+   "hash": "866feb3de61c5a78",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "mis:eis"
+    }
+   ]
+  },
+  {
+   "n": 118,
+   "title": "Detail Was unter Golgatha wohnt",
+   "file": "118-detail-was-unter-golgatha-wohnt.webp",
+   "hash": "a7dd057323a4bdd2",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "mis:glut"
+    }
+   ]
+  },
+  {
+   "n": 119,
+   "title": "Detail Der Lotse ohne Gilde",
+   "file": "119-detail-der-lotse-ohne-gilde.webp",
+   "hash": "0e6cd8ea5a69d85d",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "mis:lotse"
+    }
+   ]
+  },
+  {
+   "n": 120,
+   "title": "Detail Der Krieg gegen die Macht von außen",
+   "file": "120-detail-der-krieg-gegen-die-macht-von-aussen.webp",
+   "hash": "dbaa2c0c1d56db5b",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "mis:sturm"
+    }
+   ]
+  },
+  {
+   "n": 121,
+   "title": "Detail Das Auge des Universums",
+   "file": "121-detail-das-auge-des-universums.webp",
+   "hash": "b6bf9db79073d815",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "mis:auge"
+    }
+   ]
+  },
+  {
+   "n": 122,
+   "title": "Detail Einwohner von Aurelia",
+   "file": "122-detail-einwohner-von-aurelia.webp",
+   "hash": "5e27cff4ed6f1003",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "volk:aur"
+    }
+   ]
+  },
+  {
+   "n": 123,
+   "title": "Detail Einwohner von Nox",
+   "file": "123-detail-einwohner-von-nox.webp",
+   "hash": "8c2a556266d5fb27",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "volk:nox"
+    }
+   ]
+  },
+  {
+   "n": 124,
+   "title": "Detail Einwohner von Kestrel",
+   "file": "124-detail-einwohner-von-kestrel.webp",
+   "hash": "0bb6f663546977d0",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "volk:kes"
+    }
+   ]
+  },
+  {
+   "n": 125,
+   "title": "Detail Einwohner von Vesper",
+   "file": "125-detail-einwohner-von-vesper.webp",
+   "hash": "3db2a56f0bbb002d",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "volk:ves"
+    }
+   ]
+  },
+  {
+   "n": 126,
+   "title": "Detail Einwohner von Golgatha",
+   "file": "126-detail-einwohner-von-golgatha.webp",
+   "hash": "8fad3de2af63c6a5",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "volk:gol"
+    }
+   ]
+  },
+  {
+   "n": 127,
+   "title": "Detail Nahrung",
+   "file": "127-detail-nahrung.webp",
+   "hash": "c917d9e037f4523d",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "gut:nahr"
+    }
+   ]
+  },
+  {
+   "n": 128,
+   "title": "Detail Stahlplatten",
+   "file": "128-detail-stahlplatten.webp",
+   "hash": "00a803cf9cc789b7",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "gut:stahl"
+    }
+   ]
+  },
+  {
+   "n": 129,
+   "title": "Detail Linsen",
+   "file": "129-detail-linsen.webp",
+   "hash": "ec9ab69cd845225d",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "gut:linse"
+    }
+   ]
+  },
+  {
+   "n": 130,
+   "title": "Detail Treibstoffzellen",
+   "file": "130-detail-treibstoffzellen.webp",
+   "hash": "4e9158810996b64f",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "gut:zelle"
+    }
+   ]
+  },
+  {
+   "n": 131,
+   "title": "Detail Werkzeug",
+   "file": "131-detail-werkzeug.webp",
+   "hash": "a9d16c8cf2ec89aa",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "gut:werkz"
+    }
+   ]
+  },
+  {
+   "n": 132,
+   "title": "Detail Kogitatoren",
+   "file": "132-detail-kogitatoren.webp",
+   "hash": "66cbda0416ebfc81",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "gut:kogi"
+    }
+   ]
+  },
+  {
+   "n": 133,
+   "title": "Detail Arznei",
+   "file": "133-detail-arznei.webp",
+   "hash": "9f6b1c9293bae6ca",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "gut:arzn"
+    }
+   ]
+  },
+  {
+   "n": 134,
+   "title": "Detail Sternenwein",
+   "file": "134-detail-sternenwein.webp",
+   "hash": "43e6349455aaed41",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "gut:wein"
+    }
+   ]
+  },
+  {
+   "n": 135,
+   "title": "Detail Reliquien",
+   "file": "135-detail-reliquien.webp",
+   "hash": "7b307b3c553c48c7",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "gut:reliq"
+    }
+   ]
+  },
+  {
+   "n": 136,
+   "title": "Detail Der Kaltmark-Konvoi",
+   "file": "136-detail-der-kaltmark-konvoi.webp",
+   "hash": "cb155f7b2ce55bbf",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "ruf:konvoi"
+    }
+   ]
+  },
+  {
+   "n": 137,
+   "title": "Detail Das Wrack am Tor 1:31",
+   "file": "137-detail-das-wrack-am-tor-1-31.webp",
+   "hash": "9e3fec2efc277ed9",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "ruf:wrack"
+    }
+   ]
+  },
+  {
+   "n": 138,
+   "title": "Detail Ausschreitungen auf Golgatha",
+   "file": "138-detail-ausschreitungen-auf-golgatha.webp",
+   "hash": "8659f36c8140b492",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "poev"
+    }
+   ]
+  },
+  {
+   "n": 139,
+   "title": "Detail Dein Kommandant",
+   "file": "139-detail-dein-kommandant.webp",
+   "hash": "4bae9527585f15ec",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "wesen"
+    }
+   ]
+  },
+  {
+   "n": 140,
+   "title": "Detail Erbstreit",
+   "file": "140-detail-erbstreit.webp",
+   "hash": "0be78c23b4babfee",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "erb"
+    }
+   ]
+  },
+  {
+   "n": 141,
+   "title": "Detail Haus Veyr",
+   "file": "141-detail-haus-veyr.webp",
+   "hash": "720b1b13edf3af24",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "haus:veyr"
+    }
+   ]
+  },
+  {
+   "n": 142,
+   "title": "Detail Glutsippe Askar",
+   "file": "142-detail-glutsippe-askar.webp",
+   "hash": "e2ef70695c23cf7f",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "haus:askar"
+    }
+   ]
+  },
+  {
+   "n": 143,
+   "title": "Detail Hain von Thal",
+   "file": "143-detail-hain-von-thal.webp",
+   "hash": "f47ef8d49f5dae4a",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "haus:thal"
+    }
+   ]
+  },
+  {
+   "n": 144,
+   "title": "Detail Dynastie Nekh-Amun",
+   "file": "144-detail-dynastie-nekh-amun.webp",
+   "hash": "27cd8dceb5cc9197",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "haus:nekh"
+    }
+   ]
+  },
+  {
+   "n": 145,
+   "title": "Detail Brutmutter Skarr",
+   "file": "145-detail-brutmutter-skarr.webp",
+   "hash": "67ed4fab3d892285",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "haus:skarr"
+    }
+   ]
+  },
+  {
+   "n": 146,
+   "title": "Detail Vorlage: Geleit für den Aschenweg stellen",
+   "file": "146-detail-vorlage-geleit-fuer-den-aschenweg-stellen.webp",
+   "hash": "db514afef2ee392e",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "rat:kaem"
+    }
+   ]
+  },
+  {
+   "n": 147,
+   "title": "Detail Vorlage: Wachflotte für Kestrel",
+   "file": "147-detail-vorlage-wachflotte-fuer-kestrel.webp",
+   "hash": "925b9d55737ffcb0",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "rat:mar"
+    }
+   ]
+  },
+  {
+   "n": 148,
+   "title": "Detail Vorlage: Spähposten bei 1:29",
+   "file": "148-detail-vorlage-spaehposten-bei-1-29.webp",
+   "hash": "d9fd967030b59d8a",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "rat:spae"
+    }
+   ]
+  },
+  {
+   "n": 149,
+   "title": "Detail Vorlage: Plasma-Lehre 4 vorziehen",
+   "file": "149-detail-vorlage-plasma-lehre-4-vorziehen.webp",
+   "hash": "ebe2688d34059159",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "rat:astr"
+    }
+   ]
+  },
+  {
+   "n": 150,
+   "title": "Detail Vorlage: Golgatha einen Ständerat anbieten",
+   "file": "150-detail-vorlage-golgatha-einen-staenderat-anbieten.webp",
+   "hash": "31cf26c8962909a9",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "dtopen",
+     "a": "rat:her"
+    }
+   ]
+  },
+  {
+   "n": 151,
+   "title": "Schieber zu",
+   "file": "151-schieber-zu.webp",
+   "hash": "c7c6579d209e4375",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    }
+   ]
+  },
+  {
+   "n": 152,
+   "title": "Schieber offen",
+   "file": "152-schieber-offen.webp",
+   "hash": "b60a178a40525f46",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "click",
+     "sel": "#lage .lline .lmain"
+    }
+   ]
+  },
+  {
+   "n": 153,
+   "title": "Schieber - BRAUCHT DICH7",
+   "file": "153-schieber-braucht-dich7.webp",
+   "hash": "50029e2ddab3df7e",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "click",
+     "sel": "#lage .lline .lmain"
+    },
+    {
+     "do": "click",
+     "sel": "#lage [data-ltab=\"need\"]"
+    }
+   ]
+  },
+  {
+   "n": 154,
+   "title": "Schieber - ZEITLEISTE",
+   "file": "154-schieber-zeitleiste.webp",
+   "hash": "3060b9d20271f17a",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "click",
+     "sel": "#lage .lline .lmain"
+    },
+    {
+     "do": "click",
+     "sel": "#lage [data-ltab=\"zeit\"]"
+    }
+   ]
+  },
+  {
+   "n": 155,
+   "title": "Schieber - FUNK",
+   "file": "155-schieber-funk.webp",
+   "hash": "83bbb82af50033bc",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "click",
+     "sel": "#lage .lline .lmain"
+    },
+    {
+     "do": "click",
+     "sel": "#lage [data-ltab=\"funk\"]"
+    }
+   ]
+  },
+  {
+   "n": 156,
+   "title": "Schieber - BERICHTE",
+   "file": "156-schieber-berichte.webp",
+   "hash": "0c529fbf41f53cf0",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "click",
+     "sel": "#lage .lline .lmain"
+    },
+    {
+     "do": "click",
+     "sel": "#lage [data-ltab=\"ber\"]"
+    }
+   ]
+  },
+  {
+   "n": 157,
+   "title": "Schieber - HEROLD",
+   "file": "157-schieber-herold.webp",
+   "hash": "af9e595e4b7ce7d5",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "click",
+     "sel": "#lage .lline .lmain"
+    },
+    {
+     "do": "click",
+     "sel": "#lage [data-ltab=\"herold\"]"
+    }
+   ]
+  },
+  {
+   "n": 158,
+   "title": "Schieber - UNIVERSUM",
+   "file": "158-schieber-universum.webp",
+   "hash": "7d8fbdc5d876674b",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "click",
+     "sel": "#lage .lline .lmain"
+    },
+    {
+     "do": "click",
+     "sel": "#lage [data-ltab=\"uni\"]"
+    }
+   ]
+  },
+  {
+   "n": 159,
+   "title": "Auswahl Einfluss",
+   "file": "159-auswahl-einfluss.webp",
+   "hash": "8d535b6b5583d256",
+   "steps": [
+    {
+     "do": "stage",
+     "a": 12
+    },
+    {
+     "do": "tipsOff"
+    },
+    {
+     "do": "nact",
+     "f": "efsel",
+     "a": "1:39"
+    }
+   ]
+  }
+ ],
+ "webpQuality": 80
+}
