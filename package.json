@@ -8,6 +8,7 @@
     "okf:log": "node scripts/okf-log.ts check"
   },
   "devDependencies": {
+    "axe-core": "4.14.1",
     "prettier": "3.9.10"
   }
 }

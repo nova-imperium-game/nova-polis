@@ -41,7 +41,9 @@ Design, and the study gets a clickable catalogue page of its components.
   Design level, one page each, and the measured inventory of the study.
 * Catalogue: the window „Bauteilkatalog“ in the study shows every
   component in its variants and states (menu, all stages) **[V]**.
-* Rules D1 to D24 below, each with its test.
+* Rules D1 to D25 below, each with its test.
+* [Evaluation](/design/evaluation.md) of the study against the rules on
+  2026-12-09, with the tooling.
 
 All limits below are proposals **[V]** unless a source sets them. The
 tests live with the study (project files, `v3-studie/metrik/`):

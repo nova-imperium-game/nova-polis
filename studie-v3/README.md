@@ -28,6 +28,8 @@ Die Entscheidungen und offenen Punkte stehen im OKF dieses Repos:
   (`OUT=<ordner>` setzt einen anderen Ort).
 - Voraussetzungen: Node mit Playwright und Chromium, Python 3, bash; für die Szenarienmessung
   `axe-core` (auflösbar über `require` oder per `AXE=<pfad zu axe.min.js>`).
+- `metrik/bewertung.js` mit `proben.js` und `ansicht.js`: bewertet jede Ansicht der Bildschirmfotos
+  nach den Regeln D1 bis D24 (axe-core, eigene Proben), Ergebnis in `stand-bewertung-{d,t,m}.json`.
 - `screenshots/`: Bildschirmfotos aller Ansichten für Desktop, Tablet und Handy (WebP) mit
   Klickpfaden; erzeugt von `metrik/screenshots.js` und `metrik/screenshots_webp.py`, siehe
   `screenshots/README.md`.

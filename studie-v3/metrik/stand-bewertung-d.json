@@ -1,0 +1,3984 @@
+{
+"device": "d",
+"views": 153,
+"errors": 19,
+"rules": {
+"D1": {
+"views": 39,
+"places": 122,
+"unique": 16
+},
+"D2": {
+"views": 122,
+"places": 919,
+"unique": 299
+},
+"D5": {
+"views": 31,
+"places": 53,
+"unique": 17
+},
+"D6": {
+"views": 13,
+"places": 13,
+"unique": 10
+},
+"D9": {
+"views": 25,
+"places": 85,
+"unique": 33
+},
+"D12": {
+"views": 72,
+"places": 116,
+"unique": 38
+},
+"D17": {
+"views": 11,
+"places": 25,
+"unique": 9
+},
+"D24": {
+"views": 13,
+"places": 14,
+"unique": 5
+},
+"D23": {
+"views": 18,
+"places": 42,
+"unique": 14
+},
+"D10": {
+"views": 18,
+"places": 24,
+"unique": 9
+},
+"D3": {
+"views": 50,
+"places": 246,
+"unique": 50
+},
+"D4": {
+"views": 19,
+"places": 19,
+"unique": 17
+},
+"D8": {
+"views": 4,
+"places": 9,
+"unique": 9
+},
+"D18": {
+"views": 1,
+"places": 1,
+"unique": 1
+},
+"D11": {
+"views": 2,
+"places": 2,
+"unique": 2
+},
+"D14": {
+"views": 1,
+"places": 1,
+"unique": 1
+},
+"D16": {
+"views": 5,
+"places": 26,
+"unique": 26
+},
+"D15": {
+"views": 1,
+"places": 2,
+"unique": 2
+}
+},
+"axe": {
+"label-content-name-mismatch": {
+"impact": "serious",
+"views": 10,
+"nodes": 77
+},
+"target-size": {
+"impact": "serious",
+"views": 1,
+"nodes": 1
+},
+"aria-required-children": {
+"impact": "critical",
+"views": 6,
+"nodes": 6
+},
+"scrollable-region-focusable": {
+"impact": "serious",
+"views": 1,
+"nodes": 1
+},
+"button-name": {
+"impact": "critical",
+"views": 2,
+"nodes": 10
+},
+"color-contrast": {
+"impact": "serious",
+"views": 1,
+"nodes": 2
+}
+},
+"results": [
+{
+"title": "Karte",
+"file": "001-karte.webp",
+"V": {
+"D1": [
+"6 weitere · 6 Infos 87×18",
+"Weltenliste als Fenster lösen 20×15",
+"Weltenliste ein- oder ausklappen 20×15",
+" 13×13"
+],
+"D2": [
+"Weltenliste als Fenster lösen | Weltenliste ein- oder ausklappen 6.0 px",
+"übereinander: Aurelia 184k 96k 42k | Nox 62k 49k 9.801 5.0 px",
+"übereinander: Nox 62k 49k 9.801 | Kestrel 9.001 3.101 59k 5.0 px",
+"übereinander: Kestrel 9.001 3.101 59k | Vesper 6.201 2.100 900 5.0 px",
+"übereinander: Vesper 6.201 2.100 900 | Golgatha 880k 410k 265k 5.0 px"
+],
+"D5": [
+"4 Knöpfe: NOVA IMPERIUM | Animationen | Über diese Studie | Kommandant Vael STUFE 15"
+],
+"D6": [
+"33 Knöpfe sichtbar"
+],
+"D9": [
+"„gebäude. braucht 1 feld.“",
+"„1 feld. ertrag je“",
+"„ertrag je feld: erzader“",
+"„%, gasfeld +4 %,“",
+"„ödland +6 %, vorläuferruine“",
+"„%, vorläuferruine +15 %.“"
+],
+"D12": [
+"11 px: „DRINGEND“",
+"10 px: „▾“",
+"8 Schriftgrößen: 10, 11, 12, 13, 14, 15, 16, 17"
+],
+"D17": [
+"INPUT"
+],
+"D24": [
+"Suche"
+],
+"D23": [
+"label-content-name-mismatch (serious) .lmain",
+"label-content-name-mismatch (serious) .on",
+"label-content-name-mismatch (serious) button[data-wc=\"nox\"]"
+]
+},
+"axe": [
+{
+"id": "label-content-name-mismatch",
+"impact": "serious",
+"n": 8,
+"ex": [
+".lmain",
+".on",
+"button[data-wc=\"nox\"]"
+]
+}
+]
+},
+{
+"title": "Leiste MENÜ",
+"file": "002-leiste-menue.webp",
+"V": {
+"D1": [
+"6 weitere · 6 Infos 87×18",
+"Weltenliste als Fenster lösen 20×15",
+"Weltenliste ein- oder ausklappen 20×15"
+],
+"D2": [
+"Weltenliste als Fenster lösen | Weltenliste ein- oder ausklappen 6.0 px",
+"übereinander: Aurelia 184k 96k 42k | Nox 62k 49k 9.800 5.0 px",
+"übereinander: Nox 62k 49k 9.800 | Kestrel 9.001 3.100 59k 5.0 px",
+"übereinander: Kestrel 9.001 3.100 59k | Vesper 6.200 2.100 900 5.0 px",
+"übereinander: Vesper 6.200 2.100 900 | Golgatha 880k 410k 265k 5.0 px"
+],
+"D5": [
+"4 Knöpfe: NOVA IMPERIUM | Animationen | Über diese Studie | Kommandant Vael STUFE 15"
+],
+"D6": [
+"64 Knöpfe sichtbar"
+],
+"D9": [
+"„gebäude. braucht 1 feld.“",
+"„1 feld. ertrag je“",
+"„ertrag je feld: erzader“",
+"„%, gasfeld +4 %,“",
+"„ödland +6 %, vorläuferruine“",
+"„%, vorläuferruine +15 %.“"
+],
+"D12": [
+"11 px: „DRINGEND“",
+"10 px: „▾“",
+"8 Schriftgrößen: 10, 11, 12, 13, 14, 15, 16, 17"
+],
+"D17": [
+"INPUT"
+],
+"D24": [
+"Suche"
+],
+"D23": [
+"label-content-name-mismatch (serious) .lmain",
+"label-content-name-mismatch (serious) button[data-wc=\"aur\"]",
+"label-content-name-mismatch (serious) button[data-wc=\"nox\"]"
+]
+},
+"axe": [
+{
+"id": "label-content-name-mismatch",
+"impact": "serious",
+"n": 8,
+"ex": [
+".lmain",
+"button[data-wc=\"aur\"]",
+"button[data-wc=\"nox\"]"
+]
+}
+]
+},
+{
+"title": "Leiste KOMMANDO",
+"file": "003-leiste-kommando.webp",
+"V": {
+"D2": [
+"Runde 8 · Regelsatz Modern | Sternzeit 998.412,7 · Zeitalter der letz 6.0 px",
+"Sternzeit 998.412,7 · Zeitalter der letz | ▶ Rundgang durch eine Runde 6.0 px",
+"Brücke Sektor-Atlas Operationsdeck Chron | BEARBEITEN 6.0 px",
+"BEARBEITEN | DUPLIZIEREN 6.0 px",
+"DUPLIZIEREN | LÖSCHEN 6.0 px",
+"übereinander: Aurelia [1:27:4] · aktiv | Nox [1:27:9] 6.0 px",
+"übereinander: Nox [1:27:9] | Kestrel [1:27:12] 6.0 px",
+"übereinander: Kestrel [1:27:12] | Vesper [1:27:6] 6.0 px",
+"übereinander: Vesper [1:27:6] | Golgatha [1:27:2] 6.0 px",
+"übereinander: NOX VERTEIDIGEN | PLASMA-LEHRE 6.0 px",
+"übereinander: PLASMA-LEHRE | BÖRSE 6.0 px"
+],
+"D5": [
+"4 Knöpfe: Brücke Sektor-Atlas Operationsdeck Chron | BEARBEITEN | DUPLIZIEREN | LÖSCHEN"
+],
+"D10": [
+"LÖSCHEN direkt neben DUPLIZIEREN"
+],
+"D12": [
+"11 px: „NÄCHSTER GUTER SCHRITT ·“",
+"7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+],
+"D24": [
+"Satz"
+]
+},
+"axe": []
+},
+{
+"title": "Leiste AUFBAU",
+"file": "004-leiste-aufbau.webp",
+"V": {
+"D1": [
+"6 weitere · 6 Infos 87×18",
+"Weltenliste als Fenster lösen 20×15",
+"Weltenliste ein- oder ausklappen 20×15"
+],
+"D2": [
+"Weltenliste als Fenster lösen | Weltenliste ein- oder ausklappen 6.0 px",
+"übereinander: Aurelia 184k 96k 42k | Nox 62k 49k 9.800 5.0 px",
+"übereinander: Nox 62k 49k 9.800 | Kestrel 9.001 3.100 59k 5.0 px",
+"übereinander: Kestrel 9.001 3.100 59k | Vesper 6.200 2.100 900 5.0 px",
+"übereinander: Vesper 6.200 2.100 900 | Golgatha 880k 410k 265k 5.0 px"
+],
+"D5": [
+"4 Knöpfe: NOVA IMPERIUM | Animationen | Über diese Studie | Kommandant Vael STUFE 15"
+],
+"D6": [
+"35 Knöpfe sichtbar"
+],
+"D9": [
+"„gebäude. braucht 1 feld.“",
+"„1 feld. ertrag je“",
+"„ertrag je feld: erzader“",
+"„%, gasfeld +4 %,“",
+"„ödland +6 %, vorläuferruine“",
+"„%, vorläuferruine +15 %.“"
+],
+"D12": [
+"11 px: „DRINGEND“",
+"10 px: „▾“",
+"8 Schriftgrößen: 10, 11, 12, 13, 14, 15, 16, 17"
+],
+"D17": [
+"INPUT"
+],
+"D24": [
+"Suche"
+],
+"D23": [
+"label-content-name-mismatch (serious) .lmain",
+"label-content-name-mismatch (serious) button[data-wc=\"aur\"]",
+"label-content-name-mismatch (serious) button[data-wc=\"nox\"]"
+]
+},
+"axe": [
+{
+"id": "label-content-name-mismatch",
+"impact": "serious",
+"n": 8,
+"ex": [
+".lmain",
+"button[data-wc=\"aur\"]",
+"button[data-wc=\"nox\"]"
+]
+}
+]
+},
+{
+"title": "Leiste FLOTTE",
+"file": "005-leiste-flotte.webp",
+"V": {
+"D1": [
+"6 weitere · 6 Infos 87×18",
+"Weltenliste als Fenster lösen 20×15",
+"Weltenliste ein- oder ausklappen 20×15",
+"target-size (serious) #hz"
+],
+"D2": [
+"Weltenliste als Fenster lösen | Weltenliste ein- oder ausklappen 6.0 px",
+"übereinander: Aurelia 184k 96k 42k | Nox 62k 49k 9.800 5.0 px",
+"übereinander: Nox 62k 49k 9.800 | Kestrel 9.001 3.100 59k 5.0 px",
+"übereinander: Kestrel 9.001 3.100 59k | Vesper 6.200 2.100 900 5.0 px",
+"übereinander: Vesper 6.200 2.100 900 | Golgatha 880k 410k 265k 5.0 px"
+],
+"D5": [
+"4 Knöpfe: NOVA IMPERIUM | Animationen | Über diese Studie | Kommandant Vael STUFE 15"
+],
+"D6": [
+"36 Knöpfe sichtbar"
+],
+"D9": [
+"„gebäude. braucht 1 feld.“",
+"„1 feld. ertrag je“",
+"„ertrag je feld: erzader“",
+"„%, gasfeld +4 %,“",
+"„ödland +6 %, vorläuferruine“",
+"„%, vorläuferruine +15 %.“"
+],
+"D12": [
+"11 px: „DRINGEND“",
+"10 px: „▾“",
+"8 Schriftgrößen: 10, 11, 12, 13, 14, 15, 16, 17"
+],
+"D17": [
+"INPUT"
+],
+"D24": [
+"Suche"
+],
+"D23": [
+"label-content-name-mismatch (serious) .lmain",
+"label-content-name-mismatch (serious) button[data-wc=\"aur\"]",
+"label-content-name-mismatch (serious) button[data-wc=\"nox\"]"
+]
+},
+"axe": [
+{
+"id": "label-content-name-mismatch",
+"impact": "serious",
+"n": 8,
+"ex": [
+".lmain",
+"button[data-wc=\"aur\"]",
+"button[data-wc=\"nox\"]"
+]
+},
+{
+"id": "target-size",
+"impact": "serious",
+"n": 1,
+"ex": [
+"#hz"
+]
+}
+]
+},
+{
+"title": "Leiste REICH",
+"file": "006-leiste-reich.webp",
+"V": {
+"D1": [
+"6 weitere · 6 Infos 87×18",
+"Weltenliste als Fenster lösen 20×15",
+"Weltenliste ein- oder ausklappen 20×15"
+],
+"D2": [
+"Weltenliste als Fenster lösen | Weltenliste ein- oder ausklappen 6.0 px",
+"übereinander: Aurelia 184k 96k 42k | Nox 62k 49k 9.800 5.0 px",
+"übereinander: Nox 62k 49k 9.800 | Kestrel 9.001 3.100 59k 5.0 px",
+"übereinander: Kestrel 9.001 3.100 59k | Vesper 6.200 2.100 900 5.0 px",
+"übereinander: Vesper 6.200 2.100 900 | Golgatha 880k 410k 265k 5.0 px"
+],
+"D5": [
+"4 Knöpfe: NOVA IMPERIUM | Animationen | Über diese Studie | Kommandant Vael STUFE 15"
+],
+"D6": [
+"37 Knöpfe sichtbar"
+],
+"D9": [
+"„gebäude. braucht 1 feld.“",
+"„1 feld. ertrag je“",
+"„ertrag je feld: erzader“",
+"„%, gasfeld +4 %,“",
+"„ödland +6 %, vorläuferruine“",
+"„%, vorläuferruine +15 %.“"
+],
+"D12": [
+"11 px: „DRINGEND“",
+"10 px: „▾“",
+"8 Schriftgrößen: 10, 11, 12, 13, 14, 15, 16, 17"
+],
+"D17": [
+"INPUT"
+],
+"D24": [
+"Suche"
+],
+"D23": [
+"label-content-name-mismatch (serious) .lmain",
+"label-content-name-mismatch (serious) button[data-wc=\"aur\"]",
+"label-content-name-mismatch (serious) button[data-wc=\"nox\"]"
+]
+},
+"axe": [
+{
+"id": "label-content-name-mismatch",
+"impact": "serious",
+"n": 8,
+"ex": [
+".lmain",
+"button[data-wc=\"aur\"]",
+"button[data-wc=\"nox\"]"
+]
+}
+]
+},
+{
+"title": "Leiste HANDEL UND GILDE",
+"file": "007-leiste-handel-und-gilde.webp",
+"V": {
+"D1": [
+"6 weitere · 6 Infos 87×18",
+"Weltenliste als Fenster lösen 20×15",
+"Weltenliste ein- oder ausklappen 20×15"
+],
+"D2": [
+"Weltenliste als Fenster lösen | Weltenliste ein- oder ausklappen 6.0 px",
+"übereinander: Aurelia 184k 96k 42k | Nox 62k 49k 9.800 5.0 px",
+"übereinander: Nox 62k 49k 9.800 | Kestrel 9.001 3.100 59k 5.0 px",
+"übereinander: Kestrel 9.001 3.100 59k | Vesper 6.200 2.100 900 5.0 px",
+"übereinander: Vesper 6.200 2.100 900 | Golgatha 880k 410k 265k 5.0 px"
+],
+"D5": [
+"4 Knöpfe: NOVA IMPERIUM | Animationen | Über diese Studie | Kommandant Vael STUFE 15"
+],
+"D6": [
+"37 Knöpfe sichtbar"
+],
+"D9": [
+"„gebäude. braucht 1 feld.“",
+"„1 feld. ertrag je“",
+"„ertrag je feld: erzader“",
+"„%, gasfeld +4 %,“",
+"„ödland +6 %, vorläuferruine“",
+"„%, vorläuferruine +15 %.“"
+],
+"D12": [
+"11 px: „DRINGEND“",
+"10 px: „▾“",
+"8 Schriftgrößen: 10, 11, 12, 13, 14, 15, 16, 17"
+],
+"D17": [
+"INPUT"
+],
+"D24": [
+"Suche"
+],
+"D23": [
+"label-content-name-mismatch (serious) .lmain",
+"label-content-name-mismatch (serious) button[data-wc=\"aur\"]",
+"label-content-name-mismatch (serious) button[data-wc=\"nox\"]"
+]
+},
+"axe": [
+{
+"id": "label-content-name-mismatch",
+"impact": "serious",
+"n": 8,
+"ex": [
+".lmain",
+"button[data-wc=\"aur\"]",
+"button[data-wc=\"nox\"]"
+]
+}
+]
+},
+{
+"title": "Leiste WISSEN",
+"file": "008-leiste-wissen.webp",
+"V": {
+"D1": [
+"6 weitere · 6 Infos 87×18",
+"Weltenliste als Fenster lösen 20×15",
+"Weltenliste ein- oder ausklappen 20×15"
+],
+"D2": [
+"Weltenliste als Fenster lösen | Weltenliste ein- oder ausklappen 6.0 px",
+"übereinander: Aurelia 184k 96k 42k | Nox 62k 49k 9.800 5.0 px",
+"übereinander: Nox 62k 49k 9.800 | Kestrel 9.001 3.100 59k 5.0 px",
+"übereinander: Kestrel 9.001 3.100 59k | Vesper 6.200 2.100 900 5.0 px",
+"übereinander: Vesper 6.200 2.100 900 | Golgatha 880k 410k 265k 5.0 px"
+],
+"D5": [
+"4 Knöpfe: NOVA IMPERIUM | Animationen | Über diese Studie | Kommandant Vael STUFE 15"
+],
+"D6": [
+"34 Knöpfe sichtbar"
+],
+"D9": [
+"„gebäude. braucht 1 feld.“",
+"„1 feld. ertrag je“",
+"„ertrag je feld: erzader“",
+"„%, gasfeld +4 %,“",
+"„ödland +6 %, vorläuferruine“",
+"„%, vorläuferruine +15 %.“"
+],
+"D12": [
+"11 px: „DRINGEND“",
+"10 px: „▾“",
+"8 Schriftgrößen: 10, 11, 12, 13, 14, 15, 16, 17"
+],
+"D17": [
+"INPUT"
+],
+"D24": [
+"Suche"
+],
+"D23": [
+"label-content-name-mismatch (serious) .lmain",
+"label-content-name-mismatch (serious) button[data-wc=\"aur\"]",
+"label-content-name-mismatch (serious) button[data-wc=\"nox\"]"
+]
+},
+"axe": [
+{
+"id": "label-content-name-mismatch",
+"impact": "serious",
+"n": 8,
+"ex": [
+".lmain",
+"button[data-wc=\"aur\"]",
+"button[data-wc=\"nox\"]"
+]
+}
+]
+},
+{
+"title": "Leiste Animationen",
+"file": "009-leiste-animationen.webp",
+"V": {
+"D1": [
+"6 weitere · 6 Infos 87×18",
+"Weltenliste als Fenster lösen 20×15",
+"Weltenliste ein- oder ausklappen 20×15"
+],
+"D2": [
+"Weltenliste als Fenster lösen | Weltenliste ein- oder ausklappen 6.0 px",
+"übereinander: Aurelia 184k 96k 42k | Nox 62k 49k 9.800 5.0 px",
+"übereinander: Nox 62k 49k 9.800 | Kestrel 9.001 3.100 59k 5.0 px",
+"übereinander: Kestrel 9.001 3.100 59k | Vesper 6.200 2.100 900 5.0 px",
+"übereinander: Vesper 6.200 2.100 900 | Golgatha 880k 410k 265k 5.0 px"
+],
+"D5": [
+"4 Knöpfe: NOVA IMPERIUM | Animationen | Über diese Studie | Kommandant Vael STUFE 15"
+],
+"D6": [
+"30 Knöpfe sichtbar"
+],
+"D9": [
+"„gebäude. braucht 1 feld.“",
+"„1 feld. ertrag je“",
+"„ertrag je feld: erzader“",
+"„%, gasfeld +4 %,“",
+"„ödland +6 %, vorläuferruine“",
+"„%, vorläuferruine +15 %.“"
+],
+"D12": [
+"11 px: „DRINGEND“",
+"10 px: „▾“",
+"8 Schriftgrößen: 10, 11, 12, 13, 14, 15, 16, 17"
+],
+"D17": [
+"INPUT"
+],
+"D24": [
+"Suche"
+],
+"D23": [
+"label-content-name-mismatch (serious) .lmain",
+"label-content-name-mismatch (serious) .on",
+"label-content-name-mismatch (serious) button[data-wc=\"nox\"]"
+]
+},
+"axe": [
+{
+"id": "label-content-name-mismatch",
+"impact": "serious",
+"n": 8,
+"ex": [
+".lmain",
+".on",
+"button[data-wc=\"nox\"]"
+]
+}
+]
+},
+{
+"title": "Leiste Über diese Studie",
+"file": "010-leiste-ueber-diese-studie.webp",
+"V": {
+"D12": [
+"11 px: „Klassisch“"
+]
+},
+"axe": []
+},
+{
+"title": "Leiste Profil öffnen",
+"file": "011-leiste-profil-oeffnen.webp",
+"V": {
+"D1": [
+"? 18×18",
+"? 18×18",
+"? 18×18"
+],
+"D2": [
+"Aussehen 1 | Aussehen 2 6.0 px",
+"Aussehen 2 | Aussehen 3 6.0 px",
+"Aussehen 3 | Aussehen 4 6.0 px",
+"Aussehen 4 | Aussehen 5 6.0 px",
+"Aussehen 5 | Aussehen 6 6.0 px"
+],
+"D12": [
+"11 px: „?“",
+"7 Schriftgrößen: 11, 12, 13, 14, 16, 17, 20"
+],
+"D17": [
+"Farbe 1",
+"Farbe 2",
+"Farbe 3",
+"Farbe 4",
+"Farbe 5",
+"Symbolfarbe 1",
+"Symbolfarbe 2",
+"Symbolfarbe 3"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Kommandozentrale",
+"file": "012-fenster-kommandozentrale.webp",
+"V": {
+"D2": [
+"Runde 8 · Regelsatz Modern | Sternzeit 998.412,7 · Zeitalter der letz 6.0 px",
+"Sternzeit 998.412,7 · Zeitalter der letz | ▶ Rundgang durch eine Runde 6.0 px",
+"Brücke Sektor-Atlas Operationsdeck Chron | BEARBEITEN 6.0 px",
+"BEARBEITEN | DUPLIZIEREN 6.0 px",
+"DUPLIZIEREN | LÖSCHEN 6.0 px",
+"übereinander: Aurelia [1:27:4] · aktiv | Nox [1:27:9] 6.0 px",
+"übereinander: Nox [1:27:9] | Kestrel [1:27:12] 6.0 px",
+"übereinander: Kestrel [1:27:12] | Vesper [1:27:6] 6.0 px",
+"übereinander: Vesper [1:27:6] | Golgatha [1:27:2] 6.0 px",
+"übereinander: NOX VERTEIDIGEN | PLASMA-LEHRE 6.0 px",
+"übereinander: PLASMA-LEHRE | BÖRSE 6.0 px"
+],
+"D5": [
+"4 Knöpfe: Brücke Sektor-Atlas Operationsdeck Chron | BEARBEITEN | DUPLIZIEREN | LÖSCHEN"
+],
+"D10": [
+"LÖSCHEN direkt neben DUPLIZIEREN"
+],
+"D12": [
+"11 px: „NÄCHSTER GUTER SCHRITT ·“",
+"7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+],
+"D24": [
+"Satz"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Rundgang durch eine Runde",
+"file": "013-fenster-rundgang-durch-eine-runde.webp",
+"V": {},
+"axe": []
+},
+{
+"title": "Fenster Hof und Lagen",
+"file": "014-fenster-hof-und-lagen.webp",
+"V": {
+"D1": [
+"Hof 23×20",
+"Lage 25×20"
+],
+"D3": [
+"Hof | Lage 487.2 px"
+],
+"D2": [
+"Feindflotte greift Nox an | Ausschreitungen auf Golgatha 6.0 px",
+"Ausschreitungen auf Golgatha | 7 Anliegen ohne Eile 6.0 px",
+"36 1 OT Marschall Odrik Thane Feldherr | 18 MV Mira Vex Spionagemeisterin 6.0 px",
+"18 1 IV Ilse Vael Tochter · Feldherrin | 18 1 CV Corvin Vael Neffe · Händler 6.0 px",
+"80 1 A Aurelia Statthalter | 81 2 N Nox Volksherrschaft 6.0 px",
+"64 1 K Kestrel Statthalter | 75 2 V Vesper Ständerat 6.0 px",
+"übereinander: 80 1 A Aurelia Statthalter | 64 1 K Kestrel Statthalter 6.0 px",
+"übereinander: 64 1 K Kestrel Statthalter | 38 3 G Golgatha Statthalter 6.0 px",
+"übereinander: KRIEG · DRINGEND Feindflotte greift Nox  | UNRUHE · DRINGEND Ausschreitungen auf Go 6.0 px",
+"übereinander: UNRUHE · DRINGEND Ausschreitungen auf Go | VERWALTUNG Deine eigene Hand ist überlas 6.0 px",
+"übereinander: VERWALTUNG Deine eigene Hand ist überlas | DEIN HAUS Die Thronfolge ist offen jetzt 6.0 px",
+"übereinander: DEIN HAUS Die Thronfolge ist offen jetzt | MISSION Das Signal im Eis jetzt: deine E 6.0 px",
+"übereinander: MISSION Das Signal im Eis jetzt: deine E | MISSION Was unter Golgatha wohnt jetzt:  6.0 px",
+"übereinander: MISSION Was unter Golgatha wohnt jetzt:  | MISSION Der Lotse ohne Gilde jetzt: dein 6.0 px",
+"übereinander: MISSION Der Lotse ohne Gilde jetzt: dein | MISSION Der Krieg gegen die Macht von au 6.0 px",
+"übereinander: MISSION Der Krieg gegen die Macht von au | MISSION Das Auge des Universums jetzt: d 6.0 px"
+],
+"D12": [
+"11.5 px: „DEIN RAT“",
+"11 px: „KRIEG · DRINGEND“",
+"10 px: „N“",
+"9 Schriftgrößen: 10, 11, 11.5, 12, 12.5, 13.5, 14, 15, 16"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Reichsverwaltung",
+"file": "015-fenster-reichsverwaltung.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"10.000 | 20.000 5.0 px",
+"20.000 | 40.000 5.0 px",
+"0 % | 10 % 5.0 px",
+"10 % | 20 % 5.0 px",
+"20 % | 30 % 5.0 px",
+"30 % | 40 % 5.0 px",
+"KEIN HÖCHSTBESTAND | 20.000 5.0 px",
+"20.000 | 40.000 5.0 px",
+"40.000 | 80.000 5.0 px",
+"ZEITRAFFER: EINE STUNDE EINTREIBEN | STUDIE: EINEN KONVOI ABFANGEN LASSEN 5.0 px",
+"STUDIE: NÄCHSTE STUFE ERFORSCHEN | STUDIE: EINE STUFE ZURÜCK 5.0 px",
+"STUDIE: NÄCHSTE STUFE ERFORSCHEN | STUDIE: EINE STUFE ZURÜCK 5.0 px"
+],
+"D5": [
+"5 Knöpfe: 0 % | 10 % | 20 % | 30 %",
+"4 Knöpfe: KEIN HÖCHSTBESTAND | 20.000 | 40.000 | 80.000"
+],
+"D3": [
+"STUDIE: EINEN KONVOI ABFANGEN LASSEN | ? 11.0 px"
+],
+"D9": [
+"„bezahlt wird aus dem“",
+"„stehen in einer liste.“",
+"„(so ist es heute“",
+"„es heute im spiel.)“"
+],
+"D12": [
+"11 px: „?“",
+"8 Schriftgrößen: 11, 12, 13, 14, 14.5, 15.5, 16, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Was dich braucht",
+"file": "016-fenster-was-dich-braucht.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D4": [
+"7 Hauptknöpfe: ÖFFNEN | ÖFFNEN | ÖFFNEN | ÖFFNEN"
+],
+"D8": [
+"zu lang: ZEITRAFFER: 4 WOCHEN NUR HERRSCHER",
+"zu lang: ZEITRAFFER: 4 WOCHEN NUR KRIEGSHERR",
+"zu lang: ZEITRAFFER: 4 WOCHEN NUR ERFORSCHER",
+"zu lang: ZEITRAFFER: 4 WOCHEN NUR HÄNDLER UND SCHMIED",
+"zu lang: ZEITRAFFER: 4 WOCHEN NUR NOMADE",
+"zu lang: ZEITRAFFER: 4 WOCHEN NUR RAUMFAHRER"
+],
+"D9": [
+"„der preis am ziel“",
+"„wochen nichts getan. wird“"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Überblick nach Frage",
+"file": "017-fenster-ueberblick-nach-frage.webp",
+"V": {
+"D3": [
+"Wie stehe ich militärisch da? | Wo droht Hunger, wo fehlen Waren? 10.0 px",
+"Wo droht Hunger, wo fehlen Waren? | Wie steht meine Wirtschaft? 10.0 px",
+"Was ist mir gefährlich? | Wie zufrieden sind meine Welten? 10.0 px",
+"Wie zufrieden sind meine Welten? | Was kann ich mir leisten? 10.0 px"
+],
+"D2": [
+"FLOTTEN | VERBAND 6.0 px",
+"VERBAND | FLOTTENBAUKASTEN 6.0 px"
+],
+"D23": [
+"aria-required-children (critical) .ubq"
+]
+},
+"axe": [
+{
+"id": "aria-required-children",
+"impact": "critical",
+"n": 1,
+"ex": [
+".ubq"
+]
+}
+]
+},
+{
+"title": "Fenster Überblick nach Frage - Wo droht Hunger, wo fehlen Waren?",
+"file": "018-fenster-ueberblick-nach-frage-wo-droht-hunger-wo-fehlen-ware.webp",
+"V": {
+"D3": [
+"Wie stehe ich militärisch da? | Wo droht Hunger, wo fehlen Waren? 10.0 px",
+"Wo droht Hunger, wo fehlen Waren? | Wie steht meine Wirtschaft? 10.0 px",
+"Was ist mir gefährlich? | Wie zufrieden sind meine Welten? 10.0 px",
+"Wie zufrieden sind meine Welten? | Was kann ich mir leisten? 10.0 px"
+],
+"D23": [
+"aria-required-children (critical) .ubq"
+]
+},
+"axe": [
+{
+"id": "aria-required-children",
+"impact": "critical",
+"n": 1,
+"ex": [
+".ubq"
+]
+}
+]
+},
+{
+"title": "Fenster Überblick nach Frage - Wie steht meine Wirtschaft?",
+"file": "019-fenster-ueberblick-nach-frage-wie-steht-meine-wirtschaft.webp",
+"V": {
+"D3": [
+"Wie stehe ich militärisch da? | Wo droht Hunger, wo fehlen Waren? 10.0 px",
+"Wo droht Hunger, wo fehlen Waren? | Wie steht meine Wirtschaft? 10.0 px",
+"Was ist mir gefährlich? | Wie zufrieden sind meine Welten? 10.0 px",
+"Wie zufrieden sind meine Welten? | Was kann ich mir leisten? 10.0 px"
+],
+"D2": [
+"REICHSVERWALTUNG | HANDEL 6.0 px",
+"HANDEL | BÖRSE 6.0 px"
+],
+"D23": [
+"aria-required-children (critical) .ubq"
+]
+},
+"axe": [
+{
+"id": "aria-required-children",
+"impact": "critical",
+"n": 1,
+"ex": [
+".ubq"
+]
+}
+]
+},
+{
+"title": "Fenster Überblick nach Frage - Was ist mir gefährlich?",
+"file": "020-fenster-ueberblick-nach-frage-was-ist-mir-gefaehrlich.webp",
+"V": {
+"D3": [
+"Wie stehe ich militärisch da? | Wo droht Hunger, wo fehlen Waren? 10.0 px",
+"Wo droht Hunger, wo fehlen Waren? | Wie steht meine Wirtschaft? 10.0 px",
+"Was ist mir gefährlich? | Wie zufrieden sind meine Welten? 10.0 px",
+"Wie zufrieden sind meine Welten? | Was kann ich mir leisten? 10.0 px"
+],
+"D2": [
+"HOF UND LAGEN | FLOTTEN 6.0 px",
+"FLOTTEN | HANDEL 6.0 px"
+],
+"D23": [
+"aria-required-children (critical) .ubq"
+]
+},
+"axe": [
+{
+"id": "aria-required-children",
+"impact": "critical",
+"n": 1,
+"ex": [
+".ubq"
+]
+}
+]
+},
+{
+"title": "Fenster Überblick nach Frage - Wie zufrieden sind meine Welten?",
+"file": "021-fenster-ueberblick-nach-frage-wie-zufrieden-sind-meine-welte.webp",
+"V": {
+"D3": [
+"Wie stehe ich militärisch da? | Wo droht Hunger, wo fehlen Waren? 10.0 px",
+"Wo droht Hunger, wo fehlen Waren? | Wie steht meine Wirtschaft? 10.0 px",
+"Was ist mir gefährlich? | Wie zufrieden sind meine Welten? 10.0 px",
+"Wie zufrieden sind meine Welten? | Was kann ich mir leisten? 10.0 px"
+],
+"D2": [
+"HOF UND POLITIK | HOF UND LAGEN 6.0 px"
+],
+"D23": [
+"aria-required-children (critical) .ubq"
+]
+},
+"axe": [
+{
+"id": "aria-required-children",
+"impact": "critical",
+"n": 1,
+"ex": [
+".ubq"
+]
+}
+]
+},
+{
+"title": "Fenster Überblick nach Frage - Was kann ich mir leisten?",
+"file": "022-fenster-ueberblick-nach-frage-was-kann-ich-mir-leisten.webp",
+"V": {
+"D3": [
+"Wie stehe ich militärisch da? | Wo droht Hunger, wo fehlen Waren? 10.0 px",
+"Wo droht Hunger, wo fehlen Waren? | Wie steht meine Wirtschaft? 10.0 px",
+"Was ist mir gefährlich? | Wie zufrieden sind meine Welten? 10.0 px",
+"Wie zufrieden sind meine Welten? | Was kann ich mir leisten? 10.0 px"
+],
+"D2": [
+"FORSCHUNG | REICHSVERWALTUNG 6.0 px",
+"REICHSVERWALTUNG | BÖRSE 6.0 px"
+],
+"D23": [
+"aria-required-children (critical) .ubq"
+]
+},
+"axe": [
+{
+"id": "aria-required-children",
+"impact": "critical",
+"n": 1,
+"ex": [
+".ubq"
+]
+}
+]
+},
+{
+"title": "Fenster Einfluss und Korridore",
+"file": "023-fenster-einfluss-und-korridore.webp",
+"V": {
+"D2": [
+"übereinander: Geleit für „Aschenweg“ stellen Vorschau: | Astropathenchor in 1:39 bauen 60.000 Psi 6.0 px",
+"übereinander: Astropathenchor in 1:39 bauen 60.000 Psi | Verrat durchspielen Was reißt, wenn Sera 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flotten und Kommandeure",
+"file": "024-fenster-flotten-und-kommandeure.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D3": [
+"WARUM? | AUSZEICHNEN 10.0 px",
+"AUSZEICHNEN | GEFECHT IM ZEITRAFFER 10.0 px",
+"WARUM? | AUSZEICHNEN 10.0 px",
+"AUSZEICHNEN | GEFECHT IM ZEITRAFFER 10.0 px",
+"WARUM? | AUSZEICHNEN 10.0 px",
+"AUSZEICHNEN | GEFECHT IM ZEITRAFFER 10.0 px",
+"VERSORGUNGSROUTE LEGEN | MUTTERSCHIFF SCHICKEN 10.0 px"
+],
+"D9": [
+"„treibstoff +60 %, keine“"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flottenbaukasten",
+"file": "025-fenster-flottenbaukasten.webp",
+"V": {
+"D2": [
+"Abfangjäger Standard | Fregatte Standard 4.0 px",
+"Fregatte Standard | Jagdkreuzer Standard 4.0 px",
+"Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
+"übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
+"übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
+],
+"D5": [
+"5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
+],
+"D3": [
+"Flügel entfernen | Flügel anbauen 34.0 px",
+"Blaster entfernen | Blaster anbauen 34.0 px",
+"Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+"Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+"Flak entfernen | Flak anbauen 34.0 px",
+"Reaktor entfernen | Reaktor anbauen 34.0 px",
+"Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+"Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+"Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+"Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+"Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+"Hangar entfernen | Hangar anbauen 34.0 px",
+"EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+"ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+],
+"D10": [
+"LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flottenbaukasten - Länge Minimum",
+"file": "026-fenster-flottenbaukasten-laenge-minimum.webp",
+"V": {
+"D2": [
+"ENTWURF ENTWICKELN | ZURÜCK ZUM STANDARD 5.0 px",
+"ALS VORLAGE FÜR NEUE SCHIFFE | ALLE 60 SCHIFFE UMRÜSTEN 5.0 px",
+"Abfangjäger Standard | Fregatte Standard 4.0 px",
+"Fregatte Standard | Jagdkreuzer Standard 4.0 px",
+"Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
+"übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
+"übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
+],
+"D5": [
+"5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
+],
+"D3": [
+"Flügel entfernen | Flügel anbauen 34.0 px",
+"Blaster entfernen | Blaster anbauen 34.0 px",
+"Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+"Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+"Flak entfernen | Flak anbauen 34.0 px",
+"Reaktor entfernen | Reaktor anbauen 34.0 px",
+"Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+"Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+"Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+"Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+"Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+"Hangar entfernen | Hangar anbauen 34.0 px",
+"EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+"ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+],
+"D10": [
+"LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+],
+"D12": [
+"11.5 px: „−16 %“",
+"7 Schriftgrößen: 11.5, 12, 12.5, 13, 14, 15, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flottenbaukasten - Länge Maximum",
+"file": "027-fenster-flottenbaukasten-laenge-maximum.webp",
+"V": {
+"D2": [
+"ENTWURF ENTWICKELN | ZURÜCK ZUM STANDARD 5.0 px",
+"ALS VORLAGE FÜR NEUE SCHIFFE | ALLE 60 SCHIFFE UMRÜSTEN 5.0 px",
+"Abfangjäger Standard | Fregatte Standard 4.0 px",
+"Fregatte Standard | Jagdkreuzer Standard 4.0 px",
+"Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
+"übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
+"übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
+],
+"D5": [
+"5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
+],
+"D3": [
+"Flügel entfernen | Flügel anbauen 34.0 px",
+"Blaster entfernen | Blaster anbauen 34.0 px",
+"Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+"Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+"Flak entfernen | Flak anbauen 34.0 px",
+"Reaktor entfernen | Reaktor anbauen 34.0 px",
+"Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+"Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+"Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+"Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+"Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+"Hangar entfernen | Hangar anbauen 34.0 px",
+"EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+"ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+],
+"D10": [
+"LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+],
+"D12": [
+"11.5 px: „+24 %“",
+"7 Schriftgrößen: 11.5, 12, 12.5, 13, 14, 15, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flottenbaukasten - Breite Minimum",
+"file": "028-fenster-flottenbaukasten-breite-minimum.webp",
+"V": {
+"D2": [
+"ENTWURF ENTWICKELN | ZURÜCK ZUM STANDARD 5.0 px",
+"ALS VORLAGE FÜR NEUE SCHIFFE | ALLE 60 SCHIFFE UMRÜSTEN 5.0 px",
+"Abfangjäger Standard | Fregatte Standard 4.0 px",
+"Fregatte Standard | Jagdkreuzer Standard 4.0 px",
+"Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
+"übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
+"übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
+],
+"D5": [
+"5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
+],
+"D3": [
+"Flügel entfernen | Flügel anbauen 34.0 px",
+"Blaster entfernen | Blaster anbauen 34.0 px",
+"Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+"Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+"Flak entfernen | Flak anbauen 34.0 px",
+"Reaktor entfernen | Reaktor anbauen 34.0 px",
+"Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+"Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+"Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+"Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+"Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+"Hangar entfernen | Hangar anbauen 34.0 px",
+"EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+"ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+],
+"D10": [
+"LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+],
+"D12": [
+"11.5 px: „−16 %“",
+"7 Schriftgrößen: 11.5, 12, 12.5, 13, 14, 15, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flottenbaukasten - Breite Maximum",
+"file": "029-fenster-flottenbaukasten-breite-maximum.webp",
+"V": {
+"D2": [
+"ENTWURF ENTWICKELN | ZURÜCK ZUM STANDARD 5.0 px",
+"ALS VORLAGE FÜR NEUE SCHIFFE | ALLE 60 SCHIFFE UMRÜSTEN 5.0 px",
+"Abfangjäger Standard | Fregatte Standard 4.0 px",
+"Fregatte Standard | Jagdkreuzer Standard 4.0 px",
+"Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
+"übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
+"übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
+],
+"D5": [
+"5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
+],
+"D3": [
+"Flügel entfernen | Flügel anbauen 34.0 px",
+"Blaster entfernen | Blaster anbauen 34.0 px",
+"Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+"Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+"Flak entfernen | Flak anbauen 34.0 px",
+"Reaktor entfernen | Reaktor anbauen 34.0 px",
+"Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+"Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+"Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+"Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+"Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+"Hangar entfernen | Hangar anbauen 34.0 px",
+"EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+"ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+],
+"D10": [
+"LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+],
+"D12": [
+"11.5 px: „+24 %“",
+"7 Schriftgrößen: 11.5, 12, 12.5, 13, 14, 15, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flottenbaukasten - Höhe Minimum",
+"file": "030-fenster-flottenbaukasten-hoehe-minimum.webp",
+"V": {
+"D2": [
+"ENTWURF ENTWICKELN | ZURÜCK ZUM STANDARD 5.0 px",
+"ALS VORLAGE FÜR NEUE SCHIFFE | ALLE 60 SCHIFFE UMRÜSTEN 5.0 px",
+"Abfangjäger Standard | Fregatte Standard 4.0 px",
+"Fregatte Standard | Jagdkreuzer Standard 4.0 px",
+"Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
+"übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
+"übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
+],
+"D5": [
+"5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
+],
+"D3": [
+"Flügel entfernen | Flügel anbauen 34.0 px",
+"Blaster entfernen | Blaster anbauen 34.0 px",
+"Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+"Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+"Flak entfernen | Flak anbauen 34.0 px",
+"Reaktor entfernen | Reaktor anbauen 34.0 px",
+"Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+"Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+"Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+"Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+"Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+"Hangar entfernen | Hangar anbauen 34.0 px",
+"EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+"ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+],
+"D10": [
+"LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+],
+"D12": [
+"11.5 px: „−16 %“",
+"7 Schriftgrößen: 11.5, 12, 12.5, 13, 14, 15, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flottenbaukasten - Höhe Maximum",
+"file": "031-fenster-flottenbaukasten-hoehe-maximum.webp",
+"V": {
+"D2": [
+"ENTWURF ENTWICKELN | ZURÜCK ZUM STANDARD 5.0 px",
+"ALS VORLAGE FÜR NEUE SCHIFFE | ALLE 60 SCHIFFE UMRÜSTEN 5.0 px",
+"Abfangjäger Standard | Fregatte Standard 4.0 px",
+"Fregatte Standard | Jagdkreuzer Standard 4.0 px",
+"Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
+"übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
+"übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
+],
+"D5": [
+"5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
+],
+"D3": [
+"Flügel entfernen | Flügel anbauen 34.0 px",
+"Blaster entfernen | Blaster anbauen 34.0 px",
+"Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+"Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+"Flak entfernen | Flak anbauen 34.0 px",
+"Reaktor entfernen | Reaktor anbauen 34.0 px",
+"Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+"Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+"Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+"Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+"Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+"Hangar entfernen | Hangar anbauen 34.0 px",
+"EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+"ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+],
+"D10": [
+"LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+],
+"D12": [
+"11.5 px: „+24 %“",
+"7 Schriftgrößen: 11.5, 12, 12.5, 13, 14, 15, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flottenbaukasten - Bug: spitz bis stumpf Minimum",
+"file": "032-fenster-flottenbaukasten-bug-spitz-bis-stumpf-minimum.webp",
+"V": {
+"D2": [
+"ENTWURF ENTWICKELN | ZURÜCK ZUM STANDARD 5.0 px",
+"ALS VORLAGE FÜR NEUE SCHIFFE | ALLE 60 SCHIFFE UMRÜSTEN 5.0 px",
+"Abfangjäger Standard | Fregatte Standard 4.0 px",
+"Fregatte Standard | Jagdkreuzer Standard 4.0 px",
+"Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
+"übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
+"übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
+],
+"D5": [
+"5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
+],
+"D3": [
+"Flügel entfernen | Flügel anbauen 34.0 px",
+"Blaster entfernen | Blaster anbauen 34.0 px",
+"Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+"Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+"Flak entfernen | Flak anbauen 34.0 px",
+"Reaktor entfernen | Reaktor anbauen 34.0 px",
+"Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+"Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+"Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+"Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+"Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+"Hangar entfernen | Hangar anbauen 34.0 px",
+"EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+"ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+],
+"D10": [
+"LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flottenbaukasten - Bug: spitz bis stumpf Maximum",
+"file": "033-fenster-flottenbaukasten-bug-spitz-bis-stumpf-maximum.webp",
+"V": {
+"D2": [
+"ENTWURF ENTWICKELN | ZURÜCK ZUM STANDARD 5.0 px",
+"ALS VORLAGE FÜR NEUE SCHIFFE | ALLE 60 SCHIFFE UMRÜSTEN 5.0 px",
+"Abfangjäger Standard | Fregatte Standard 4.0 px",
+"Fregatte Standard | Jagdkreuzer Standard 4.0 px",
+"Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
+"übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
+"übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
+],
+"D5": [
+"5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
+],
+"D3": [
+"Flügel entfernen | Flügel anbauen 34.0 px",
+"Blaster entfernen | Blaster anbauen 34.0 px",
+"Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+"Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+"Flak entfernen | Flak anbauen 34.0 px",
+"Reaktor entfernen | Reaktor anbauen 34.0 px",
+"Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+"Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+"Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+"Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+"Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+"Hangar entfernen | Hangar anbauen 34.0 px",
+"EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+"ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+],
+"D10": [
+"LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flottenbaukasten - Heck: schmal bis breit Minimum",
+"file": "034-fenster-flottenbaukasten-heck-schmal-bis-breit-minimum.webp",
+"V": {
+"D2": [
+"ENTWURF ENTWICKELN | ZURÜCK ZUM STANDARD 5.0 px",
+"ALS VORLAGE FÜR NEUE SCHIFFE | ALLE 60 SCHIFFE UMRÜSTEN 5.0 px",
+"Abfangjäger Standard | Fregatte Standard 4.0 px",
+"Fregatte Standard | Jagdkreuzer Standard 4.0 px",
+"Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
+"übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
+"übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
+],
+"D5": [
+"5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
+],
+"D3": [
+"Flügel entfernen | Flügel anbauen 34.0 px",
+"Blaster entfernen | Blaster anbauen 34.0 px",
+"Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+"Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+"Flak entfernen | Flak anbauen 34.0 px",
+"Reaktor entfernen | Reaktor anbauen 34.0 px",
+"Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+"Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+"Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+"Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+"Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+"Hangar entfernen | Hangar anbauen 34.0 px",
+"EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+"ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+],
+"D10": [
+"LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Flottenbaukasten - Heck: schmal bis breit Maximum",
+"file": "035-fenster-flottenbaukasten-heck-schmal-bis-breit-maximum.webp",
+"V": {
+"D2": [
+"ENTWURF ENTWICKELN | ZURÜCK ZUM STANDARD 5.0 px",
+"ALS VORLAGE FÜR NEUE SCHIFFE | ALLE 60 SCHIFFE UMRÜSTEN 5.0 px",
+"Abfangjäger Standard | Fregatte Standard 4.0 px",
+"Fregatte Standard | Jagdkreuzer Standard 4.0 px",
+"Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
+"übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
+"übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
+],
+"D5": [
+"5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
+],
+"D3": [
+"Flügel entfernen | Flügel anbauen 34.0 px",
+"Blaster entfernen | Blaster anbauen 34.0 px",
+"Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+"Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+"Flak entfernen | Flak anbauen 34.0 px",
+"Reaktor entfernen | Reaktor anbauen 34.0 px",
+"Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+"Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+"Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+"Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+"Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+"Hangar entfernen | Hangar anbauen 34.0 px",
+"EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+"ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+],
+"D10": [
+"LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Bodenkrieg",
+"file": "036-fenster-bodenkrieg.webp",
+"V": {
+"D2": [
+"BODENKRIEG | TRUPPEN-BAUKASTEN 2.0 px",
+"TRUPPEN-BAUKASTEN | REGELN 2.0 px"
+],
+"D18": [
+"g g"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Bodenkrieg - TRUPPEN-BAUKASTEN",
+"file": "037-fenster-bodenkrieg-truppen-baukasten.webp",
+"V": {
+"D2": [
+"BODENKRIEG | TRUPPEN-BAUKASTEN 2.0 px",
+"TRUPPEN-BAUKASTEN | REGELN 2.0 px",
+"übereinander: Linieninfanterie | Plasma-Schützen 6.0 px",
+"übereinander: Plasma-Schützen | Servitor-Läufer 6.0 px",
+"übereinander: Servitor-Läufer | Schwebereiter 6.0 px",
+"übereinander: Schwebereiter | Feldbatterie 6.0 px",
+"übereinander: Feldbatterie | Garde 6.0 px",
+"STURMINFANTERIE | SCHÜTZEN 6.0 px",
+"SERVITOR-LÄUFER | SCHWEBEREITER 6.0 px",
+"übereinander: STURMINFANTERIE | SERVITOR-LÄUFER 6.0 px",
+"übereinander: SERVITOR-LÄUFER | GESCHÜTZBATTERIE 6.0 px",
+"Standardwaffe Keine Änderung. | Schwere Waffe Angriff +25 %, Tempo −10 % 6.0 px",
+"Schwere Waffe Angriff +25 %, Tempo −10 % | Präzisionswaffe Fernkämpfer: Reichweite  6.0 px",
+"Leichte Panzerung Tempo +15 %, Schutz −2 | Standardpanzerung Keine Änderung. 6.0 px",
+"Standardpanzerung Keine Änderung. | Schwere Panzerung Schutz +30 %, Tempo −1 6.0 px",
+"Feldzeichen Moral +15. Der Trupp hält lä | Rauchwerfer Erleidet 25 % weniger Schade 6.0 px",
+"Rauchwerfer Erleidet 25 % weniger Schade | Sprungdüsen Tempo +20 %. Umgeht die Lini 6.0 px",
+"Sprungdüsen Tempo +20 %. Umgeht die Lini | Feldsanitäter Nach der Schlacht kehrt ei 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Bodenkrieg - REGELN",
+"file": "038-fenster-bodenkrieg-regeln.webp",
+"V": {
+"D2": [
+"BODENKRIEG | TRUPPEN-BAUKASTEN 2.0 px",
+"TRUPPEN-BAUKASTEN | REGELN 2.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Sprungtore",
+"file": "039-fenster-sprungtore.webp",
+"V": {
+"D3": [
+"STROM ZEIGEN | SCHLUND ZEIGEN 10.0 px"
+],
+"D2": [
+"übereinander: Tor nach 1:40 · gewartet (88) Wartung: R | Tor nach 1:39 · verschlissen (31) Wartun 6.0 px"
+],
+"D9": [
+"„die flotte fliegt mit“",
+"„fliegt mit eigenem antrieb“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Forschung",
+"file": "040-fenster-forschung.webp",
+"V": {
+"D1": [
+" 13×13",
+" 13×13"
+],
+"D3": [
+"Plasma-Lehre 4 als Ziel | Vernichter als Ziel 30.0 px",
+"Lichtlanzen-Lehre 5 als Ziel | Ionen-Lehre 4 als Ziel 30.0 px",
+"Machina-Energetik 4 als Ziel | Warp-Theorie 3 als Ziel 30.0 px",
+"Warp-Theorie 3 als Ziel | Warp-Antrieb 6 als Ziel 30.0 px",
+"Warp-Antrieb 6 als Ziel | Raketensilo als Ziel 30.0 px",
+"Machina-Energetik 8 als Ziel | Schildkuppel als Ziel 30.0 px",
+"Schildkuppel als Ziel | Weltenschmiede (Gebirge ebnen) als Ziel 230.0 px"
+],
+"D5": [
+"4 Knöpfe: Machina-Energetik 4 als Ziel | Warp-Theorie 3 als Ziel | Warp-Antrieb 6 als Ziel | Raketensilo als Ziel"
+],
+"D12": [
+"7 Schriftgrößen: 12, 13, 14, 14.5, 15, 16, 17"
+],
+"D23": [
+"label-content-name-mismatch (serious) g[data-goal=\"sd\"]",
+"label-content-name-mismatch (serious) g[data-goal=\"ks\"]",
+"label-content-name-mismatch (serious) g[data-goal=\"rk\"]"
+]
+},
+"axe": [
+{
+"id": "label-content-name-mismatch",
+"impact": "serious",
+"n": 5,
+"ex": [
+"g[data-goal=\"sd\"]",
+"g[data-goal=\"ks\"]",
+"g[data-goal=\"rk\"]"
+]
+}
+]
+},
+{
+"title": "Fenster Verbandsangriff",
+"file": "041-fenster-verbandsangriff.webp",
+"V": {
+"D2": [
+"LOBBY | VERBÄNDE DURCHSTÖBERN 2.0 px"
+],
+"D3": [
+"VERLASSEN | BEREIT 10.0 px",
+"BEREIT | VERBAND STARTEN 10.0 px"
+],
+"D12": [
+"11 px: „WAS DICH DORT ERWARTET ·“",
+"11 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 34"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Verbandsangriff - VERBÄNDE DURCHSTÖBERN",
+"file": "042-fenster-verbandsangriff-verbaende-durchstoebern.webp",
+"V": {
+"D2": [
+"LOBBY | VERBÄNDE DURCHSTÖBERN 2.0 px",
+"ANSEHEN | BEITRETEN 3.4 px",
+"ANSEHEN | BEITRETEN 3.4 px"
+],
+"D4": [
+"2 Hauptknöpfe: BEITRETEN | BEITRETEN"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Börse",
+"file": "043-fenster-boerse.webp",
+"V": {
+"D2": [
+"Menge die ich gebe | Adamant Psikristall Promethium 6.0 px",
+"Menge die ich will | Adamant Psikristall Promethium 6.0 px",
+"übereinander: Menge die ich gebe | Menge die ich will 6.0 px",
+"übereinander: ABGEBEN AB KURS 120 % | ZUKAUFEN BIS KURS 90 % 5.0 px",
+"übereinander: ABGEBEN AB KURS 120 % | ZUKAUFEN BIS KURS 90 % 5.0 px",
+"übereinander: ABGEBEN AB KURS 120 % | ZUKAUFEN BIS KURS 90 % 5.0 px",
+"übereinander: TAUSCHEN | Auf der Karte zeigen 4.0 px",
+"übereinander: TAUSCHEN | Auf der Karte zeigen 4.0 px",
+"übereinander: TAUSCHEN | Auf der Karte zeigen 4.0 px",
+"VERKAUFEN: 180.000 | LIZENZ: 21.600 JE WOCHE 6.0 px",
+"VERKAUFEN: 420.000 | LIZENZ: 50.400 JE WOCHE 6.0 px",
+"VERKAUFEN: 650.000 | LIZENZ: 78.000 JE WOCHE 6.0 px",
+"VERKAUFEN: 900.000 | LIZENZ: 108.000 JE WOCHE 6.0 px"
+],
+"D11": [
+"1 Tag 3 Tage 7 Tage 464 | ANGEBOT EINSTELLEN 242"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Imperialer Herold",
+"file": "044-fenster-imperialer-herold.webp",
+"V": {
+"D1": [
+"6 weitere · 6 Infos 87×18",
+"Weltenliste als Fenster lösen 20×15",
+"Weltenliste ein- oder ausklappen 20×15"
+],
+"D2": [
+"Weltenliste als Fenster lösen | Weltenliste ein- oder ausklappen 6.0 px",
+"übereinander: Aurelia 184k 96k 42k | Nox 62k 49k 9.800 5.0 px",
+"übereinander: Nox 62k 49k 9.800 | Kestrel 9.001 3.100 59k 5.0 px",
+"übereinander: Kestrel 9.001 3.100 59k | Vesper 6.200 2.100 900 5.0 px",
+"übereinander: Vesper 6.200 2.100 900 | Golgatha 880k 410k 265k 5.0 px"
+],
+"D5": [
+"4 Knöpfe: NOVA IMPERIUM | Animationen | Über diese Studie | Kommandant Vael STUFE 15"
+],
+"D3": [
+"ÖFFENTLICHER LINK | Herold schließen (Esc) 83.4 px"
+],
+"D6": [
+"34 Knöpfe sichtbar"
+],
+"D9": [
+"„gebäude. braucht 1 feld.“",
+"„1 feld. ertrag je“",
+"„ertrag je feld: erzader“",
+"„%, gasfeld +4 %,“",
+"„ödland +6 %, vorläuferruine“",
+"„%, vorläuferruine +15 %.“"
+],
+"D12": [
+"11 px: „DRINGEND“",
+"10 px: „▾“",
+"9 Schriftgrößen: 10, 11, 12, 13, 14, 15, 16, 17, 32"
+],
+"D17": [
+"INPUT"
+],
+"D24": [
+"Suche"
+],
+"D23": [
+"label-content-name-mismatch (serious) .lmain",
+"label-content-name-mismatch (serious) button[data-wc=\"aur\"]",
+"label-content-name-mismatch (serious) button[data-wc=\"nox\"]"
+],
+"D14": [
+"scrollable-region-focusable (serious) .h-news"
+]
+},
+"axe": [
+{
+"id": "label-content-name-mismatch",
+"impact": "serious",
+"n": 8,
+"ex": [
+".lmain",
+"button[data-wc=\"aur\"]",
+"button[data-wc=\"nox\"]"
+]
+},
+{
+"id": "scrollable-region-focusable",
+"impact": "serious",
+"n": 1,
+"ex": [
+".h-news"
+]
+}
+]
+},
+{
+"title": "Fenster Missionen",
+"file": "045-fenster-missionen.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"OFFEN | FOLGEN 2.0 px",
+"FOLGEN | ABGESCHLOSSEN 2.0 px",
+"EREIGNIS AUS DER LAGE | EINIGE TAGE VERGEHEN LASSEN 3.4 px"
+],
+"D4": [
+"5 Hauptknöpfe: ÖFFNEN | ÖFFNEN | ÖFFNEN | ÖFFNEN"
+],
+"D9": [
+"„die macht von außen“"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Missionen - FOLGEN",
+"file": "046-fenster-missionen-folgen.webp",
+"V": {
+"D2": [
+"OFFEN | FOLGEN 2.0 px",
+"FOLGEN | ABGESCHLOSSEN 2.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Missionen - ABGESCHLOSSEN",
+"file": "047-fenster-missionen-abgeschlossen.webp",
+"V": {
+"D2": [
+"OFFEN | FOLGEN 2.0 px",
+"FOLGEN | ABGESCHLOSSEN 2.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Spurenkarte",
+"file": "048-fenster-spurenkarte.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"übereinander:  |  1.0 px",
+"übereinander:  |  1.0 px",
+"übereinander:  |  1.0 px",
+"übereinander:  |  1.0 px",
+"übereinander:  |  1.0 px",
+"übereinander:  |  1.0 px"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Inventar und Ausrüstung",
+"file": "049-fenster-inventar-und-ausruestung.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"GEGENSTÄNDE | BAUPLÄNE 2.0 px",
+"HEIMATFLOTTE AURELIA | WACHFLOTTE NOX 5.0 px",
+"WACHFLOTTE NOX | EXPEDITIONSFLOTTE 5.0 px",
+"LAGER | ZERLEGEN 5.0 px",
+"übereinander: HEIMATFLOTTE AURELIA | LAGER 5.0 px",
+"HEIMATFLOTTE AURELIA | WACHFLOTTE NOX 5.0 px",
+"WACHFLOTTE NOX | EXPEDITIONSFLOTTE 5.0 px",
+"LAGER | ZERLEGEN 5.0 px",
+"übereinander: HEIMATFLOTTE AURELIA | LAGER 5.0 px",
+"HEIMATFLOTTE AURELIA | WACHFLOTTE NOX 5.0 px",
+"WACHFLOTTE NOX | EXPEDITIONSFLOTTE 5.0 px",
+"übereinander: HEIMATFLOTTE AURELIA | LAGER 5.0 px",
+"HEIMATFLOTTE AURELIA | WACHFLOTTE NOX 5.0 px",
+"WACHFLOTTE NOX | EXPEDITIONSFLOTTE 5.0 px",
+"LAGER | MIT SERAPHINE TAUSCHEN 5.0 px",
+"übereinander: HEIMATFLOTTE AURELIA | LAGER 5.0 px",
+"HEIMATFLOTTE AURELIA | WACHFLOTTE NOX 5.0 px",
+"WACHFLOTTE NOX | EXPEDITIONSFLOTTE 5.0 px",
+"übereinander: HEIMATFLOTTE AURELIA | LAGER 5.0 px"
+],
+"D10": [
+"ZERLEGEN direkt neben LAGER",
+"ZERLEGEN direkt neben LAGER"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Inventar und Ausrüstung - BAUPLÄNE",
+"file": "050-fenster-inventar-und-ausruestung-bauplaene.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"GEGENSTÄNDE | BAUPLÄNE 2.0 px"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Mutterschiffe",
+"file": "051-fenster-mutterschiffe.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"HEIMAT (AURELIA) | ASCHENKRONE 5.0 px",
+"ASCHENKRONE | DUNKLE-MATERIE-STROM 5.0 px",
+"DER SCHLUND | ASTEROIDENGÜRTEL 1:27 5.0 px",
+"übereinander: HEIMAT (AURELIA) | DER SCHLUND 5.0 px",
+"übereinander: DER SCHLUND | BELAGERUNG VON BRENNSTEIN 5.0 px",
+"HEIMAT (AURELIA) | ASCHENKRONE 5.0 px",
+"ASCHENKRONE | DUNKLE-MATERIE-STROM 5.0 px",
+"DER SCHLUND | ASTEROIDENGÜRTEL 1:27 5.0 px",
+"übereinander: HEIMAT (AURELIA) | DER SCHLUND 5.0 px",
+"übereinander: DER SCHLUND | BELAGERUNG VON BRENNSTEIN 5.0 px"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Handel und Routen",
+"file": "052-fenster-handel-und-routen.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"FREIER DURCHFLUG | DURCHGANGSZOLL 6.0 px",
+"DURCHGANGSZOLL | ZOLL MIT KONTROLLEN 6.0 px",
+"übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
+"übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
+"übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
+"ROUTEN | MÄRKTE 2.0 px"
+],
+"D9": [
+"„erst papiere, auspex oder“",
+"„auspex oder kontrolle zeigen,“",
+"„kontrolle zeigen, wer es“"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Handel und Routen - MÄRKTE",
+"file": "053-fenster-handel-und-routen-maerkte.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"FREIER DURCHFLUG | DURCHGANGSZOLL 6.0 px",
+"DURCHGANGSZOLL | ZOLL MIT KONTROLLEN 6.0 px",
+"übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
+"übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
+"übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
+"ROUTEN | MÄRKTE 2.0 px",
+"ZOLL SENKEN | ZOLL ERHÖHEN 5.0 px"
+],
+"D9": [
+"„markt am zweiten reif“",
+"„erst papiere, auspex oder“",
+"„auspex oder kontrolle zeigen,“",
+"„kontrolle zeigen, wer es“"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Waren und Bedarf",
+"file": "054-fenster-waren-und-bedarf.webp",
+"V": {
+"D2": [
+"EINWOHNER UND STÄNDE | WARENKETTEN 2.0 px",
+"WARENKETTEN | WERKSTÄTTEN 2.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 2.0 px"
+],
+"D12": [
+"11 px: „1 · NAHRUNG“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Waren und Bedarf - WARENKETTEN",
+"file": "055-fenster-waren-und-bedarf-warenketten.webp",
+"V": {
+"D2": [
+"EINWOHNER UND STÄNDE | WARENKETTEN 2.0 px",
+"WARENKETTEN | WERKSTÄTTEN 2.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 2.0 px",
+"übereinander: Stahlplatten Schmelze · nur Normal, Troc | Treibstoffzellen Raffinerie · nur Gasrie 4.0 px",
+"übereinander: Linsen Schleiferei · nur Normal, Trocken | Stahlplatten Schmelze · nur Normal, Troc 4.0 px",
+"übereinander: Nahrung Hydrokultur · nur Normal, Wasser | Linsen Schleiferei · nur Normal, Trocken 4.0 px",
+"übereinander: Werkzeug Manufaktur +0 je Stunde · es fe | Kogitatoren Kogitator-Werk +6 je Stunde  4.0 px"
+],
+"D3": [
+"Nahrung Hydrokultur · nur Normal, Wasser | Sternenwein Kelterei · nur Dschungel +6  30.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Waren und Bedarf - WERKSTÄTTEN",
+"file": "056-fenster-waren-und-bedarf-werkstaetten.webp",
+"V": {
+"D2": [
+"EINWOHNER UND STÄNDE | WARENKETTEN 2.0 px",
+"WARENKETTEN | WERKSTÄTTEN 2.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 2.0 px",
+"Nahrung 100 % | Linsen 100 % 6.0 px",
+"Linsen 100 % | Werkzeug 100 % 6.0 px",
+"Werkzeug 100 % | Kogitatoren 100 % 6.0 px",
+"Nahrung | Stahlplatten 6.0 px",
+"Stahlplatten | Linsen 6.0 px",
+"Linsen | Werkzeug 6.0 px",
+"Werkzeug | Kogitatoren 6.0 px",
+"Kogitatoren | Arznei 6.0 px",
+"Arznei | Reliquien 6.0 px",
+"Nahrung 100 % | Nahrung 100 % 6.0 px",
+"Nahrung 100 % | Treibstoffzellen 100 % 6.0 px",
+"Treibstoffzellen 100 % | Treibstoffzellen 100 % 6.0 px",
+"Nahrung 100 % | Sternenwein 100 % 6.0 px",
+"Nahrung | Werkzeug 6.0 px",
+"Werkzeug | Kogitatoren 6.0 px",
+"Kogitatoren | Arznei 6.0 px",
+"Arznei | Sternenwein 6.0 px",
+"Sternenwein | Reliquien 6.0 px",
+"Stahlplatten 100 % | Stahlplatten 100 % 6.0 px",
+"Stahlplatten 100 % | Linsen 100 % 6.0 px",
+"Stahlplatten | Linsen 6.0 px",
+"Linsen | Werkzeug 6.0 px",
+"Werkzeug | Kogitatoren 6.0 px",
+"Kogitatoren | Arznei 6.0 px",
+"Arznei | Reliquien 6.0 px"
+],
+"D5": [
+"4 Knöpfe: Nahrung 100 % | Linsen 100 % | Werkzeug 100 % | Kogitatoren 100 %",
+"7 Knöpfe: Nahrung | Stahlplatten | Linsen | Werkzeug",
+"6 Knöpfe: Nahrung | Werkzeug | Kogitatoren | Arznei",
+"6 Knöpfe: Stahlplatten | Linsen | Werkzeug | Kogitatoren"
+],
+"D6": [
+"28 Knöpfe sichtbar"
+],
+"D16": [
+"Nahrung 100 % · Rahmen 1.5:1",
+"Linsen 100 % · Rahmen 1.5:1",
+"Werkzeug 100 % · Rahmen 1.5:1",
+"Kogitatoren 100 % · Rahmen 1.5:1",
+"Nahrung · Rahmen 1.5:1",
+"Stahlplatten · Rahmen 1.5:1",
+"Linsen · Rahmen 1.5:1",
+"Werkzeug · Rahmen 1.5:1",
+"Kogitatoren · Rahmen 1.5:1",
+"Arznei · Rahmen 1.5:1",
+"Reliquien · Rahmen 1.5:1",
+"Treibstoffzellen 100 % · Rahmen 1.5:1",
+"Sternenwein 100 % · Rahmen 1.5:1",
+"Sternenwein · Rahmen 1.5:1"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Waren und Bedarf - KONVOIS UND GELEIT",
+"file": "057-fenster-waren-und-bedarf-konvois-und-geleit.webp",
+"V": {
+"D2": [
+"EINWOHNER UND STÄNDE | WARENKETTEN 2.0 px",
+"WARENKETTEN | WERKSTÄTTEN 2.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 2.0 px"
+],
+"D6": [
+"29 Knöpfe sichtbar"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Soziales (Freunde, Nachrichten)",
+"file": "058-fenster-soziales-freunde-nachrichten.webp",
+"V": {
+"D2": [
+"FREUNDE | GILDE 2.0 px",
+"GILDE | NACHRICHTEN 2.0 px",
+"Freund hinzufügen | ANFRAGE 6.0 px"
+],
+"D3": [
+" |  10.0 px",
+" |  10.0 px",
+"ANNEHMEN | ABLEHNEN 10.0 px",
+"ANNEHMEN | ABLEHNEN 10.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: ANNEHMEN | ANNEHMEN"
+],
+"D9": [
+"„möchte dein freund sein“"
+],
+"D23": [
+"button-name (critical) button[data-showpl=\"1:28:3\"]",
+"button-name (critical) button[data-socmsg=\"vald\"]",
+"button-name (critical) button[data-showpl=\"1:24:6\"]"
+]
+},
+"axe": [
+{
+"id": "button-name",
+"impact": "critical",
+"n": 4,
+"ex": [
+"button[data-showpl=\"1:28:3\"]",
+"button[data-socmsg=\"vald\"]",
+"button[data-showpl=\"1:24:6\"]"
+]
+}
+]
+},
+{
+"title": "Fenster Soziales (Freunde, Nachrichten) - GILDE",
+"file": "059-fenster-soziales-freunde-nachrichten-gilde.webp",
+"V": {
+"D2": [
+"FREUNDE | GILDE 2.0 px",
+"GILDE | NACHRICHTEN 2.0 px"
+],
+"D3": [
+" |  10.0 px",
+" |  10.0 px",
+" |  10.0 px"
+],
+"D11": [
+"GILDE VERWALTEN (RÄNGE, RECHTE, BEWERBUN 430 | HIGHSCORE 158"
+],
+"D8": [
+"zu lang: GILDE VERWALTEN (RÄNGE, RECHTE, BEWERBUNGEN)"
+],
+"D23": [
+"button-name (critical) button[data-showpl=\"1:31:5\"]",
+"button-name (critical) button[data-socmsg=\"gorr\"]",
+"button-name (critical) button[data-showpl=\"1:18:4\"]"
+]
+},
+"axe": [
+{
+"id": "button-name",
+"impact": "critical",
+"n": 6,
+"ex": [
+"button[data-showpl=\"1:31:5\"]",
+"button[data-socmsg=\"gorr\"]",
+"button[data-showpl=\"1:18:4\"]"
+]
+}
+]
+},
+{
+"title": "Fenster Soziales (Freunde, Nachrichten) - NACHRICHTEN",
+"file": "060-fenster-soziales-freunde-nachrichten-nachrichten.webp",
+"V": {
+"D2": [
+"FREUNDE | GILDE 2.0 px",
+"GILDE | NACHRICHTEN 2.0 px",
+"übereinander: Valdrek Valdrek: Kaltmark sammelt Schiff | Seraphine Du: Gern, 20k gegen Adamant? v 6.0 px",
+"übereinander: Seraphine Du: Gern, 20k gegen Adamant? v | Gildenchat Ostara: Bin dabei, bringe 12  6.0 px"
+],
+"D24": [
+"Valdrek: Kaltmark sammelt Schiffe bei 1:",
+"Ostara: Bin dabei, bringe 12 Fregatten."
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Gilde",
+"file": "061-fenster-gilde.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"ÜBERSICHT | POLITIK 2.0 px",
+"POLITIK | MISSIONEN (2) 2.0 px",
+"MISSIONEN (2) | MITGLIEDER 2.0 px",
+"MITGLIEDER | RÄNGE & RECHTE 2.0 px",
+"BEWERBUNGEN (2) | CHAT 2.0 px",
+"CHAT | PROTOKOLL 2.0 px",
+"PROTOKOLL | ALLE GILDEN 2.0 px",
+"übereinander: ÜBERSICHT | BEWERBUNGEN (2) 2.0 px"
+],
+"D3": [
+"LEITUNG ÜBERGEBEN | GILDE AUFLÖSEN 10.0 px",
+"GILDE AUFLÖSEN | AUSTRETEN 10.0 px"
+],
+"D10": [
+"GILDE AUFLÖSEN direkt neben LEITUNG ÜBERGEBEN"
+],
+"D12": [
+"11 px: „Leitung“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Gilde - POLITIK",
+"file": "062-fenster-gilde-politik.webp",
+"V": {
+"D1": [
+"Hilferufen folgen gilt 13×13",
+"Gildenabgabe zahlen gilt 13×13",
+"Keine Mitglieder unterbieten gilt 13×13",
+"Angriffe melden gilt 13×13"
+],
+"D2": [
+"ÜBERSICHT | POLITIK 2.0 px",
+"POLITIK | MISSIONEN (2) 2.0 px",
+"MISSIONEN (2) | MITGLIEDER 2.0 px",
+"MITGLIEDER | RÄNGE & RECHTE 2.0 px",
+"BEWERBUNGEN (2) | CHAT 2.0 px",
+"CHAT | PROTOKOLL 2.0 px",
+"PROTOKOLL | ALLE GILDEN 2.0 px",
+"übereinander: ÜBERSICHT | BEWERBUNGEN (2) 2.0 px"
+],
+"D12": [
+"11 px: „Regel“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Gilde - MISSIONEN (2)",
+"file": "063-fenster-gilde-missionen-2.webp",
+"V": {
+"D2": [
+"ÜBERSICHT | POLITIK 2.0 px",
+"POLITIK | MISSIONEN (2) 2.0 px",
+"MISSIONEN (2) | MITGLIEDER 2.0 px",
+"MITGLIEDER | RÄNGE & RECHTE 2.0 px",
+"BEWERBUNGEN (2) | CHAT 2.0 px",
+"CHAT | PROTOKOLL 2.0 px",
+"PROTOKOLL | ALLE GILDEN 2.0 px",
+"übereinander: ÜBERSICHT | BEWERBUNGEN (2) 2.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: ÖFFNEN | ÖFFNEN"
+],
+"D9": [
+"„was die gilde gemeinsam“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Gilde - MITGLIEDER",
+"file": "064-fenster-gilde-mitglieder.webp",
+"V": {
+"D2": [
+"ÜBERSICHT | POLITIK 2.0 px",
+"POLITIK | MISSIONEN (2) 2.0 px",
+"MISSIONEN (2) | MITGLIEDER 2.0 px",
+"MITGLIEDER | RÄNGE & RECHTE 2.0 px",
+"BEWERBUNGEN (2) | CHAT 2.0 px",
+"CHAT | PROTOKOLL 2.0 px",
+"PROTOKOLL | ALLE GILDEN 2.0 px",
+"übereinander: ÜBERSICHT | BEWERBUNGEN (2) 2.0 px",
+"Nachricht | Entfernen 3.0 px",
+"Nachricht | Entfernen 3.0 px",
+"Nachricht | Entfernen 3.0 px"
+],
+"D12": [
+"11 px: „Leitung“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Gilde - RÄNGE & RECHTE",
+"file": "065-fenster-gilde-raenge-rechte.webp",
+"V": {
+"D1": [
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18",
+" 18×18"
+],
+"D2": [
+"ÜBERSICHT | POLITIK 2.0 px",
+"POLITIK | MISSIONEN (2) 2.0 px",
+"MISSIONEN (2) | MITGLIEDER 2.0 px",
+"MITGLIEDER | RÄNGE & RECHTE 2.0 px",
+"BEWERBUNGEN (2) | CHAT 2.0 px",
+"CHAT | PROTOKOLL 2.0 px",
+"PROTOKOLL | ALLE GILDEN 2.0 px",
+"übereinander: ÜBERSICHT | BEWERBUNGEN (2) 2.0 px",
+"▲ | ▼ 6.0 px",
+"▼ | STANDARD 6.0 px",
+"STANDARD | Rang löschen 6.0 px",
+"▲ | ▼ 6.0 px",
+"▼ | STANDARD 6.0 px",
+"STANDARD | Rang löschen 6.0 px",
+"▲ | ▼ 6.0 px",
+"▼ | STANDARD 6.0 px",
+"STANDARD | Rang löschen 6.0 px",
+"Name des neuen Rangs | RANG ANLEGEN 6.0 px"
+],
+"D3": [
+"Rangname | ▲ 193.8 px",
+"Rangname | ▲ 193.8 px",
+"Rangname | ▲ 193.8 px"
+],
+"D5": [
+"5 Knöpfe: Rangname | ▲ | ▼ | STANDARD",
+"5 Knöpfe: Rangname | ▲ | ▼ | STANDARD",
+"5 Knöpfe: Rangname | ▲ | ▼ | STANDARD"
+],
+"D6": [
+"38 Knöpfe sichtbar"
+],
+"D9": [
+"„bewerbungen annehmen und ablehnen“",
+"„ränge an mitglieder vergeben“",
+"„gildenname, kürzel und text“"
+],
+"D10": [
+"Rang löschen direkt neben STANDARD",
+"Rang löschen direkt neben STANDARD",
+"Rang löschen direkt neben STANDARD"
+],
+"D12": [
+"11 px: „Leitung“"
+],
+"D16": [
+"Rangname · Rahmen 1.8:1"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Gilde - BEWERBUNGEN (2)",
+"file": "066-fenster-gilde-bewerbungen-2.webp",
+"V": {
+"D2": [
+"ÜBERSICHT | POLITIK 2.0 px",
+"POLITIK | MISSIONEN (2) 2.0 px",
+"MISSIONEN (2) | MITGLIEDER 2.0 px",
+"MITGLIEDER | RÄNGE & RECHTE 2.0 px",
+"BEWERBUNGEN (2) | CHAT 2.0 px",
+"CHAT | PROTOKOLL 2.0 px",
+"PROTOKOLL | ALLE GILDEN 2.0 px",
+"übereinander: ÜBERSICHT | BEWERBUNGEN (2) 2.0 px",
+"übereinander: ANNEHMEN | ABLEHNEN 4.0 px",
+"übereinander: ANNEHMEN | ABLEHNEN 4.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: ANNEHMEN | ANNEHMEN"
+],
+"D12": [
+"11 px: „Leitung“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Gilde - CHAT",
+"file": "067-fenster-gilde-chat.webp",
+"V": {
+"D2": [
+"ÜBERSICHT | POLITIK 2.0 px",
+"POLITIK | MISSIONEN (2) 2.0 px",
+"MISSIONEN (2) | MITGLIEDER 2.0 px",
+"MITGLIEDER | RÄNGE & RECHTE 2.0 px",
+"BEWERBUNGEN (2) | CHAT 2.0 px",
+"CHAT | PROTOKOLL 2.0 px",
+"PROTOKOLL | ALLE GILDEN 2.0 px",
+"übereinander: ÜBERSICHT | BEWERBUNGEN (2) 2.0 px",
+"Nachricht | SENDEN 6.0 px"
+],
+"D8": [
+"nichtssagend: SENDEN"
+],
+"D12": [
+"11 px: „Leitung“"
+],
+"D15": [
+"color-contrast (serious) button[data-a=\"0\"]",
+"color-contrast (serious) button[data-a=\"1\"]"
+]
+},
+"axe": [
+{
+"id": "color-contrast",
+"impact": "serious",
+"n": 2,
+"ex": [
+"button[data-a=\"0\"]",
+"button[data-a=\"1\"]"
+]
+}
+]
+},
+{
+"title": "Fenster Gilde - PROTOKOLL",
+"file": "068-fenster-gilde-protokoll.webp",
+"V": {
+"D2": [
+"ÜBERSICHT | POLITIK 2.0 px",
+"POLITIK | MISSIONEN (2) 2.0 px",
+"MISSIONEN (2) | MITGLIEDER 2.0 px",
+"MITGLIEDER | RÄNGE & RECHTE 2.0 px",
+"BEWERBUNGEN (2) | CHAT 2.0 px",
+"CHAT | PROTOKOLL 2.0 px",
+"PROTOKOLL | ALLE GILDEN 2.0 px",
+"übereinander: ÜBERSICHT | BEWERBUNGEN (2) 2.0 px"
+],
+"D12": [
+"11 px: „Leitung“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Gilde - ALLE GILDEN",
+"file": "069-fenster-gilde-alle-gilden.webp",
+"V": {
+"D2": [
+"ÜBERSICHT | POLITIK 2.0 px",
+"POLITIK | MISSIONEN (2) 2.0 px",
+"MISSIONEN (2) | MITGLIEDER 2.0 px",
+"MITGLIEDER | RÄNGE & RECHTE 2.0 px",
+"BEWERBUNGEN (2) | CHAT 2.0 px",
+"CHAT | PROTOKOLL 2.0 px",
+"PROTOKOLL | ALLE GILDEN 2.0 px",
+"übereinander: ÜBERSICHT | BEWERBUNGEN (2) 2.0 px"
+],
+"D12": [
+"11 px: „Leitung“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Hof und Politik",
+"file": "070-fenster-hof-und-politik.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"LAGE | GESETZE 2.0 px",
+"GESETZE | WELTEN 2.0 px",
+"WELTEN | THRONFOLGE 2.0 px",
+"THRONFOLGE | VÖLKER 2.0 px",
+"VÖLKER | HAUS 2.0 px",
+"HAUS | BERATER 2.0 px",
+"BERATER | INTRIGEN 2.0 px",
+"LEHEN | SEKTOREN 2.0 px",
+"SEKTOREN | HÄUSER 2.0 px",
+"übereinander: LAGE | LEHEN 2.0 px"
+],
+"D3": [
+"EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: EINE WOCHE VERGEHEN LASSEN | ÖFFNEN"
+],
+"D9": [
+"„warten auf deine antwort.“"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Hof und Politik - GESETZE",
+"file": "071-fenster-hof-und-politik-gesetze.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"LAGE | GESETZE 2.0 px",
+"GESETZE | WELTEN 2.0 px",
+"WELTEN | THRONFOLGE 2.0 px",
+"THRONFOLGE | VÖLKER 2.0 px",
+"VÖLKER | HAUS 2.0 px",
+"HAUS | BERATER 2.0 px",
+"BERATER | INTRIGEN 2.0 px",
+"LEHEN | SEKTOREN 2.0 px",
+"SEKTOREN | HÄUSER 2.0 px",
+"übereinander: LAGE | LEHEN 2.0 px",
+"KRIEG ERKLÄREN: KALTMARK | KRIEG ERKLÄREN: NYX-BUND 5.0 px",
+"NIEDRIG | NORMAL 5.0 px",
+"NORMAL | HOCH 5.0 px",
+"FREIWILLIG | PFLICHT 5.0 px",
+"FREI | SCHUTZZOLL 5.0 px",
+"RECHT DER SIEGER | GLEICHES RECHT 5.0 px",
+"STEUERGESCHENK | FEST 5.0 px",
+"FEST | GARNISON VERSTÄRKEN 5.0 px",
+"STEUERGESCHENK | FEST 5.0 px",
+"FEST | GARNISON VERSTÄRKEN 5.0 px",
+"STEUERGESCHENK | FEST 5.0 px",
+"FEST | GARNISON VERSTÄRKEN 5.0 px",
+"STEUERGESCHENK | FEST 5.0 px",
+"FEST | GARNISON VERSTÄRKEN 5.0 px",
+"STEUERGESCHENK | FEST 5.0 px",
+"FEST | GARNISON VERSTÄRKEN 5.0 px"
+],
+"D3": [
+"EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Hof und Politik - WELTEN",
+"file": "072-fenster-hof-und-politik-welten.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"LAGE | GESETZE 2.0 px",
+"GESETZE | WELTEN 2.0 px",
+"WELTEN | THRONFOLGE 2.0 px",
+"THRONFOLGE | VÖLKER 2.0 px",
+"VÖLKER | HAUS 2.0 px",
+"HAUS | BERATER 2.0 px",
+"BERATER | INTRIGEN 2.0 px",
+"LEHEN | SEKTOREN 2.0 px",
+"SEKTOREN | HÄUSER 2.0 px",
+"übereinander: LAGE | LEHEN 2.0 px",
+"STATTHALTER | STÄNDERAT 5.0 px",
+"STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
+"VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
+"STATTHALTER | STÄNDERAT 5.0 px",
+"STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
+"VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
+"STATTHALTER | STÄNDERAT 5.0 px",
+"STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
+"VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
+"STATTHALTER | STÄNDERAT 5.0 px",
+"STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
+"VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
+"STATTHALTER | STÄNDERAT 5.0 px",
+"STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
+"VOLKSHERRSCHAFT | TYRANNEI 5.0 px"
+],
+"D3": [
+"EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
+],
+"D5": [
+"4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
+"4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
+"4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
+"4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
+"4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI"
+],
+"D8": [
+"zu lang: DURCHSPIELEN: KALTMARK BESETZT DIESE WELT"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Hof und Politik - THRONFOLGE",
+"file": "073-fenster-hof-und-politik-thronfolge.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"LAGE | GESETZE 2.0 px",
+"GESETZE | WELTEN 2.0 px",
+"WELTEN | THRONFOLGE 2.0 px",
+"THRONFOLGE | VÖLKER 2.0 px",
+"VÖLKER | HAUS 2.0 px",
+"HAUS | BERATER 2.0 px",
+"BERATER | INTRIGEN 2.0 px",
+"LEHEN | SEKTOREN 2.0 px",
+"SEKTOREN | HÄUSER 2.0 px",
+"übereinander: LAGE | LEHEN 2.0 px",
+"ZUM ERBEN BESTIMMEN | LOBEN 5.0 px",
+"LOBEN | BELOHNEN 5.0 px",
+"BELOHNEN | DURCHLEUCHTEN 5.0 px",
+"ZUM ERBEN BESTIMMEN | LOBEN 5.0 px",
+"LOBEN | BELOHNEN 5.0 px",
+"BELOHNEN | DURCHLEUCHTEN 5.0 px",
+"MARSCHALL ODRIK THANE | MIRA VEX 5.0 px",
+"MARSCHALL ODRIK THANE | MIRA VEX 5.0 px"
+],
+"D3": [
+"EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
+],
+"D5": [
+"4 Knöpfe: ZUM ERBEN BESTIMMEN | LOBEN | BELOHNEN | DURCHLEUCHTEN",
+"4 Knöpfe: ZUM ERBEN BESTIMMEN | LOBEN | BELOHNEN | DURCHLEUCHTEN"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Hof und Politik - VÖLKER",
+"file": "074-fenster-hof-und-politik-voelker.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"LAGE | GESETZE 2.0 px",
+"GESETZE | WELTEN 2.0 px",
+"WELTEN | THRONFOLGE 2.0 px",
+"THRONFOLGE | VÖLKER 2.0 px",
+"VÖLKER | HAUS 2.0 px",
+"HAUS | BERATER 2.0 px",
+"BERATER | INTRIGEN 2.0 px",
+"LEHEN | SEKTOREN 2.0 px",
+"SEKTOREN | HÄUSER 2.0 px",
+"übereinander: LAGE | LEHEN 2.0 px",
+"IN RUHE LASSEN | WILLEN AUFZWINGEN 5.0 px",
+"WILLEN AUFZWINGEN | ALS VERBÜNDETE ANERKENNEN 5.0 px",
+"übereinander: IN RUHE LASSEN | ZU VASALLEN MACHEN 5.0 px",
+"IN RUHE LASSEN | WILLEN AUFZWINGEN 5.0 px",
+"WILLEN AUFZWINGEN | ALS VERBÜNDETE ANERKENNEN 5.0 px",
+"übereinander: IN RUHE LASSEN | ZU VASALLEN MACHEN 5.0 px"
+],
+"D3": [
+"EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Hof und Politik - HAUS",
+"file": "075-fenster-hof-und-politik-haus.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"LAGE | GESETZE 2.0 px",
+"GESETZE | WELTEN 2.0 px",
+"WELTEN | THRONFOLGE 2.0 px",
+"THRONFOLGE | VÖLKER 2.0 px",
+"VÖLKER | HAUS 2.0 px",
+"HAUS | BERATER 2.0 px",
+"BERATER | INTRIGEN 2.0 px",
+"LEHEN | SEKTOREN 2.0 px",
+"SEKTOREN | HÄUSER 2.0 px",
+"übereinander: LAGE | LEHEN 2.0 px",
+"KOMMANDANT VAEL VERMÄHLEN | ILSE VAEL VERMÄHLEN 5.0 px",
+"übereinander: KOMMANDANT VAEL VERMÄHLEN | CORVIN VAEL VERMÄHLEN 5.0 px",
+"KOMMANDANT VAEL VERMÄHLEN | ILSE VAEL VERMÄHLEN 5.0 px",
+"übereinander: KOMMANDANT VAEL VERMÄHLEN | CORVIN VAEL VERMÄHLEN 5.0 px",
+"KOMMANDANT VAEL VERMÄHLEN | ILSE VAEL VERMÄHLEN 5.0 px",
+"übereinander: KOMMANDANT VAEL VERMÄHLEN | CORVIN VAEL VERMÄHLEN 5.0 px"
+],
+"D3": [
+"EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Hof und Politik - BERATER",
+"file": "076-fenster-hof-und-politik-berater.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"LAGE | GESETZE 2.0 px",
+"GESETZE | WELTEN 2.0 px",
+"WELTEN | THRONFOLGE 2.0 px",
+"THRONFOLGE | VÖLKER 2.0 px",
+"VÖLKER | HAUS 2.0 px",
+"HAUS | BERATER 2.0 px",
+"BERATER | INTRIGEN 2.0 px",
+"LEHEN | SEKTOREN 2.0 px",
+"SEKTOREN | HÄUSER 2.0 px",
+"übereinander: LAGE | LEHEN 2.0 px",
+"ANNEHMEN | ÜBERGEHEN 6.0 px",
+"LOBEN | BELOHNEN 5.0 px",
+"BELOHNEN | STATTHALTERSCHAFT VERSPRECHEN 5.0 px",
+"DURCHLEUCHTEN | ENTLASSEN 5.0 px",
+"ENTLASSEN | INHAFTIEREN 5.0 px",
+"INHAFTIEREN | HINRICHTEN 5.0 px",
+"übereinander: LOBEN | DURCHLEUCHTEN 5.0 px",
+"ANNEHMEN | ÜBERGEHEN 6.0 px",
+"LOBEN | BELOHNEN 5.0 px",
+"BELOHNEN | STATTHALTERSCHAFT VERSPRECHEN 5.0 px",
+"STATTHALTERSCHAFT VERSPRECHEN | ENTLASSEN 5.0 px",
+"INHAFTIEREN | HINRICHTEN 5.0 px",
+"übereinander: LOBEN | INHAFTIEREN 5.0 px",
+"übereinander: Bruder Halvard anwerben Wesen: ehrlich,  | Selka Dorn anwerben Wesen: gerissen · un 6.0 px"
+],
+"D3": [
+"EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
+],
+"D5": [
+"4 Knöpfe: DURCHLEUCHTEN | ENTLASSEN | INHAFTIEREN | HINRICHTEN",
+"4 Knöpfe: LOBEN | BELOHNEN | STATTHALTERSCHAFT VERSPRECHEN | ENTLASSEN"
+],
+"D4": [
+"2 Hauptknöpfe: EINE WOCHE VERGEHEN LASSEN | ANNEHMEN"
+],
+"D10": [
+"ENTLASSEN direkt neben DURCHLEUCHTEN",
+"HINRICHTEN direkt neben INHAFTIEREN",
+"ENTLASSEN direkt neben STATTHALTERSCHAFT VERSPRECHEN",
+"HINRICHTEN direkt neben INHAFTIEREN"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Hof und Politik - INTRIGEN",
+"file": "077-fenster-hof-und-politik-intrigen.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"LAGE | GESETZE 2.0 px",
+"GESETZE | WELTEN 2.0 px",
+"WELTEN | THRONFOLGE 2.0 px",
+"THRONFOLGE | VÖLKER 2.0 px",
+"VÖLKER | HAUS 2.0 px",
+"HAUS | BERATER 2.0 px",
+"BERATER | INTRIGEN 2.0 px",
+"LEHEN | SEKTOREN 2.0 px",
+"SEKTOREN | HÄUSER 2.0 px",
+"übereinander: LAGE | LEHEN 2.0 px"
+],
+"D3": [
+"EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Hof und Politik - LEHEN",
+"file": "078-fenster-hof-und-politik-lehen.webp",
+"V": {
+"D2": [
+"LAGE | GESETZE 2.0 px",
+"GESETZE | WELTEN 2.0 px",
+"WELTEN | THRONFOLGE 2.0 px",
+"THRONFOLGE | VÖLKER 2.0 px",
+"VÖLKER | HAUS 2.0 px",
+"HAUS | BERATER 2.0 px",
+"BERATER | INTRIGEN 2.0 px",
+"LEHEN | SEKTOREN 2.0 px",
+"SEKTOREN | HÄUSER 2.0 px",
+"übereinander: LAGE | LEHEN 2.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Hof und Politik - SEKTOREN",
+"file": "079-fenster-hof-und-politik-sektoren.webp",
+"V": {
+"D2": [
+"LAGE | GESETZE 2.0 px",
+"GESETZE | WELTEN 2.0 px",
+"WELTEN | THRONFOLGE 2.0 px",
+"THRONFOLGE | VÖLKER 2.0 px",
+"VÖLKER | HAUS 2.0 px",
+"HAUS | BERATER 2.0 px",
+"BERATER | INTRIGEN 2.0 px",
+"LEHEN | SEKTOREN 2.0 px",
+"SEKTOREN | HÄUSER 2.0 px",
+"übereinander: LAGE | LEHEN 2.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Hof und Politik - HÄUSER",
+"file": "080-fenster-hof-und-politik-haeuser.webp",
+"V": {
+"D2": [
+"LAGE | GESETZE 2.0 px",
+"GESETZE | WELTEN 2.0 px",
+"WELTEN | THRONFOLGE 2.0 px",
+"THRONFOLGE | VÖLKER 2.0 px",
+"VÖLKER | HAUS 2.0 px",
+"HAUS | BERATER 2.0 px",
+"BERATER | INTRIGEN 2.0 px",
+"LEHEN | SEKTOREN 2.0 px",
+"SEKTOREN | HÄUSER 2.0 px",
+"übereinander: LAGE | LEHEN 2.0 px"
+],
+"D4": [
+"6 Hauptknöpfe: ÖFFNEN | ÖFFNEN | ÖFFNEN | ÖFFNEN"
+],
+"D12": [
+"11 px: „Gesandte warten“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Der Rat",
+"file": "081-fenster-der-rat.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D4": [
+"2 Hauptknöpfe: ÖFFNEN | ÖFFNEN"
+],
+"D9": [
+"„du gibst die richtung“"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Chronik",
+"file": "082-fenster-chronik.webp",
+"V": {
+"D2": [
+"AURELIA | NOX 5.0 px",
+"NOX | KESTREL 5.0 px",
+"KESTREL | VESPER 5.0 px",
+"VESPER | GOLGATHA 5.0 px"
+],
+"D5": [
+"5 Knöpfe: AURELIA | NOX | KESTREL | VESPER"
+],
+"D9": [
+"„jahre der fron in“",
+"„fron in den tagebauen“",
+"„vor dem wesen der“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Das Reich",
+"file": "083-fenster-das-reich.webp",
+"V": {
+"D2": [
+"ÜBERBLICK | MELDUNGEN 2.0 px",
+"MELDUNGEN | SEKTOREN 2.0 px",
+"SEKTOREN | REGELN 2.0 px",
+"GANZES REICH ZEIGEN | MELDUNGEN (21) 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Das Reich - MELDUNGEN",
+"file": "084-fenster-das-reich-meldungen.webp",
+"V": {
+"D2": [
+"ÜBERBLICK | MELDUNGEN 2.0 px",
+"MELDUNGEN | SEKTOREN 2.0 px",
+"SEKTOREN | REGELN 2.0 px",
+"übereinander: Truppen aus dem Nachbarn Schnell, kostet | Abgaben senken −10 % Ertrag des Sektors  6.0 px",
+"übereinander: Abgaben senken −10 % Ertrag des Sektors  | Statthalter machen lassen Er entscheidet 6.0 px",
+"übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
+"übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
+"übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
+"übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
+"übereinander: Sektorflotte schicken Die Werftgalaxien  | Aufgeben und räumen Welten verloren, Flo 6.0 px",
+"übereinander: Aufgeben und räumen Welten verloren, Flo | Selbst ansehen Du fliegst hin und führst 6.0 px",
+"übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
+"übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
+"übereinander: Bergen und behalten Wissen für dich alle | Mit der Gilde teilen Ansehen, alle forsc 6.0 px",
+"übereinander: Mit der Gilde teilen Ansehen, alle forsc | Liegen lassen Nichts geschieht, vorerst 6.0 px",
+"übereinander: Truppen aus dem Nachbarn Schnell, kostet | Abgaben senken −10 % Ertrag des Sektors  6.0 px",
+"übereinander: Abgaben senken −10 % Ertrag des Sektors  | Statthalter machen lassen Er entscheidet 6.0 px",
+"übereinander: Bergen und behalten Wissen für dich alle | Mit der Gilde teilen Ansehen, alle forsc 6.0 px",
+"übereinander: Mit der Gilde teilen Ansehen, alle forsc | Liegen lassen Nichts geschieht, vorerst 6.0 px",
+"übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
+"übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px"
+],
+"D9": [
+"„sektor vehnsche kette ·“"
+],
+"D16": [
+"Truppen aus dem Nachbarn Schnell, kostet · Rahmen 1.8:1",
+"Abgaben senken −10 % Ertrag des Sektors  · Rahmen 1.8:1",
+"Statthalter machen lassen Er entscheidet · Rahmen 1.8:1",
+"Aus dem Kernsektor liefern Kostet dort 5 · Rahmen 1.8:1",
+"An der Börse kaufen Teuer, aber sofort · Rahmen 1.8:1",
+"Werften drosseln Der Sektor baut eine Wo · Rahmen 1.8:1"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Das Reich - SEKTOREN",
+"file": "085-fenster-das-reich-sektoren.webp",
+"V": {
+"D2": [
+"ÜBERBLICK | MELDUNGEN 2.0 px",
+"MELDUNGEN | SEKTOREN 2.0 px",
+"SEKTOREN | REGELN 2.0 px",
+"FÖRDERUNG | WERFT 5.0 px",
+"WERFT | FORSCHUNG 5.0 px",
+"FORSCHUNG | HANDEL 5.0 px",
+"HANDEL | FESTUNG 5.0 px",
+"FRAGT DICH | AUF DER KARTE 6.0 px",
+"FÖRDERUNG | WERFT 5.0 px",
+"WERFT | FORSCHUNG 5.0 px",
+"FORSCHUNG | HANDEL 5.0 px",
+"HANDEL | FESTUNG 5.0 px",
+"FRAGT DICH | AUF DER KARTE 6.0 px",
+"FÖRDERUNG | WERFT 5.0 px",
+"WERFT | FORSCHUNG 5.0 px",
+"FORSCHUNG | HANDEL 5.0 px",
+"HANDEL | FESTUNG 5.0 px",
+"FRAGT DICH | AUF DER KARTE 6.0 px",
+"FÖRDERUNG | WERFT 5.0 px",
+"WERFT | FORSCHUNG 5.0 px",
+"FORSCHUNG | HANDEL 5.0 px",
+"HANDEL | FESTUNG 5.0 px",
+"FREIE HAND | AUF DER KARTE 6.0 px",
+"FÖRDERUNG | WERFT 5.0 px",
+"WERFT | FORSCHUNG 5.0 px",
+"FORSCHUNG | HANDEL 5.0 px",
+"HANDEL | FESTUNG 5.0 px",
+"FREIE HAND | AUF DER KARTE 6.0 px",
+"FÖRDERUNG | WERFT 5.0 px",
+"WERFT | FORSCHUNG 5.0 px",
+"FORSCHUNG | HANDEL 5.0 px",
+"HANDEL | FESTUNG 5.0 px",
+"FREIE HAND | AUF DER KARTE 6.0 px",
+"FÖRDERUNG | WERFT 5.0 px",
+"WERFT | FORSCHUNG 5.0 px",
+"FORSCHUNG | HANDEL 5.0 px",
+"HANDEL | FESTUNG 5.0 px",
+"FREIE HAND | AUF DER KARTE 6.0 px",
+"FÖRDERUNG | WERFT 5.0 px",
+"WERFT | FORSCHUNG 5.0 px",
+"FORSCHUNG | HANDEL 5.0 px",
+"HANDEL | FESTUNG 5.0 px",
+"FREIE HAND | AUF DER KARTE 6.0 px",
+"FÖRDERUNG | WERFT 5.0 px",
+"WERFT | FORSCHUNG 5.0 px",
+"FORSCHUNG | HANDEL 5.0 px",
+"HANDEL | FESTUNG 5.0 px",
+"FREIE HAND | AUF DER KARTE 6.0 px",
+"FÖRDERUNG | WERFT 5.0 px",
+"WERFT | FORSCHUNG 5.0 px",
+"FORSCHUNG | HANDEL 5.0 px",
+"HANDEL | FESTUNG 5.0 px",
+"FREIE HAND | AUF DER KARTE 6.0 px",
+"FÖRDERUNG | WERFT 5.0 px",
+"WERFT | FORSCHUNG 5.0 px",
+"FORSCHUNG | HANDEL 5.0 px",
+"HANDEL | FESTUNG 5.0 px",
+"FREIE HAND | AUF DER KARTE 6.0 px"
+],
+"D5": [
+"5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL",
+"5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL",
+"5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL",
+"5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL",
+"5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL",
+"5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL",
+"5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL",
+"5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL",
+"5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL",
+"5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL",
+"5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL"
+],
+"D6": [
+"30 Knöpfe sichtbar"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Das Reich - REGELN",
+"file": "086-fenster-das-reich-regeln.webp",
+"V": {
+"D2": [
+"ÜBERBLICK | MELDUNGEN 2.0 px",
+"MELDUNGEN | SEKTOREN 2.0 px",
+"SEKTOREN | REGELN 2.0 px"
+],
+"D4": [
+"3 Hauptknöpfe: GILT | GILT | GILT"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Highscore",
+"file": "087-fenster-highscore.webp",
+"V": {
+"D12": [
+"11 px: „Gesamt“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Erfolge",
+"file": "088-fenster-erfolge.webp",
+"V": {
+"D1": [
+"Alle Wirtschaft Militär Forschung Gemein 105×19"
+],
+"D12": [
+"11 px: „Alle“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Neuigkeiten",
+"file": "089-fenster-neuigkeiten.webp",
+"V": {
+"D12": [
+"10 px: „Alpha“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Über diese Studie",
+"file": "090-fenster-ueber-diese-studie.webp",
+"V": {
+"D12": [
+"11 px: „Klassisch“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Profil und Logo",
+"file": "091-fenster-profil-und-logo.webp",
+"V": {
+"D1": [
+"? 18×18",
+"? 18×18",
+"? 18×18"
+],
+"D2": [
+"Aussehen 1 | Aussehen 2 6.0 px",
+"Aussehen 2 | Aussehen 3 6.0 px",
+"Aussehen 3 | Aussehen 4 6.0 px",
+"Aussehen 4 | Aussehen 5 6.0 px",
+"Aussehen 5 | Aussehen 6 6.0 px"
+],
+"D12": [
+"11 px: „?“",
+"7 Schriftgrößen: 11, 12, 13, 14, 16, 17, 20"
+],
+"D17": [
+"Farbe 1",
+"Farbe 2",
+"Farbe 3",
+"Farbe 4",
+"Farbe 5",
+"Symbolfarbe 1",
+"Symbolfarbe 2",
+"Symbolfarbe 3"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Einstellungen und Konto",
+"file": "092-fenster-einstellungen-und-konto.webp",
+"V": {
+"D2": [
+"TON | ANZEIGE UND KARTE 2.0 px",
+"ANZEIGE UND KARTE | ANMELDUNG 2.0 px",
+"ANMELDUNG | MELDUNGEN 2.0 px",
+"MELDUNGEN | SPIEL 2.0 px",
+"AKTIVITÄT | HILFE & KONTO 2.0 px",
+"übereinander: TON | AKTIVITÄT 2.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Einstellungen und Konto - ANZEIGE UND KARTE",
+"file": "093-fenster-einstellungen-und-konto-anzeige-und-karte.webp",
+"V": {
+"D2": [
+"TON | ANZEIGE UND KARTE 2.0 px",
+"ANZEIGE UND KARTE | ANMELDUNG 2.0 px",
+"ANMELDUNG | MELDUNGEN 2.0 px",
+"MELDUNGEN | SPIEL 2.0 px",
+"AKTIVITÄT | HILFE & KONTO 2.0 px",
+"übereinander: TON | AKTIVITÄT 2.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Einstellungen und Konto - ANMELDUNG",
+"file": "094-fenster-einstellungen-und-konto-anmeldung.webp",
+"V": {
+"D2": [
+"TON | ANZEIGE UND KARTE 2.0 px",
+"ANZEIGE UND KARTE | ANMELDUNG 2.0 px",
+"ANMELDUNG | MELDUNGEN 2.0 px",
+"MELDUNGEN | SPIEL 2.0 px",
+"AKTIVITÄT | HILFE & KONTO 2.0 px",
+"übereinander: TON | AKTIVITÄT 2.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Einstellungen und Konto - MELDUNGEN",
+"file": "095-fenster-einstellungen-und-konto-meldungen.webp",
+"V": {
+"D2": [
+"TON | ANZEIGE UND KARTE 2.0 px",
+"ANZEIGE UND KARTE | ANMELDUNG 2.0 px",
+"ANMELDUNG | MELDUNGEN 2.0 px",
+"MELDUNGEN | SPIEL 2.0 px",
+"AKTIVITÄT | HILFE & KONTO 2.0 px",
+"übereinander: TON | AKTIVITÄT 2.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Einstellungen und Konto - SPIEL",
+"file": "096-fenster-einstellungen-und-konto-spiel.webp",
+"V": {
+"D1": [
+"? 18×18"
+],
+"D2": [
+"TON | ANZEIGE UND KARTE 2.0 px",
+"ANZEIGE UND KARTE | ANMELDUNG 2.0 px",
+"ANMELDUNG | MELDUNGEN 2.0 px",
+"MELDUNGEN | SPIEL 2.0 px",
+"AKTIVITÄT | HILFE & KONTO 2.0 px",
+"übereinander: TON | AKTIVITÄT 2.0 px",
+"Aurelia [1:27:4] Nox [1:27:9] Kestrel [1 | ÄNDERN 6.0 px"
+],
+"D3": [
+"SPEICHERN | ANZEIGE UND FARBEN 10.0 px"
+],
+"D12": [
+"11 px: „?“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Einstellungen und Konto - AKTIVITÄT",
+"file": "097-fenster-einstellungen-und-konto-aktivitaet.webp",
+"V": {
+"D2": [
+"TON | ANZEIGE UND KARTE 2.0 px",
+"ANZEIGE UND KARTE | ANMELDUNG 2.0 px",
+"ANMELDUNG | MELDUNGEN 2.0 px",
+"MELDUNGEN | SPIEL 2.0 px",
+"AKTIVITÄT | HILFE & KONTO 2.0 px",
+"übereinander: TON | AKTIVITÄT 2.0 px",
+"Name des Mitspielers | MELDEN 6.0 px"
+],
+"D12": [
+"11 px: „Mo“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Einstellungen und Konto - HILFE & KONTO",
+"file": "098-fenster-einstellungen-und-konto-hilfe-konto.webp",
+"V": {
+"D2": [
+"TON | ANZEIGE UND KARTE 2.0 px",
+"ANZEIGE UND KARTE | ANMELDUNG 2.0 px",
+"ANMELDUNG | MELDUNGEN 2.0 px",
+"MELDUNGEN | SPIEL 2.0 px",
+"AKTIVITÄT | HILFE & KONTO 2.0 px",
+"übereinander: TON | AKTIVITÄT 2.0 px"
+],
+"D3": [
+"APP INSTALLIEREN | RUNDENARCHIV 10.0 px",
+"KONTO LÖSCHEN … | LOGOUT 10.0 px"
+],
+"D10": [
+"KONTO LÖSCHEN … direkt neben LOGOUT"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Rundenarchiv",
+"file": "099-fenster-rundenarchiv.webp",
+"V": {
+"D12": [
+"11 px: „Runde“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Admin",
+"file": "106-fenster-admin.webp",
+"V": {
+"D1": [
+"? 18×18",
+"? 18×18",
+"? 18×18",
+"? 18×18",
+"? 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18",
+"Erklärung 18×18"
+],
+"D2": [
+"UNIVERSUM | SPIELER 2.0 px",
+"SPIELER | EREIGNISPROTOKOLL 2.0 px",
+"EREIGNISPROTOKOLL | AUFTRÄGE 2.0 px",
+"AUFTRÄGE | FEHLER 2.0 px",
+"GEMELDETE NACHRICHTEN | EINLADUNGEN 2.0 px",
+"EINLADUNGEN | AUTOMATISIERUNG 2.0 px",
+"AUTOMATISIERUNG | MEHRFACHKONTEN 2.0 px",
+"übereinander: UNIVERSUM | GEMELDETE NACHRICHTEN 2.0 px",
+"übereinander: GEMELDETE NACHRICHTEN | SERVERNACHRICHT 2.0 px"
+],
+"D3": [
+"AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN 10.0 px",
+"SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK 10.0 px",
+"ENDZEIT EINLÄUTEN | NEUE RUNDE STARTEN 10.0 px",
+"NEUE RUNDE STARTEN | RUNDENARCHIV 10.0 px"
+],
+"D12": [
+"11 px: „?“",
+"10 px: „Klassisch“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Admin - SPIELER",
+"file": "107-fenster-admin-spieler.webp",
+"V": {
+"D2": [
+"UNIVERSUM | SPIELER 2.0 px",
+"SPIELER | EREIGNISPROTOKOLL 2.0 px",
+"EREIGNISPROTOKOLL | AUFTRÄGE 2.0 px",
+"AUFTRÄGE | FEHLER 2.0 px",
+"GEMELDETE NACHRICHTEN | EINLADUNGEN 2.0 px",
+"EINLADUNGEN | AUTOMATISIERUNG 2.0 px",
+"AUTOMATISIERUNG | MEHRFACHKONTEN 2.0 px",
+"übereinander: UNIVERSUM | GEMELDETE NACHRICHTEN 2.0 px",
+"übereinander: GEMELDETE NACHRICHTEN | SERVERNACHRICHT 2.0 px",
+"Spieler suchen | ANZEIGEN 6.0 px"
+],
+"D3": [
+"AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN 10.0 px",
+"SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK 10.0 px"
+],
+"D12": [
+"11 px: „Spieler“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Admin - EREIGNISPROTOKOLL",
+"file": "108-fenster-admin-ereignisprotokoll.webp",
+"V": {
+"D2": [
+"UNIVERSUM | SPIELER 2.0 px",
+"SPIELER | EREIGNISPROTOKOLL 2.0 px",
+"EREIGNISPROTOKOLL | AUFTRÄGE 2.0 px",
+"AUFTRÄGE | FEHLER 2.0 px",
+"GEMELDETE NACHRICHTEN | EINLADUNGEN 2.0 px",
+"EINLADUNGEN | AUTOMATISIERUNG 2.0 px",
+"AUTOMATISIERUNG | MEHRFACHKONTEN 2.0 px",
+"übereinander: UNIVERSUM | GEMELDETE NACHRICHTEN 2.0 px",
+"übereinander: GEMELDETE NACHRICHTEN | SERVERNACHRICHT 2.0 px"
+],
+"D3": [
+"AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN 10.0 px",
+"SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK 10.0 px"
+],
+"D12": [
+"11 px: „Zeit“",
+"10 px: „game“",
+"7 Schriftgrößen: 10, 11, 12, 13, 14, 15, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Admin - AUFTRÄGE",
+"file": "109-fenster-admin-auftraege.webp",
+"V": {
+"D2": [
+"UNIVERSUM | SPIELER 2.0 px",
+"SPIELER | EREIGNISPROTOKOLL 2.0 px",
+"EREIGNISPROTOKOLL | AUFTRÄGE 2.0 px",
+"AUFTRÄGE | FEHLER 2.0 px",
+"GEMELDETE NACHRICHTEN | EINLADUNGEN 2.0 px",
+"EINLADUNGEN | AUTOMATISIERUNG 2.0 px",
+"AUTOMATISIERUNG | MEHRFACHKONTEN 2.0 px",
+"übereinander: UNIVERSUM | GEMELDETE NACHRICHTEN 2.0 px",
+"übereinander: GEMELDETE NACHRICHTEN | SERVERNACHRICHT 2.0 px"
+],
+"D3": [
+"AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN 10.0 px",
+"SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK 10.0 px"
+],
+"D12": [
+"11 px: „Spieler“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Admin - FEHLER",
+"file": "110-fenster-admin-fehler.webp",
+"V": {
+"D2": [
+"UNIVERSUM | SPIELER 2.0 px",
+"SPIELER | EREIGNISPROTOKOLL 2.0 px",
+"EREIGNISPROTOKOLL | AUFTRÄGE 2.0 px",
+"AUFTRÄGE | FEHLER 2.0 px",
+"GEMELDETE NACHRICHTEN | EINLADUNGEN 2.0 px",
+"EINLADUNGEN | AUTOMATISIERUNG 2.0 px",
+"AUTOMATISIERUNG | MEHRFACHKONTEN 2.0 px",
+"übereinander: UNIVERSUM | GEMELDETE NACHRICHTEN 2.0 px",
+"übereinander: GEMELDETE NACHRICHTEN | SERVERNACHRICHT 2.0 px"
+],
+"D3": [
+"AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN 10.0 px",
+"SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK 10.0 px"
+],
+"D12": [
+"11 px: „Zeit“",
+"10 px: „Browser“",
+"7 Schriftgrößen: 10, 11, 12, 13, 14, 15, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Admin - GEMELDETE NACHRICHTEN",
+"file": "111-fenster-admin-gemeldete-nachrichten.webp",
+"V": {
+"D2": [
+"UNIVERSUM | SPIELER 2.0 px",
+"SPIELER | EREIGNISPROTOKOLL 2.0 px",
+"EREIGNISPROTOKOLL | AUFTRÄGE 2.0 px",
+"AUFTRÄGE | FEHLER 2.0 px",
+"GEMELDETE NACHRICHTEN | EINLADUNGEN 2.0 px",
+"EINLADUNGEN | AUTOMATISIERUNG 2.0 px",
+"AUTOMATISIERUNG | MEHRFACHKONTEN 2.0 px",
+"übereinander: UNIVERSUM | GEMELDETE NACHRICHTEN 2.0 px",
+"übereinander: GEMELDETE NACHRICHTEN | SERVERNACHRICHT 2.0 px",
+"übereinander: ANSEHEN | ERLEDIGT 4.0 px",
+"übereinander: ANSEHEN | ERLEDIGT 4.0 px"
+],
+"D3": [
+"AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN 10.0 px",
+"SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK 10.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Admin - EINLADUNGEN",
+"file": "112-fenster-admin-einladungen.webp",
+"V": {
+"D2": [
+"UNIVERSUM | SPIELER 2.0 px",
+"SPIELER | EREIGNISPROTOKOLL 2.0 px",
+"EREIGNISPROTOKOLL | AUFTRÄGE 2.0 px",
+"AUFTRÄGE | FEHLER 2.0 px",
+"GEMELDETE NACHRICHTEN | EINLADUNGEN 2.0 px",
+"EINLADUNGEN | AUTOMATISIERUNG 2.0 px",
+"AUTOMATISIERUNG | MEHRFACHKONTEN 2.0 px",
+"übereinander: UNIVERSUM | GEMELDETE NACHRICHTEN 2.0 px",
+"übereinander: GEMELDETE NACHRICHTEN | SERVERNACHRICHT 2.0 px",
+"E-Mail-Adresse | EINLADEN 6.0 px"
+],
+"D3": [
+"AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN 10.0 px",
+"SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK 10.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: GEWÄHLT | EINLADEN"
+],
+"D12": [
+"11 px: „Adresse“"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Admin - AUTOMATISIERUNG",
+"file": "113-fenster-admin-automatisierung.webp",
+"V": {
+"D2": [
+"UNIVERSUM | SPIELER 2.0 px",
+"SPIELER | EREIGNISPROTOKOLL 2.0 px",
+"EREIGNISPROTOKOLL | AUFTRÄGE 2.0 px",
+"AUFTRÄGE | FEHLER 2.0 px",
+"GEMELDETE NACHRICHTEN | EINLADUNGEN 2.0 px",
+"EINLADUNGEN | AUTOMATISIERUNG 2.0 px",
+"AUTOMATISIERUNG | MEHRFACHKONTEN 2.0 px",
+"übereinander: UNIVERSUM | GEMELDETE NACHRICHTEN 2.0 px",
+"übereinander: GEMELDETE NACHRICHTEN | SERVERNACHRICHT 2.0 px"
+],
+"D3": [
+"AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN 10.0 px",
+"SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK 10.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Admin - MEHRFACHKONTEN",
+"file": "114-fenster-admin-mehrfachkonten.webp",
+"V": {
+"D2": [
+"UNIVERSUM | SPIELER 2.0 px",
+"SPIELER | EREIGNISPROTOKOLL 2.0 px",
+"EREIGNISPROTOKOLL | AUFTRÄGE 2.0 px",
+"AUFTRÄGE | FEHLER 2.0 px",
+"GEMELDETE NACHRICHTEN | EINLADUNGEN 2.0 px",
+"EINLADUNGEN | AUTOMATISIERUNG 2.0 px",
+"AUTOMATISIERUNG | MEHRFACHKONTEN 2.0 px",
+"übereinander: UNIVERSUM | GEMELDETE NACHRICHTEN 2.0 px",
+"übereinander: GEMELDETE NACHRICHTEN | SERVERNACHRICHT 2.0 px"
+],
+"D3": [
+"AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN 10.0 px",
+"SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK 10.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Fenster Admin - SERVERNACHRICHT",
+"file": "115-fenster-admin-servernachricht.webp",
+"V": {
+"D2": [
+"UNIVERSUM | SPIELER 2.0 px",
+"SPIELER | EREIGNISPROTOKOLL 2.0 px",
+"EREIGNISPROTOKOLL | AUFTRÄGE 2.0 px",
+"AUFTRÄGE | FEHLER 2.0 px",
+"GEMELDETE NACHRICHTEN | EINLADUNGEN 2.0 px",
+"EINLADUNGEN | AUTOMATISIERUNG 2.0 px",
+"AUTOMATISIERUNG | MEHRFACHKONTEN 2.0 px",
+"übereinander: UNIVERSUM | GEMELDETE NACHRICHTEN 2.0 px",
+"übereinander: GEMELDETE NACHRICHTEN | SERVERNACHRICHT 2.0 px"
+],
+"D3": [
+"AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN 10.0 px",
+"SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK 10.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: GEWÄHLT | AN ALLE SENDEN"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Aufstand auf Golgatha",
+"file": "116-detail-aufstand-auf-golgatha.webp",
+"V": {
+"D2": [
+"übereinander: Der Gilde antragen Im Schwurbund folgt j | Allein versuchen Deine Truppen reichen n 6.0 px",
+"GOLGATHA ÖFFNEN | GILDE: POLITIK 6.0 px",
+"GILDE: POLITIK | HOF UND POLITIK 6.0 px",
+"übereinander: GOLGATHA ÖFFNEN | LEXIKON: GILDENPOLITIK 6.0 px"
+],
+"D16": [
+"Der Gilde antragen Im Schwurbund folgt j · Rahmen 1.8:1",
+"Allein versuchen Deine Truppen reichen n · Rahmen 1.8:1"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Das Signal im Eis",
+"file": "117-detail-das-signal-im-eis.webp",
+"V": {
+"D2": [
+"übereinander: Auspex-Sonde schickenpasst zu dir · Stre | Bohrtrupp landengegen dein Wesen · Stres 6.0 px",
+"übereinander: Bohrtrupp landengegen dein Wesen · Stres | Nichts unternehmenpasst zu dir · Stress  6.0 px",
+"übereinander: Nichts unternehmenpasst zu dir · Stress  | Der Gilde antragen Die Gilde sieht jeden 6.0 px",
+"VESPER ÖFFNEN | FORSCHUNG 6.0 px",
+"FORSCHUNG | LEXIKON: MISSIONEN 6.0 px",
+"übereinander: VESPER ÖFFNEN | ALLE MISSIONEN 6.0 px"
+],
+"D9": [
+"„signal unter dem eis“"
+],
+"D12": [
+"11 px: „passt zu dir · Stress −6“",
+"7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Was unter Golgatha wohnt",
+"file": "118-detail-was-unter-golgatha-wohnt.webp",
+"V": {
+"D1": [
+"Glut 27×20"
+],
+"D2": [
+"übereinander: Eigene Truppen in die Stollen schickenpa | Die Stollen sprengenpasst zu dir · Stres 6.0 px",
+"übereinander: Die Stollen sprengenpasst zu dir · Stres | Den Glutgeborenen Waffen gebengegen dein 6.0 px",
+"GOLGATHA ÖFFNEN | HOF UND POLITIK: VÖLKER 6.0 px",
+"LEXIKON: MISSIONEN | ALLE MISSIONEN 6.0 px",
+"übereinander: GOLGATHA ÖFFNEN | LEXIKON: MISSIONEN 6.0 px"
+],
+"D12": [
+"11 px: „passt zu dir · Stress −6“",
+"7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Der Lotse ohne Gilde",
+"file": "119-detail-der-lotse-ohne-gilde.webp",
+"V": {
+"D2": [
+"übereinander: Die Route nutzen und ihn schützengegen d | Der Raumfahrergilde auslieferngegen dein 6.0 px",
+"übereinander: Der Raumfahrergilde auslieferngegen dein | An deinen Hof holen Das geschieht: Er be 6.0 px",
+"übereinander: An deinen Hof holen Das geschieht: Er be | Der Gilde antragen Die Gilde sieht jeden 6.0 px",
+"HANDEL | HOF UND POLITIK: BERATER 6.0 px",
+"LEXIKON: MISSIONEN | ALLE MISSIONEN 6.0 px",
+"übereinander: HANDEL | LEXIKON: MISSIONEN 6.0 px"
+],
+"D12": [
+"11 px: „gegen dein Wesen · Stres“",
+"7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Der Krieg gegen die Macht von außen",
+"file": "120-detail-der-krieg-gegen-die-macht-von-aussen.webp",
+"V": {
+"D2": [
+"LEXIKON: MISSIONEN | ALLE MISSIONEN 6.0 px"
+],
+"D9": [
+"„die macht von außen“",
+"„gegen die macht von“"
+],
+"D12": [
+"11 px: „passt zu dir · Stress −6“"
+],
+"D24": [
+"Der Krieg gegen die Macht von außen"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Das Auge des Universums",
+"file": "121-detail-das-auge-des-universums.webp",
+"V": {
+"D2": [
+"LEXIKON: MISSIONEN | ALLE MISSIONEN 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Einwohner von Aurelia",
+"file": "122-detail-einwohner-von-aurelia.webp",
+"V": {
+"D2": [
+"AURELIA ÖFFNEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: AURELIA ÖFFNEN | HOF UND POLITIK: WELTEN 6.0 px",
+"übereinander: HOF UND POLITIK: WELTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Einwohner von Nox",
+"file": "123-detail-einwohner-von-nox.webp",
+"V": {
+"D2": [
+"NOX ÖFFNEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: NOX ÖFFNEN | HOF UND POLITIK: WELTEN 6.0 px",
+"übereinander: HOF UND POLITIK: WELTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Einwohner von Kestrel",
+"file": "124-detail-einwohner-von-kestrel.webp",
+"V": {
+"D2": [
+"KESTREL ÖFFNEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: KESTREL ÖFFNEN | HOF UND POLITIK: WELTEN 6.0 px",
+"übereinander: HOF UND POLITIK: WELTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Einwohner von Vesper",
+"file": "125-detail-einwohner-von-vesper.webp",
+"V": {
+"D2": [
+"VESPER ÖFFNEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: VESPER ÖFFNEN | HOF UND POLITIK: WELTEN 6.0 px",
+"übereinander: HOF UND POLITIK: WELTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Einwohner von Golgatha",
+"file": "126-detail-einwohner-von-golgatha.webp",
+"V": {
+"D2": [
+"GOLGATHA ÖFFNEN | WERKSTÄTTEN 6.0 px",
+"KONVOIS UND GELEIT | HOF UND POLITIK: WELTEN 6.0 px",
+"übereinander: GOLGATHA ÖFFNEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: KONVOIS UND GELEIT | LEXIKON: WAREN UND BEDARF 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Nahrung",
+"file": "127-detail-nahrung.webp",
+"V": {
+"D2": [
+"WARENKETTEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: WARENKETTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: Hydrokultur auf Aurelia bauen Ein Werkpl | Stufe III entwickeln Dauer 36 Stunden, S"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Stahlplatten",
+"file": "128-detail-stahlplatten.webp",
+"V": {
+"D2": [
+"WARENKETTEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: WARENKETTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: Schmelze auf Aurelia bauen Ein Werkplatz | Stufe II entwickeln Dauer 12 Stunden, Sc"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Linsen",
+"file": "129-detail-linsen.webp",
+"V": {
+"D2": [
+"WARENKETTEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: WARENKETTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: Schleiferei auf Aurelia bauen Ein Werkpl | Stufe II entwickeln Dauer 12 Stunden, Sc"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Treibstoffzellen",
+"file": "130-detail-treibstoffzellen.webp",
+"V": {
+"D2": [
+"WARENKETTEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: WARENKETTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Werkzeug",
+"file": "131-detail-werkzeug.webp",
+"V": {
+"D2": [
+"WARENKETTEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: WARENKETTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: Manufaktur auf Aurelia bauen Ein Werkpla | Stufe II entwickeln Dauer 12 Stunden, Sc"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Kogitatoren",
+"file": "132-detail-kogitatoren.webp",
+"V": {
+"D2": [
+"WARENKETTEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: WARENKETTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: Kogitator-Werk auf Aurelia bauen Ein Wer | Stufe II entwickeln Dauer 12 Stunden, Sc"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Arznei",
+"file": "133-detail-arznei.webp",
+"V": {
+"D2": [
+"WARENKETTEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: WARENKETTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Sternenwein",
+"file": "134-detail-sternenwein.webp",
+"V": {
+"D2": [
+"WARENKETTEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: WARENKETTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+],
+"D4": [
+"2 Hauptknöpfe: Kelterei auf Vesper bauen Ein Werkplatz  | Stufe II entwickeln Dauer 12 Stunden, Sc"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Reliquien",
+"file": "135-detail-reliquien.webp",
+"V": {
+"D2": [
+"WARENKETTEN | WERKSTÄTTEN 6.0 px",
+"WERKSTÄTTEN | KONVOIS UND GELEIT 6.0 px",
+"übereinander: WARENKETTEN | LEXIKON: WAREN UND BEDARF 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Der Kaltmark-Konvoi",
+"file": "136-detail-der-kaltmark-konvoi.webp",
+"V": {
+"D2": [
+"übereinander: Zusagen Du schickst, was erbeten ist. Go | Absagenpasst zu dir · Stress −6 Das bric 6.0 px",
+"GILDE: GEMEINSAMES | GILDE: CHAT 6.0 px",
+"GILDE: CHAT | FLOTTEN 6.0 px",
+"übereinander: GILDE: GEMEINSAMES | LEXIKON: GILDE 6.0 px"
+],
+"D12": [
+"11 px: „passt zu dir · Stress −6“",
+"7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Das Wrack am Tor 1:31",
+"file": "137-detail-das-wrack-am-tor-1-31.webp",
+"V": {
+"D2": [
+"übereinander: Zusagen Du schickst, was erbeten ist. Os | Absagenpasst zu dir · Stress −6 Das bric 6.0 px",
+"GILDE: GEMEINSAMES | GILDE: CHAT 6.0 px",
+"GILDE: CHAT | FLOTTEN 6.0 px",
+"übereinander: GILDE: GEMEINSAMES | LEXIKON: GILDE 6.0 px"
+],
+"D12": [
+"11 px: „passt zu dir · Stress −6“",
+"7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Ausschreitungen auf Golgatha",
+"file": "138-detail-ausschreitungen-auf-golgatha.webp",
+"V": {
+"D2": [
+"übereinander: Volksherrschaft zulassengegen dein Wesen | Einen Ständerat einsetzenpasst zu dir ·  6.0 px",
+"übereinander: Einen Ständerat einsetzenpasst zu dir ·  | Mit Truppen niederschlagenpasst zu dir · 6.0 px",
+"GOLGATHA ÖFFNEN | HOF UND POLITIK: WELTEN 6.0 px",
+"HOF UND POLITIK: BERATER | LEXIKON: HOF UND POLITIK 6.0 px",
+"übereinander: GOLGATHA ÖFFNEN | HOF UND POLITIK: BERATER 6.0 px"
+],
+"D12": [
+"11 px: „gegen dein Wesen · Stres“",
+"7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+],
+"D16": [
+"Volksherrschaft zulassengegen dein Wesen · Rahmen 1.8:1",
+"Einen Ständerat einsetzenpasst zu dir ·  · Rahmen 1.8:1",
+"Mit Truppen niederschlagenpasst zu dir · · Rahmen 1.8:1"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Dein Kommandant",
+"file": "139-detail-dein-kommandant.webp",
+"V": {
+"D2": [
+"übereinander: Ein Fest am Hof geben −25 Stress. Kostet | Einige Tage zurückziehen −35 Stress. Der 6.0 px",
+"übereinander: Einige Tage zurückziehen −35 Stress. Der | Dich einem Vertrauten anvertrauen −12 St 6.0 px",
+"HOF UND POLITIK: THRONFOLGE | HÄUSER 6.0 px",
+"übereinander: HOF UND POLITIK: THRONFOLGE | LEXIKON: WESEN UND STRESS 6.0 px"
+],
+"D3": [
+"ANDERES WESEN PROBIEREN | STRESS +30 10.0 px",
+"STRESS +30 | STRESS AUF 0 10.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Erbstreit",
+"file": "140-detail-erbstreit.webp",
+"V": {
+"D2": [
+"übereinander: Die Thronfolge regeln Ein anerkannter Er | Auf die Bürger eingehen Welten mit Stimm 6.0 px",
+"übereinander: Auf die Bürger eingehen Welten mit Stimm | Mit Dynastie Nekh-Amun reden Ein Bündnis 6.0 px",
+"THRONFOLGE | ALLE HÄUSER 6.0 px",
+"ALLE HÄUSER | LEXIKON: ERBSTREIT 6.0 px"
+]
+},
+"axe": []
+},
+{
+"title": "Detail Haus Veyr",
+"file": "141-detail-haus-veyr.webp",
+"error": "Error: page.waitForTimeout: Target page, context or browser has been closed"
+},
+{
+"title": "Detail Glutsippe Askar",
+"file": "142-detail-glutsippe-askar.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Detail Hain von Thal",
+"file": "143-detail-hain-von-thal.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Detail Dynastie Nekh-Amun",
+"file": "144-detail-dynastie-nekh-amun.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Detail Brutmutter Skarr",
+"file": "145-detail-brutmutter-skarr.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Detail Vorlage: Geleit für den Aschenweg stellen",
+"file": "146-detail-vorlage-geleit-fuer-den-aschenweg-stellen.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Detail Vorlage: Wachflotte für Kestrel",
+"file": "147-detail-vorlage-wachflotte-fuer-kestrel.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Detail Vorlage: Spähposten bei 1:29",
+"file": "148-detail-vorlage-spaehposten-bei-1-29.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Detail Vorlage: Plasma-Lehre 4 vorziehen",
+"file": "149-detail-vorlage-plasma-lehre-4-vorziehen.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Detail Vorlage: Golgatha einen Ständerat anbieten",
+"file": "150-detail-vorlage-golgatha-einen-staenderat-anbieten.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Schieber zu",
+"file": "151-schieber-zu.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Schieber offen",
+"file": "152-schieber-offen.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Schieber - BRAUCHT DICH7",
+"file": "153-schieber-braucht-dich7.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Schieber - ZEITLEISTE",
+"file": "154-schieber-zeitleiste.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Schieber - FUNK",
+"file": "155-schieber-funk.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Schieber - BERICHTE",
+"file": "156-schieber-berichte.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Schieber - HEROLD",
+"file": "157-schieber-herold.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Schieber - UNIVERSUM",
+"file": "158-schieber-universum.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+},
+{
+"title": "Auswahl Einfluss",
+"file": "159-auswahl-einfluss.webp",
+"error": "Error: page.goto: Target page, context or browser has been closed"
+}
+]
+}
