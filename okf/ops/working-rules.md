@@ -42,3 +42,9 @@ node scripts/source-check.ts okf origin/main
   links an issue with a „Geklärt“ comment, or carries the label `kein-issue`
   for CI and docs only. The assistant merges its own pull requests after a
   green CI Gate, as in nova-imperium (O4 there).
+
+# Release and image
+
+* **[E]** No release, no tags and no Docker image as long as V3 is only the
+  study; nova-polis gets the rulesets of nova-imperium only. A later image
+  would be `ghcr.io/nova-imperium-game/nova-polis` (owner, 2026-12-09).
