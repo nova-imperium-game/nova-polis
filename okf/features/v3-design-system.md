@@ -1,7 +1,7 @@
 ---
 type: Specification
 title: Design system of v3 - rules with a deterministic test each
-description: The rules for buttons (size, spacing, order, number), labels, duplicated information, type sizes and map layers of the v3 interface, each with its source, its limit and the deterministic test that finds the places which break it, and the result of running the tests on the v3 study.
+description: Entry page of the v3 design system - structure (tokens, components, catalogue), sources, the rules D1 to D25 with their deterministic tests, and the result of the tests on the v3 study.
 tags: [v3, design, interface, testing]
 status: draft
 ---
@@ -26,6 +26,22 @@ system.
 **[E]** (owner, 2026-12-09) Lines on the star map scale their opacity
 with the zoom: a slightly closer zoom must not show them at full
 brightness at once. A deterministic test covers this.
+
+**[E]** (owner, 2026-12-09) The design system follows established
+practice in full: the gaps to WCAG 2.2 are closed with rules, design
+tokens use the format of the W3C Design Tokens Community Group, every
+component gets its own page, the components are ordered by Atomic
+Design, and the study gets a clickable catalogue page of its components.
+
+## 0. Structure
+
+* [Tokens](/design/tokens.md): colours, type, spacing, sizes, durations
+  in `design/tokens.tokens.json` (DTCG 2025.10).
+* [Component inventory](/design/inventory.md): the components by Atomic
+  Design level, one page each, and the measured inventory of the study.
+* Catalogue: the window „Bauteilkatalog“ in the study shows every
+  component in its variants and states (menu, all stages) **[V]**.
+* Rules D1 to D24 below, each with its test.
 
 All limits below are proposals **[V]** unless a source sets them. The
 tests live with the study (project files, `v3-studie/metrik/`):
@@ -56,6 +72,20 @@ stage of the study.
   dialogs and at the left on full pages; a destructive action that is
   not the main step uses a low-emphasis danger style.
   [Carbon: button usage](https://carbondesignsystem.com/components/button/usage)
+* WCAG 2.2 further success criteria used by D15 to D24: 1.4.3 Contrast
+  (Minimum), 1.4.11 Non-text Contrast, 1.4.1 Use of Color, 2.1.1
+  Keyboard, 2.4.3 Focus Order, 2.4.7 Focus Visible, 2.4.11 Focus Not
+  Obscured (Minimum), 4.1.2 Name, Role, Value, 1.4.10 Reflow, 1.4.12
+  Text Spacing, 1.4.13 Content on Hover or Focus, 2.3.3 Animation from
+  Interactions (AAA). [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+* WCAG 3 is a working draft
+  ([March 2026](https://www.w3.org/WAI/news/2026-03-03/wcag3)) and is
+  not used as a source.
+* ARIA Authoring Practices, patterns „Tabs“ and „Dialog (Modal)“, for the
+  roles of D23. [APG](https://www.w3.org/WAI/ARIA/apg/patterns/)
+* Design Tokens Format Module 2025.10 (DTCG), Atomic Design (Frost),
+  „Documenting Components“ (EightShapes): see
+  [tokens](/design/tokens.md) and [inventory](/design/inventory.md).
 * Nielsen Norman Group, „OK-Cancel or Cancel-OK?“: following one
   convention matters more than the order itself; a label says what the
   action does instead of „OK“; the most common choice is the default,
@@ -80,6 +110,17 @@ stage of the study.
 | D12 | Type | no text under 12 pixels; at most 6 type sizes in a view | own scale **[V]** | computed font size of every visible text |
 | D13 | Opacity over zoom | no map layer changes its opacity by more than 0.2 in one zoom step (factor 1.1); it is 0 outside its range | owner | `zoomtest.js` over six layers |
 | D14 | Accessibility | no serious or critical finding of WCAG 2.2 AA | WCAG | axe-core in the scenario measure |
+| D15 | Text contrast | text at least 4.5:1 to its background, large text (24 px, or 18.7 px bold) 3:1 | WCAG 1.4.3 | computed colour against the effective background of every visible text **[V]** |
+| D16 | Control contrast | the boundary of a control, its state marks and the focus ring at least 3:1 to the neighbouring colour | WCAG 1.4.11 | border colour of every control against its background; colour change between states **[V]** |
+| D17 | Focus | every control shows a focus mark of at least 2 px and 3:1, and the focused control is not hidden by a window, the band or a bar | WCAG 2.4.7, 2.4.11 | press Tab through every view, compare the style before and after focus, check the box is in view and not covered (`elementFromPoint`) **[V]** |
+| D18 | Keyboard | every action is reachable and usable by keyboard; no clickable element without a button role and `tabindex`; Escape closes the top window or dialog | WCAG 2.1.1, 2.4.3 | list elements with click handlers or `data-n` that are not focusable; Tab order follows the reading order **[V]** |
+| D19 | Motion | with `prefers-reduced-motion: reduce` no sheen, pop or drift runs longer than 0.2 s | WCAG 2.3.3, own | emulate reduced motion, read `document.getAnimations()` **[V]** |
+| D20 | Tokens only | every computed colour, font size, spacing and border width of a control is a token value; canvas and SVG of the map are exempt | DTCG, own **[V]** | inventory against `design/tokens.tokens.json` |
+| D21 | Components only | every control belongs to a component of the inventory (class or role) | Atomic Design, own **[V]** | inventory: kinds not in the component list |
+| D22 | States | every component shows default, hover, focus, active, disabled and, where it has one, selected; disabled and selected differ by more than colour | WCAG 1.4.1, Carbon | the catalogue page, one screenshot per state **[V]** |
+| D23 | Name, role, value | every control has an accessible name; tabs use `tablist`/`tab`/`aria-selected`, toggles `aria-pressed`, dialogs `dialog` with a name | WCAG 4.1.2, APG | accessibility tree of every view; axe rules of 4.1.2 **[V]** |
+| D24 | Reflow and spacing | at 320 CSS pixels width and with the text spacing of 1.4.12 no content is cut off and nothing scrolls sideways except the map | WCAG 1.4.10, 1.4.12 | viewport 320 × 640 and injected text spacing, look for `scrollWidth > clientWidth` and clipped text **[V]** |
+| D25 | Hover content | a tooltip can be dismissed with Escape, stays while the pointer is on it and until it is dismissed | WCAG 1.4.13 | hover, move onto the tooltip, press Escape **[V]** |
 
 Scale **[V]**: spacing 4, 8, 12, 16, 24, 32; button heights 44 (main,
 phone), 34 (small, desktop), 30 to 40 (icon buttons); type 12, 13, 14,
@@ -122,6 +163,10 @@ duplicate the owner pointed at („eskaliert aus einer Forderung“ twice in
 the uprising window) was found by D9 in the scenario measure and is
 removed.
 
+Rules D15 to D25 (added 2026-12-09) have no test code yet; the tests are
+written before the study is changed (owner, 2026-12-09, see the
+[log](/log/2026-12-09-v3-design-system-standards.md)).
+
 ## 4. Open
 
 * **[U]** The limits marked [V] (grid of 4, at most 3 in a group, 7
@@ -133,6 +178,8 @@ removed.
 * **[U]** Where the main button stands in a row (right end proposed).
 * **[U]** D9 works on word sequences; the same fact in different words
   is not found.
+* **[U]** The limits of D15 to D25 follow WCAG 2.2 AA; D19 goes beyond
+  AA. The component tier of the tokens is not in the file yet.
 * **[U]** For the game itself the same rules can run in the end-to-end
   gate of the CI; that is a deterministic test of the game code and
   belongs to the build of v3, not to the study.
