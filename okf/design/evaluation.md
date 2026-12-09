@@ -121,3 +121,9 @@ Seen by looking at the images, not by a script:
 * **[U]** D17 checks that the style changes on focus, not that the
   change is visible enough (2.4.11, 2.4.13).
 * **[U]** Whether 44 pixels (D1) applies to the tablet.
+* **[E]** (owner, 2026-12-09) Whether the click paths are optimal is
+  checked later, as a step of its own after the fixes. **[U]** Note: the
+  `steps` of the screenshot manifests are technical shortcuts (they call
+  `openWin` and `dtopen` directly); the paths a player clicks are those
+  of the scenarios (`metrik/szenarien.js`, clicks counted by
+  `messen.js`), and that check should start from them.
