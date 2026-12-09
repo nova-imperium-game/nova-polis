@@ -440,7 +440,7 @@
         id,
         role,
         label,
-        description: tipText.replace('|', ': '),
+        description: tipText.includes('|') ? tipText.slice(0, tipText.indexOf('|')) + ': ' + tipText.slice(tipText.indexOf('|') + 1) : tipText,
         enabled: !el.disabled && el.getAttribute('aria-disabled') !== 'true',
         value: 'value' in el && el.type !== 'button' ? el.value : undefined,
         screen: { x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height / 2) },

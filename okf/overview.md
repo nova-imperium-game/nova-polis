@@ -24,9 +24,10 @@ nova-imperium.
 
 # Legend of the markers
 
-* **[E]** Decision: explicitly confirmed by the owner, with its source in
-  the form `**[E]** (owner, YYYY-MM-DD)`.
-* **[V]** Proposal: added by the assistant, not confirmed. The owner reviews
-  it in the pull request.
-* **[U]** Unverified or open: a claim or question that must be checked or
-  decided.
+| Marker | Meaning |
+|---|---|
+| E | Decision: explicitly confirmed by the owner, with its source in the form `(owner, YYYY-MM-DD)` |
+| V | Proposal: added by the assistant, not confirmed; the owner reviews it in the pull request |
+| U | Unverified or open: a claim or question that must be checked or decided |
+
+Each marker is written in square brackets in the pages.

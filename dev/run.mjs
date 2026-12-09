@@ -38,7 +38,7 @@ export async function openStudy(options = {}) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   // The study loads web fonts from the network; they are not needed.
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.route(/^https:\/\/fonts\.(?:googleapis|gstatic)\.com\//, (r) => r.abort());
   const dir = mkdtempSync(path.join(tmpdir(), 'nova-study-'));
   const file = path.join(dir, 'index.html');
   writeFileSync(file, injectBridge(readFileSync(STUDY, 'utf8')));

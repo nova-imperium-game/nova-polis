@@ -61,7 +61,7 @@ module.exports=[
 {id:'bericht-lesen',req:['S13'],ideal:3,t:'Auspex-Bericht lesen',st:12,steps:[{q:'#lage .lline .lmain',w:800},{c:'^BERICHTE$',in:'#lage .ltabs',w:600},{c:'Auspex-Bericht Eisenfall',in:'#lage .lbody',w:1000},{c:'^BERICHT ÖFFNEN$',in:'#lage .lbody',w:1200}],surf:W,
  fx:[['Rohstoffe dort',/Adamant/],['Flotte dort',/Flotte|Schiffe/],['Verteidigung dort',/Verteidigung|Lichtlanze/],['Alter',/vor \d/],['Was ich damit tun kann',/Angreifen|Angriff/]],act:/Angreifen|Angriff|Simul/i},
 {id:'lager-voll',req:['S78'],ideal:1,t:'Kestrel: Promethium-Lager läuft voll',st:12,steps:[{c:'^Kestrel',in:'#strip',w:900}],surf:W,
- fx:[['Stand und Grenze',/Promethium[\s\S]{0,40}\d/],['Wann voll',/voll in|läuft voll|Lager voll/i],['Abhilfe',/Gewölbe|verschicken|Versorgungsflug|Reichslager/i]],act:/^Verschicken|Gewölbe ausbauen/i},
+ fx:[['Stand und Grenze',/Promethium[\s\S]{0,40}\d/],['Wann voll',/voll in|läuft voll|Lager voll/i],['Abhilfe',/Gewölbe|verschicken|Versorgungsflug|Reichslager/i]],act:/(?:^Verschicken)|(?:Gewölbe ausbauen)/i},
 {id:'ring-ausbauen',req:['S24'],ideal:1,t:'Verteidigungsring von Nox ausbauen',st:12,steps:[{q:'#z-home',w:2500},{hit:{t:'dring',id:'1:27:9'},w:900}],surf:'#sel',
  fx:[['Stufe',/Stufe \d von/],['Wert heute',/Verteidigungswert/],['Nächste Stufe ab',/nächste Stufe ab/],['Was ihn wachsen lässt',/Lichtlanzen/]],act:/Verteidigung ausbauen/},
 {id:'mutterschiff',req:['S8'],ideal:2,t:'Mutterschiff verlegen',st:12,steps:[{win:'mutter'}],surf:W,
