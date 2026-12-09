@@ -2358,3 +2358,60 @@ occupier.
   standing, a payment, a treaty); what happens to the old seat world
   that stays occupied; whether the bonus falls away when the ruler is
   absent for long; whether neglected other worlds envy the seat.
+
+## 86. Empire overview: tables for comparing, for advanced players
+
+**[E]** (owner, 2026-12-09) The game gets more of a spreadsheet, as EVE
+Online and other 4X games have it: quick, sober information about the
+whole realm at one glance, without fuss, with many numbers, comparing
+and filtering.
+
+**[E]** (owner, 2026-12-09) The proposals follow the new design system.
+
+**[E]** (owner, 2026-12-09) The tables are for advanced players. The
+player opens them on purpose; everywhere else the information stays
+focused on its context. The tables are meant for comparing, and a dense
+table is not overloaded when comparing is the purpose of the window.
+This is an exception to the rule that views are not overloaded.
+
+* **[V]** One window „Reichsübersicht“ in the group „Reich“ with five
+  tabs: Welten (inhabitants, living space, mood, order, output per hour
+  of each resource, ships, defence, seat, message), Rohstoffe (one row
+  per world and resource: stock, storage, fill level, output per hour,
+  time until full), Flotten (place, ships, stance, target priority,
+  commander, level, loyalty, supply), Häuser (head, standing, reputation,
+  worlds, fleet strength, seat, wish) and Forschung (kind, state,
+  requirements, on the way to the goal). Every value is read from the
+  state of the study; the table invents no number of its own.
+* **[V]** Sorting by a click on the column head (ascending, descending,
+  off, shown by an arrow and `aria-sort`), one filter field per tab over
+  all cells, a column choice per tab (separate for the phone), and a sum
+  row under the visible rows (sum, or mean marked Ø, or a count).
+  Critical values (mood under 40, fill level from 90 %, full within 24
+  hours, loyalty under 40, no supply, reputation under 30) are red and
+  bold, so they differ by more than colour.
+* **[V]** Every row leads to its object: a world to the map with the
+  selection card, a house to its seat system, a fleet to „Flotten und
+  Kommandeure“, a research to the research window with that goal. The
+  name is a button for the keyboard; a click anywhere in the row does the
+  same. Nothing is drawn over the map.
+* **[V]** On the phone a tab shows at most four columns by default (name
+  and three key values) so that nothing scrolls sideways; more columns
+  can be chosen and then scroll inside the table only. Targets are 44
+  pixels high there.
+* **[V]** The window opens from stage 3, when there is more than one
+  world to compare (progressive disclosure).
+* **[V]** Consequences in other systems: none of the game. The table
+  only reads; every change elsewhere (seat moved, resources spent,
+  supply route laid) shows at once in an open table. The interplay tests
+  Z24 to Z26 check this, the regression test `tests/rt.js` checks tabs,
+  values, sorting, filter, sum row, column choice, row to object, target
+  size and no sideways scrolling on desktop and phone, and the scenario
+  `reich-vergleich` measures the way to the world with the worst mood.
+  The table is a new component of the design system,
+  [data table](/design/components/data-table.md).
+* **[U]** Comparison over time (change against last week) needs a
+  history of values that the study does not keep; saved views across
+  sessions, an export as CSV and formulas are not built. Whether
+  diplomacy needs more columns (treaties, war state) once those systems
+  exist.

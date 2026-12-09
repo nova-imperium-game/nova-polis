@@ -85,7 +85,8 @@
     "S82": "One ground war, tidy views, goods and buildings as one",
     "S83": "Influence along routes, visible consequences, the world shows its systems",
     "S84": "Map lines by kind, pirate areas, opacity by zoom, and every scenario names a requirement",
-    "S85": "The seat of the ruler gives its world a mood bonus that moves with the seat, costs resources, is locked after a move and turns negative under occupation"
+    "S85": "The seat of the ruler gives its world a mood bonus that moves with the seat, costs resources, is locked after a move and turns negative under occupation",
+    "S86": "Empire overview as tables for advanced players: compare, sort, filter, choose columns, sum row, each row leads to its object"
   },
   "ausnahmen": {
     "S2": "Aussehen der Sterntypen, keine Entscheidung und keine Frage des Spielers",

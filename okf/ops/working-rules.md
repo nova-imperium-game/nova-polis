@@ -16,6 +16,9 @@ Taken over from the hand-over of the V3 interface study (owner, 2026-12-09).
 * **[E]** Show, don't tell. Everything on the map is clickable. No overlays
   on the map. Decisions get their own detail windows. Views are not
   overloaded (owner, 2026-12-09).
+* **[E]** Tables for comparing are an intended exception for advanced
+  players: the player opens them on purpose, and density is the purpose
+  of such a window (owner, 2026-12-09; ideas section 86).
 * **[E]** Every decision names its consequences in other systems at the
   place of the decision (owner, 2026-12-09).
 * **[E]** After every change of the study it is published again

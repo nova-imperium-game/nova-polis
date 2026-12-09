@@ -114,4 +114,6 @@ module.exports=[
  fx:[['Haltung',/Haltung/],['Versorgung',/versorgt/],['Kommandeur',/Kommandeur/],['Treue',/Treue/],['Folge',/Rückzug bei Verlusten/]],act:/RAUBZUG|GELEIT/},
 {id:'astronomie',req:['S3'],ideal:3,t:'Dyson-Schwarm: nächste Stufe bauen',st:12,steps:[{win:'astro'}],surf:W,
  fx:[['Stand',/Stufe \\d von 5/],['Nutzen',/\\+20 % Energie/],['Nebenwirkung',/dunkler/],['Kosten',/\d+\.\d{3} (Adamant|Psikristall)|\d+k/],['Dauer',/\d+ (Std|h|Tage|T)\b/]],act:/STUFE BAUEN/},
+{id:'reich-vergleich',req:['S86'],ideal:2,t:'Reich vergleichen: die Welt mit der schlechtesten Stimmung finden und auf der Karte zeigen',st:12,steps:[{win:'tabellen'},{c:'^STIMMUNG',in:W}],surf:W,
+ fx:[['Stimmung je Welt',/STIMMUNG/i],['Einwohner',/EINWOHNER/i],['Ertrag',/ADAMANT\/H/i],['Summe und Mittel',/Ø \d+/],['Sortierung',/▲|▼/]],act:/^Golgatha$/i},
 ];

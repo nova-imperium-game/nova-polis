@@ -1,0 +1,82 @@
+/* ====== jsZ54: Reichsübersicht. Tabellen für Fortgeschrittene: schnell und nüchtern vergleichen, sortieren, filtern, Spalten wählen, Summenzeile. Jede Zeile führt zum Objekt (Eigner, 2026-12-09). Ausnahme von „Ansichten nicht überladen“: die Dichte ist der Zweck dieses Fensters. Werte kommen aus dem Zustand der Studie [V] ====== */
+{const st=document.createElement('style');st.textContent=`
+.rt-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.rt-tools .nform{flex:1 1 200px;display:flex}.rt-tools .nform input{width:100%;min-height:36px}
+.rt-count{font-size:13px;color:var(--dim);white-space:nowrap}
+.rt-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin:0 0 8px;padding:8px;border:1px solid var(--gold-lo);background:var(--box)}
+.rt-cols[hidden]{display:none}
+.rt .chip2{margin:0;width:100%;min-height:36px;text-align:left;border-color:var(--gold-lo)}
+.rt .chip2[aria-pressed=true]::before{content:"✓ "}
+.rt-wrap{max-width:100%;overflow-x:auto}
+.rtab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.rtab th{font-family:var(--head);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:500;text-align:left;border-bottom:1px solid var(--gold-lo);padding:0;white-space:nowrap}
+.rtab th.n{text-align:right}
+.rtab th button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:28px;padding:6px 8px;cursor:pointer;text-align:inherit}
+.rtab th button:hover{color:var(--gold-hi)}.rtab th button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:-2px}
+.rtab th[aria-sort] button{color:var(--gold-hi)}
+.rtab td{padding:2px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rtab td.n{text-align:right;white-space:nowrap}
+.rtab tbody tr{cursor:pointer}.rtab tbody tr:hover td{background:var(--box2)}
+.rtab td.bad{color:var(--red);font-weight:600}
+.rtab .rtgo{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:28px;padding:0;cursor:pointer;color:var(--gold-hi);text-decoration:underline;text-underline-offset:3px}
+.rtab .rtgo:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.rtab tfoot td{border-top:1px solid var(--gold-lo);border-bottom:0;color:var(--txt);font-weight:600}
+@media(max-width:760px){.rt-tools .nform input,.rt-tools .btn{min-height:44px}.rtab th{white-space:normal}.rtab th button,.rtab .rtgo{min-height:44px}.rtab td{padding:0 6px}}`;document.head.appendChild(st)}
+const RT_TABS=[['welten','Welten'],['rohstoffe','Rohstoffe'],['flotten','Flotten'],['haeuser','Häuser'],['forschung','Forschung']];
+NV.rt=NV.rt||{sort:{},cols:{},q:{},open:false};
+const rtPct=v=>Math.round(v)+' %',rtSum=k=>R=>R.reduce((a,r)=>a+(+r[k]||0),0),rtAvg=k=>R=>R.length?Math.round(R.reduce((a,r)=>a+(+r[k]||0),0)/R.length):0;
+const rtGo=(kind,id,txt)=>`<button class="rtgo" data-n="rtgo" data-a="${kind}:${id}" ${tip(txt,kind==='pl'?'Auf der Karte zeigen':kind==='sys'?'System auf der Karte zeigen':'Fenster öffnen')}>${esc(txt)}</button>`;
+/* Spalten: k Schlüssel, n Kopf, num Zahl (rechts, sortiert nach Wert), f Anzeige, sum Fußzeile (Funktion über die sichtbaren Zeilen), d auf dem Desktop an, m auf dem Handy an, bad kritischer Wert */
+const RT_DEF={
+ welten:{rows:()=>{const R=typeof wrCalc==='function'?wrCalc():{pop:{}};return WORLDS.filter(w=>!(NV.hs&&NV.hs.lost&&NV.hs.lost[w.id])).map(w=>({id:w.id,name:w.name,go:rtGo('pl',w.pl?w.pl.id:w.ref,w.name),ref:w.ref,pop:Math.round((R.pop[w.id]||0)*10)/10,cap:(NV.wr&&NV.wr.cap[w.id])||0,mood:PO.w[w.id]?PO.w[w.id].m:0,gov:PO.w[w.id]&&POF[PO.w[w.id].f]?POF[PO.w[w.id].f][0]:'–',ad:Math.round(w.rate.ad*3600),ps:Math.round(w.rate.ps*3600),pr:Math.round(w.rate.pr*3600),ships:Object.values(w.ships||{}).reduce((a,b)=>a+b,0),def:w.def||0,seat:typeof PHOME!=='undefined'&&PHOME.id===w.id?'Sitz':'',hint:w.hint||''}))},
+  cols:[{k:'name',n:'Welt',f:r=>r.go,d:1,m:1,sum:R=>R.length+' Welten'},{k:'ref',n:'Lage',d:1},{k:'pop',n:'Einwohner Mio',num:1,d:1,m:1,f:r=>r.pop.toLocaleString('de-DE'),sum:R=>(Math.round(rtSum('pop')(R)*10)/10).toLocaleString('de-DE')},{k:'cap',n:'Wohnraum Mio',num:1,sum:rtSum('cap')},
+   {k:'mood',n:'Stimmung',num:1,d:1,m:1,bad:r=>r.mood<40,sum:R=>'Ø '+rtAvg('mood')(R)},{k:'gov',n:'Ordnung',d:1},{k:'seat',n:'Herrschersitz'},
+   {k:'ad',n:'Adamant/h',num:1,d:1,sum:rtSum('ad')},{k:'ps',n:'Psikristall/h',num:1,d:1,sum:rtSum('ps')},{k:'pr',n:'Promethium/h',num:1,d:1,sum:rtSum('pr')},
+   {k:'ships',n:'Schiffe',num:1,d:1,m:1,sum:rtSum('ships')},{k:'def',n:'Abwehr',num:1,sum:rtSum('def')},{k:'hint',n:'Meldung'}]},
+ rohstoffe:{rows:()=>WORLDS.filter(w=>!(NV.hs&&NV.hs.lost&&NV.hs.lost[w.id])).flatMap(w=>ECOK.map(k=>{const v=w.res[k],c=w.cap[k],r=w.rate[k]*3600,h=v>=c?0:r>0?(c-v)/r:Infinity;return{id:w.id+':'+k,name:w.name,go:rtGo('pl',w.pl?w.pl.id:w.ref,w.name),res:RSN[k],v:Math.round(v),c:Math.round(c),fill:c?Math.round(v/c*100):0,rate:Math.round(r),full:h}})),
+  cols:[{k:'name',n:'Welt',f:r=>r.go,d:1,m:1,sum:R=>R.length+' Zeilen'},{k:'res',n:'Rohstoff',d:1,m:1},{k:'v',n:'Bestand',num:1,d:1,m:1,sum:rtSum('v')},{k:'c',n:'Lager',num:1,d:1,sum:rtSum('c')},
+   {k:'fill',n:'Füllstand',num:1,d:1,f:r=>rtPct(r.fill),bad:r=>r.fill>=90,sum:R=>{const c=rtSum('c')(R);return 'Ø '+rtPct(c?rtSum('v')(R)/c*100:0)}},{k:'rate',n:'Ertrag/h',num:1,d:1,sum:rtSum('rate')},
+   {k:'full',n:'Voll in',num:1,d:1,m:1,f:r=>r.full===0?'voll':r.full===Infinity?'–':r.full<48?Math.round(r.full)+' h':Math.round(r.full/24)+' T',bad:r=>r.full<24}]},
+ flotten:{rows:()=>(typeof FL3==='undefined'?[]:FL3).map(f=>{const s=flSup(f),c=f.cmd;return{id:f.id,name:f.n,go:rtGo('fl',f.id,f.n),at:f.at,ships:f.ships,st:STN[f.st][0],pri:FPRI[f.pri][0],cmd:c?c.p:'Marschall',lv:c?c.lv:0,loy:c?flLoy(c):0,sup:s[0]==='ok'?'versorgt':'ohne Nachschub',supok:s[0]==='ok'}}),
+  cols:[{k:'name',n:'Flotte',f:r=>r.go,d:1,m:1,sum:R=>R.length+' Flotten'},{k:'at',n:'Ort',d:1},{k:'ships',n:'Schiffe',num:1,d:1,m:1,sum:rtSum('ships')},{k:'st',n:'Haltung',d:1},{k:'pri',n:'Zielvorrang'},
+   {k:'cmd',n:'Kommandeur',d:1},{k:'lv',n:'Stufe',num:1,d:1,f:r=>r.lv||'–'},{k:'loy',n:'Treue',num:1,d:1,f:r=>r.cmd==='Marschall'?'–':r.loy,bad:r=>r.cmd!=='Marschall'&&r.loy<40},{k:'sup',n:'Nachschub',d:1,m:1,bad:r=>!r.supok}]},
+ haeuser:{rows:()=>(typeof hsKnown==='function'?hsKnown():[]).map(h=>({id:h.id,name:h.n,go:rtGo('sys',h.seat,h.n),lead:h.lead,st:HSNM[hsSt(h)]||hsSt(h),pop:hsPop(h),w:h.w,fl:h.fl,seat:h.seat,want:h.want})),
+  cols:[{k:'name',n:'Haus',f:r=>r.go,d:1,m:1,sum:R=>R.length+' Häuser'},{k:'lead',n:'Oberhaupt'},{k:'st',n:'Stand',d:1,m:1},{k:'pop',n:'Ansehen',num:1,d:1,m:1,bad:r=>r.pop<30,sum:R=>'Ø '+rtAvg('pop')(R)},
+   {k:'w',n:'Welten',num:1,d:1,sum:rtSum('w')},{k:'fl',n:'Flottenstärke',num:1,d:1,sum:rtSum('fl')},{k:'seat',n:'Sitz',d:1},{k:'want',n:'Will'}]},
+ forschung:{rows:()=>{const g=anc(S.goal||'pl');return RN.map(n=>({id:n.id,name:n.n,go:rtGo('rs',n.id,n.n),kind:n.kind==='ship'?'Schiff':n.kind==='bld'?'Gebäude':'Wissen',st:n.done?'erforscht':rsBusy(n)?'läuft':rsReady(n)?'bereit':'gesperrt',req:(n.req||[]).map(r=>RN.find(x=>x.id===r).n).join(', ')||'–',goal:g.has(n.id)?'ja':''}))},
+  cols:[{k:'name',n:'Forschung',f:r=>r.go,d:1,m:1,sum:R=>R.length+' Forschungen'},{k:'kind',n:'Art',d:1},{k:'st',n:'Stand',d:1,m:1},{k:'req',n:'Braucht',d:1},{k:'goal',n:'Auf dem Weg zum Ziel',d:1}]}};
+function rtCols(tab){const D=RT_DEF[tab].cols,on=NV.rt.cols[tab+(mobile()?':m':'')];return D.filter(c=>c.k==='name'||(on?on.includes(c.k):mobile()?c.m:c.d))}
+function rtRows(tab){const D=RT_DEF[tab],rows=D.rows(),s=NV.rt.sort[tab];if(!s)return rows;const c=D.cols.find(x=>x.k===s[0]);if(!c)return rows;
+ return rows.slice().sort((a,b)=>{const x=a[c.k],y=b[c.k];const r=c.num?(x===Infinity?1e15:+x)-(y===Infinity?1e15:+y):String(x).localeCompare(String(y),'de');return (r||String(a.name).localeCompare(String(b.name),'de'))*s[1]})}
+const rtCell=(c,r)=>{const v=c.f?c.f(r):esc(typeof r[c.k]==='number'&&c.num?nf(r[c.k]):String(r[c.k]));return `<td class="${c.num?'n':''}${c.bad&&c.bad(r)?' bad':''}">${v}</td>`};
+const rtFoot=(cols,rows)=>`<tr>${cols.map(c=>{const v=c.sum?c.sum(rows):'';return `<td class="${c.num?'n':''}">${typeof v==='number'?nf(v):esc(String(v))}</td>`}).join('')}</tr>`;
+function rtMatch(r,q){if(!q)return true;q=q.toLowerCase();return Object.values(r).some(v=>typeof v!=='object'&&String(v).toLowerCase().includes(q)&&!/^</.test(String(v)))}
+function bTabellen(w){const tab=RT_TABS.some(t=>t[0]===w.tab)?w.tab:'welten',cols=rtCols(tab),q=NV.rt.q[tab]||'',all=rtRows(tab),rows=all.filter(r=>rtMatch(r,q)),s=NV.rt.sort[tab],D=RT_DEF[tab].cols;
+ const tabs=`<div class="tabsw ntabs">${RT_TABS.map(t=>`<button data-wtab="${t[0]}" aria-current="${tab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+ const tools=`<div class="rt-tools"><span class="nform"><input type="search" data-rtq="${tab}" value="${esc(q)}" placeholder="Filtern, z. B. Nox oder Promethium" aria-label="Zeilen filtern"></span><span class="rt-count" aria-live="polite">${rows.length} von ${all.length}</span><button class="btn small" data-n="rtcols" aria-expanded="${!!NV.rt.open}" aria-controls="rt-cols-${tab}">Spalten ${cols.length} von ${D.length}</button></div>`;
+ const pick=`<div class="rt-cols" id="rt-cols-${tab}" ${NV.rt.open?'':'hidden'}>${D.filter(c=>c.k!=='name').map(c=>`<button class="chip2" data-n="rtcol" data-a="${tab}:${c.k}" aria-pressed="${cols.includes(c)}">${esc(c.n)}</button>`).join('')}</div>`;
+ const head=`<tr>${cols.map(c=>`<th scope="col" class="${c.num?'n':''}" ${s&&s[0]===c.k?`aria-sort="${s[1]>0?'ascending':'descending'}"`:''}><button data-n="rtsort" data-a="${tab}:${c.k}" ${tip('Sortieren nach '+c.n,'Klick sortiert, zweiter Klick dreht die Reihenfolge, dritter hebt sie auf.')}>${esc(c.n)}${s&&s[0]===c.k?`<span aria-hidden="true"> ${s[1]>0?'▲':'▼'}</span>`:''}</button></th>`).join('')}</tr>`;
+ const body=rows.length?rows.map(r=>`<tr data-rtrow="${esc(r.id)}">${cols.map(c=>rtCell(c,r)).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="note">Keine Zeile passt zum Filter.</td></tr>`;
+ return tabs+tools+pick+`<div class="rt-wrap"><table class="rtab" data-rttab="${tab}"><caption class="sr-only" style="position:absolute;left:-9999px">${RT_TABS.find(t=>t[0]===tab)[1]} deines Reiches</caption><thead>${head}</thead><tbody>${body}</tbody><tfoot>${rtFoot(cols,rows)}</tfoot></table></div>`}
+WT.tabellen={ic:'reports',w:940,h:640,title:()=>'Reichsübersicht',body:w=>`<div class="rt">${bTabellen(w)}</div>`};
+MDESC.tabellen='Tabellen zum Vergleichen: Welten, Rohstoffe, Flotten, Häuser, Forschung';
+SUNL.tabellen=[3,'Die Reichsübersicht vergleicht deine Welten und Flotten. Sie öffnet sich, sobald es mehr als eine Welt zu vergleichen gibt.'];
+{const g=MGRP.find(x=>x[0]==='REICH');if(g&&!g[1].includes('tabellen'))g[1].splice(1,0,'tabellen')}
+NACT.rtsort=a=>{const[tab,k]=a.split(':'),s=NV.rt.sort[tab];NV.rt.sort[tab]=!s||s[0]!==k?[k,1]:s[1]>0?[k,-1]:null;refreshWin('tabellen')};
+NACT.rtcols=()=>{NV.rt.open=!NV.rt.open;refreshWin('tabellen')};
+NACT.rtcol=a=>{const[tab,k]=a.split(':'),key=tab+(mobile()?':m':''),cur=rtCols(tab).map(c=>c.k);NV.rt.cols[key]=cur.includes(k)?cur.filter(x=>x!==k):RT_DEF[tab].cols.map(c=>c.k).filter(x=>x===k||cur.includes(x));refreshWin('tabellen')};
+NACT.rtgo=a=>{const i=a.indexOf(':'),kind=a.slice(0,i),id=a.slice(i+1);
+ if(kind==='pl')return plGo(id);
+ if(kind==='sys'){const[g,s]=id.split(':').map(Number);if(mobile()){S.ptab='karte';renderPview();renderTabbar();S.wins.forEach(x=>x.min=true);renderWins()}return sysFly(g,s)}
+ if(kind==='fl')return openWin('flotten',{});
+ if(kind==='rs'){S.goal=id;return openWin('research',{})}};
+/* Filtern ohne neu zu zeichnen, damit das Feld den Fokus behält */
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.rtq)return;const tab=t.dataset.rtq;NV.rt.q[tab]=t.value;
+ const host=t.closest('.wb');if(!host)return;const all=rtRows(tab),rows=all.filter(r=>rtMatch(r,t.value)),ids=new Set(rows.map(r=>String(r.id)));
+ host.querySelectorAll('.rtab tbody tr[data-rtrow]').forEach(tr=>{tr.hidden=!ids.has(tr.dataset.rtrow)});const cols=rtCols(tab),tf=host.querySelector('.rtab tfoot');if(tf)tf.innerHTML=rtFoot(cols,rows);const n=host.querySelector('.rt-count');if(n)n.textContent=rows.length+' von '+all.length});
+/* Ganze Zeile anklickbar: führt wie der Name zum Objekt. Per Tastatur über den Namen. */
+document.addEventListener('click',e=>{const tr=e.target.closest&&e.target.closest('.rtab tbody tr[data-rtrow]');if(!tr||e.target.closest('button,a,input'))return;const b=tr.querySelector('.rtgo');if(b)b.click()});
+/* Die Tabelle zeigt immer den aktuellen Stand: ändert sich ein anderes Fenster, wird sie mit aufgefrischt */
+{const _rw=refreshWin;refreshWin=function(type){_rw(type);if(type&&type!=='tabellen'&&S.wins.some(w=>w.type==='tabellen'&&!w.min)){const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.rtq))_rw('tabellen')}}}
+NTIP.rtcols=['Spalten wählen','Blendet Spalten ein oder aus. Die Wahl gilt je Reiter und getrennt für das Handy.'];
+NTIP.rtcol=['Spalte ein- oder ausblenden','Zeigt diese Spalte in der Tabelle oder blendet sie aus.'];
