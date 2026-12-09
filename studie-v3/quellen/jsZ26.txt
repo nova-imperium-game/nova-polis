@@ -1,0 +1,108 @@
+/* ====== jsZ26: Kartenleiste aus einem Guss, Kartenfilter zum Auf- und Zuklappen, ablösbares Lage-Blatt (Eigner, 2026-12-07) ====== */
+function mfOff(k){return !!(NV.mf&&NV.mf[k]===false)}
+NV.mf=NV.mf||{};
+{const st=document.createElement('style');st.textContent=`
+#tl{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:0;background:var(--tint);border:1px solid var(--frame);box-shadow:0 4px 14px #0008;max-width:calc(100% - 80px)}
+#tl .zoomk{gap:0;order:0}
+#tl .zoomk .iconbtn{clip-path:none;border:0;border-right:1px solid var(--line);background:none;width:40px;height:40px}
+#tl .zoomk .iconbtn:hover{background:rgba(212,165,55,.12)}
+#tl .crumbs{order:1;background:none;border:0;border-right:1px solid var(--line);padding:0 8px;max-width:none;flex-wrap:nowrap;min-height:40px}
+#tl #hz{order:2;margin:0;border:0;background:none;box-shadow:none;clip-path:none;min-height:40px;padding:0 12px;color:var(--gold);font-size:12px;letter-spacing:.08em}
+#tl #hz:hover{background:rgba(212,165,55,.12)}#tl #hz::before,#tl #hz::after{display:none}
+@media(max-width:760px){#tl{max-width:calc(100% - 64px)}#tl .crumbs{border-right:0;flex:1 1 100%;order:3;border-top:1px solid var(--line);min-height:34px;overflow:hidden}#tl .zoomk .iconbtn{width:38px;height:38px}}
+#tr{align-items:flex-end;max-height:calc(100% - 140px)}
+.mfb{white-space:nowrap;min-height:40px}.mfb .n{color:#ffb4a2;margin-left:6px}
+.mfp{width:320px;max-width:calc(100vw - 24px);background:var(--tint);border:1px solid var(--frame);box-shadow:0 8px 24px #000a;padding:8px 10px 10px;overflow:auto;min-height:0}
+.mfp h4{margin:10px 0 4px;font-family:var(--head);font-size:11px;letter-spacing:.16em;color:var(--dim);font-weight:500}
+.mfp .pre{display:flex;gap:4px;flex-wrap:wrap}.mfp .pre .chip2{margin:0}
+.mfr{display:grid;grid-template-columns:20px 20px 1fr;gap:2px 8px;align-items:center;width:100%;background:none;border:0;border-top:1px solid #2a1f16;padding:6px 2px;text-align:left;color:var(--txt);cursor:pointer}
+.mfr:hover{background:rgba(212,165,55,.07)}.mfr b{font-family:var(--head);font-size:13px;letter-spacing:.03em;font-weight:500}.mfr small{grid-column:3;color:var(--dim);font-size:13px;line-height:1.25}
+.mfr .bx{width:16px;height:16px;border:1px solid var(--gold-lo);display:grid;place-items:center;font-size:12px;color:var(--gold-hi)}
+.mfr[aria-pressed=false]{opacity:.55}.mfr[aria-pressed=false] .bx{color:transparent}
+body.mfo #legend{display:none}
+@media(max-width:760px){.mfb .lb{display:none}.mfb{padding:0 10px}}
+.lline .ldet{flex:none}
+.lwt{margin:-10px -12px 0}.lwb{padding:6px 0 0;overflow:visible}
+`;document.head.appendChild(st)}
+{const z=$('#hz'),tl=$('#tl');if(z&&tl)tl.appendChild(z);const _h=hzRender;hzRender=function(){_h();const b=$('#hz'),t=$('#tl');if(b&&t&&b.parentNode!==t)t.appendChild(b)};const zi=$('#z-in'),zo=$('#z-out');if(zi&&zo)zi.parentNode.insertBefore(zo,zi);if(zi)zi.setAttribute('data-tip','Näher heran|Vom Universum bis auf die Oberfläche einer Welt.');if(zo)zo.setAttribute('data-tip','Weiter hinaus|Zeigt mehr Raum und weniger Einzelheiten.')}
+/* --- Filter --- */
+const MF=[
+ ['REICH',[
+  ['land','crown','Ländereien','Welches Gebiet im System zu welcher deiner Welten gehört.',5],
+  ['infl','influence','Einfluss','Korridore entlang deiner Routen und die Anteile aller Mächte als Ring um den Stern [V].',4],
+  ['sup','vault','Nachschub','Wie weit Häfen und Mutterschiffe deine Flotten versorgen.',2]]],
+ ['BEWEGUNG',[
+  ['fleets','fleet','Flotten und Flugrouten','Eigene, verbündete und gesichtete Flotten mit ihrem Weg.',2],
+  ['handel','scales','Handelsrouten und Konvois','Märkte, Routen und die Frachter darauf.',5],
+  ['abgabe','vault','Abgaben an das Reichslager','Konvois, die Abgaben deiner Welten zum Hauptplaneten bringen.',8],
+  ['tore','map','Sprungtore','Torringe und die festen Wege zwischen ihnen.',5]]],
+ ['RAUM',[
+  ['sites','star','Anomalien und Fundorte','Schwarze Löcher, Wurmlöcher, Ströme und Expeditionsorte.',4],
+  ['blk','warn','Hindernisse und Blockaden','Trümmerfelder, Stürme und gesperrte Passagen.',8],
+  ['fog','fog','Nebel des Krieges','Verhüllt, was du nicht selbst siehst oder aus Berichten kennst.',3]]],
+ ['ANDERE',[
+  ['guild','flag','Gilde','Namen der Mitglieder, Sammelpunkt und Kampfhitze.',3],
+  ['boerse','scales','Börsenangebote','Münzzeichen an Systemen, in denen jemand Rohstoffe anbietet.',4],
+  ['marks','flag','Eigene Markierungen','Was du selbst auf der Karte markiert hast.',1]]]];
+const MFK=[].concat(...MF.map(g=>g[1]));
+function mfGet(k){return k==='fog'?!!S.fog:k==='infl'?!!S.infl:k==='sup'?!!NV.supShow:k==='fleets'||k==='guild'||k==='boerse'?S.layers[k]!==false&&!!S.layers[k]:!mfOff(k)}
+function mfSet(k,v){if(k==='fog')S.fog=v;else if(k==='infl')S.infl=v;else if(k==='sup')NV.supShow=v?1:0;else if(k==='fleets'||k==='guild'||k==='boerse')S.layers[k]=v;else NV.mf[k]=v}
+const mfVis=()=>MFK.filter(r=>NV.stage>=r[4]||NV.showAll);
+const MFP={alles:['Alles',null],reich:['Mein Reich',['land','infl','fleets','abgabe','fog','marks']],krieg:['Krieg',['fleets','sup','tore','blk','fog','guild','infl','marks']],handel:['Handel',['handel','abgabe','tore','boerse','blk','fog']],leer:['Nur Sterne',['fog']]};
+{const _s=drawSites;drawSites=function(){if(mfOff('sites'))return;return _s.apply(this,arguments)};const _g=drawJGate;const g2f=function(){if(mfOff('tore'))return;return _g.apply(this,arguments)};drawJGate=g2f}
+{const _rt=renderTr;renderTr=function(){_rt();const el=$('#tr'),V=mfVis();if(!V.length){el.innerHTML='';return}const off=V.filter(r=>!mfGet(r[0])&&r[0]!=='sup').length,open=!!NV.mfOpen;document.body.classList.toggle('mfo',open);
+ let h=`<button class="btn small mfb" data-n="mfopen" aria-expanded="${open}" ${tip('Kartenfilter','Blende ein und aus, was die Karte zeigt. Die Karte selbst bleibt, wie sie ist.')}>${ic('eye')}<span class="lb">Kartenfilter</span>${off?`<span class="n">${off} aus</span>`:''} ${open?'▴':'▾'}</button>`;
+ if(open){h+=`<div class="mfp"><div class="pre">${Object.keys(MFP).map(p=>`<button class="chip2" data-n="mfpre" data-a="${p}" aria-pressed="${NV.mfPre===p}">${MFP[p][0]}</button>`).join('')}</div>`+MF.map(g=>{const R=g[1].filter(r=>V.includes(r));return R.length?`<h4>${g[0]}</h4>`+R.map(r=>`<button class="mfr" data-n="mf" data-a="${r[0]}" aria-pressed="${mfGet(r[0])}"><span class="bx">✓</span>${ic(r[1])}<b>${r[2]}</b><small>${r[3]}</small></button>`).join(''):''}).join('')+`</div>`}
+ el.innerHTML=h}}
+NACT.mfopen=()=>{NV.mfOpen=!NV.mfOpen;renderTr()};
+NACT.mf=k=>{mfSet(k,!mfGet(k));NV.mfPre=null;if(typeof SEKL!=='undefined')try{SEKL.key=''}catch(e){}renderTr()};
+NACT.mfpre=p=>{const L=MFP[p][1];MFK.forEach(r=>mfSet(r[0],L?L.includes(r[0]):r[0]!=='sup'));NV.mfPre=p;renderTr();toast('Karte zeigt: '+MFP[p][0])};
+ARTS.push(['Kartenfilter','Die Sternenkarte zeigt viel auf einmal. Der Kartenfilter oben rechts blendet ein und aus, was du gerade brauchst: dein Reich (Ländereien, Einfluss, Nachschub), Bewegung (Flotten, Handelsrouten, Abgaben, Sprungtore), den Raum (Anomalien, Hindernisse, Nebel) und Zeichen anderer (Gilde, Börse, Markierungen). Die Vorwahlen „Mein Reich“, „Krieg“, „Handel“ und „Nur Sterne“ stellen mehrere Schalter auf einmal. Ein Filter ändert nur die Ansicht, nie das Spiel [V].']);
+renderTr();
+/* --- Das Lage-Blatt lässt sich ablösen: Kopf nach oben ziehen macht daraus ein Fenster. Schließen legt es zurück an den Rand, eingeklappt --- */
+const LG={busy:0,last:'',sig:''};
+function lageGrab(){const up=S.sheetUp;LG.busy=1;S.sheetUp=true;renderLage();const el=$('#lage'),tb=$('.ltabs',el),lb=$('.lbody',el);const h=`<div class="lwt">${tb?tb.outerHTML:''}</div><div class="lwb">${lb?lb.innerHTML:''}</div>`;S.sheetUp=up;renderLage();LG.busy=0;return h}
+WT.lagewin={ic:'reports',w:640,h:560,title:()=>'Lage',body:()=>{LG.last=lageGrab();LG.sig=LG.last.replace(/\d/g,'');return LG.last}};
+const lageW=()=>S.wins.find(w=>w.type==='lagewin');
+function lageDetach(){const r=$('#lage').getBoundingClientRect(),m=$('#mapwrap').getBoundingClientRect();S.sheetUp=false;S.lageDet=true;const w=openWin('lagewin',{});if(w&&!mobile()){w.w=Math.min(Math.max(520,r.width*.6),720);w.x=Math.max(8,r.left-m.left+(r.width-w.w)/2);w.y=Math.max(60,r.top-m.top-60);renderWins()}renderLage();toast('Lage als Fenster. Schließen legt sie zurück an den unteren Rand.')}
+{const _r=renderLage;renderLage=function(){_r();if(LG.busy)return;const w=lageW();if(S.lageDet&&!w){S.lageDet=false}
+ if(S.lageDet&&S.sheetUp){S.sheetUp=false;w.min=false;focusWin(w);renderWins();_r()}
+ const ln=$('#lage .lline');if(ln&&S.sheetUp&&!ln.querySelector('.ldet')){ln.style.touchAction='none';const c=ln.querySelector('.lcnt');const b=`<button class="iconbtn ldet" data-n="ldet" aria-label="Lage ablösen" ${tip('Ablösen','Macht aus dem Blatt ein Fenster, das du frei legen kannst. Du kannst auch den Kopf nach oben ziehen.')} style="width:34px;height:34px">${ic('pin')}</button>`;if(c)c.insertAdjacentHTML('beforebegin',b);else ln.insertAdjacentHTML('beforeend',b)}
+ if(w&&!w.min){LG.busy=1;const h=lageGrab(),sg=h.replace(/\d/g,'');if(sg!==LG.sig){LG.sig=sg;LG.last=h;refreshWin('lagewin')}}}}
+NACT.ldet=()=>lageDetach();
+{let dr=null;document.addEventListener('pointerdown',e=>{const l=e.target.closest&&e.target.closest('#lage .lline');if(!l||!S.sheetUp||S.lageDet||e.target.closest('.lbt,.ldet'))return;dr={y:e.clientY}},true);
+ window.addEventListener('pointermove',e=>{if(!dr)return;if(dr.y-e.clientY>36){dr=null;LG.skip=performance.now();lageDetach()}},true);
+ window.addEventListener('pointerup',()=>{dr=null},true);
+ document.addEventListener('click',e=>{if(LG.skip&&performance.now()-LG.skip<400&&e.target.closest&&e.target.closest('#lage')){e.stopPropagation();e.preventDefault()}},true)}
+ARTS.push(['Lage ablösen','Das Blatt am unteren Rand lässt sich lösen [V]. Klappe es auf, fasse den Kopf an und ziehe ihn nach oben, oder nutze den Knopf „Ablösen“. Dann wird daraus ein Fenster: Du legst es hin, wo du willst, und es kann hinter anderen Fenstern liegen. Das Band am Rand bleibt und zeigt weiter die wichtigste Meldung. Schließt du das Fenster, liegt die Lage wieder eingeklappt am Rand.']);
+if(S.wins)renderLage();
+
+/* --- Schiffsbau am Planeten ist nur die Bestellung: Vorlage und Stückzahl. Vorlagen entstehen allein im Flottenbaukasten (Menü) (Eigner, 2026-12-07) --- */
+{const _b=bWerftWelt;bWerftWelt=function(w,wo){let h=_b(w,wo);if(!wo.bl.find(b=>b.k==='sf')||typeof NV.dz==='undefined')return h;
+ const H=Object.keys(HUL).filter(k=>SHIPS.some(s=>s.k===k)&&!RN.find(x=>x.id===k&&!x.done));
+ const rows=H.map(k=>{const L=NV.dz.list.filter(d=>d.h===k&&dzOk(d)),u=dzUsed(k)||dzStd(k);return `<label style="display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;margin:4px 0"><span>${HUL[k].n}</span><select data-nc="wfdz" data-a="${k}" aria-label="Vorlage für ${HUL[k].n}" style="background:#0b0806;border:1px solid #4a3a26;padding:7px;min-height:38px;color:var(--txt)">${L.map(d=>`<option value="${d.id}" ${u&&u.id===d.id?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label>`}).join('');
+ const vw=typeof vwPlan==='function'&&NV.stage>=4;
+ const box=`<h3 class="sec" style="margin-top:0">VORLAGE JE SCHIFFSTYP</h3>${rows||'<div class="note">Noch kein Schiffstyp mit Vorlage erforscht.</div>'}<div class="actions" style="justify-content:flex-start;margin:6px 0 12px;flex-wrap:wrap"><button class="btn small" data-n="open" data-a="werft" ${tip('Flottenbaukasten','Neue Vorlagen entwirfst du nur dort. Hier bestellst du sie.')}>${ic('hammer')}Vorlagen im Flottenbaukasten</button>${vw?`<button class="btn small" data-n="open" data-a="verwalt" ${tip('Reichsverwaltung','Mit der Kogitator-Doktrin gibst du Schiffe später für mehrere Welten zugleich in Auftrag.')}>${ic('cog')}Zentral in Auftrag geben</button>`:''}</div><h3 class="sec">BESTELLEN</h3>`;
+ const i=h.indexOf('<div class="rows">');return i<0?h+box:h.slice(0,i)+box+h.slice(i)}}
+NCH.wfdz=(v,t)=>{const k=t.dataset.a,d=NV.dz.list.find(x=>x.id===v);if(!d)return;if(dzStd(k)===d)delete NV.dz.use[k];else NV.dz.use[k]=d.id;dzApply();toast(HUL[k].n+': gebaut wird „'+d.name+'“.');refreshWin('world');refreshWin('werft')};
+/* --- Die Karte endet an der Grenze des Bekannten: Weiter hinaus zoomen oder schieben geht nicht, sonst verliert man sich (Eigner, 2026-12-07) --- */
+{const _m=fgMinK;fgMinK=function(){const o=_m();if(typeof NV==='undefined'||NV.stage>=7||typeof horizon!=='function'||!W||!H)return o;const h=horizon();return Math.max(o,Math.min(W,H)/(2.5*h.r))};
+ const _d=draw;draw=function(now){if(NV.stage<7&&!fly&&!NA.on&&!(typeof BV!=='undefined'&&BV.on)){const h=horizon(),mk=fgMinK();if(cam.k<mk*.999)cam.k=mk;const dx=cam.x-h.x,dy=cam.y-h.y,d=Math.hypot(dx,dy);if(d>h.r*.7){cam.x=h.x+dx/d*h.r*.7;cam.y=h.y+dy/d*h.r*.7}}_d(now)}}
+ARTS.push(['Grenze des Bekannten','Die Karte reicht so weit wie dein Horizont. Weiter hinaus kannst du weder zoomen noch schieben. Mit jeder Stufe Astronomie rückt die Grenze nach außen, und die Karte wächst mit.']);
+/* --- Forschungsbaum: Ein Klick auf eine Forschung genügt. Was erforschbar ist, startest du gleich dort. Alles andere wird dein Ziel (Eigner, 2026-12-07) --- */
+{const st=document.createElement('style');st.textContent='.rsbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 10px;margin:0 0 8px;border:1px solid var(--gold-lo);background:#17100b;position:sticky;top:-10px;z-index:3}.rsbar .tx{flex:1;min-width:200px}.rsbar b{font-family:var(--head);letter-spacing:.03em}';document.head.appendChild(st)}
+{const _t=bResearchTree;bResearchTree=function(){let h=_t(),o='';RN.forEach(n=>{const rd=rsReady(n),bz=rsBusy(n),sel=S.rsel===n.id&&rd;if(!rd&&!bz)return;o+=`<g pointer-events="none"><rect x="${n.x-2}" y="${n.y-2}" width="174" height="48" fill="none" stroke="${bz?'#f0a050':'#9ccb76'}" stroke-width="${sel?3:1.6}" ${bz?'stroke-dasharray="6 4"':''}/><text x="${n.x+162}" y="${n.y+15}" text-anchor="end" fill="${bz?'#f0a050':'#9ccb76'}" font-size="9" letter-spacing="1" font-family="Cinzel,serif">${bz?'LÄUFT':'▶ BEREIT'}</text></g>`});return h.replace('</svg>',o+'</svg>')};
+ const _b=bResearch;bResearch=function(w){let h=_b(w);const c={ad:1500,ps:900},wo=act(),cost=`<span class="cost"><span class="${wo.res.ad<c.ad?'no':''}">${ic('adamant')}${nf(c.ad)}</span><span class="${wo.res.ps<c.ps?'no':''}">${ic('psi')}${nf(c.ps)}</span></span>`;
+  const s=S.rsel&&RN.find(n=>n.id===S.rsel),g=RN.find(n=>n.id===(S.goal||'pl')),steps=rsSteps(g.id),open=steps.filter(n=>!n.done),nx=steps.find(rsReady),bz=RN.find(rsBusy);let bar;
+  const go=(n,lab)=>`${cost}<button class="btn small primary" data-rstart="${n.id}" ${tip('Erforschen','Beginnt sofort auf '+wo.name+' und bezahlt von dort.')}>${ic('book')}${lab}</button>`;
+  if(s&&rsReady(s))bar=`<div class="tx"><b>${esc(s.n)}</b><div class="note">Bereit. Alle Voraussetzungen sind erforscht.</div></div>${go(s,'Erforschen')}`;
+  else if(g.done)bar=`<div class="tx"><b>${esc(g.n)}</b> ist erforscht.<div class="note">Klicke im Baum an, was du als Nächstes willst: Grün umrandet startet sofort, alles andere wird dein Ziel.</div></div>`;
+  else bar=`<div class="tx">Ziel: <b>${esc(g.n)}</b> · noch ${open.length} ${open.length===1?'Schritt':'Schritte'}<div class="note">${nx?'Nächster Schritt: '+esc(nx.n):bz?'Läuft gerade: '+esc(bz.n)+'. Danach geht es weiter.':'Wartet auf laufende Forschung.'}</div></div>${nx?go(nx,'Nächsten Schritt erforschen'):''}`;
+  return h.replace('<p class="note" style="margin:0 0 8px">Klicke ein Ziel an (oder wähle es in der Liste): Von links nach rechts leuchtet, was du dafür brauchst.</p>',`<div class="rsbar">${bar}</div><p class="note" style="margin:0 0 8px">Klicke eine Forschung an. Grün umrandet kannst du sie gleich starten. Alles andere wird dein Ziel, und der Weg dorthin leuchtet.</p>`)}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.win [data-goal]');if(!t)return;const n=RN.find(x=>x.id===t.dataset.goal);if(n&&rsReady(n)){S.rsel=n.id;e.stopPropagation();e.preventDefault();refreshWin('research')}else S.rsel=null},true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-rstart]'))S.rsel=null},true);
+/* Lage: entweder Fenster oder Schieber. Das Fenster kennt nur Schliessen. */
+{const st=document.createElement('style');st.textContent='body.lagedet #lage{display:none!important}.win.lagew [data-wmin],.win.lagew [data-wpin],.win.lagew [data-wmax]{display:none}';document.head.appendChild(st);
+ const _rw=renderWins;renderWins=function(){const w=lageW();if(w&&(w.min||w.pin)){w.pin=false;w.min=false;closeWin(w);return}
+  _rw();const v=lageW();if(v){const el=document.getElementById(v.id);if(el)el.classList.add('lagew')}
+  const on=!!v;if(document.body.classList.contains('lagedet')!==on){document.body.classList.toggle('lagedet',on);if(!on){S.lageDet=false;S.sheetUp=false;renderLage()}}}}

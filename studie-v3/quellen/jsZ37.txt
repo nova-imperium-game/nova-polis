@@ -1,0 +1,13 @@
+/* ====== jsZ37: Ergebnisse des eigenen Spieltests (2026-12-07). Schriften auf der Karte überdrucken sich nicht mehr, leere Leiste schrumpft, Forderungen erst mit der Politik ====== */
+{const st=document.createElement('style');st.textContent=`#tl .crumbs:empty{display:none}#tl{width:max-content}@media(max-width:760px){#tl{width:auto}}`;document.head.appendChild(st)}
+/* Jede Schrift auf der Karte merkt sich ihren Platz. Was eine frühere überdecken würde, bleibt in diesem Bild weg. */
+{const c=g2,_f=c.fillText.bind(c),_s=c.strokeText.bind(c);let on=false,B=[];
+ const ok=(txt,x,y)=>{if(!on||MAPTXT.keep||MAPTXT.off)return true;txt=String(txt);if(txt.length<3)return true;const m=c.getTransform();if(Math.abs(m.b)>.01||Math.abs(m.c)>.01)return true;const fs=parseFloat((c.font.match(/(\d+(?:\.\d+)?)px/)||[0,12])[1])*m.d,w=c.measureText(txt).width*m.a,al=c.textAlign,bl=c.textBaseline;let X=x*m.a+m.e,Y=y*m.d+m.f;if(al==='center')X-=w/2;else if(al==='right'||al==='end')X-=w;const top=bl==='middle'?Y-fs/2:bl==='top'||bl==='hanging'?Y:Y-fs*.85,h=fs*1.02;
+  for(const r of B){if(r.t===txt&&Math.abs(r.x-X)<1&&Math.abs(r.y-top)<1)return true;if(X<r.x+r.w&&X+w>r.x&&top<r.y+r.h&&top+h>r.y)return false}B.push({t:txt,x:X,y:top,w,h});return true};
+ c.fillText=function(t,x,y,mw){if(ok(t,x,y))return mw===undefined?_f(t,x,y):_f(t,x,y,mw)};c.strokeText=function(t,x,y,mw){if(ok(t,x,y))return mw===undefined?_s(t,x,y):_s(t,x,y,mw)};
+ const _d=draw;draw=function(t){B=[];on=true;try{_d(t)}finally{on=false}}}
+/* Forderungen einer Welt erst, wenn es die Politik gibt */
+{const _n=needs;needs=function(){const N=_n();return typeof SUNL!=='undefined'&&SUNL.politik&&NV.stage<SUNL.politik[0]&&!NV.showAll?N.filter(n=>n.k!=='ford'&&!/^hs/.test(n.k)&&n.k!=='wzstress'):N}}
+/* Handy: Summe des Reiches über der Weltenliste, Kartenleiste in zwei statt drei Zeilen */
+{const _p=renderPview;renderPview=function(){_p();const el=$('#pview');if(!el||S.ptab!=='welten'||!mobile()||typeof sumOn!=='function'||!sumOn()||el.querySelector('.rsum'))return;el.insertAdjacentHTML('afterbegin',sumHtml())}}
+{const st=document.createElement('style');st.textContent=`@media(max-width:760px){#tl .crumbs{flex:1 1 0;min-width:0;order:3}#tl #hz{order:4;border-top:1px solid var(--line);border-left:1px solid var(--line);flex:1 1 100%;max-width:none;min-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}#pview .rsum{width:100%;margin-bottom:10px}}`;document.head.appendChild(st)}

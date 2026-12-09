@@ -1,0 +1,138 @@
+---
+type: Specification
+title: Design system of v3 - rules with a deterministic test each
+description: The rules for buttons (size, spacing, order, number), labels, duplicated information, type sizes and map layers of the v3 interface, each with its source, its limit and the deterministic test that finds the places which break it, and the result of running the tests on the v3 study.
+tags: [v3, design, interface, testing]
+status: draft
+---
+
+# Design system of v3: every rule comes with a test
+
+**[E]** (owner, 2026-12-09) A design system document is created for the
+whole design: how buttons are to be arranged and so on. It is then
+built into the v3 study.
+
+**[E]** (owner, 2026-12-09) Deterministic tests are researched and named
+in the document. Every rule comes with a test, and the tests are applied
+to the v3 study to identify the places.
+
+**[E]** (owner, 2026-12-09) Spacing, the arrangement of buttons and
+their number are covered in particular.
+
+**[E]** (owner, 2026-12-09) The same information must not stand twice in
+one view; this is checked by a test of the scenarios and of the design
+system.
+
+**[E]** (owner, 2026-12-09) Lines on the star map scale their opacity
+with the zoom: a slightly closer zoom must not show them at full
+brightness at once. A deterministic test covers this.
+
+All limits below are proposals **[V]** unless a source sets them. The
+tests live with the study (project files, `v3-studie/metrik/`):
+`designregeln.js` (the rules as one function that runs in the browser),
+`designtest.js` (applies them to every window of the menu, the band and
+the selection card, desktop and phone), `messen.js` (applies them at the
+place of the decision of every scenario) and `zoomtest.js`. A test is
+deterministic here when the same build gives the same list of places: no
+clock, no random input, fixed viewport (1400 × 900 and 390 × 800), fixed
+stage of the study.
+
+## 1. Sources
+
+* WCAG 2.2, success criterion 2.5.8 Target Size (Minimum), level AA: a
+  pointer target is at least 24 by 24 CSS pixels; a smaller one passes
+  only if a circle of 24 CSS pixels around its centre touches no other
+  target or circle (spacing exception); links inside a sentence are
+  exempt (inline exception).
+  [Understanding 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum)
+* WCAG 2.2, 2.5.5 Target Size (Enhanced), level AAA: 44 by 44 CSS
+  pixels. Used here for the phone.
+* axe-core rule `target-size` checks 2.5.8 automatically
+  ([Deque](https://dequeuniversity.com/rules/axe/4.8/target-size)); it
+  already runs in the scenario measure.
+* Carbon Design System, button usage: one primary button per page; a
+  group is for two or three actions, more go into a menu; buttons of a
+  group have the same width; the primary button stands at the right in
+  dialogs and at the left on full pages; a destructive action that is
+  not the main step uses a low-emphasis danger style.
+  [Carbon: button usage](https://carbondesignsystem.com/components/button/usage)
+* Nielsen Norman Group, „OK-Cancel or Cancel-OK?“: following one
+  convention matters more than the order itself; a label says what the
+  action does instead of „OK“; the most common choice is the default,
+  except a dangerous one, which is never the default.
+  [NN/g](https://www.nngroup.com/articles/ok-cancel-or-cancel-ok/)
+
+## 2. The rules
+
+| ID | Rule | Limit | Source | Test |
+|---|---|---|---|---|
+| D1 | Target size | every button at least 24 × 24 CSS pixels; on the phone at least 44 high; links inside a sentence exempt | WCAG 2.5.8, 2.5.5 | bounding box of every visible button |
+| D2 | Spacing | neighbouring buttons touch (0, a segmented control) or stand at least 8 pixels apart, never 1 to 7 | WCAG 2.5.8 spacing; own grid **[V]** | gap between neighbours in a row and in a stack |
+| D3 | Grid | gaps between buttons of a row are multiples of 4 pixels | own grid **[V]** | gap modulo 4 |
+| D4 | One main button | at most one highlighted main button in a view | Carbon | count of highlighted buttons in view |
+| D5 | Number in a group | a row of buttons has at most 3; above that tabs, a segmented control or a menu | Carbon | buttons with the same parent on one line; tabs exempt |
+| D6 | Number of actions | an action list has at most 7 rows; a view shows at most 24 buttons | Hick's law, limit **[V]** | count |
+| D7 | Place of the main button | in a row the main button stands at an end, never in the middle; in an action list it is the first row | Carbon, NN/g | index in the row |
+| D8 | Label | a button names the action; no bare „OK“, „Ja“, „Weiter“; at most 4 words | NN/g | text of the button |
+| D9 | No duplicated information | no sequence of 4 or more words stands twice in one view (buttons, table heads and rows of the same list exempt) | owner | 4-word shingles over the visible text |
+| D10 | Dangerous action | a destroying button is never the main button and stands at least 16 pixels from the next button | NN/g, Carbon | label list and distance |
+| D11 | Same width in a stack | stacked buttons of one group share the left edge and the width | Carbon | boxes of the stack |
+| D12 | Type | no text under 12 pixels; at most 6 type sizes in a view | own scale **[V]** | computed font size of every visible text |
+| D13 | Opacity over zoom | no map layer changes its opacity by more than 0.2 in one zoom step (factor 1.1); it is 0 outside its range | owner | `zoomtest.js` over six layers |
+| D14 | Accessibility | no serious or critical finding of WCAG 2.2 AA | WCAG | axe-core in the scenario measure |
+
+Scale **[V]**: spacing 4, 8, 12, 16, 24, 32; button heights 44 (main,
+phone), 34 (small, desktop), 30 to 40 (icon buttons); type 12, 13, 14,
+16, 18, 22.
+
+Arrangement **[V]**: a view has one main action. In „Was kann ich hier
+tun?“ it is the first row. In a row of buttons it stands at the right
+end, the way out („Zurück“, „Später“) at the left. A list of several
+items of the same kind (messages that each open) has no main button per
+row; only the most urgent row is highlighted. A choice among more than
+three values of one setting is a segmented control (touching, one
+selected), not a row of loose buttons. A destroying action stands apart,
+at the far end, in the low-emphasis danger style.
+
+## 3. Result on the v3 study (2026-12-09)
+
+43 views checked on the desktop and on the phone (all windows of the
+menu, the window header once, the band closed and with four tabs, the
+selection card, the map bar). Places per rule:
+
+| Rule | Desktop: views, places | Phone: views, places | Worst places |
+|---|---|---|---|
+| D1 Target size | 21, 53 | 39, 543 | desktop: the „?“ help mark (18 × 18) and the admin window; phone: small buttons of 34 and 28 height in almost every window |
+| D2 Spacing | 26, 171 | 26, 171 | tabs with a gap of 2 („Inventar“, „Gilde“), cards with 6 („Hof und Lagen“, „Börse“), value rows with 5 („Reichsverwaltung“), window header with 2 |
+| D3 Grid | 13, 49 | 10, 46 | gaps of 10, 30 and 34 („Flottenbaukasten“, „Flotten“, „Forschung“) |
+| D4 One main button | 6, 6 | 5, 5 | „Was dich braucht“ with seven highlighted „Öffnen“, „Missionen“ with five |
+| D5 Number in a group | 10, 11 | 10, 10 | window header (5), tax and stock values (4 to 5), hull choice (5), research targets (4) |
+| D6 Number of actions | 0 | 1 | „Profil und Logo“ on the phone (25 buttons) |
+| D7 Place of the main button | 0 | 0 | |
+| D8 Label | 1, 6 | 1, 6 | six study buttons „Zeitraffer: 4 Wochen nur …“ |
+| D9 Duplicated information | 10, 18 | 10, 18 | „Reichsverwaltung“ (4), „Handel und Routen“ (3), „Chronik“ (3) |
+| D10 Dangerous action | 4, 5 | 3, 3 | „Löschen“ next to „Duplizieren“, „Gilde auflösen“ next to „Leitung übergeben“, „Zerlegen“ next to „Lager“ |
+| D11 Same width | 1, 1 | 8, 15 | „Börse“, „Reichsverwaltung“, „Mutterschiffe“ on the phone |
+| D12 Type | 29, 39 | 19, 24 | 11 pixels for the help mark and the small headings; 7 to 8 sizes in „Reichsverwaltung“ and „Kommandozentrale“ |
+| D13 Opacity over zoom | 0 of 6 layers | | found three jumps on the first run, fixed |
+| D14 Accessibility | 1 critical rule | | `aria-required-children` in 17 views |
+
+Two views had no finding: the guided round and the map bar. The
+duplicate the owner pointed at („eskaliert aus einer Forderung“ twice in
+the uprising window) was found by D9 in the scenario measure and is
+removed.
+
+## 4. Open
+
+* **[U]** The limits marked [V] (grid of 4, at most 3 in a group, 7
+  rows, 24 buttons, 6 type sizes, 44 on the phone) are proposals.
+* **[U]** The study is not rebuilt to the rules yet; the lists of places
+  above are the work list. Order proposed: the components that repeat in
+  every window first (window header, tabs, help mark, small button on
+  the phone), then the windows with the most places.
+* **[U]** Where the main button stands in a row (right end proposed).
+* **[U]** D9 works on word sequences; the same fact in different words
+  is not found.
+* **[U]** For the game itself the same rules can run in the end-to-end
+  gate of the CI; that is a deterministic test of the game code and
+  belongs to the build of v3, not to the study.

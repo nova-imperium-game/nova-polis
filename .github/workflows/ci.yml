@@ -1,0 +1,180 @@
+name: CI
+
+# The checks of nova-polis, taken over from nova-imperium on 2026-12-09 so the
+# move of V3 keeps the same safeguards: secrets (gitleaks), dependencies
+# (npm audit), workflows (actionlint, zizmor), CodeQL, the format
+# (Prettier), the update log (scripts/okf-log.ts), the sources of every
+# [E] and a clarified issue per pull request (scripts/source-check.ts).
+# "CI Gate" is the one required check of main.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+  push:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+  # Every night the whole history is scanned for secrets.
+  schedule:
+    - cron: '17 1 * * *'
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: Secrets, dependencies and workflows
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # A pull request and a group of the merge queue scan their own commits,
+      # a push and the nightly run the whole history. The log names a finding
+      # by its rule, file, line and commit only, never its line.
+      - name: No secrets in the history (gitleaks, exceptions in .gitleaksignore)
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
+        run: |
+          range=
+          case "$EVENT" in pull_request|merge_group) range="$BASE_SHA..$HEAD_SHA" ;; esac
+          out="$RUNNER_TEMP/gitleaks"
+          rm -rf "$out" && mkdir -p "$out"
+          trap 'rm -rf "$out"' EXIT
+          status=0
+          docker run --rm -v "$PWD:/repo" -v "$out:/out" -e RANGE="$range" --entrypoint sh zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f -c \
+            'git config --global --add safe.directory /repo && cd /repo && if [ -n "$RANGE" ]; then gitleaks git . --log-opts="$RANGE" --redact --no-banner --report-format json --report-path /out/report.json; else gitleaks git . --redact --no-banner --report-format json --report-path /out/report.json; fi' || status=$?
+          if ! jq -e 'type == "array"' "$out/report.json" > /dev/null 2>&1; then
+            echo "::error::gitleaks wrote no readable report"
+            exit 1
+          fi
+          findings=$(jq -r '.[] | "\(.RuleID | tojson) \(.File | tojson):\(.StartLine | tojson) \(.Commit | tojson)"' "$out/report.json")
+          if [ -n "$findings" ]; then
+            echo "gitleaks found (rule, file:line, commit):"
+            printf '%s\n' "$findings"
+            [ "$status" -ne 0 ] || status=1
+          fi
+          exit "$status"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci
+      - name: No known high or critical holes in the dependencies
+        run: npm audit --audit-level high
+      - name: actionlint
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo \
+            rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+      - name: zizmor
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pipx run zizmor==1.33.1 --format github .github/workflows
+
+  codeql:
+    name: CodeQL
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    env:
+      CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          output: sarif
+      - name: Findings of severity high or above block
+        run: node .github/scripts/codeql-gate.mjs sarif
+
+  okf:
+    name: Format and update log
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run format:check
+      - name: Update log entries well-formed
+        run: node scripts/okf-log.ts check
+
+  # Every new or changed [E] in okf/ names its source, and every pull request
+  # links an issue with a „Geklärt“ comment, except Renovate and the label
+  # "kein-issue" for CI and docs only (scripts/source-check.ts).
+  sources:
+    name: Sources of decisions
+    if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Every new or changed [E] names its source
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/source-check.ts okf "$PR_BASE"
+      - name: The pull request links a clarified issue
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/source-check.ts pr
+
+  # The single required status check of main; a skipped job counts only
+  # where the event expects it.
+  gate:
+    name: CI Gate
+    needs: [static, codeql, okf, sources]
+    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluate the result
+        env:
+          STATIC: ${{ needs.static.result }}
+          CODEQL: ${{ needs.codeql.result }}
+          OKF: ${{ needs.okf.result }}
+          SOURCES: ${{ needs.sources.result }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          fail=0
+          for pair in "static:$STATIC" "codeql:$CODEQL" "okf:$OKF"; do
+            [ "${pair#*:}" = success ] || { echo "::error::${pair%%:*} must succeed (result: ${pair#*:})"; fail=1; }
+          done
+          if [ "$EVENT" = pull_request ]; then
+            [ "$SOURCES" = success ] || { echo "::error::sources must succeed (result: $SOURCES)"; fail=1; }
+          elif [ "$SOURCES" != skipped ]; then
+            echo "::error::sources must be skipped outside a pull request (result: $SOURCES)"; fail=1
+          fi
+          exit "$fail"

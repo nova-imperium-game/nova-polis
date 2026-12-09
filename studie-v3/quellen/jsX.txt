@@ -1,0 +1,199 @@
+/* ====== jsX: Megabauten ausgearbeitet: Dyson-Sphäre, Verteidigungsring, Sprungtore, Ringwelten als Fundorte. Alle Werte sind Beispielwerte [V] ====== */
+/* ---------- Dyson-Sphäre: eine Kugel aus Kollektorfeldern, vom Äquator aus geschlossen ---------- */
+dysonStar=function(c,x,y,r,st,t,dim){const an=S.anim?t:0,full=st>=5;c.save();
+ const g=c.createRadialGradient(x,y,r*.7,x,y,r*2);g.addColorStop(0,`rgba(215,80,34,${.07+.05*st})`);g.addColorStop(1,'rgba(215,80,34,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*2,0,7);c.fill();
+ if(r<9){/* klein: saubere Breitenbänder */
+  if(full){c.fillStyle='#120c0a';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='rgba(255,140,70,.7)';c.lineWidth=Math.max(.7,r*.1);c.stroke();c.strokeStyle='rgba(255,170,90,.55)';c.lineWidth=.6;c.beginPath();c.ellipse(x,y,r,r*.28,-.35,0,7);c.stroke()}
+  else{c.strokeStyle='#4a3a30';c.lineWidth=Math.max(1,r*.2);for(let i=0;i<st;i++){c.beginPath();c.ellipse(x,y,r,r*(.2+.22*i),-.35,0,7);c.stroke()}c.strokeStyle='rgba(255,170,100,.5)';c.lineWidth=.5;c.beginPath();c.ellipse(x,y,r,r*.2,-.35,0,7);c.stroke()}
+  c.restore();return}
+ const big=r>26,NL=r>70?14:big?10:6,NO=r>70?28:big?20:12,ti=.42,ct=Math.cos(ti),sn=Math.sin(ti),rot=an*.05,rs=r/2.1*1.12,span=168*Math.PI/180,dl=span/NL,dn=6.2832/NO,lim=st/5*1.06;
+ const P=(la,lo)=>{const cl=Math.cos(la),X=cl*Math.sin(lo),Y=Math.sin(la),Z=cl*Math.cos(lo);return[x+X*r,y-(Y*ct-Z*sn)*r,Y*sn+Z*ct]};
+ const built=(b,l)=>{if(full)return true;const d=Math.abs(b-(NL-1)/2)/((NL-1)/2);return d<lim-.25||(d<lim&&hash(31,b,l)<.55)};
+ const quad=(b,l)=>{const la0=-span/2+b*dl+dl*.07,la1=la0+dl*.86,lo0=rot+l*dn+dn*.07,lo1=lo0+dn*.86;return[P(la0,lo0),P(la0,lo1),P(la1,lo1),P(la1,lo0),P((la0+la1)/2,(lo0+lo1)/2)]};
+ const path=q=>{c.beginPath();c.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)c.lineTo(q[i][0],q[i][1]);c.closePath()};
+ if(full){c.fillStyle='#0d0908';c.beginPath();c.arc(x,y,r*.985,0,7);c.fill()}
+ else{/* Rückseite: die Innenflächen, vom Stern beleuchtet */
+  c.save();c.beginPath();c.rect(x-r*2,y-r*2,r*4,r*4);c.arc(x,y,rs,0,7);c.clip('evenodd');
+  for(let b=0;b<NL;b++)for(let l=0;l<NO;l++){if(!built(b,l))continue;const q=quad(b,l),z=q[4][2];if(z>=0)continue;const s=.5+.5*Math.min(1,-z*1.2);c.fillStyle=`rgb(${Math.round(190*s)},${Math.round(118*s)},${Math.round(60*s)})`;path(q);c.fill()}
+  c.restore();
+  c.globalCompositeOperation='lighter';const g2=c.createRadialGradient(x,y,rs*.8,x,y,r*1.05);g2.addColorStop(0,'rgba(255,190,110,.3)');g2.addColorStop(1,'rgba(255,150,80,0)');c.fillStyle=g2;c.beginPath();c.arc(x,y,r*1.05,0,7);c.fill();c.globalCompositeOperation='source-over';
+  /* Gerüst: die Meridiane der künftigen Schale */
+  c.strokeStyle='rgba(210,170,120,.22)';c.lineWidth=.7;for(let l=0;l<NO;l+=2){c.beginPath();let pen=false;for(let i=0;i<=12;i++){const p=P(-span/2+i/12*span,rot+l*dn);if(p[2]<0){pen=false;continue}if(pen)c.lineTo(p[0],p[1]);else{c.moveTo(p[0],p[1]);pen=true}}c.stroke()}}
+ /* Vorderseite: dunkle Kollektorfelder, an den Fugen dringt Licht durch */
+ for(let b=0;b<NL;b++)for(let l=0;l<NO;l++){if(!built(b,l))continue;const q=quad(b,l),z=q[4][2];if(z<0)continue;const s=.34+.66*z,alt=(b+l)%2,lit=full&&hash(33,b,l)<.02;
+  c.fillStyle=lit?`rgba(255,170,96,${.35+.4*z})`:`rgb(${Math.round((alt?66:54)*s)},${Math.round((alt?56:50)*s)},${Math.round((alt?48:54)*s)})`;path(q);c.fill();
+  if(r>18){c.strokeStyle=`rgba(255,150,80,${(full?.22:.3)*z})`;c.lineWidth=.6;c.stroke()}}
+ if(full){const g3=c.createRadialGradient(x-r*.35,y-r*.4,0,x-r*.35,y-r*.4,r*1.1);g3.addColorStop(0,'rgba(190,210,255,.13)');g3.addColorStop(1,'rgba(190,210,255,0)');c.fillStyle=g3;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='rgba(255,120,60,.4)';c.lineWidth=1;c.beginPath();c.arc(x,y,r,0,7);c.stroke()}
+ c.restore()};
+
+/* ---------- Verteidigungsring: wächst mit dem, was auf der Welt an Verteidigung steht ---------- */
+function defScore(D){return(D.ll||0)+(D.dome||0)*5+(D.plat||0)*3+(D.silo||0)*2}
+function defRingLv(D){const s=defScore(D);return s>=40?4:s>=28?3:s>=17?2:s>=9?1:0}
+const DRN=['','Ringsegmente','Halbring','Geschlossener Ring','Ringfestung'];
+const DRS={},DRAL={};
+function drawDefRing(c,px,py,pr,K,lv,t,war,id){if(!lv||pr<14)return;const an=S.anim?t:0,R=pr*Math.max(1.42,K+.26),f=.34,h=pr*(.07+.025*lv),N=72,rot=an*.03,tw=-.18,det=pr>40;
+ const has=i=>lv>=3||((i/N*3)%1)<(lv===1?.36:.7);
+ c.save();c.translate(px,py);c.rotate(tw);
+ const seg=(i,back)=>{const a0=rot+i/N*6.2832,a1=a0+6.2832/N+.004,m=(a0+a1)/2,x0=Math.cos(a0)*R,y0=Math.sin(a0)*R*f,x1=Math.cos(a1)*R,y1=Math.sin(a1)*R*f,sh=.62+.38*Math.cos(m-2.4);
+  if(back){c.fillStyle=`rgb(${Math.round(64*sh)},${Math.round(56*sh)},${Math.round(50*sh)})`;c.beginPath();c.moveTo(x0,y0-h/2);c.lineTo(x1,y1-h/2);c.lineTo(x1,y1+h/2);c.lineTo(x0,y0+h/2);c.closePath();c.fill();
+   if(det&&lv>=2){const n=lv>=4?3:1;for(let j=0;j<n;j++){if(hash(41,i,j)>.6)continue;c.fillStyle=hash(42,i,j)<.75?'rgba(255,160,90,.9)':'rgba(255,230,190,.9)';const u=hash(43,i,j),w=Math.max(.7,pr*.008);c.fillRect(x0+(x1-x0)*u,y0+(y1-y0)*u-h*.36+hash(44,i,j)*h*.7,w,w)}}}
+  else{c.fillStyle=`rgb(${Math.round((i%2?84:74)*sh)},${Math.round((i%2?78:68)*sh)},${Math.round((i%2?72:64)*sh)})`;c.beginPath();c.moveTo(x0,y0-h/2);c.lineTo(x1,y1-h/2);c.lineTo(x1,y1+h/2);c.lineTo(x0,y0+h/2);c.closePath();c.fill();
+   c.strokeStyle=`rgba(190,176,150,${.75*sh})`;c.lineWidth=Math.max(.7,h*.1);c.beginPath();c.moveTo(x0,y0-h/2);c.lineTo(x1,y1-h/2);c.stroke();c.strokeStyle='rgba(20,16,14,.8)';c.beginPath();c.moveTo(x0,y0+h/2);c.lineTo(x1,y1+h/2);c.stroke();
+   if(det){c.strokeStyle='rgba(20,16,14,.55)';c.lineWidth=.6;c.beginPath();c.moveTo(x0,y0-h/2);c.lineTo(x0,y0+h/2);c.stroke();if(lv>=4){c.strokeStyle=`rgba(150,140,124,${.5*sh})`;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke()}
+    if(i%9===4){c.fillStyle='rgba(150,215,255,.95)';c.fillRect((x0+x1)/2-.8,(y0+y1)/2+h*.2,1.6,1.6)}}}};
+ /* hinten: Innenwand, nur außerhalb der Planetenscheibe */
+ c.save();c.beginPath();c.rect(-R*1.3,-R*1.3,R*2.6,R*2.6);c.arc(0,0,pr*1.005,0,7);c.clip('evenodd');for(let i=0;i<N;i++){if(!has(i))continue;const m=rot+(i+.5)/N*6.2832;if(Math.sin(m)<0)seg(i,true)}c.restore();
+ for(let i=0;i<N;i++){if(!has(i))continue;const m=rot+(i+.5)/N*6.2832;if(Math.sin(m)>=0)seg(i,false)}
+ /* Türme fahren auf dem Ring. Bei Alarm wandern sie zur bedrohten Seite, richten sich aus und feuern. */
+ {const NT=[0,3,6,9,14][lv],cov=lv===1?.36:.7,ST=DRS[id]||(DRS[id]={a:[],t:t}),dt=clamp(t-ST.t,0,.1),wrap=d=>((d+Math.PI)%6.2832+6.2832)%6.2832-Math.PI,phW=2+.5*Math.sin(t*.23),phi=phW-rot,s=Math.max(2,h*.5),tx=Math.cos(phW)*R*2.3,ty=Math.sin(phW)*R*f*2.3-pr*.7;ST.t=t;
+  for(let j=0;j<NT;j++){let home,tg;if(lv>=3){home=j/NT*6.2832;tg=war?phi+(j-(NT-1)/2)*.17+.06*Math.sin(t*.9+j*1.7):home}
+   else{const arc=j%3,per=NT/3,ac=(arc+cov/2)/3*6.2832,hw=cov/3*3.1416-.06;home=ac+((Math.floor(j/3)+1)/(per+1)-.5)*2*hw;tg=war?ac+clamp(wrap(phi+(Math.floor(j/3)-(per-1)/2)*.17+.05*Math.sin(t*.9+j*1.7)-ac),-hw,hw):home}
+   let a=ST.a[j]===undefined?home:ST.a[j];a+=clamp(wrap(tg-a),-.55*dt,.55*dt);ST.a[j]=a;const th=a+rot,x=Math.cos(th)*R,y=Math.sin(th)*R*f-h/2,back=Math.sin(th)<0;if(back&&Math.hypot(x,y)<pr*1.03)continue;if(pr<26)continue;
+   let dx=Math.cos(th)*.45,dy=-1;if(war){dx=tx-x;dy=ty-y}const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;const z=back?.8:1,ss=s*z;
+   c.fillStyle=back?'#211d1a':'#2a2521';c.strokeStyle=war?'#e0a23a':'#c9a24a';c.lineWidth=.7;c.beginPath();c.rect(x-ss*.65,y-ss*.7,ss*1.3,ss*.7);c.fill();c.stroke();c.beginPath();c.arc(x,y-ss*.7,ss*.42,Math.PI,0);c.fill();c.stroke();
+   c.strokeStyle='#9a8f7c';c.lineWidth=Math.max(.9,ss*.24);c.beginPath();c.moveTo(x,y-ss*.8);c.lineTo(x+dx*ss*1.5,y-ss*.8+dy*ss*1.5);c.stroke();
+   if(war&&S.anim&&((t*1.6+j*.41)%2.1)<.11&&Math.abs(wrap(tg-a))<.3){c.strokeStyle='rgba(255,230,150,.95)';c.lineWidth=1.4;c.beginPath();c.moveTo(x+dx*ss*1.5,y-ss*.8+dy*ss*1.5);c.lineTo(x+dx*pr*.55,y-ss*.8+dy*pr*.55);c.stroke();c.fillStyle='rgba(255,240,190,.9)';c.beginPath();c.arc(x+dx*ss*1.6,y-ss*.8+dy*ss*1.6,ss*.4,0,7);c.fill()}}}
+ c.restore();
+ const lx=px+Math.cos(tw)*R,ly=py+Math.sin(tw)*R;hits.push({t:'dring',id,x:lx,y:ly,r:Math.max(12,h*1.6),pri:4});if(war&&pr>60){c.font='500 11px Cinzel,serif';c.textAlign='left';c.fillStyle='#ffb090';c.fillText('ALARM · TÜRME RICHTEN SICH AUS',lx+h+8,ly+(pr>130?18:4))}
+ if(pr>130){c.font='500 11px Cinzel,serif';c.textAlign='left';c.fillStyle='#d8c9a6';c.fillText('VERTEIDIGUNGSRING · '+DRN[lv].toUpperCase()+' · STUFE '+lv+' VON 4',lx+h+8,ly+4)}}
+{const _dd=drawDefense;drawDefense=function(c,px,py,pr,pl,own,wo,rep,t){_dd(c,px,py,pr,pl,own,wo,rep,t);if(pr<14||(!own&&rep===null)||SF.on||(wo&&wo.isMoon))return;const D=defOf(own?wo:null,pl),lv=defRingLv(D);if(!lv)return;
+  const war=(typeof ATT!=='undefined'&&ATT.on&&pl.id==='1:27:9'&&ATT.at-S.now<120)||(S.sg&&S.sg.pl===pl&&!S.sg.over);drawDefRing(c,px,py,pr,domeK(own?wo:null,D),lv,t,war||(DRAL[pl.id]||0)>performance.now(),pl.id)}}
+NACT.dralarm=id=>{DRAL[id]=performance.now()+25000;toast('Probealarm: Die Türme fahren zur bedrohten Seite und richten sich aus.')};
+ARTS.push(['Verteidigungsring','Auf dem Ring fahren Geschütztürme. Bei einem Angriff wandern sie zur bedrohten Seite, richten sich aus und feuern. Je mehr Verteidigung auf einer Welt steht, desto mehr wächst im Orbit ein Ring zusammen [V]. Er zählt Lichtlanzen, Schildkuppel, Plattformen und Silos. Stufe 1: einzelne Ringsegmente. Stufe 2: ein Halbring. Stufe 3: ein geschlossener Ring mit Geschütztürmen. Stufe 4: eine Ringfestung mit eigener Besatzung. Der Ring ist von weitem sichtbar: Wer ihn sieht, weiß, dass diese Welt teuer wird. Im Kampf schießen seine Türme mit, und er fängt einen Teil der Treffer ab, bevor die Kuppel belastet wird.']);
+
+/* ---------- Sprungtore: feste Routen zwischen Systemen ---------- */
+const JGL={};
+function jgLinks(g,s){if(!JGL[g]){const M=JGL[g]={};for(let a=1;a<=50;a++)M[a]=[];for(let a=1;a<=50;a++){const p=SYSP[g+':'+a];if(!p)continue;const L=[];for(let b=1;b<=50;b++){if(b===a)continue;const o=SYSP[g+':'+b];if(o)L.push([b,Math.hypot(o.x-p.x,o.y-p.y)])}L.sort((u,v)=>u[1]-v[1]);L.slice(0,2).forEach(u=>{const b=u[0];if(M[a].includes(b)||M[a].length>=4||M[b].length>=4)return;M[a].push(b);M[b].push(a)})}}return JGL[g][s]||[]}
+function drawJGate(c,x,y,gz,ang,t){const an=S.anim?t:0;c.save();c.translate(x,y);c.rotate(ang);const rx=gz*.42,ry=gz;
+ if(gz<7){c.strokeStyle='#2a323c';c.lineWidth=2.4;c.beginPath();c.ellipse(0,0,rx,ry,0,0,7);c.stroke();c.strokeStyle='rgba(130,205,255,.95)';c.lineWidth=1;c.stroke();c.restore();return}
+ /* Ausleger hinter dem Ring */
+ const arm=q=>{const ux=Math.cos(q),uy=Math.sin(q),x0=ux*rx*1.02,y0=uy*ry*1.02,L=gz*.62,x1=x0+ux*L*.45,y1=y0+uy*L;c.lineCap='round';c.strokeStyle='#14181d';c.lineWidth=gz*.15;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.strokeStyle='#3d4650';c.lineWidth=gz*.1;c.stroke();c.strokeStyle='#6f7b88';c.lineWidth=gz*.03;c.beginPath();c.moveTo(x0-uy*gz*.025,y0+ux*gz*.025);c.lineTo(x1-uy*gz*.025,y1+ux*gz*.025);c.stroke();
+  c.lineCap='butt';c.strokeStyle='#14181d';c.lineWidth=gz*.19;c.beginPath();c.moveTo(x0+(x1-x0)*.72,y0+(y1-y0)*.72);c.lineTo(x1,y1);c.stroke();c.fillStyle='rgba(140,215,255,.95)';c.beginPath();c.arc(x1,y1,Math.max(1,gz*.055),0,7);c.fill()};
+ [1.15,1.99,4.29,5.13].forEach(arm);
+ /* Sprungfeld */
+ const g=c.createRadialGradient(0,0,0,0,0,ry);g.addColorStop(0,'rgba(70,160,235,.26)');g.addColorStop(.7,'rgba(30,70,130,.3)');g.addColorStop(1,'rgba(14,26,52,.5)');c.save();c.scale(rx/ry,1);c.fillStyle=g;c.beginPath();c.arc(0,0,ry*.93,0,7);c.fill();
+ c.strokeStyle='rgba(150,215,255,.16)';c.lineWidth=gz*.03;for(let i=0;i<3;i++){const a=an*.5+i*2.1;c.beginPath();c.arc(0,0,ry*(.3+.2*i),a,a+2.2);c.stroke()}c.restore();
+ /* Ring */
+ c.strokeStyle='#12161b';c.lineWidth=gz*.2;c.beginPath();c.ellipse(0,0,rx,ry,0,0,7);c.stroke();c.strokeStyle='#4b5560';c.lineWidth=gz*.13;c.stroke();c.strokeStyle='#7a8794';c.lineWidth=gz*.025;c.beginPath();c.ellipse(0,0,rx*1.1,ry*1.045,0,0,7);c.stroke();
+ if(gz>12){c.strokeStyle='#12161b';c.lineWidth=gz*.05;for(let i=0;i<18;i++){const q=i/18*6.2832;c.beginPath();c.moveTo(Math.cos(q)*rx*.93,Math.sin(q)*ry*.93);c.lineTo(Math.cos(q)*rx*1.1,Math.sin(q)*ry*1.06);c.stroke()}}
+ const pu=S.anim?.75+.25*Math.sin(t*1.7):.9;c.strokeStyle=`rgba(120,205,255,${pu})`;c.lineWidth=Math.max(1,gz*.05);c.beginPath();c.ellipse(0,0,rx*.9,ry*.9,0,0,7);c.stroke();c.strokeStyle=`rgba(120,205,255,${.25*pu})`;c.lineWidth=gz*.14;c.stroke();
+ c.restore()}
+{const _st=drawStar;drawStar=function(c,x,y,starR,R,g,s,v,t,k){_st(c,x,y,starR,R,g,s,v,t,k);if(v==='hidden'||NV.stage<5)return;const L=jgLinks(g,s);
+  if(R<=60&&k>=1.1){c.save();c.strokeStyle=`rgba(120,190,255,${R>24?.2:.13})`;c.lineWidth=1;c.setLineDash([2,6]);L.forEach(b=>{if(b<s)return;const o=SYSP[g+':'+b];c.beginPath();c.moveTo(x,y);c.lineTo(SX(o.x),SY(o.y));c.stroke()});c.restore();return}
+  if(R<=60)return;const gz=clamp(R*.05,5,120);L.forEach(b=>{const o=SYSP[g+':'+b],p=SYSP[g+':'+s],a=Math.atan2(o.y-p.y,o.x-p.x),d=ro(16)*k*1.17,gx=x+Math.cos(a)*d,gy=y+Math.sin(a)*d;if(gx<-60||gx>W+60||gy<-60||gy>H+60)return;
+   c.save();c.strokeStyle='rgba(120,190,255,.22)';c.lineWidth=1;c.setLineDash([2,7]);c.beginPath();c.moveTo(gx+Math.cos(a)*gz*.6,gy+Math.sin(a)*gz*.6);c.lineTo(gx+Math.cos(a)*gz*4,gy+Math.sin(a)*gz*4);c.stroke();c.restore();
+   drawJGate.k=[g,s,b];drawJGate(c,gx,gy,gz,a,t);drawJGate.k=null;hits.push({t:'jgate',x:gx,y:gy,r:Math.max(14,gz*1.15),pri:3,g,s,to:b});
+   if(R>160){c.textAlign='center';c.font='600 11px Cinzel,serif';c.fillStyle=gwOf(g,s,b).c<60?'#ffb090':'#bfe4ff';c.fillText(gwLbl(g,s,b),gx,gy+gz+16);c.font='400 12px "EB Garamond",serif';c.fillStyle='#8fa9c2';c.fillText('nach '+g+':'+b,gx,gy+gz+30)}})}}
+NACT.jgjump=a=>{const[g,s]=a.split(':').map(Number);S.sel=null;renderSel();const nu=S.fog&&visOf(g,s)==='hidden';if(nu)S.scout[g+':'+s]=1;sysFly(g,s,14);toast(nu?'Der Blick durch das Tor zeigt dir System '+g+':'+s+'.':'Durch das Tor: System '+g+':'+s)};
+ARTS.push(['Sprungtore','Sprungtore sind große Ringe am Rand eines Systems. Je zwei Tore gehören zusammen und bilden eine feste Route [V]. Eine Flotte, die durch ein Tor geht, kommt nach einem kurzen, schnellen Sprung am Gegentor an, kann aber nur der Route folgen. Für weite Wege springt sie von Tor zu Tor. Die Raumfahrergilde betreibt die Tore und nimmt Maut. Wer ein System hält, kann sein Tor sperren oder Zoll verlangen: So entstehen Engstellen, Handelsstraßen und Gründe für Krieg. Tore werden nicht gebaut, sie waren schon da.']);
+
+/* ---------- Ringwelten: Fundorte. Man kann sie nicht bauen, nur finden und erforschen ---------- */
+const HALOS=[{id:'h1',g:1,s:0,n:'Der Stille Reif',ang:4.05,seed:3,found:0,done:0},{id:'h2',g:2,s:11,n:'Der Zweite Reif',ang:1.2,seed:8,found:0,done:0}];
+HALOS[0].s=jgLinks(1,27)[0]||26;
+const haloAt=(g,s)=>HALOS.find(h=>h.g===g&&h.s===s);
+function drawHalo(c,x,y,hz,H0,t){const an=S.anim?t:0,rot=an*.02,f=.42,w=hz*.27,N=hz>26?96:48,tw=-.5;c.save();c.translate(x,y);c.rotate(tw);
+ if(hz<8){c.strokeStyle='#39424d';c.lineWidth=2.2;c.beginPath();c.ellipse(0,0,hz,hz*f,0,0,7);c.stroke();c.strokeStyle='rgba(120,200,160,.9)';c.lineWidth=1;c.beginPath();c.ellipse(0,0,hz,hz*f,0,Math.PI,6.2832);c.stroke();c.restore();return}
+ const q=(i,back)=>{const a0=i/N*6.2832,a1=a0+6.2832/N+.003,x0=Math.cos(a0)*hz,y0=Math.sin(a0)*hz*f,x1=Math.cos(a1)*hz,y1=Math.sin(a1)*hz*f;c.beginPath();c.moveTo(x0,y0-w/2);c.lineTo(x1,y1-w/2);c.lineTo(x1,y1+w/2);c.lineTo(x0,y0+w/2);c.closePath();return[x0,y0,x1,y1]};
+ /* hinten: die bewohnbare Innenseite mit Meeren, Land und Wolken */
+ for(let i=0;i<N;i++){const m=(i+.5)/N*6.2832;if(Math.sin(m)>=0)continue;const u=(i/N*40+rot*6)%40,n=.5*Math.sin(u*.9+H0.seed)+.3*Math.sin(u*2.3+H0.seed*2)+.2*Math.sin(u*5.1),sh=.55+.45*Math.sin(-m);
+  const col=n>.28?[96,150,84]:n>.12?[150,138,92]:[40,104,170];c.fillStyle=`rgb(${Math.round(col[0]*sh)},${Math.round(col[1]*sh)},${Math.round(col[2]*sh)})`;const p=q(i,true);c.fill();
+  if(hz>20){const cl=Math.sin(u*1.7+H0.seed*3+an*.05);if(cl>.45){c.fillStyle=`rgba(240,246,255,${.5*sh})`;c.fillRect(p[0],p[1]-w*.3+w*.5*hash(51,i,H0.seed),(p[2]-p[0])*1.05,w*.16)}}}
+ c.strokeStyle='rgba(150,215,255,.55)';c.lineWidth=Math.max(.8,w*.08);c.beginPath();c.ellipse(0,-w/2,hz,hz*f,0,Math.PI,6.2832);c.stroke();c.beginPath();c.ellipse(0,w/2,hz,hz*f,0,Math.PI,6.2832);c.stroke();
+ /* vorn: die Außenhülle */
+ for(let i=0;i<N;i++){const m=(i+.5)/N*6.2832;if(Math.sin(m)<0)continue;const sh=.5+.5*Math.cos(m-2.3);c.fillStyle=`rgb(${Math.round((i%4?62:74)*sh+14)},${Math.round((i%4?70:84)*sh+16)},${Math.round((i%4?82:96)*sh+20)})`;const p=q(i,false);c.fill();
+  if(hz>26&&i%4===0){c.strokeStyle='rgba(10,14,20,.6)';c.lineWidth=.6;c.beginPath();c.moveTo(p[0],p[1]-w/2);c.lineTo(p[0],p[1]+w/2);c.stroke()}
+  if(hz>26&&i%12===5){c.fillStyle='rgba(150,225,255,.9)';c.fillRect(p[0],p[1]-.8,1.6,1.6)}}
+ c.strokeStyle='rgba(170,190,210,.7)';c.lineWidth=Math.max(.7,w*.07);c.beginPath();c.ellipse(0,-w/2,hz,hz*f,0,0,Math.PI);c.stroke();c.strokeStyle='rgba(14,18,24,.8)';c.beginPath();c.ellipse(0,w/2,hz,hz*f,0,0,Math.PI);c.stroke();
+ c.restore()}
+{const _st=drawStar;drawStar=function(c,x,y,starR,R,g,s,v,t,k){_st(c,x,y,starR,R,g,s,v,t,k);const H0=haloAt(g,s);if(!H0||v==='hidden'||NV.stage<5||R<=60)return;
+  if(!H0.found){H0.found=1;setTimeout(()=>{S.reports.unshift({id:'rhalo'+H0.id,kind:'Auspex',title:'Fundort in '+g+':'+s+': ein fremder Ring',sub:'Ein Bauwerk, größer als jede Welt. Niemand weiß, wer es gebaut hat. Eine Expedition kann es erforschen.',t:S.now,open:0});lageDirty=true;if(typeof renderRep==='function')renderRep();toast('Fundort entdeckt: ein fremder Ring in '+g+':'+s)},0)}
+  const d=ro(16)*k*1.42,hx=x+Math.cos(H0.ang)*d,hy=y+Math.sin(H0.ang)*d,hz=clamp(R*.075,5,170);if(hx<-120||hx>W+120||hy<-120||hy>H+120)return;
+  drawHalo(c,hx,hy,hz,H0,t);hits.push({t:'halo',x:hx,y:hy,r:Math.max(16,hz),pri:3,id:H0.id});
+  if(R>130){c.textAlign='center';c.font='600 12px Cinzel,serif';c.fillStyle='#d9f0e2';c.fillText((H0.done?H0.n:'Fremder Ring').toUpperCase(),hx,hy+hz*.75+20);c.font='400 12px "EB Garamond",serif';c.fillStyle=H0.done?'#9ccb76':'#a8997f';c.fillText(H0.done?'Ringwelt · erforscht':'Fundort · unerforscht',hx,hy+hz*.75+35)}}}
+NACT.haloexp=id=>{const H0=HALOS.find(h=>h.id===id);if(!H0||H0.done)return;H0.done=1;if(!RN.find(n=>n.id==='rw'))RN.push({id:'rw',n:'Ringwelt-Statik',x:20,y:300});
+ S.reports.unshift({id:'rhalo2'+id,kind:'Auspex',title:H0.n+' ist erforscht',sub:'+400 Forschungspunkte [V]. Neue Forschung: Ringwelt-Statik. Solange du das System hältst: +5 % Forschung.',t:S.now,open:0});lageDirty=true;if(typeof renderRep==='function')renderRep();
+ gainXp(200,'Ringwelt erforscht');toast(H0.n+': +400 Forschungspunkte, neue Forschung „Ringwelt-Statik“');renderSel();refreshWin('research')};
+{const _rs=renderSel;renderSel=function(){const s=S.sel;if(!s||(s.t!=='jgate'&&s.t!=='halo')){_rs();return}const el=$('#sel');el.className='ovl on';
+  if(s.t==='jgate'){el.innerHTML=panel(ic('map')+' Sprungtor nach '+s.g+':'+s.to,`<div class="note">Feste Route zwischen ${s.g}:${s.s} und ${s.g}:${s.to} [V]</div><div>Flotten springen schnell zum Gegentor: im System langsam, zwischen den Toren schnell.</div><div class="note" style="margin:6px 0">Betrieben von der Raumfahrergilde · Maut 2 % der Ladung [V]. Wer das System hält, kann das Tor sperren.</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small primary" data-n="jgjump" data-a="${s.g}:${s.to}">Durch das Tor schauen</button><button class="btn small" data-lexq="Sprungtore">Lexikon</button></div>`);return}
+  const H0=HALOS.find(h=>h.id===s.id);el.innerHTML=panel(ic('sun')+' '+(H0.done?esc(H0.n):'Fremder Ring'),H0.done?`<div class="note">Ringwelt · Fundort in ${H0.g}:${H0.s}</div><div>Erforscht. Die Innenseite trägt Meere und Land.</div><div class="note" style="margin:6px 0"><span style="color:#9ccb76">+400 Forschungspunkte</span> · <span style="color:#9ccb76">neue Forschung: Ringwelt-Statik</span> · +5 % Forschung, solange du das System hältst [V]</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-n="openres" data-a="rw">Zur Forschung</button><button class="btn small" data-lexq="Ringwelten">Lexikon</button></div>`
+   :`<div class="note">Fundort in ${H0.g}:${H0.s} · unerforscht</div><div>Ein Ring, größer als jede Welt. Niemand weiß, wer ihn gebaut hat.</div><div class="note" style="margin:6px 0">Ringe kann man nicht bauen, nur finden. Eine Expedition bringt Forschungspunkte und öffnet eine Forschung, die es sonst nicht gibt [V].</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small primary" data-n="haloexp" data-a="${H0.id}">Expedition entsenden</button><button class="btn small" data-lexq="Ringwelten">Lexikon</button></div>`)}}
+NACT.openres=id=>{S.goal=id;openWin('research',{})};
+ARTS.push(['Ringwelten','Ringwelten sind Fundorte: riesige Ringe, deren Innenseite Meere und Land trägt [V]. Niemand kann sie bauen. Sie liegen in wenigen Systemen und müssen gefunden werden, durch Auspex, Expeditionen oder den Blick durch ein Sprungtor. Wer einen Ring erforscht, bekommt Forschungspunkte und eine Forschung, die es sonst nicht gibt, zum Beispiel die Ringwelt-Statik. Solange du das System hältst, forschst du schneller. Ein Ring ist deshalb ein Ort, um den gestritten wird.']);
+
+/* ---------- Das Auge des Universums: das gute Ende. Der Kampf gegen die Macht von außen lockt, ist aber kaum zu gewinnen [V] ---------- */
+const AUGE={x:1750,y:700};
+function drawAuge(c,x,y,R,t){const an=S.anim?t:0;c.save();
+ const g=c.createRadialGradient(x,y,R*.2,x,y,R*1.5);g.addColorStop(0,'rgba(120,120,255,.5)');g.addColorStop(.55,'rgba(70,60,200,.28)');g.addColorStop(1,'rgba(40,30,120,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,R*1.5,0,7);c.fill();
+ /* Wolken, die um die Mitte ziehen */
+ c.globalCompositeOperation='lighter';for(let i=0;i<22;i++){const a=i*2.39996+an*(.05+.03*hash(61,i,1)),d=R*(.45+.75*hash(61,i,2)),bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d,br=R*(.16+.2*hash(61,i,3)),gg=c.createRadialGradient(bx,by,0,bx,by,br);gg.addColorStop(0,`rgba(170,170,255,${.2+.16*Math.sin(an*.7+i)})`);gg.addColorStop(1,'rgba(90,80,230,0)');c.fillStyle=gg;c.beginPath();c.arc(bx,by,br,0,7);c.fill()}
+ c.globalCompositeOperation='source-over';
+ /* eckige Blitze am Rand */
+ if(R>14){c.strokeStyle='rgba(150,150,255,.75)';c.lineWidth=Math.max(1,R*.018);c.lineJoin='miter';for(let i=0;i<26;i++){const ph=Math.floor(an*1.3+i*.37);if(hash(62,i,ph)<.45)continue;const a=i/26*6.2832+hash(63,i,ph)*.2,d0=R*(1.05+.5*hash(64,i,ph)),L=R*(.18+.3*hash(65,i,ph)),x0=x+Math.cos(a)*d0,y0=y+Math.sin(a)*d0,tx=-Math.sin(a),ty=Math.cos(a),sg=hash(66,i,ph)<.5?-1:1;
+   c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+tx*L*sg,y0+ty*L*sg);c.lineTo(x0+tx*L*sg+Math.cos(a)*L*.5,y0+ty*L*sg+Math.sin(a)*L*.5);if(hash(67,i,ph)<.5)c.lineTo(x0+tx*L*sg*1.6+Math.cos(a)*L*.5,y0+ty*L*sg*1.6+Math.sin(a)*L*.5);c.stroke()}}
+ /* die dunkle Kugel mit Sternen darin */
+ const r=R*.42;c.fillStyle='#05040c';c.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.2832,rr=r*(1+.05*Math.sin(a*9+an*.3)+.03*Math.sin(a*17));c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.fill();
+ if(R>20){for(let i=0;i<46;i++){const a=i*2.39996+an*.04+Math.sqrt(i)*.5,d=r*.92*Math.sqrt(i/46);c.fillStyle=`rgba(200,205,255,${.25+.5*hash(68,i,1)})`;c.fillRect(x+Math.cos(a)*d,y+Math.sin(a)*d,1.2,1.2)}}
+ const g2=c.createRadialGradient(x,y,r*.9,x,y,r*1.25);g2.addColorStop(0,'rgba(190,190,255,.4)');g2.addColorStop(1,'rgba(150,150,255,0)');c.fillStyle=g2;c.beginPath();c.arc(x,y,r*1.25,0,7);c.arc(x,y,r*.98,0,7,true);c.fill();
+ c.restore()}
+{const _dh=drawHorizon;drawHorizon=function(c,t,k){_dh(c,t,k);if(NV.stage<10||k>4)return;const far=NV.stage<11,x=SX(AUGE.x),y=SY(AUGE.y),R=clamp((far?34:70)*k,far?14:24,300);if(x<-R*2||x>W+R*2||y<-R*2||y>H+R*2)return;if(far)c.globalAlpha=.55;drawAuge(c,x,y,R,t);c.globalAlpha=1;hits.push({t:far?'spur':'auge',x,y,r:Math.max(22,R*.8),pri:4});
+  c.textAlign='center';c.font='600 13px Cinzel,serif';c.fillStyle='#c9c9ff';c.fillText(far?'DAS ERSTE SIGNAL':'DAS AUGE DES UNIVERSUMS',x,y+R*1.5+16);c.font='400 12px "EB Garamond",serif';c.fillStyle='#9a9ad0';c.fillText(far?'zu fern für jeden Antrieb · Spurenkarte öffnen [V]':'Ziel der letzten Questkette [V]',x,y+R*1.5+31)}}
+{const _rs=renderSel;renderSel=function(){const s=S.sel;if(!s||s.t!=='auge'){_rs();return}const el=$('#sel');el.className='ovl on';const n=NVM.flags.sturmN||0;
+  el.innerHTML=panel(ic('eye')+' Das Auge des Universums',`<div class="note">Das gute Ende der Runde [V]</div><div>Wer das Auge erreicht, beendet die Runde gut.</div><div class="note" style="margin:6px 0">Der Weg dorthin ist die letzte Questkette: forschen, Wissen teilen, den Weg durch die Sphäre finden.</div><div class="note" style="margin:6px 0;color:#ff9a80">Der andere Weg ist der Kampf gegen die Macht von außen. Er wirkt lohnend, aber sie wird mit jeder gefallenen Welt stärker. Ihre Stärke jetzt: ${100+n*45} % [V].</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small primary" data-n="augemis">Zur Questkette</button><button class="btn small" data-n="spopen">Spurenkarte</button><button class="btn small" data-lexq="Auge des Universums">Lexikon</button></div>`)}}
+NACT.spopen=()=>{S.sel=null;renderSel();openWin('spuren',{})};
+NACT.augemis=()=>{S.sel=null;renderSel();openWin('missionen',{})};
+MIS.sturm={t:'Der Krieg gegen die Macht von außen',src:'Der Herold ruft zu den Waffen',stg:11,s0:'a',st:{
+ a:{d:()=>{const n=NVM.flags.sturmN||0;return (n?'Sieg. Die Beute war reich, dein Name steht oben im Herold. Aber während du gekämpft hast, sind am Rand '+n*3+' Welten gefallen. ':'Die Macht von außen hat die ersten Welten am Rand genommen. Jede Schlacht gegen sie bringt Beute, Ruhm und Rang. ')+'Ihre Stärke: '+(100+n*45)+' %. Sie wächst mit jeder Welt, die fällt.'},o:[
+  {l:'Angreifen',s:'Beute und Ruhm sind sicher. Der Sieg im Krieg ist es nicht.',to:'a',w:'Deine Flotten ziehen in die Schlacht.',if:()=>(NVM.flags.sturmN||0)<3,no:'Du hast keine Flotte mehr, die das kann.',fx:()=>{NVM.flags.sturmN=(NVM.flags.sturmN||0)+1;miMod('Ruhm im Sturm','+'+NVM.flags.sturmN*10+' % Ruhm, reiche Beute. Die Macht von außen steht bei '+(100+NVM.flags.sturmN*45)+' %.','Der Krieg gegen die Macht von außen')}},
+  {l:'Die letzte Schlacht suchen',s:'Alles auf eine Karte.',end:'Deine Flotte ist gefallen. Die Macht von außen ist stärker als zuvor.',if:()=>(NVM.flags.sturmN||0)>=3,no:'Dafür ist es zu früh.',fx:()=>miMod('Gefallene Flotte','Du hast gekämpft und verloren. Deine Welten stärken jetzt die Macht von außen.','Der Krieg gegen die Macht von außen',1)},
+  {l:'Den Kampf lassen und das Auge suchen',s:'Kein Ruhm, keine Beute. Aber der einzige Weg, der ans Ziel führt.',end:'Du hast dich vom Krieg abgewandt.',fx:()=>miMod('Abkehr vom Krieg','Deine Flotten schützen jetzt die Expedition zum Auge.','Der Krieg gegen die Macht von außen')}]}}};
+MIS.auge={t:'Das Auge des Universums',src:'Die alte Sonde sendet wieder',stg:11,s0:'a',st:{
+ a:{d:'Die Sonde der alten Rasse sendet Koordinaten, aber du hast nur ein Drittel davon. Die anderen Teile liegen in den alten Texten deiner Mitspieler und in den Ringwelten.',o:[
+  {l:'Dein Wissen mit den Mitspielern teilen',s:'Jeder gibt, was er hat. Niemand findet das Auge allein.',to:'b',w:'Die Texte werden zusammengelegt.',fx:()=>{NVM.flags.augeTeilt=1}},
+  {l:'Allein aus der Ringwelt lesen',s:'Geht nur mit einer erforschten Ringwelt.',to:'b',if:()=>HALOS.some(h=>h.done),no:'Du hast noch keine Ringwelt erforscht.',fx:()=>{NVM.flags.augeTeilt=0}}]},
+ b:{d:'Die Koordinaten führen an einen Ort, an dem nichts ist. Dort liegt eine unsichtbare Sphäre. Die Texte sagen: Man findet den Eingang nur, solange noch Sterne leuchten.',o:[
+  {l:'Die Expedition durch die Sphäre schicken',s:'Deine besten Schiffe. Sie fehlen dann im Krieg.',to:'c',w:'Die Expedition fliegt durch die Sphäre.'}]},
+ c:{d:'Du stehst vor dem Auge. Es fragt: Was ist die Bedeutung des Lebens? Die Antworten entstehen aus dem, was in dieser Runde geschehen ist [V].',o:[
+  {l:'Bewahren, was wir gebaut haben',s:'Aus deinen Monumenten und Ringen.',end:'Das gute Ende: Das Universum fällt ins Auge. Die nächste Runde beginnt mit Ruinen deiner Bauten.'},
+  {l:'Einander beistehen',s:'Aus deinen Bündnissen und geteiltem Wissen.',end:'Das gute Ende: Das Universum fällt ins Auge. In der nächsten Runde beginnen Verbündete als Nachbarn.',if:()=>NVM.flags.augeTeilt,no:'Du hast dein Wissen nicht geteilt.'},
+  {l:'Neu beginnen',s:'Aus allem, was unvollendet blieb.',end:'Das gute Ende: Das Universum fällt ins Auge. Die nächste Runde beginnt mit einem veränderten Sternenhimmel.'}]}}};
+ARTS.push(['Auge des Universums','Das Auge des Universums ist das gute Ende der Runde [V]. Am Ende gehen die Sterne aus, und die Macht von außen rollt auf die Galaxien zu. Der Kampf gegen sie wirkt lohnend: Jede Schlacht bringt Beute und Ruhm. Aber sie wird mit jeder gefallenen Welt stärker und nicht schwächer. Wer nur kämpft, verliert sehr wahrscheinlich. Der bessere Weg ist die letzte Questkette: forschen, Wissen mit anderen teilen und den Weg durch die unsichtbare Sphäre zum Auge finden. Erreicht ein Spieler das Auge, endet die Runde gut. Das Auge stellt eine Frage, und die möglichen Antworten entstehen aus dem, was in der Runde geschehen ist. Die Antwort prägt die nächste Runde.']);
+{const _rs=renderSel;renderSel=function(){const s=S.sel;if(!s||s.t!=='dring'){_rs();return}const el=$('#sel');el.className='ovl on';const pl=PLID[s.id],wo=WORLDS.find(w=>w.pl===pl),D=defOf(wo||null,pl),lv=defRingLv(D),sc=defScore(D),nx=[9,17,28,40][lv];
+  el.innerHTML=panel(ic('shield')+' Verteidigungsring',`<div class="note">${wo?esc(wo.name):s.id} · ${DRN[lv]} · Stufe ${lv} von 4 [V]</div><div>${[0,3,6,9,14][lv]} Türme fahren auf dem Ring.</div><div class="note" style="margin:6px 0">Verteidigungswert ${sc}${lv<4?' · nächste Stufe ab '+nx:''}. Der Ring wächst mit Lichtlanzen, Schildkuppel, Plattformen und Silos. Bei einem Angriff wandern die Türme zur bedrohten Seite.</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small primary" data-n="dralarm" data-a="${s.id}">Probealarm</button><button class="btn small" data-lexq="Verteidigungsring">Lexikon</button></div>`)}}
+
+/* ---------- Spurenkarte: alle Hinweise zum Auge, von allen Spielern zusammengetragen. Vorbild: das Logbuch aus Outer Wilds [V] ---------- */
+const NVS={sh:{signal1:1},sel:'signal1'};
+const SPN=[
+ {id:'signal1',n:'Das erste Signal',x:20,y:20,me:()=>true,txt:'Ein Signal von weit jenseits des Bekannten. Es wiederholt sich alle 22 Minuten. Kein Antrieb reicht bis dorthin.'},
+ {id:'sonde',n:'Die Sonde im Eis',x:20,y:110,me:()=>true,txt:'Die Sonde unter dem Eis von Vesper sendet im selben Takt wie das erste Signal. Sie wurde ausgeschickt, um etwas zu suchen, nicht um zu warnen.'},
+ {id:'ring',n:'Die Ringwelt',x:20,y:200,me:()=>HALOS.some(h=>h.done),hint:'Ein fremder Ring liegt hinter einem Sprungtor deines Heimatsystems. Erforsche ihn.',txt:'In den Hallen des Rings steht eine Karte des Himmels, wie er am Ende aussieht: ohne Sterne. Ein Punkt darauf leuchtet noch.'},
+ {id:'glut',n:'Die Alte Glut',x:20,y:290,me:()=>!!NV.plan,hint:'Die Baupläne aus der Alten Glut enthalten mehr als Technik. Berge sie.',txt:'Die Erbauer der Sphären haben ihre Sterne nicht aus Gier eingeschlossen. Sie wollten Zeit gewinnen, um einen Ort zu erreichen.'},
+ {id:'schlund',n:'Inschrift am Schlund',x:240,y:20,by:'sera',txt:'Seraphine hat am Schwarzen Loch eine Inschrift gefunden: „Zwei rufen. Nur einer ist da.“'},
+ {id:'asche',n:'Stimmen in der Aschenkrone',x:240,y:110,by:'gorr',txt:'Gorrim meldet aus der Aschenkrone Funksprüche einer untergegangenen Flotte. Sie flog auf ein Signal zu und kam nicht an.'},
+ {id:'nyx',n:'Fund des Nyx-Bundes',x:240,y:200,by:'nyx',held:1,txt:'Der Nyx-Bund hat in Galaxie 2 etwas gefunden und trägt es nicht ein. Ohne diesen Fund bleibt eine Verbindung offen.'},
+ {id:'volk',n:'Lied der Glutgeborenen',x:240,y:290,me:()=>PO.folk.gol.s==='bund'||PO.folk.gol.s==='ruhe',hint:'Ein Volk, das dir vertraut, erzählt mehr. Unter Zwang schweigen die Glutgeborenen.',txt:'Die Glutgeborenen singen von denen, die vor ihnen in den Stollen lebten. Sie gingen fort, „als das zweite Rufen begann“.'},
+ {id:'signal2',n:'Das zweite Signal',x:460,y:65,need:['signal1','asche'],txt:'Ein zweites Signal, näher und lauter. Es benutzt dieselben Worte wie das erste. Es kommt auf uns zu.'},
+ {id:'luege',n:'Eines der Signale lügt',x:460,y:155,need:['signal2','schlund','sonde'],txt:'Das zweite Signal ahmt das erste nach. Es lockt an, wer das Auge sucht. Was antwortet, wird gefunden.'},
+ {id:'macht',n:'Die Macht sucht auch',x:460,y:245,need:['luege','volk','glut'],txt:'Die Macht von außen sucht das Auge selbst, seit Zeitaltern. Sie kann es nie erreichen. Sie sammelt Wissen nur mit Gewalt: aus den Trümmern derer, die sie überrannt hat. Jede gefallene Welt macht sie klüger und stärker. Widerstand ist zwecklos, sagt sie.'},
+ {id:'sphaere',n:'Die unsichtbare Sphäre',x:680,y:110,need:['ring','luege'],txt:'Der Ort des ersten Signals liegt hinter einer Sphäre, die man nicht sieht. Der Eingang zeigt sich nur, solange noch Sterne leuchten.'},
+ {id:'auge',n:'Das Auge des Universums',x:680,y:210,need:['sphaere','macht','nyx'],txt:'Alle Spuren laufen hier zusammen. Wer weiß, was die Sphäre ist und was die Macht nicht kann, findet den Weg. Niemand trägt das allein zusammen.'}];
+const spGet=id=>SPN.find(n=>n.id===id);
+function spState(n){/* 'offen' sichtbar für alle, 'mein' nur ich, 'fremd' zurückgehalten, 'fehlt' */
+ if(n.need)return n.need.every(i=>{const s=spState(spGet(i));return s==='offen'||s==='mein'})?(n.need.every(i=>spState(spGet(i))==='offen')?'offen':'mein'):'fehlt';
+ if(n.by)return n.held&&!NVS.sh['got_'+n.id]?'fremd':'offen';return n.me()?(NVS.sh[n.id]?'offen':'mein'):'fehlt'}
+NACT.spsel=id=>{NVS.sel=id;refreshWin('spuren')};
+NACT.spshare=id=>{NVS.sh[id]=1;const n=spGet(id);toast('Eingetragen: '+n.n+'. Alle Spieler sehen jetzt, dass du das gefunden hast.');refreshWin('spuren')};
+NACT.spdeal=id=>{NVS.sh['got_'+id]=1;toast('Der Nyx-Bund trägt seinen Fund ein. Dafür weiß er jetzt, was du weißt.');refreshWin('spuren')};
+function bSpuren(w){const C={offen:['#f1d27a','#3a2a1b'],mein:['#8ec3ff','#16222e'],fremd:['var(--red)','#2a1612'],fehlt:['#5d5348','#120e0b']},st={};SPN.forEach(n=>st[n.id]=spState(n));
+ let L='',B='';SPN.forEach(n=>(n.need||[]).forEach(r=>{const a=spGet(r),ok=st[r]==='offen'||st[r]==='mein';L+=`<path d="M${a.x+160} ${a.y+22}C${a.x+195} ${a.y+22} ${n.x-35} ${n.y+22} ${n.x} ${n.y+22}" fill="none" stroke="${ok?'#c9a24a':'#4a3a26'}" stroke-width="${ok?2:1.2}" ${ok?'':'stroke-dasharray="4 4"'}/>`}));
+ SPN.forEach(n=>{const s=st[n.id],c=C[s],sel=NVS.sel===n.id;B+=`<g data-n="spsel" data-a="${n.id}" tabindex="0" role="button" style="cursor:pointer"><rect x="${n.x}" y="${n.y}" width="160" height="44" fill="${c[1]}" stroke="${sel?'#fff':c[0]}" stroke-width="${sel?2.5:1.2}" ${s==='fehlt'?'stroke-dasharray="3 3"':''}/><text x="${n.x+10}" y="${n.y+19}" fill="${c[0]}" font-family="Cinzel,serif" font-size="11.5" ${n.n.length>17?'textLength="142" lengthAdjust="spacingAndGlyphs"':''}>${s==='fehlt'&&!n.need?'? ? ?':esc(n.n)}</text><text x="${n.x+10}" y="${n.y+35}" fill="#a8997f" font-size="10.5" font-family="EB Garamond,serif">${s==='offen'?(n.by?'von '+PLAYERS[n.by].n:n.need?'Schluss · für alle':'von dir · eingetragen'):s==='mein'?(n.need?'Schluss · nur du':'von dir · nicht eingetragen'):s==='fremd'?PLAYERS[n.by].n+' hält es zurück':n.need?'Schluss fehlt':'noch niemand'}</text></g>`});
+ const n=spGet(NVS.sel)||SPN[0],s=st[n.id],known=s==='offen'||s==='mein',done=SPN.filter(x=>st[x.id]==='offen'||st[x.id]==='mein').length;
+ let d=`<div class="ndlg"><b>${s==='fehlt'&&!n.need?'Unbekannte Spur':esc(n.n)}</b>`;
+ if(known){d+=`<p class="note">${esc(n.txt)}</p>`;if(s==='mein'&&!n.need)d+=`<div class="note" style="color:#8ec3ff">Das weißt bisher nur du.</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn small primary" data-n="spshare" data-a="${n.id}" ${tip('In die Karte eintragen','Alle Spieler sehen die Spur und die Schlüsse daraus. Sie sehen auch, dass du sie gefunden hast, also was du erforscht und wen du besucht hast.')}>In die Karte eintragen</button><span class="note">Schlüsse, die nur auf deinem Wissen stehen, sieht sonst niemand.</span></div>`;
+  if(s==='mein'&&n.need)d+=`<div class="note" style="color:#8ec3ff">Diesen Schluss kennst nur du, solange nicht alle Spuren davor eingetragen sind.</div>`}
+ else if(s==='fremd')d+=`<p class="note">${esc(n.txt)}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn small primary" data-n="spdeal" data-a="${n.id}" ${tip('Wissen tauschen','Du gibst alles preis, was du eingetragen hast und was nicht. Dafür trägt der Nyx-Bund seinen Fund ein.')}>Wissen tauschen</button><span class="note">Oder du holst es dir mit Gewalt. Das wäre der Weg der Macht von außen.</span></div>`;
+ else if(n.need)d+=`<p class="note">Hier fehlt noch etwas. Dieser Schluss braucht: ${n.need.map(i=>{const k=st[i]==='offen'||st[i]==='mein';return `<span style="color:${k?'#9ccb76':'var(--red)'}">${st[i]==='fehlt'&&!spGet(i).need?'eine unbekannte Spur':esc(spGet(i).n)}</span>`}).join(', ')}.</p>`;
+ else d+=`<p class="note">${esc(n.hint||'Niemand hat hier bisher etwas gefunden.')}</p>`;
+ d+='</div>';
+ return `<p class="note" style="margin-top:0">Hier sammeln alle Spieler, was sie über das Auge herausfinden. Trägst du eine Spur ein, sehen sie alle, und jeder weiß, dass du sie hattest. Niemand findet alles allein. ${done} von ${SPN.length} Feldern sind dir bekannt.</p><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:6px"><span style="color:#f1d27a">■ für alle sichtbar</span><span style="color:#8ec3ff">■ nur du</span><span style="color:var(--red)">■ hält jemand zurück</span><span style="color:#8a7d6c">■ fehlt</span></div><div style="overflow:auto"><svg viewBox="0 0 860 350" width="860" height="350" style="max-width:none">${L}${B}</svg></div>${d}`}
+WT.spuren={ic:'eye',w:920,h:720,title:()=>'Spurenkarte',body:bSpuren};WLEX.spuren='Spurenkarte';SUNL.spuren=[10,'Die Spurenkarte öffnet sich mit dem ersten Signal vom Rand des Bekannten.'];
+ARTS.push(['Spurenkarte','Spät in der Runde erscheint weit draußen ein Signal, das niemand erreichen kann [V]. Von da an liegen im ganzen Universum Hinweise darauf, was es ist: in Sonden, Ringwelten, alten Texten, bei Völkern und an gefährlichen Orten. Die Spurenkarte im Menü sammelt sie für alle Spieler. Wer eine Spur einträgt, macht sie und die Schlüsse daraus für alle sichtbar, verrät aber auch, was er erforscht hat. Niemand kann alle Spuren allein finden. Später kommt ein zweites Signal. Die Spuren verdichten sich: Eines der beiden ist eine Täuschung. Es gehört einer Macht, die das Auge selbst sucht, es nie erreichen kann und Wissen nur mit Gewalt sammelt, aus den Trümmern ihrer Feinde.']);

@@ -1,0 +1,13 @@
+{
+  "name": "nova-polis",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "okf:log": "node scripts/okf-log.ts check"
+  },
+  "devDependencies": {
+    "prettier": "3.9.10"
+  }
+}

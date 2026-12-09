@@ -1,0 +1,17 @@
+name: Error in the study
+description: Something in the study does not work or looks wrong.
+title: '[Fehler]: '
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what happened instead. The view or window, desktop or phone.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the study
+      description: The artifact link or the commit.

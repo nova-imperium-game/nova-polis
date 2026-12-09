@@ -1,0 +1,30 @@
+/* ====== jsZ46: Runde 2 nach der Kennzahl "Entscheidungsreife" (2026-12-09). Verdeckte Anliegen sind erreichbar, volle Lager und fehlende Waren haben ihre Abhilfe an Ort und Stelle. Zahlen sind Beispielwerte [V] ====== */
+{const st=document.createElement('style');st.textContent='.z46r{margin-top:8px}.z46r>summary{cursor:pointer;color:var(--dim);font-size:14px;padding:4px 0}.z46r .drow{margin-top:4px}.z46l{border:1px solid #e0a23a;padding:6px 8px;margin-top:6px;font-size:13px}.z46l .actions{margin:6px 0 0;justify-content:flex-start;flex-wrap:wrap}';document.head.appendChild(st)}
+/* 1 · Was der Rat führt, lässt sich aufklappen und selbst entscheiden */
+{const _l=bLagebild;bLagebild=function(w){let h=_l(w);const N=needs(),rest=N.slice(7);if(!rest.length)return h;const re=/<div class="note" style="margin-top:8px">\d+ weitere führt der Rat, bis oben Platz ist\.<\/div>/;
+ const rows=rest.map(n=>`<div class="drow">${ic(n.ic)}<div><b>${esc(n.t)}</b><div class="note">${esc(n.s)}${n.u===2?' · heute fällig':''}</div></div><button class="btn small" data-n="needgo" data-a="${n.k}">Öffnen</button></div>`).join('');
+ return h.replace(re,`<details class="z46r" data-z46r ${NV.z46r?'open':''}><summary>${rest.length} weitere führt der Rat, bis oben Platz ist. Aufklappen, um selbst zu entscheiden.</summary>${rows}</details>`)};if(WT.lagebild)WT.lagebild.body=bLagebild}
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-z46r]'))NV.z46r=t.open},true);
+/* 2 · Piraten: die Wahl steht im Anliegen-Fenster */
+{const _n=needs;needs=function(){const N=_n();N.forEach(n=>{if(n.k==='wrpir'&&!n.z46){n.z46=1;n.f0=n.f;n.f=()=>dtOpen('need:wrpir')}});return N}}
+{const _d=dtNeed;dtNeed=function(k){let h=_d(k);if(k!=='wrpir'||typeof wrLoss!=='function')return h;const bad=WGK.find(x=>NV.wr.lane[x]&&wrLoss(x)>=.25);if(!bad)return h;const R=wrCalc(),re=/<button class="arow pri" data-n="dtneed"[\s\S]*?<\/button>/;
+ const rows=aRow(`data-n="wrlane" data-a="${bad}:own"`,'shield','Eigenes Geleit geben','Ein Geschwader deiner Flotte begleitet die Linie. '+WG[bad][0]+' kommt vollständig an.',{pri:1})+aRow(`data-n="wrlane" data-a="${bad}:gilde"`,'users','Geleit der Gilde erbitten','Ein Mitspieler deiner Gilde schützt die Linie. Ein kleiner Verlust bleibt.')+aRow(`data-n="dtopen" data-a="gut:${bad}"`,'vault',WG[bad][0]+' ansehen','Wo es entsteht, wer es braucht und was fehlt.');
+ const fact=`<p class="note" style="margin:0 0 8px">Verlust ${Math.round(wrLoss(bad)*100)} %, das sind ${r1(R.lost[bad])} ${WG[bad][0]} je Stunde. Folge: Den Welten fehlt ${WG[bad][0]}, weniger Einwohner steigen auf.</p>`;
+ return re.test(h)?h.replace(re,fact+rows):h}}
+{const f=NACT.wrlane;if(f)NACT.wrlane=function(){const r=f.apply(this,arguments);refreshWin('detail');refreshWin('lagebild');lageDirty=true;renderLage();return r}}
+/* 3 · Fehlende Ware: Werkstatt gleich bauen */
+{const _g=dtGut;dtGut=function(k){let h=_g(k);const W=NV.wr,R=wrCalc(),G=WG[k];if(!G||!(W.know[k]>0))return h;const i=R.ids.find(i=>(W.ws[i]||[]).length<W.slots[i]&&(!G[5]||G[5].includes(WO[i].pl.type)));if(!i)return h;
+ const row=aRow(`data-n="wrbuild" data-a="${i}:${k}"`,'hammer',G[4]+' auf '+WO[i].name+' bauen','Ein Werkplatz ist dort frei. Kostet 30.000 Adamant, stellt '+G[0]+' her.',{pri:1,ok:WO[i].res.ad>=30000,why:'Dafür fehlen 30.000 Adamant auf '+WO[i].name+'.'});const m=dtSec('FERTIGUNGSSTUFEN');return h.includes(m)?h.replace(m,row+m):h+row}}
+{const f=NACT.wrbuild;if(f)NACT.wrbuild=function(){const r=f.apply(this,arguments);refreshWin('detail');return r}}
+/* 4 · Volles Lager: wann es voll ist und was hilft */
+NACT.z46ship=id=>{const from=WO[id],to=WORLDS.find(x=>x.id!==id)||from,r=refOf(to.ref);S.active=id;const w=openWin('target',{from:id,to:{g:r.g,s:r.s,p:r.p},mission:'Versorgungsflug',key:'t:'+id+':ship'});if(w){w.d.mission='Versorgungsflug';fillWin(w)}};
+NTIP.z46ship=['Verschicken','Öffnet einen Versorgungsflug von dieser Welt. Dort wählst du Ziel, Frachter und Menge.'];
+{const _b=bWorld;bWorld=function(w){let h=_b(w);if(typeof h!=='string'||(w.tab&&w.tab!=='ueber'))return h;const wo=WO[w.d.id];if(!wo||!wo.res||!wo.cap)return h;
+ if(wo.bl){const E=z45En(wo);if(E.en===0)h=h.replace(/<button class="wken low"[\s\S]*?<\/button>/,'')}
+ const full=RES.filter(r=>wo.cap[r.k]&&wo.res[r.k]/wo.cap[r.k]>=.9).map(r=>{const left=wo.cap[r.k]-wo.res[r.k],rate=(wo.rate&&wo.rate[r.k])||0,sec=rate>0?left/rate:0;return `${r.n}-Lager ${left<=0?'ist voll':'läuft voll in '+(sec<3600?Math.max(1,Math.round(sec/60))+' Min':Math.round(sec/3600)+' h')}. Danach steht die Förderung.`});
+ if(!full.length)return h;const box=`<div class="z46l">${full.join(' ')}<div class="actions"><button class="btn small primary" data-n="z46ship" data-a="${wo.id}">${ic('fleet')}Verschicken</button><button class="btn small" data-wtab="bauen">${ic('hammer')}Gewölbe ausbauen</button></div></div>`;const i=h.indexOf('<details class="wmore"');return i>=0?h.slice(0,i)+box+h.slice(i):h+box}}
+/* 5 · Astrophagen: die Ursache steht an der Energiezeile */
+{const _w=wkBauen;wkBauen=function(w,h){let r=_w(w,h);if(r&&NV.stage>=10&&w.d.id==='aur')r=r.replace('Abhilfe: Sonnenkathedrale ausbauen.','Abhilfe: Sonnenkathedrale ausbauen. Mit schuld: Die Astrophagen verdunkeln den Stern, die Kathedralen liefern 20 % weniger [V].');return r}}
+ARTS.push(['Abhilfe an Ort und Stelle','Wo etwas fehlt oder überläuft, steht der Knopf dazu [V]: Läuft ein Lager voll, nennt die Übersicht die Zeit bis dahin und bietet Verschicken und Ausbau an. Fehlt eine Ware und ist ein Werkplatz frei, baust du die Werkstatt aus dem Fenster der Ware.']);
+/* Barrierefreiheit (axe, WCAG 2.2 AA): der Horizont-Knopf und der Hinweiskasten haben einen Namen */
+{const t=document.getElementById('tip');if(t)t.setAttribute('aria-label','Hinweis');const nm=()=>{const b=document.getElementById('hz');if(b&&!b.getAttribute('aria-label'))b.setAttribute('aria-label','Astronomie und Horizont')};nm();if(typeof hzRender==='function'){const _h=hzRender;hzRender=function(){const r=_h.apply(this,arguments);nm();return r}}}

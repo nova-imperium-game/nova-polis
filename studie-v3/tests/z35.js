@@ -1,0 +1,18 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const m=process.argv[2]==='m';const p=await b.newPage({viewport:m?{width:390,height:800}:{width:1400,height:900},hasTouch:m,isMobile:m});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file:///home/user/work/full_t.html');await p.waitForTimeout(1800);const ev=(f,a)=>p.evaluate(f,a);const S=m?'m':'';
+await ev(()=>window.__d.setStage(8,true));await p.waitForTimeout(2500);await ev(()=>document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()}));await p.waitForTimeout(2000);
+const top=(n)=>ev((n)=>{const w=window.__d.S.wins[window.__d.S.wins.length-1];const el=document.getElementById(w.id);return w.type+' | '+el.querySelector('h2').innerText+' | '+el.innerText.replace(/\n+/g,' / ').slice(0,n||300)},n);
+const tags=()=>ev(()=>{const w=window.__d.S.wins[window.__d.S.wins.length-1];const el=document.getElementById(w.id);return [...el.querySelectorAll('.arow')].map(b=>b.querySelector('b').innerText.replace(/\n/g,' ')+' ['+(b.dataset.wz||'')+']').join(' || ')});
+await ev(()=>window.__d.openWin('rat',{}));await p.waitForTimeout(500);console.log('RAT rows',await ev(()=>[...document.querySelectorAll('.win .drow')].map(r=>r.innerText.replace(/\n+/g,' / ').slice(0,100)).join(' || ')));
+const k=await ev(()=>{const b=document.querySelector('.win [data-n="dtopen"][data-a^="rat:"]');if(!b)return null;b.click();return b.dataset.a});await p.waitForTimeout(500);console.log(k,await top(400));console.log(await tags());await p.screenshot({path:'/tmp/z35_a'+S+'.png'});
+await ev(()=>{const w=window.__d.S.wins[window.__d.S.wins.length-1];document.getElementById(w.id).querySelector('[data-n="rprop"]').click()});await p.waitForTimeout(500);console.log('after',await top(200));
+await ev(()=>{const w=window.__d.openWin('gilde',{});});await ev(()=>window.__d.NACT.gpmis());await p.waitForTimeout(500);console.log('GILDE rows',await ev(()=>[...document.querySelectorAll('.win .drow')].map(r=>r.innerText.replace(/\n+/g,' / ').slice(0,100)).join(' || ')));
+await ev(()=>window.__d.NACT.dtopen('ruf:konvoi'));await p.waitForTimeout(500);console.log(await top(300));console.log(await tags());await p.screenshot({path:'/tmp/z35_b'+S+'.png'});
+await ev(()=>window.__d.NACT.gpcall('konvoi:nein'));await p.waitForTimeout(400);console.log('after',await top(200));
+console.log('ask',await ev(()=>JSON.stringify(window.__d.NV.hs.ask)));
+const hid=await ev(()=>Object.keys(window.__d.NV.hs.ask)[0]);if(hid){await ev(h=>window.__d.NACT.dtopen('haus:'+h),hid);await p.waitForTimeout(500);console.log(await tags());await p.screenshot({path:'/tmp/z35_c'+S+'.png'});await ev(h=>window.__d.NACT.hsdo(h+':ask_nein'),hid);}
+await ev(()=>window.__d.NACT.mitime());await ev(()=>window.__d.NACT.mitime());await p.waitForTimeout(400);console.log('ask2',await ev(()=>JSON.stringify(window.__d.NV.hs.ask)));
+await ev(()=>window.__d.NACT.dtopen('wesen'));await p.waitForTimeout(300);console.log('life',await ev(()=>window.__d.NV.wz.life));
+await ev(()=>window.__d.NACT.podie());await p.waitForTimeout(300);await ev(()=>{const y=document.querySelector('#dqyes');if(y)y.click()});await p.waitForTimeout(600);console.log('lost',await ev(()=>JSON.stringify(window.__d.NV.hs.lost)+JSON.stringify(window.__d.NV.hs.rate0)));
+await ev(()=>window.__d.NACT.dtopen('erb'));await p.waitForTimeout(400);console.log(await top(900));await p.screenshot({path:'/tmp/z35_d'+S+'.png'});
+await ev(()=>window.__d.NACT.hsback('vertrag'));await p.waitForTimeout(300);console.log('back',await ev(()=>JSON.stringify(window.__d.NV.hs.rate0)));
+console.log('errs',errs.slice(0,5));await b.close()})()

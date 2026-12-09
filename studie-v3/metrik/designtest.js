@@ -1,0 +1,18 @@
+// Wendet die Designsystem-Regeln (designregeln.js) auf jede Ansicht der Studie an: alle Fenster des Menüs, die Auswahlkarte, den Schieber.
+// Aufruf: node designtest.js [datei] [aus.json] [m]   m = Handy. Code 1, wenn es Fundstellen gibt.
+const {chromium}=require('playwright');const path=require('path');const fs=require('fs');const {REGELN,pruefe}=require('./designregeln.js');
+const file=path.resolve(process.argv[2]||'../full_t.html'),out=process.argv[3],mob=process.argv[4]==='m';
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:mob?{width:390,height:800}:{width:1400,height:900},hasTouch:mob,isMobile:mob});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+file);await p.waitForTimeout(1500);await p.evaluate(()=>window.__d.setStage(12,true));await p.waitForTimeout(1500);
+ await p.evaluate(()=>document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()}));await p.addScriptTag({content:'window.__pruefe='+pruefe.toString()});
+ const wins=await p.evaluate(()=>window.__d.MENU.map(m=>[m[0],m[2]]).filter(m=>window.__d.WT[m[0]]));const RES=[];
+ const run=async(name,sel,ok)=>{const r=await p.evaluate(([s,m,o])=>window.__pruefe(s,m,o),[sel,mob,!!ok]);if(r)RES.push({name,n:r.n,V:r.V})};
+ for(const [id,title] of wins){await p.evaluate(id=>{const d=window.__d;d.S.wins.slice().forEach(w=>{try{d.NACT.wclose&&d.NACT.wclose(w.id)}catch(e){}});document.querySelectorAll('#wins > * [data-wc],#wins > * [aria-label="Schließen"]').forEach(b=>b.click());d.openWin(id,{})},id);await p.waitForTimeout(450);await run('Fenster: '+title,'#wins > *:last-child',1);if(id===wins[0][0])await run('Fensterkopf (in jedem Fenster gleich)','#wins > *:last-child .wbtns')}
+ await p.evaluate(()=>{document.querySelectorAll('#wins > * [aria-label="Schließen"]').forEach(b=>b.click())});await p.waitForTimeout(300);
+ await run('Schieber, zu','#lage');await p.evaluate(()=>{const e=document.querySelector('#lage .lline .lmain');e&&e.click()});await p.waitForTimeout(500);for(const t of ['need','zeit','funk','uni']){await p.evaluate(t=>{const e=document.querySelector('#lage [data-ltab="'+t+'"]');e&&e.click()},t);await p.waitForTimeout(350);await run('Schieber: '+t,'#lage')}
+ await p.evaluate(()=>{const e=document.querySelector('#lage .lline .lmain');e&&e.click()});
+ for(const [n,s] of [['Auswahl: Einfluss',{t:'einfl',sys:'1:39'}],['Auswahl: Piratengebiet',{t:'pir',id:'asch'}],['Auswahl: Route',{t:'route',rid:'r2'}]]){await p.evaluate(s=>{window.__d.S.sel=s;const b=document.querySelector('#z-in');window.__d.NACT.efsel&&s.t==='einfl'?window.__d.NACT.efsel(s.sys):null},s);await p.waitForTimeout(600);if(s.t!=='einfl')continue;await run(n,'#sel')}
+ await run('Kopfleiste','#top,header');await run('Kartenleiste','#tl');
+ const sum={};RES.forEach(r=>Object.keys(r.V).forEach(k=>{sum[k]=sum[k]||{orte:0,funde:0};sum[k].orte++;sum[k].funde+=r.V[k].length}));
+ console.log((mob?'HANDY':'DESKTOP')+' · '+RES.length+' Ansichten geprüft\n');Object.keys(REGELN).forEach(k=>{const s=sum[k]||{orte:0,funde:0};console.log((s.orte?'FUND ':'ok   ')+k.padEnd(4)+REGELN[k][0].padEnd(28)+(s.orte?s.orte+' Ansichten, '+s.funde+' Stellen':''))});
+ console.log('\nJE ANSICHT');RES.forEach(r=>{const ks=Object.keys(r.V);console.log((ks.length?'  ':'ok ')+r.name+' ('+r.n+' Knöpfe)'+(ks.length?'':''));ks.forEach(k=>console.log('     '+k+' '+r.V[k].slice(0,3).join(' ; ')+(r.V[k].length>3?' … +'+(r.V[k].length-3):'')))});
+ if(errs.length)console.log('Skriptfehler',errs.slice(0,3));if(out)fs.writeFileSync(out,JSON.stringify({mob,RES,sum},null,1));await b.close();process.exit(Object.keys(sum).length?1:0)})()

@@ -1,0 +1,44 @@
+---
+type: Rules
+title: Working rules of nova-polis
+description: How the study and the OKF are changed - language, markers, checks before a commit, publishing, tests per rule and coupling.
+tags: [ops, rules]
+status: draft
+---
+
+# Working rules
+
+Taken over from the hand-over of the V3 interface study (owner, 2026-12-09).
+
+* **[E]** Talk to the owner in German. The OKF is English (owner, 2026-12-09).
+* **[E]** Take own recommendations as the start, ask little, name gaps
+  clearly (owner, 2026-12-09).
+* **[E]** Show, don't tell. Everything on the map is clickable. No overlays
+  on the map. Decisions get their own detail windows. Views are not
+  overloaded (owner, 2026-12-09).
+* **[E]** Every decision names its consequences in other systems at the
+  place of the decision (owner, 2026-12-09).
+* **[E]** After every change of the study it is published again
+  (owner, 2026-12-09).
+* **[E]** Design decisions go into the OKF: [E] only for what the owner
+  said himself, in the form `**[E]** (owner, YYYY-MM-DD)`, [V] for
+  proposals, [U] for open points; every change gets an entry in `okf/log/`
+  (owner, 2026-12-09).
+* **[E]** Every scenario names a requirement (a section of the ideas page).
+  Every design rule has a test. Every coupling between systems has an
+  integration test (owner, 2026-12-09).
+
+# Before a commit
+
+```sh
+npx prettier --write .
+node scripts/okf-log.ts check
+node scripts/source-check.ts okf origin/main
+```
+
+# Pull requests
+
+* **[V]** The CI Gate is the one required check of `main`. A pull request
+  links an issue with a „Geklärt“ comment, or carries the label `kein-issue`
+  for CI and docs only. The assistant merges its own pull requests after a
+  green CI Gate, as in nova-imperium (O4 there).

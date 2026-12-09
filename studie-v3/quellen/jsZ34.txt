@@ -1,0 +1,13 @@
+/* ====== jsZ34: Kartenfilter sitzt in der Kartenleiste, Legende entfällt (Eigner, 2026-12-07) ====== */
+{const st=document.createElement('style');st.textContent=`
+#legend{display:none!important}
+#tl #tr{position:relative;inset:auto;order:5;display:flex;flex-direction:column;align-items:stretch;max-height:none;translate:none!important;opacity:1!important;gap:0}
+#tl #tr:empty{display:none}
+#tl .mfb{border:0;border-left:1px solid var(--line);background:none;box-shadow:none;clip-path:none;min-height:40px;height:100%;padding:0 12px;color:var(--gold);font-size:12px;letter-spacing:.08em}
+#tl .mfb::before,#tl .mfb::after{display:none}#tl .mfb:hover,#tl .mfb[aria-expanded=true]{background:rgba(212,165,55,.12)}
+#tl .mfp{position:absolute;top:100%;left:-1px;margin-top:7px;max-height:calc(100vh - 230px);z-index:6}
+.mfkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--dim);padding-top:4px}.mfkey span{display:inline-flex;gap:5px;align-items:center}
+@media(max-width:760px){#tl #tr{order:1;flex:1}#tl .mfb{width:100%;justify-content:center}#tl .mfp{position:fixed;left:8px;right:8px;width:auto;top:140px;max-height:calc(100vh - 260px)}}
+`;document.head.appendChild(st)}
+{const tr=$('#tr'),tl=$('#tl');if(tr&&tl)tl.appendChild(tr);const _rt=renderTr;renderTr=function(){_rt();const p=$('#tr .mfp');if(!p)return;const n=NV.stage,g=n<3&&!NV.showAll?['me','other']:['me','friend','guild','enemy','other'];
+ p.insertAdjacentHTML('beforeend',`<h4>ZEICHEN</h4><div class="mfkey">${g.map(k=>`<span>${markSvg(k,13)}${k==='other'&&n<3?'noch unbekannt':GRP[k]}</span>`).join('')}${n>=3||NV.showAll?'<span><b style="width:13px;text-align:center">?</b>im Nebel</span>':''}${typeof KNC!=='undefined'&&(n>=4||NV.showAll)?['f','a','d'].filter(k=>KNC[k]||k==='d').map(k=>`<span><svg width="13" height="13"><rect x="2" y="2" width="9" height="9" fill="${k==='d'?'none':KNC[k]}" stroke="#8a7f6c"/></svg>Wissen ${k==='f'?'frisch':k==='a'?'altert':'veraltet'}</span>`).join(''):''}</div>`)};renderTr()}

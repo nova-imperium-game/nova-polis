@@ -1,0 +1,61 @@
+
+/* ====== jsS: Schiffsschmiede am Boden, Weltraumdock im Orbit, Weg durch das Schildtor [V] ====== */
+const DOCK_LV=10; /* ab dieser Stufe der Schiffsschmiede gibt es das Weltraumdock [V] */
+const YSMALL=['fl','lb','aj','sj'],YBIG=['fr','ks','jk','vn','bb'];
+function yardSeed(wo,lv,n){if(wo.bl.some(b=>b.k==='ws'))return;let best=null;wo.fields.forEach((f,i)=>{if(!sfFree(wo,i))return;const nb=sfNb(i),fr=nb.find(x=>sfFree(wo,x));if(n>1&&fr===undefined)return;const adj=nb.filter(x=>{const b=wo.fields[x].b&&wo.bl.find(q=>q.id===wo.fields[x].b);return b&&!isPit(b.k)}).length,sc=adj*2+(Math.abs(sfLa(i))<35?1:0);if(!best||sc>best.sc)best={sc,i,fr}});
+ if(best)sfMk(wo,'ws',lv,n>1?[best.i,best.fr]:[best.i]);else{const b=wo.bl.filter(b=>b.k==='sf').pop();if(b){b.k='ws';b.lv=lv}}}
+yardSeed(WO.aur,13,2);yardSeed(WO.nox,4,2);yardSeed(WO.gol,18,2);
+const cityH=wo=>{const C=city(wo);if(C.H===undefined)C.H=C.v.reduce((a,v)=>Math.max(a,(v.h1||0)*(v.spire?1.12:1)),0);return C.H};
+/* Der Schild umschließt alles, was gebaut ist: nichts stößt durch ihn oder durch das Tor */
+function domeK(wo,D){if(!D.dome)return 0;const b=1.06+.03*D.dome;return wo&&wo.bl&&wo.bl.length&&!wo.isMoon?Math.max(b,1+cityH(wo)*MAPH+.035):b}
+function orbK(pl,wo){const D=defOf(wo,pl),K=domeK(wo,D);return Math.max(1.55,K+.2)}
+/* Das Tor sitzt über dem freien Feld, das am weitesten von allen Bauten entfernt ist */
+function gateSite(wo){const key=wo.bl.map(b=>b.cells.length).join('.');if(wo._gs&&wo._gs.k===key)return wo._gs.v;const built=[];wo.fields.forEach((f,i)=>{if(f.b)built.push([sfLo(i),sfLa(i)])});let best=null;
+ wo.fields.forEach((f,i)=>{if(f.b)return;const lo=sfLo(i),la=sfLa(i);if(Math.abs(la)>42)return;let d=1e9;built.forEach(b=>{const x=Math.hypot(wrapLo(b[0]-lo)*Math.cos(la*Math.PI/180),b[1]-la);if(x<d)d=x});if(!best||d>best.d)best={d,v:[lo,la]}});
+ wo._gs={k:key,v:best?best.v:[35,-14]};return wo._gs.v}
+drawGate=function(c,px,py,pr,R,wo,pl,t){if(pr<16)return;const rd=Math.PI/180,sp=wo&&wo.bl&&!wo.isMoon?spinOf(wo,t):{rot:(S.anim?-t*9:0)+pl.p*40,tilt:-8},site=wo&&wo.bl&&wo.bl.length&&!wo.isMoon?gateSite(wo):[35,-14],l2=(site[0]+sp.rot)*rd,a=site[1]*rd,ct=Math.cos(sp.tilt*rd),st=Math.sin(sp.tilt*rd),X=Math.cos(a)*Math.sin(l2),Y0=Math.sin(a),Z0=Math.cos(a)*Math.cos(l2),x=X,y=Y0*ct+Z0*st,z=-Y0*st+Z0*ct;
+ const cx=px+R*x,cy=py+R*y,g=pr*.18;if(wo)wo._gate={x:cx,y:cy,z,g,R};if(z<.08)return;const rx=g*Math.max(.14,z),al=clamp((z-.08)/.2,0,1),spn=S.anim?t*.5:0;c.save();c.globalAlpha=al;c.translate(cx,cy);c.rotate(Math.atan2(y,x));
+ c.fillStyle='rgba(6,10,18,.55)';c.beginPath();c.ellipse(0,0,rx*.72,g*.72,0,0,7);c.fill();c.strokeStyle='rgba(150,220,255,.9)';c.lineWidth=Math.max(1,g*.05);c.stroke();
+ c.strokeStyle='#1c1814';c.lineWidth=g*.34;c.beginPath();c.ellipse(0,0,rx,g,0,0,7);c.stroke();c.strokeStyle='#4a4038';c.lineWidth=g*.24;c.stroke();
+ c.strokeStyle='#8a7350';c.lineWidth=Math.max(.8,g*.04);c.beginPath();c.ellipse(0,0,rx*1.15,g*1.15,0,0,7);c.stroke();c.beginPath();c.ellipse(0,0,rx*.86,g*.86,0,0,7);c.stroke();
+ if(g>9){c.strokeStyle='rgba(20,16,12,.9)';c.lineWidth=Math.max(.8,g*.05);for(let k=0;k<14;k++){const q=spn+k*Math.PI/7;c.beginPath();c.moveTo(Math.cos(q)*rx*.86,Math.sin(q)*g*.86);c.lineTo(Math.cos(q+.18)*rx*1.15,Math.sin(q+.18)*g*1.15);c.stroke()}
+  c.strokeStyle='#6a5a48';c.lineWidth=g*.3;[0,Math.PI].forEach(o=>{c.beginPath();c.ellipse(0,0,rx,g,0,spn+o-.5,spn+o+.5);c.stroke()});
+  c.fillStyle=S.anim&&Math.floor(t*2)%2?'rgba(255,90,70,.95)':'rgba(255,200,120,.9)';[0,Math.PI].forEach(o=>{c.beginPath();c.arc(Math.cos(spn+o)*rx,Math.sin(spn+o)*g,Math.max(1,g*.05),0,7);c.fill()})}
+ c.restore();if(g>7)hits.push({t:'lex',q:'Schildtor',x:cx,y:cy,r:Math.max(10,g*1.1),pri:4});if(pr>90&&z>.4){c.globalAlpha=al*.9;c.font='500 11px Cinzel,serif';c.textAlign='center';c.fillStyle='#bfe4ff';c.fillText('SCHILDTOR',cx,cy+g*1.3+12);c.globalAlpha=1}};
+/* Start vom Boden: Schmiede → unter dem Schild zum Tor → durch das Tor → in den Orbit. Große Schiffe entstehen im Dock. */
+function drawYard(c,px,py,pr,wo,pl,t){const yd=wo.bl.find(b=>b.k==='ws');if(!yd||pr<22)return;const D=defOf(wo,pl),K=domeK(wo,D),OK=orbK(pl,wo),sp=spinOf(wo,t),r=Math.PI/180,ct=Math.cos(sp.tilt*r),st=Math.sin(sp.tilt*r),an=S.anim;
+ const V=(lo,la)=>{const l2=(lo+sp.rot)*r,a=la*r;return[Math.cos(a)*Math.sin(l2),Math.sin(a),Math.cos(a)*Math.cos(l2)]},P3=(v,k)=>[px+pr*k*v[0],py+pr*k*(v[1]*ct+v[2]*st),-v[1]*st+v[2]*ct];
+ const sl=(a,b,e)=>{const d=clamp(a[0]*b[0]+a[1]*b[1]+a[2]*b[2],-1,1),o=Math.acos(d);if(o<1e-3)return a;const s=Math.sin(o),x=Math.sin((1-e)*o)/s,y=Math.sin(e*o)/s;return[a[0]*x+b[0]*y,a[1]*x+b[1]*y,a[2]*x+b[2]*y]};
+ const A=V(sfLo(yd.cells[0]),sfLa(yd.cells[0])),G=K?V(...gateSite(wo)):A,KG=K||1.14,dock=yd.lv>=DOCK_LV,sym=pr<60;
+ const g0=P3(G,KG),ang0=Math.atan2(g0[1]-py,g0[0]-px),d0=Math.hypot(g0[0]-px,g0[1]-py),da=-Math.PI*.3,dR=pr*(OK+.16),DX=px+Math.cos(da)*dR,DY=py+Math.sin(da)*dR;
+ /* Bahn eines Schiffs, u von 0 bis 1 */
+ const path=u=>{if(u<.5){const e=smooth(u/.5),v=sl(A,G,e),k=1.012+(KG-1.012)*(K?Math.min(1,.25+.75*e):e),q=P3(v,k);return{x:q[0],y:q[1],vis:q[2]>.02}}
+  const e=smooth((u-.5)/.5),rr=lerp(d0,pr*OK,e),aa=ang0+e*.9;return{x:px+Math.cos(aa)*rr,y:py+Math.sin(aa)*rr,vis:g0[2]>.02||rr>pr*KG}};
+ const nS=Math.min(4,1+Math.floor(yd.lv/5)),per=9;c.save();
+ /* Leitlinie der Startbahn */
+ if(!sym&&g0[2]>.02){c.strokeStyle='rgba(159,224,143,.22)';c.lineWidth=1;c.setLineDash([2,5]);c.beginPath();let on=0;for(let i=0;i<=24;i++){const q=path(i/24);if(!q.vis){on=0;continue}on?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y);on=1}c.stroke();c.setLineDash([])}
+ for(let i=0;i<nS;i++){const u=an?((t/per+i/nS)%1):(i+.5)/nS,q=path(u),q0=path(Math.max(0,u-.02));if(!q.vis)continue;const ang=Math.atan2(q.y-q0.y,q.x-q0.x),al=Math.min(1,u*12,(1-u)*8);c.globalAlpha=al;
+  if(sym){c.fillStyle='#9fe08f';c.fillRect(q.x-1,q.y-1,2,2)}else{c.strokeStyle='rgba(190,240,255,.6)';c.lineWidth=1.2;c.beginPath();c.moveTo(q0.x-(q.x-q0.x)*2,q0.y-(q.y-q0.y)*2);c.lineTo(q.x,q.y);c.stroke();shipGlyph(c,q.x,q.y,Math.max(2.4,pr*.022),ang,'#9fe08f')}
+  /* Durchflug: das Tor leuchtet kurz auf */
+  if(K&&!sym&&Math.abs(u-.5)<.03&&g0[2]>.08){c.globalAlpha=1-Math.abs(u-.5)/.03;c.strokeStyle='rgba(190,235,255,.9)';c.lineWidth=2;c.beginPath();c.ellipse(g0[0],g0[1],pr*.18*.72*Math.max(.14,g0[2]),pr*.18*.72,ang0,0,7);c.stroke()}}
+ c.globalAlpha=1;
+ /* Schmiede am Boden: Startfeuer */
+ {const q=P3(A,1.012);if(q[2]>.1&&!sym){const fl=an?.6+.4*Math.sin(t*9):.8,gr=c.createRadialGradient(q[0],q[1],0,q[0],q[1],pr*.035);gr.addColorStop(0,`rgba(190,235,255,${.8*fl})`);gr.addColorStop(1,'rgba(190,235,255,0)');c.fillStyle=gr;c.beginPath();c.arc(q[0],q[1],pr*.035,0,7);c.fill()}}
+ if(dock){const s=pr*.17;
+  if(sym){c.strokeStyle='#bcd6ea';c.lineWidth=1.2;c.strokeRect(DX-3.5,DY-2,7,4);c.fillStyle='#9fe08f';c.fillRect(DX-1,DY-1,2,2)}
+  else{/* Orbitallifte: Material steigt vom Boden durch das Tor zum Dock */
+   if(g0[2]>.02){[-1,1].forEach(sd=>{const ox=Math.cos(da+1.57)*s*.5*sd,oy=Math.sin(da+1.57)*s*.5*sd;c.strokeStyle='rgba(241,210,122,.28)';c.lineWidth=1;c.beginPath();c.moveTo(g0[0],g0[1]);c.lineTo(DX+ox,DY+oy);c.stroke();
+     for(let k=0;k<3;k++){const u=an?((t*.11+k/3+(sd>0?.17:0))%1):(k+.5)/3,e=sd>0?u:1-u;c.fillStyle='#f1d27a';c.fillRect(lerp(g0[0],DX+ox,e)-1.3,lerp(g0[1],DY+oy,e)-1.3,2.6,2.6)}})}
+   const cyc=an?(t%48)/48:.6,built=Math.min(1,cyc/.8),out=cyc>.88?(cyc-.88)/.12:0;c.save();c.translate(DX,DY);c.rotate(da+Math.PI/2);
+   /* Gerüst */
+   c.strokeStyle='#8f9aa6';c.lineWidth=Math.max(1,s*.035);c.beginPath();c.moveTo(-s,-s*.36);c.lineTo(s,-s*.36);c.moveTo(-s,s*.36);c.lineTo(s,s*.36);c.stroke();c.lineWidth=Math.max(.8,s*.022);for(let k=0;k<=8;k++){const x=-s+k*s*.25;c.beginPath();c.moveTo(x,-s*.36);c.lineTo(x,-s*.46);c.moveTo(x,s*.36);c.lineTo(x,s*.46);c.stroke();if(k%2===0){c.strokeStyle='rgba(143,154,166,.45)';c.beginPath();c.moveTo(x,-s*.36);c.lineTo(x,s*.36);c.stroke();c.strokeStyle='#8f9aa6'}}
+   /* Rumpf wächst vom Heck zum Bug */
+   c.save();c.translate(out*out*s*2.6,0);c.globalAlpha=1-out;c.beginPath();c.rect(-s*.9,-s*.4,s*1.8*built,s*.8);c.clip();c.fillStyle='#5d6672';c.strokeStyle='#2a2f36';c.lineWidth=1;c.beginPath();c.moveTo(-s*.82,-s*.2);c.lineTo(s*.35,-s*.24);c.lineTo(s*.86,0);c.lineTo(s*.35,s*.24);c.lineTo(-s*.82,s*.2);c.closePath();c.fill();c.stroke();c.fillStyle='#454d57';c.fillRect(-s*.6,-s*.07,s*.5,s*.14);
+   if(built>=1){c.fillStyle='rgba(255,214,140,.9)';for(let k=0;k<9;k++)c.fillRect(-s*.7+k*s*.13,-s*.13,1.4,1.4)}c.restore();
+   if(built<1&&an){const wx=-s*.9+s*1.8*built;c.fillStyle='rgba(200,235,255,'+(.5+.5*Math.sin(t*31))+')';for(let k=0;k<3;k++)c.fillRect(wx+Math.sin(t*17+k*2)*2,-s*.2+k*s*.2+Math.cos(t*23+k)*2,2,2)}
+   c.restore();
+   if(pr>110){c.font='500 11px Cinzel,serif';c.textAlign='center';c.fillStyle='#cfe0ee';const lx=DX+Math.cos(da)*s*.9,ly=DY+Math.sin(da)*s*.9-6;c.fillText('WELTRAUMDOCK',lx,ly);c.font='400 12px "EB Garamond",serif';c.fillStyle='#a8997f';c.fillText(out?'Kathedralschiff läuft aus':'baut Kathedralschiff · '+Math.round(built*100)+' % [V]',lx,ly+14)}
+   hits.push({t:'lex',q:'Weltraumdock',x:DX,y:DY,r:Math.max(12,s),pri:4})}}
+ c.restore()}
+{const _dd=drawDefense;drawDefense=function(c,px,py,pr,pl,own,wo,rep,t){_dd(c,px,py,pr,pl,own,wo,rep,t);if(own&&wo&&!wo.isMoon&&wo.bl&&!SF.on)drawYard(c,px,py,pr,wo,pl,t)}}
+ARTS.push(['Weltraumdock','Kleine Schiffe (Frachtläufer, Lastbarke, Abfangjäger, Sturmjäger) baut die Schiffsschmiede am Boden. Sie starten sichtbar von dort, fliegen unter dem Schild zum Schildtor und durch das Tor in den Orbit. Ab Schiffsschmiede Stufe '+DOCK_LV+' [V] kommt das Weltraumdock im Orbit dazu: Es baut die großen Rümpfe (Fregatte, Kathedralschiff, Jagdkreuzer, Vernichter). Das Material bleibt am Boden gelagert, Orbitallifte bringen es durch das Tor nach oben. Fällt das Schildtor, steht der Nachschub zum Dock still [V].']);

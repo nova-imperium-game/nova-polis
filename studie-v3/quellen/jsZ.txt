@@ -1,0 +1,16 @@
+
+/* ====== jsZ: Eine Designsprache über alle Zoomstufen. Weit draußen sehen die ersten drei Galaxien aus wie alle anderen: ein Zeichen je Galaxie, keine Sternhaufen [V] ====== */
+const farF=k=>clamp((k-.1)/.16,0,1);
+{const _st=drawStar;drawStar=function(c,x,y,starR,R,g,s,v,t,k){const f=farF(k);if(f>=1){_st(c,x,y,starR,R,g,s,v,t,k);return}if(f<=0)return;c.save();c.globalAlpha=(v==='hidden'?.25:.7)*f;c.fillStyle='#e9e2d2';const r=.9+1.1*f;c.fillRect(x-r/2,y-r/2,r,r);c.restore()}}
+{const _dr=draw;draw=function(now){_dr(now);const k=cam.k,f=1-farF(k);if(f<=0)return;const c=g2;c.save();c.setTransform(DPR,0,0,DPR,0,0);
+  /* Alles Kleinteilige der drei Galaxien (Flotten, Marken, Orte) blendet weit draußen aus. */
+  c.globalCompositeOperation='destination-out';const veil=(x,y,r)=>{if(x<-r||x>W+r||y<-r||y>H+r)return;const gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${f})`);gr.addColorStop(.75,`rgba(0,0,0,${f})`);gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+  GAL.forEach(G=>{if(knownGal(G.id))veil(SX(G.x),SY(G.y),365*k+16)});SITES.forEach(s=>{if(knownSite(s.id)&&!s.core)veil(SX(s.x),SY(s.y),Math.max(30,s.r*k*1.3+20))});c.globalCompositeOperation='source-over';
+  if(k<.14)hits=hits.filter(h=>!['sys','planet','site','fleet','moon'].includes(h.t));
+  GAL.forEach(G=>{if(!knownGal(G.id))return;const x=SX(G.x),y=SY(G.y);if(x<-60||x>W+60||y<-60||y>H+60)return;const col=G.id===1?'#5aa9ff':'#9a93a8',R=Math.max(1.6,330*k),ty=G.id===3?1:0,rot=G.id*1.3;
+   if(R<4){c.globalAlpha=f*.95;c.fillStyle=col;c.fillRect(x-R*.6,y-R*.6,R*1.2,R*1.2);if(G.id===1){c.strokeStyle='#f1d27a';c.lineWidth=1;c.globalAlpha=f;c.beginPath();c.arc(x,y,R+3,0,7);c.stroke()}}
+   else{const gr=c.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(255,236,200,.9)');gr.addColorStop(.18,col);gr.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=f*.5;c.fillStyle=gr;c.beginPath();c.ellipse(x,y,R,R*(ty?.62:.8),rot,0,7);c.fill();c.globalAlpha=f*.8;c.strokeStyle=col;c.lineWidth=Math.max(1,R*.07);
+    if(!ty)for(let a=0;a<2;a++){c.beginPath();for(let i=0;i<=14;i++){const u=i/14,an=rot+a*3.1416+u*3.6,rr=R*(.12+u*.8),px=x+Math.cos(an)*rr,py=y+Math.sin(an)*rr*.8;i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+    if(G.id===1){c.globalAlpha=f;c.strokeStyle='#f1d27a';c.lineWidth=1.2;c.beginPath();c.arc(x,y,R*1.15+2,0,7);c.stroke()}
+}});
+  c.restore()}}

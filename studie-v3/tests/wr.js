@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const m=process.argv[2]==='m';const p=await b.newPage({viewport:m?{width:390,height:800}:{width:1400,height:900},hasTouch:m,isMobile:m});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file:///home/user/work/full_t.html');await p.waitForTimeout(1800);const ev=(f,a)=>p.evaluate(f,a);const S=m?'m':'';
+await ev(()=>window.__d.setStage(8,true));await p.waitForTimeout(2500);await ev(()=>document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()}));await p.waitForTimeout(4500);
+const top=(n)=>ev((n)=>{const w=window.__d.S.wins[window.__d.S.wins.length-1];const el=document.getElementById(w.id);return w.type+' | '+el.querySelector('h2').innerText+' | '+el.innerText.replace(/\n+/g,' / ').slice(0,n||300)},n);
+console.log('QBAR',await ev(()=>document.querySelector('#qbar').innerText.replace(/\n+/g,'|')));
+if(!m){await ev(()=>window.__d.NACT.qgrp('REICH'));await p.waitForTimeout(300);await p.screenshot({path:'/tmp/wr_a.png',clip:{x:0,y:0,width:1400,height:420}});await ev(()=>document.body.click());
+await ev(()=>window.__d.NACT.wsmin());await p.waitForTimeout(700);await p.screenshot({path:'/tmp/wr_b.png'});
+await ev(()=>window.__d.NACT.wsmin());await ev(()=>window.__d.NACT.wsdet());await p.waitForTimeout(700);await ev(()=>window.__d.NACT.wssys('1:27'));await p.waitForTimeout(300);await p.screenshot({path:'/tmp/wr_c.png'});await ev(()=>window.__d.NACT.wssys('1:27'));
+console.log('cls',await ev(()=>document.body.className));await ev(()=>{const w=window.__d.S.wins.find(w=>w.type==='welten');document.getElementById(w.id).querySelector('[data-wx]').click()});await p.waitForTimeout(400);console.log('cls2',await ev(()=>document.body.className))}
+for(const t of ['bedarf','ketten','werk','linien']){await ev(t=>{const w=window.__d.openWin('waren',{});w.tab=t;window.__d.NACT.wrlane&&0;},t);await ev(t=>{const b=document.querySelector('.win [data-wtab="'+t+'"]');if(b)b.click()},t);await p.waitForTimeout(500);console.log(t,(await top(260)));await p.screenshot({path:'/tmp/wr_'+t+S+'.png'})}
+await ev(()=>window.__d.NACT.dtopen('gut:werkz'));await p.waitForTimeout(400);console.log(await top(500));await p.screenshot({path:'/tmp/wr_gut'+S+'.png'});
+await ev(()=>window.__d.NACT.dtopen('volk:nox'));await p.waitForTimeout(400);console.log(await top(500));await p.screenshot({path:'/tmp/wr_volk'+S+'.png'});
+await ev(()=>{window.__d.NACT.wrdev('arzn');window.__d.NACT.wrtime();window.__d.NACT.wrpir();window.__d.NACT.wrlane('linse:none');window.__d.NACT.wrbuild('gol:arzn');window.__d.NACT.wrdel('aur:0')});await p.waitForTimeout(400);
+await p.screenshot({path:'/tmp/wr_end'+S+'.png'});console.log('needs',await ev(()=>document.querySelector('#lage').innerText.replace(/\n+/g,' / ').slice(0,200)));
+console.log('errs',errs.slice(0,5));await b.close()})()

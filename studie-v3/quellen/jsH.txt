@@ -1,0 +1,39 @@
+
+/* ====== Imperialer Herold als eigene Vollbildseite (zweiter Bildschirm), Vorlage: herold-ticker.png aus #382 ====== */
+const HNEWS=[
+ {tag:'SCHLACHT',c:'var(--red)',txt:'Abfangjäger-Schwarm zerreißt Frachtkonvoi bei [2:118:4]',sub:'vor ca. 9 Std. · Verluste: rund 40 Lastbarken'},
+ {tag:'FORSCHUNG',c:'#4aa6e8',txt:'Erstes Imperium erreicht <b>Warp-Antrieb 12</b>',sub:'vor ca. 11 Std. · Wer, bleibt geheim (Schweigegelübde)'},
+ {tag:'IMPERIUM',c:'#5cc98a',txt:'Neuer Mond über [3:401:9] aus Trümmern geboren',sub:'vor ca. 14 Std.'},
+ {tag:'BÖRSE',c:'#e8c24a',txt:'Großauftrag: 1,2 Mio. Promethium gegen Psikristall gehandelt',sub:'vor ca. 16 Std. · Lieferung unterwegs'},
+ {tag:'DEMENTI',c:'none',txt:'<s>Belagerung von Vharos: 900 Schiffe verloren</s> – die Meldung war falsch.',sub:'korrigiert vor ca. 18 Std. · ursprünglich vor 3 Tagen'},
+ {tag:'UNBESTÄTIGT',c:'#8a7a5a',txt:'Gerüchte über eine Flotte von „mehreren Hundert“ Fregatten in Galaxie 1',sub:'vor ca. 20 Std. · Quelle: unsicher'},
+ {tag:'IMPERIUM',c:'#5cc98a',txt:'Haus Valcor steigt auf Platz 2 der Flottenwertung',sub:'vor 1 Tag'}];
+let HR={raf:0,t0:0,play:false,pt:0};
+const HSHOTS=['Anflug der Flotte','Erste Salve','Jäger im Flakfeuer','Ein Schild bricht','Verlust in Zeitlupe','Die Verteidigung fällt','Gegenfeuer','Nachspiel'];
+function openHerold(replay){let el=$('#herold');if(!el){el=document.createElement('div');el.id='herold';el.setAttribute('role','dialog');el.setAttribute('aria-label','Imperialer Herold');document.body.appendChild(el)}
+ const lw=lastWar(),leak=S.reports.filter(r=>(r.kind==='Kampf'||r.kind==='Verband')&&r.leak);
+ const news=[...leak.map(r=>({tag:'SCHLACHT',c:'var(--red)',txt:'Durchgestochen: '+esc(r.title),sub:'gerade eben · von einem Spieler veröffentlicht, mit Kriegsbericht'})),...HNEWS];
+ const tick=[['Psikristall / Adamant 1,92','▲ 3,1 %','#9ccb76'],['Promethium / Adamant 4,35','▼ 1,4 %','var(--red)'],['Promethium / Psikristall 2,27','▼ 4,6 %','var(--red)']].map(x=>`<span class="hk">${x[0]} <b style="color:${x[2]}">${x[1]}</b></span>`).join('')+HNEWS.slice(0,3).map(n=>`<span class="hk"><i class="tg" style="background:${n.c==='none'?'#444':n.c}">${n.tag}</i>${n.txt.replace(/<[^>]+>/g,'')}</span>`).join('');
+ const spark=(up)=>`<svg width="120" height="26" viewBox="0 0 120 26"><polyline fill="none" stroke="${up?'#9ccb76':'var(--red)'}" stroke-width="2" points="${Array.from({length:12},(_,i)=>`${i*11},${(up?20-i*1.2:6+i*1.1)+Math.sin(i*1.7)*3}`).join(' ')}"/></svg>`;
+ el.innerHTML=`<header class="h-top"><div><h1>IMPERIALER HEROLD</h1><div class="h-sub">Die Chronisten berichten – verzögert, ungenau und manchmal falsch.</div></div><div class="h-meta"><span>RUNDE 7 · TAG 23</span><span>CHRONISTEN-STUFE 2</span><span>STAND ${new Date().toISOString().slice(11,16)} UTC</span><button class="h-link" data-hlink>ÖFFENTLICHER LINK</button><span class="h-live">● LIVE</span><button class="h-x" data-hclose aria-label="Herold schließen (Esc)">${ic('x')}</button></div></header>
+ <div class="h-tick"><b>TICKER</b><div class="h-crawl"><span>${tick}${tick}</span></div></div>
+ <main class="h-main"><section class="h-hero"><video id="h-vid" poster="herold-poster.jpg" muted loop playsinline preload="auto" aria-label="Kriegsbericht, Aufzeichnung der Schlacht (Platzhalter aus einer einfachen 3D-Szene)"><source src="herold.webm" type="video/webm"><source src="herold.mp4" type="video/mp4"></video>
+  <div class="h-segs">${HSHOTS.map((_,i)=>`<i data-seg="${i}"></i>`).join('')}</div>
+  <button class="h-play" data-hplay>▶ AUFZEICHNUNG ANSEHEN · 2:40 · RUNDE 3 VON 6</button>
+  <div class="h-cap"><span class="h-badge">SCHLACHT DES TAGES</span><h2>${lw?esc(lw.title).toUpperCase():'KATHEDRALSCHIFFE BRENNEN ÜBER GORGONIS III'}</h2><p>${lw?esc(lw.sub||'')+' Kriegsbericht'+(lw.leak?' (durchgestochen, jetzt öffentlich)':', sichtbar nur für die Beteiligten.'):'Die Flotte von <b>Haus Valcor</b> greift die Welt von <b>Brüderschaft Ashkar</b> an. Nach sechs Runden bleibt ein Trümmerfeld von etwa <b>2,4 Mio.</b> Einheiten.'}</p><small>Gemeldet vor ca. 6 Std. · Quelle: Chronist im Orbit · Genauigkeit: hoch (Stufe 2)</small>${lw&&!lw.leak?`<button class="h-leak" data-leak="${lw.id}">DURCHSTECHEN</button>`:''}<div class="h-shot" id="h-shot"></div></div></section>
+  <aside class="h-news"><div class="h-ph"><span>EILMELDUNGEN</span><small>NEUESTE ZUERST</small></div>${news.map(n=>`<div class="h-n"><i class="tg ${n.tag==='DEMENTI'?'dem':''}" style="${n.c==='none'?'':'background:'+n.c}">${n.tag}</i><div><div>${n.txt}</div><small>${n.sub}</small></div></div>`).join('')}</aside></main>
+ <footer class="h-foot"><section><div class="h-ph"><span>BÖRSE · LETZTER KURS JE 1 EINHEIT</span></div><table><thead><tr><th>PAAR</th><th>KURS</th><th>24 STD.</th><th>VERLAUF 7 TAGE</th><th>UMSATZ</th></tr></thead><tbody><tr><td>Psikristall / Adamant</td><td>1,92</td><td style="color:#9ccb76">+3,1 %</td><td>${spark(1)}</td><td>3,4 Mio.</td></tr><tr><td>Promethium / Adamant</td><td>4,35</td><td style="color:var(--red)">−1,4 %</td><td>${spark(0)}</td><td>1,9 Mio.</td></tr><tr><td>Promethium / Psikristall</td><td>2,27</td><td style="color:var(--red)">−4,6 %</td><td>${spark(0)}</td><td>0,8 Mio.</td></tr></tbody></table></section>
+  <section><div class="h-ph"><span>FORSCHUNG · ERSTE IHRER STUFE</span></div><ol><li>Warp-Antrieb 12 – <i>Name geheim</i></li><li>Plasma-Lehre 9 – Brüderschaft Ashkar</li><li>Gravitonen-Mysterium 1 – <i>Gerücht</i></li><li>Waffensegnung 15 – Haus Valcor</li></ol></section>
+  <section><div class="h-ph"><span>IMPERIEN · BEWEGUNG DER WOCHE</span></div><ol><li>Haus Valcor <b style="color:#9ccb76">▲ 2</b> · Flotte</li><li>Brüderschaft Ashkar <b style="color:var(--red)">▼ 1</b> · Gesamt</li><li>Orden von Kessra <b style="color:#9ccb76">▲ 3</b> · Forschung</li><li>7 neue Kolonien · 1 aufgegeben</li></ol></section></footer>
+ <div class="h-note">Studie [V]: Namen, Zahlen und Zeiten sind Beispiele. Das echte 3D-Replay käme aus Godot; hier eine Vorschau mit Zeichnung. Esc schließt.</div>`;
+ el.classList.add('on');document.body.classList.add('hon');if(typeof plLinkify==='function')plLinkify(el);if(typeof tutShow==='function')setTimeout(()=>tutShow('herold'),500);{const v=$('#h-vid');if(v&&S.anim)v.play().catch(()=>{})}HR.play=!!replay;HR.pt=0;HR.t0=performance.now();cancelAnimationFrame(HR.raf);hLoop(performance.now())}
+function closeHerold(){const v=$('#h-vid');if(v)v.pause();const el=$('#herold');if(el)el.classList.remove('on');document.body.classList.remove('hon');cancelAnimationFrame(HR.raf)}
+function hLoop(now){const el=$('#herold');if(!el||!el.classList.contains('on'))return;const v=$('#h-vid');
+ if(v){const n=HSHOTS.length,d=v.duration||32,sh=Math.min(n-1,Math.floor(v.currentTime/d*n));
+  $$('#herold .h-segs i').forEach((s,i)=>s.classList.toggle('on',i<=sh));const so=$('#h-shot');if(so)so.textContent='SCHNITT '+(sh+1)+' · '+HSHOTS[sh].toUpperCase();
+  if(!S.anim&&!HR.play)v.pause()}
+ HR.raf=requestAnimationFrame(hLoop)}
+document.addEventListener('click',e=>{const t=e.target;if(t.closest&&t.closest('[data-hclose]')){closeHerold();return}if(t.closest&&t.closest('[data-hplay]')){const v=$('#h-vid');if(v){HR.play=true;v.currentTime=0;v.muted=false;v.play().catch(()=>{v.muted=true;v.play()})}return}if(t.closest&&t.closest('[data-hlink]')){toast('Öffentlicher Link pro Runde: gibt der Admin frei (Test-Feature Alpha, #351).');return}
+ if(t.closest&&t.closest('[data-do="herold"]')){e.stopPropagation();openHerold()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#herold')&&$('#herold').classList.contains('on')){closeHerold();e.stopPropagation()}},true);
+{const ow=openWin;openWin=function(type,d,o){if(type==='herold'){openHerold();return null}return ow(type,d,o)}}

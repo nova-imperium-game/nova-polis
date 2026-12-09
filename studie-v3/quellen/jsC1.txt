@@ -1,0 +1,88 @@
+
+/* ====== Verband (Lobby) ====== */
+const P=(id,name,emb,state,fleet,o={})=>Object.assign({id,name,emb,state,fleet,role:'mem',nf:1,delay:0,lvl:10},o);
+const FR={
+ vald:P('vald','Valdrek',E('hex','swords',C1[1],C2[1]),'bereit',{fr:8,sj:12,lb:6},{lvl:17,nf:2}),
+ sera:P('sera','Seraphine',E('round','wings',C1[3],C2[2]),'bereit',{ks:2,aj:30},{lvl:14}),
+ gorr:P('gorr','Gorrim',E('banner','cog',C1[2],C2[3]),'wartet',{jk:2,fr:4,fl:10},{lvl:12,delay:12}),
+ osta:P('osta','Ostara',E('shield','eye',C1[4],C2[0]),'eingeladen',{},{lvl:16}),
+ torv:P('torv','Torvik',E('round','flame',C1[5],C2[3]),'bereit',{fr:10,ks:1},{lvl:13})
+};
+Object.values(FR).forEach(p=>{if(PLAYERS[p.id])PLAYERS[p.id].emb=p.emb});
+PLAYERS.me.emb=ME.emb;
+const UN={
+ a:{id:'a',name:'Aschenzorn',pub:false,tg:'1:29:7',arrival:1122,max:5,players:[]},
+ b:{id:'b',name:'Eisenwacht',pub:true,tg:'1:22:6',arrival:3340,max:5,players:[Object.assign({},FR.torv,{role:'lead'}),FR.sera]},
+ c:{id:'c',name:'Letzter Funke',pub:true,tg:'1:33:9',arrival:7210,max:5,players:[Object.assign({},FR.osta,{state:'bereit',role:'lead'})]}
+};
+const U=()=>UN[S.uid];
+const meOf=u=>u.players.find(p=>p.id==='me');
+function resetLobby(){const a=UN.a;S.phase='lobby';a.arrival=1122;
+ FR.gorr.state='wartet';FR.osta.state='eingeladen';FR.osta.fleet={};
+ a.players=[{id:'me',name:ME.name,emb:ME.emb,lvl:ME.lvl,state:'bereit',fleet:null,role:'lead',nf:1,delay:0},FR.vald,FR.sera,FR.gorr];
+ S.chat=[{t:'Valdrek ist beigetreten.',sys:1},{t:'Seraphine ist beigetreten.',sys:1},{t:'Gorrim ist beigetreten.',sys:1}];S.uid='a';simUnion()}
+const atk=f=>Object.entries(f||{}).reduce((a,[k,n])=>a+(SH[k]?SH[k].atk*n:0),0);
+const hullOf=f=>Object.entries(f||{}).reduce((a,[k,n])=>a+(SH[k]?SH[k].hull*n:0),0);
+const cap=f=>Object.entries(f||{}).reduce((a,[k,n])=>a+(SH[k]?SH[k].cargo*n:0),0);
+const fuel=f=>Object.entries(f||{}).reduce((a,[k,n])=>a+(SH[k]?SH[k].fuel*n:0),0);
+const cnt=f=>Object.values(f||{}).reduce((a,n)=>a+n,0);
+const fleetOf=p=>p.id==='me'?S.sel_ships:p.fleet;
+function chip(k,n){const s=SH[k];return `<span class="chip" tabindex="0" ${tip(s.n+' × '+nf(n),'Angriff '+nf(s.atk)+' · Hülle '+nf(s.hull),'Fracht '+nf(s.cargo)+' · Verbrauch '+nf(s.fuel)+' Promethium','Beispielwerte [V]')}>${ic(k)}<b>${nf(n)}</b></span>`}
+function panel(title,body,o={}){return `<section class="panel ${o.cls||''}"><div class="pb"><header class="ph">${o.icon?ic(o.icon):''}<h2>${title}</h2><span class="pr">${o.right||''}</span></header><div class="pc ${o.flush?'flush':''}">${body}</div></div></section>`}
+function loadoutHtml(){
+ const f=S.sel_ships;
+ const sl=SHIPS.map(s=>{const n=f[s.k]||0;
+  if(s.lock)return `<button class="sl" disabled ${tip(s.n,'Das Wissen ist noch verschlossen.','Braucht Scholarium Stufe 16')}>${ic('lock')}<small>gesperrt</small></button>`;
+  return `<div class="sl ${n?'on':''}" style="padding:0"><button class="sl ${n?'on':''}" style="position:absolute;inset:0;aspect-ratio:auto;border:0;background:none;box-shadow:none" data-add="${s.k}" ${tip(s.n,'Angriff '+nf(s.atk)+' · Hülle '+nf(s.hull),'Fracht '+nf(s.cargo),'Verbrauch '+nf(s.fuel)+' Promethium','Klick +1, Umschalt +10 · Beispielwerte [V]')} aria-label="${s.n} hinzufügen">${ic(s.k)}<small>${n}/${s.own}</small></button><button class="minus" data-sub="${s.k}" aria-label="${s.n} entfernen">${ic('minus')}</button></div>`}).join('');
+ const cg=RES.map(r=>`<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><span class="slot" style="width:44px;height:44px">${ic(r.i)}</span><span style="flex:1">${r.n}</span><div class="stepper"><button data-cg="${r.k}:-1" aria-label="${r.n} weniger">${ic('minus')}</button><output>${nf(S.cargo[r.k])}</output><button data-cg="${r.k}:1" aria-label="${r.n} mehr">${ic('plus')}</button></div></div>`).join('');
+ return `<h3 class="sec">SCHIFFE</h3><div class="slots">${sl}</div><h3 class="sec">FRACHT</h3>${cg}<p class="note">Schritt 1.000 pro Klick. Fracht darf die Kapazität nicht übersteigen.</p>`}
+function sumHtml(){const f=S.sel_ships,c=cap(f),cg=S.cargo.ad+S.cargo.ps+S.cargo.pr;
+ return `<div class="totals"><div class="tot"><small>Schiffe</small><b>${nf(cnt(f))}</b></div><div class="tot"><small>Angriff</small><b>${nf(atk(f))}</b></div><div class="tot"><small>Hülle</small><b>${nf(hullOf(f))}</b></div><div class="tot"><small>Fracht</small><b style="${cg>c?'color:var(--red)':''}">${nf(cg)} / ${nf(c)}</b></div></div>
+ <dl class="kv" style="margin-top:12px"><dt>Verbrauch</dt><dd>${ic('prom')} ${nf(fuel(f))}</dd><dt>Vorrat ${esc(act().name)}</dt><dd>${nf(act().res.pr)}</dd></dl>
+ <div class="chips" style="margin-top:12px">${Object.entries(f).filter(([,n])=>n).map(([k,n])=>chip(k,n)).join('')||'<span class="note">Noch kein Schiff gewählt.</span>'}</div>`}
+function bumpSel(k,d){const s=SH[k];const v=clamp((S.sel_ships[k]||0)+d,0,s.own);if(v)S.sel_ships[k]=v;else delete S.sel_ships[k];
+ if(S.cargo.ad+S.cargo.ps+S.cargo.pr>cap(S.sel_ships))S.cargo={ad:0,ps:0,pr:0};
+ $$('.lo').forEach(e=>e.innerHTML=loadoutHtml());$$('.lsum').forEach(e=>e.innerHTML=sumHtml());lageDirty=true;refreshWin('verband');refreshWin('target')}
+function playerRow(p,i,tot){
+ const f=fleetOf(p),a=atk(f),share=tot?a/tot*100:0;
+ const chips=Object.entries(f||{}).filter(([,n])=>n).map(([k,n])=>chip(k,n)).join('');
+ const cg=p.id==='me'?(S.cargo.ad+S.cargo.ps+S.cargo.pr):(p.cargo||0);
+ const stI={bereit:'check',wartet:'clock',eingeladen:'mail',unterwegs:'play'}[p.state],stT={bereit:'Bereit',wartet:'Wartet',eingeladen:'Eingeladen',unterwegs:'Unterwegs'}[p.state];
+ const stTip={bereit:'Flotte bestätigt',wartet:'Flotte gewählt, noch nicht bestätigt',eingeladen:'Einladung offen',unterwegs:'Flotte fliegt mit dem Verband'}[p.state];
+ const em=p.id==='me'?ME.emb:p.emb;
+ return `<div class="pl ${p.id==='me'?'me':''}" style="animation-delay:${i*50}ms"><div class="embw" ${tip(p.name,'Stufe '+p.lvl,p.role==='lead'?'Leitung des Verbands':'Teilnehmer')}>${emblem(em,56)}</div>
+ <div class="nm"><b>${esc(p.id==='me'?ME.name:p.name)}${p.id==='me'?' <small style="display:inline">(du)</small>':''}</b><small>${p.role==='lead'?`<span class="role">${ic('crown')}Leitung</span>`:'Teilnehmer'} · Stufe ${p.lvl}</small></div>
+ <div class="fl">${p.state==='eingeladen'?'<span class="note">Noch keine Flotte. Einladung offen.</span>':`<div class="chips">${chips||'<span class="note">Keine Schiffe</span>'}${cg?`<span class="chip cg" ${tip('Fracht',nf(cg)+' Einheiten')}>${ic('adamant')}<b>${nf(cg)}</b></span>`:''}</div><div class="share" ${tip('Anteil am Angriff',share.toFixed(0)+' % von '+nf(tot))}><i style="width:${share}%"></i></div>`}</div>
+ <div class="ar">${p.state==='eingeladen'?'':`<div><b style="font-variant-numeric:tabular-nums">${nf(a)}</b> <span class="note">Angriff</span></div>${p.delay?`<div class="late" ${tip('Verspätung','Die Flotte kommt später an und verzögert den Verband um '+p.delay+' % der Restflugzeit.','Erlaubt bis 30 % (Rundeneinstellung)')}>${ic('warn')} +${p.delay} % Verspätung</div>`:`<div class="ontime">${ic('check')} rechtzeitig</div>`}`}</div>
+ <div class="stc"><span class="st ${p.state}" id="st-${p.id}" ${tip(stT,stTip)}>${ic(stI)}${stT}</span></div></div>`}
+function freeRow(i,lead){return `<div class="pl free" style="animation-delay:${i*50}ms"><div class="ghost">${ic('userplus')}</div><div class="nm"><b>Freier Platz</b><small>Aus Gilde oder Freundesliste einladen</small></div>${lead?`<button class="btn small" data-invite>${ic('userplus')}Einladen</button>`:'<span></span>'}</div>`}
+function chatLines(){return S.chat.slice(-6).map(c=>`<div>${c.sys?`<span>${esc(c.t)}</span>`:`<span class="w">${esc(c.w)}:</span> <span class="m">${esc(c.t)}</span>`}</div>`).join('')}
+function verbandBody(w){
+ const tab=w.tab||'lobby';
+ const tabs=`<div class="tabsw"><button data-wtab="lobby" aria-current="${tab==='lobby'}">Lobby</button><button data-wtab="browse" aria-current="${tab==='browse'}">Verbände durchstöbern</button></div>`;
+ if(tab==='browse'){return tabs+Object.values(UN).map((u,i)=>{const lead=u.players.find(p=>p.role==='lead'),tg=PLID[u.tg],mine=!!meOf(u);const pips=Array.from({length:u.max},(_,j)=>`<i class="${j<u.players.length?(u.players[j].state==='wartet'?'w':'f'):''}"></i>`).join('');
+  return `<div class="lob" style="animation-delay:${i*60}ms"><div class="embw">${emblem(lead.id==='me'?ME.emb:lead.emb,56)}</div><div><b style="font-family:var(--head)">${esc(u.name)}</b> ${mine?'<span class="role">deine Lobby</span>':''}<div class="note">Leitung ${esc(lead.id==='me'?ME.name:lead.name)} · ${u.pub?'öffentlich':'privat'}</div></div><div class="m1"><span class="coord">[${tg.g}:${tg.s}:${tg.p}]</span><div class="note">${esc(tg.ownerName)} · ${TYPES[tg.type].n}</div></div><div class="m2"><div class="pips">${pips}</div><div class="note" style="margin-top:4px">Ankunft in <span data-cdu="${u.id}">${fmt(u.arrival)}</span></div></div><div class="m3"><button class="btn small" data-open="${u.id}">${mine?'Öffnen':'Ansehen'}</button> ${mine?'':`<button class="btn small primary" data-joinu="${u.id}">Beitreten</button>`}</div></div>`}).join('')}
+ const u=U(),ps=u.players,tot=ps.reduce((a,p)=>a+atk(fleetOf(p)),0),fleets=ps.reduce((a,p)=>a+(p.state==='eingeladen'?0:p.nf),0);
+ const m=meOf(u),lead=m&&m.role==='lead',allReady=ps.filter(p=>p.state!=='eingeladen').every(p=>p.state==='bereit'||p.state==='unterwegs'),waiting=ps.filter(p=>p.state==='wartet');
+ const tg=PLID[u.tg];
+ const rows=ps.map((p,i)=>playerRow(p,i,tot)).join('')+Array.from({length:Math.max(0,u.max-ps.length)},(_,i)=>freeRow(ps.length+i,lead)).join('');
+ const head=`<div class="lhead"><span class="big">${ic('shield','big')}</span><div><h2>Verband „${esc(u.name)}“</h2><div class="note">Sturmangriff auf ${esc(tg.name)} [${tg.g}:${tg.s}:${tg.p}] · Leitung ${esc(ps.find(p=>p.role==='lead').id==='me'?ME.name:ps.find(p=>p.role==='lead').name)}</div></div><div class="cnt" ${tip('Spieler','Höchstens '+u.max+' Spieler und 16 Flotten (Rundeneinstellung)')}>${ic('users')}${ps.length}/${u.max}</div><div class="seg" role="group" aria-label="Sichtbarkeit"><button aria-pressed="${!u.pub}" data-pub="0">Privat</button><button aria-pressed="${u.pub}" data-pub="1">Öffentlich</button></div></div>`;
+ const side=panel('Ziel',`<div class="target">${planetHtml(tg.type,130,'Zielplanet')}<h3 style="margin:10px 0 2px;font-size:17px">${esc(tg.name)}</h3><div class="coord">[${tg.g}:${tg.s}:${tg.p}]</div><div class="note">Besitzer: ${esc(tg.ownerName)} · ${TYPES[tg.type].n}</div><div class="flight" aria-hidden="true"><i>${ic('fr')}</i><i>${ic('aj')}</i><i>${ic('ks')}</i></div><div class="note" style="margin-top:20px">${S.phase==='flying'?'Der Verband fliegt. Ankunft in':'Ankunft des Verbands in'}</div><div class="cd" data-cd>${fmt(u.arrival)}</div></div>`,{icon:'swords',right:'Feindkontakt!'})+
+ panel('Verband gesamt',`<div class="totals"><div class="tot"><small>Angriff</small><b>${nf(tot)}</b></div><div class="tot"><small>Hülle</small><b>${nf(ps.reduce((a,p)=>a+hullOf(fleetOf(p)),0))}</b></div><div class="tot"><small>Schiffe</small><b>${nf(ps.reduce((a,p)=>a+cnt(fleetOf(p)),0))}</b></div><div class="tot"><small>Fracht</small><b>${nf(ps.reduce((a,p)=>a+cap(fleetOf(p)),0))}</b></div></div><div class="note" style="margin-top:10px">Flotten ${fleets}/16</div><div class="meter">${Array.from({length:16},(_,i)=>`<i class="${i<fleets?'f':''}"></i>`).join('')}</div><p class="note" style="margin:10px 0 0">Spätere Flotten dürfen den Verband um höchstens 30 % der Restflugzeit verzögern.</p>`,{icon:'users'});
+ let status,acts;
+ if(S.phase==='flying'){status=`${ic('play')} Der Verband ist unterwegs …`;acts=lead?`<button class="btn" data-recall>${ic('back')}Zurückrufen</button>`:''}
+ else{status=waiting.length?`${ic('clock')} Warte auf ${waiting.map(p=>esc(p.name)).join(', ')} …`:`${ic('check')} Alle sind bereit.`;
+  acts=`<button class="btn" data-leave>Verlassen</button>`+(m?`<button class="btn ${m.state==='bereit'?'ready-on':''}" data-ready>${ic(m.state==='bereit'?'check':'clock')}${m.state==='bereit'?'Bereit':'Bereit melden'}</button>`:`<button class="btn" data-joinu="${u.id}">${ic('fleet')}Flotte entsenden</button>`)+(lead?`<button class="btn primary" data-start ${dis(allReady&&m.state==='bereit','Erst wenn alle Teilnehmer bereit sind.')} ${allReady?'':tip('Noch nicht möglich','Alle Flotten müssen bereit sein.')}>${ic('swords')}Verband starten</button>`:'')}
+ return tabs+`<div class="grid" style="gap:12px"><section class="panel"><div class="pb"><div class="pc">${head}</div></div></section><div class="grid g-lobby"><div>${panel('Teilnehmer – wer schickt was',`<div class="players">${rows}</div>`,{flush:1,icon:'users',right:'Angriffswert und Anteil'})}</div><div class="grid">${side}</div></div>
+ <div class="bottom"><div><div class="chat" id="chat">${chatLines()}</div><label class="chatin">${ic('chat')}<span class="sr">Nachricht</span><input id="chatin" maxlength="120" placeholder="[VERBAND] An alle schreiben – Enter sendet" autocomplete="off"></label></div><div><div class="status">${status}</div><div class="actions">${acts}</div></div></div></div>`}
+let utimers=[];
+function say(t,sys=true,w){S.chat.push({t,sys,w});const c=$('#chat');if(c)c.innerHTML=chatLines()}
+function simUnion(){utimers.forEach(clearTimeout);utimers=[];const a=UN.a;
+ utimers.push(setTimeout(()=>{if(S.phase==='lobby'&&FR.gorr.state==='wartet'&&a.players.includes(FR.gorr)){FR.gorr.state='bereit';say('Gorrim ist bereit.');lageDirty=true;refreshWin('verband');popSt('gorr')}},9000));
+ utimers.push(setTimeout(()=>{if(S.phase==='lobby'&&FR.osta.state==='eingeladen'&&a.players.includes(FR.osta)){FR.osta.state='wartet';FR.osta.fleet={ks:2,sj:14};say('Ostara ist beigetreten und hat eine Flotte gewählt.');lageDirty=true;refreshWin('verband')}},18000));
+ utimers.push(setTimeout(()=>{if(S.phase==='lobby'&&FR.osta.state==='wartet'&&a.players.includes(FR.osta)){FR.osta.state='bereit';say('Ostara ist bereit.');lageDirty=true;refreshWin('verband');popSt('osta')}},26000))}
+function popSt(id){const e=$('#st-'+id);if(e)e.classList.add('pop')}
+function reportHtml(r){
+ if(r.kind==='Auspex'){const sh=PSHIPS[r.pl]||{aj:10,fr:5};const pl=PLID[r.pl];return `<p style="margin-top:0">Auspex-Bericht über <b>${esc(pl.name)}</b> [${r.pl.replace(/:/g,':')}], ${esc(pl.ownerName)}. Alter: <b data-age="${r.t}">${human(S.now-r.t)}</b>. Auf der Karte gilt er 24 Stunden.</p><table class="rep"><thead><tr><th></th><th>Schiff</th><th>Anzahl</th></tr></thead><tbody>${Object.entries(sh).map(([k,n])=>`<tr><td style="width:36px">${ic(k)}</td><td>${SH[k].n}</td><td>${n}</td></tr>`).join('')}</tbody></table><p class="note">Verteidigung: 2 Lichtlanzen, kleiner Schutzdom. Ressourcen: ${(()=>{const q=rrep(pl);return nf(q.ad)+' Adamant, '+nf(q.ps)+' Psikristall, '+nf(q.pr)+' Promethium'})()} [V].</p><div class="actions" style="justify-content:flex-start"><button class="btn primary" data-scoutsf="${r.pl}">${ic('planet')}Oberfläche ansehen</button><button class="btn" data-plgo="${r.pl}">${ic('target')}Auf der Karte</button></div>`}
+ if(r.kind==='Kampf'||r.kind==='Verband'){const u=r.parts||[];const tot=u.reduce((a,p)=>a+p.a,0)||1;return `<p style="margin-top:0">${esc(r.sub)}</p><table class="rep"><thead><tr><th></th><th>Spieler</th><th>Gesandt</th><th>Verloren</th><th>Beute</th></tr></thead><tbody>${u.map(p=>`<tr><td style="width:44px">${emblem(p.emb,32)}</td><td>${esc(p.name)}</td><td>${nf(p.sent)}</td><td>${nf(p.sent*r.loss)}</td><td>${nf(r.loot*p.a/tot)}</td></tr>`).join('')}</tbody></table><p class="note">Beispielrechnung [V]: ${Math.round(r.loss*100)} % Verluste, Beute ${nf(r.loot)} nach Angriffsanteil.</p>`}
+ return `<p style="margin-top:0">${esc(r.sub||'')}</p>`}

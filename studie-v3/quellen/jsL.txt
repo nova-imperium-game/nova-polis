@@ -1,0 +1,30 @@
+/* Tutorial-Tipps wie im MMO: einmal zeigen, "Okay" schließt für diese Sitzung, "Nicht mehr anzeigen" dauerhaft */
+const TUT={
+ start:{t:'Willkommen, Kommandant',i:'crown',b:()=>'Ein Klick auf die freie Karte schiebt alle Fenster zur Seite, ein zweiter holt sie zurück. Zoome in ein System, um Planeten und Flotten zu sehen.'},
+ sf:{t:'Bauansicht',i:'hammer',b:()=>(mobile()?'Tippe ein freies Feld: ein Kreismenü öffnet sich, dort wählst du das Gebäude. Wischen dreht den Planeten.':'Klicke ein freies Feld: ein Kreismenü öffnet sich, dort wählst du das Gebäude. Ziehen dreht den Planeten, Mausrad zoomt.')+' Die Zahl auf dem Feld ist der Ertrag dort, ★ ist die beste Wahl. Ein bestehendes Gebäude antippen: Ausbau, In die Höhe, Menü. Was welches Feld kann, steht im Lexikon unter „Feldtyp“.'},
+ research:{t:'Forschung',i:'book',b:()=>'Tippe ein Ziel im Baum an: der Weg dorthin wird markiert und der Reihe nach erforscht. Gesperrte Gebäude in der Bauansicht führen direkt hierher.'},
+ target:{t:'Flotte senden',i:'target',b:()=>'Wähle Schiffe in der Liste (↑↓ und A auf der Tastatur) oder eine Vorlage, dann den Auftrag. Belagern startet erst die Vorbereitung mit Landeinheiten.'},
+ siege:{t:'Belagerung',i:'swords',b:()=>'Plane Züge mit den nummerierten Pfeilen, dann „Ausführen“. „Rückgängig“ nimmt den letzten Plan zurück. Nachschub kostet Psi und Promethium, Übernahme gelingt nur mit Glück.'},
+ verband:{t:'Verbandsangriff',i:'swords',b:()=>'Mehrere Spieler legen ihre Flotten zusammen. Der Ankunftszeitpunkt richtet sich nach der langsamsten Flotte.'},
+ boerse:{t:'Börse',i:'scales',b:()=>'Tausche Rohstoffe zum aktuellen Kurs. Handel zählt für den goldenen Ehrenrahmen im Profil.'},
+ cmd:{t:'Kommandozentrale',i:'command',b:()=>'Hier siehst du alle Welten, Flotten und Bauschleifen auf einen Blick.'},
+ profil:{t:'Profil',i:'crown',b:()=>'Dein Profilrang bleibt über alle Runden erhalten und schaltet Rassen, Logos, Flottenspur und Flaggschiff frei. Gesperrte Optionen zeigen ihre Stufe.'}
+};
+const TUTK='nova-v3m-tut';
+let TUTS={off:[],all:false};try{TUTS=Object.assign(TUTS,JSON.parse(localStorage.getItem(TUTK)||'{}'))}catch(e){}
+const tutSeen=new Set();
+function tutSave(){try{localStorage.setItem(TUTK,JSON.stringify(TUTS))}catch(e){}}
+function tutShow(k,force){const T=TUT[k];if(!T)return;
+ if(!force&&(TUTS.all||TUTS.off.includes(k)||tutSeen.has(k)))return;
+ tutSeen.add(k);let e=$('#tut');if(!e){e=document.createElement('div');e.id='tut';e.setAttribute('role','dialog');e.setAttribute('aria-live','polite');document.body.appendChild(e)}
+ e.dataset.k=k;e.innerHTML=`<div class="tuth">${ic(T.i)}<b>Tipp · ${T.t}</b><button class="tutx" data-tutok aria-label="Schließen">✕</button></div><p>${T.b()}</p><div class="tutf"><label><input type="checkbox" id="tut-off" ${TUTS.off.includes(k)?'checked':''}> Nicht mehr anzeigen</label><span class="sp"></span><button class="btn small" data-tutall>Alle Tipps aus</button><button class="btn small primary" data-tutok>Okay</button></div>`;
+ e.classList.remove('on');void e.offsetWidth;e.classList.add('on');const b=e.querySelector('.primary');if(b&&!mobile())b.focus({preventScroll:true})}
+function tutClose(){const e=$('#tut');if(!e)return;const k=e.dataset.k,c=$('#tut-off');if(c&&c.checked&&!TUTS.off.includes(k)){TUTS.off.push(k);tutSave()}e.classList.remove('on')}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-tutok],[data-tutall],[data-tutreset],[data-tuthelp]');if(!t)return;
+ if(t.matches('[data-tutok]'))tutClose();
+ else if(t.matches('[data-tutall]')){TUTS.all=true;tutSave();tutClose();toast('Tipps sind aus. Unter „Hilfe & Optionen“ kannst du sie wieder einschalten.');refreshWin('options');refreshWin('konto')}
+ else if(t.matches('[data-tutreset]')){TUTS={off:[],all:false};tutSeen.clear();tutSave();toast('Alle Tipps werden wieder einmal gezeigt.');refreshWin('options');refreshWin('konto')}
+ else if(t.matches('[data-tuthelp]'))tutShow(t.dataset.tuthelp,true);
+ ev.stopPropagation()},true);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#tut.on'))tutClose()});
+function tutOpts(){const n=Object.keys(TUT).length,off=TUTS.all?n:TUTS.off.length;return `<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #2a1f16"><div style="flex:1"><b style="font-weight:500">Tipps (Tutorial)</b><div class="note">Kurze Hinweise beim ersten Öffnen einer Ansicht und das Drehkreuz in der Bauansicht. ${TUTS.all?'Alle aus.':off?off+' von '+n+' ausgeblendet.':'Alle aktiv.'}</div></div><div class="seg"><button data-opt="tut:1" aria-pressed="${!TUTS.all}">An</button><button data-opt="tut:0" aria-pressed="${TUTS.all}">Aus</button></div></div><div style="padding:8px 0;border-bottom:1px solid #2a1f16"><button class="btn small" data-tutreset>Alle Tipps wieder zeigen</button></div>`}

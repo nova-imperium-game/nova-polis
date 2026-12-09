@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file:///home/user/work/full_t.html');await p.waitForTimeout(1800);const ev=(f,a)=>p.evaluate(f,a);
+await ev(()=>window.__d.setStage(8,true));await p.waitForTimeout(2500);await ev(()=>document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()}));await p.waitForTimeout(2500);
+await p.mouse.click(700,650,{button:'right'});await p.waitForTimeout(500);console.log('after right: clear',await ev(()=>window.__d.S.clear),'ctx',await ev(()=>{const m=document.querySelector('#ctx,.ctx');return m?m.className+' '+getComputedStyle(m).display+' '+m.innerText.slice(0,80).replace(/\n/g,'/'):'none'}));await p.screenshot({path:'/tmp/rc.png'});
+await p.keyboard.press('Escape');await p.mouse.click(700,650);await p.waitForTimeout(400);console.log('after left: clear',await ev(()=>window.__d.S.clear));
+await ev(()=>window.__z.naOpen({t:'jgate',g:1,s:27,to:24}));await p.waitForTimeout(2500);console.log('gate',await ev(()=>{const N=window.__z.NA;return N.on+' '+(N.sc?N.sc.I.map(i=>i.n).join(',')+' | '+N.sc.sub:'')}));await p.screenshot({path:'/tmp/na_gate.png'});
+console.log('errs',errs);await b.close()})()

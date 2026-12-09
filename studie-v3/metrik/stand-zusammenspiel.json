@@ -1,0 +1,262 @@
+[
+ {
+  "id": "Z01",
+  "von": "Handel",
+  "nach": "Piraten",
+  "req": "S80",
+  "art": "soll",
+  "t": "Geleit senkt den Verlust im Piratengebiet",
+  "ok": true,
+  "wert": "23 auf 6 %"
+ },
+ {
+  "id": "Z02",
+  "von": "Handel",
+  "nach": "Einfluss",
+  "req": "S83",
+  "art": "soll",
+  "t": "Geleit hebt den Einfluss entlang der Route und beendet den Streit um 1:39",
+  "ok": true,
+  "wert": "55 auf 62 %, umstritten true auf false"
+ },
+ {
+  "id": "Z03",
+  "von": "Handel",
+  "nach": "Beziehungen",
+  "req": "S84",
+  "art": "soll",
+  "t": "Geleit verschlechtert keine Beziehung",
+  "ok": true,
+  "wert": "{\"kalt\":22,\"gilde\":61}"
+ },
+ {
+  "id": "Z04",
+  "von": "Handel",
+  "nach": "Schieber",
+  "req": "S60",
+  "art": "soll",
+  "t": "Geleit nimmt das Anliegen der geplünderten Route aus dem Schieber",
+  "ok": true,
+  "wert": "1 auf 0 Anliegen"
+ },
+ {
+  "id": "Z05",
+  "von": "Piraten",
+  "nach": "Beziehungen",
+  "req": "S84",
+  "art": "soll",
+  "t": "Nest ausheben kostet Ansehen beim Schutzherrn Kaltmark und bringt Ansehen bei der Gilde",
+  "ok": true,
+  "wert": "Kaltmark 22 auf 12, Gilde 61 auf 64"
+ },
+ {
+  "id": "Z06",
+  "von": "Piraten",
+  "nach": "Handel",
+  "req": "S84",
+  "art": "soll",
+  "t": "Nest ausheben macht die Route wieder befahrbar",
+  "ok": true,
+  "wert": "raub auf ok"
+ },
+ {
+  "id": "Z07",
+  "von": "Piraten",
+  "nach": "Einfluss",
+  "req": "S83",
+  "art": "soll",
+  "t": "Nest ausheben lässt den Einfluss wieder fließen",
+  "ok": true,
+  "wert": "10 auf 44 %"
+ },
+ {
+  "id": "Z08",
+  "von": "Piraten",
+  "nach": "Chronik",
+  "req": "S26",
+  "art": "soll",
+  "t": "Nest ausheben steht in der Chronik mit Grund",
+  "ok": true,
+  "wert": "Kaltmark nimmt es übel: Ansehen -10. Die Raumfahrergilde dan"
+ },
+ {
+  "id": "Z09",
+  "von": "Einfluss",
+  "nach": "Flotten",
+  "req": "S83",
+  "art": "soll",
+  "t": "Mehr Einfluss am Ziel verkürzt die Flugzeit",
+  "ok": true,
+  "wert": "Faktor 0.98 auf 0.93, Heimat 0.85"
+ },
+ {
+  "id": "Z10",
+  "von": "Einfluss",
+  "nach": "Rohstoffe",
+  "req": "S83",
+  "art": "soll",
+  "t": "Ein Leuchtfeuer kostet Rohstoffe der aktiven Welt und hebt den Einfluss dahinter",
+  "ok": true,
+  "wert": "Psikristall 96402.21 auf 36402.21000000001, 1:22 10 auf 46 %"
+ },
+ {
+  "id": "Z11",
+  "von": "Beziehungen",
+  "nach": "Einfluss",
+  "req": "S83",
+  "art": "soll",
+  "t": "Bricht das Bündnis, reißt der Korridor: 1:28 fällt, 1:15 wird umstritten",
+  "ok": true,
+  "wert": "1:28 59 auf 0 %"
+ },
+ {
+  "id": "Z12",
+  "von": "Politik",
+  "nach": "Welt in 3D",
+  "req": "S83",
+  "art": "soll",
+  "t": "Garnison zeigt sich auf der Oberfläche und beendet die Unruhen dort",
+  "ok": true,
+  "wert": "Unruhe true auf false, Erlass garn"
+ },
+ {
+  "id": "Z13",
+  "von": "Politik",
+  "nach": "Stimmung",
+  "req": "S55",
+  "art": "soll",
+  "t": "Garnison hinterlässt Groll auf der Welt",
+  "ok": true,
+  "wert": "Garnison in den Straßen -12"
+ },
+ {
+  "id": "Z14",
+  "von": "Politik",
+  "nach": "Welt in 3D",
+  "req": "S83",
+  "art": "soll",
+  "t": "Ein Fest zeigt sich auf der Oberfläche",
+  "ok": true,
+  "wert": "Erlass fest"
+ },
+ {
+  "id": "Z15",
+  "von": "Versorgung",
+  "nach": "Welt in 3D",
+  "req": "S83",
+  "art": "soll",
+  "t": "Fehlt Nahrung, bleiben Viertel dunkel, der Verkehr dünnt aus und das Dock liegt still",
+  "ok": true,
+  "wert": "Versorgung 100 auf 25 %, Verkehr 35 auf 9 %, Frachter 0"
+ },
+ {
+  "id": "Z16",
+  "von": "Stimmung",
+  "nach": "Schieber",
+  "req": "S60",
+  "art": "soll",
+  "t": "Eine Welt unter Stimmung 40 erzeugt ein Anliegen im Schieber",
+  "ok": true,
+  "wert": "Aufstand auf Golgatha, Ausschreitungen auf Golgatha, Sprecher des Herolds schlägt vor: Golgatha einen Ständerat anbieten"
+ },
+ {
+  "id": "L01",
+  "von": "Versorgung",
+  "nach": "Stimmung",
+  "req": "S80",
+  "art": "luecke",
+  "t": "Hunger senkt die Stimmung der Welt",
+  "ok": false,
+  "wert": "Stimmung 38 auf 36"
+ },
+ {
+  "id": "L02",
+  "von": "Stimmung",
+  "nach": "Förderung",
+  "req": "S55",
+  "art": "luecke",
+  "t": "Niedrige Stimmung senkt die Förderung (der Schieber droht mit 40 % weniger Adamant)",
+  "ok": false,
+  "wert": "Rate 6.72 auf 6.72"
+ },
+ {
+  "id": "L03",
+  "von": "Piraten",
+  "nach": "Waren",
+  "req": "S80",
+  "art": "luecke",
+  "t": "Nest ausheben beendet auch „Piraten plündern deine Konvois“ bei den Warenlinien",
+  "ok": false,
+  "wert": "Anliegen vorher true, nachher true"
+ },
+ {
+  "id": "L04",
+  "von": "Beziehungen",
+  "nach": "Krieg",
+  "req": "S76",
+  "art": "luecke",
+  "t": "Sinkt das Ansehen bei Kaltmark, reagiert Kaltmark (Angriff, Forderung oder Gespräch)",
+  "ok": false,
+  "wert": "keine Reaktion"
+ },
+ {
+  "id": "L05",
+  "von": "Beziehungen",
+  "nach": "Missionen",
+  "req": "S55",
+  "art": "luecke",
+  "t": "Missionen fragen Ansehen oder Stand eines Hauses ab (Bedingung einer Wahl)",
+  "ok": false,
+  "wert": "0 von 41 Wahlen"
+ },
+ {
+  "id": "L06",
+  "von": "Versorgung",
+  "nach": "Missionen",
+  "req": "S55",
+  "art": "luecke",
+  "t": "Missionen greifen Mangel an Nahrung oder Waren auf",
+  "ok": false,
+  "wert": "0 von 41 Wahlen"
+ },
+ {
+  "id": "L07",
+  "von": "Stimmung",
+  "nach": "Missionen",
+  "req": "S55",
+  "art": "luecke",
+  "t": "Missionen fragen die Stimmung einer Welt ab oder ändern sie",
+  "ok": true,
+  "wert": "4 von 41 Wahlen"
+ },
+ {
+  "id": "L08",
+  "von": "Einfluss",
+  "nach": "Stimmung",
+  "req": "S83",
+  "art": "luecke",
+  "t": "Ein umstrittenes System erzeugt mehr Unruhe oder ein Ereignis",
+  "ok": false,
+  "wert": "kein Anliegen nennt „umstritten“"
+ },
+ {
+  "id": "L09",
+  "von": "Einfluss",
+  "nach": "Berichte",
+  "req": "S83",
+  "art": "luecke",
+  "t": "Mehr Einfluss lässt Berichte langsamer altern",
+  "ok": false,
+  "wert": "nur als Zahl gezeigt"
+ },
+ {
+  "id": "L10",
+  "von": "Energie",
+  "nach": "Förderung",
+  "req": "S82",
+  "art": "luecke",
+  "t": "Zu wenig Energie senkt die Förderrate der Welt",
+  "ok": false,
+  "wert": "Rate 6.72 auf 6.72"
+ }
+]
