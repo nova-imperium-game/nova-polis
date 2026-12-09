@@ -1,0 +1,397 @@
+{
+  "$description": "Design tokens of the v3 interface study, format: Design Tokens Format Module 2025.10 (DTCG). Primitive values are taken from the :root custom properties of the study on 2026-12-09; the scales are proposals [V]. See okf/design/tokens.md.",
+  "color": {
+    "$type": "color",
+    "palette": {
+      "ink-0": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.051, 0.0392, 0.0314],
+          "hex": "#0d0a08"
+        },
+        "$description": "--bg"
+      },
+      "ink-1": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.102, 0.0784, 0.0667],
+          "hex": "#1a1411"
+        },
+        "$description": "--box"
+      },
+      "ink-2": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1373, 0.102, 0.0784],
+          "hex": "#231a14"
+        },
+        "$description": "--box2"
+      },
+      "ink-3": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2314, 0.1843, 0.1333],
+          "hex": "#3b2f22"
+        },
+        "$description": "--line"
+      },
+      "parchment": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9137, 0.8745, 0.7843],
+          "hex": "#e9dfc8"
+        },
+        "$description": "--txt"
+      },
+      "parchment-dim": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6588, 0.6, 0.498],
+          "hex": "#a8997f"
+        },
+        "$description": "--dim"
+      },
+      "gold": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8314, 0.6471, 0.2157],
+          "hex": "#d4a537"
+        },
+        "$description": "--gold"
+      },
+      "gold-hi": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9451, 0.8235, 0.4784],
+          "hex": "#f1d27a"
+        },
+        "$description": "--gold-hi"
+      },
+      "gold-lo": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4784, 0.3608, 0.1176],
+          "hex": "#7a5c1e"
+        },
+        "$description": "--gold-lo"
+      },
+      "ember": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.5412, 0.1647],
+          "hex": "#e08a2a"
+        },
+        "$description": "--ember"
+      },
+      "blood": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4784, 0.1647, 0.1333],
+          "hex": "#7a2a22"
+        },
+        "$description": "--blood"
+      },
+      "blood-hi": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7529, 0.2588, 0.1843],
+          "hex": "#c0422f"
+        },
+        "$description": "--blood-hi"
+      },
+      "red": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9333, 0.4627, 0.3765],
+          "hex": "#ee7660"
+        },
+        "$description": "--red"
+      },
+      "green": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6118, 0.7961, 0.4627],
+          "hex": "#9ccb76"
+        },
+        "$description": "--green"
+      },
+      "orange": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9412, 0.6275, 0.3137],
+          "hex": "#f0a050"
+        },
+        "$description": "--orange"
+      },
+      "cyan": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.498, 0.8275, 0.9608],
+          "hex": "#7fd3f5"
+        },
+        "$description": "--ps"
+      },
+      "res-pr": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4353, 0.8784, 0.6588],
+          "hex": "#6fe0a8"
+        },
+        "$description": "--pr"
+      },
+      "res-en": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9529, 0.8275, 0.4196],
+          "hex": "#f3d36b"
+        },
+        "$description": "--en"
+      },
+      "res-ad": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7882, 0.7608, 0.7137],
+          "hex": "#c9c2b6"
+        },
+        "$description": "--ad"
+      }
+    },
+    "surface": {
+      "base": {
+        "$value": "{color.palette.ink-0}",
+        "$description": "Page and map background"
+      },
+      "raised": {
+        "$value": "{color.palette.ink-1}",
+        "$description": "Window body"
+      },
+      "raised-2": {
+        "$value": "{color.palette.ink-2}",
+        "$description": "Rows and cards on a window"
+      }
+    },
+    "text": {
+      "default": {
+        "$value": "{color.palette.parchment}"
+      },
+      "muted": {
+        "$value": "{color.palette.parchment-dim}",
+        "$description": "Notes; 7.1:1 on surface.base"
+      },
+      "accent": {
+        "$value": "{color.palette.gold-hi}",
+        "$description": "Labels of actions and values"
+      }
+    },
+    "border": {
+      "subtle": {
+        "$value": "{color.palette.ink-3}",
+        "$description": "Decorative separators only; 1.5:1, not enough as the only boundary of a control"
+      },
+      "control": {
+        "$value": "{color.palette.gold-lo}",
+        "$description": "Boundary of controls; 3.2:1 on surface.base (WCAG 1.4.11 needs 3:1)"
+      }
+    },
+    "status": {
+      "danger": {
+        "$value": "{color.palette.red}"
+      },
+      "success": {
+        "$value": "{color.palette.green}"
+      },
+      "warning": {
+        "$value": "{color.palette.orange}"
+      },
+      "info": {
+        "$value": "{color.palette.cyan}"
+      }
+    },
+    "action": {
+      "primary": {
+        "$value": "{color.palette.blood-hi}",
+        "$description": "Main button fill; white text 5.2:1"
+      },
+      "secondary": {
+        "$value": "{color.palette.gold-lo}"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$value": "{color.palette.gold-hi}",
+        "$description": "Outline of :focus-visible"
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "head": {
+        "$value": ["Cinzel", "Georgia", "serif"],
+        "$description": "Headings, buttons, tabs"
+      },
+      "body": {
+        "$value": ["EB Garamond", "Georgia", "serif"],
+        "$description": "Running text"
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "$description": "Type scale [V] (rule D12: nothing under 12, at most 6 sizes in a view)",
+      "xs": {
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "s": {
+        "$value": {
+          "value": 13,
+          "unit": "px"
+        }
+      },
+      "m": {
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        }
+      },
+      "l": {
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "xl": {
+        "$value": {
+          "value": 18,
+          "unit": "px"
+        }
+      },
+      "xxl": {
+        "$value": {
+          "value": 22,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "$description": "Spacing scale [V], grid of 4 (rules D2, D3)",
+    "0": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "1": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "2": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "3": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "4": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "5": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "6": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "target": {
+      "min": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "WCAG 2.5.8 AA"
+      },
+      "touch": {
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        },
+        "$description": "WCAG 2.5.5 AAA, used on phone and tablet"
+      },
+      "small": {
+        "$value": {
+          "value": 34,
+          "unit": "px"
+        },
+        "$description": "Small button on the desktop"
+      },
+      "help-mark": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "Help mark (?)"
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "none": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      },
+      "$description": "All controls are square; corners are cut by clip-path. Round marks (help mark, badges in icons) use border-radius 50 %, which is not a token value [U]."
+    }
+  },
+  "duration": {
+    "$type": "duration",
+    "fast": {
+      "$value": {
+        "value": 150,
+        "unit": "ms"
+      }
+    },
+    "base": {
+      "$value": {
+        "value": 200,
+        "unit": "ms"
+      }
+    },
+    "window": {
+      "$value": {
+        "value": 280,
+        "unit": "ms"
+      },
+      "$description": "Opening of a window"
+    }
+  },
+  "zoom": {
+    "$type": "number",
+    "opacity-step-max": {
+      "$value": 0.2,
+      "$description": "Rule D13: largest change of a map layer's opacity in one zoom step"
+    }
+  }
+}

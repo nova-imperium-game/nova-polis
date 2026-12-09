@@ -17,10 +17,13 @@ Everything below this line is a report of the study thread **[V]**.
 ## 1. Where things are
 
 * Live version of the study:
+  <https://claude.ai/artifact/L2eeFyY4bNcBcwfYVjmHwE> (artifact
+  `9a189385-4483-4e91-a86d-3a33700b6449`, first published 2026-12-09
+  with the component catalogue, version `1796851843-fe08`). It replaces
   <https://claude.ai/artifact/3q3KWeJVNDjhxizqa9SbVT> (artifact
-  `16e76852-a52c-4e4f-b82c-a2c5a01836c2`, last published version
-  `1796833187-c6ab`). The older clickable study (artifact
-  `30427833-…`) is no longer republished.
+  `16e76852-…`, last version `1796833187-c6ab`), which belongs to the
+  former account and can no longer be updated. The older clickable study
+  (artifact `30427833-…`) is no longer republished.
 * Sources, measures and tests: folder `studie-v3/` of this repository
   (`quellen/` with the parts and the build script, `metrik/` with
   scenarios, measures, design rules and interplay tests, `tests/` with

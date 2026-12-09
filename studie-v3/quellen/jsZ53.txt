@@ -1,0 +1,43 @@
+
+/* ====== Bauteilkatalog: zeigt jedes Bauteil des Designsystems in seinen Varianten und Zuständen (okf/design/inventory.md) ====== */
+const KAT_TABS=[['atome','Atome'],['molekuele','Moleküle'],['organismen','Organismen'],['tokens','Tokens']];
+function katItem(id,name,html,hint){return `<section class="kat" data-kat="${id}"><h3 class="sec">${name}</h3><div class="kat-row">${html}</div>${hint?`<p class="note">${hint}</p>`:''}</section>`}
+function katCell(label,html){return `<div class="kat-cell"><div class="kat-demo">${html}</div><small class="kat-lb">${label}</small></div>`}
+const KAT_TRY='Hover und Fokus mit Maus und Tab-Taste ausprobieren.';
+function katAtome(){return [
+ katItem('button','Knopf',[['Hauptknopf','<button class="btn primary">Bauen</button>'],['Standard','<button class="btn">Verschicken</button>'],['Klein','<button class="btn small">Öffnen</button>'],['Klein, Haupt','<button class="btn primary small">Starten</button>'],['Bestätigt','<button class="btn ready-on">Bereit</button>'],['Deaktiviert','<button class="btn" disabled>Bauen</button>'],['Nicht möglich (mit Grund)','<button class="btn" aria-disabled="true" data-tip="Bauen|Nicht möglich: zu wenig Erz">Bauen</button>']].map(c=>katCell(c[0],c[1])).join(''),KAT_TRY+' Ein Gefahrenstil fehlt noch [V].'),
+ katItem('icon-button','Symbolknopf',[['Standard',`<button class="iconbtn" aria-label="Flotten">${ic('fleet')}</button>`],['Umschalter an',`<button class="iconbtn" aria-pressed="true" aria-label="Filter">${ic('eye')}</button>`],['Mit Zähler',`<button class="iconbtn" aria-label="Berichte, 3 neu" style="position:relative">${ic('reports')}<span class="badge">3</span></button>`]].map(c=>katCell(c[0],c[1])).join(''),KAT_TRY),
+ katItem('text-button','Textknopf',katCell('Im Satz','<span>Die Welt <button class="pln">Nox</button> meldet Hunger.</span>')+katCell('Klein','<button class="lnk">mehr</button>'),'Im Satz von der Zielgröße ausgenommen (WCAG 2.5.8).'),
+ katItem('help-mark','Hilfezeichen',katCell('Im Text','<span>Stimmung <button class="hq" aria-label="Hilfe zu Stimmung">?</button></span>')+katCell('Fensterkopf','<span class="wbtns"><button class="whelp" aria-label="Hilfe im Lexikon">?</button></span>'),'Heute gelten zwei Größen (18 und 24 Pixel).'),
+ katItem('chip','Wertchip',katCell('Wert','<span class="chip">⛏ 1 240</span>')+katCell('Farbig','<span class="chip cg">◆ 320</span>')+katCell('Klickbar','<button class="chip">⛏ 1 240</button>'),''),
+ katItem('filter-chip','Filterchip',katCell('Aus','<button class="chip2" aria-pressed="false">Handel</button>')+katCell('An','<button class="chip2" aria-pressed="true">Krieg</button>'),KAT_TRY),
+ katItem('badge','Abzeichen',katCell('Zustand','<span class="badge">neu</span>')+katCell('Aus','<span class="badge off">aus</span>'),'10 Pixel, unter der Typskala (D12).'),
+ katItem('progress-bar','Fortschrittsbalken',katCell('Standard','<div class="pbar" style="width:160px"><i style="width:60%"></i></div>')+katCell('Gefahr','<div class="pbar danger" style="width:160px"><i style="width:30%"></i></div>')+katCell('Schmal','<div class="pbar pom" style="width:160px"><i style="width:80%"></i></div>'),''),
+ katItem('segmented-control','Segmentschalter',katCell('Eine Wahl','<div class="seg" role="group" aria-label="Zeitraum"><button aria-pressed="true">Woche</button><button aria-pressed="false">Monat</button><button aria-pressed="false">Jahr</button></div>'),KAT_TRY),
+ katItem('stepper','Zähler',katCell('Standard','<div class="stepper"><button aria-label="weniger">−</button><output>12</output><button aria-label="mehr">+</button></div>'),''),
+ katItem('slider','Schieberegler',katCell('Standard','<input type="range" min="0" max="10" value="4" aria-label="Beispielwert">'),'Noch ohne gemeinsamen Stil [V].'),
+ katItem('select','Auswahlliste',katCell('Standard','<span class="nform"><select aria-label="Beispiel"><option>Nox</option><option>Aurelia</option></select></span>')+katCell('Deaktiviert','<span class="nform"><select aria-label="Beispiel, deaktiviert" disabled><option>Nox</option></select></span>'),''),
+ katItem('text-field','Textfeld',katCell('Einzeilig','<span class="nform"><input type="text" aria-label="Name" value="Nova"></span>')+katCell('Mehrzeilig','<span class="nform"><textarea aria-label="Nachricht">Gruß an die Gilde</textarea></span>'),'Ein Fehlerzustand fehlt [U].'),
+ katItem('section-heading','Abschnittstitel',katCell('Standard','<h3 class="sec" style="margin:0">Lager</h3>'),''),
+ katItem('note','Hinweis',katCell('Standard','<p class="note" style="margin:0">Alle Zahlen sind Beispielwerte.</p>'),'')].join('')}
+function katMolekuele(){return [
+ katItem('action-row','Aktionszeile',katCell('Hauptaktion',`<button class="arow pri">${ic('hammer')}<span><b>Gewölbe ausbauen</b><small>Lager +40 %, 3 Wochen</small></span><span>›</span></button>`)+katCell('Standard',`<button class="arow">${ic('scales')}<span><b>Verschicken</b><small>an das Reichslager</small></span><span>›</span></button>`)+katCell('Nicht möglich',`<button class="arow" aria-disabled="true">${ic('gate')}<span><b>Sprung</b><small>Tor nicht geladen</small></span><span>›</span></button>`),KAT_TRY),
+ katItem('card','Karte',katCell('Standard','<div class="card" style="width:260px"><div><h3>Flotte Nox</h3><p class="note" style="margin:0">12 Schiffe, Kommandeur Askar</p></div></div>'),''),
+ katItem('tab-bar','Reiterleiste',katCell('Fensterreiter','<div class="tabsw"><button aria-current="true">Übersicht</button><button aria-current="false">Ausbau</button><button aria-current="false">Nachbarn</button></div>')+katCell('Schieberreiter','<div class="ltabs" role="tablist" style="width:320px"><button aria-current="true">Zeitleiste</button><button aria-current="false">Funk</button></div>'),'Heute ohne Rollen tab und tabpanel (D23).'),
+ katItem('window-header','Fensterkopf','<p class="note" style="margin:0">Steht über diesem Fenster: Symbol, Titel, Hilfe, Vollbild, Anheften, Minimieren, Schließen.</p>',''),
+ katItem('tooltip','Hinweisfenster',katCell('Am Knopf','<button class="btn small" data-tip="Bauen|Kostet 200 Erz|Dauert 3 Wochen">Mit Hinweis</button>'),'Erscheint bei Hover und Fokus.')].join('')}
+function katOrganismen(){const o=(id,name,txt,btn)=>katItem(id,name,`<p class="note" style="margin:0;flex:1">${txt}</p>${btn||''}`,'');return [
+ o('window','Fenster','Rahmen für ein Thema. Dieses Katalogfenster ist selbst ein Beispiel.','<button class="btn small" onclick="openWin(\'erfolge\',{})">Beispiel öffnen</button>'),
+ o('band','Schieber','Das Band am unteren Rand: was dich braucht, Zeit, Funk, Universum.'),
+ o('selection-card','Auswahlkarte','Zeigt, was auf der Karte ausgewählt ist, und was man damit tun kann.'),
+ o('top-bar','Kopfleiste und Kartenleiste','Rohstoffe, Zeit, Menü; Filter der Karte.')].join('')}
+function katTokens(){const cs=getComputedStyle(document.documentElement);const V=['bg','box','box2','line','txt','dim','gold','gold-hi','gold-lo','ember','blood','blood-hi','red','green','orange','ps','pr','en','ad'];
+ const lum=h=>{h=h.trim().replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const c=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+ const cr=(a,b)=>{const x=lum(a),y=lum(b);return ((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1)};const bg=cs.getPropertyValue('--bg');
+ const sw=V.map(v=>{const h=cs.getPropertyValue('--'+v).trim();return `<div class="kat-cell"><div class="kat-sw" style="background:${h}"></div><small class="kat-lb">--${v} ${h}<br>${cr(h,bg)}:1 auf --bg</small></div>`}).join('');
+ const ty=[12,13,14,16,18,22].map(p=>`<div style="font-size:${p}px">${p} px Rohstoffe und Lager</div>`).join('');
+ const sp=[4,8,12,16,24,32].map(p=>`<div class="kat-cell"><div style="width:${p}px;height:16px;background:var(--gold-lo)"></div><small class="kat-lb">${p}</small></div>`).join('');
+ return katItem('tokens-color','Farben',sw,'Werte aus :root, Datei design/tokens.tokens.json.')+katItem('tokens-type','Schriftgrößen [V]',`<div>${ty}</div>`,'')+katItem('tokens-space','Abstände [V]',sp,'')}
+function bKatalog(w){const tab=w.tab||'atome';const tabs=`<div class="tabsw">${KAT_TABS.map(t=>`<button data-wtab="${t[0]}" aria-current="${tab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+ const b={atome:katAtome,molekuele:katMolekuele,organismen:katOrganismen,tokens:katTokens}[tab]();return tabs+`<p class="note">Jedes Bauteil des Designsystems in seinen Varianten und Zuständen. Beschreibung je Bauteil im OKF unter design/components.</p>`+b}
+WT.katalog={ic:'book',w:760,h:720,title:()=>'Bauteilkatalog',body:bKatalog};

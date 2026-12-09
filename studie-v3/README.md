@@ -1,7 +1,8 @@
 # V3-Studie: Quellen, Messung und Tests
 
-Stand 9. Dezember 2026. Live-Fassung der Studie: https://claude.ai/artifact/3q3KWeJVNDjhxizqa9SbVT
-(Artifact `16e76852-a52c-4e4f-b82c-a2c5a01836c2`, zuletzt veröffentlichte Version `1796833187-c6ab`).
+Stand 9. Dezember 2026. Live-Fassung der Studie: https://claude.ai/artifact/L2eeFyY4bNcBcwfYVjmHwE
+(Artifact `9a189385-4483-4e91-a86d-3a33700b6449`, Version `1796851843-fe08`). Sie ersetzt
+das Artifact `16e76852-…` des früheren Kontos, das sich nicht mehr aktualisieren lässt.
 Die alte klickbare Studie (Artifact `30427833-…`) wird nicht mehr neu veröffentlicht.
 
 Die Entscheidungen und offenen Punkte stehen im OKF dieses Repos:
@@ -18,8 +19,8 @@ Die Entscheidungen und offenen Punkte stehen im OKF dieses Repos:
 - `medien/`: Video und Standbild des Herolds, die die Studie lädt.
 - `metrik/`: Szenarien (`szenarien.js`, 54 Stück, jedes mit Anforderung `req`), Überblicksfragen
   (`fragen.js`), Messung (`messen.js`, `ueberblick.js`), Abdeckung der Anforderungen
-  (`abdeckung.js`, `anforderungen.json`), Designregeln D1 bis D12 (`designregeln.js`,
-  `designtest.js`), Deckkraft über Zoom (`zoomtest.js`), Zusammenspiel der Systeme
+  (`abdeckung.js`, `anforderungen.json`), Designregeln (`designregeln.js`,
+  `designtest.js`), Bauteil-Inventar (`inventar.js`, Desktop, Tablet `t`, Handy `m`), Deckkraft über Zoom (`zoomtest.js`), Zusammenspiel der Systeme
   (`zusammenspiel.js`) und die letzten Ergebnisse als JSON.
 - `tests/`: die Regressionstests der Studie (Playwright, gegen `full_t.html`), `reg.sh` startet
   die Liste, `x3.js` muss „still missing []“ ausgeben, `drv.js` ist der Treiber für einzelne
@@ -32,6 +33,7 @@ Die Entscheidungen und offenen Punkte stehen im OKF dieses Repos:
 ## Veröffentlichen
 
 `node dev/build-study.mjs studie-v3/build/full.html <ziel/index.html>` bettet die Studie für das Artifact ein;
-danach wird `index.html` als neue Version des Artifacts veröffentlicht.
+danach wird `index.html` mit den Dateien aus `medien/` als neue Version des Artifacts
+veröffentlicht.
 
 Alle Zahlen in der Studie sind Beispielwerte.
