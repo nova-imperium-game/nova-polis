@@ -2,7 +2,7 @@
 // 50 Punkte: Bündelung = größter Anteil der Antwort, der an EINEM Ort steht.
 // 30 Punkte: Abdeckung = Anteil der Antwort, der überhaupt an den naheliegenden Orten steht.
 // 20 Punkte: Orte bis zur Antwort (1 Ort voll, ab 5 Orten null), gerechnet als kleinste Auswahl von Orten, die alles Gefundene abdeckt.
-const {chromium}=require('playwright');const path=require('path');const fs=require('fs');const FR=require('./fragen.js');const file=path.resolve(process.argv[2]||'../full_t.html');
+const {chromium}=require('playwright');const path=require('path');const fs=require('fs');const FR=require('./fragen.js');const file=path.resolve(process.argv[2]||path.join(__dirname,'../build/full_t.html'));
 const lin=(v,a,b)=>Math.max(0,Math.min(1,(b-v)/(b-a)));
 (async()=>{const b=await chromium.launch();const out=[];
 for(const f of FR){const places=[];

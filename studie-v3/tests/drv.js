@@ -1,5 +1,6 @@
+const OUT=process.env.OUT||require('path').resolve(__dirname,'../build/out');require('fs').mkdirSync(OUT+'/sz',{recursive:true});const STUDY_T=require('path').resolve(__dirname,'../build/full_t.html');
 // usage: node drv.js name stage 'json steps' [m]
-const {chromium}=require('playwright');(async()=>{const [, ,name,stage,stepsJ,mm]=process.argv;const m=mm==='m';const b=await chromium.launch();const p=await b.newPage({viewport:m?{width:390,height:800}:{width:1400,height:900},hasTouch:m,isMobile:m});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file:///home/user/work/full_t.html');await p.waitForTimeout(1500);
+const {chromium}=require('playwright');(async()=>{const [, ,name,stage,stepsJ,mm]=process.argv;const m=mm==='m';const b=await chromium.launch();const p=await b.newPage({viewport:m?{width:390,height:800}:{width:1400,height:900},hasTouch:m,isMobile:m});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+STUDY_T);await p.waitForTimeout(1500);
 await p.evaluate(s=>window.__d.setStage(s,true),+stage);await p.waitForTimeout(1800);
 await p.evaluate(()=>document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()}));await p.waitForTimeout(500);
 const state=async()=>p.evaluate(()=>{const vis=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';const wins=[...document.querySelectorAll('#wins > *')].filter(vis);const out=[];for(const w of wins){const sc=[...w.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+20&&/auto|scroll/.test(getComputedStyle(e).overflowY)).map(e=>e.scrollHeight+'/'+e.clientHeight)[0]||'fit';const t=w.innerText.replace(/\s+/g,' ');out.push('WIN['+((w.querySelector('h2,h3,.wt,.title')||{}).innerText||w.id||'?').replace(/\s+/g,' ').slice(0,40)+'] words '+t.split(' ').length+' btns '+[...w.querySelectorAll('button,[data-n]')].filter(vis).length+' scroll '+sc)}
@@ -15,5 +16,5 @@ else if(s.world){const pos=await p.evaluate(id=>{const d=window.__d;const h=(d.h
 else if(s.key){await p.keyboard.press(s.key);r='key'}
 else if(s.text){r='TEXT: '+await p.evaluate(({sel,n})=>{const vis=e=>e.getClientRects().length>0;const e=[...document.querySelectorAll(sel)].filter(vis).pop();return e?e.innerText.replace(/[ \t]+/g,' ').replace(/\n+/g,' / ').slice(0,n||1500):'none'},{sel:s.text,n:s.len})}
 }catch(e){r='ERR '+e.message.slice(0,150)}
-await p.waitForTimeout(s.w||500);console.log('#'+i+' '+r);if(s.s){console.log(await state())}if(s.shot){await p.screenshot({path:'/tmp/sz/'+name+'_'+s.shot+'.png'})}}
-console.log('CLICKS '+clicks);console.log(await state());await p.screenshot({path:'/tmp/sz/'+name+'_end.png'});if(errs.length)console.log('ERRS',errs.slice(0,4));await b.close()})()
+await p.waitForTimeout(s.w||500);console.log('#'+i+' '+r);if(s.s){console.log(await state())}if(s.shot){await p.screenshot({path:OUT+'/sz/'+name+'_'+s.shot+'.png'})}}
+console.log('CLICKS '+clicks);console.log(await state());await p.screenshot({path:OUT+'/sz/'+name+'_end.png'});if(errs.length)console.log('ERRS',errs.slice(0,4));await b.close()})()

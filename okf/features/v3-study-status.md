@@ -28,6 +28,10 @@ Everything below this line is a report of the study thread **[V]**.
   `dev/` with the publishing script. Imported on 2026-12-09 from
   `nova-imperium-game/nova-imperium-design`, branch
   `claude/project-thread-tvd4dw` (commit `e0b233a`).
+  The scripts run from any place and build into `studie-v3/build/`,
+  which is not checked in; the media of the herald are in
+  `studie-v3/medien/`. A full package of the study handed over on
+  2026-12-09 matched these sources byte for byte.
 * Decisions and proposals:
   [Ideas of the interface study V3](/features/v3-study-ideas.md)
   (sections 1 to 85),
