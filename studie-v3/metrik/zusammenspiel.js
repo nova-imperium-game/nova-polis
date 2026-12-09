@@ -1,7 +1,7 @@
 // Integrationstests: Wie greifen die Systeme ineinander? Jede Zeile führt eine Handlung aus und prüft die Wirkung in einem ANDEREN System.
 // art 'soll': muss gelten (Code 1 bei Fehler). art 'luecke': Kopplung, die laut Anforderung da sein sollte, aber in der Studie fehlt. Sie wird gelistet und bricht nicht ab; sobald sie gilt, meldet der Test "geschlossen".
 // Aufruf: node zusammenspiel.js [datei] [aus.json]
-const {chromium}=require('playwright');const path=require('path');const fs=require('fs');const file=path.resolve(process.argv[2]||'../full_t.html');
+const {chromium}=require('playwright');const path=require('path');const fs=require('fs');const file=path.resolve(process.argv[2]||path.join(__dirname,'../build/full_t.html'));
 const T=[
  {id:'Z01',von:'Handel',nach:'Piraten',req:'S80',art:'soll',t:'Geleit senkt den Verlust im Piratengebiet',f:()=>{const s=__sys,a=s.z50St(s.Z50P[0]).loss;__d.NACT.tresc('r2');const b=s.z50St(s.Z50P[0]).loss;return[b<a,a+' auf '+b+' %']}},
  {id:'Z02',von:'Handel',nach:'Einfluss',req:'S83',art:'soll',t:'Geleit hebt den Einfluss entlang der Route und beendet den Streit um 1:39',f:()=>{const s=__sys,a=s.efSt('1:39');__d.NACT.tresc('r2');const b=s.efSt('1:39');return[b.o>a.o&&a.hot&&!b.hot,a.o+' auf '+b.o+' %, umstritten '+a.hot+' auf '+b.hot]}},

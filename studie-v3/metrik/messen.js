@@ -5,8 +5,8 @@
 // 20 Punkte: Ruhe der Stelle (Wörter: bis 120 voll, ab 420 null; Höhe: passt ohne Scrollen voll, ab dreifacher Höhe null).
 // Aufruf: node messen.js [datei.html] [nur-id,...]
 const {chromium}=require('playwright');const path=require('path');const fs=require('fs');
-const SZ=require('./szenarien.js');const file=path.resolve(process.argv[2]||'../full_t.html');const only=(process.argv[3]||'').split(',').filter(Boolean);
-let AXE='';try{AXE=fs.readFileSync('/tmp/sz/node_modules/axe-core/axe.min.js','utf8')}catch(e){}
+const SZ=require('./szenarien.js');const file=path.resolve(process.argv[2]||path.join(__dirname,'../build/full_t.html'));const only=(process.argv[3]||'').split(',').filter(Boolean);
+let AXE='';try{AXE=fs.readFileSync(process.env.AXE||require.resolve('axe-core/axe.min.js'),'utf8')}catch(e){}
 const lin=(v,a,b)=>Math.max(0,Math.min(1,(b-v)/(b-a)));
 (async()=>{const b=await chromium.launch();const out=[];
 for(const s of SZ){if(only.length&&!only.includes(s.id))continue;

@@ -1,7 +1,7 @@
 // Wendet die Designsystem-Regeln (designregeln.js) auf jede Ansicht der Studie an: alle Fenster des Menüs, die Auswahlkarte, den Schieber.
 // Aufruf: node designtest.js [datei] [aus.json] [m]   m = Handy. Code 1, wenn es Fundstellen gibt.
 const {chromium}=require('playwright');const path=require('path');const fs=require('fs');const {REGELN,pruefe}=require('./designregeln.js');
-const file=path.resolve(process.argv[2]||'../full_t.html'),out=process.argv[3],mob=process.argv[4]==='m';
+const file=path.resolve(process.argv[2]||path.join(__dirname,'../build/full_t.html')),out=process.argv[3],mob=process.argv[4]==='m';
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:mob?{width:390,height:800}:{width:1400,height:900},hasTouch:mob,isMobile:mob});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+file);await p.waitForTimeout(1500);await p.evaluate(()=>window.__d.setStage(12,true));await p.waitForTimeout(1500);
  await p.evaluate(()=>document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()}));await p.addScriptTag({content:'window.__pruefe='+pruefe.toString()});
  const wins=await p.evaluate(()=>window.__d.MENU.map(m=>[m[0],m[2]]).filter(m=>window.__d.WT[m[0]]));const RES=[];
