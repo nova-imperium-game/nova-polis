@@ -1,0 +1,50 @@
+
+/* ====== Ehrenrahmen, Flottenspur, Flottenzusammenstellung mit Min/Max und Tasten (Vorschläge [V]) ====== */
+/* Ehrenrahmen: Siegel aus vergangenen Runden um das Logo. Je breiter gespielt, desto bunter. */
+const HON={war:['Schlachten','#c8402e','skull'],trade:['Handel','#e3b84a','scales'],build:['Aufbau','#8fa0b0','cog'],research:['Forschung','#5aa0e0','book'],explore:['Erkundung','#6fbf73','eye']};
+const honTier=v=>v>=100?3:v>=25?2:v>=5?1:0;
+ME.hon={war:31,trade:140,build:60,research:8,explore:3};
+function honFrame(h,inner){const ks=Object.keys(HON).filter(k=>honTier(h[k]||0)>0);if(!ks.length)return inner;
+ const tot=ks.reduce((a,k)=>a+honTier(h[k]),0),C=32,R=42;let arcs='',a0=-Math.PI/2,icons='';
+ ks.forEach(k=>{const span=2*Math.PI*honTier(h[k])/tot,a1=a0+span,lg=span>Math.PI?1:0,p=(a)=>[(C+R*Math.cos(a)).toFixed(1),(C+R*Math.sin(a)).toFixed(1)];
+  const [x0,y0]=p(a0+.04),[x1,y1]=p(a1-.04);arcs+=ks.length===1?`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="${HON[k][1]}" stroke-width="${3+tot}"/>`:`<path d="M${x0} ${y0}A${R} ${R} 0 ${lg} 1 ${x1} ${y1}" fill="none" stroke="${HON[k][1]}" stroke-width="${3+tot}" stroke-linecap="round"/>`;
+  const n=honTier(h[k]);for(let j=0;j<n;j++){const a=a0+span*(j+1)/(n+1),[ix,iy]=p(a);icons+=`<g transform="translate(${ix} ${iy})"><circle r="7.5" fill="#120c08" stroke="${HON[k][1]}" stroke-width="1.6"/><svg x="-5.5" y="-5.5" width="11" height="11" viewBox="0 0 24 24" style="color:${HON[k][1]}" fill="none" stroke="currentColor" stroke-width="2.2"><use href="#i-${HON[k][2]}"/></svg></g>`}
+  a0=a1});
+ return {arcs,icons}}
+function emblem(e,s=48){const h=e===ME.emb?ME.hon:e.h;if(!h||s<30)return emblem0(e,s);const fr=honFrame(h);if(!fr.arcs)return emblem0(e,s);
+ const b=emblem0(e,64).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+ return `<svg class="emb" width="${s}" height="${s}" viewBox="-20 -20 104 104" aria-hidden="true">${fr.arcs}${b}${fr.icons}</svg>`}
+function honPanel(){const h=ME.hon;return `<h3 class="sec" style="margin-top:12px">EHRENRAHMEN</h3><p class="note" style="margin-top:0">Siegel aus allen bisherigen Runden. Der Rahmen zeigt auf einen Blick, worin jemand sich investiert hat: Schädel für große Schlachten, Gold für Handel, Zahnräder für Aufbau, Bücher für Forschung, Augen für Erkundung. Wer alles macht, hat einen bunten Rahmen. Siegel ab 5, 25 und 100 Punkten je Bereich.</p>
+ <div class="rows">${Object.entries(HON).map(([k,v])=>`<div class="te" style="cursor:default;grid-template-columns:22px 1fr auto auto"><span style="color:${v[1]}">${ic(v[2])}</span><b>${v[0]}</b><span>${h[k]||0} Punkte</span><span style="color:${v[1]}">${'●'.repeat(honTier(h[k]||0))||'–'}</span></div>`).join('')}</div>`}
+/* Flottenspur und Flaggschiff (Freischaltung) */
+UNL.trail={on:6};UNL.flag={on:12};ME.trail='#f1d27a';
+const flagOf=f=>f.ships&&['vn','ks','jk','bb'].find(k=>f.ships[k]>0);
+/* Flottenzusammenstellung: Zeilen mit 0, −, Zahl, +, Max; Tasten und Tooltips */
+function flRows(wo){const f=S.sel_ships;
+ return `<div class="flbar"><button class="btn small" data-flall="max" ${tip('Alle Schiffe','Alle verfügbaren Schiffe aller Typen wählen','Taste A, wenn eine Zeile gewählt ist')}>Alle</button><button class="btn small" data-flall="0" ${tip('Leeren','Ganze Auswahl auf 0','Taste Entf')}>Leeren</button><span class="note">Klick ±1, Umschalt ±5, Strg ±10. In einer Zeile: ↑ ↓ ±1, Bild↑ Bild↓ ±10, Pos1 = 0, Ende = Max, Zahl direkt tippen.</span></div>`+
+ SHIPS.map(s=>{const av=wo.ships[s.k]||0,n=Math.min(f[s.k]||0,av),rn=RN.find(x=>x.id===s.k&&!x.done);
+  if((rn||s.lock)&&!av)return `<div class="flr lk"><span class="slot">${ic('lock')}</span><div class="fln"><b>${s.n}</b><small>Noch nicht erforscht</small></div><button class="btn small" data-rgoal="${rn?rn.id:s.k}">Als Forschungsziel</button></div>`;
+  return `<div class="flr ${n?'on':''} ${av?'':'none'}" tabindex="0" data-flrow="${s.k}"><span class="slot">${ic(s.k)}</span><div class="fln"><b>${s.n}</b><small>${av} da · Angriff ${nf(s.atk)} · Fracht ${nf(s.cargo)}</small></div>
+   <button class="btn small" data-fls="${s.k}:min" ${tip('Minimum','Auf 0 setzen','Taste Pos1')} ${dis(n,'Keine Schiffe dieses Typs gewählt.')}>0</button><button class="btn small" data-fls="${s.k}:-1" ${tip('Weniger','−1 · Umschalt −5 · Strg −10','Taste ↓ · Bild↓ −10')} ${dis(n,'Keine Schiffe dieses Typs gewählt.')}>−</button><input class="fli" type="number" inputmode="numeric" min="0" max="${av}" value="${n}" data-fli="${s.k}" aria-label="${s.n}, Anzahl"><button class="btn small" data-fls="${s.k}:1" ${tip('Mehr','+1 · Umschalt +5 · Strg +10','Taste ↑ · Bild↑ +10')} ${dis(n<av,'Alle verfügbaren Schiffe dieses Typs sind gewählt.')}>+</button><button class="btn small" data-fls="${s.k}:max" ${tip('Maximum','Alle '+av+' wählen','Taste Ende')} ${dis(n<av,'Alle verfügbaren Schiffe dieses Typs sind gewählt.')}>Max</button></div>`}).join('')}
+function flWin(el){const we=el.closest('.win');return we&&S.wins.find(x=>x.id===we.id)}
+function flSet(w,k,v){const wo=WO[w.d.from],av=wo.ships[k]||0;v=clamp(Math.round(v)||0,0,av);if(v)S.sel_ships[k]=v;else delete S.sel_ships[k];
+ if(S.cargo.ad+S.cargo.ps+S.cargo.pr>cap(S.sel_ships))S.cargo={ad:0,ps:0,pr:0};fillWin(w);lageDirty=true;
+ const r=document.querySelector(`#${w.id} [data-flrow="${k}"]`);if(r)r.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fls],[data-flall]');if(!b)return;const w=flWin(b);if(!w)return;e.stopPropagation();const wo=WO[w.d.from];
+ if(b.dataset.flall){if(b.dataset.flall==='max'){S.sel_ships={};SHIPS.forEach(s=>{if(!RN.find(x=>x.id===s.k&&!x.done)&&!s.lock&&wo.ships[s.k])S.sel_ships[s.k]=wo.ships[s.k]})}else S.sel_ships={};fillWin(w);return}
+ const [k,m]=b.dataset.fls.split(':'),cur=S.sel_ships[k]||0,st=e.ctrlKey||e.metaKey?10:e.shiftKey?5:1;
+ flSet(w,k,m==='min'?0:m==='max'?(wo.ships[k]||0):cur+st*(+m))},true);
+document.addEventListener('change',e=>{const i=e.target.closest('[data-fli]');if(!i)return;const w=flWin(i);if(w)flSet(w,i.dataset.fli,+i.value)});
+document.addEventListener('keydown',e=>{const r=e.target.closest&&e.target.closest('[data-flrow]');if(!r)return;const w=flWin(r);if(!w)return;const k=r.dataset.flrow,wo=WO[w.d.from],cur=S.sel_ships[k]||0,av=wo.ships[k]||0;
+ const m={ArrowUp:cur+1,ArrowDown:cur-1,PageUp:cur+10,PageDown:cur-10,Home:0,End:av}[e.key];
+ if(e.key==='Delete'&&e.target.tagName!=='INPUT'){S.sel_ships={};fillWin(w);e.preventDefault();return}
+ if((e.key==='a'||e.key==='A')&&e.target.tagName!=='INPUT'){r.parentNode.querySelector('[data-flall="max"]')?.click();e.preventDefault();return}
+ if(m===undefined)return;e.preventDefault();flSet(w,k,m)});
+
+const UNLN={trail:{on:'Flottenspur in eigener Farbe'},flag:{on:'Flaggschiff-Silhouette auf der Karte'}};
+const TRAILC=['#f1d27a','#9fd0ff','#e0503c','#9ccb76','#c58cff'];
+function trailPanel(){if(lkOn('trail','on'))return '';return `<h3 class="sec" style="margin-top:12px">FLOTTENSPUR</h3><p class="note" style="margin-top:0">Deine Flotten ziehen auf der Karte eine Spur in dieser Farbe. Ab Stufe 12 fliegt bei Flotten mit Kathedralschiff oder größer eine Flaggschiff-Silhouette vorneweg. So sehen alle, dass eine erfahrene Flotte unterwegs ist.</p><div class="opts">${TRAILC.map(c=>`<button class="sw" data-trail="${c}" style="background:${c}" aria-pressed="${ME.trail===c}" aria-label="Spurfarbe"></button>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-trail]');if(!b)return;ME.trail=b.dataset.trail;refreshWin('profil');e.stopPropagation()},true);
+function drawTrail(c,a,b,fr,f,k,t){const x=lerp(a.x,b.x,fr),y=lerp(a.y,b.y,fr),ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.min(90,Math.hypot(b.x-a.x,b.y-a.y)*fr);
+ if(!lkOn('trail','on')){const g=c.createLinearGradient(x,y,x-Math.cos(ang)*L,y-Math.sin(ang)*L);g.addColorStop(0,ME.trail);g.addColorStop(1,'rgba(0,0,0,0)');c.save();c.strokeStyle=g;c.lineWidth=3.5;c.globalAlpha=.85;c.beginPath();c.moveTo(x,y);c.lineTo(x-Math.cos(ang)*L,y-Math.sin(ang)*L);c.stroke();c.restore()}
+ if(!lkOn('flag','on')&&flagOf(f)){const r=clamp(5+k*.5,7,15),fx=x+Math.cos(ang)*r*1.6,fy=y+Math.sin(ang)*r*1.6;c.save();c.shadowColor=ME.trail;c.shadowBlur=10;shipGlyph(c,fx,fy,r,ang,ME.trail);c.restore();c.save();c.translate(fx,fy);c.rotate(ang);c.strokeStyle='#120c08';c.lineWidth=1.2;c.beginPath();c.moveTo(-r*.3,-r*.5);c.lineTo(-r*.3,r*.5);c.moveTo(r*.2,-r*.35);c.lineTo(r*.2,r*.35);c.stroke();c.restore()}}

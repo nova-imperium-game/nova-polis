@@ -1,0 +1,83 @@
+
+/* ====== Fenster ====== */
+let lageDirty=true;
+const mobile=()=>window.matchMedia('(max-width:760px)').matches;
+function markSvg(grp,sz=14){const col=grpCol(grp);const sh=S.circles?'circle':GSHAPE[grp];const p={circle:'<circle cx="8" cy="8" r="5.5"/>',diamond:'<path d="M8 1.5l6 6.500-6 6.500-6-6.500z"/>',square:'<rect x="3" y="3" width="10" height="10"/>',triangle:'<path d="M8 2l6.500 12h-13z"/>'}[sh];return `<svg class="mk" width="${sz}" height="${sz}" viewBox="0 0 16 16" fill="${col}" stroke="#000" stroke-width="1" aria-hidden="true">${p}</svg>`}
+const WT={
+ system:{ic:'planet',w:440,h:560,title:w=>'System '+w.d.g+':'+w.d.s},
+ world:{ic:'home',w:600,h:580,title:w=>WO[w.d.id].name},
+ target:{ic:'target',w:560,h:640,title:w=>'Ziel '+tname(w.d.to)},
+ report:{ic:'reports',w:540,h:460,title:w=>{const r=S.reports.find(x=>x.id===w.d.rid);return r?r.title:'Bericht'}},
+ verband:{ic:'swords',w:900,h:660,title:()=>'Verbandsangriff'},
+ bldg:{ic:'hammer',w:430,h:540,title:w=>{const e=sfFind(w.d.w,w.d.id);return e?BN[e.k].n:'Gebäude'}},
+ research:{ic:'book',w:720,h:520,title:()=>'Forschung'},
+ profil:{ic:'crown',w:780,h:580,title:()=>'Profil'},
+ options:{ic:'cog',w:440,h:600,title:()=>'Hilfe & Optionen'},
+ boerse:{ic:'scales',w:460,h:420,title:()=>'Börse · Tauschen'},
+ cmd:{ic:'command',w:1060,h:700,title:()=>'Kommandozentrale'},
+ info:{ic:'info',w:620,h:520,title:()=>'Über diese Studie'}
+};
+function tname(to){if(to.name)return to.name;const pl=PLID[to.g+':'+to.s+':'+to.p];return pl?pl.name:'['+to.g+':'+to.s+':'+to.p+']'}
+const wEls={};
+function openWin(type,d={},o={}){
+ const key=type+':'+(d.key||JSON.stringify(d));let w=S.wins.find(x=>x.key===key);
+ if(w){w.min=false;focusWin(w);renderWins();return w}
+ const def=WT[type],n=S.wins.filter(x=>!x.min).length;
+ const cw=$('#mapwrap').clientWidth,ch=$('#mapwrap').clientHeight;
+ w={id:'w'+(++S.zid),type,d,key,x:clamp(270+(n%6)*28,8,Math.max(8,cw-def.w-8)),y:clamp(104+(n%6)*28,60,Math.max(60,ch-def.h-8)),w:Math.min(def.w,cw-16),h:Math.min(def.h,ch-70),min:false,pin:false,tab:o.tab||null};
+ if(type==='cmd'){w.x=Math.max(8,(cw-w.w)/2+100);w.y=64}
+ S.wins.push(w);focusWin(w);renderWins();setTimeout(()=>tutShow(type),300);return w}
+function focusWin(w){S.wins=S.wins.filter(x=>x!==w).concat(w)}
+function closeWin(w){S.wins=S.wins.filter(x=>x!==w);if(wEls[w.id]){wEls[w.id].remove();delete wEls[w.id]}savePins();renderWins()}
+function savePins(){try{localStorage.setItem('nova-v3m-pins',JSON.stringify(S.wins.filter(w=>w.pin&&['system','world','research','cmd'].includes(w.type)).map(w=>({type:w.type,d:w.d}))))}catch(e){}}
+function renderWins(){
+ const host=$('#wins'),cw=host.clientWidth||800;
+ S.wins.forEach((w,i)=>{let el=wEls[w.id];const def=WT[w.type];
+  if(!el){el=document.createElement('div');el.className='win';el.id=w.id;el.innerHTML=`<section class="panel"><div class="pb"><header class="ph"><span class="wic"></span><h2></h2><div class="wbtns"><button class="whelp" data-lexq="" aria-label="Hilfe im Lexikon" data-tip="Hilfe|Passenden Lexikon-Eintrag öffnen">?</button><button data-wmax aria-label="Vollbild" data-tip="Vollbild|Fenster auf die ganze Ansicht vergrößern und zurück"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="5" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button data-wpin aria-label="Anheften" data-tip="Anheften|Als Favorit speichern, nach dem Login minimiert">${ic('pin')}</button><button data-wmin aria-label="Minimieren" data-tip="Minimieren">${ic('min')}</button><button data-wx aria-label="Schließen">${ic('x')}</button></div></header><div class="wb"></div></div></section><i class="rz rz-e" data-rz="e"></i><i class="rz rz-s" data-rz="s"></i><i class="rz rz-se" data-rz="se"></i>`;host.appendChild(el);wEls[w.id]=el;el.querySelector('.wic').innerHTML=ic(def.ic);fillWin(w)}
+  el.classList.toggle('max',!!w.max);if(w.max&&!mobile()){const hr=host.getBoundingClientRect(),tb=Math.max(0,($('#top')?$('#top').getBoundingClientRect().bottom:0)-hr.top+4);el.style.left='4px';el.style.top=tb+'px';el.style.width=(host.clientWidth-8)+'px';el.style.height=(host.clientHeight-tb-64)+'px'}else{el.style.left=w.x+'px';el.style.top=w.y+'px';el.style.width=w.w+'px';el.style.height=w.h+'px'}el.style.zIndex=10+i;
+  el.style.display=w.min?'none':'';el.style.setProperty('--dx',(w.x+w.w/2<cw/2)?'-130%':'130%');
+  el.classList.toggle('top',i===S.wins.length-1);
+  el.querySelector('[data-wpin]').setAttribute('aria-pressed',w.pin);{const hb=el.querySelector('.whelp'),q=WLEX[w.type]||'';hb.dataset.lexq=q;hb.hidden=!q;const xb=el.querySelector('[data-wx]');if(w.pin){xb.setAttribute('aria-disabled','true');xb.dataset.why='Angeheftet. Erst die Nadel lösen, dann lässt sich das Fenster schließen.'}else{xb.removeAttribute('aria-disabled');delete xb.dataset.why}}el.querySelector('h2').textContent=def.title(w)});
+ renderMinRow()}
+function renderMinRow(){document.body.classList.toggle('hasmin',S.wins.some(w=>w.min));$('#minrow').innerHTML=S.wins.filter(w=>w.min).map(w=>`<button class="minw" data-wrest="${w.id}">${ic(WT[w.type].ic)}${esc(WT[w.type].title(w))}${w.pin?ic('pin'):''}</button>`).join('')}
+function fillWin(w){const el=wEls[w.id];if(!el)return;const wb=el.querySelector('.wb'),sc=wb.scrollTop;wb.innerHTML=winBody(w);helpDecor(wb);plLinkify(wb);wb.scrollTop=sc;el.querySelector('h2').textContent=WT[w.type].title(w);if(w.type==='world'||w.type==='cmd')afterFill(w)}
+function refreshWin(type){if(mobile()&&S.ptab==='kommando'&&(!type||type==='cmd'))renderPview();S.wins.filter(w=>!type||w.type===type).forEach(w=>{if(!w.min)fillWin(w)})}
+function afterFill(){}
+function winBody(w){switch(w.type){case 'system':return bSystem(w);case 'world':return bWorld(w);case 'target':return bTarget(w);case 'report':return bReport(w);case 'verband':return verbandBody(w);case 'research':return bResearch(w);case 'profil':return bProfil(w);case 'options':return bOptions(w);case 'boerse':return bBoerse(w);case 'cmd':return bCmd(w);case 'info':return bInfo(w);case 'bldg':return bBldg(w);case 'herold':return bHerold(w);case 'siege':return bSiege(w);case 'soziales':return bSoziales(w);case 'moon':return bMoon(w)}return WT[w.type]&&WT[w.type].body?WT[w.type].body(w):''}
+/* ---- Fenster ziehen ---- */
+let wdrag=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.win .ph');if(!h||e.target.closest('button')||mobile())return;const el=h.closest('.win'),w=S.wins.find(x=>x.id===el.id);if(!w||w.max)return;focusWin(w);renderWins();wdrag={w,dx:e.clientX-w.x,dy:e.clientY-w.y,el};e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!wdrag)return;const host=$('#wins').getBoundingClientRect(),w=wdrag.w;w.x=clamp(e.clientX-wdrag.dx,-w.w+120,host.width-120);w.y=clamp(e.clientY-wdrag.dy,0,host.height-40);wdrag.el.style.left=w.x+'px';wdrag.el.style.top=w.y+'px'});
+document.addEventListener('pointerup',()=>{wdrag=null;rz=null});
+let rz=null;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wmax]');if(!b)return;const el=b.closest('.win'),w=S.wins.find(x=>x.id===el.id);if(!w)return;w.max=!w.max;renderWins();e.stopPropagation()},true);
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-rz]');if(!h||mobile())return;const el=h.closest('.win'),w=S.wins.find(x=>x.id===el.id);if(!w)return;focusWin(w);renderWins();rz={w,m:h.dataset.rz,x:e.clientX,y:e.clientY,w0:w.w,h0:w.h,el};e.preventDefault();e.stopPropagation()},true);
+document.addEventListener('pointermove',e=>{if(!rz)return;const host=$('#wins').getBoundingClientRect(),w=rz.w;if(rz.m.includes('e'))w.w=clamp(rz.w0+e.clientX-rz.x,320,host.width-w.x-4);if(rz.m.includes('s'))w.h=clamp(rz.h0+e.clientY-rz.y,220,host.height-w.y-4);rz.el.style.width=w.w+'px';rz.el.style.height=w.h+'px'});
+
+/* ---- Welt ziehen (Drag & Drop) ---- */
+let drag=null;
+function startDrag(e,payload,html){drag={payload,ghost:document.createElement('div'),moved:false,x:e.clientX,y:e.clientY};drag.ghost.className='ghostdrag';drag.ghost.innerHTML=html;document.body.appendChild(drag.ghost);moveDrag(e)}
+function moveDrag(e){if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true;drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';drag.ghost.style.display=drag.moved?'':'none';$$('.dropok').forEach(x=>x.classList.remove('dropok'));if(!drag.moved)return;const el=document.elementFromPoint(e.clientX,e.clientY);const dz=el&&el.closest('[data-drop]');if(dz)dz.classList.add('dropok')}
+function endDrag(e){if(!drag)return;const d=drag;drag=null;d.ghost.remove();$$('.dropok').forEach(x=>x.classList.remove('dropok'));if(!d.moved)return false;
+ const el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return true;const dz=el.closest('[data-drop]');
+ if(dz){dropOn(d.payload,dz.dataset.drop);return true}
+ if(el===cv){const r=cv.getBoundingClientRect(),h=pick(e.clientX-r.left,e.clientY-r.top);if(h&&h.t==='planet')dropOn(d.payload,'planet:'+h.pl.id);else if(h&&h.t==='free')dropOn(d.payload,'planet:'+h.g+':'+h.s+':'+h.p);else if(h&&h.t==='sys'){toast('Zum System zoomen, dann auf eine Welt ziehen.');flyTo(SYSP[h.g+':'+h.s].x,SYSP[h.g+':'+h.s].y,22)}else toast('Dort liegt keine Welt.')}
+ return true}
+function dropOn(payload,dz){const [kind,...r]=payload.split(':');
+ if(kind==='world'){const id=r[0];let to;if(dz.startsWith('planet:')||dz.startsWith('pos:')){const a=dz.split(':').slice(1).map(Number);to={g:a[0],s:a[1],p:a[2]}}else return;openWin('target',{from:id,to,key:'t:'+id+':'+to.g+':'+to.s+':'+to.p});return}
+ if(kind==='build'){if(dz.startsWith('field:'))sfPick(r[0],+dz.split(':')[1])}}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-dragw]');if(c&&!mobile()){startDrag(e,c.dataset.dragw,c.outerHTML)}});
+document.addEventListener('pointermove',moveDrag);
+document.addEventListener('pointerup',e=>{if(drag){const was=drag.moved;endDrag(e);if(was)suppressClick=true}});
+let suppressClick=false;
+/* ---- Systemfenster ---- */
+function bSystem(w){const {g,s}=w.d,v=visOf(g,s),pls=BYSYS[g+':'+s]||[];
+ if(v==='hidden')return `<p>${ic('fog')} Dieses System liegt im Nebel. Sichtbar sind Systeme eigener Planeten, der Gilde und von Freunden, dazu ±1 System mit Auspex-Kartographie 10 und erkundete Systeme.</p><p class="note">Ohne Bericht wird hier nichts angezeigt. Schicke eine Auspex-Erkundung, um es aufzudecken.</p>`;
+ const rows=[];for(let p=1;p<=16;p++){const pl=pls.find(x=>x.p===p);
+  if(p===16){rows.push(`<div class="row" style="grid-template-columns:52px 1fr;animation:none"><div class="slot" style="opacity:.6">${ic('star')}</div><div><b style="font-family:var(--head)">Position 16</b><div class="note">Asteroidengürtel · Expedition</div></div></div>`);continue}
+  if(!pl){rows.push(`<div class="row" data-drop="pos:${g}:${s}:${p}" style="grid-template-columns:52px 1fr auto;animation:none"><div class="slot" style="border-style:dashed;opacity:.7;font-family:var(--head);font-size:14px">${p}</div><div><span class="note">Frei · Landnahme möglich</span></div><button class="btn small" data-send="free:${g}:${s}:${p}" ${tip('Besiedeln','Öffnet den Flugauftrag: Kolonieschiff und Startwelt wählen.')}>Besiedeln</button></div>`);continue}
+  const own=pl.grp==='me',rep=REPORT_AGE(pl),wo=WORLDS.find(x=>x.pl===pl);
+  rows.push(`<div class="row" data-drop="pos:${g}:${s}:${p}" style="grid-template-columns:52px 1fr auto;animation:none"><div class="slot" style="padding:0;border:0;background:none;box-shadow:none">${planetHtml(pl.type,46)}</div>
+   <div>${own?`<span class="chipw" data-dragw="world:${wo.id}" data-tip="Auf ein Ziel ziehen|Auf eine Welt in diesem Fenster oder auf der Karte fallen lassen">${markSvg('me')}${esc(pl.name)}</span>`:`<b style="font-family:var(--head)">${markSvg(pl.grp)} ${esc(pl.name)}</b>`}<div class="note">${p} · ${esc(pl.ownerName)} (${GRP[pl.grp]}) · ${TYPES[pl.type].n}</div><div class="note">${own?'Eigene Welt':rep!==null?`Bericht vor ${rep} h`:'Kein aktueller Bericht (?)'}</div></div>
+   <div style="display:flex;flex-direction:column;gap:4px">${own?`<button class="btn small" data-openworld="${wo.id}">Welt</button>`:`<button class="btn small" data-send="planet:${pl.id}">Senden…</button><button class="btn small" data-spy="${pl.id}">${ic('eye')}Auspex</button>`}</div></div>`)}
+ return `<p class="note" style="margin-top:0">${v==='scouted'?'Erkundet vor 3 h, bleibt 12 h sichtbar (Rundeneinstellung).':'Sichtbar.'} ${mobile()?'Tippe „Besiedeln“ oder eine Welt an, um eine Flotte dorthin zu senden.':'Ziehe eine Welt aus der Liste links auf eine Position, um eine Flotte zu senden, oder nutze die Knöpfe.'}</p><div class="rows">${rows.join('')}</div><div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn small" data-showsys="${g}:${s}">${ic('map')}Auf der Karte zeigen</button></div>`}

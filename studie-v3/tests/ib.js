@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file:///home/user/work/full_t.html');await p.waitForTimeout(1800);const ev=(f,a)=>p.evaluate(f,a);
+await ev(()=>window.__d.setStage(8,true));await p.waitForTimeout(2500);await ev(()=>document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()}));await p.waitForTimeout(2500);
+await ev(()=>window.__d.openWin('tore',{}));await p.waitForTimeout(600);await ev(()=>{const w=document.querySelector('.win .wbody')||document.querySelector('.win .pb');const s=[...document.querySelectorAll('.win *')].find(e=>e.scrollHeight>e.clientHeight+50&&getComputedStyle(e).overflowY!=='visible');if(s)s.scrollTop=9999});await p.waitForTimeout(300);await p.screenshot({path:'/tmp/ib.png'});
+/* any element inside a window whose own background is the gold panel gradient but is not a frame */
+console.log('bad',await ev(()=>[...document.querySelectorAll('.win .panel .panel')].length));console.log('errs',errs);await b.close()})()

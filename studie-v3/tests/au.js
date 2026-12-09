@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file:///home/user/work/full_t.html');await p.waitForTimeout(1800);const ev=(f,a)=>p.evaluate(f,a);
+await ev(()=>window.__d.setStage(8,true));await p.waitForTimeout(2500);await ev(()=>document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()}));await p.waitForTimeout(2500);
+await ev(()=>window.__d.NACT.dtopen('auf'));await p.waitForTimeout(600);await p.screenshot({path:'/tmp/au.png'});console.log('errs',errs);await b.close()})()

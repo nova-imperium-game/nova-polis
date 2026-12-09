@@ -1,0 +1,1414 @@
+{
+ "mob": true,
+ "RES": [
+  {
+   "name": "Fenster: Kommandozentrale",
+   "n": 33,
+   "V": {
+    "D1": [
+     "Runde 8 · Regelsatz Modern 176×26",
+     "Sternzeit 998.412,7 · Zeitalter der letz 283×26",
+     "▶ Rundgang durch eine Runde 197×26",
+     "GILDE ÖFFNEN 137×34",
+     "Brücke Sektor-Atlas Operationsdeck Chron 132×40",
+     "BEARBEITEN 140×34",
+     "DUPLIZIEREN 126×34",
+     "LÖSCHEN 97×34",
+     "Nox: Bauschleife frei 334×33",
+     "Belohnung wartet 334×33",
+     "Neuer Bericht 334×33",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×43",
+     "ÖFFNEN 87×34",
+     "ZUM HEROLD 334×34",
+     "LOBBY ÖFFNEN 161×34",
+     "ABHOLEN 97×34",
+     "NOX VERTEIDIGEN 334×34",
+     "PLASMA-LEHRE 334×34",
+     "BÖRSE 334×34"
+    ],
+    "D11": [
+     "Runde 8 · Regelsatz Modern 176 | Sternzeit 998.412,7 · Zeitalter der letz 283 | ▶ Rundgang durch eine Runde 197"
+    ],
+    "D2": [
+     "übereinander: Runde 8 · Regelsatz Modern | Sternzeit 998.412,7 · Zeitalter der letz 6.0 px",
+     "übereinander: Sternzeit 998.412,7 · Zeitalter der letz | ▶ Rundgang durch eine Runde 6.0 px",
+     "Brücke Sektor-Atlas Operationsdeck Chron | BEARBEITEN 6.0 px",
+     "DUPLIZIEREN | LÖSCHEN 6.0 px",
+     "übereinander: Brücke Sektor-Atlas Operationsdeck Chron | DUPLIZIEREN 6.0 px",
+     "übereinander: Aurelia [1:27:4] · aktiv | Nox [1:27:9] 6.0 px",
+     "übereinander: Nox [1:27:9] | Kestrel [1:27:12] 6.0 px",
+     "übereinander: Kestrel [1:27:12] | Vesper [1:27:6] 6.0 px",
+     "übereinander: Vesper [1:27:6] | Golgatha [1:27:2] 6.0 px",
+     "übereinander: NOX VERTEIDIGEN | PLASMA-LEHRE 6.0 px",
+     "übereinander: PLASMA-LEHRE | BÖRSE 6.0 px"
+    ],
+    "D10": [
+     "LÖSCHEN direkt neben DUPLIZIEREN"
+    ],
+    "D12": [
+     "11 px: „NÄCHSTER GUTER SCHRITT ·“",
+     "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+    ]
+   }
+  },
+  {
+   "name": "Fensterkopf (in jedem Fenster gleich)",
+   "n": 4,
+   "V": {
+    "D2": [
+     "? | Anheften 2.0 px",
+     "Anheften | Minimieren 2.0 px",
+     "Minimieren | Schließen 2.0 px"
+    ],
+    "D5": [
+     "4 Knöpfe: ? | Anheften | Minimieren | Schließen"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Rundgang durch eine Runde",
+   "n": 1,
+   "V": {}
+  },
+  {
+   "name": "Fenster: Hof und Lagen",
+   "n": 23,
+   "V": {
+    "D1": [
+     "Hof 23×20",
+     "Lage 25×20",
+     "Feindflotte greift Nox an 174×31",
+     "Ausschreitungen auf Golgatha 204×31",
+     "7 Anliegen ohne Eile 132×31"
+    ],
+    "D11": [
+     "Hof 23 | Lage 25"
+    ],
+    "D2": [
+     "Ausschreitungen auf Golgatha | 7 Anliegen ohne Eile 6.0 px",
+     "übereinander: Feindflotte greift Nox an | Ausschreitungen auf Golgatha 6.0 px",
+     "36 1 OT Marschall Odrik Thane Feldherr | 18 MV Mira Vex Spionagemeisterin 6.0 px",
+     "18 1 IV Ilse Vael Tochter · Feldherrin | 18 1 CV Corvin Vael Neffe · Händler 6.0 px",
+     "72 1 A Aurelia Statthalter | 81 2 N Nox Volksherrschaft 6.0 px",
+     "81 2 N Nox Volksherrschaft | 64 1 K Kestrel Statthalter 6.0 px",
+     "75 2 V Vesper Ständerat | 38 3 G Golgatha Statthalter 6.0 px",
+     "übereinander: 72 1 A Aurelia Statthalter | 75 2 V Vesper Ständerat 6.0 px",
+     "übereinander: KRIEG · DRINGEND Feindflotte greift Nox  | UNRUHE · DRINGEND Ausschreitungen auf Go 6.0 px",
+     "übereinander: UNRUHE · DRINGEND Ausschreitungen auf Go | VERWALTUNG Deine eigene Hand ist überlas 6.0 px",
+     "übereinander: VERWALTUNG Deine eigene Hand ist überlas | DEIN HAUS Die Thronfolge ist offen jetzt 6.0 px",
+     "übereinander: DEIN HAUS Die Thronfolge ist offen jetzt | MISSION Das Signal im Eis jetzt: deine E 6.0 px",
+     "übereinander: MISSION Das Signal im Eis jetzt: deine E | MISSION Was unter Golgatha wohnt jetzt:  6.0 px",
+     "übereinander: MISSION Was unter Golgatha wohnt jetzt:  | MISSION Der Lotse ohne Gilde jetzt: dein 6.0 px",
+     "übereinander: MISSION Der Lotse ohne Gilde jetzt: dein | MISSION Der Krieg gegen die Macht von au 6.0 px",
+     "übereinander: MISSION Der Krieg gegen die Macht von au | MISSION Das Auge des Universums jetzt: d 6.0 px"
+    ],
+    "D12": [
+     "11.5 px: „DEIN RAT“",
+     "11 px: „KRIEG · DRINGEND“",
+     "10 px: „N“",
+     "9 Schriftgrößen: 10, 11, 11.5, 12, 12.5, 13.5, 14, 15, 16"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Reichsverwaltung",
+   "n": 22,
+   "V": {
+    "D1": [
+     "? 24×24",
+     "FORSCHUNG 120×34",
+     "10.000 70×34",
+     "20.000 72×34",
+     "40.000 73×34",
+     "0 % 49×34",
+     "10 % 55×34",
+     "20 % 58×34",
+     "30 % 57×34",
+     "40 % 58×34",
+     "KEIN HÖCHSTBESTAND 193×34",
+     "20.000 72×34",
+     "40.000 73×34",
+     "80.000 72×34",
+     "ZEITRAFFER: EINE STUNDE EINTREIBEN 310×34",
+     "STUDIE: EINEN KONVOI ABFANGEN LASSEN 338×34",
+     "? 26×34",
+     "STUDIE: NÄCHSTE STUFE ERFORSCHEN 305×34",
+     "STUDIE: EINE STUFE ZURÜCK 235×34",
+     "STUDIE: NÄCHSTE STUFE ERFORSCHEN 305×34",
+     "STUDIE: EINE STUFE ZURÜCK 235×34"
+    ],
+    "D2": [
+     "10.000 | 20.000 5.0 px",
+     "20.000 | 40.000 5.0 px",
+     "0 % | 10 % 5.0 px",
+     "10 % | 20 % 5.0 px",
+     "20 % | 30 % 5.0 px",
+     "30 % | 40 % 5.0 px",
+     "KEIN HÖCHSTBESTAND | 20.000 5.0 px",
+     "20.000 | 40.000 5.0 px",
+     "übereinander: KEIN HÖCHSTBESTAND | 80.000 5.0 px",
+     "übereinander: ZEITRAFFER: EINE STUNDE EINTREIBEN | STUDIE: EINEN KONVOI ABFANGEN LASSEN 5.0 px",
+     "übereinander: STUDIE: EINEN KONVOI ABFANGEN LASSEN | ? 5.0 px",
+     "übereinander: STUDIE: NÄCHSTE STUFE ERFORSCHEN | STUDIE: EINE STUFE ZURÜCK 5.0 px",
+     "übereinander: STUDIE: NÄCHSTE STUFE ERFORSCHEN | STUDIE: EINE STUFE ZURÜCK 5.0 px"
+    ],
+    "D5": [
+     "5 Knöpfe: 0 % | 10 % | 20 % | 30 %"
+    ],
+    "D11": [
+     "ZEITRAFFER: EINE STUNDE EINTREIBEN 310 | STUDIE: EINEN KONVOI ABFANGEN LASSEN 338 | ? 26",
+     "STUDIE: NÄCHSTE STUFE ERFORSCHEN 305 | STUDIE: EINE STUFE ZURÜCK 235",
+     "STUDIE: NÄCHSTE STUFE ERFORSCHEN 305 | STUDIE: EINE STUFE ZURÜCK 235"
+    ],
+    "D9": [
+     "„bezahlt wird aus dem“",
+     "„stehen in einer liste.“",
+     "„(so ist es heute“",
+     "„es heute im spiel.)“"
+    ],
+    "D12": [
+     "7 Schriftgrößen: 12, 13, 14, 14.5, 15.5, 16, 17"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Was dich braucht",
+   "n": 25,
+   "V": {
+    "D1": [
+     "ÖFFNEN 334×34",
+     "ÖFFNEN 334×34",
+     "ÖFFNEN 334×34",
+     "ÖFFNEN 334×34",
+     "ÖFFNEN 334×34",
+     "ÖFFNEN 334×34",
+     "ÖFFNEN 334×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     "? 24×24"
+    ],
+    "D4": [
+     "3 Hauptknöpfe: ÖFFNEN | ÖFFNEN | ÖFFNEN"
+    ],
+    "D8": [
+     "zu lang: ZEITRAFFER: 4 WOCHEN NUR HERRSCHER",
+     "zu lang: ZEITRAFFER: 4 WOCHEN NUR KRIEGSHERR",
+     "zu lang: ZEITRAFFER: 4 WOCHEN NUR ERFORSCHER",
+     "zu lang: ZEITRAFFER: 4 WOCHEN NUR HÄNDLER UND SCHMIED",
+     "zu lang: ZEITRAFFER: 4 WOCHEN NUR NOMADE",
+     "zu lang: ZEITRAFFER: 4 WOCHEN NUR RAUMFAHRER"
+    ],
+    "D9": [
+     "„der preis am ziel“",
+     "„wochen nichts getan. wird“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Überblick nach Frage",
+   "n": 9,
+   "V": {
+    "D1": [
+     "Wie stehe ich militärisch da? 162×26",
+     "Wo droht Hunger, wo fehlen Waren? 205×26",
+     "Wie steht meine Wirtschaft? 162×26",
+     "Was ist mir gefährlich? 133×26",
+     "Wie zufrieden sind meine Welten? 190×26",
+     "Was kann ich mir leisten? 147×26",
+     "FLOTTEN 94×34",
+     "VERBAND 98×34",
+     "FLOTTENBAUKASTEN 182×34"
+    ],
+    "D3": [
+     "Wie steht meine Wirtschaft? | Was ist mir gefährlich? 10.0 px",
+     "Wie zufrieden sind meine Welten? | Was kann ich mir leisten? 10.0 px"
+    ],
+    "D2": [
+     "FLOTTEN | VERBAND 6.0 px",
+     "übereinander: FLOTTEN | FLOTTENBAUKASTEN 6.0 px"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Einfluss und Korridore",
+   "n": 3,
+   "V": {
+    "D2": [
+     "übereinander: Geleit für „Aschenweg“ stellen Vorschau: | Astropathenchor in 1:39 bauen 60.000 Psi 6.0 px",
+     "übereinander: Astropathenchor in 1:39 bauen 60.000 Psi | Verrat durchspielen Was reißt, wenn Sera 6.0 px"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Flotten und Kommandeure",
+   "n": 49,
+   "V": {
+    "D1": [
+     "BLICK 72×34",
+     "LENKEN 88×34",
+     "MEISTERN 103×34",
+     "? 24×24",
+     "VORSICHTIG 122×34",
+     "AUSGEWOGEN 134×34",
+     "KÜHN 73×34",
+     "AUF DER KARTE ZEIGEN 203×34",
+     "HALTEN 87×34",
+     "GELEIT 80×34",
+     "RAUBZUG 100×34",
+     "BELAGERN 106×34",
+     "JÄGER ZUERST 134×34",
+     "GROSSE ZUERST 146×34",
+     "TÜRME ZUERST 141×34",
+     "WARUM? 79×34",
+     "AUSZEICHNEN 79×34",
+     "HALTEN 87×34",
+     "GELEIT 80×34",
+     "RAUBZUG 100×34",
+     "BELAGERN 106×34",
+     "JÄGER ZUERST 134×34",
+     "GROSSE ZUERST 146×34",
+     "TÜRME ZUERST 141×34",
+     "WARUM? 79×34",
+     "AUSZEICHNEN 79×34",
+     "HALTEN 87×34",
+     "GELEIT 80×34",
+     "RAUBZUG 100×34",
+     "BELAGERN 106×34",
+     "JÄGER ZUERST 134×34",
+     "GROSSE ZUERST 146×34",
+     "TÜRME ZUERST 141×34",
+     "WARUM? 79×34",
+     "AUSZEICHNEN 79×34",
+     "HALTEN 87×34",
+     "GELEIT 80×34",
+     "RAUBZUG 100×34",
+     "BELAGERN 106×34",
+     "JÄGER ZUERST 134×34",
+     "GROSSE ZUERST 146×34",
+     "TÜRME ZUERST 141×34",
+     "KOMMANDEUR ERNENNEN 224×34",
+     "ÖFFNEN 87×34"
+    ],
+    "D3": [
+     "WARUM? | AUSZEICHNEN 10.0 px",
+     "AUSZEICHNEN | GEFECHT IM ZEITRAFFER 10.0 px",
+     "WARUM? | AUSZEICHNEN 10.0 px",
+     "AUSZEICHNEN | GEFECHT IM ZEITRAFFER 10.0 px",
+     "WARUM? | AUSZEICHNEN 10.0 px",
+     "AUSZEICHNEN | GEFECHT IM ZEITRAFFER 10.0 px",
+     "VERSORGUNGSROUTE LEGEN | MUTTERSCHIFF SCHICKEN 10.0 px"
+    ],
+    "D9": [
+     "„treibstoff +60 %, keine“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Flottenbaukasten",
+   "n": 48,
+   "V": {
+    "D1": [
+     "Länge 174×28",
+     "Breite 174×28",
+     "Höhe 174×28",
+     "Bug: spitz bis stumpf 174×28",
+     "Heck: schmal bis breit 174×28",
+     "Abfangjäger Standard 130×26",
+     "Fregatte Standard 110×26",
+     "Jagdkreuzer Standard 128×26",
+     "Kathedralschiff Standard 146×26",
+     "Mutterschiff Standard 133×26",
+     "Stachelschwein 97×26",
+     "ABFANGJÄGER 134×34",
+     "FREGATTE 103×34",
+     "JAGDKREUZER 134×34",
+     "KATHEDRALSCHIFF 170×34",
+     "MUTTERSCHIFF 142×34",
+     "Name des Entwurfs 269×38",
+     "WAFFEN 88×34",
+     "SCHILD 84×34",
+     "TRIEBWERK 113×34",
+     "Flügel entfernen 34×34",
+     "Flügel anbauen 34×34",
+     "Blaster entfernen 34×34",
+     "Blaster anbauen 34×34",
+     "Lichtlanze entfernen 34×34",
+     "Lichtlanze anbauen 34×34",
+     "Raketenwerfer entfernen 34×34",
+     "Raketenwerfer anbauen 34×34",
+     "Flak entfernen 34×34",
+     "Flak anbauen 34×34",
+     "Reaktor entfernen 34×34",
+     "Reaktor anbauen 34×34",
+     "Triebwerk entfernen 34×34",
+     "Triebwerk anbauen 34×34",
+     "Schildgenerator entfernen 34×34",
+     "Schildgenerator anbauen 34×34",
+     "Panzerplatten entfernen 34×34",
+     "Panzerplatten anbauen 34×34",
+     "Auspex-Mast entfernen 34×34",
+     "Auspex-Mast anbauen 34×34",
+     "Frachtraum entfernen 34×34",
+     "Frachtraum anbauen 34×34",
+     "Hangar entfernen 34×34",
+     "Hangar anbauen 34×34",
+     "EINSETZEN 76×34",
+     "LÖSCHEN 76×34"
+    ],
+    "D2": [
+     "Abfangjäger Standard | Fregatte Standard 4.0 px",
+     "Jagdkreuzer Standard | Kathedralschiff Standard 4.0 px",
+     "Mutterschiff Standard | Stachelschwein 4.0 px",
+     "übereinander: Abfangjäger Standard | Jagdkreuzer Standard 6.0 px",
+     "übereinander: Jagdkreuzer Standard | Mutterschiff Standard 6.0 px"
+    ],
+    "D3": [
+     "Flügel entfernen | Flügel anbauen 34.0 px",
+     "Blaster entfernen | Blaster anbauen 34.0 px",
+     "Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
+     "Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
+     "Flak entfernen | Flak anbauen 34.0 px",
+     "Reaktor entfernen | Reaktor anbauen 34.0 px",
+     "Triebwerk entfernen | Triebwerk anbauen 34.0 px",
+     "Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
+     "Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
+     "Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
+     "Frachtraum entfernen | Frachtraum anbauen 34.0 px",
+     "Hangar entfernen | Hangar anbauen 34.0 px",
+     "EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
+     "IN DER SCHLACHT ANSEHEN | ZURÜCK ZUM GRUNDMUSTER 10.0 px",
+     "ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
+    ],
+    "D5": [
+     "4 Knöpfe: EINSETZEN | IN DER SCHLACHT ANSEHEN | ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN"
+    ],
+    "D10": [
+     "LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Bodenkrieg",
+   "n": 9,
+   "V": {
+    "D1": [
+     "BODENKRIEG 120×34",
+     "TRUPPEN-BAUKASTEN 182×34",
+     "REGELN 81×34",
+     "NEU BEGINNEN 141×34",
+     "MARSCH 91×34",
+     "EILMARSCH 115×34",
+     "VERSCHANZT 128×34"
+    ],
+    "D2": [
+     "BODENKRIEG | TRUPPEN-BAUKASTEN 2.0 px",
+     "TRUPPEN-BAUKASTEN | REGELN 2.0 px"
+    ],
+    "D11": [
+     "ZUG BEENDEN 177 | NEU BEGINNEN 141"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Sprungtore",
+   "n": 6,
+   "V": {
+    "D1": [
+     "STROM ZEIGEN 162×34",
+     "SCHLUND ZEIGEN 162×34",
+     "SO LÄUFT EIN SPRUNG 196×34",
+     "SO ENTSTEHT EIN TOR 196×34"
+    ],
+    "D3": [
+     "STROM ZEIGEN | SCHLUND ZEIGEN 10.0 px"
+    ],
+    "D2": [
+     "übereinander: Tor nach 1:40 · gewartet (88) Wartung: R | Tor nach 1:39 · verschlissen (31) Wartun 6.0 px"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Forschung",
+   "n": 22,
+   "V": {
+    "D1": [
+     "REICHSVERWALTUNG 182×34",
+     "ÖFFNEN 87×34",
+     "NÄCHSTEN SCHRITT ERFORSCHEN 303×34",
+     "Machina-Energetik 4 (erforscht) Lichtlan 334×42",
+     " 13×13",
+     "STARTEN 92×34",
+     " 13×13"
+    ],
+    "D3": [
+     "Plasma-Lehre 4 als Ziel | Vernichter als Ziel 30.0 px",
+     "Lichtlanzen-Lehre 5 als Ziel | Ionen-Lehre 4 als Ziel 30.0 px",
+     "Machina-Energetik 4 als Ziel | Warp-Theorie 3 als Ziel 30.0 px",
+     "Warp-Theorie 3 als Ziel | Warp-Antrieb 6 als Ziel 30.0 px",
+     "Warp-Antrieb 6 als Ziel | Raketensilo als Ziel 30.0 px",
+     "Machina-Energetik 8 als Ziel | Schildkuppel als Ziel 30.0 px",
+     "Schildkuppel als Ziel | Weltenschmiede (Gebirge ebnen) als Ziel 230.0 px"
+    ],
+    "D5": [
+     "4 Knöpfe: Machina-Energetik 4 als Ziel | Warp-Theorie 3 als Ziel | Warp-Antrieb 6 als Ziel | Raketensilo als Ziel"
+    ],
+    "D12": [
+     "7 Schriftgrößen: 12, 13, 14, 14.5, 15, 16, 17"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Verbandsangriff",
+   "n": 9,
+   "V": {
+    "D1": [
+     "LOBBY 70×34",
+     "VERBÄNDE DURCHSTÖBERN 226×34",
+     "PRIVAT 80×34",
+     "ÖFFENTLICH 123×34",
+     "EINLADEN 125×34",
+     " 358×25"
+    ],
+    "D2": [
+     "LOBBY | VERBÄNDE DURCHSTÖBERN 2.0 px"
+    ],
+    "D3": [
+     "VERLASSEN | BEREIT 10.0 px",
+     "BEREIT | VERBAND STARTEN 10.0 px"
+    ],
+    "D12": [
+     "11 px: „WAS DICH DORT ERWARTET ·“",
+     "11 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 26"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Börse",
+   "n": 29,
+   "V": {
+    "D1": [
+     "Menge die ich gebe 139×40",
+     "Adamant Psikristall Promethium 139×40",
+     "Menge die ich will 139×40",
+     "Adamant Psikristall Promethium 139×40",
+     "1 Tag 3 Tage 7 Tage 334×40",
+     "TAUSCHEN 106×34",
+     "Auf der Karte zeigen 106×34",
+     "TAUSCHEN 106×34",
+     "Auf der Karte zeigen 106×34",
+     "TAUSCHEN 106×34",
+     "Auf der Karte zeigen 106×34",
+     "VERKAUFEN: 180.000 177×34",
+     "LIZENZ: 21.600 JE WOCHE 214×34",
+     "VERKAUFEN: 420.000 180×34",
+     "LIZENZ: 50.400 JE WOCHE 216×34",
+     "VERKAUFEN: 650.000 179×34",
+     "LIZENZ: 78.000 JE WOCHE 216×34",
+     "VERKAUFEN: 900.000 180×34",
+     "LIZENZ: 108.000 JE WOCHE 223×34"
+    ],
+    "D2": [
+     "Menge die ich gebe | Adamant Psikristall Promethium 6.0 px",
+     "Menge die ich will | Adamant Psikristall Promethium 6.0 px",
+     "übereinander: Menge die ich gebe | Menge die ich will 6.0 px",
+     "übereinander: ABGEBEN AB KURS 120 % | ZUKAUFEN BIS KURS 90 % 5.0 px",
+     "übereinander: ABGEBEN AB KURS 120 % | ZUKAUFEN BIS KURS 90 % 5.0 px",
+     "übereinander: ABGEBEN AB KURS 120 % | ZUKAUFEN BIS KURS 90 % 5.0 px",
+     "übereinander: TAUSCHEN | Auf der Karte zeigen 4.0 px",
+     "übereinander: TAUSCHEN | Auf der Karte zeigen 4.0 px",
+     "übereinander: TAUSCHEN | Auf der Karte zeigen 4.0 px",
+     "übereinander: VERKAUFEN: 180.000 | LIZENZ: 21.600 JE WOCHE 6.0 px",
+     "übereinander: VERKAUFEN: 420.000 | LIZENZ: 50.400 JE WOCHE 6.0 px",
+     "übereinander: VERKAUFEN: 650.000 | LIZENZ: 78.000 JE WOCHE 6.0 px",
+     "übereinander: VERKAUFEN: 900.000 | LIZENZ: 108.000 JE WOCHE 6.0 px"
+    ],
+    "D11": [
+     "1 Tag 3 Tage 7 Tage 334 | ANGEBOT EINSTELLEN 242",
+     "VERKAUFEN: 180.000 177 | LIZENZ: 21.600 JE WOCHE 214",
+     "VERKAUFEN: 420.000 180 | LIZENZ: 50.400 JE WOCHE 216",
+     "VERKAUFEN: 650.000 179 | LIZENZ: 78.000 JE WOCHE 216",
+     "VERKAUFEN: 900.000 180 | LIZENZ: 108.000 JE WOCHE 223"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Missionen",
+   "n": 12,
+   "V": {
+    "D1": [
+     "OFFEN 72×34",
+     "FOLGEN 83×34",
+     "ABGESCHLOSSEN 147×34",
+     "EREIGNIS AUS DER LAGE 229×34",
+     "EINIGE TAGE VERGEHEN LASSEN 266×34",
+     "? 24×24",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34"
+    ],
+    "D2": [
+     "OFFEN | FOLGEN 2.0 px",
+     "FOLGEN | ABGESCHLOSSEN 2.0 px",
+     "EINIGE TAGE VERGEHEN LASSEN | ? 6.0 px"
+    ],
+    "D4": [
+     "4 Hauptknöpfe: ÖFFNEN | ÖFFNEN | ÖFFNEN | ÖFFNEN"
+    ],
+    "D9": [
+     "„die macht von außen“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Spurenkarte",
+   "n": 16,
+   "V": {
+    "D1": [
+     "BLICK 72×34",
+     "MEISTERN 103×34",
+     "? 24×24"
+    ],
+    "D2": [
+     "übereinander:  |  1.0 px",
+     "übereinander:  |  1.0 px",
+     "übereinander:  |  1.0 px",
+     "übereinander:  |  1.0 px",
+     "übereinander:  |  1.0 px",
+     "übereinander:  |  1.0 px"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Inventar und Ausrüstung",
+   "n": 29,
+   "V": {
+    "D1": [
+     "BLICK 72×34",
+     "LENKEN 88×34",
+     "MEISTERN 103×34",
+     "? 24×24",
+     "GEGENSTÄNDE 131×34",
+     "BAUPLÄNE 100×34",
+     "HEIMATFLOTTE AURELIA 204×34",
+     "WACHFLOTTE NOX 161×34",
+     "EXPEDITIONSFLOTTE 178×34",
+     "LAGER 73×34",
+     "ZERLEGEN 101×34",
+     "HEIMATFLOTTE AURELIA 204×34",
+     "WACHFLOTTE NOX 161×34",
+     "EXPEDITIONSFLOTTE 178×34",
+     "LAGER 73×34",
+     "ZERLEGEN 101×34",
+     "HEIMATFLOTTE AURELIA 204×34",
+     "WACHFLOTTE NOX 161×34",
+     "EXPEDITIONSFLOTTE 178×34",
+     "LAGER 73×34",
+     "HEIMATFLOTTE AURELIA 204×34",
+     "WACHFLOTTE NOX 161×34",
+     "EXPEDITIONSFLOTTE 178×34",
+     "LAGER 73×34",
+     "MIT SERAPHINE TAUSCHEN 222×34",
+     "HEIMATFLOTTE AURELIA 204×34",
+     "WACHFLOTTE NOX 161×34",
+     "EXPEDITIONSFLOTTE 178×34",
+     "LAGER 73×34"
+    ],
+    "D2": [
+     "GEGENSTÄNDE | BAUPLÄNE 2.0 px",
+     "EXPEDITIONSFLOTTE | LAGER 5.0 px",
+     "übereinander: HEIMATFLOTTE AURELIA | WACHFLOTTE NOX 5.0 px",
+     "übereinander: WACHFLOTTE NOX | EXPEDITIONSFLOTTE 5.0 px",
+     "übereinander: EXPEDITIONSFLOTTE | ZERLEGEN 5.0 px",
+     "EXPEDITIONSFLOTTE | LAGER 5.0 px",
+     "übereinander: HEIMATFLOTTE AURELIA | WACHFLOTTE NOX 5.0 px",
+     "übereinander: WACHFLOTTE NOX | EXPEDITIONSFLOTTE 5.0 px",
+     "übereinander: EXPEDITIONSFLOTTE | ZERLEGEN 5.0 px",
+     "EXPEDITIONSFLOTTE | LAGER 5.0 px",
+     "übereinander: HEIMATFLOTTE AURELIA | WACHFLOTTE NOX 5.0 px",
+     "übereinander: WACHFLOTTE NOX | EXPEDITIONSFLOTTE 5.0 px",
+     "EXPEDITIONSFLOTTE | LAGER 5.0 px",
+     "übereinander: HEIMATFLOTTE AURELIA | WACHFLOTTE NOX 5.0 px",
+     "übereinander: WACHFLOTTE NOX | EXPEDITIONSFLOTTE 5.0 px",
+     "übereinander: EXPEDITIONSFLOTTE | MIT SERAPHINE TAUSCHEN 5.0 px",
+     "EXPEDITIONSFLOTTE | LAGER 5.0 px",
+     "übereinander: HEIMATFLOTTE AURELIA | WACHFLOTTE NOX 5.0 px",
+     "übereinander: WACHFLOTTE NOX | EXPEDITIONSFLOTTE 5.0 px"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Mutterschiffe",
+   "n": 19,
+   "V": {
+    "D1": [
+     "BLICK 72×34",
+     "MEISTERN 103×34",
+     "? 24×24",
+     "HEIMAT (AURELIA) 161×34",
+     "ASCHENKRONE 136×34",
+     "DUNKLE-MATERIE-STROM 211×34",
+     "DER SCHLUND 131×34",
+     "ASTEROIDENGÜRTEL 1:27 205×34",
+     "BELAGERUNG VON BRENNSTEIN 257×34",
+     "AUF DER KARTE ZEIGEN 203×34",
+     "FRACHTER BAUEN 160×34",
+     "HEIMAT (AURELIA) 161×34",
+     "ASCHENKRONE 136×34",
+     "DUNKLE-MATERIE-STROM 211×34",
+     "DER SCHLUND 131×34",
+     "ASTEROIDENGÜRTEL 1:27 205×34",
+     "BELAGERUNG VON BRENNSTEIN 257×34",
+     "AUF DER KARTE ZEIGEN 203×34",
+     "FRACHTER BAUEN 160×34"
+    ],
+    "D2": [
+     "HEIMAT (AURELIA) | ASCHENKRONE 5.0 px",
+     "übereinander: HEIMAT (AURELIA) | DUNKLE-MATERIE-STROM 5.0 px",
+     "übereinander: DUNKLE-MATERIE-STROM | DER SCHLUND 5.0 px",
+     "übereinander: DER SCHLUND | ASTEROIDENGÜRTEL 1:27 5.0 px",
+     "übereinander: ASTEROIDENGÜRTEL 1:27 | BELAGERUNG VON BRENNSTEIN 5.0 px",
+     "HEIMAT (AURELIA) | ASCHENKRONE 5.0 px",
+     "übereinander: HEIMAT (AURELIA) | DUNKLE-MATERIE-STROM 5.0 px",
+     "übereinander: DUNKLE-MATERIE-STROM | DER SCHLUND 5.0 px",
+     "übereinander: DER SCHLUND | ASTEROIDENGÜRTEL 1:27 5.0 px",
+     "übereinander: ASTEROIDENGÜRTEL 1:27 | BELAGERUNG VON BRENNSTEIN 5.0 px"
+    ],
+    "D11": [
+     "AUF DER KARTE ZEIGEN 203 | FRACHTER BAUEN 160",
+     "AUF DER KARTE ZEIGEN 203 | FRACHTER BAUEN 160"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Handel und Routen",
+   "n": 25,
+   "V": {
+    "D1": [
+     "FREIER DURCHFLUG 176×34",
+     "DURCHGANGSZOLL 171×34",
+     "ZOLL MIT KONTROLLEN 203×34",
+     "BLICK 72×34",
+     "LENKEN 88×34",
+     "MEISTERN 103×34",
+     "? 24×24",
+     "ROUTEN 85×34",
+     "MÄRKTE 84×34",
+     "GELEIT STELLEN 143×34",
+     "GELEIT STELLEN 143×34",
+     "GELEIT STEHT 127×34",
+     "TOR SPERREN 127×34",
+     "EINSCHALTEN 130×34",
+     "Markt Aurelia 159×40",
+     "Markt Lyrans Ruh · Zoll 5 % Markt Kaltma 159×40",
+     "Adamant Psikristall Promethium Schiffste 159×40"
+    ],
+    "D11": [
+     "FREIER DURCHFLUG 176 | DURCHGANGSZOLL 171 | ZOLL MIT KONTROLLEN 203"
+    ],
+    "D2": [
+     "übereinander: FREIER DURCHFLUG | DURCHGANGSZOLL 6.0 px",
+     "übereinander: DURCHGANGSZOLL | ZOLL MIT KONTROLLEN 6.0 px",
+     "übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
+     "übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
+     "übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
+     "ROUTEN | MÄRKTE 2.0 px"
+    ],
+    "D9": [
+     "„erst papiere, auspex oder“",
+     "„auspex oder kontrolle zeigen,“",
+     "„kontrolle zeigen, wer es“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Waren und Bedarf",
+   "n": 9,
+   "V": {
+    "D1": [
+     "EINWOHNER UND STÄNDE 215×34",
+     "WARENKETTEN 132×34",
+     "WERKSTÄTTEN 128×34",
+     "KONVOIS UND GELEIT 184×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34"
+    ],
+    "D2": [
+     "EINWOHNER UND STÄNDE | WARENKETTEN 2.0 px",
+     "WARENKETTEN | WERKSTÄTTEN 2.0 px",
+     "WERKSTÄTTEN | KONVOIS UND GELEIT 2.0 px"
+    ],
+    "D12": [
+     "11 px: „1 · NAHRUNG“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Soziales (Freunde, Nachrichten)",
+   "n": 13,
+   "V": {
+    "D1": [
+     "FREUNDE 92×34",
+     "GILDE 68×34",
+     "NACHRICHTEN 133×34",
+     " 40×34",
+     " 40×34",
+     " 40×34",
+     " 40×34",
+     "Freund hinzufügen 236×41",
+     "ANFRAGE 118×41",
+     "ANNEHMEN 114×34",
+     "ABLEHNEN 106×34",
+     "ANNEHMEN 114×34",
+     "ABLEHNEN 106×34"
+    ],
+    "D2": [
+     "FREUNDE | GILDE 2.0 px",
+     "GILDE | NACHRICHTEN 2.0 px",
+     "Freund hinzufügen | ANFRAGE 6.0 px"
+    ],
+    "D3": [
+     " |  10.0 px",
+     " |  10.0 px",
+     "ANNEHMEN | ABLEHNEN 10.0 px",
+     "ANNEHMEN | ABLEHNEN 10.0 px"
+    ],
+    "D4": [
+     "2 Hauptknöpfe: ANNEHMEN | ANNEHMEN"
+    ],
+    "D9": [
+     "„möchte dein freund sein“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Gilde",
+   "n": 20,
+   "V": {
+    "D1": [
+     "ÜBERSICHT 106×34",
+     "POLITIK 83×34",
+     "MISSIONEN (2) 130×34",
+     "MITGLIEDER 114×34",
+     "RÄNGE & RECHTE 151×34",
+     "BEWERBUNGEN (2) 159×34",
+     "CHAT 64×34",
+     "PROTOKOLL 111×34",
+     "ALLE GILDEN 119×34",
+     "LEITUNG 81×34",
+     "OFFIZIER 83×34",
+     "MITGLIED 88×34",
+     "ANWÄRTER 95×34",
+     " 360×36",
+     " 360×36",
+     "? 24×24"
+    ],
+    "D2": [
+     "ÜBERSICHT | POLITIK 2.0 px",
+     "POLITIK | MISSIONEN (2) 2.0 px",
+     "MISSIONEN (2) | MITGLIEDER 2.0 px",
+     "MITGLIEDER | RÄNGE & RECHTE 2.0 px",
+     "RÄNGE & RECHTE | BEWERBUNGEN (2) 2.0 px",
+     "BEWERBUNGEN (2) | CHAT 2.0 px",
+     "CHAT | PROTOKOLL 2.0 px",
+     "PROTOKOLL | ALLE GILDEN 2.0 px"
+    ],
+    "D3": [
+     "LEITUNG ÜBERGEBEN | GILDE AUFLÖSEN 10.0 px",
+     "GILDE AUFLÖSEN | AUSTRETEN 10.0 px"
+    ],
+    "D10": [
+     "GILDE AUFLÖSEN direkt neben LEITUNG ÜBERGEBEN"
+    ],
+    "D12": [
+     "11 px: „Leitung“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Hof und Politik",
+   "n": 14,
+   "V": {
+    "D1": [
+     "LAGE 61×34",
+     "GESETZE 86×34",
+     "WELTEN 82×34",
+     "THRONFOLGE 124×34",
+     "VÖLKER 82×34",
+     "HAUS 64×34",
+     "BERATER 87×34",
+     "INTRIGEN 96×34",
+     "LEHEN 72×34",
+     "SEKTOREN 100×34",
+     "HÄUSER 82×34",
+     "EINE WOCHE VERGEHEN LASSEN 268×34",
+     "? 24×24",
+     "ÖFFNEN 87×34"
+    ],
+    "D2": [
+     "LAGE | GESETZE 2.0 px",
+     "GESETZE | WELTEN 2.0 px",
+     "WELTEN | THRONFOLGE 2.0 px",
+     "THRONFOLGE | VÖLKER 2.0 px",
+     "VÖLKER | HAUS 2.0 px",
+     "HAUS | BERATER 2.0 px",
+     "BERATER | INTRIGEN 2.0 px",
+     "INTRIGEN | LEHEN 2.0 px",
+     "LEHEN | SEKTOREN 2.0 px",
+     "SEKTOREN | HÄUSER 2.0 px"
+    ],
+    "D3": [
+     "EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
+    ],
+    "D4": [
+     "2 Hauptknöpfe: EINE WOCHE VERGEHEN LASSEN | ÖFFNEN"
+    ],
+    "D9": [
+     "„warten auf deine antwort.“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Der Rat",
+   "n": 21,
+   "V": {
+    "D1": [
+     "? 24×24",
+     "RAT 56×34",
+     "POLITIK 88×34",
+     "HAND 73×34",
+     "ÖFFNEN 87×34",
+     "RAT 56×34",
+     "POLITIK 88×34",
+     "HAND 73×34",
+     "ÖFFNEN 87×34",
+     "RAT 56×34",
+     "POLITIK 88×34",
+     "HAND 73×34",
+     "ÖFFNEN 87×34",
+     "RAT 56×34",
+     "POLITIK 88×34",
+     "HAND 73×34",
+     "ÖFFNEN 87×34",
+     "RAT 56×34",
+     "POLITIK 88×34",
+     "HAND 73×34",
+     "ÖFFNEN 87×34"
+    ],
+    "D9": [
+     "„du gibst die richtung“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Chronik",
+   "n": 6,
+   "V": {
+    "D1": [
+     "AURELIA 88×34",
+     "NOX 58×34",
+     "KESTREL 87×34",
+     "VESPER 79×34",
+     "GOLGATHA 107×34",
+     "IM LEXIKON: STIMMUNG 230×34"
+    ],
+    "D2": [
+     "AURELIA | NOX 5.0 px",
+     "NOX | KESTREL 5.0 px",
+     "KESTREL | VESPER 5.0 px",
+     "übereinander: AURELIA | GOLGATHA 5.0 px"
+    ],
+    "D5": [
+     "4 Knöpfe: AURELIA | NOX | KESTREL | VESPER"
+    ],
+    "D9": [
+     "„jahre der fron in“",
+     "„fron in den tagebauen“",
+     "„vor dem wesen der“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Das Reich",
+   "n": 6,
+   "V": {
+    "D1": [
+     "ÜBERBLICK 104×34",
+     "MELDUNGEN 118×34",
+     "SEKTOREN 100×34",
+     "REGELN 81×34",
+     "GANZES REICH ZEIGEN 197×34",
+     "MELDUNGEN (21) 153×34"
+    ],
+    "D2": [
+     "ÜBERBLICK | MELDUNGEN 2.0 px",
+     "MELDUNGEN | SEKTOREN 2.0 px",
+     "SEKTOREN | REGELN 2.0 px",
+     "GANZES REICH ZEIGEN | MELDUNGEN (21) 6.0 px"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Highscore",
+   "n": 5,
+   "V": {
+    "D1": [
+     "GESAMT 75×34",
+     "WIRTSCHAFT 108×34",
+     "MILITÄR 77×34",
+     "SPIELER 74×34",
+     "GILDEN 73×34"
+    ],
+    "D12": [
+     "11 px: „Gesamt“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Erfolge",
+   "n": 8,
+   "V": {
+    "D1": [
+     "Suchen 247×29",
+     "Alle Wirtschaft Militär Forschung Gemein 105×19",
+     "ALLE 53×34",
+     "OFFEN 65×34",
+     "ERREICHT 88×34",
+     "+90 EP 74×34",
+     "+120 EP 79×34"
+    ],
+    "D12": [
+     "11 px: „Alle“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Neuigkeiten",
+   "n": 1,
+   "V": {
+    "D12": [
+     "10 px: „Alpha“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Über diese Studie",
+   "n": 13,
+   "V": {
+    "D1": [
+     "Übersicht öffnen 40×34",
+     "Marktplatz öffnen 40×34",
+     "Forschung öffnen 40×34",
+     "Flotte öffnen 40×34",
+     "Nachrichten öffnen 40×34",
+     "Highscore öffnen 40×34",
+     "Gilden öffnen 40×34",
+     "Freunde öffnen 40×34",
+     "Achievements öffnen 40×34",
+     "Neuigkeiten öffnen 40×34",
+     "Lexicanum öffnen 40×34",
+     "Optionen öffnen 40×34",
+     "Admin öffnen 40×34"
+    ],
+    "D12": [
+     "11 px: „Klassisch“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Profil und Logo",
+   "n": 41,
+   "V": {
+    "D1": [
+     "Farbe 1 38×38",
+     "Farbe 2 38×38",
+     "Farbe 3 38×38",
+     "Farbe 4 38×38",
+     "Farbe 5 38×38",
+     "Farbe 6 38×38",
+     "Symbolfarbe 1 38×38",
+     "Symbolfarbe 2 38×38",
+     "Symbolfarbe 3 38×38",
+     "Symbolfarbe 4 38×38",
+     "ZUFÄLLIG 99×34",
+     "? 24×24",
+     "? 24×24",
+     "Spurfarbe 38×38",
+     "Spurfarbe 38×38",
+     "Spurfarbe 38×38",
+     "Spurfarbe 38×38",
+     "Spurfarbe 38×38",
+     "? 24×24"
+    ],
+    "D2": [
+     "Aussehen 1 | Aussehen 2 6.0 px",
+     "Aussehen 2 | Aussehen 3 6.0 px",
+     "Aussehen 3 | Aussehen 4 6.0 px",
+     "Aussehen 5 | Aussehen 6 6.0 px",
+     "übereinander: Aussehen 1 | Aussehen 5 6.0 px"
+    ],
+    "D6": [
+     "25 Knöpfe sichtbar"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Einstellungen und Konto",
+   "n": 15,
+   "V": {
+    "D1": [
+     "TON 56×34",
+     "ANZEIGE UND KARTE 177×34",
+     "ANMELDUNG 120×34",
+     "MELDUNGEN 118×34",
+     "SPIEL 63×34",
+     "AKTIVITÄT 101×34",
+     "HILFE & KONTO 138×34",
+     "AN 50×34",
+     "AUS 57×34",
+     "AN 50×34",
+     "AUS 57×34",
+     "LEISE 68×34",
+     "MITTEL 83×34",
+     "LAUT 67×34"
+    ],
+    "D2": [
+     "TON | ANZEIGE UND KARTE 2.0 px",
+     "ANZEIGE UND KARTE | ANMELDUNG 2.0 px",
+     "ANMELDUNG | MELDUNGEN 2.0 px",
+     "MELDUNGEN | SPIEL 2.0 px",
+     "SPIEL | AKTIVITÄT 2.0 px",
+     "AKTIVITÄT | HILFE & KONTO 2.0 px"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Rundenarchiv",
+   "n": 3,
+   "V": {
+    "D1": [
+     "Bericht Runde 7 40×34",
+     "Bericht Runde 6 40×34",
+     "Bericht Runde 5 40×34"
+    ],
+    "D12": [
+     "11 px: „Runde“"
+    ]
+   }
+  },
+  {
+   "name": "Fenster: Admin",
+   "n": 78,
+   "V": {
+    "D1": [
+     "UNIVERSUM 111×34",
+     "SPIELER 81×34",
+     "EREIGNISPROTOKOLL 179×34",
+     "AUFTRÄGE 100×34",
+     "FEHLER 79×34",
+     "GEMELDETE NACHRICHTEN 224×34",
+     "EINLADUNGEN 132×34",
+     "AUTOMATISIERUNG 166×34",
+     "MEHRFACHKONTEN 167×34",
+     "SERVERNACHRICHT 167×34",
+     "GEWÄHLT 97×34",
+     "WÄHLEN 89×34",
+     "WÄHLEN 89×34",
+     "? 24×24",
+     "? 24×24",
+     "? 24×24",
+     " 338×36",
+     "? 24×24",
+     " 338×36",
+     "? 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36",
+     "Erklärung 24×24",
+     " 338×36"
+    ],
+    "D2": [
+     "UNIVERSUM | SPIELER 2.0 px",
+     "SPIELER | EREIGNISPROTOKOLL 2.0 px",
+     "EREIGNISPROTOKOLL | AUFTRÄGE 2.0 px",
+     "AUFTRÄGE | FEHLER 2.0 px",
+     "FEHLER | GEMELDETE NACHRICHTEN 2.0 px",
+     "GEMELDETE NACHRICHTEN | EINLADUNGEN 2.0 px",
+     "EINLADUNGEN | AUTOMATISIERUNG 2.0 px",
+     "AUTOMATISIERUNG | MEHRFACHKONTEN 2.0 px",
+     "MEHRFACHKONTEN | SERVERNACHRICHT 2.0 px"
+    ],
+    "D3": [
+     "AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN 10.0 px",
+     "SCHLACHT GEGEN DIE EWIGEN | SCHLACHT GEGEN DIE BRUT 10.0 px",
+     "SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK 10.0 px",
+     "ENDZEIT EINLÄUTEN | NEUE RUNDE STARTEN 10.0 px",
+     "NEUE RUNDE STARTEN | RUNDENARCHIV 10.0 px"
+    ],
+    "D5": [
+     "4 Knöpfe: AUSGEBAUTE WELT ANSEHEN | SCHLACHT GEGEN DIE EWIGEN | SCHLACHT GEGEN DIE BRUT | SCHLACHT GEGEN DIE KALTMARK"
+    ],
+    "D12": [
+     "10 px: „Klassisch“"
+    ]
+   }
+  },
+  {
+   "name": "Schieber, zu",
+   "n": 3,
+   "V": {
+    "D1": [
+     "ÖFFNEN 81×34",
+     "Später 34×34"
+    ]
+   }
+  },
+  {
+   "name": "Schieber: need",
+   "n": 28,
+   "V": {
+    "D1": [
+     "ÖFFNEN 81×34",
+     "Später 34×34",
+     "Lage ablösen 34×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     "ÖFFNEN 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34",
+     " 87×34"
+    ],
+    "D5": [
+     "4 Knöpfe: Achtung: Feindflotte greift Nox an 12:20 | ÖFFNEN | Später | Lage ablösen"
+    ],
+    "D4": [
+     "2 Hauptknöpfe: ÖFFNEN | ÖFFNEN"
+    ],
+    "D9": [
+     "„der preis am ziel“"
+    ],
+    "D12": [
+     "11 px: „Braucht dich“"
+    ]
+   }
+  },
+  {
+   "name": "Schieber: zeit",
+   "n": 27,
+   "V": {
+    "D1": [
+     "ÖFFNEN 81×34",
+     "Später 34×34",
+     "Lage ablösen 34×34",
+     "JETZT TUN 106×34"
+    ],
+    "D5": [
+     "4 Knöpfe: Achtung: Feindflotte greift Nox an 12:20 | ÖFFNEN | Später | Lage ablösen"
+    ],
+    "D12": [
+     "11 px: „Braucht dich“"
+    ]
+   }
+  },
+  {
+   "name": "Schieber: funk",
+   "n": 11,
+   "V": {
+    "D1": [
+     "ÖFFNEN 81×34",
+     "Später 34×34",
+     "Lage ablösen 34×34",
+     " 314×25"
+    ],
+    "D5": [
+     "4 Knöpfe: Achtung: Feindflotte greift Nox an 12:20 | ÖFFNEN | Später | Lage ablösen"
+    ],
+    "D12": [
+     "11 px: „Braucht dich“"
+    ]
+   }
+  },
+  {
+   "name": "Schieber: uni",
+   "n": 24,
+   "V": {
+    "D1": [
+     "ÖFFNEN 81×34",
+     "Später 34×34",
+     "Lage ablösen 34×34"
+    ],
+    "D5": [
+     "4 Knöpfe: Achtung: Feindflotte greift Nox an 12:19 | ÖFFNEN | Später | Lage ablösen"
+    ],
+    "D12": [
+     "11 px: „Braucht dich“"
+    ]
+   }
+  },
+  {
+   "name": "Auswahl: Einfluss",
+   "n": 8,
+   "V": {
+    "D1": [
+     "Schließen 28×28"
+    ],
+    "D2": [
+     "übereinander: Geleit für „Aschenweg“ stellen Vorschau: | Astropathenchor bauen 60.000 Psikristall 6.0 px",
+     "übereinander: Astropathenchor bauen 60.000 Psikristall | Relais bauen 40.000 Adamant · 1:39 von 5 6.0 px",
+     "übereinander: Relais bauen 40.000 Adamant · 1:39 von 5 | Navigatorhaus bauen 30.000 Adamant und 2 6.0 px",
+     "übereinander: Navigatorhaus bauen 30.000 Adamant und 2 | Einfluss und Korridore öffnen Alle Syste 6.0 px",
+     "übereinander: Einfluss und Korridore öffnen Alle Syste | System ansehen Alle Positionen von 1:39 6.0 px",
+     "übereinander: System ansehen Alle Positionen von 1:39 | Im Lexikon nachlesen Stichwort: Einfluss 6.0 px"
+    ],
+    "D12": [
+     "11 px: „WAS KANN ICH HIER TUN?“"
+    ]
+   }
+  },
+  {
+   "name": "Kopfleiste",
+   "n": 2,
+   "V": {
+    "D1": [
+     "ÖFFENTLICHER LINK 164×29"
+    ],
+    "D11": [
+     "ÖFFENTLICHER LINK 164 | Herold schließen (Esc) 44"
+    ],
+    "D12": [
+     "11 px: „RUNDE 7 · TAG 23“"
+    ]
+   }
+  },
+  {
+   "name": "Kartenleiste",
+   "n": 7,
+   "V": {
+    "D1": [
+     "UNIVERSUM 91×28",
+     "Herauszoomen 38×38",
+     "Hineinzoomen 38×38",
+     "Zum Heimatsystem 38×38",
+     "TIEFER RAUM 324×34"
+    ]
+   }
+  }
+ ],
+ "sum": {
+  "D1": {
+   "orte": 39,
+   "funde": 543
+  },
+  "D11": {
+   "orte": 8,
+   "funde": 15
+  },
+  "D2": {
+   "orte": 26,
+   "funde": 171
+  },
+  "D10": {
+   "orte": 3,
+   "funde": 3
+  },
+  "D12": {
+   "orte": 19,
+   "funde": 24
+  },
+  "D5": {
+   "orte": 10,
+   "funde": 10
+  },
+  "D9": {
+   "orte": 10,
+   "funde": 18
+  },
+  "D4": {
+   "orte": 5,
+   "funde": 5
+  },
+  "D8": {
+   "orte": 1,
+   "funde": 6
+  },
+  "D3": {
+   "orte": 10,
+   "funde": 46
+  },
+  "D6": {
+   "orte": 1,
+   "funde": 1
+  }
+ }
+}

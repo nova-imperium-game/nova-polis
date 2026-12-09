@@ -1,0 +1,36 @@
+/* ====== jsZ14: Teure Entscheidungen fragen nach. Ein Bestätigungsfenster nennt noch einmal, was geschieht, was es kostet und ob es sich zurücknehmen lässt (Eigner, 2026-12-06). Welche Entscheidungen als teuer gelten, ist [V] ====== */
+{const st=document.createElement('style');st.textContent='dialog.dqm{max-width:min(520px,94vw)}.dqm .dqp{background:#150f0b;border:1px solid var(--gold,#c9a45c);box-shadow:0 0 40px rgba(224,138,42,.3);padding:16px 18px}.dqm h3{margin:0 0 4px;font-family:var(--head);letter-spacing:.05em;font-size:19px;color:var(--gold-hi,#f0d9a0)}.dqm .dqs{margin:0 0 10px}.dqm .dq3{grid-template-columns:120px 1fr}.dqm .dqb{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}@media(max-width:560px){.dqm .dq3{grid-template-columns:1fr}.dqm .dqb .btn{flex:1 1 100%}}';document.head.appendChild(st)}
+let DQD=null;
+const dqAsk=(S,yes)=>{if(!DQD){DQD=document.createElement('dialog');DQD.className='dqm';DQD.id='dqdlg';document.body.appendChild(DQD);DQD.addEventListener('click',e=>{if(e.target===DQD)DQD.close()})}
+ const row=(k,v)=>v?`<span>${k}</span><div>${esc(v)}</div>`:'';
+ DQD.innerHTML=`<div class="dqp" role="document"><h3>${esc(S.t)}</h3><p class="note dqs">Diese Entscheidung ist teuer oder lässt sich nicht einfach zurücknehmen. Deshalb fragt das Spiel nach [V].</p><div class="dq3">${row('Betrifft',S.who)}${row('Das geschieht',S.act)}${row('Erwartet',S.exp)}${row('Preis',S.price)}${row('Zurücknehmen',S.undo)}</div><div class="dqb"><button class="btn primary" id="dqyes">${esc('Ja: '+S.t)}</button><button class="btn" id="dqno" autofocus>Abbrechen</button></div></div>`;
+ DQD.querySelector('#dqno').onclick=()=>DQD.close();DQD.querySelector('#dqyes').onclick=()=>{DQD.close();yes()};
+ if(DQD.open)DQD.close();DQD.showModal();DQD.querySelector('#dqno').focus()};
+const dqRead=t=>{let title,d;const tp=t.dataset.tip;if(tp){const p=tp.split('|');title=p[0];d=p.slice(1).join(' ')}else{const l=t.innerText.split('\n').map(x=>x.trim()).filter(Boolean);title=l[0];d=l.slice(1).join(' ')}
+ let act=d,exp='';const m=d.match(/^(?:Das geschieht(?: bei Ja)?: )?([\s\S]*?) Erwartet: ([\s\S]*)$/);if(m){act=m[1];exp=m[2]}else act=d.replace(/^Das geschieht: /,'');
+ const pr=(d.match(/\d[\d.]* (?:Psikristall|Adamant|Deuterium|Helium)/g)||[]).join(', ');return{t:title,act,exp,price:pr}};
+/* Regel je Aktion: gibt den Text zu „Zurücknehmen“ zurück, oder null, wenn nicht nachgefragt wird */
+const DQG={
+ miopt:(a,t)=>{const[id,i]=a.split(':'),A=NVM.act[id],st=A&&MIS[id].st[A.s];return st&&st.o.length>1?'Nein. Ein Schritt einer Mission lässt sich nicht wiederholen, und die anderen Wege fallen weg.':null},
+ rprop:a=>a.split(':')[1]==='tun'?'Der Auftrag läuft sofort an. Du kannst ihn danach von Hand ändern, der Berater merkt es sich.':null,
+ poprop:a=>a.split(':')[1]==='1'?'Der Auftrag läuft sofort an. Du kannst ihn danach von Hand ändern, die Person merkt es sich.':null,
+ poev:()=>'Nein. Die Welt merkt sich deine Antwort, und die anderen Welten sehen sie.',
+ powar:a=>a==='x'?'Nur durch eine neue Kriegserklärung.':'Nur durch einen Friedensschluss. Dass du den Krieg begonnen hast, bleibt im Gedächtnis.',
+ polaw:()=>'Ja, jederzeit. Jede Welt merkt sich aber beide Wechsel.',
+ poform:a=>a.split(':')[1]==='tyr'?'Nein. Der Ruf als Tyrann bleibt, auch wenn du die Form später änderst.':'Ja. Die Welt merkt sich aber, was du ihr gegeben oder genommen hast.',
+ poheir:()=>'Ja. Wer übergangen wurde, merkt es sich trotzdem.',
+ pocact:a=>({kill:'Nein, nie.',fire:'Nein. Die Person ist danach frei für andere Höfe.',jail:'Der Hof vergisst die Haft nicht, auch wenn du sie beendest.',brechen:'Nein. Ein gebrochenes Wort bleibt.',verspr:'Nein. Du kannst das Wort nur halten oder brechen.',lohn:'Nein. Das Geld ist ausgegeben.'})[a.split(':')[1]]||null,
+ pofolk:a=>({zwang:'Du kannst das Verhältnis später ändern. Das Volk und alle anderen Völker vergessen den Zwang nicht.',vasall:'Du kannst das Verhältnis später ändern. Das Volk und die anderen Völker merken es sich.',bund:'Du kannst das Verhältnis später ändern. Ein gekündigter Bund wiegt schwer.'})[a.split(':')[1]]||null,
+ pomarry:()=>'Nein. Eine Ehe bleibt, mit Bündnis und Erbanspruch.',
+ posch:()=>'Nein. Die Intrige läuft, bis sie gelingt oder auffliegt.',
+ pofest:()=>'Nein. Das Geld ist ausgegeben.',
+ posupp:()=>'Nein. Die Garnison bleibt drei Wochen, der Groll bleibt länger.',
+ techsell:a=>a.split(':')[1]==='v'?'Nein. Ein Verkauf lässt sich nicht zurücknehmen. Eine Lizenz könntest du widerrufen.':null};
+Object.keys(DQG).forEach(n=>{const _f=NACT[n];if(!_f)return;NACT[n]=function(a,t){if(!t||!t.dataset||t.classList.contains('on')||NV.noAsk)return _f(a,t);const undo=DQG[n](a||'',t);if(!undo)return _f(a,t);const S=dqRead(t);S.undo=undo;if(n==='rprop'){let c=t.parentElement;while(c&&!c.querySelector('.dq3'))c=c.parentElement;const d=c&&c.querySelectorAll('.dq3>div');if(d&&d.length>2){S.act=d[1].innerText;S.exp=d[2].innerText}}if(n==='poprop'){const x=t.parentElement.previousElementSibling,m=x&&x.innerText.match(/Das geschieht bei Ja: ([\s\S]*?) Erwartet: ([\s\S]*)$/);if(m){S.act=m[1];S.exp=m[2]}}if(n==='techsell'){S.t='Technologie verkaufen';S.act='Du verkaufst die Technologie an einen Mitspieler. Er besitzt sie dann auch.';S.exp='Viel Geld sofort. Dein Vorsprung ist weg.';S.price=''}{const c=t.closest('.ndlg')||t.closest('.card'),hb=c&&c.querySelector('b'),who=hb?hb.innerText.replace(/\s+/g,' ').trim():'';if(who&&who!==S.t)S.who=who;
+ if(n==='posch'&&c){S.t='Intrige beginnen';const pn=c.querySelector('p.note');S.act=pn?pn.innerText:'';S.exp=t.innerText.replace(/^.*·\s*/,'').replace(/chance/i,'Chance')+' auf Erfolg'}
+ if(n==='polaw'&&c){const lab=t.innerText.trim().toLowerCase(),ln=[...c.querySelectorAll('.note')].map(x=>x.innerText).find(x=>x.toLowerCase().indexOf('„'+lab+'“')>=0);S.act='Das Gesetz „'+S.t+'“ gilt sofort im ganzen Reich. Wirkung: '+S.act+'.';S.exp=ln?ln.replace(/^Wechsel zu „[^“]*“ ändert die Stimmung: /,'Stimmung: '):'';S.who=''}
+ if(n==='poform'&&S.who){S.act=S.who+' wird ab sofort so regiert. '+S.act}
+ if(n==='powar')S.who='';if(n==='rprop'){const d3=c&&c.querySelector('.dq3'),pb=d3&&[...d3.parentElement.querySelectorAll('b')].find(x=>/^Vorschlag/.test(x.innerText));if(pb)S.who=who+' · '+pb.innerText.trim()}
+ if(n==='poprop')S.t='Vorschlag annehmen'}
+S.act=(S.act||'').replace(/\.\.+/g,'.');if(!S.price){const p=(S.act||'').match(/\d[\d.]* (?:Psikristall|Adamant|Deuterium|Helium)/);S.price=p?p[0]:''}else if((S.act||'').indexOf(S.price.split(',')[0])<0)S.price='';dqAsk(S,()=>_f(a,t))}});
+ARTS.push(['Bestätigung','Teure Entscheidungen fragen nach [V]. Ein Fenster nennt noch einmal, was geschieht, was es kostet und ob es sich zurücknehmen lässt. Erst „Ja“ führt die Entscheidung aus, „Abbrechen“ lässt alles, wie es war. Nachgefragt wird bei Missionen, bei Vorschlägen des Rats, bei Krieg und Frieden, Gesetzen, Herrschaftsformen, der Thronfolge, bei Ehen, Intrigen und bei harten Schritten gegen Personen und Völker. Kleine Dinge wie ein Lob fragen nicht nach.']);

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "minimumReleaseAge": "3 days",
+  "timezone": "UTC",
+  "automerge": false,
+  "platformAutomerge": false,
+  "rebaseWhen": "conflicted",
+  "packageRules": [
+    {
+      "description": "A major update waits for the owner: no pull request before its box in the Dependency Dashboard is ticked (owner, 2026-11-18).",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Below 1.0 a minor update counts like a major one (owner, 2026-11-18).",
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "<1.0.0",
+      "dependencyDashboardApproval": true
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "description": "Security pull requests: no approval in the Dependency Dashboard, never merged by Renovate itself; they carry the label security and are merged after a green CI Gate.",
+    "dependencyDashboardApproval": false,
+    "automerge": false,
+    "labels": ["security"],
+    "rebaseWhen": "behind-base-branch"
+  },
+  "customManagers": [
+    {
+      "description": "Images run by `docker run` in the CI (gitleaks, actionlint), pinned to their digests.",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": [
+        "(?<depName>zricethezav/gitleaks|rhysd/actionlint):(?<currentValue>v?[0-9][0-9.]*)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ]
+}

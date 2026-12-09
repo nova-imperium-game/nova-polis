@@ -1,0 +1,22 @@
+
+/* ====== Profilstufe: Erfahrungspunkte (Vorschlag [V], eigenes Erfahrungssystem) ====== */
+const XPSRC=[['Gebäudestufe fertiggestellt',40],['Forschung abgeschlossen',60],['Schiff gebaut (je Stück)',2],['Auspex-Erkundung',15],['Sturmangriff gewonnen',120],['Verbandsangriff teilgenommen',150],['Planet erobert (Belagerung)',400],['Börsenangebot eingestellt',10]];
+const xpAt=l=>50*l*(l-1),lvlOf=x=>{let l=1;while(xpAt(l+1)<=x)l++;return l};
+ME.xp=xpAt(15)+600;S.xpLog=[];
+function gainXp(n,why){if(!n)return;const o=lvlOf(ME.xp),x0=ME.xp;ME.xp+=n;ME.lvl=lvlOf(ME.xp);S.xpLog.unshift('+'+n+' EP · '+why);S.xpLog=S.xpLog.slice(0,8);
+ xpFx(n,why,x0,ME.xp);
+ try{const a=UN.a.players[0];if(a&&a.id==='me')a.lvl=ME.lvl;Object.values(UN).forEach(u=>{const m=meOf(u);if(m)m.lvl=ME.lvl})}catch(e){}
+ renderChip();refreshWin('profil')}
+function xpPanel(){const l=ME.lvl,a=xpAt(l),b=xpAt(l+1),p=Math.round((ME.xp-a)/(b-a)*100);
+ return `<div class="xp" style="margin-top:6px"><i style="width:${p}%"></i></div><div class="note">${nf(ME.xp-a)} von ${nf(b-a)} EP bis Stufe ${l+1}</div>`}
+function xpHelp(){return `<h3 class="sec" style="margin-top:12px">WIE STEIGT DIE STUFE?</h3><p class="note" style="margin-top:0">Jede Handlung bringt Erfahrungspunkte (EP). Die Stufe zeigt, wie aktiv und erfahren ein Spieler ist, in Profil, Lobby und Kopfzeile. Sie gibt keinen Spielvorteil.</p><table class="rep"><tbody>${XPSRC.map(x=>`<tr><td>${x[0]}</td><td style="text-align:right">+${x[1]} EP</td></tr>`).join('')}</tbody></table>${S.xpLog.length?`<h3 class="sec" style="margin-top:10px">ZULETZT</h3><div class="note">${S.xpLog.map(esc).join('<br>')}</div>`:''}<p class="note">Vorschlag [V]: neue Mechanik, noch nicht beschlossen. Offen: Schutz gegen EP-Farming (zum Beispiel Angriffe nur gegen ähnlich starke Spieler zählen) und Stufengrenze.</p>`}
+
+/* Freischaltungen über die Profilstufe: bleibt über alle Runden (Vorschlag [V]) */
+const UNL={race:{ewige:8,brut:20},shape:{hex:4,banner:10},sym:{eye:6,crown:12,spire:16,star:22,shield:30},c1:{'#2c4f73':9,'#5a3270':14,'#45403a':25},c2:{'#9fd0ff':7,'#f0a050':19}};
+const lkLv=(k,v)=>(UNL[k]||{})[v]||0,lkOn=(k,v)=>lkLv(k,v)>(ME.lvl||lvlOf(ME.xp));
+const lkA=(k,v)=>lkOn(k,v)?`disabled data-lock="${lkLv(k,v)}" title="Ab Stufe ${lkLv(k,v)}"`:'';
+const lkL=(k,v,n)=>lkOn(k,v)?n+' (ab Stufe '+lkLv(k,v)+')':n;
+function unlockList(){const L=ME.lvl||lvlOf(ME.xp),rows=[];const nm={race:{ewige:'Rasse: Die Ewigen',brut:'Rasse: Der Schwarm'},shape:{hex:'Logo-Form Sechseck',banner:'Logo-Form Banner'},sym:{eye:'Symbol Auge',crown:'Symbol Krone',spire:'Symbol Turm',star:'Symbol Stern',shield:'Symbol Schild'},c1:{},c2:{}};
+ Object.entries(UNL).forEach(([k,o])=>Object.entries(o).forEach(([v,l])=>rows.push([l,(nm[k]||UNLN[k]||{})[v]||(k==='c1'?'Grundfarbe ':'Symbolfarbe ')+`<i style="display:inline-block;width:12px;height:12px;background:${v};vertical-align:middle;border:1px solid #000"></i>`])));
+ rows.sort((a,b)=>a[0]-b[0]);
+ return `<h3 class="sec" style="margin-top:12px">FREISCHALTUNGEN</h3><p class="note" style="margin-top:0">Stufe und EP bleiben über alle Runden erhalten. Ein Rundenwechsel setzt Welten, Flotten und Forschung zurück, nicht die Stufe und nicht, was sie freigeschaltet hat. Freischaltungen sind nur kosmetisch oder eine andere Spielweise, kein Kampfvorteil.</p><div class="rows">${rows.map(r=>`<div class="te" style="cursor:default;grid-template-columns:70px 1fr auto;${r[0]>L?'opacity:.55':''}"><span>Stufe ${r[0]}</span><b>${r[1]}</b><span style="color:${r[0]<=L?'var(--green)':'var(--dim)'}">${r[0]<=L?'frei':'gesperrt'}</span></div>`).join('')}</div>`}

@@ -1,0 +1,11 @@
+
+/* ---------- Regelsatz je Runde: Klassisch oder Modern. Die Wahl gilt für eine Runde, die nächste kann anders laufen. Die Ansicht (Karte oder Tabelle) bleibt eine Einstellung des Spielers [V] ---------- */
+const MODONLY=['politik','reich','mutter','handel','spuren','missionen','inventar','siege'];NV.round=NV.round||8;
+const modOff=k=>NV.rules==='klassisch'&&MODONLY.includes(k),MODNO='Nur im Regelsatz „Modern“. Diese Runde läuft klassisch.';
+{const _rm=renderMenu;renderMenu=function(){_rm();$$('#menu-d [data-menu],#qbar [data-menu]').forEach(b=>{if(modOff(b.dataset.menu)){b.classList.add('lk');b.dataset.tip='Regelsatz Klassisch|'+MODNO;b.setAttribute('aria-disabled','true')}});rndUp()}}
+{const _mg=menuGo;menuGo=function(k){if(modOff(k)){toast(MODNO);$('#menu-d').classList.remove('on');return}_mg(k)}}
+{const _ow=openWin;openWin=function(type,d,o){if(modOff(type)){toast(MODNO);return null}return _ow(type,d,o)}}
+const rndEl=document.createElement('button');rndEl.id='rnd';rndEl.className='btn small';rndEl.style.cssText='margin-top:6px;font-size:11px;letter-spacing:.08em;opacity:.92;display:block';{const tl=$('#tl');if(tl)tl.appendChild(rndEl)}
+function rndUp(){rndEl.textContent='Runde '+NV.round+' · Regelsatz '+RULES[NV.rules].n;rndEl.setAttribute('data-tip','Regelsatz der Runde|Jede Runde läuft klassisch oder modern. Die Spielleitung wählt beim Start der nächsten Runde neu. Deine Ansicht (Karte oder Tabelle) stellst du selbst ein.')}
+rndEl.addEventListener('click',()=>openWin('archiv',{}));rndUp();
+{const _ar=NACT.around;NACT.around=function(a){const old=NV.rules;_ar(a);NV.round++;if(NV.rules!==old){S.classic=NV.rules==='klassisch';if(typeof renderClassic==='function')renderClassic();if(NV.rules==='klassisch')S.wins.filter(w=>MODONLY.includes(w.type)).forEach(w=>closeWin(w))}renderMenu();rndUp();refreshWin()}}

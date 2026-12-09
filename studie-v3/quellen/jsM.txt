@@ -1,0 +1,529 @@
+/* ===== Hilfe: Lexikon-Einträge zu Ansichten, Abschnitten und Missionen; "?" an Fenstern und Überschriften ===== */
+const HELPA=[
+ ['Kommandozentrale','Ansicht. Alle Welten, Flotten und Bauschleifen auf einen Blick. Auf dem Handy der Reiter „Kommando“.'],
+ ['Forschung','Ansicht. Ein Ziel im Baum antippen markiert den Weg dorthin, die Schritte werden der Reihe nach erforscht. Gesperrte Gebäude und Felder führen direkt hierher.'],
+ ['Börse','Ansicht. Rohstoffe zum aktuellen Kurs tauschen oder eigene Angebote einstellen. Handel zählt für den goldenen Ehrenrahmen.'],
+ ['Imperialer Herold','Ansicht. Öffentliche Nachrichten der Runde als kurze Sendung: Schlagzeilen, Kriegsbericht des Tages, Chronisten.'],
+ ['Profil und Logo','Ansicht. Name, Logo, Ehrenrahmen, Flottenspur und Freischaltungen. Der Profilrang bleibt über alle Runden erhalten.'],
+ ['Hilfe & Optionen','Ansicht. Anzeige, Farbsätze, Nebel des Krieges, Tipps ein- und ausschalten.'],
+ ['Soziales','Ansicht. Freunde, Gilde und Nachrichten. Von hier aus springst du zum System eines Kontakts oder schreibst ihm.'],
+ ['Welt','Ansicht einer eigenen Welt: Vorräte, Bauen, Verteidigung, Schiffsbau, Orbit. „Bauansicht“ zoomt auf die Oberfläche.'],
+ ['System','Ansicht eines Sternsystems mit allen Planeten, Besitzern und Flotten. Ein Planet antippen öffnet das Ziel.'],
+ ['Flotte senden','Ansicht. Von welcher Welt, welches Ziel, welche Mission, welche Schiffe. Vorlagen sparen Klicks, ↑↓ und A wählen per Tastatur.'],
+ ['Bericht','Ansicht. Kampf-, Auspex-, Flotten- und Lieferberichte. Ältere Berichte bleiben im Reiter „Berichte“.'],
+ ['Gebäude','Ansicht eines Gebäudes: Übersicht, Ausbau, Nachbarn. Schneller geht es über das Kreismenü auf der Oberfläche.'],
+ ['Bauansicht','Die Oberfläche einer Welt als Feldraster. Freies Feld antippen: Kreismenü zum Bauen. Bestehendes Gebäude antippen: Ausbau, In die Höhe, Zusammenlegen, Menü. Die Zahl auf dem Feld ist der Ertrag, ★ die beste Wahl.'],
+ ['Belagerung','Bodenkampf um einen fremden Planeten. Erst Landungsflotte vorbereiten, dann mit Landeinheiten Züge planen und ausführen. Nach dem Sieg Übernahme oder Vasall, beides nur mit Wahrscheinlichkeit.'],
+ ['Zusammenlegen','Angrenzende gleiche Fördergebäude werden ein Verbund: höchste Stufe plus die Hälfte der übrigen (abgerundet), alle Felder bleiben. Gebühr 25 % der Kosten der neuen Stufe [V].'],
+ ['In die Höhe','Ausbau ohne neues Feld, wenn die Fläche fehlt: +50 % Kosten und Bauzeit.'],
+ ['Sturmangriff','Mission. Die Flotte greift Orbit und Verteidigung an und kehrt mit Beute zurück.'],
+ ['Belagern','Mission. Startet die Belagerung: Landeinheiten und Transport vorbereiten, Abfangen möglich, Nachschub kostet Psi und Promethium.'],
+ ['Versorgungsflug','Mission. Liefert Rohstoffe an eine eigene oder befreundete Welt.'],
+ ['Wache stellen','Mission. Die Flotte bleibt im Orbit eines Freundes oder Gildenmitglieds und verteidigt mit.'],
+ ['Verlegung','Mission. Die Flotte wechselt dauerhaft zu einer anderen eigenen Welt.'],
+ ['Flottenvorlagen','Gespeicherte Zusammenstellungen. Eingebaut: Alles, Nur Kampfschiffe, Nur Fracht, Hälfte. Eigene Vorlagen lassen sich speichern und löschen.'],
+ ['Schiffsliste','Jede Zeile ein Schiffstyp. Zahl eingeben, ↑↓ wechselt die Zeile, A wählt alle, Entf leert.'],
+ ['Ehrenrahmen','Ring um dein Logo: Totenköpfe für Kämpfe, Gold für Handel, bunt bei gemischtem Spiel.'],
+ ['Flottenspur','Leuchtspur hinter deinen Flotten auf der Karte, ab Profilrang 6.'],
+ ['Profilrang','Steigt mit Erfahrung über alle Runden und schaltet Rassen, Formen, Symbole, Farben, Flottenspur und Flaggschiff frei.'],
+ ['Abfangen','Sondenschiffe des Gegners können eine Landungsflotte abfangen. Eskorte und Störsender senken die Chance.'],
+ ['Landeinheiten','Schild, Flak, Walker, Medicus, Mechanikus, Kommando. Stärken und Schwächen wie Schere-Stein-Papier.'],
+ ['Feldertrag','Bonus je Feldtyp unter dem Gebäude, gemittelt über alle Felder.'],
+ ['Grenzboni','Bonus durch passende Nachbargebäude an den Feldkanten.'],
+ ['Übernahme und Vasall','Nach gewonnenem Bodenkampf: Planet übernehmen oder den Verteidiger als Vasall Tribut zahlen lassen. Beides gelingt nur mit Wahrscheinlichkeit.']
+];
+HELPA.forEach(([n,t])=>{if(!ARTS.some(a=>a[0]===n))ARTS.push([n,t])});
+const WLEX={cmd:'Kommandozentrale',research:'Forschung',verband:'Verbandsangriff',boerse:'Börse',profil:'Profil und Logo',options:'Hilfe & Optionen',soziales:'Soziales',world:'Welt',system:'System',target:'Flotte senden',report:'Bericht',bldg:'Gebäude',siege:'Belagerung',herold:'Imperialer Herold'};
+const SECLEX={'VORLAGEN':'Flottenvorlagen','SCHIFFE':'Schiffsliste','EHRENRAHMEN':'Ehrenrahmen','FLOTTENSPUR':'Flottenspur','FREISCHALTUNGEN':'Profilrang','ABFANGCHANCE':'Abfangen','ORBITALSCHLAG':'Orbitale Artillerie','FÄHIGKEITEN':'Landeinheiten','ERTRAG':'Feldertrag','GRENZEN AN':'Grenzboni','ENTSCHEIDUNG':'Übernahme und Vasall','BÖRSE':'Börse'};
+function helpDecor(root){if(!root)return;root.querySelectorAll('h3.sec').forEach(h=>{if(h.querySelector('.hq'))return;const tx=h.textContent.trim();let q=SECLEX[tx];
+  if(tx==='MISSION'){const w=h.closest('.win'),x=w&&S.wins.find(v=>v.id===w.id);q=(x&&x.d.mission)||'Sturmangriff'}
+  if(q&&ARTS.some(a=>a[0]===q))h.insertAdjacentHTML('beforeend',` <button class="hq" data-lexq="${esc(q)}" aria-label="Hilfe: ${esc(q)}" ${tip('Im Lexikon nachlesen',q)}>?</button>`)})}
+
+/* ===== Soziales: Freunde, Gilde, Nachrichten ===== */
+const SOC={tab:'freunde',thread:null,msgs:{
+ vald:[{f:'Valdrek',t:'Kaltmark sammelt Schiffe bei 1:31. Halte deine Flotte bereit.',ago:'vor 12 min'}],
+ sera:[{f:'Seraphine',t:'Brauchst du Psi? Ich hab Überschuss.',ago:'vor 2 h'},{f:'Du',t:'Gern, 20k gegen Adamant?',ago:'vor 1 h'}],
+ gilde:[{f:'Gorrim',t:'Sammelpunkt heute 20 Uhr bei 1:27.',ago:'vor 40 min'},{f:'Ostara',t:'Bin dabei, bringe 12 Fregatten.',ago:'vor 25 min'}]}};
+const SOCON={vald:'online',sera:'vor 2 h',gorr:'online',torv:'vor 1 Tag',osta:'online'};
+function socPl(k){const e=PL.find(p=>p.owner===k);return e?e.g+':'+e.s+':'+e.p:null}
+function socRow(k){const P=PLAYERS[k],on=SOCON[k]==='online',ref=socPl(k);return `<div class="socrow">${markSvg(P.g,18)}<div style="flex:1;min-width:0"><b>${esc(P.n)}</b><div class="note"><span style="color:${on?'var(--green)':'var(--muted,#8a7f6c)'}">●</span> ${on?'online':'zuletzt '+SOCON[k]} [V]${ref?' · ['+ref+']':''}</div></div>${ref?`<button class="btn small" data-showpl="${ref}" ${tip('Zum Planeten')}>${ic('planet')}</button>`:''}<button class="btn small" data-socmsg="${k}" ${tip('Nachricht schreiben')}>${ic('mail')}</button></div>`}
+function socThread(id){const m=SOC.msgs[id]||[],nm=id==='gilde'?'Gildenchat':PLAYERS[id].n;return `<button class="btn small" data-socback>${ic('chev-l')}Alle Nachrichten</button><h3 class="sec" style="margin-top:10px">${esc(nm.toUpperCase())}</h3><div class="socchat">${m.map(x=>`<div class="sm ${x.f==='Du'?'me':''}"><b>${esc(x.f)}</b><span>${esc(x.t)}</span><small>${x.ago}</small></div>`).join('')||'<p class="note">Noch keine Nachrichten.</p>'}</div><div class="socin"><input id="soc-in" placeholder="Nachricht …" aria-label="Nachricht" autocomplete="off"><button class="btn primary small" data-socsend="${id}">Senden</button></div>`}
+function bSoziales(w){const tab=w.tab||SOC.tab;const tabs=`<div class="tabsw">${[['freunde','Freunde'],['gilde','Gilde'],['nachrichten','Nachrichten']].map(t=>`<button data-wtab="${t[0]}" aria-current="${tab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+ const fr=Object.keys(PLAYERS).filter(k=>PLAYERS[k].g==='friend'),gu=Object.keys(PLAYERS).filter(k=>PLAYERS[k].g==='guild');
+ if(tab==='freunde')return tabs+`<h3 class="sec">FREUNDE (${fr.length})</h3>${fr.map(socRow).join('')}<div class="socin" style="margin-top:12px"><input id="soc-add" placeholder="Spielername hinzufügen …" aria-label="Freund hinzufügen"><button class="btn small" data-socadd>${ic('userplus')}Anfrage</button></div><p class="note">Freunde sehen deine Systeme durch den Nebel des Krieges und erscheinen grün auf der Karte.</p>`;
+ if(tab==='gilde')return tabs+`<div class="card" style="margin-bottom:10px">${ic('shield')}<div style="flex:1"><b style="font-family:var(--head)">Die Eisernen Sterne [V]</b><div class="note">${gu.length+1} Mitglieder · Sammelpunkt 1:27 · Kampfhitze 24 h: hoch</div></div><button class="btn small" data-socmsg="gilde">${ic('chat')}Gildenchat</button></div><h3 class="sec">MITGLIEDER</h3><div class="socrow">${markSvg('me',18)}<div style="flex:1"><b>${esc(ME.name)}</b><div class="note">Du · Offizier [V]</div></div></div>${gu.map(socRow).join('')}`;
+ if(SOC.thread)return tabs+socThread(SOC.thread);
+ const th=Object.keys(SOC.msgs);return tabs+`<h3 class="sec">NACHRICHTEN</h3>${th.map(id=>{const m=SOC.msgs[id],l=m[m.length-1],nm=id==='gilde'?'Gildenchat':PLAYERS[id].n;return `<button class="mrow socth" data-socopen="${id}">${ic(id==='gilde'?'users':'mail')}<span><b>${esc(nm)}</b><small class="note" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.f)}: ${esc(l.t)}</small></span><small class="note">${l.ago}</small></button>`}).join('')}`}
+WT.soziales={ic:'users',w:460,h:560,title:()=>'Soziales'};
+function socOpen(tab,thread){const w=openWin('soziales',{});w.tab=tab;SOC.thread=thread||null;fillWin(w)}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-socmsg],[data-socopen],[data-socback],[data-socsend],[data-socadd]');if(!t)return;ev.stopPropagation();
+ const w=S.wins.find(v=>v.type==='soziales');
+ if(t.dataset.socmsg){SOC.msgs[t.dataset.socmsg]=SOC.msgs[t.dataset.socmsg]||[];socOpen('nachrichten',t.dataset.socmsg)}
+ else if(t.dataset.socopen){SOC.thread=t.dataset.socopen;if(w)fillWin(w)}
+ else if(t.matches('[data-socback]')){SOC.thread=null;if(w)fillWin(w)}
+ else if(t.dataset.socsend){const i=$('#soc-in'),v=i&&i.value.trim();if(!v)return;SOC.msgs[t.dataset.socsend].push({f:'Du',t:v,ago:'gerade'});if(w)fillWin(w);const n=$('#soc-in');if(n)n.focus()}
+ else if(t.matches('[data-socadd]')){const i=$('#soc-add'),v=i&&i.value.trim();if(!v)return;toast('Freundschaftsanfrage an „'+v.slice(0,20)+'“ gesendet [V].');i.value=''}},true);
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='soc-in'){const b=$('[data-socsend]');if(b)b.click()}});
+Object.assign(TUT,{
+ soziales:{t:'Soziales',i:'users',b:()=>'Freunde, Gilde und Nachrichten an einem Ort. Das Planetensymbol springt zum Kontakt auf der Karte, der Brief öffnet den Chat.'},
+ options:{t:'Hilfe & Optionen',i:'cog',b:()=>'Hier stellst du Anzeige und Farben ein. Ganz unten schaltest du die Tipps wieder ein. Das „?“ oben rechts in jedem Fenster öffnet den passenden Lexikon-Eintrag.'},
+ world:{t:'Welt',i:'home',b:()=>'Vorräte, Bauschleife, Verteidigung und Schiffsbau deiner Welt. Für Gebäude geht es über „Bauansicht“ schneller direkt auf der Oberfläche.'},
+ system:{t:'System',i:'planet',b:()=>'Alle Planeten im System mit Besitzer. Einen Planeten antippen öffnet das Ziel mit den möglichen Missionen.'},
+ report:{t:'Bericht',i:'reports',b:()=>'Berichte bleiben unter „Berichte“ gesammelt und lassen sich nach Art filtern.'},
+ bldg:{t:'Gebäude',i:'hammer',b:()=>'Übersicht, Ausbau und Nachbarn eines Gebäudes. Schneller geht es über das Kreismenü direkt auf der Oberfläche.'},
+ info:{t:'Über diese Studie',i:'info',b:()=>'Werte mit [V] sind Beispielwerte. Die Studie zeigt Bedienung und Aussehen, nicht die endgültige Balance.'},
+ lex:{t:'Lexikon',i:'book',b:()=>'Suche nach Begriffen oder öffne Einträge über die „?“-Knöpfe in Fenstern und Abschnitten. Der Schieber am Rand klappt das Lexikon auf und zu, die Nadel heftet es an.'}});
+
+/* ===== Planetennamen überall klickbar: Karte fliegt hin, Planetenkarte geht auf ===== */
+const PLN=(()=>{const m={};PL.forEach(p=>{m[p.name]=p.id});return m})();
+const PLRX=new RegExp('('+Object.keys(PLN).filter(n=>!/^Welt \d/.test(n)&&n.length>2).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+'|Welt \\d+-\\d+-\\d+|\\[\\d+:\\d+:\\d+\\])','g');
+function plIdOf(s){if(PLN[s])return PLN[s];let m=/^Welt (\d+)-(\d+)-(\d+)$/.exec(s);if(m)return m[1]+':'+m[2]+':'+m[3];m=/^\[(\d+):(\d+):(\d+)\]$/.exec(s);if(m)return m[1]+':'+m[2]+':'+m[3];return null}
+function plLinkify(root){if(!root)return;const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('button,a,input,textarea,select,.pln,svg,h2,h3')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const ns=[];while(tw.nextNode())ns.push(tw.currentNode);
+ ns.forEach(n=>{const s=n.nodeValue;PLRX.lastIndex=0;if(!PLRX.test(s))return;PLRX.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;
+  while((m=PLRX.exec(s))){const id=plIdOf(m[0]);if(!id||!PLID[id])continue;if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));const b=document.createElement('button');b.className='pln';b.dataset.plgo=id;b.textContent=m[0];b.setAttribute('data-tip','Zum Planeten|'+PLID[id].name+' auf der Karte zeigen');f.appendChild(b);last=m.index+m[0].length}
+  if(last===0)return;if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));n.parentNode.replaceChild(f,n)})}
+function plGo(id){const pl=PLID[id];if(!pl)return;if(mobile()){S.ptab='karte';renderPview();renderTabbar();S.wins.forEach(x=>x.min=true);renderWins()}
+ const q=plW(pl);flyTo(q.x,q.y,mobile()?.22*Math.min(W,H)/(R_SYS*.045):330);S.sel={t:'planet',pl};renderSel()}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-plgo]');if(!t)return;ev.stopPropagation();ev.preventDefault();plGo(t.dataset.plgo)},true);
+
+/* ===== Auspex: Oberfläche eines fremden Planeten ansehen (nur Ansicht) ===== */
+const SCW={};
+function scoutWo(id){const pl=PLID[id];if(!pl)return null;const k='x_'+id.replace(/:/g,'_');if(SCW[k])return SCW[k];
+ const wo={id:k,name:pl.name,ref:id,pl,foreign:true,owner:pl.ownerName,res:{ad:0,ps:0,pr:0},cap:{ad:1,ps:1,pr:1},rate:{ad:0,ps:0,pr:0},ships:{},def:0,fields:[],bl:[]};
+ sfGen(wo);const h=(pl.g*31+pl.s*7+pl.p*13)%100/100;sfStage(wo,.12+h*.4,1,4+Math.round(h*8),[['sk',3+Math.round(h*6),2,'o']],pl.s*17+pl.p);
+ SCW[k]=wo;WO[k]=wo;return wo}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-scoutsf]');if(!t)return;ev.stopPropagation();const wo=scoutWo(t.dataset.scoutsf);if(!wo)return;S.sel=null;renderSel();
+ if(mobile()){S.ptab='karte';renderPview();renderTabbar()}S.wins.forEach(x=>{if(x.type==='report')x.min=true});renderWins();const q=plW(wo.pl);flyTo(q.x,q.y+(mobile()?.16*H/430:0),mobile()?430:520)},true);
+
+/* ===== EP-Animation oben rechts: grüne Leiste, +Zahl fließt hinein, bei voller Leiste fliegt „+1 Stufe“ aufs Logo ===== */
+const XPQ=[];let xpBusy=false;
+function xpFx(n,why,x0,x1){if(lvlOf(x1)>lvlOf(x0)&&!ME.dispLvl){ME.dispLvl=lvlOf(x0);renderChip()}XPQ.push({n,why,x0,x1});if(!xpBusy)xpNext()}
+function xpEl(){let e=$('#xpfx');if(!e){e=document.createElement('div');e.id='xpfx';e.setAttribute('aria-live','polite');e.innerHTML='<div class="xh"><b class="xl"></b><span class="xw"></span></div><div class="xb"><i></i></div><span class="xn"></span>';document.body.appendChild(e)}
+ const c=$('#me-chip');if(c){const r=c.getBoundingClientRect();e.style.top=(r.bottom+8)+'px';e.style.right=Math.max(8,innerWidth-r.right)+'px'}return e}
+const xpPct=x=>{const l=lvlOf(x),a=xpAt(l),b=xpAt(l+1);return Math.min(100,(x-a)/(b-a)*100)};
+function xpNext(){const j=XPQ.shift();if(!j){xpBusy=false;const e=$('#xpfx');if(e)e.classList.remove('on');return}xpBusy=true;
+ const e=xpEl(),bar=e.querySelector('.xb i'),num=e.querySelector('.xn'),l0=lvlOf(j.x0),l1=lvlOf(j.x1),fast=!S.anim;
+ e.querySelector('.xl').textContent='STUFE '+l0;e.querySelector('.xw').textContent=j.why;bar.style.transition='none';bar.style.width=xpPct(j.x0)+'%';void bar.offsetWidth;
+ clearTimeout(e._t);e.classList.add('on');num.textContent='+'+nf(j.n)+' EP';num.classList.remove('go');void num.offsetWidth;num.classList.add('go');
+ const fill=(w,ms)=>{bar.style.transition=`width ${fast?0:ms}ms cubic-bezier(.3,.8,.3,1)`;bar.style.width=w+'%'};
+ setTimeout(()=>{e.classList.add('glow');setTimeout(()=>e.classList.remove('glow'),500);
+  if(l1>l0){fill(100,600);setTimeout(()=>{xpLevelPop(e,l1,l1-l0);e.querySelector('.xl').textContent='STUFE '+l1;bar.style.transition='none';bar.style.width='0%';void bar.offsetWidth;fill(xpPct(j.x1),500)},fast?50:700)}
+  else fill(xpPct(j.x1),700)},fast?0:550);
+ const hold=(l1>l0?3200:2000)+(fast?-800:0);e._t=setTimeout(()=>{if(XPQ.length)xpNext();else{e.classList.remove('on');xpBusy=false}},hold)}
+function xpLevelPop(e,l,d){const p=document.createElement('div');p.className='xpop';p.textContent='+'+d+' STUFE';const r=e.getBoundingClientRect();p.style.left=(r.left+r.width/2)+'px';p.style.top=(r.top+r.height/2)+'px';document.body.appendChild(p);
+ const c=$('#me-chip svg,#me-chip img,#me-chip')||$('#me-chip'),cr=c.getBoundingClientRect();const dx=cr.left+cr.width/2-(r.left+r.width/2),dy=cr.top+cr.height/2-(r.top+r.height/2);
+ requestAnimationFrame(()=>{p.classList.add('pop');setTimeout(()=>{p.style.setProperty('--dx',dx+'px');p.style.setProperty('--dy',dy+'px');p.classList.add('fly')},650)});
+ setTimeout(()=>{p.remove();if(!XPQ.some(q=>lvlOf(q.x1)>lvlOf(q.x0)))ME.dispLvl=null;else ME.dispLvl=l;renderChip();const ch=$('#me-chip');if(ch){ch.classList.remove('lvup');void ch.offsetWidth;ch.classList.add('lvup')}toast('Stufe '+l+' erreicht! Neue Freischaltungen im Profil.')},1350)}
+
+/* ===== Gesperrte Aktionen sagen, warum: Tippen zeigt den Grund ===== */
+document.addEventListener('click',ev=>{const t=ev.target.closest('[aria-disabled="true"]');if(!t)return;ev.stopPropagation();ev.preventDefault();toast(t.dataset.why||'Gerade nicht möglich.')},true);
+
+/* ===== Mond (OKF features/moons.md): Beispiel bei Aurelia ===== */
+WO.aur.moon={name:'Aurelia-Mond',dia:7211,chance:12,res:{ad:148000,ps:91000,pr:22500},ships:{aj:6,fr:2},def:{ll:4},cool:0,scan:null};
+/* Mond als eigene Bauwelt: gleiche Bauansicht wie ein Planet, nur Mondfelder (+3 je Zitadellenstufe) und Mondgebäude */
+FT.n='Mondfläche';FT.l='Mondgestein';FCOL.n='rgba(196,194,186,.85)';FCOL.l='rgba(62,60,56,.92)';
+FBLOCK.l='Mondgestein: erst die nächste Stufe der Mondzitadelle erschließt neue Felder (+3 je Stufe)';
+FHINT.n='Mondfläche. Hier stehen Mondzitadelle, Auspex-Phalanx, Warp-Tor, Servitorenschmiede und Lager.';FHINT.l='Mondgestein. Noch nicht erschlossen, die Mondzitadelle bringt +3 Felder je Stufe.';
+const Y0={m:0,c:0,f:0,o:0,r:0,n:0,l:0,w:0,g:0};
+[{k:'mz',n:'Mondzitadelle',i:'shield',y:{...Y0},sz:1},{k:'ph',n:'Auspex-Phalanx',i:'eye',y:{...Y0},sz:1},{k:'wt',n:'Warp-Tor',i:'gate',y:{...Y0},sz:1}].forEach(b=>{BN[b.k]=b});
+Object.assign(BCOL,{mz:'#cfd3da',ph:'#8fd0ff',wt:'#9db4ff'});Object.assign(BSHORT,{mz:'Zitadelle',ph:'Phalanx',wt:'Warp-Tor'});
+BLD.forEach(b=>{b.y.n=b.y.n||0;b.y.l=0});
+const MBLD=[BN.mz,BN.ph,BN.wt,BN.sf,BN.ag];
+const MOONW={id:'aurm',name:'Aurelia-Mond',ref:'1:27:4 M',pl:WO.aur.pl,isMoon:true,res:WO.aur.moon.res,cap:{ad:400000,ps:400000,pr:400000},rate:{ad:0,ps:0,pr:0},ships:WO.aur.moon.ships,def:0,fields:Array.from({length:SFW*SFH},()=>({t:'l',b:null})),bl:[]};
+WO.aurm=MOONW;WO.aur.moonWo=MOONW;
+function moonGrow(wo){const lv=(wo.bl.find(b=>b.k==='mz')||{lv:0}).lv,F=1+3*lv;let have=wo.fields.filter(f=>f.t==='n').length;const c0=3*SFW+6;
+ if(!have){wo.fields[c0].t='n';have=1}const q=wo.fields.map((f,i)=>f.t==='n'?i:-1).filter(i=>i>=0);
+ for(let k=0;k<q.length&&have<F;k++)sfNb(q[k]).forEach(n=>{if(have<F&&wo.fields[n].t==='l'){wo.fields[n].t='n';q.push(n);have++}})}
+(function(wo){wo.fields[3*SFW+6].t='n';sfMk(wo,'mz',3,[3*SFW+6]);moonGrow(wo);const free=()=>wo.fields.map((f,i)=>f.t==='n'&&!f.b?i:-1).filter(i=>i>=0);
+ let fr=free();sfMk(wo,'ph',2,[fr[0]]);fr=free();sfMk(wo,'wt',1,[fr[1]||fr[0]]);fr=free();const two=fr.find(i=>sfNb(i).some(n=>fr.includes(n)&&n!==i));if(two!==undefined)sfMk(wo,'sf',1,[two,sfNb(two).find(n=>fr.includes(n)&&n!==two)])})(MOONW);
+{const _f=sfFinish;sfFinish=function(q){_f(q);const wo=WO[q.w];if(wo&&wo.isMoon&&q.b==='mz'){moonGrow(wo);toast('Mondzitadelle: +3 Mondfelder erschlossen.');if(SF.wid===wo.id)sfRender()}}}
+['mz','ph','wt','sf'].forEach(k=>Object.defineProperty(WO.aur.moon,k,{get:()=>(MOONW.bl.find(b=>b.k===k)||{lv:0}).lv}));
+const MOONC=lv=>({ad:20000*Math.pow(2,lv-1),ps:40000*Math.pow(2,lv-1),pr:20000*Math.pow(2,lv-1)});
+const moonFields=m=>1+3*m.mz,moonUsed=m=>MOONW.fields.filter(f=>f.b).length;
+function drawMoon(c,px,py,pr,wo,t){const m=wo.moon,a=((S.anim&&cam.k<250)?(m._t=t*.00006):(m._t||0))+.35,R=pr*1.95,mx=px+Math.cos(a)*R,my=py+Math.sin(a)*R*.55,mr=Math.max(2.4,pr*.26),front=Math.sin(a)>0;
+ c.save();c.strokeStyle='rgba(200,200,210,.14)';c.setLineDash([2,4]);c.beginPath();c.ellipse(px,py,R,R*.55,0,0,7);c.stroke();c.setLineDash([]);
+ const g=c.createRadialGradient(mx-mr*.35,my-mr*.35,mr*.1,mx,my,mr);g.addColorStop(0,'#e6e4dc');g.addColorStop(.6,'#9a978e');g.addColorStop(1,'#3d3b37');c.fillStyle=g;c.beginPath();c.arc(mx,my,mr,0,7);c.fill();
+ if(mr>6){c.fillStyle='rgba(60,58,52,.45)';[[.3,-.2,.22],[-.35,.25,.16],[.05,.45,.12]].forEach(([u,v,s])=>{c.beginPath();c.arc(mx+u*mr,my+v*mr,s*mr,0,7);c.fill()})}
+ if(mr>5&&m.wt){c.strokeStyle='rgba(140,200,255,.8)';c.lineWidth=1.2;c.beginPath();c.arc(mx,my,mr+3,0,7);c.stroke()}
+ if(pr>16){c.fillStyle='#cfcabd';c.font='500 11px Cinzel,serif';c.textAlign='center';c.fillText(m.name,mx,my+mr+13)}
+ c.restore();if(SF.on&&wo.moonWo&&SF.wid===wo.moonWo.id&&typeof resPin==='function')resPin(wo.pl,true,wo.moonWo,null);if(wo.moonWo)wo.moonWo._scr={x:mx,y:my,pr:mr,t:performance.now()};hits.push({t:'moon',x:mx,y:my,r:Math.max(9,mr+3),pri:5,wo})}
+WT.moon={ic:'planet',w:520,h:560,title:w=>WO[w.d.w].moon.name};
+function bMoon(w){const wo=WO[w.d.w],m=wo.moon,tab=w.tab||'ueber',F=moonFields(m),U=moonUsed(m);
+ const tabs=`<div class="tabsw">${[['ueber','Übersicht'],['bau','Gebäude'],['phalanx','Auspex-Phalanx'],['tor','Warp-Tor']].map(t=>`<button data-wtab="${t[0]}" aria-current="${tab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+ const cells=Array.from({length:F},(_,i)=>{const b=[m.mz&&'mz',m.ph&&'ph',m.wt&&'wt',m.sf&&'sf'].filter(Boolean)[i];const n={mz:'Zitadelle',ph:'Phalanx',wt:'Warp-Tor',sf:'Schmiede'}[b];return `<span class="mf ${b?'on':''}" ${tip(n||'Freies Mondfeld',b?'belegt':'frei')}>${n||''}</span>`}).join('');
+ if(tab==='ueber')return tabs+`<div class="card"><span class="moonimg"></span><div style="flex:1"><h3 style="font-size:18px">${m.name}</h3><div class="note">bei ${esc(wo.name)} [${wo.ref}] · Durchmesser ${nf(m.dia)} km [V] · entstanden mit ${m.chance} % Mondchance</div></div></div>
+  <div class="actions" style="justify-content:flex-start;margin:10px 0 0"><button class="btn primary small" data-moonsurf="${wo.id}">${ic('hammer')}Bauansicht</button></div><h3 class="sec" style="margin-top:12px">FELDER ${U}/${F}</h3><div class="mfg">${cells}</div><p class="note">Ein Mond startet mit 1 Feld. Jede Stufe der Mondzitadelle bringt +3 Felder und belegt selbst eins.</p>
+  <h3 class="sec">VORRÄTE (KEINE FÖRDERUNG)</h3><div class="mini">${RES.map(r=>`<span>${ic(r.i)}${kf(m.res[r.k])}</span>`).join('')}</div>
+  <h3 class="sec" style="margin-top:12px">IM ORBIT</h3><div class="chips">${Object.entries(m.ships).map(([k,n])=>`<span class="chip">${ic(k)}${SH[k]?SH[k].n:k} ×${n}</span>`).join('')}<span class="chip">${ic('shield')}Lichtlanzen ×${m.def.ll}</span></div>
+  <p class="note">Ein Mond verhält sich wie ein Planet: Vorräte, Flotten und Verteidigung, aber keine Förderung. Angriff, Transport, Auspex und Verlegung fliegen hin und her, Entfernung zum Planeten 5. Kolonisierung und Bergung nie.</p>`;
+ if(tab==='bau'){const c=MOONC(m.mz+1),ok=m.res.ad>=c.ad&&m.res.ps>=c.ps&&m.res.pr>=c.pr;
+  const row=(k,n,lv,d)=>`<div class="card" style="margin-bottom:6px"><div style="flex:1"><b>${n}${lv?' · Stufe '+lv:''}</b><div class="note">${d}</div></div></div>`;
+  return tabs+row('mz','Mondzitadelle',m.mz,'+3 Felder je Stufe, belegt selbst eins, kann nicht abgerissen werden.')
+   +row('ph','Auspex-Phalanx',m.ph,'Reichweite Stufe² − 1 Systeme. Ein Scan kostet 5.000 Promethium vom Mond.')+row('wt','Warp-Tor',m.wt,'Springt Schiffe sofort zu einem anderen eigenen Mond mit Warp-Tor.')+row('sf','Servitorenschmiede',m.sf,'Schiffsbau auch auf dem Mond.')
+   +`<div class="actions" style="justify-content:flex-start;margin:6px 0 10px"><button class="btn primary" data-moonsurf="${wo.id}">${ic('hammer')}Zur Bauansicht des Mondes</button></div><p class="note">Gebaut und ausgebaut wird wie auf dem Planeten: Feld antippen, Kreismenü. </p><p class="note">Nicht auf Monden: Minen, Sonnenkathedrale, Fusionssanktum, Scholarium, Schwarmhalle, Weltenschmiede. Verteidigung braucht kein Feld.</p>`}
+ if(tab==='phalanx'){const rg=m.ph*m.ph-1,[g,s]=wo.ref.split(':').map(Number),tg=PL.filter(p=>p.g===g&&Math.abs(p.s-s)<=rg&&p.owner!=='me'&&!(p.s===s&&p.grp==='me')).slice(0,8);const okp=m.res.pr>=5000;
+  return tabs+`<p class="note" style="margin-top:0">Reichweite ${rg} ${rg===1?'System':'Systeme'} um ${g}:${s} (Stufe ${m.ph}). Ein Scan zeigt alle Flüge von und zu einem fremden Planeten: Schiffe, Herkunft, Ziel, Ankunft. Monde lassen sich nicht scannen, der Gescannte merkt nichts. <b>Ein Scan kostet 5.000 Promethium</b>, auf dem Mond liegen ${nf(m.res.pr)}.</p>
+  ${tg.map(p=>`<div class="socrow">${markSvg(p.grp,16)}<div style="flex:1"><b>${esc(p.name)}</b><div class="note">[${p.id}] · ${esc(p.ownerName)}</div></div><button class="btn small" data-mscan="${wo.id}|${p.id}" ${dis(okp,'Zu wenig Promethium auf dem Mond (5.000 nötig).')}>${ic('eye')}Scannen</button></div>`).join('')}
+  ${m.scan?`<h3 class="sec" style="margin-top:12px">SCAN ${esc(PLID[m.scan].name.toUpperCase())}</h3><table class="rep"><thead><tr><th>Flotte</th><th>Von → Nach</th><th>Ankunft</th></tr></thead><tbody><tr><td>${ic('aj')} 24 · ${ic('fr')} 8</td><td>[${m.scan}] → [1:31:4]</td><td>in 41 min</td></tr><tr><td>${ic('lb')} 12</td><td>[1:30:2] → [${m.scan}]</td><td>in 1:12 h</td></tr></tbody></table><p class="note">Beispieldaten [V].</p>`:''}`}
+ return tabs+`<div class="card"><div style="flex:1"><b>Warp-Tor · Stufe ${m.wt}</b><div class="note">Bewegt nur Schiffe, keine Rohstoffe, sofort und ohne Treibstoff. Danach kühlen beide Tore ab: Stufe 1 60 min, 5 36 min, 10 17 min, ab 15 10 min.</div></div></div>
+  <div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn primary" data-mjump ${dis(false,'Du hast keinen zweiten eigenen Mond mit Warp-Tor. Ein Ziel braucht einen eigenen Mond mit Warp-Tor.')}>${ic('gate')}Springen</button></div><p class="note">Noch nicht möglich: Ein Sprung braucht einen zweiten eigenen Mond mit Warp-Tor als Ziel.</p>`}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-moonup],[data-mscan],[data-moonopen],[data-moonsurf]');if(!t)return;ev.stopPropagation();
+ if(t.dataset.moonsurf){S.wins.forEach(x=>{if(x.type==='moon')x.min=true});renderWins();if(mobile()){S.ptab='karte';renderPview();renderTabbar()}moonSwitch(WO[t.dataset.moonsurf]);return}
+ if(t.dataset.moonopen){const w=openWin('moon',{w:t.dataset.moonopen});fillWin(w);return}
+ const w=S.wins.find(v=>v.type==='moon');
+ if(t.dataset.moonup){const m=WO[t.dataset.moonup].moon,c=MOONC(m.mz+1);['ad','ps','pr'].forEach(k=>m.res[k]-=c[k]);m.mz++;toast('Mondzitadelle Stufe '+m.mz+': +3 Felder.');gainXp(60,'Mondzitadelle')}
+ else if(t.dataset.mscan){const [wid,pid]=t.dataset.mscan.split('|'),m=WO[wid].moon;m.res.pr-=5000;m.scan=pid;toast('Phalanx-Scan von '+PLID[pid].name+' (−5.000 Promethium).')}
+ if(w)fillWin(w)},true);
+ARTS.push(['Mond','Entsteht nach einem Kampf aus großen Trümmerfeldern (Chance je 100.000 Rohstoffe 1 %, höchstens 20 %). Gehört dem Besitzer des Planeten, höchstens einer je Planet. Startet mit 1 Feld, die Mondzitadelle bringt +3 je Stufe. Keine Förderung, aber Lager, Flotten und Verteidigung. Gebäude: Mondzitadelle, Auspex-Phalanx, Warp-Tor, Servitorenschmiede, Schiffsschmiede, Lager. Die Mission Mondbruch kann ihn zerstören.']);
+WLEX.moon='Mond';TUT.moon={t:'Mond',i:'planet',b:()=>'Der Mond hat eigene Felder, Vorräte und Flotten, aber keine Förderung. Die Phalanx späht Flüge fremder Planeten aus, das Warp-Tor springt Schiffe zu einem anderen eigenen Mond.'};
+
+/* ===== Vorräte direkt am Planeten: eigene live, fremde aus dem Auspex-Bericht ===== */
+const RCOL={ad:'#d9c48e',ps:'#7cc4f0',pr:'#f09a3e'};
+function rrep(pl){const h=(pl.g*97+pl.s*31+pl.p*7)%100/100;return {ad:Math.round((60000+h*140000)/1000)*1000,ps:Math.round((30000+h*70000)/1000)*1000,pr:Math.round((8000+(1-h)*40000)/1000)*1000}}
+function drawRes(c,px,py,pr,pl,own,wo,rep){if(pr<9)return;const fa=Math.min(1,(pr-9)/7);
+ if(SF.on||py+pr+60>H-(mobile()?120:70)){if(Math.hypot(px-W/2,py-H/2)<pr)resPin(pl,own,SF.on&&SF.wid&&WO[SF.wid]&&WO[SF.wid].isMoon?WO[SF.wid]:wo,rep);return}const kfx=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' Mio':n>=1e4?Math.round(n/1000)+'k':nf(n);
+ const y=py+pr+46;c.save();c.globalAlpha=fa;c.font='600 11px "EB Garamond",serif';c.textBaseline='middle';
+ if(!own&&rep===null){c.fillStyle='rgba(138,127,108,.9)';c.textAlign='center';c.fillText('Vorräte: ? (kein Bericht)',px,y);c.restore();return}
+ const r=own?wo.res:rrep(pl),cap=own?wo.cap:null,items=RES.map(R=>({k:R.k,t:kfx(r[R.k]),f:cap?Math.min(1,r[R.k]/cap[R.k]):null}));
+ const ws=items.map(it=>c.measureText(it.t).width+14),tot=ws.reduce((a,b)=>a+b,0)+8*(items.length-1)+12;let x=px-tot/2;
+ c.fillStyle='rgba(8,5,3,.72)';c.strokeStyle=own?'rgba(120,220,120,.35)':'rgba(255,170,90,.35)';c.lineWidth=1;c.beginPath();c.roundRect?c.roundRect(x,y-9,tot,cap?21:18,3):c.rect(x,y-9,tot,cap?21:18);c.fill();c.stroke();x+=6;
+ items.forEach((it,i)=>{c.fillStyle=RCOL[it.k];c.beginPath();c.arc(x+4,y,3.2,0,7);c.fill();c.fillStyle=it.f!==null&&it.f>.9?'#ff8a6a':'#e8dcc4';c.textAlign='left';c.fillText(it.t,x+10,y);
+  if(it.f!==null){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x,y+7,ws[i]-4,2.5);c.fillStyle=it.f>.9?'#ff8a6a':RCOL[it.k];c.fillRect(x,y+7,(ws[i]-4)*it.f,2.5)}x+=ws[i]+8});
+ if(!own){c.fillStyle='rgba(255,200,144,.8)';c.textAlign='center';c.font='italic 10px "EB Garamond",serif';c.fillText('laut Auspex vor '+rep+' h [V]',px,y+17)}
+ c.restore()}
+
+let resPinT=0;
+function resPin(pl,own,wo,rep){resPinT=performance.now();let e=$('#respin');if(!e){e=document.createElement('div');e.id='respin';document.body.appendChild(e)}
+ const r=own?wo.res:rep!==null?rrep(pl):null,cap=own?wo.cap:null;
+ const h=!r?`<span class="note">${esc(pl.name)} · Vorräte: ? (kein Bericht)</span>`:`<b>${esc(own?wo.name:pl.name)}</b>`+RES.map(R=>`<span class="rp">${ic(R.i)}<span class="${cap&&r[R.k]/cap[R.k]>.9?'late':''}">${kf(r[R.k])}</span>${cap?`<i><i style="width:${Math.min(100,r[R.k]/cap[R.k]*100).toFixed(0)}%;background:${RCOL[R.k]}"></i></i>`:''}</span>`).join('')+(own?'':`<small>Auspex vor ${rep} h</small>`);
+ if(e._h!==h){e._h=h;e.innerHTML=h}e.classList.add('on')}
+setInterval(()=>{const e=$('#respin');if(e&&performance.now()-resPinT>300)e.classList.remove('on')},200);
+
+/* ===== Verteidigung sichtbar: Schutzdom, Lichtlanzen am Horizont, Orbitalplattformen, Raketensilos [V] ===== */
+WO.aur.def=Math.max(WO.aur.def,12);
+const DEFX={aur:{dome:2,plat:3,silo:3},nox:{dome:1,plat:0,silo:0},kes:{dome:0,plat:0,silo:0},ves:{dome:0,plat:0,silo:0},gol:{dome:3,plat:4,silo:4}};
+function defOf(wo,pl){if(wo&&!wo.foreign){const x=DEFX[wo.id]||{dome:0,plat:0,silo:0};return {ll:wo.isMoon?WO.aur.moon.def.ll:wo.def||0,...x}}const h=(pl.g*13+pl.s*7+pl.p)%5;return {ll:2+h,dome:h>1?1:0,plat:h>3?1:0,silo:0}}
+function drawDefense(c,px,py,pr,pl,own,wo,rep,t){if(pr<8||(!own&&rep===null))return;const D=defOf(own?wo:null,pl);D.war=(typeof ATT!=='undefined'&&ATT.on&&pl.id==='1:27:9'&&ATT.at-S.now<120)||(S.sg&&S.sg.pl===pl&&!S.sg.over);if(!D.ll&&!D.dome&&!D.plat)return;const an=S.anim;c.save();
+ if(D.dome){const R=pr*domeK(own?wo:null,D),pu=an?.5+.5*Math.sin(t*1.3):.6;const g=c.createRadialGradient(px,py,pr*.9,px,py,R);g.addColorStop(0,'rgba(120,200,255,0)');g.addColorStop(.85,`rgba(120,200,255,${.05+.05*pu})`);g.addColorStop(1,`rgba(160,220,255,${.22+.12*pu})`);c.fillStyle=g;c.beginPath();c.arc(px,py,R,0,7);c.fill();drawGate(c,px,py,pr,R,own?wo:null,pl,t);
+  c.strokeStyle=`rgba(170,225,255,${.35+.25*pu})`;c.lineWidth=1.2;c.beginPath();c.arc(px,py,R,0,7);c.stroke();
+  if(pr>24){c.strokeStyle=`rgba(170,225,255,${.12+.08*pu})`;c.lineWidth=.8;const rot=an?t*.08:0;for(let k=0;k<6;k++){const a=rot+k*Math.PI/3;c.beginPath();c.ellipse(px,py,R,R*Math.abs(Math.cos(a)),Math.PI/2,0,7);c.stroke()}}}
+ const n=Math.min(18,D.ll);if(n&&pr>=12){const sz=Math.min(6,Math.max(2,pr*.05));for(let k=0;k<n;k++){const a=-Math.PI*.95+k/n*Math.PI*1.9+.15,x=px+Math.cos(a)*pr*.985,y=py+Math.sin(a)*pr*.985;
+   c.save();c.translate(x,y);c.rotate(a+Math.PI/2);c.fillStyle='#2a2420';c.strokeStyle='#c9a24a';c.lineWidth=.8;c.beginPath();c.moveTo(-sz,0);c.lineTo(0,-sz*1.6);c.lineTo(sz,0);c.closePath();c.fill();c.stroke();
+   const fl=an&&D.war&&((t*1.7+k*.37)%3)<.12;if(fl){c.strokeStyle='rgba(255,230,150,.95)';c.lineWidth=1.4;c.beginPath();c.moveTo(0,-sz*1.6);c.lineTo(0,-sz*1.6-Math.min(160,pr*.35));c.stroke()}c.restore()}}
+ if(D.plat&&pr>=10){const R=pr*Math.max(1.3,domeK(own?wo:null,D)+.13),s=Math.max(2.2,pr*.06);for(let k=0;k<D.plat;k++){const a=(an?-t*.06:0)+k/D.plat*Math.PI*2+.4,x=px+Math.cos(a)*R,y=py+Math.sin(a)*R*.5,gt=own&&wo&&wo._gate&&wo._gate.z>.05?wo._gate:null;
+   /* Plattformen weichen dem Schildtor aus */
+   c.globalAlpha=gt?clamp((Math.hypot(x-gt.x,y-gt.y)-gt.g*1.5)/(gt.g*.8),0,1):1;if(c.globalAlpha<=0)continue;
+   c.fillStyle='#4a5560';c.strokeStyle='#bcd6ea';c.lineWidth=.8;c.fillRect(x-s/2,y-s/2,s,s);c.strokeRect(x-s/2,y-s/2,s,s);c.strokeStyle='#7fb8e6';c.lineWidth=1.2;c.beginPath();c.moveTo(x-s*1.9,y);c.lineTo(x-s*.6,y);c.moveTo(x+s*.6,y);c.lineTo(x+s*1.9,y);c.stroke();
+   c.fillStyle=an&&(t+k)%2<1?'#ff6a5a':'#5a2a26';c.beginPath();c.arc(x,y-s*.9,Math.max(.8,s*.18),0,7);c.fill()}}
+ if(D.silo&&pr>=30){for(let k=0;k<D.silo;k++){const a=1.9+k*.5,r2=pr*.62,x=px+Math.cos(a)*r2,y=py+Math.sin(a)*r2,s=Math.min(6,pr*.03);c.fillStyle='#120c08';c.strokeStyle='#f09a3e';c.lineWidth=1;c.beginPath();c.arc(x,y,s,0,7);c.fill();c.stroke()}}
+ c.restore()}
+function defCells(wo){if(wo._dc&&wo._dc.v===wo.def+'|'+wo.bl.length)return wo._dc.s;const D=defOf(wo,wo.pl),want=Math.min(12,D.ll)+D.silo,s=new Map();
+ const cand=wo.fields.map((f,i)=>i).filter(i=>{const f=wo.fields[i];return !f.b&&!f.res&&f.t!=='w'&&f.t!=='l'&&sfNb(i).some(n=>wo.fields[n].b)});
+ const r=rng(wo.id.length*31+7);cand.sort(()=>r()-.5).slice(0,want).forEach((i,k)=>s.set(i,k<Math.min(12,D.ll)?'ll':'silo'));wo._dc={v:wo.def+'|'+wo.bl.length,s};return s}
+const DFSVG={ll:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16l-3-6H7z" class="b"/><path d="M12 14V5" class="g"/><circle cx="12" cy="14" r="3" class="t"/></svg>',silo:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15" rx="8" ry="4" class="b"/><ellipse cx="12" cy="14" rx="5" ry="2.4" class="h"/></svg>'};
+TUT.def={t:'Verteidigung',i:'shield',b:()=>'Verteidigung braucht kein Feld. Auf der Karte zeigt sie sich als Schutzdom, Lichtlanzen am Horizont, Orbitalplattformen und Silos, auf der Oberfläche als Geschützstellungen neben deinen Gebäuden.'};
+
+/* ===== 3D-Makropole: Gebäude als extrudierte Blöcke auf der Kugel, wachsen mit der Stufe, stechen ab einer Höhe durch die Wolken ===== */
+const RHO=360/SFW/Math.sqrt(3);
+/* Bauform je Gebäudeart: cw/ch Mitte (Breite, Höhe), rw/rh Ring, n Seiten, tiers Stufen, sp Spitze */
+const TWK={ad:{cw:.3,ch:1,rw:.17,rh:.5,n:4,tiers:3,sp:1},ps:{cw:.2,ch:1.25,rw:.12,rh:.75,n:6,tiers:2,sp:1},pr:{cw:.34,ch:.7,rw:.2,rh:.45,n:8,tiers:1,sp:0},sk:{cw:.24,ch:1.5,rw:.13,rh:.4,n:4,tiers:3,sp:1},sf:{cw:.36,ch:.75,rw:.18,rh:.6,n:4,tiers:2,sp:0},ag:{cw:.42,ch:.55,rw:.16,rh:.3,n:4,tiers:3,sp:0},mz:{cw:.32,ch:.9,rw:.15,rh:.5,n:6,tiers:3,sp:1},ph:{cw:.18,ch:1.3,rw:.12,rh:.4,n:8,tiers:1,sp:1},wt:{cw:.34,ch:.8,rw:.14,rh:.5,n:6,tiers:2,sp:0},ws:{cw:.4,ch:.6,rw:.2,rh:.4,n:4,tiers:2,sp:0}};
+/* Makropole in Ebenen (Schwarm): Jedes Feld trägt gestufte Terrassen, mit der Stufe werden es mehr und der Bau höher. Nachbarfelder teilen den Boden,
+   Torhäuser stehen auf der Naht. Förderer (Adamant, Psikristall, Promethium) gehen den umgekehrten Weg: Sie fressen sich als Abbaukrater in Ringen in die Tiefe,
+   bei hohen Stufen bis zur Glut. Das eine ist hemmungslose Industrie, das andere schonungslose Ausbeutung. */
+const POLL={ad:.6,pr:1,sf:.8},SMK={pr:'92,80,72',ad:'118,108,96',sf:'112,112,118'},PITGLOW={ad:'255,96,36',pr:'255,170,50',ps:'110,200,255'};
+const wrapLo=d=>((d%360)+540)%360-180;
+const isPit=k=>FOERD.includes(k);
+/* ---- Dreiecksgitter: Jedes Feld zerfällt in 6·NS² kleine Dreiecke. Benachbarte Felder teilen das Gitter. Die Tiefe eines Dreiecks ist sein Abstand zum Rand des ganzen Verbunds,
+   daraus entstehen die Ebenen: bei der Makropole nach oben, beim Tagebau nach unten. Ein Verbund ist immer EIN Bauwerk oder EIN Loch. ---- */
+const NS=5,LS=RHO/NS,LE1=[LS*Math.cos(Math.PI/6),LS*Math.sin(Math.PI/6)],LOFF=600,LM=2048;
+/* Das Gitter schließt sich um den Planeten: 240 Schritte nach Osten sind derselbe Punkt */
+const LPER=SFW*NS*2,vK=(p,q)=>{if(p>=LPER/2){p-=LPER;q+=LPER/2}else if(p<-LPER/2){p+=LPER;q-=LPER/2}return(p+LOFF)*LM+(q+LOFF)},tK=(p,q,t)=>vK(p,q)*2+t;
+const triV=tr=>tr.t?[[tr.p+1,tr.q],[tr.p+1,tr.q+1],[tr.p,tr.q+1]]:[[tr.p,tr.q],[tr.p+1,tr.q],[tr.p,tr.q+1]];
+const triNb=(tr,e)=>tr.t?(e===0?tK(tr.p+1,tr.q,0):e===1?tK(tr.p,tr.q+1,0):tK(tr.p,tr.q,0)):(e===0?tK(tr.p,tr.q-1,1):e===1?tK(tr.p,tr.q,1):tK(tr.p-1,tr.q,1));
+const VNB=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]],VT=[[0,0,0],[-1,0,1],[-1,0,0],[-1,-1,1],[0,-1,0],[0,-1,1]];
+function lattice(cells){const i0=cells[0],lo0=sfLo(i0),la0=sfLa(i0),tri=new Map(),cnt=new Map(),vd=new Map(),cc=new Map(),inH=(a,b)=>Math.max(Math.abs(a),Math.abs(b),Math.abs(a+b))<=NS;
+ cells.forEach(i=>{const P=Math.round(wrapLo(sfLo(i)-lo0)/LE1[0]),Q=Math.round((sfLa(i)-la0-P*LE1[1])/LS);cc.set(i,[P,Q]);
+  for(let a=-NS;a<NS;a++)for(let b=-NS;b<NS;b++){if(inH(a,b)&&inH(a+1,b)&&inH(a,b+1))tri.set(tK(P+a,Q+b,0),{p:P+a,q:Q+b,t:0,i});if(inH(a+1,b)&&inH(a+1,b+1)&&inH(a,b+1))tri.set(tK(P+a,Q+b,1),{p:P+a,q:Q+b,t:1,i})}});
+ tri.forEach(tr=>triV(tr).forEach(v=>{const k=vK(v[0],v[1]);cnt.set(k,(cnt.get(k)||0)+1)}));
+ let fr=[],d=0;cnt.forEach((n,k)=>{if(n<6){vd.set(k,0);fr.push(k)}});
+ while(fr.length){d++;const nx=[];fr.forEach(k=>{const p=Math.floor(k/LM)-LOFF,q=k%LM-LOFF;VNB.forEach(o=>{const k2=vK(p+o[0],q+o[1]);if(cnt.has(k2)&&!vd.has(k2)){vd.set(k2,d);nx.push(k2)}})});fr=nx}
+ tri.forEach(tr=>{const V=triV(tr);tr.m=Math.min(vd.get(vK(V[0][0],V[0][1])),vd.get(vK(V[1][0],V[1][1])),vd.get(vK(V[2][0],V[2][1])))});
+ return {tri,vd,cnt,cc,lo0,la0,pos:(p,q)=>[lo0+p*LE1[0],la0+p*LE1[1]+q*LS]}}
+/* Umriss einer Dreiecksmenge als geschlossene Linienzüge. inside(n): Nachbar gehört zur selben Fläche. wall(n): an dieser Kante steht eine Wand. */
+/* Ecken eines Linienzugs abrunden, wo zwei Wände zusammenstoßen: aus dem Zickzack des Gitters werden runde Terrassen */
+const latLen=(a,b)=>{const dp=b[0]-a[0],dq=b[1]-a[1];return Math.max(Math.abs(dp),Math.abs(dq),Math.abs(dp+dq))||1};
+const latRound=lp=>{const P=lp.pts,W=lp.wl,n=P.length,o=[],w=[];for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c2=P[(i+1)%n],wa=W[(i+n-1)%n],wb=W[i];
+  if(!(wa&&wb)){o.push(b);w.push(wb);continue}
+  const ta=Math.min(.5,.42/latLen(a,b)),tb=Math.min(.5,.42/latLen(b,c2)),A=[b[0]+(a[0]-b[0])*ta,b[1]+(a[1]-b[1])*ta],C=[b[0]+(c2[0]-b[0])*tb,b[1]+(c2[1]-b[1])*tb];
+  o.push(A,[.25*A[0]+.5*b[0]+.25*C[0],.25*A[1]+.5*b[1]+.25*C[1]],C);w.push(1,1,wb)}return{pts:o,wl:w}};
+/* Zähne des Gitters glätten: jeder Wandpunkt rückt zur Mitte seiner Nachbarn, höchstens einen Gitterschritt weit betrachtet */
+const latSmooth=lp=>{const P=lp.pts,W=lp.wl,n=P.length,tw=(b,a)=>{const t=Math.min(1,1/latLen(b,a));return[b[0]+(a[0]-b[0])*t,b[1]+(a[1]-b[1])*t]};
+ return{pts:P.map((b,i)=>{if(!(W[(i+n-1)%n]&&W[i]))return b;const a=tw(b,P[(i+n-1)%n]),c2=tw(b,P[(i+1)%n]);return[.25*a[0]+.5*b[0]+.25*c2[0],.25*a[1]+.5*b[1]+.25*c2[1]]}),wl:W}};
+function latLoops(L,tris,inside,wall){const E=new Map(),loops=[];
+ tris.forEach(tr=>{const V=triV(tr);for(let e=0;e<3;e++){const n=L.tri.get(triNb(tr,e));if(n&&inside(n))continue;const a=V[e],k=vK(a[0],a[1]);let l=E.get(k);if(!l)E.set(k,l=[]);l.push({a,b:V[(e+1)%3],w:wall(n)?1:0})}});
+ E.forEach(list=>{while(list.length){let ed=list.pop(),g=0;const pts=[],wl=[],st=vK(ed.a[0],ed.a[1]);
+   while(ed&&g++<4000){pts.push(ed.a);wl.push(ed.w);const k=vK(ed.b[0],ed.b[1]);if(k===st)break;const nx=E.get(k);ed=nx&&nx.length?nx.pop():null}
+   /* gerade Stücke zusammenfassen */
+   const n=pts.length,P=[],W=[];for(let i=0;i<n;i++){const a=pts[(i+n-1)%n],b=pts[i],c2=pts[(i+1)%n];if((b[0]-a[0])===(c2[0]-b[0])&&(b[1]-a[1])===(c2[1]-b[1])&&wl[(i+n-1)%n]===wl[i])continue;P.push(b);W.push(wl[i])}
+   if(P.length>2)loops.push({pts:P,wl:W})}});
+ return loops}
+const PITC={ad:'#6a5638',ps:'#2f4c66',pr:'#56301a'};
+function city(wo){const key=wo.bl.map(b=>b.id+':'+b.lv+':'+(b.high||0)+':'+b.cells.join('.')).join('|');if(wo._tw&&wo._tw.k===key)return wo._tw;
+ const cb=new Map(),out=[],stains=[],pits=[],pitc=[],cls=[],seen=new Set(),INR=RHO*Math.sqrt(3)/2;
+ wo.bl.forEach(b=>b.cells.forEach((i,ci)=>cb.set(i,{b,main:ci===0})));
+ /* Verbünde: benachbarte Felder derselben Art. Alle Förderer zusammen sind ein Tagebau, alle übrigen Gebäude zusammen eine Makropole. */
+ const gasW=!!(wo.pl&&wo.pl.type==='gas');cb.forEach((v,i)=>{if(seen.has(i))return;const pit=isPit(v.b.k)&&!gasW,c={cells:[],poll:0,pit},st=[i];seen.add(i);while(st.length){const x=st.pop();c.cells.push(x);sfNb(x).forEach(n=>{if(cb.has(n)&&!seen.has(n)&&(isPit(cb.get(n).b.k)&&!gasW)===pit){seen.add(n);st.push(n)}})}cls.push(c)});
+ cls.forEach(c=>{const L=lattice(c.cells),r=rng(c.cells[0]*7+3),nc=c.cells.length;let Ls=0,Lm=0;c.cells.forEach(i=>{const b=cb.get(i).b;Ls+=b.lv;Lm=Math.max(Lm,b.lv);c.poll+=(POLL[b.k]||0)*b.lv});const Lc=(Ls/nc+Lm)/2;
+  const rho=b=>c.pit?Math.min(1,clamp(2+Math.floor(b.lv/2.5),2,9)/NS):Math.min(1,(clamp(1+Math.floor(b.lv/3),1,8)+2*(+b.high||0))/NS);
+  let J=0,top=null,mx=0,my=0;c.cells.forEach(i=>{const q=L.cc.get(i);mx+=q[0]/nc;my+=q[1]/nc});
+  const rhoP=Math.min(1,clamp(2+Math.floor(Lc/2.5),2,9)/NS);
+  /* Tagebau als Trichter: oben folgen die Ringe dem Rand der Felder, nach unten werden sie rund und eng um EINEN tiefsten Punkt */
+  if(c.pit){const ex=(p,q)=>[.866*p,.5*p+q],bdm=new Map();let cen=null,cs=-1e9,mm=1;L.tri.forEach(tr=>triV(tr).forEach(v=>{const k=vK(v[0],v[1]),d=L.vd.get(k);if(d===0)bdm.set(k,ex(v[0],v[1]));else{const sc=d*100-Math.hypot(v[0]-mx,v[1]-my);if(sc>cs){cs=sc;cen=v;mm=d}}}));
+   const bd=[...bdm.values()],ce=cen?ex(cen[0],cen[1]):ex(mx,my);let Ro=1;bd.forEach(q=>{Ro=Math.max(Ro,Math.hypot(q[0]-ce[0],q[1]-ce[1]))});
+   L.tri.forEach(tr=>{const o=tr.t?2/3:1/3,e=ex(tr.p+o,tr.q+o);let dm=1e9;for(const q of bd){const d=(q[0]-e[0])*(q[0]-e[0])+(q[1]-e[1])*(q[1]-e[1]);if(d<dm)dm=d}
+    tr.m2=Math.min(Math.sqrt(dm)/.866,(mm+.6)*Math.pow(Math.max(0,1-Math.hypot(e[0]-ce[0],e[1]-ce[1])/Ro),1.5))})}
+  const byCell=new Map();L.tri.forEach(tr=>{tr.j=Math.floor((c.pit?tr.m2*rhoP:tr.m*rho(cb.get(tr.i).b))+1e-6);if(tr.j>J)J=tr.j;let a=byCell.get(tr.i);if(!a)byCell.set(tr.i,a=[]);a.push(tr)});
+  /* Gipfel bzw. tiefster Punkt: höchste Ebene, möglichst weit innen und nah an der Mitte */
+  L.tri.forEach(tr=>{const s=tr.j*1000+tr.m*10-Math.hypot(tr.p-mx,tr.q-my)*.05;if(!top||s>top.s)top={s,tr}});
+  let vp=top.tr.p,vq=top.tr.q,vdm=-1;triV(top.tr).forEach(v=>{const d=L.vd.get(vK(v[0],v[1]));if(d>vdm){vdm=d;vp=v[0];vq=v[1]}});
+  const ctr=L.pos(vp,vq);c.lo=ctr[0];c.la=ctr[1];c.J=J;
+  const vj=(p,q)=>{let lo=99,hi=0,n=0;VT.forEach(o=>{const t=L.tri.get(tK(p+o[0],q+o[1],o[2]));if(t){n++;if(t.j<lo)lo=t.j;if(t.j>hi)hi=t.j}});return {n,lo,hi}};
+  const own=(p,q)=>{for(const o of VT){const t=L.tri.get(tK(p+o[0],q+o[1],o[2]));if(t)return t.i}return c.cells[0]};
+  const tcen=tr=>L.pos(tr.p+(tr.t?2:1)/3,tr.q+(tr.t?2:1)/3);
+  if(c.pit){
+   const dD=Math.min(.0065+.0006*Lc,.24/Math.max(1,J)),reg=[],rim=[],pcs=[];
+   /* rim: Umriss des ganzen Lochs je Ebene, nur für Linien. reg: dieselbe Fläche Feld für Feld, zum Füllen. Ein Umriss, der um den ganzen Planeten läuft, lässt sich nicht füllen. */
+   for(let j=0;j<=J;j++){const all=[];L.tri.forEach(t=>{if(t.j>=j)all.push(t)});rim.push(latLoops(L,all,n=>n.j>=j,()=>1).map(lp=>pitSub((j?latRound(latSmooth(lp)):lp).pts.map(v=>L.pos(v[0],v[1])))))}
+   byCell.forEach((list,i)=>{const bl=cb.get(i).b,jm=list.reduce((a,t)=>Math.max(a,t.j),0),tiers=[];pitc.push([sfLo(i),sfLa(i)]);
+    for(let j=1;j<=jm;j++)tiers.push(latLoops(L,list.filter(t=>t.j>=j),n=>n.i===i&&n.j>=j,n=>!n||n.j<j).map(latSmooth).map(latRound).map(lp=>({pts:lp.pts.map(v=>L.pos(v[0],v[1])),wl:lp.wl})));
+    pcs.push({i,k:bl.k,L:bl.lv,tiers,hex:latLoops(L,list,n=>n.i===i,()=>1).map(lp=>lp.pts.map(v=>L.pos(v[0],v[1])))});
+    const C0=L.pos(...L.cc.get(i));stains.push({x:C0[0],y:C0[1],r:RHO*(1.4+.04*Math.min(bl.lv,20)),a:Math.min(.5,.18+.014*bl.lv),c:'30,20,12'});
+    sfNb(i).forEach(n2=>{if(!cb.has(n2)&&wo.fields&&wo.fields[n2]&&wo.fields[n2].t==='w'&&r()<.7){const dx=wrapLo(sfLo(n2)-sfLo(i)),dy=sfLa(n2)-sfLa(i);stains.push({x:C0[0]+dx*.72,y:C0[1]+dy*.72,r:RHO*.8,a:.38,c:'74,92,34'})}});
+    /* Schlot oder Fackel am Rand des Feldes */
+    if(SMK[bl.k]&&bl.lv>=4&&cb.get(i).main){const rim=list.filter(t=>t.m===0&&t.j===0);if(rim.length){const tr=rim[Math.floor(r()*rim.length)],P=tcen(tr);out.push({i,bl,x:P[0],y:P[1],r:LS*.24,sides:8,rot:0,h0:0,h1:.016+bl.lv*.0016,tiers:1,spire:0,sh:1,smoke:bl.k,small:1})}}});
+   /* Fördertürme auf den Ecken des Randes */
+   L.cnt.forEach((n,k)=>{if(n>2||r()>.5)return;const p=Math.floor(k/LM)-LOFF,q=k%LM-LOFF,P=L.pos(p,q),i=own(p,q),bl=cb.get(i).b,C0=L.pos(...L.cc.get(i));
+    out.push({i,bl,x:P[0]+wrapLo(C0[0]-P[0])*.1,y:P[1]+(C0[1]-P[1])*.1,r:LS*.34,sides:4,rot:r()*1.5,h0:0,h1:.014+bl.lv*.0018,tiers:2,spire:1,sh:.9+.2*r(),small:1,col:'#3a3029'})});
+   for(let j=0;j<=J;j++){const a=[];pcs.forEach(pc=>{if(!j)pc.hex.forEach(l=>a.push(l));else if(pc.tiers[j-1])pc.tiers[j-1].forEach(l=>a.push(l.pts))});reg.push(a)}
+   const kd=cb.get(top.tr.i).b.k,D=J*dD;
+   pits.push({i:c.cells[0],x:c.lo,y:c.la,J,dD,D,reg,rim,cells:pcs,n:nc,L:Lm,glow:PITGLOW[kd]||PITGLOW.ad,hot:clamp((D-.035)/.08,0,1)});return}
+  /* ---- Makropole ---- */
+  const z0=.007+.0004*Lc,dh=Math.min(.012+.0011*Lc,.3/Math.max(1,J)),zt=j=>z0+j*dh,used=new Set();
+  byCell.forEach((list,i)=>{const bl=cb.get(i).b,PQ=L.cc.get(i),C0=L.pos(PQ[0],PQ[1]),tint=BCOL[bl.k]||'#c9a24a',jm=list.reduce((a,t)=>Math.max(a,t.j),0);
+   for(let j=0;j<=jm;j++)latLoops(L,list.filter(t=>t.j>=j),n=>n.i===i&&n.j>=j,n=>!n||n.j<j).forEach(lp=>out.push({i,bl,x:C0[0],y:C0[1],pts:lp.pts.map(v=>{const P=L.pos(v[0],v[1]);return [P[0]-C0[0],P[1]-C0[1]]}),wl:lp.wl,h0:j?zt(j-1):0,h1:zt(j),tiers:1,spire:0,plinth:j===0,tj:j,sh:.9+.025*j,col:mixHex(j%2?'#262220':'#2f2a26',tint,j%2?.07:.15)}));
+   if(POLL[bl.k])stains.push({x:C0[0],y:C0[1],r:RHO*(1.25+.03*Math.min(bl.lv,20)),a:Math.min(.42,.14+.012*bl.lv),c:'38,28,16'})});
+  const tower=(p,q,rr,h,o)=>{const P=L.pos(p,q),V=vj(Math.round(p),Math.round(q)),i=own(Math.round(p),Math.round(q));out.push(Object.assign({i,bl:cb.get(i).b,x:P[0],y:P[1],r:rr,sides:4,rot:Math.PI/4,h0:zt(V.lo),h1:zt(V.lo)+h,tiers:1,spire:0,sh:.9+.2*r()},o))};
+  /* Krone auf dem Gipfel: die große Spitze des ganzen Bauwerks, flankiert von Fialen */
+  const crown=nc>=3||J>=3;
+  if(crown){const hc=Math.min(.2,.04+.009*Lm+.012*Math.sqrt(nc)),bk=cb.get(own(vp,vq)).b.k,K=TWK[bk]||TWK.sk;used.add(vK(vp,vq));
+   tower(vp,vq,LS*1.2,hc,{sides:K.n===4?4:8,rot:Math.PI/(K.n===4?4:8),tiers:4,spire:1,big:1,col:mixHex('#3a322b','#c9a24a',.34)});
+   VNB.forEach((o,k)=>{if(L.cnt.get(vK(vp+o[0]*2,vq+o[1]*2))===6)tower(vp+o[0]*2,vq+o[1]*2,LS*.3,hc*(.42+.16*(k%2)),{rot:k,tiers:2,spire:1,col:'#3b332c'})})}
+  /* Je Gebäude ein Wahrzeichen auf seinem Hauptfeld: daran erkennt man den Distrikt */
+  byCell.forEach((list,i)=>{const v=cb.get(i),bl=v.b,K=TWK[bl.k]||TWK.ad,PQ=L.cc.get(i),tint=BCOL[bl.k]||'#c9a24a',Lv=bl.lv;
+   if(!used.has(vK(PQ[0],PQ[1]))){const f=v.main?1:.6;tower(PQ[0],PQ[1],LS*(v.main?.82:.56)*(K.n===4?1:.92),(.02+.0075*Lv)*K.ch*(1+.3*(+bl.high||0))*f,{sides:K.n,rot:Math.PI/K.n,tiers:v.main?K.tiers:2,spire:K.sp,big:v.main?1:0,small:v.main?0:1,col:mixHex('#3a322b',tint,.42)})}
+   /* Türme auf den Terrassen */
+   const N=3+Math.min(7,Math.floor(Lv/2.5));for(let k=0,tries=0;k<N&&tries<40;tries++){const tr=list[Math.floor(r()*list.length)];if(Math.max(Math.abs(tr.p-PQ[0]),Math.abs(tr.q-PQ[1]))<2||tr.u)continue;tr.u=1;k++;const P=tcen(tr);
+    out.push({i,bl,x:P[0],y:P[1],r:LS*(.2+.09*r()),sides:r()<.3?8:4,rot:r()*1.5,h0:zt(tr.j),h1:zt(tr.j)+dh*(.5+1.2*r()),tiers:1+(r()<.4?1:0),spire:r()<.5?1:0,sh:.86+.26*r(),small:1})}
+   /* Schlot der Schmiede */
+   if(SMK[bl.k]&&v.main&&Lv>=3){const cand=list.filter(t=>t.m===1&&!t.u);if(cand.length){const tr=cand[Math.floor(r()*cand.length)],P=tcen(tr);tr.u=1;out.push({i,bl,x:P[0],y:P[1],r:LS*.2,sides:8,rot:0,h0:zt(tr.j),h1:zt(tr.j)+dh*2+.012,tiers:1,spire:0,sh:1,smoke:bl.k,small:1})}}});
+  /* Bastionen mit Geschütz auf den Außenecken, Fialen auf den Kanten der Ebenen */
+  L.cnt.forEach((n,k)=>{const p=Math.floor(k/LM)-LOFF,q=k%LM-LOFF;
+   if(n<=2){if(r()>.75)return;const P=L.pos(p,q),i=own(p,q),C0=L.pos(...L.cc.get(i)),dx=wrapLo(P[0]-C0[0]),dy=P[1]-C0[1],dl=Math.hypot(dx,dy)||1;
+    out.push({i,bl:cb.get(i).b,x:P[0]-dx*.06,y:P[1]-dy*.06,r:LS*.46,sides:8,rot:0,h0:0,h1:zt(0)+.006+.0003*Lc,tiers:1,spire:0,sh:1,small:1,col:'#2c2723',gun:[dx/dl*LS*1.15,dy/dl*LS*1.15]})}
+   else if(n===6&&!used.has(k)){const V=vj(p,q);if(V.hi>V.lo&&r()<.2)out.push({i:own(p,q),bl:cb.get(own(p,q)).b,x:L.pos(p,q)[0],y:L.pos(p,q)[1],r:LS*.17,sides:4,rot:r()*1.5,h0:zt(V.hi),h1:zt(V.hi)+dh*(.8+.9*r()),tiers:1,spire:1,sh:1,small:1,col:'#3b332c'})}})});
+ const tot=wo.bl.reduce((a,b)=>a+b.lv*b.cells.length,0),NF=(wo.fields&&wo.fields.length)||SFW*SFH;
+ return wo._tw={k:key,v:out,cls,stains,pits,pitc,built:cb,smoke:out.filter(t=>t.smoke),poll:cls.reduce((a,c)=>a+c.poll,0),waste:clamp(tot/(NF*11),0,1)}}
+const twrs=wo=>city(wo).v;
+const pollPct=wo=>{const p=city(wo).poll;return Math.round(100*p/(p+60))};
+/* Tagebau zeichnen: EIN Loch je Verbund. Von oben nach unten schneidet jede Ebene die nächste aus, sichtbar bleibt die ferne Wand, die nahe verdeckt der Rand.
+   Wände und Sohlen tragen die Farbe des Rohstoffs, der auf dem Feld abgebaut wird. */
+/* lange gerade Ränder in kurze Stücke teilen, damit sie der Kugel folgen */
+const pitSub=P=>{const o=[],n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],dl=wrapLo(b[0]-a[0]),m=Math.ceil(Math.hypot(dl,b[1]-a[1])/5);for(let k=0;k<m;k++)o.push([a[0]+dl*k/m,a[1]+(b[1]-a[1])*k/m])}return o};
+function drawPits(c,proj,pits,t,simple,O){pits.forEach(p=>{const C=proj(p.x,p.y,1);
+  /* Punkte hinter dem Horizont wandern auf den Rand der Scheibe, sonst klappt die Rückseite nach vorn */
+  const lp=(L,k)=>{let v=0;const A=L.map(q=>{const P=proj(q[0],q[1],k);if(P[2]>0)v=1;else if(O){const dx=P[0]-O[0],dy=P[1]-O[1],d=Math.hypot(dx,dy)||1,R=O[2]*k;return[O[0]+dx/d*R,O[1]+dy/d*R,0]}return P});A.v=v;return A};
+  let g=0;p.reg[0].forEach(L=>L.forEach(q=>{const z=proj(q[0],q[1],1)[2];if(z>g)g=z}));if(g<=.02)return;g=O?Math.max(limbG(C[2]),limbG(g)*.6):limbG(C[2]);if(g<=0)return;
+  const path=P=>{P.forEach((q,n)=>n?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()},paths=(LL,k)=>{c.beginPath();LL.forEach(L=>{const P=lp(L,k);if(P.v)path(P)})},line=(LL,k)=>{c.beginPath();LL.forEach(L=>{const P=lp(L,k);if(!P.v)return;let on=0;P.forEach((q,n)=>{const b=P[(n+1)%P.length];if(q[2]>0&&b[2]>0){if(!on)c.moveTo(q[0],q[1]);c.lineTo(b[0],b[1]);on=1}else on=0})});c.stroke()};
+  if(simple===2){(p.reg[1]||[]).forEach(L=>{const P=lp(L,1);if(P.v)path(P)});return}
+  c.save();if(!simple)c.globalAlpha=Math.min(1,g*1.4);
+  if(simple){/* weicher Brandfleck je Feld statt eines Sechsecks */p.cells.forEach(pc=>{const lo=sfLo(pc.i),la=sfLa(pc.i),q=proj(lo,la,1);if(q[2]<=0)return;const e=proj(lo+RHO,la,1),e2=proj(lo,la+RHO,1),rr=Math.max(Math.hypot(e[0]-q[0],e[1]-q[1]),Math.hypot(e2[0]-q[0],e2[1]-q[1]))+1,ng=O?clamp((Math.hypot(q[0]-O[0]+.3*O[2],q[1]-O[1]+.35*O[2])/O[2]-.55)/.6,0,1):0,a=clamp(.1+.07*pc.L,.1,.85)*(1-ng),gr=c.createRadialGradient(q[0],q[1],rr*.3,q[0],q[1],rr);gr.addColorStop(0,`rgba(52,37,26,${a})`);gr.addColorStop(1,'rgba(52,37,26,0)');c.fillStyle=gr;c.beginPath();c.arc(q[0],q[1],rr,0,7);c.fill()});const J=p.J,st=Math.max(1,Math.ceil(J/5));for(let j=1;j<=J;j+=st){paths(p.reg[j],1);c.fillStyle=shadeC('#4a3424',Math.max(.07,.8*Math.pow(1-j/Math.max(J+1,9),1.5)));c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.6;line(p.rim[j],1)}
+   if(J>=2&&O){const sh=O[2]*.0035*Math.min(J,9);c.save();paths(p.reg[1],1);c.clip();c.beginPath();c.rect(O[0]-O[2]*1.3,O[1]-O[2]*1.3,O[2]*2.6,O[2]*2.6);p.reg[1].forEach(L=>{const P=lp(L,1);if(P.v){P.forEach((q,n)=>n?c.lineTo(q[0]+sh*.62,q[1]+sh*.78):c.moveTo(q[0]+sh*.62,q[1]+sh*.78));c.closePath()}});c.fillStyle='rgba(0,0,0,.4)';c.fill('evenodd');c.restore()}
+   if(p.hot>0){const e=proj(p.x+RHO*(.5+.12*p.J),p.y,1),rr=Math.hypot(e[0]-C[0],e[1]-C[1])+1,gr=c.createRadialGradient(C[0],C[1],0,C[0],C[1],rr);gr.addColorStop(0,`rgba(255,214,150,${.9*p.hot})`);gr.addColorStop(.22,`rgba(${p.hot>.55?'255,110,36':p.glow},${.6*p.hot})`);gr.addColorStop(.6,`rgba(${p.hot>.55?'255,110,36':p.glow},0)`);c.fillStyle=gr;c.beginPath();c.arc(C[0],C[1],rr*.6,0,7);c.fill()}
+   c.restore();return}
+  /* verbrannter Rand */
+  p.cells.forEach(pc=>{paths(pc.hex,1);c.fillStyle=`rgba(34,25,18,${clamp(.12+.08*pc.L,.12,1)})`;c.fill()});if(p.L>=4){c.strokeStyle='rgba(0,0,0,.55)';c.lineWidth=.7;line(p.rim[0],1)}
+  const D=p.dD*g,J=p.J,BB=[],cg=p.hot>.55?'255,110,36':p.glow;p.reg[J].forEach(L=>lp(L,1-D*J).forEach(q=>BB.push(q)));const W0=proj(p.x,p.y,1),W1=proj(p.x,p.y,1-D),wh=Math.hypot(W1[0]-W0[0],W1[1]-W0[1]);let bx=0,by=0;BB.forEach(q=>{bx+=q[0]/BB.length;by+=q[1]/BB.length});const rB=Math.max(3,BB.reduce((a,q)=>Math.max(a,Math.hypot(q[0]-bx,q[1]-by)),0)),pu=.85+.15*Math.sin(t*2.2+p.i);
+  for(let j=1;j<=J;j++){const k0=1-D*(j-1),k1=1-D*j,u=j/Math.max(J+1,9),dk=Math.max(.13,Math.pow(1-u,1.1)),heat=p.hot*Math.pow(j/J,1.6);
+   paths(p.reg[j],k0);c.clip();
+   p.cells.forEach(pc=>{const T=pc.tiers[j-1];if(!T)return;const base=mixHex(mixHex('#6a543a',PITC[pc.k]||PITC.ad,.7*(1-u)),'#7a1c0a',heat*.75),fl=(.72+.45*Math.pow(1-u,4))*dk,lamp=pc.k==='ps'?'rgba(140,215,255,.95)':pc.k==='pr'?'rgba(255,150,60,.95)':'rgba(255,220,160,.85)';
+    T.forEach((L,li)=>{const P0=lp(L.pts,k0),P1=lp(L.pts,k1),n=P0.length;let ar=0;for(let e=0;e<n;e++){const a=P0[e],b=P0[(e+1)%n];ar+=a[0]*b[1]-b[0]*a[1]}const sg=ar>0?1:-1;
+     /* Sohle dieser Ebene */
+     c.beginPath();path(P1);c.fillStyle=shadeC(base,fl);c.fill();c.strokeStyle=shadeC(base,fl);c.lineWidth=.8;c.stroke();
+     for(let e=0;e<n;e++){if(!L.wl[e])continue;const A=P0[e],B=P0[(e+1)%n],A1=P1[e],B1=P1[(e+1)%n],dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1,nx=-dy*sg/len;
+      c.fillStyle=shadeC(base,clamp(.6-.42*nx,.2,1.1)*dk);c.beginPath();path([A,B,B1,A1]);c.fill();
+      const fh=Math.hypot(A1[0]-A[0],A1[1]-A[1]);if(fh<2.5)continue;
+      /* Schichtlinie, Kante der Sohle, Lampen der Schichtarbeiter */
+      c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.5;c.beginPath();c.moveTo((A[0]+A1[0])/2,(A[1]+A1[1])/2);c.lineTo((B[0]+B1[0])/2,(B[1]+B1[1])/2);c.stroke();
+      c.strokeStyle='rgba(0,0,0,.55)';c.beginPath();c.moveTo(A1[0],A1[1]);c.lineTo(B1[0],B1[1]);c.stroke();
+      const rr=rng(pc.i*13+j*7+e*3+li),m=Math.min(5,Math.floor(len/9));for(let q=0;q<m;q++){if(rr()>.5)continue;const u=(q+.3+.4*rr())/m,w=.25+.55*rr();c.fillStyle=lamp;c.fillRect(A[0]+dx*u+(A1[0]-A[0])*w-.7,A[1]+dy*u+(A1[1]-A[1])*w-.7,1.4,1.4)}}})})
+   /* Schlagschatten: der Rand oben links wirft Schatten auf die Sohle, tiefer immer weiter */
+   if(wh>.8){const sh=wh*(1.1+.5*(j-1)),sx=sh*.62,sy=sh*.78;c.beginPath();if(O)c.rect(O[0]-O[2]*1.3,O[1]-O[2]*1.3,O[2]*2.6,O[2]*2.6);else c.rect(-1e4,-1e4,2e4,2e4);p.reg[j].forEach(L=>{const P=lp(L,k1);if(P.v){P.forEach((q,n)=>n?c.lineTo(q[0]+sx,q[1]+sy):c.moveTo(q[0]+sx,q[1]+sy));c.closePath()}});c.fillStyle='rgba(0,0,0,.3)';c.fill('evenodd')}
+   if(p.hot>0&&j<J&&j>=J-3){const rr=rB*(1.6+1.1*(J-j)),gr=c.createRadialGradient(bx,by,rB*.3,bx,by,rr);gr.addColorStop(0,`rgba(${cg},${.3*p.hot*pu})`);gr.addColorStop(1,`rgba(${cg},0)`);c.fillStyle=gr;c.beginPath();c.arc(bx,by,rr,0,7);c.fill()}}
+  /* Grund: Dunkel, ab einer gewissen Tiefe Glut, bei den tiefsten Löchern der Blick in den Kern */
+  if(J>=4){const gr=c.createRadialGradient(bx,by,0,bx,by,rB*1.5);gr.addColorStop(0,`rgba(0,0,0,${Math.min(.8,.07*J)})`);gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.beginPath();c.arc(bx,by,rB*1.5,0,7);c.fill()}
+  if(p.hot>0){const gr=c.createRadialGradient(bx,by,0,bx,by,rB*1.15);gr.addColorStop(0,`rgba(255,244,205,${.95*p.hot*pu})`);gr.addColorStop(.3,`rgba(${cg},${(.45+.5*p.hot)*pu})`);gr.addColorStop(.75,`rgba(120,20,6,${.75*p.hot})`);gr.addColorStop(1,'rgba(40,6,2,0)');c.fillStyle=gr;c.beginPath();c.arc(bx,by,rB*1.15,0,7);c.fill();
+   const gl=c.createRadialGradient(bx,by,0,bx,by,rB*5);gl.addColorStop(0,`rgba(${cg},${.34*p.hot*pu})`);gl.addColorStop(1,`rgba(${cg},0)`);c.fillStyle=gl;c.fillRect(bx-rB*5,by-rB*5,rB*10,rB*10)}
+  c.restore()})}
+const shadeC=(hex,s,a=1)=>{const n=parseInt(hex.slice(1),16),R=(n>>16)&255,G=(n>>8)&255,B=n&255;return `rgba(${Math.min(255,Math.round(R*s))},${Math.min(255,Math.round(G*s))},${Math.min(255,Math.round(B*s))},${a})`};
+const mixHex=(a,b,t)=>{const p=x=>parseInt(x.slice(1),16),A=p(a),B=p(b);const ch=s=>Math.round(((A>>s)&255)*(1-t)+((B>>s)&255)*t);return '#'+[16,8,0].map(s=>ch(s).toString(16).padStart(2,'0')).join('')};
+/* Rand: Gebäude wachsen zwischen z=.18 (dort endet ihr Feld) und .4 aus dem Boden, statt aufzuploppen */
+const limbG=z=>{const u=clamp((z-.18)/.22,0,1);return u*u*(3-2*u)};
+function draw3D(c,proj,list,opt){const cut=opt.cut||0,items=[],rd=Math.PI/180,cyc={},O=opt.o||[500,500,500],FX=O[0],FY=O[1]+.72*O[2];
+ const poly=(tw,sc,k)=>{if(tw.pts)return tw.pts.map(p=>proj(tw.x+p[0]*sc,tw.y+p[1]*sc,k));const o=[];for(let j=0;j<tw.sides;j++){const a=tw.rot+j*2*Math.PI/tw.sides;o.push(proj(tw.x+Math.cos(a)*tw.r*sc,tw.y+Math.sin(a)*tw.r*sc,k))}return o};
+ const path=P=>{c.beginPath();P.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath()};
+ /* Kahler Planet: Mit dem Ausbau trocknen Meere aus und das Land verödet */
+ if(opt.waste&&opt.waste.E>.04&&!cut){const E=opt.waste.E,rd2=Math.PI/180;c.fillStyle=`rgba(82,62,44,${Math.min(.78,E*.85)})`;for(let i=0;i<SFW*SFH;i++){if(opt.waste.built.has(i))continue;const lo=sfLo(i),la=sfLa(i),m=proj(lo,la,1);if(m[2]<.18)continue;c.beginPath();for(let q=0;q<6;q++){const a2=(270+q*60)*rd2,P=proj(lo+RHO*Math.cos(a2)*.985,la+RHO*Math.sin(a2)*.985,1);q?c.lineTo(P[0],P[1]):c.moveTo(P[0],P[1])}c.closePath();c.fill()}}
+ /* Verschmutzung: Ruß um die Industrie, Giftfahnen im Meer */
+ if(opt.stains&&!cut)opt.stains.forEach(s=>{const q=proj(s.x,s.y,1),g=limbG(q[2]);if(g<=0)return;const e1=proj(s.x+s.r,s.y,1),e2=proj(s.x,s.y+s.r,1),rx=Math.hypot(e1[0]-q[0],e1[1]-q[1])||1,ry=Math.hypot(e2[0]-q[0],e2[1]-q[1]);
+  c.save();c.translate(q[0],q[1]);c.scale(1,ry/rx);const gr=c.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,`rgba(${s.c},${s.a*g})`);gr.addColorStop(.55,`rgba(${s.c},${s.a*g*.6})`);gr.addColorStop(1,`rgba(${s.c},0)`);c.fillStyle=gr;c.beginPath();c.arc(0,0,rx,0,7);c.fill();c.restore()});
+ if(opt.pits&&!cut)drawPits(c,proj,opt.pits,opt.t||0,false,opt.o);
+ /* Reihenfolge: Die Bauten kippen vom Punkt F unten in der Scheibe weg. Was weiter von F liegt, wird zuerst gemalt, Feld für Feld, darin Ebene für Ebene, dann die Türme. */
+ const cellD=i=>{let v=cyc[i];if(v===undefined){const q=proj(sfLo(i),sfLa(i),1);v=cyc[i]=-Math.hypot(q[0]-FX,q[1]-FY)}return v};
+ list.forEach(tw=>{if(opt.lod&&tw.small)return;const C=proj(tw.x,tw.y,1),g=limbG(C[2]);if(g<=0)return;if(tw.h1*g<=cut)return;
+  const base=tw.col||mixHex('#352e28',BCOL[tw.bl.k]||'#c9a24a',.28),zc=cellD(tw.i);
+  if(!cut&&tw.plinth){/* Schlagschatten des Sockels */const P=poly(tw,1,1);c.fillStyle=`rgba(0,0,0,${.3*g})`;path(P.map(p=>[p[0]+3,p[1]+4]));c.fill()}
+  for(let j=0;j<tw.tiers;j++){let a=(tw.h0+(tw.h1-tw.h0)*j/tw.tiers)*g,b=(tw.h0+(tw.h1-tw.h0)*(j+1)/tw.tiers)*g;if(b<=cut)continue;a=Math.max(a,cut);
+   items.push({tw,a,b,sc:1-j*.22,z:tw.wl?(tw.plinth?-1e5+zc:zc+tw.tj*.01):zc+.5-Math.hypot(C[0]-FX,C[1]-FY)*1e-4+j*1e-5,base,roof:tw.wl?base:mixHex(base,BCOL[tw.bl.k]||'#c9a24a',.3),g,sp:tw.spire&&j===tw.tiers-1})}});
+ items.sort((p,q)=>p.z-q.z);c.lineJoin='round';
+ /* sichtbar ist eine Wand, wenn ihre Außenseite gegen die Auftragsrichtung zeigt; der Rest liegt unter dem Deckel */
+ const walls=(wl,P0,P1,fn)=>{const n=P0.length;let ar=0;for(let e=0;e<n;e++){const A=P0[e],B=P0[(e+1)%n];ar+=A[0]*B[1]-B[0]*A[1]}const sg=ar>0?1:-1;
+  for(let e=0;e<n;e++){if(wl&&!wl[e])continue;const f=(e+1)%n,A=P0[e],B=P0[f],nx=(B[1]-A[1])*sg,ny=-(B[0]-A[0])*sg,dx=P1[e][0]-A[0]+P1[f][0]-B[0],dy=P1[e][1]-A[1]+P1[f][1]-B[1];if(nx*dx+ny*dy>=0)continue;fn(e,f,A,B,clamp(.62-.34*nx/(Math.hypot(nx,ny)||1),.3,1))}};
+ items.forEach(it=>{const tw=it.tw,P0=poly(tw,it.sc,1+it.a),P1=poly(tw,it.sc,1+it.b);c.globalAlpha=Math.min(1,it.g*1.4);
+  walls(tw.wl,P0,P1,(e,f,A,B,s)=>{const A1=P1[e],B1=P1[f];c.fillStyle=shadeC(it.base,s*tw.sh);path([A,B,B1,A1]);c.fill();c.strokeStyle='rgba(0,0,0,.4)';c.lineWidth=.5;c.stroke();
+   const fw=Math.hypot(B[0]-A[0],B[1]-A[1]),fh=Math.hypot(A1[0]-A[0],A1[1]-A[1]);
+   if(tw.wl&&opt.win&&fw>12&&fh>5){/* Strebepfeiler */c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=1;c.beginPath();const m=Math.min(14,Math.floor(fw/8));for(let q=1;q<m;q++){const u=q/m;c.moveTo(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u);c.lineTo(A1[0]+(B1[0]-A1[0])*u,A1[1]+(B1[1]-A1[1])*u)}c.stroke()}
+   if(opt.win&&fw>6&&fh>9){const r=rng(tw.i*31+e*7+Math.abs(Math.round(tw.x*90+tw.y*50))+Math.round(it.sc*10)+(tw.tj||0)*5),cols=Math.min(tw.wl?12:4,Math.floor(fw/4.5)),rows=Math.min(10,Math.floor(fh/5.5));
+     for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){if(r()>.4)continue;const u=(x+.5)/cols,v=(y+.6)/rows,X=A[0]+(B[0]-A[0])*u,Y=A[1]+(B[1]-A[1])*u,X2=A1[0]+(B1[0]-A1[0])*u,Y2=A1[1]+(B1[1]-A1[1])*u;
+      c.fillStyle=r()<.82?'rgba(255,196,110,.9)':'rgba(255,90,60,.9)';c.fillRect(X+(X2-X)*v-.7,Y+(Y2-Y)*v-.9,1.4,1.8)}}
+   if(tw.wl&&fw>5){/* Zinnen */c.strokeStyle=opt.win?'rgba(214,176,112,.55)':'rgba(0,0,0,.5)';c.lineWidth=opt.win?1.2:.6;if(opt.win)c.setLineDash([2.4,2.4]);c.beginPath();c.moveTo(A1[0],A1[1]);c.lineTo(B1[0],B1[1]);c.stroke();c.setLineDash([])}});
+  const rf=tw.wl?shadeC(it.roof,(tw.plinth?.9:1.02)*tw.sh):tw.smoke?'#1c1612':shadeC(it.roof,1.12*tw.sh);c.fillStyle=rf;path(P1);c.fill();
+  if(tw.wl){c.strokeStyle=rf;c.lineWidth=.9;c.stroke()}else{c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=.6;c.stroke()}
+  if(tw.gun){const T0=proj(tw.x,tw.y,1+it.b),T1=proj(tw.x+tw.gun[0],tw.y+tw.gun[1],1+it.b+.002);c.strokeStyle='#0f0c0a';c.lineWidth=2.2;c.lineCap='round';c.beginPath();c.moveTo(T0[0],T0[1]);c.lineTo(T1[0],T1[1]);c.stroke();c.lineCap='butt';c.fillStyle='#4a4038';c.beginPath();c.arc(T0[0],T0[1],1.6,0,7);c.fill()}
+  if(it.sp){const T=proj(tw.x,tw.y,1+it.b+(it.b-it.a)*(tw.big?1.25:.9)),PT=P1.map(()=>T);
+   walls(null,P1,PT,(e,f,A,B,s)=>{c.fillStyle=shadeC(it.roof,s*.95*tw.sh);path([A,B,T]);c.fill()});
+   c.fillStyle=opt.blink?'rgba(255,70,50,.95)':'rgba(255,170,100,.9)';c.beginPath();c.arc(T[0],T[1],Math.max(.8,(opt.dot||1.2)*(tw.big?1.3:.8)),0,7);c.fill()}});c.globalAlpha=1}
+/* Eine Drehung für Karte und Bauansicht: Die Karte dreht weiter, beim Hineinzoomen läuft die Drehung aus, beim Hinauszoomen setzt sie am selben Winkel wieder ein */
+const spinAuto=(wo,t)=>S.anim&&wo.pl?-(t*360/(TYPES[wo.pl.type].turn/6)):0;
+function spinOf(wo,t){if(SF.vis&&SF.wid===wo.id)return {rot:SFR.rot,tilt:SFR.tilt};const k=wo._spT!==undefined?Math.exp(-(t-wo._spT)/1.2):0;return {rot:(wo._spOff||0)+spinAuto(wo,t),tilt:-8+((wo._spTilt===undefined?-8:wo._spTilt)+8)*k}}
+function spinKeep(wo,t){if(!wo||!wo.pl||wo.isMoon)return;wo._spOff=SFR.rot-spinAuto(wo,t);wo._spTilt=SFR.tilt;wo._spT=t}
+const LIFT=1.05;
+/* Bauansicht: Leinwand über den Feldern */
+let sf3T=0,sf3Q=0;
+function sf3d(hq){const bd=$('#sf-board'),wo=sfWo();if(!bd||!wo)return;const now=performance.now(),moving=!hq&&now-sf3T<120;sf3T=now;clearTimeout(sf3Q);if(moving)sf3Q=setTimeout(()=>sf3d(true),160);let cv=$('#sf-3d');if(!cv||cv.parentNode!==bd){if(cv)cv.remove();cv=document.createElement('canvas');cv.id='sf-3d';bd.appendChild(cv)}
+ const s=Math.max(.5,Math.round(Math.min(moving?QL.t.mv:QL.t.sf,SFR.s*(window.devicePixelRatio||1))*4)/4),px=Math.round(1000*s);/* Stufen von 0,25, sonst legt jeder Zoomschritt die Leinwand neu an */if(cv.width!==px){cv.width=px;cv.height=px}const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,px,px);c.setTransform(s,0,0,s,0,0);
+ const r=Math.PI/180,ct=Math.cos(SFR.tilt*r),st=Math.sin(SFR.tilt*r),R=500;
+ const proj=(lo,la,k)=>{const l2=(lo+SFR.rot)*r,a=la*r,x=Math.cos(a)*Math.sin(l2),y=Math.sin(a),z=Math.cos(a)*Math.cos(l2),zz=-y*st+z*ct;return[R+R*k*x,R+R*k*(y*ct+z*st)-(k-1)*R*LIFT*Math.max(0,zz),zz]};
+ cv.style.opacity=S.sfp?.3:1;{const C=city(wo);draw3D(c,proj,C.v,{o:[R,R,R],win:!moving&&QL.lvl<2,dot:2,stains:C.stains,pits:C.pits,t:S.anim?performance.now()/1000:0,lod:(moving||QL.lvl>=2)&&C.v.length>1400,waste:{E:C.waste,built:C.built}})}}
+/* Karte: Wolkendecke, darüber nur was hoch genug gebaut ist */
+const CLOUD_H=.09,MAPH=.55; /* auf der Karte sind die Bauten flacher, damit der Schild sie umschließt */
+drawIndustry=function(c,px,py,pr,wo,t){const sp=spinOf(wo,t),rot=sp.rot,r=Math.PI/180,ti=sp.tilt*r,ct=Math.cos(ti),st=Math.sin(ti),fade=SF.vis&&SF.wid===wo.id?1-clamp((+$('#surf').style.opacity||0)/.75,0,1):1;
+ const proj=(lo,la,k)=>{const l2=(lo+rot)*r,a=la*r,x=Math.cos(a)*Math.sin(l2),y=Math.sin(a),z=Math.cos(a)*Math.cos(l2),zz=-y*st+z*ct;return[px+pr*k*x,py+pr*k*(y*ct+z*st)-(k-1)*pr*LIFT*Math.max(0,zz),zz]};
+ if(fade<=0)return;c.save();c.globalAlpha=fade;c.beginPath();c.arc(px,py,pr*1.2,0,7);c.clip();
+ const CY=city(wo),E=CY.waste;
+ /* Kahler Planet: Je weiter der Ausbau, desto mehr verödet die Oberfläche */
+ if(E>.04){c.fillStyle=`rgba(84,62,44,${Math.min(.8,E*.85)})`;c.beginPath();c.arc(px,py,pr,0,7);c.fill()}
+ /* Abbaukrater: dunkle Narben, bei hohen Stufen mit Glut */
+ if(pr>60){const O=[px,py,pr],tp=wo.pl.type,T=TYPES[tp];c.save();c.beginPath();c.arc(px,py,pr,0,7);c.clip();drawPits(c,proj,CY.pits,t,true,O);
+  /* Die Löcher liegen auf dem Boden: Wolkendecke und Nachtseite gehen darüber hinweg */
+  c.beginPath();drawPits(c,proj,CY.pits,t,2,O);c.clip();const w=pr*4,h=pr*2,ci=texImg(tp,1);if(ci.complete&&ci.naturalWidth){c.globalAlpha=fade*.26;const off=S.anim?(t*w/(T.drift/6))%w:0;c.drawImage(ci,px-pr-off,py-pr,w,h);c.drawImage(ci,px-pr-off+w,py-pr,w,h);c.globalAlpha=fade}
+  const gr=c.createRadialGradient(px-pr*.3,py-pr*.35,pr*.1,px,py,pr);gr.addColorStop(0,'rgba(255,255,255,.08)');gr.addColorStop(.45,'rgba(0,0,0,0)');gr.addColorStop(.85,'rgba(0,0,0,.72)');gr.addColorStop(1,'rgba(0,0,0,.95)');c.fillStyle=gr;c.fillRect(px-pr,py-pr,pr*2,pr*2);c.restore()}
+ /* Wolken: weniger mit jedem Ausbau, keine über den Kratern, am Ende gar keine */
+ const cr=rng(wo.id.length*17+5),NC=Math.round(22*QL.t.cl*Math.pow(1-E,1.6));for(let k=0;k<22;k++){const lo0=cr()*360,la=(cr()-.5)*110,sz=.08+cr()*.12;if(k>=NC)continue;const lo=lo0+(S.anim?t*.6:0);const q=proj(lo,la,1+CLOUD_H*.6);if(q[2]<.05)continue;
+  const g=c.createRadialGradient(q[0],q[1],0,q[0],q[1],pr*sz);g.addColorStop(0,`rgba(235,240,245,${.32*q[2]*(1-.5*E)})`);g.addColorStop(1,'rgba(235,240,245,0)');c.fillStyle=g;c.beginPath();c.ellipse(q[0],q[1],pr*sz*1.6,pr*sz*(.5+.5*q[2]),0,0,7);c.fill()}
+ /* Smog über den Industriegebieten färbt die Wolkendecke braun */
+ city(wo).cls.forEach((cl,ci)=>{if(cl.poll<8)return;const q=proj(cl.lo+(S.anim?Math.sin(t*.2+ci)*2:0),cl.la,1+CLOUD_H*.7);if(q[2]<.05)return;const rr=pr*(.13+.025*Math.sqrt(cl.cells.length)),al=Math.min(.5,.16+cl.poll/260)*q[2];
+  const g=c.createRadialGradient(q[0],q[1],0,q[0],q[1],rr);g.addColorStop(0,`rgba(104,82,50,${al})`);g.addColorStop(.6,`rgba(104,82,50,${al*.5})`);g.addColorStop(1,'rgba(104,82,50,0)');c.fillStyle=g;c.beginPath();c.ellipse(q[0],q[1],rr*1.5,rr*(.5+.5*q[2]),0,0,7);c.fill()});
+ c.restore();
+ /* Türme über den Wolken. Arbeitspunkte gibt es erst in der Bauansicht, sie blenden mit den Feldern ein. */
+ draw3D(c,(lo,la,k)=>proj(lo,la,1+(k-1)*MAPH),twrs(wo),{o:[px,py,pr],cut:CLOUD_H,win:pr>140,dot:Math.max(.8,pr*.008),blink:S.anim&&Math.floor(t*1.5)%2===0})};
+
+/* ===== Arbeitspunkte: Menge zeigt den Vorrat, bei Bau und Schiffbau fliegen sie zur Baustelle bzw. zur Werft ===== */
+function workTargets(wo){const tg=[];S.queue.forEach(q=>{if(q.w!==wo.id)return;if(q.kind==='ship'){const sf=wo.bl.find(b=>b.k==='sf');if(sf)tg.push(sf.cells[0])}
+  else if(q.kind==='bl'){const c=q.cells&&q.cells.length?q.cells[0]:(wo.bl.find(b=>b.id===q.bl)||{cells:[]}).cells[0];if(c!==undefined)tg.push(c)}
+  else if(q.kind==='def'&&typeof defCells==='function'){const d=[...defCells(wo).keys()][0];if(d!==undefined)tg.push(d)}});return tg}
+function workDots(wo,t,pos,hop,rad){const out=[],tg=workTargets(wo);if(!S.anim)t=0;
+ wo.bl.forEach((bl,bi)=>{const prod=FOERD.includes(bl.k),fill=prod&&wo.cap?clamp(wo.res[bl.k]/wo.cap[bl.k],0,1):0,cs=bl.cells,col=prod?RCOL[bl.k]:'#eaf6ff';
+  const n=Math.min(12,prod?1+Math.round(fill*8)+Math.floor(cs.length/3):1+Math.floor(bl.lv/8)),ns=prod&&tg.length?Math.min(n-1,2+Math.round(fill*3)):0;
+  for(let j=0;j<ns;j++){const A=pos(cs[j%cs.length]),B=pos(tg[(bi+j)%tg.length]);if(!A||!B)continue;const per=3.2+((bi*7+j*3)%5)*.5,u=(t/per+j/ns+bi*.37)%1,e=u*u*(3-2*u),d=Math.hypot(B[0]-A[0],B[1]-A[1]);
+   out.push([A[0]+(B[0]-A[0])*e,A[1]+(B[1]-A[1])*e-Math.sin(u*Math.PI)*Math.min(hop*3,d*.25),col,u>.85?(1-u)/.15:u<.1?u/.1:1])}
+  /* Leerlauf: Die Punkte bleiben an ihrem Feld und wechseln ab und zu auf ein Nachbarfeld desselben Gebäudes. Weite Wege gibt es nur, wenn geliefert wird. */
+  const ni=n-ns;for(let j=0;j<ni;j++){const ca=cs[j%cs.length],A=pos(ca);if(!A)continue;const an=t*(.8+((j*13+bi*7)%9)*.07)+j*2.4+bi,rr=rad*(.3+.35*((j*37+bi*11)%10)/10);let X=A[0],Y=A[1],up=0;
+   if(cs.length>1&&j%2===0){const nb=sfNb(ca).filter(x=>cs.includes(x)),cb2=nb.length?nb[(j+bi)%nb.length]:null,B=cb2!==null?pos(cb2):null;if(B){const per=9+((j*5+bi*3)%7),u=(t/per+((j*29+bi*13)%10)/10)%1,v=u<.38?0:u<.5?(u-.38)/.12:u<.88?1:1-(u-.88)/.12,e=v*v*(3-2*v);X=A[0]+(B[0]-A[0])*e;Y=A[1]+(B[1]-A[1])*e;up=Math.sin(e*Math.PI)*hop*1.3}}
+   out.push([X+Math.cos(an)*rr,Y+Math.sin(an)*rr*.6-Math.abs(Math.sin(an*2.3))*hop*.3-up,col,1])}});
+ return out}
+sfJets=function(t){const bd=$('#sf-board'),wo=sfWo();if(!bd||!wo)return;const ns='http://www.w3.org/2000/svg';let sv=$('#sf-jets');
+ if(!sv||sv.parentNode!==bd){if(sv)sv.remove();sv=document.createElementNS(ns,'svg');sv.id='sf-jets';sv.setAttribute('viewBox','0 0 1000 1000');bd.appendChild(sv)}
+ const cache={},pos=i=>{const g=cache[i]||(cache[i]=sfGeoAt(i));return g.vis?[g.x+g.cx,g.y+g.cy]:null},pts=wo.foreign?[]:workDots(wo,t,pos,22,30);
+ while(sv.childNodes.length<pts.length){const c=document.createElementNS(ns,'circle');c.setAttribute('class','sjet');sv.appendChild(c)}
+ const ch=sv.childNodes;for(let i=0;i<ch.length;i++){const c=ch[i];if(i<pts.length){const p=pts[i];c.setAttribute('cx',p[0].toFixed(1));c.setAttribute('cy',p[1].toFixed(1));c.setAttribute('r',(4.5*p[3]).toFixed(1));if(c._c!==p[2]){c._c=p[2];c.style.fill=p[2]}c.style.display=''}else c.style.display='none'}};
+/* Rauch und Smog: eigene, leichte Ebene über den Gebäuden, damit die Gebäude nicht ständig neu gezeichnet werden */
+const PUFF={};function puffImg(col){if(PUFF[col])return PUFF[col];const cv=document.createElement('canvas');cv.width=cv.height=64;const c=cv.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(.5,`rgba(${col},.55)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,64,64);return PUFF[col]=cv}
+function sfFx(t){const bd=$('#sf-board'),wo=sfWo();if(!bd||!wo)return;let cv=$('#sf-fx');if(!cv||cv.parentNode!==bd){if(cv)cv.remove();cv=document.createElement('canvas');cv.id='sf-fx';bd.appendChild(cv)}
+ const C=city(wo),s=Math.max(.3,Math.round(clamp(SFR.s,.4,1)*QL.t.fx*5)/5),px=Math.round(1000*s);if(cv.width!==px){cv.width=px;cv.height=px}const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,px,px);if(!C.smoke.length&&!C.pits.length&&!C.cls.some(x=>x.poll>=8))return;c.setTransform(s,0,0,s,0,0);cv.style.opacity=S.sfp?.3:1;
+ const r=Math.PI/180,ct=Math.cos(SFR.tilt*r),st=Math.sin(SFR.tilt*r),R=500;
+ const proj=(lo,la,k)=>{const l2=(lo+SFR.rot)*r,a=la*r,x=Math.cos(a)*Math.sin(l2),y=Math.sin(a),z=Math.cos(a)*Math.cos(l2),zz=-y*st+z*ct;return[R+R*k*x,R+R*k*(y*ct+z*st)-(k-1)*R*LIFT*Math.max(0,zz),zz]};
+ const blob=(img,x,y,rx,ry,al)=>{if(al<=.004)return;c.globalAlpha=Math.min(1,al);c.drawImage(img,x-rx,y-ry,rx*2,ry*2)};
+ /* Smogschleier über jedem Stadtkörper mit Industrie */
+ const sm=puffImg('142,118,66');C.cls.forEach((cl,ci)=>{if(cl.poll<8)return;const al=Math.min(.46,.16+cl.poll/320),n=Math.min(8,2+Math.round(cl.cells.length/2)),r0=rng(ci*13+5);
+  for(let k=0;k<n;k++){const i=cl.cells[Math.floor(r0()*cl.cells.length)],ph=r0()*6.28,sz=R*(.11+.06*r0()),q=proj(sfLo(i)+Math.sin(t*.11+ph)*5,sfLa(i)+Math.cos(t*.09+ph)*3,1.04),g=limbG(q[2]);if(g>0)blob(sm,q[0],q[1],sz,sz*(.45+.5*q[2]),al*g)}});
+ /* Glut aus den tiefen Kratern: Funken steigen auf */
+ C.pits.forEach((p,k)=>{if(p.hot<=.15)return;const b0=proj(p.x,p.y,1),g=limbG(b0[2]);if(g<=0)return;const img=puffImg(p.glow);for(let j=0;j<4;j++){const u=(t*.22+j/4+k*.31)%1,q=proj(p.x+Math.sin(t+j*2+k)*1.2,p.y+Math.cos(t*.7+j+k)*.8,1-p.D*g*(1-u)+u*.03);blob(img,q[0],q[1],2.2+u*2,2.2+u*2,p.hot*(1-u)*g)}});
+ /* Schlote: Rauch steigt auf, wird breiter und treibt mit dem Wind ab */
+ C.smoke.forEach((tw,k)=>{const b0=proj(tw.x,tw.y,1),g=limbG(b0[2]);if(g<=0)return;const img=puffImg(SMK[tw.smoke]);
+  for(let j=0;j<8;j++){const u=(t*.13+j/8+k*.37)%1,q=proj(tw.x+u*u*4.5+Math.sin(t*.7+k+j)*.5*u,tw.y-u*1.2,1+tw.h1*g+.004+u*.1),rr=6+u*17;blob(img,q[0],q[1],rr,rr*.85,.8*Math.pow(1-u,.8)*Math.min(1,u*8+.3)*g)}
+  if(tw.smoke==='pr'){const q=proj(tw.x,tw.y,1+tw.h1*g+.005);blob(puffImg('255,150,60'),q[0],q[1],5,5,(.7+.3*Math.sin(t*9+k))*g)}});c.globalAlpha=1}
+{const _sj=sfJets;sfJets=function(t){_sj(t);sfFx(t)}}
+ARTS.push(['Makropole','Alle benachbarten Gebäude, die keine Förderer sind, wachsen zu EINER Makropole zusammen, egal welcher Art. Sie ist ein einziges Bauwerk in Ebenen: Je weiter innen ein Punkt liegt, desto höher steht er. Mehr Felder machen sie breiter und in der Mitte höher, höhere Stufen machen die Ebenen steiler und höher [V]. Auf dem Gipfel steht die Krone, auf den Außenecken stehen Bastionen mit Geschützen. Jedes Gebäude bleibt als Distrikt erkennbar: an der Farbe seiner Ebenen und an seinem Wahrzeichen auf dem Hauptfeld. Die Makropole steht für hemmungslose Industrie. Ihr Gegenstück ist der Tagebau.']);
+ARTS.push(['Tagebau','Alle benachbarten Förderer (Adamant, Psikristall, Promethium) fressen sich als EIN Loch in den Planeten, egal welcher Rohstoff. Je weiter innen, desto tiefer: Jede Ebene ist ein Ring nach unten. Mehr Felder und höhere Stufen machen das Loch breiter und tiefer [V]. Die Farbe der Wände und Sohlen zeigt, was auf dem Feld abgebaut wird: sandfarben Adamant, blau Psikristall, rostrot Promethium. Die kleinen Lichter sind die Lampen der Schichten. Ab einer gewissen Tiefe glüht der Grund, bei den größten Löchern sieht man fast in den Kern. Über einem Tagebau gibt es keine Wolken mehr. Er steht für die schonungslose Ausbeutung des Planeten.']);
+ARTS.push(['Verschmutzung','Adamantminen, Promethiumraffinerien und die Servitorenschmiede verschmutzen ihre Umgebung: Ruß am Boden, Rauch aus den Schloten, ein Smogschleier über der Stadt und Giftfahnen im angrenzenden Meer. Die Wolkendecke über dem Gebiet färbt sich braun. Der Wert steht im Weltmenü unter Übersicht. Bisher ist das nur Darstellung, eine Spielwirkung ist ein Vorschlag [V].']);
+
+ARTS.push(['Arbeitspunkte','Die leuchtenden Punkte an deinen Gebäuden sind die Arbeit auf der Welt. Je voller das Lager eines Rohstoffs, desto mehr Punkte wimmeln an seinen Förderern (Adamant sandfarben, Psikristall blau, Promethium orange). Beim Bauen und beim Schiffbau fliegt ein Teil zur Baustelle bzw. zur Servitorenschmiede und verschwindet dort.']);
+TUT.sf.b=(f=>()=>f()+' Die Punkte sind deine Arbeit: viele Punkte heißt volles Lager, beim Bauen fliegen sie zur Baustelle.')(TUT.sf.b);
+Object.assign(TUT,{welten:{t:'Welten',i:'planet',b:()=>'Alle deine Welten mit Vorräten. Antippen öffnet die Welt, rot heißt: Lager fast voll.'},berichte:{t:'Berichte',i:'reports',b:()=>'Kampf-, Auspex-, Flotten- und Lieferberichte, oben filterbar. Planetennamen sind anklickbar und führen auf die Karte.'},menue:{t:'Mehr',i:'menu',b:()=>'Forschung, Verbandsangriff, Börse, Herold, Lexikon, Profil und Soziales.'},herold:{t:'Imperialer Herold',i:'reports',b:()=>'Die öffentliche Sendung der Runde. Sie berichtet verzögert und manchmal ungenau. Esc oder das Kreuz schließt sie.'}});
+WLEX.info='Über diese Studie';if(!ARTS.some(a=>a[0]==='Über diese Studie'))ARTS.push(['Über diese Studie','Klickbare Designstudie für das Interface V3. Werte mit [V] sind Beispielwerte, die Balance ist nicht endgültig.']);
+
+/* ===== Drehkreuz: Statt Drehknöpfen zeigt die Bauansicht in Ruhe ein gekrümmtes Kreuz in der Mitte. Es gehört zu den Tipps:
+   Es verschwindet bei jeder Eingabe, erklärt sich beim ersten Mal und bleibt weg, sobald man den Planeten ein paarmal selbst gedreht hat. ===== */
+const ROTH={last:0,force:0,on:false,drag:false};
+['pointerdown','pointermove','wheel','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{ROTH.last=performance.now()},{capture:true,passive:true}));
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{ROTH.force=0},{capture:true,passive:true}));
+document.addEventListener('pointerup',()=>{if(sfd&&sfd.moved&&!ROTH.drag){ROTH.drag=true;TUTS.rot=(TUTS.rot||0)+1;tutSave();setTimeout(()=>ROTH.drag=false,300)}},true);
+/* Tastatur ersetzt die alten Knöpfe: Pfeiltasten drehen und kippen */
+document.addEventListener('keydown',e=>{if(!SF.on||e.target.closest('input,textarea,select,[contenteditable]')||e.altKey||e.ctrlKey||e.metaKey)return;const k=e.key;if(k==='ArrowLeft'||k==='ArrowRight'){sfTarget(SFR.rt+(k==='ArrowLeft'?-1:1)*360/SFW*2,SFR.tt);e.preventDefault()}else if(k==='ArrowUp'||k==='ArrowDown'){sfTarget(SFR.rt,SFR.tt+(k==='ArrowUp'?-1:1)*22);e.preventDefault()}});
+function rotHint(){const sf=$('#surf');if(!sf)return;let e=$('#sf-roth');const now=performance.now(),n=TUTS.rot||0;
+ if(SF.on&&!ROTH.was){ROTH.was=true;if(!n)ROTH.force=now+5000}else if(!SF.on)ROTH.was=false;
+ const want=SF.on&&!TUTS.all&&n<3&&!S.sfp&&!SF.rad&&!sfd&&!S.wins.some(w=>!w.min&&mobile())&&(now-ROTH.last>2600||now<ROTH.force);
+ if(!want){if(e&&ROTH.on){e.classList.remove('on');ROTH.on=false}return}
+ if(!e){e=document.createElement('div');e.id='sf-roth';e.setAttribute('aria-hidden','true');sf.appendChild(e)}
+ if(!ROTH.on||ROTH.n!==n){ROTH.n=n;e.innerHTML=`<svg viewBox="0 0 120 120"><g class="bk"><path d="M14 60Q60 80 106 60M60 14Q80 60 60 106"/><path d="M25.6 58.5L14 60L20.8 69.5M94.4 58.5L106 60L99.2 69.5M58.5 25.6L60 14L69.5 20.8M58.5 94.4L60 106L69.5 99.2"/></g><g class="fg"><path d="M14 60Q60 80 106 60M60 14Q80 60 60 106"/><path d="M25.6 58.5L14 60L20.8 69.5M94.4 58.5L106 60L99.2 69.5M58.5 25.6L60 14L69.5 20.8M58.5 94.4L60 106L69.5 99.2"/></g></svg>`+(n?'':`<span>${mobile()?'Mit einem Finger wischen dreht den Planeten, mit zwei Fingern zoomst du.':'Mit gedrückter Maustaste ziehen dreht den Planeten, das Mausrad zoomt.'}</span>`);e.classList.add('on');ROTH.on=true}
+ e.style.left=(SFR.tx+500*SFR.s)+'px';e.style.top=(SFR.ty+500*SFR.s)+'px'}
+{const _ss=syncSurf;syncSurf=function(){_ss();rotHint()}}
+/* Reiterleisten: aktiven Reiter ins Bild holen, am Handy zeigen, dass rechts noch mehr kommt */
+{const _fw=fillWin;fillWin=function(w){_fw(w);const el=wEls[w.id];if(!el)return;el.querySelectorAll('.tabsw,.ntabs').forEach(tb=>{const cur=tb.querySelector('[aria-current="true"],[aria-pressed="true"]');if(cur&&tb.scrollWidth>tb.clientWidth+2){tb.scrollLeft=Math.max(0,cur.offsetLeft-tb.clientWidth/2+cur.offsetWidth/2)}
+  const upd=()=>tb.classList.toggle('more',tb.scrollWidth-tb.scrollLeft-tb.clientWidth>6);upd();if(!tb._sc){tb._sc=1;tb.addEventListener('scroll',upd,{passive:true})}})}}
+
+/* Schildtor: Ein Ringportal sitzt im Schutzdom und dreht mit dem Planeten mit. Nur hier ist der Schild offen, hier fliegen eigene Flotten ein und aus. */
+function drawGate(c,px,py,pr,R,wo,pl,t){if(pr<16)return;const rd=Math.PI/180,rot=wo&&typeof spinOf==='function'?spinOf(wo,t).rot:(S.anim?-t*9:0)+pl.p*40,l2=(35+rot)*rd,a=14*rd,x=Math.cos(a)*Math.sin(l2),y=-Math.sin(a),z=Math.cos(a)*Math.cos(l2);if(z<.08)return;
+ const cx=px+R*x,cy=py+R*y,g=pr*.2,rx=g*Math.max(.14,z),al=clamp((z-.08)/.2,0,1),sp=S.anim?t*.5:0;c.save();c.globalAlpha=al;c.translate(cx,cy);c.rotate(Math.atan2(y,x));
+ /* Öffnung: hier fehlt der Schild, ein heller Saum zeigt die Kante */
+ c.fillStyle='rgba(6,10,18,.55)';c.beginPath();c.ellipse(0,0,rx*.72,g*.72,0,0,7);c.fill();c.strokeStyle='rgba(150,220,255,.9)';c.lineWidth=Math.max(1,g*.05);c.stroke();
+ /* Ring aus Metall mit Streben, dreht sich langsam um die eigene Achse */
+ c.strokeStyle='#1c1814';c.lineWidth=g*.34;c.beginPath();c.ellipse(0,0,rx,g,0,0,7);c.stroke();c.strokeStyle='#4a4038';c.lineWidth=g*.24;c.stroke();
+ c.strokeStyle='#8a7350';c.lineWidth=Math.max(.8,g*.04);c.beginPath();c.ellipse(0,0,rx*1.15,g*1.15,0,0,7);c.stroke();c.beginPath();c.ellipse(0,0,rx*.86,g*.86,0,0,7);c.stroke();
+ if(g>9){c.strokeStyle='rgba(20,16,12,.9)';c.lineWidth=Math.max(.8,g*.05);for(let k=0;k<14;k++){const q=sp+k*Math.PI/7;c.beginPath();c.moveTo(Math.cos(q)*rx*.86,Math.sin(q)*g*.86);c.lineTo(Math.cos(q+.18)*rx*1.15,Math.sin(q+.18)*g*1.15);c.stroke()}
+  /* zwei Wohnsegmente und vier Lanzenmasten */
+  c.strokeStyle='#6a5a48';c.lineWidth=g*.3;[0,Math.PI].forEach(o=>{c.beginPath();c.ellipse(0,0,rx,g,0,sp+o-.5,sp+o+.5);c.stroke()});
+  c.strokeStyle='#9a8460';c.lineWidth=Math.max(.8,g*.035);for(let k=0;k<4;k++){const q=sp+.8+k*Math.PI/2;c.beginPath();c.moveTo(Math.cos(q)*rx*1.15,Math.sin(q)*g*1.15);c.lineTo(Math.cos(q)*rx*1.6,Math.sin(q)*g*1.6);c.stroke()}
+  c.fillStyle=S.anim&&Math.floor(t*2)%2?'rgba(255,90,70,.95)':'rgba(255,200,120,.9)';[0,Math.PI].forEach(o=>{c.beginPath();c.arc(Math.cos(sp+o)*rx,Math.sin(sp+o)*g,Math.max(1,g*.05),0,7);c.fill()})}
+ c.restore();if(g>7)hits.push({t:'lex',q:'Schildtor',x:cx,y:cy,r:Math.max(10,g*1.1),pri:4});if(pr>90&&z>.4){c.globalAlpha=al*.9;c.font='500 11px Cinzel,serif';c.textAlign='center';c.fillStyle='#bfe4ff';c.fillText('SCHILDTOR',cx,cy+g*1.3+12);c.globalAlpha=1}}
+ARTS.push(['Schildtor','Wer einen Schutzdom hat, bekommt ein Schildtor: ein Ringportal im Schild, das mit dem Planeten mitdreht. Nur dort ist der Schild offen, dort fliegen eigene Flotten ein und aus. Vorschlag [V]: Ein Angreifer, der das Tor erobert oder zerstört, kommt ohne Schildkampf durch. Wer es verteidigt, zwingt den Gegner durch den ganzen Schild.']);

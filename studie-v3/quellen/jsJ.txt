@@ -1,0 +1,89 @@
+
+/* ====== Belagerung, Teil 2: Landeinheiten, Transport, Abfangen, Nachschub, Übernahme (#155) ====== */
+RN.push({id:'oa',n:'Orbitale Artillerie',x:820,y:180,req:['pl','wa']});
+const SGC={st:['Sturmtrupp',60,14,1,3,'shield','s',1,'Überrennt Schützen (+30 %), unterliegt Läufern.'],sc:['Plasma-Schütze',40,16,3,2,'flame','f',1,'Trifft Läufer an den Gelenken (+30 %), unterliegt Sturmtruppen.'],wk:['Servitor-Läufer',90,20,1,2,'cog','w',3,'Zertrampelt Sturmtruppen (+30 %), unterliegt Schützen. Braucht 3 Frachtplätze.'],md:['Sanitäter',45,5,1,3,'userplus','m',1,'Heilt Nachbareinheiten um 12 je Runde.'],mc:['Mechaniker',55,8,1,3,'cog','r',1,'Repariert Läufer um 18 je Runde.']};
+const SGP={st:[600,0],sc:[800,100],wk:[2000,400],md:[500,200],mc:[600,100]};
+const SGCLN={s:'Sturm: stark gegen Schützen, schwach gegen Läufer.',f:'Schütze: stark gegen Läufer, schwach gegen Sturm.',w:'Läufer: stark gegen Sturm, schwach gegen Schützen.',m:'Sanitäter: heilt Nachbarn +12 je Runde.',r:'Mechaniker: repariert Läufer +18 je Runde.',k:'Kommandant: hält die Truppe zusammen.'};
+const sgClassNote=u=>SGCLN[u.cl]||'';
+const SGBEAT={s:'f',f:'w',w:'s'};
+const sgRps=(a,t)=>SGBEAT[a.cl]===t.cl?1.3:SGBEAT[t.cl]===a.cl?.77:1;
+const sgUpkeep=()=>3+Math.ceil(S.sg.u.filter(x=>x.side==='a'&&x.hp>0).length/2);
+function sgInfo(){return `<p class="note" style="margin:6px 0"><b>Stein, Schere, Papier:</b> Sturm schlägt Schütze, Schütze schlägt Läufer, Läufer schlägt Sturm (+30 % / −23 % Schaden).</p>
+ <p class="note" style="margin:6px 0"><b>Unterstützung:</b> Sanitäter heilen Nachbarn (+12), Mechaniker reparieren Läufer (+18). Der Verteidiger hat einen Servitor-Techniker für sein Wachgeschütz. Schaltet Unterstützer zuerst aus.</p>
+ <p class="note" style="margin:6px 0"><b>Verteidiger-Fähigkeiten:</b> Schildgenerator fängt jeden 5. Orbitalschlag ab. Flak schwächt Luftschläge in geraden Runden. Minenleger legen alle 3 Runden Minen. Das Miliz-Aufgebot ruft alle 4 Runden Verstärkung.</p>
+ <p class="note" style="margin:6px 0"><b>Nachschub:</b> Jede Runde verbraucht Psikristall und Promethium (1 % ≈ 60 Prom + 25 Psi). Neue Ladung kommt per Konvoi mit Lastbarke.</p>`}
+function sgSupport(g,log){g.u.filter(x=>x.hp>0&&(x.cl==='m'||x.cl==='r')).forEach(h=>{g.u.filter(t=>t.hp>0&&t.side===h.side&&t.id!==h.id&&sgDist(t.pos,h.pos)<=1).forEach(t=>{
+ if(h.cl==='m'&&t.hp<t.max){const a=Math.min(12,t.max-t.hp);t.hp+=a;if(h.side==='a')log.push(`${h.n} heilt ${t.n} (+${a})`)}
+ if(h.cl==='r'&&t.cl==='w'&&t.hp<t.max){const a=Math.min(18,t.max-t.hp);t.hp+=a;log.push(`${h.n} repariert ${t.n} (+${a})`)}})})}
+const sgProbes=()=>2;
+function sgChance(sp,conv){const e=sp.esc,es=Math.min(.4,(e.fr||0)*.06+(e.ks||0)*.12+(e.aj||0)*.03);return clamp(.2+.18*sgProbes()-es-(sp.jam?.2:0)+(conv?-.1:0),.05,.85)}
+function sgConvoySend(){const g=S.sg,wo=act();if(!g||g.over)return;if((wo.ships.lb||0)<1){toast('Keine Lastbarke auf '+wo.name+'.');return}if(wo.res.pr<3000||wo.res.ps<1200){toast('Es fehlen Promethium oder Psikristall auf '+wo.name+'.');return}
+ wo.res.pr-=3000;wo.res.ps-=1200;wo.ships.lb--;g.convoy.push({arr:g.round+2,ch:sgChance(g.spc||{esc:{},jam:0},true),w:wo.id});g.log.unshift('Nachschubkonvoi ist unterwegs, Ankunft in Runde '+(g.round+2)+'.');refreshWin('siege');renderStrip()}
+function sgConvoys(g,log){const rest=[];g.convoy.forEach(c=>{if(c.arr>g.round){rest.push(c);return}const r=rng(g.round*31+c.arr*7)();
+ if(r<c.ch)log.push('Der Nachschubkonvoi wurde von den Sondenschiffen des Verteidigers abgefangen. Die Ladung ist verloren.');else{g.supply=Math.min(100,g.supply+30);log.push('Nachschubkonvoi eingetroffen (+30 %).');if(WO[c.w])WO[c.w].ships.lb=(WO[c.w].ships.lb||0)+1}});g.convoy=rest}
+function sgPrep(key){const pl=PLID[key]||PLID['1:29:7'];S.sg=null;S.sp={key,pl,units:{st:3,sc:2,wk:1,md:1,mc:1},esc:{fr:2,aj:0,ks:0},jam:false,supply:100,msg:'',tries:0}}
+const spSlots=sp=>Object.entries(sp.units).reduce((a,[k,n])=>a+n*SGC[k][7],1);
+const spTrans=sp=>Math.ceil(spSlots(sp)/8);
+const spCost=sp=>{let pr=0,ps=0;Object.entries(sp.units).forEach(([k,n])=>{pr+=n*SGP[k][0];ps+=n*SGP[k][1]});pr+=Math.round(sp.supply*20);ps+=sp.jam?1500:0;return{pr,ps}};
+const spOrbOk=sp=>!!RN.find(x=>x.id==='oa'&&x.done)&&(sp.esc.ks||0)>0;
+function bSiegePrep(){const sp=S.sp,wo=act(),ch=sgChance(sp),c=spCost(sp),tr=spTrans(sp),has=wo.ships.lb||0,rn=RN.find(x=>x.id==='oa');
+ const total=Object.values(sp.units).reduce((a,b)=>a+b,0)+1,okRes=wo.res.pr>=c.pr&&wo.res.ps>=c.ps,okTr=has>=tr,ok=okRes&&okTr&&total>1;
+ const row=(k)=>{const u=SGC[k];return `<div class="card" style="padding:8px;margin-bottom:6px"><span class="slot" style="width:44px;height:44px">${ic(u[5])}</span><div style="flex:1;min-width:0"><b>${u[0]}</b><div class="note">${u[1]} HP · Angriff ${u[2]} · Reichweite ${u[3]} · ${u[7]} ${u[7]>1?'Plätze':'Platz'}</div><div class="note">${u[8]}</div></div><div class="step"><button class="btn small" data-spu="${k}:-1" aria-label="weniger">−</button><b style="min-width:26px;text-align:center">${sp.units[k]}</b><button class="btn small" data-spu="${k}:1" aria-label="mehr">+</button></div></div>`};
+ const er=(k,n,hint)=>`<div class="card" style="padding:6px 8px;margin-bottom:4px"><div style="flex:1"><b>${n}</b> <span class="note">(${wo.ships[k]||0} da)</span><div class="note">${hint}</div></div><div class="step"><button class="btn small" data-spe="${k}:-1">−</button><b style="min-width:26px;text-align:center">${sp.esc[k]||0}</b><button class="btn small" data-spe="${k}:1">+</button></div></div>`;
+ return `<p class="note" style="margin-top:0">Vor der Landung: Truppen wählen, in Lastbarken verladen und durch den Orbit bringen. Die Sondenschiffe des Verteidigers können deine Flotte abfangen, dann kommt es nie zur Landung. Studie: Werte sind Beispiele.</p>
+ <div class="chips" style="margin:6px 0"><span class="chip">Sturm ›</span><span class="chip">Schütze ›</span><span class="chip">Läufer ›</span><span class="chip">Sturm</span><span class="note" style="align-self:center">Stein, Schere, Papier: jede Klasse schlägt die nächste</span></div>
+ <div style="display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px" class="wgrid"><div><h3 class="sec" style="margin-top:0">LANDETRUPPEN (1 Kommandant ist immer dabei)</h3>${['st','sc','wk','md','mc'].map(row).join('')}</div>
+ <div><h3 class="sec" style="margin-top:0">TRANSPORT</h3><dl class="kv"><dt>Frachtplätze</dt><dd>${spSlots(sp)}</dd><dt>Lastbarken</dt><dd class="${okTr?'':'late'}">${tr} nötig, ${has} auf ${esc(wo.name)}</dd></dl><p class="note">Eine Lastbarke trägt 8 Plätze. Fehlen Barken, bau welche im Schiffsbau.</p>
+ <h3 class="sec">ESKORTE IM ORBIT</h3>${er('fr','Fregatten','Je 6 % weniger Abfangchance.')}${er('aj','Abfangjäger','Je 3 % weniger.')}${er('ks','Kathedralschiffe','Je 12 % weniger. Mit Forschung auch Orbitalschläge.')}
+ <label class="note" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" data-spj ${sp.jam?'checked':''}> Funkstörung: −20 % Abfangchance, kostet 1.500 Psikristall</label>
+ <h3 class="sec">ABFANGCHANCE</h3><div class="pbar ${ch>.5?'danger':''}"><i style="width:${Math.round(ch*100)}%"></i></div><p class="note">${Math.round(ch*100)} %. Der Verteidiger hat ${sgProbes()} Sondenschiffe im Orbit. Wird die Flotte abgefangen, gehen Schiffe und Truppen verloren.</p>
+ <h3 class="sec">ORBITALSCHLAG</h3><p class="note">${spOrbOk(sp)?'<b style="color:var(--green)">Freigeschaltet.</b> Forschung erledigt und ein Kathedralschiff im Orbit.':`Gesperrt: braucht die Forschung „Orbitale Artillerie“ ${rn&&rn.done?'(erledigt)':`(<a href="#" data-rgoal="oa" style="color:var(--gold-hi)">als Forschungsziel setzen</a>)`} und mindestens ein Kathedralschiff als Eskorte.`} ${rn&&!rn.done?'<button class="btn small" data-spdemo>Studie: Forschung abschließen</button>':''}</p>
+ <h3 class="sec">KOSTEN</h3><dl class="kv"><dt>Promethium</dt><dd class="${wo.res.pr>=c.pr?'':'late'}">${fmt0(c.pr)}</dd><dt>Psikristall</dt><dd class="${wo.res.ps>=c.ps?'':'late'}">${fmt0(c.ps)}</dd></dl><p class="note">Inklusive Erstladung Nachschub (${sp.supply} %). Auf dem Boden kostet jede Runde Psikristall und Promethium, neue Ladung kommt per Konvoi.</p>
+ ${sp.msg?`<div class="card" style="margin:6px 0;border-color:var(--red)"><b style="color:var(--red)">${sp.msg}</b></div>`:''}
+ <div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn primary" data-spgo ${dis(ok,rmiss(wo,c)||'Wähle mindestens eine Einheit und genug Transport.')}>${ic('fleet')}Landungsflotte starten</button></div><p class="note">Die Flotte fliegt wie jede Flottenbewegung über die Karte. Erst bei Ankunft zeigt sich, ob sie durchkommt.</p></div></div>`}
+const fmt0=n=>Math.round(n).toLocaleString('de-DE');
+function spGo(){const sp=S.sp,wo=act(),c=spCost(sp),tr=spTrans(sp);if((wo.ships.lb||0)<tr||wo.res.pr<c.pr||wo.res.ps<c.ps)return;
+ wo.res.pr-=c.pr;wo.res.ps-=c.ps;wo.ships.lb-=tr;Object.entries(sp.esc).forEach(([k,n])=>wo.ships[k]=Math.max(0,(wo.ships[k]||0)-n));sp.tries++;
+ const ch=sgChance(sp),icpt=rng(S.zid*17+sp.tries*5+3)()<ch,list=[['Kommandant',70,18,2,3,'crown','k']];Object.entries(sp.units).forEach(([k,n])=>{for(let i=0;i<n;i++)list.push(SGC[k].slice(0,7))});
+ const to={g:sp.pl.g,s:sp.pl.s,p:sp.pl.p},fr=refOf(wo.ref),dd=dist(fr,to),real=(600+dd*.9)*(inInfl(to)?.9:1),dur=Math.max(20,real/150);
+ const id='f'+(++S.zid);S.fleets.push({id,from:fr,to,t0:S.now,dur,kind:'me',label:'Landungsflotte',mission:'Belagerung',ships:{lb:tr,...sp.esc},cargo:{ad:0,ps:0,pr:0},fromW:wo.id,col:'#ff7a5a',siege:{key:sp.key,list:list.slice(0,14),orbOk:spOrbOk(sp),icpt,tr,sp:JSON.parse(JSON.stringify({...sp,pl:null})),wid:wo.id}});
+ S.reports.unshift({id:'r'+id,kind:'Flotte',title:'Landungsflotte unterwegs',sub:wo.name+' → '+sp.pl.name,t:S.now,open:0});
+ S.sp=null;const w=S.wins.find(x=>x.type==='siege');if(w)closeWin(w);toast('Landungsflotte gestartet. Ankunft in '+fmt(dur)+' (Zeitraffer). Die Sondenschiffe des Verteidigers können sie noch abfangen.');lageDirty=true;renderStrip()}
+function sgArrive(f){const z=f.siege,wo=WO[z.wid],sp={...z.sp,pl:PLID[z.key]};
+ if(z.icpt){const back=Math.floor(z.tr/2);if(wo){wo.ships.lb=(wo.ships.lb||0)+back;Object.entries(sp.esc).forEach(([k,n])=>wo.ships[k]=(wo.ships[k]||0)+Math.floor(n/2))}
+  Object.keys(sp.units).forEach(k=>{sp.units[k]=Math.max(0,sp.units[k]-Math.ceil(sp.units[k]*.4))});sp.esc={fr:Math.floor((sp.esc.fr||0)/2),aj:Math.floor((sp.esc.aj||0)/2),ks:Math.floor((sp.esc.ks||0)/2)};
+  sp.msg='Abgefangen! Die Sondenschiffe des Verteidigers haben die Landungsflotte vor '+sp.pl.name+' gestellt. '+(z.tr-back)+' Lastbarken, die halbe Eskorte und 40 % der Truppen sind verloren. Du kannst neu planen.';S.sp=sp;
+  S.reports.unshift({id:'r'+f.id+'a',kind:'Kampf',title:'Landungsflotte vor '+sp.pl.name+' abgefangen',sub:'Die Sondenschiffe des Verteidigers haben den Anflug entdeckt.',t:S.now,loss:.4,loot:0,parts:[]});toast('Die Landungsflotte wurde abgefangen.');openWin('siege',{});return}
+ S.sp=sp;sp.list=z.list;sp.orbOk=z.orbOk;sgStart(z.key);S.sg.spc={esc:sp.esc,jam:sp.jam};S.sp=null;
+ S.reports.unshift({id:'r'+f.id+'a',kind:'Kampf',title:'Landung auf '+sp.pl.name,sub:'Die Landungsflotte ist durch. Die Belagerung beginnt.',t:S.now,loss:0,loot:0,parts:[]});toast('Landung auf '+sp.pl.name+': Die Belagerung beginnt.');openWin('siege',{})}
+/* Übernahme am Ende einer gewonnenen Belagerung */
+function sgPts(g){const kills=g.u.filter(x=>x.side==='d'&&x.hp<=0).length,lost=g.u.filter(x=>x.side==='a'&&x.hp<=0).length;return clamp(Math.round(70-g.infra*1.2+kills*6-lost*5+(g.round<=20?15:0)),0,100)}
+const TKC={take:{ad:25000,ps:9000,pr:6000},vasal:{ad:8000,ps:3000,pr:0}};
+const tkChance=(g,k)=>k==='take'?clamp(.05+sgPts(g)/100*.2,.05,.25):clamp(.1+sgPts(g)/100*.3,.1,.4);
+function bTakeover(g){const wo=act(),pts=sgPts(g),pt=tkChance(g,'take'),pv=tkChance(g,'vasal'),can=k=>Object.entries(TKC[k]).every(([r,v])=>wo.res[r]>=v);
+ const cost=k=>Object.entries(TKC[k]).filter(([,v])=>v).map(([r,v])=>fmt0(v)+' '+RES.find(x=>x.k===r).n).join(', ');
+ const chat=(g.chat||[{f:'Verteidiger',t:'Der Orbit ist gefallen, die Verteidigung gebrochen. Ich bitte dich: Lass mir meinen Planeten. Ich diene dir dafür als Vasall und zahle Tribut.'}]).map(m=>`<div class="note" style="margin:3px 0"><b style="color:${m.f==='Du'?'var(--green)':'var(--red)'}">${m.f}:</b> ${esc(m.t)}</div>`).join('');
+ return `<div class="card" style="margin:0 0 10px"><b style="color:var(--green)">Bodenkampf gewonnen</b><div class="note">Siegpunkte: ${pts} von 100 (weniger Zerstörung, mehr Verluste des Gegners und schneller Sieg geben Punkte). Die Übernahme ist möglich, aber nie sicher.</div></div>
+ <h3 class="sec" style="margin-top:0">CHAT MIT DEM VERTEIDIGER</h3><div style="border:1px solid var(--frame);padding:8px;margin-bottom:10px">${chat}</div>
+ <h3 class="sec">ENTSCHEIDUNG</h3>
+ <div class="card" style="margin-bottom:6px"><div style="flex:1"><b>Vasall annehmen</b><div class="note">Der Verteidiger behält den Planeten und zahlt dauerhaft Tribut (10 % seiner Förderung). Chance ${Math.round(pv*100)} %. Kosten: ${cost('vasal')}.</div></div><button class="btn small primary" data-tk="vasal" ${dis(can('vasal'),'Zu wenig Mittel für den Vertrag.')}>Vertrag</button></div>
+ <div class="card" style="margin-bottom:6px"><div style="flex:1"><b>Planet übernehmen</b><div class="note">Der Planet wird deiner. Teuer und unwahrscheinlich, ${Math.round(pt*100)} %. Kosten: ${cost('take')}. Scheitert der Versuch, ist der Einsatz weg und die Truppen verlieren 30 %.</div></div><button class="btn small primary" data-tk="take" ${dis(can('take'),'Zu wenig Mittel für die Übernahme.')}>Übernahme</button></div>
+ <div class="card" style="margin-bottom:6px"><div style="flex:1"><b>Plündern und abziehen</b><div class="note">Sicher: Beute ${fmt0(g.loot)} Rohstoffe. Der Planet bleibt in Feindeshand, leidet aber ${g.infra} % Infrastrukturschaden.</div></div><button class="btn small" data-tk="loot">Abziehen</button></div>`}
+function tkDo(k){const g=S.sg,wo=act();if(!g||g.tk)return;g.chat=g.chat||[{f:'Verteidiger',t:'Der Orbit ist gefallen, die Verteidigung gebrochen. Ich bitte dich: Lass mir meinen Planeten. Ich diene dir dafür als Vasall und zahle Tribut.'}];
+ if(k==='loot'){wo.res.ad+=Math.round(g.loot*.5);wo.res.ps+=Math.round(g.loot*.3);wo.res.pr+=Math.round(g.loot*.2);g.chat.push({f:'Du',t:'Wir ziehen ab. Nimm das als Lehre.'});g.tk={res:'loot',txt:'Beute eingestrichen, Truppen abgezogen.'}}
+ else{const c=TKC[k];Object.entries(c).forEach(([r,v])=>wo.res[r]-=v);const ok=rng(S.zid*29+g.round*3+(k==='take'?1:2))()<tkChance(g,k);
+  g.chat.push({f:'Du',t:k==='take'?'Dein Planet gehört nun mir.':'Ich nehme dein Angebot an: Du bleibst, aber du dienst mir.'});
+  if(ok){g.chat.push({f:'Verteidiger',t:k==='take'?'Wir beugen uns. Der Planet ist dein.':'Einverstanden. Der Tribut wird pünktlich fließen.'});g.tk={res:k+'-ok',txt:k==='take'?'Planet übernommen!':'Vasallenvertrag geschlossen!'};gainXp(k==='take'?120:70,k==='take'?'Planet übernommen':'Vasall gewonnen')}
+  else{g.chat.push({f:'Verteidiger',t:'Niemals. Das Volk steht auf!'});g.u.filter(x=>x.side==='a'&&x.hp>0).forEach(x=>x.hp=Math.max(1,Math.round(x.hp*.7)));g.tk={res:k+'-fail',txt:'Gescheitert: Aufstand, der Einsatz ist verloren, Truppen −30 %.'}}}
+ S.reports.unshift({id:'rs'+(++S.zid),kind:'Kampf',title:'Belagerung von '+g.pl.name+': '+g.tk.txt,sub:'Ausgang der Belagerung (Chance und Kosten siehe Studie).',t:S.now,loss:.2,loot:g.loot,parts:[]});lageDirty=true;toast(g.tk.txt);renderStrip();refreshWin('siege')}
+function bSiege(){const g=S.sg;
+ if(!g&&S.sp)return bSiegePrep();
+ if(g&&g.over==='won'&&!g.tk)return bTakeover(g);
+ return (g&&g.tk?`<div class="card" style="margin-bottom:8px"><b style="color:${/ok$|loot/.test(g.tk.res)?'var(--green)':'var(--red)'}">${g.tk.txt}</b></div>`:'')+bSiegeBattle()}
+document.addEventListener('click',e=>{
+ const u=e.target.closest('[data-spu],[data-spe]');if(u&&S.sp){const [k,d]=(u.dataset.spu||u.dataset.spe).split(':'),st=(e.shiftKey?5:e.ctrlKey||e.metaKey?10:1)*+d;
+  if(u.dataset.spu)S.sp.units[k]=clamp(S.sp.units[k]+st,0,12);else S.sp.esc[k]=clamp((S.sp.esc[k]||0)+st,0,Math.min(20,act().ships[k]||0));S.sp.msg='';refreshWin('siege');e.stopPropagation();return}
+ if(e.target.closest('[data-spgo]')&&S.sp){spGo();e.stopPropagation();return}
+ if(e.target.closest('[data-spdemo]')){const r=RN.find(x=>x.id==='oa');if(r){r.done=1;refreshWin('siege');refreshWin('research')}e.stopPropagation();return}
+ const j=e.target.closest('[data-spj]');if(j&&S.sp){S.sp.jam=j.checked;refreshWin('siege');e.stopPropagation();return}
+ const t=e.target.closest('[data-tk]');if(t){tkDo(t.dataset.tk);e.stopPropagation()}},true);

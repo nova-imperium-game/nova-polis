@@ -1,0 +1,125 @@
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Math.round(n).toLocaleString('de-DE');
+const ic=(n,cls='')=>`<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const tip=(...l)=>`data-tip="${esc(l.join('|'))}"`;
+const dis=(ok,why)=>ok?'':`aria-disabled="true" data-why="${esc(why)}"`;
+function rmiss(wo,c,m=1){const a=[],R=[['ad','Adamant'],['ps','Psikristall'],['pr','Promethium']];R.forEach(([k,n])=>{const need=Math.round((c[k]||0)*m);if(need&&wo.res[k]<need)a.push(nf(need-wo.res[k])+' '+n)});return a.length?'Es fehlen '+a.join(' und ')+'.':''}
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=v=>String(v).padStart(2,'0');return (h?h+':':'')+p(m)+':'+p(x)};
+const human=s=>{s=Math.abs(s);return s<3600?Math.round(s/60)+' Min':s<86400?Math.round(s/3600)+' h':Math.round(s/86400)+' d'};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),3500)}
+function hash(a,b,c){let h=(a*374761393+b*668265263+c*2147483647)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ====== Daten (alle Werte Beispiele [V]) ====== */
+const SHIPS=[
+ {k:'fl',n:'Frachtläufer',atk:5,hull:400,cargo:5000,fuel:10,own:25},
+ {k:'lb',n:'Lastbarke',atk:5,hull:1200,cargo:25000,fuel:50,own:10},
+ {k:'aj',n:'Abfangjäger',atk:50,hull:400,cargo:50,fuel:20,own:40},
+ {k:'sj',n:'Sturmjäger',atk:150,hull:1000,cargo:100,fuel:75,own:18},
+ {k:'fr',n:'Fregatte',atk:400,hull:2700,cargo:800,fuel:300,own:12},
+ {k:'ks',n:'Kathedralschiff',atk:1000,hull:6000,cargo:1500,fuel:500,own:3},
+ {k:'jk',n:'Jagdkreuzer',atk:700,hull:7000,cargo:750,fuel:250,own:2},
+ {k:'vn',n:'Vernichter',atk:2000,hull:11000,cargo:2000,fuel:900,own:0,lock:1},
+ {k:'bb',n:'Belagerungsbomber',atk:1000,hull:7500,cargo:500,fuel:600,own:0,lock:1}
+];
+const SH=Object.fromEntries(SHIPS.map(s=>[s.k,s]));
+const RES=[{k:'ad',n:'Adamant',i:'adamant'},{k:'ps',n:'Psikristall',i:'psi'},{k:'pr',n:'Promethium',i:'prom'}];
+const TYPES={
+ trocken:{n:'Trockener Planet',col:['#3a2c1c','#8a6a42','#d2ac6c'],atmo:'#d9b98a',seed:3,turn:150,drift:52,bf:'.012 .035'},
+ wueste:{n:'Wüstenplanet',col:['#5a2a10','#c0722a','#f4b868'],atmo:'#f0a050',seed:8,turn:225,drift:30,bf:'.012 .035'},
+ normal:{n:'Normaler Planet',col:['#0f2d4a','#2f7f5a','#7ab35e'],atmo:'#6fb8ff',seed:5,turn:180,drift:41,bf:'.012 .035'},
+ dschungel:{n:'Dschungelplanet',col:['#0f2a14','#2f7a3a','#8fd070'],atmo:'#8fe0b0',seed:6,turn:200,drift:68,bf:'.014 .04'},
+ wasser:{n:'Wasserplanet',col:['#0a1f44','#1f5aa0','#8ad0ff'],atmo:'#7fd3ff',seed:7,turn:240,drift:41,bf:'.008 .02'},
+ eis:{n:'Eisplanet',col:['#33506a','#9cc4dc','#f2fcff'],atmo:'#cfefff',seed:11,turn:270,drift:75,bf:'.012 .035'},
+ gas:{n:'Gasriese',col:['#4a2a16','#c08a4a','#f2d9a0'],atmo:'#f0c080',seed:13,turn:120,drift:25,bf:'.003 .09'}
+};
+const TROWS=[[3,'trocken','wueste'],[5,'normal','trocken'],[7,'dschungel','normal'],[9,'wasser','dschungel'],[11,'eis','wasser'],[13,'gas','eis'],[15,'normal','gas']];
+function typeOf(s,p){if(p>15)return'gas';for(const r of TROWS)if(p<=r[0])return s%2?r[1]:r[2];return'gas'}
+const SYMS=['skull','swords','wings','flame','cog','eye','crown','spire','star','shield'];
+const SYMN={skull:'Totenschädel',swords:'Gekreuzte Klingen',wings:'Schwingen',flame:'Flamme',cog:'Zahnrad',eye:'Auspex-Auge',crown:'Krone',spire:'Kathedralspitze',star:'Sternensplitter',shield:'Schild'};
+const SHAPES={shield:'M32 3l23 8v19c0 14-10 24-23 31C19 54 9 44 9 30V11z',round:'M32 4a28 28 0 1 1 0 56 28 28 0 0 1 0-56z',hex:'M32 3l25 14v30L32 61 7 47V17z',banner:'M12 4h40v38L32 60 12 42z'};
+const SHAPEN={shield:'Schild',round:'Rund',hex:'Sechseck',banner:'Banner'};
+const C1=['#7a2a22','#8a5a22','#2f5a3a','#2c4f73','#5a3270','#45403a'];
+const C2=['#f1d27a','#e9dfc8','#9fd0ff','#f0a050'];
+const E=(shape,sym,c1,c2)=>({shape,sym,c1,c2});
+function emblem0(e,s=48){return `<svg class="emb" width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true"><path d="${SHAPES[e.shape]}" fill="${e.c1}" stroke="#d4a537" stroke-width="3"/><path d="${SHAPES[e.shape]}" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="1.2" transform="translate(32 32) scale(.84) translate(-32 -32)"/><svg x="17" y="16" width="30" height="30" viewBox="0 0 24 24" style="color:${e.c2}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-${e.sym}"/></svg></svg>`}
+const embImgs={};
+function embImg(e){const k=[e.shape,e.sym,e.c1,e.c2].join();if(embImgs[k])return embImgs[k];const inner=$('#i-'+e.sym).innerHTML;const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='${SHAPES[e.shape]}' fill='${e.c1}' stroke='#d4a537' stroke-width='3'/><g transform='translate(17 16) scale(1.25)' fill='none' stroke='${e.c2}' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'>${inner.replace(/"/g,"'")}</g></svg>`;const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);return embImgs[k]=im}
+
+/* ====== Spieler, Gruppen, Welt ====== */
+const ME={id:'me',name:'Kommandant Vael',lvl:15,emb:E('shield','skull',C1[0],C2[0])};
+try{const sv=JSON.parse(localStorage.getItem('nova-v3m-me')||'null');if(sv&&sv.emb&&SHAPES[sv.emb.shape]&&SYMS.includes(sv.emb.sym)){ME.emb=sv.emb;ME.name=String(sv.name||ME.name).slice(0,20)}}catch(e){}
+const GRP={me:'du',friend:'Freunde',guild:'Gilde',enemy:'Feinde',other:'andere'};
+const GSET={
+ std:{me:'#5aa9ff',friend:'#ff7ab8',guild:'#6fcf6f',enemy:'#ff5a4a',other:'#9a9a9a'},
+ cb:{me:'#4da3ff',friend:'#ffb000',guild:'#00c9a7',enemy:'#ff4d4d',other:'#a0a0a0'},
+ rg:{me:'#3a8dff',friend:'#ffd43b',guild:'#27d3e6',enemy:'#ff6a3d',other:'#9a9a9a'}
+};
+const GSHAPE={me:'circle',friend:'diamond',guild:'square',enemy:'triangle',other:'circle'};
+const PLAYERS={me:{n:'Kommandant Vael',g:'me'},vald:{n:'Valdrek',g:'friend'},sera:{n:'Seraphine',g:'friend'},gorr:{n:'Gorrim',g:'guild'},torv:{n:'Torvik',g:'guild'},osta:{n:'Ostara',g:'guild'},kalt:{n:'Kaltmark',g:'enemy'},nyx:{n:'Nyx-Bund',g:'enemy'}};
+const FIX=[
+ [1,27,4,'Aurelia','me'],[1,27,9,'Nox','me'],[1,27,12,'Kestrel','me'],[1,27,6,'Vesper','me'],[1,27,2,'Golgatha','me'],
+ [1,28,3,'Ferrum','vald'],[1,28,10,'Glut','vald'],[1,24,6,'Morgenrast','sera'],[1,24,11,'Frostgrab','sera'],
+ [1,31,5,'Brennstein','gorr'],[1,31,8,'Aschenwacht','gorr'],[1,18,4,'Hohlstein','torv'],[2,8,7,'Torkamp','torv'],[1,33,9,'Lichtfall','osta'],
+ [1,29,7,'Eisenfall','kalt'],[1,29,3,'Eisenfuß','kalt'],[1,22,6,'Grabmal-9','nyx'],
+ [1,27,14,'Seraphines Warte','sera'],[1,27,11,'Torviks Schmiede','torv'],[1,27,7,'Welt 1-27-7','x127']
+];
+const PL=[];const BYSYS={};
+(function gen(){const r=rng(11);
+ FIX.forEach(f=>PL.push({id:f[0]+':'+f[1]+':'+f[2],g:f[0],s:f[1],p:f[2],name:f[3],owner:f[4],type:typeOf(f[1],f[2])}));
+ for(let g=1;g<=3;g++)for(let s=1;s<=50;s++){
+  if(PL.some(p=>p.g===g&&p.s===s&&['me','vald','sera','gorr','torv','osta','kalt','nyx'].includes(p.owner)))continue;
+  if(r()<.55){const n=1+Math.floor(r()*3);for(let i=0;i<n;i++){const p=1+Math.floor(r()*15);if(PL.some(q=>q.g===g&&q.s===s&&q.p===p))continue;
+   PL.push({id:g+':'+s+':'+p,g,s,p,name:'Welt '+g+'-'+s+'-'+p,owner:'x'+(g*100+s),type:typeOf(s,p)})}}}
+ PL.forEach(p=>{(BYSYS[p.g+':'+p.s]=BYSYS[p.g+':'+p.s]||[]).push(p);p.grp=PLAYERS[p.owner]?PLAYERS[p.owner].g:'other';p.ownerName=PLAYERS[p.owner]?PLAYERS[p.owner].n:'Spieler '+p.owner.slice(1);p.ang=hash(p.g,p.s,p.p*7)*Math.PI*2});
+})();
+const PLID=Object.fromEntries(PL.map(p=>[p.id,p]));
+const GAL=[{id:1,name:'Galaxie 1',x:0,y:0},{id:2,name:'Galaxie 2',x:1250,y:170},{id:3,name:'Galaxie 3',x:520,y:-1020}];
+const R_SYS=18;
+function sysW(g,s){const G=GAL[g-1];if(g===3){const a=s*2.39996+hash(g,s,1)*.5,r=40+Math.sqrt(s/50)*330*(.85+.3*hash(g,s,2));return{x:G.x+Math.cos(a)*r*1.15+Math.sin(a)*r*.25,y:G.y+Math.sin(a)*r*.62}}const a=s*.5+hash(g,s,1)*.18,r=36+s*7.2+hash(g,s,2)*5;return{x:G.x+Math.cos(a)*r,y:G.y+Math.sin(a)*r}}
+const SYSP={};for(let g=1;g<=3;g++)for(let s=1;s<=50;s++)SYSP[g+':'+s]=sysW(g,s);
+const ro=p=>R_SYS*(.18+p*.052);
+function plW(pl){const c=SYSP[pl.g+':'+pl.s];return{x:c.x+Math.cos(pl.ang)*ro(pl.p),y:c.y+Math.sin(pl.ang)*ro(pl.p)}}
+const DUST=GAL.map((G,gi)=>{const r=rng(40+gi),a=[];for(let i=0;i<420;i++){const s=1+Math.floor(r()*50),c=SYSP[(gi+1)+':'+s];a.push({x:c.x+(r()-.5)*70,y:c.y+(r()-.5)*70,a:r()})}return a});
+const STARS=(()=>{const r=rng(5),a=[];for(let i=0;i<220;i++)a.push({x:r(),y:r(),r:r()*1.3+.3,a:r()*.7+.2});return a})();
+const INFL=[{g:1,s:27,r:92,k:'me'},{g:1,s:31,r:70,k:'guild'},{g:1,s:18,r:70,k:'guild'},{g:1,s:33,r:60,k:'guild'},{g:2,s:8,r:60,k:'guild'}];
+const BOERSE=[{g:1,s:28,t:'Ferrum, Valdrek',give:'20.000 Adamant',get:'12.000 Psikristall'},{g:1,s:31,t:'Brennstein, Gorrim',give:'8.000 Promethium',get:'14.000 Adamant'},{g:1,s:22,t:'Grabmal-9, Nyx-Bund',give:'30.000 Psikristall',get:'30.000 Adamant'}];
+
+/* ====== Zustand ====== */
+const S={anim:true,fog:true,infl:true,layers:{guild:false,boerse:false,fleets:true},race:'imperium',cset:'std',circles:false,classic:false,
+ now:0,clear:false,sel:null,nameTap:null,active:'aur',phase:'lobby',uid:'a',lex:{open:false,pin:false,q:''},ptab:'karte',sheetUp:false,ltab:'zeit',
+ legendMin:false,auspexLvl:10,kogLvl:3,scout:{'1:29':1},fleets:[],reports:[],funk:[],chat:[],queue:[],wins:[],zid:10,cg:1,cs:27,
+ presets:[{n:'Alles',all:1},{n:'Nur Kampfschiffe',combat:1},{n:'Nur Fracht',cg:1},{n:'Hälfte',half:1},{n:'Raubzug',r:1},{n:'Spähschädel',s:1}],sel_ships:{fr:6,ks:1,aj:20,lb:4},cargo:{ad:0,ps:0,pr:0},msgRead:false,rfilter:'alle',pendingDef:0};
+const WORLDS=[
+ {id:'aur',name:'Aurelia',ref:'1:27:4',res:{ad:184200,ps:96400,pr:41900},cap:{ad:300000,ps:200000,pr:120000},rate:{ad:2.4,ps:1.3,pr:.6},idle:false,hint:'Bergfeste Stufe 25 in Arbeit',ships:{fr:6,ks:1,aj:20,lb:4,fl:10},def:0,fields:null},
+ {id:'nox',name:'Nox',ref:'1:27:9',res:{ad:62000,ps:48800,pr:9800},cap:{ad:150000,ps:60000,pr:60000},rate:{ad:1.1,ps:.7,pr:.2},idle:true,hint:'Angriff erwartet',ships:{aj:20,sj:18,fl:15},def:4,fields:null},
+ {id:'kes',name:'Kestrel',ref:'1:27:12',res:{ad:9000,ps:3100,pr:58800},cap:{ad:80000,ps:40000,pr:60000},rate:{ad:.4,ps:.2,pr:1.1},idle:false,hint:'Promethium-Lager fast voll',ships:{fl:6,jk:2},def:0,fields:null},
+ {id:'ves',name:'Vesper',ref:'1:27:6',res:{ad:6200,ps:2100,pr:900},cap:{ad:40000,ps:20000,pr:20000},rate:{ad:.2,ps:.1,pr:.05},idle:true,hint:'Junge Kolonie',ships:{fl:2},def:0,fields:null},
+ {id:'gol',name:'Golgatha',ref:'1:27:2',res:{ad:880000,ps:410000,pr:265000},cap:{ad:1200000,ps:600000,pr:400000},rate:{ad:9.6,ps:4.1,pr:2.8},idle:false,hint:'Ausgebeutet bis zum Kern',ships:{lb:12,fl:20,fr:4},def:6,fields:null}
+];
+const WO=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
+const SFW=24,SFH=8;
+WORLDS.forEach(w=>{w.pl=PLID[w.ref];w.fields=[];w.bl=[]});
+function sfMk(wo,k,lv,cells,ty){const id='b'+(++S0.bid);cells.forEach(c=>{wo.fields[c].b=id;if(ty)wo.fields[c].t=ty});wo.bl.push({id,k,lv,cells:cells.slice()})}
+const S0={bid:0};
+
+const BLD=[
+ {k:'ad',n:'Adamant-Tiefbohrung',i:'adamant',y:{m:12,c:4,f:4,o:6,r:15},sz:1},
+ {k:'ps',n:'Psikristall-Steinbruch',i:'psi',y:{m:4,c:12,f:4,o:6,r:15},sz:1},
+ {k:'pr',n:'Promethium-Raffinerie',i:'prom',y:{m:4,c:4,f:12,o:6,r:15},sz:1},
+ {k:'sk',n:'Sonnenkathedrale',i:'sun',y:{m:6,c:6,f:6,o:12,r:15},sz:1},
+ {k:'sf',n:'Servitorenschmiede',i:'cog',y:{m:8,c:8,f:8,o:8,r:15},sz:2},
+ {k:'ag',n:'Adamant-Gewölbe',i:'vault',y:{m:5,c:5,f:5,o:5,r:15},sz:1},
+ {k:'ws',n:'Schiffsschmiede',i:'fleet',y:{m:5,c:5,f:5,o:7,r:15},sz:2}
+];
+const BN=Object.fromEntries(BLD.map(b=>[b.k,b]));
+
+const act=()=>WO[S.active];

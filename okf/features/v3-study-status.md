@@ -1,0 +1,102 @@
+---
+type: Specification
+title: State of the v3 interface study - hand-over of 2026-12-09
+description: Where the v3 interface study stands at the hand-over of 2026-12-09 - the live version, where sources and tests are kept, the last measured values, the open findings and the next steps in order.
+tags: [v3, study, status]
+status: draft
+---
+
+# State of the v3 interface study (hand-over of 2026-12-09)
+
+**[E]** (owner, 2026-12-09) The work is brought to an end and the state
+is written into the OKF or a GitHub issue, because the owner changes
+the account.
+
+Everything below this line is a report of the study thread **[V]**.
+
+## 1. Where things are
+
+* Live version of the study:
+  <https://claude.ai/artifact/3q3KWeJVNDjhxizqa9SbVT> (artifact
+  `16e76852-a52c-4e4f-b82c-a2c5a01836c2`, last published version
+  `1796833187-c6ab`). The older clickable study (artifact
+  `30427833-…`) is no longer republished.
+* Sources, measures and tests: folder `studie-v3/` of this repository
+  (`quellen/` with the parts and the build script, `metrik/` with
+  scenarios, measures, design rules and interplay tests, `tests/` with
+  the regression tests, a README on building and publishing), and
+  `dev/` with the publishing script. Imported on 2026-12-09 from
+  `nova-imperium-game/nova-imperium-design`, branch
+  `claude/project-thread-tvd4dw` (commit `e0b233a`).
+* Decisions and proposals:
+  [Ideas of the interface study V3](/features/v3-study-ideas.md)
+  (sections 1 to 85),
+  [Design system of v3](/features/v3-design-system.md),
+  [Interplay matrix of v3](/features/v3-interplay-matrix.md),
+  [open points](/open-points.md) O41 to O46.
+* The study is one HTML page that simulates the game; all numbers in it
+  are example values. It is not part of the game code and has no test
+  in the CI gate.
+
+## 2. Last measured values
+
+| Measure | Value | Run |
+|---|---|---|
+| Scenario measure | 82.5 of 100 over 54 scenarios, 2 under 60 (konvoi 0, astronomie 56) | before the last two small changes |
+| Success, efficiency, lostness | 93 %, 0.86, 0.41; 3 dead ends | same run |
+| Time by keystroke model | 6.1 s per scenario | same run |
+| Loading and reaction | LCP p95 4200 ms, INP p95 248 ms, CLS 0.011 | same run |
+| Overview questions | 89.1 over 9 questions; 2 questions added since | earlier run |
+| Requirement coverage | 47 of 84 sections covered, 11 exempt with a reason, 26 open; 65 scenarios and questions, none without a requirement | current |
+| Design rules | 43 views, places per rule in the design system page | current |
+| Opacity over zoom | 6 of 6 layers pass | current |
+| Interplay | 16 of 16 couplings hold; 9 of 10 gap tests missing | current |
+| Regression tests | 19 of 19 pass without script errors; the coverage test of clickable kinds reports none missing (112 kinds) | 2026-12-09, after the last change |
+
+## 3. Open findings
+
+1. The study is not rebuilt to the design rules. The lists of places in
+   the design system page are the work list; the window header gap of
+   2 pixels is still there although the style sheet sets 0, so another
+   rule overrides it.
+2. Nine couplings between systems are missing (L01 to L06, L08 to L10
+   of the interplay matrix): hunger to mood, mood to output, two pirate
+   systems side by side, relation to war, relation to missions, supply
+   to missions, contested systems, reports, energy to output.
+3. The advantages of influence other than faster fleets are numbers
+   only (toll, fewer raids, slower ageing of reports).
+4. 26 sections of the ideas page have no scenario: 5, 6, 9, 11, 12, 14,
+   16, 18, 22, 31, 32, 34, 35, 38, 39, 40, 41, 42, 43, 56, 57, 59, 66,
+   68, 69, 71.
+5. Weak scenarios: konvoi (the path fails), astronomie (the Dyson swarm
+   lies deep in the astronomy window), schiff-entwerfen, erbstreit,
+   gilde-mission (no reward shown), spur-eintragen (no reward shown),
+   gegenstand (no fitting fleet).
+6. The centre of the pirate area lies on the route, so a click there
+   picks the route first.
+7. Accessibility: one critical rule of axe-core,
+   `aria-required-children`, in 17 views.
+8. LCP p95 of 4200 ms on the throttled profile.
+9. Two questions to the owner are unanswered: whether „Profil und
+   Logo“ moves into „Einstellungen und Konto“, and issue 28 of the
+   design repository.
+
+## 4. Next steps, in order
+
+1. Rebuild the components that repeat in every window to the design
+   rules (window header, tabs, help mark of 18 by 18, small buttons on
+   the phone, one main button in lists), then the windows with the most
+   places; rerun `designtest.js` after each step.
+2. Close the loop of supply, mood and output (L01, L02), then give
+   relations and contested systems a consequence (L04, L08), then let
+   missions and talks offer or lock a choice by standing or shortage
+   (L05, L06); each closed gap moves from „Lücke“ to „soll“ in
+   `zusammenspiel.js`.
+3. Write scenarios for the 26 uncovered sections or exempt them with a
+   reason; fix the weak scenarios of finding 5.
+4. Fix `aria-required-children` and lower the LCP.
+5. Rerun the full scenario measure and the overview questions after
+   these steps and record the values here.
+6. When the systems exist in the game code, the design rules and the
+   interplay statements become deterministic tests in the CI gate
+   (design system page and interplay matrix, each last open point).

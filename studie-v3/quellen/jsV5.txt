@@ -1,0 +1,63 @@
+
+/* ====== jsV5: Missionen und Politik greifen ineinander. Ein gemeinsames Vokabular („Mittel“) trägt beide Richtungen: Die Politik sperrt und öffnet Mittel, und jedes Mittel, das du in einer Mission einsetzt, merken sich die Welten nach ihrem Wesen. Ereignisse entstehen aus der Lage der Welten [V] ====== */
+const MTL={zwang:{n:'Zwang',d:'Du setzt dich mit Gewalt durch.',r:{freiheitsliebend:-9,geschunden:-8,trotzig:-6,friedlich:-5,stolz:2,treu:1},k:'furcht',far:.4},
+ gnade:{n:'Milde',d:'Du verzichtest auf etwas, das dir zusteht.',r:{geschunden:8,friedlich:5,fromm:4,trotzig:3,stolz:-3,neidisch:-2},far:.3},
+ opfer:{n:'Eigene Opfer',d:'Deine Leute bluten für eine Welt.',r:{geschunden:9,treu:6,stolz:5,trotzig:4,friedlich:-2},far:.3},
+ geld:{n:'Geld',d:'Du zahlst oder erlässt Abgaben.',r:{kaufmännisch:5,geschunden:4,neidisch:2},envy:1,far:0},
+ heimlich:{n:'Heimlichkeit',d:'Du handelst an der Welt vorbei.',r:{stolz:-5,fromm:-4,freiheitsliebend:-4,kaufmännisch:1},far:0},
+ mitsprache:{n:'Mitsprache',d:'Du lässt die Welt mitentscheiden.',r:{freiheitsliebend:8,trotzig:5,geschunden:4,kaufmännisch:2,stolz:-2},far:.3},
+ waffen:{n:'Bewaffnung des Volkes',d:'Du gibst Waffen aus der Hand.',r:{freiheitsliebend:6,trotzig:6,stolz:3,friedlich:-6},far:.2},
+ aufgebot:{n:'Aufgebot',d:'Wehrpflichtige anderer Welten rücken ein.',r:{friedlich:-7,freiheitsliebend:-5,treu:3,stolz:2},far:.3},
+ glaube:{n:'Glaube',d:'Du stellst dich hinter den Glauben einer Welt.',r:{fromm:9,treu:2,kaufmännisch:-2},far:.2},
+ handel:{n:'Handel',d:'Du löst es mit einem Geschäft.',r:{kaufmännisch:7,neidisch:-2,fromm:-2},far:0}};
+/* Regeln: Welche Herrschaftsform und welches Gesetz ein Mittel sperrt. Jede Regel ist Daten, kein Sonderfall im Text einer Mission. */
+const MRULE=[
+ {m:'zwang',src:'Volksherrschaft',if:w=>PO.w[w]&&PO.w[w].f==='demo',no:w=>'Volksherrschaft auf '+WO[w].name+': Die gewählte Führung lässt keinen Zwang zu.'},
+ {m:'zwang',src:'Gesetz: gleiches Recht',if:w=>PO.law&&PO.law.recht===1&&PO.folk[w],no:w=>'Gesetz „gleiches Recht“: '+PO.folk[w].n+' sind Bürger und dürfen nicht gezwungen werden.'},
+ {m:'heimlich',src:'Ständerat',if:w=>PO.w[w]&&PO.w[w].f==='rat',no:w=>'Ständerat auf '+WO[w].name+': Die Häuser sehen jede Ausgabe. Heimlich geht dort nichts.'},
+ {m:'mitsprache',src:'Tyrannei',if:w=>PO.w[w]&&PO.w[w].f==='tyr',no:w=>'Tyrannei auf '+WO[w].name+': Dort fragt niemand mehr das Volk.'},
+ {m:'waffen',src:'Tyrannei',if:w=>PO.w[w]&&PO.w[w].f==='tyr',no:w=>'Tyrannei auf '+WO[w].name+': Ein bewaffnetes Volk wäre dein Ende.'},
+ {m:'aufgebot',src:'Gesetz: Wehrpflicht',if:()=>!(PO.law&&PO.law.wehr===1),no:()=>'Ohne das Gesetz „Wehrpflicht“ gibt es kein Aufgebot.'},
+ {m:'opfer',src:'Truchsess',if:()=>!!PO.steward,no:()=>'Ein Truchsess darf keine Truppen in den Kampf schicken.'},
+ {m:'aufgebot',src:'Truchsess',if:()=>!!PO.steward,no:()=>'Ein Truchsess darf keine Truppen in den Kampf schicken.'},
+ {m:'handel',src:'Gesetz: Schutzzoll',if:()=>PO.law&&PO.law.zoll===1,no:()=>'Gesetz „Schutzzoll“: Geschäfte mit Fremden sind dir verschlossen.'},
+ {m:'geld',src:'Gesetz: niedrige Steuern',if:()=>PO.law&&PO.law.steuer===0,no:()=>'Bei niedrigen Steuern ist die Kasse dafür zu leer.'}];
+PO.prec=PO.prec||{};PO.precDone={};
+const mtlLock=o=>{for(const m of o.tg||[])for(const R of MRULE)if(R.m===m&&R.if(o.on))return R.no(o.on);return null};
+const mtlD=(tg,id,far)=>{let d=0;tg.forEach(m=>{const M=MTL[m];PW[id].tr.forEach(t=>{if(M.r[t])d+=M.r[t]*(far?M.far:1)});if(far&&M.envy&&PW[id].tr.includes('neidisch'))d-=4});return Math.round(d)};
+const mtlPrev=o=>{if(!o.tg||!o.on||!PW[o.on])return'';const eff=(i,d)=>d?Math.round(poWV(PW[i],{v:d,age:0,k:o.tg.includes('zwang')?'furcht':'x'})):0,own=eff(o.on,mtlD(o.tg,o.on)),oth=poIds().filter(i=>i!==o.on).map(i=>[i,eff(i,mtlD(o.tg,i,1))]).filter(x=>x[1]),f=(i,d)=>WO[i].name+' '+(d>0?'+':'−')+Math.abs(d);return' Mittel: '+o.tg.map(m=>MTL[m].n).join(', ')+'. '+(own||oth.length?'Das merkt man sich: '+[own?f(o.on,own):null,...oth.map(x=>f(x[0],x[1]))].filter(Boolean).join(', ')+'.':'Niemand regt sich darüber.')};
+function mtlApply(o){if(!o.tg||!o.on||!PW[o.on])return;const why='Mission: '+o.l,own=mtlD(o.tg,o.on);if(own&&!o.nofx)poWMem(o.on,own,why,o.tg.includes('zwang')?'furcht':'x');poIds().forEach(i=>{if(i===o.on)return;const d=mtlD(o.tg,i,1);if(d)poWMem(i,d,'hörte davon: '+o.l+' auf '+WO[o.on].name)});
+ o.tg.forEach(m=>{PO.prec[m]=(PO.prec[m]||0)+1});mtlPrec()}
+/* Vorbilder: Was du in Missionen zweimal tust, wird im Reich zur Erwartung. */
+function mtlPrec(){const P=PO.prec,D=PO.precDone,say=(k,t,s)=>{D[k]=1;miRep('Herold: '+t,s);miMod(t,s,'Deine Art zu handeln',1)};
+ if(P.zwang>=2&&!D.zwang){PO.scare=(PO.scare||0)+1;poIds().forEach(i=>{if(PW[i].tr.includes('freiheitsliebend'))poWMem(i,-5,'du regierst mit Zwang, auch im Kleinen','furcht')});say('zwang','Ein Herr der harten Hand','Zweimal Zwang in Missionen: Freiheitsliebende Welten fürchten dich, und freie Mitspieler rüsten.')}
+ if(P.mitsprache>=2&&!D.mitsprache){poIds().forEach(i=>{if(PO.w[i].f==='statt'&&(PW[i].tr.includes('freiheitsliebend')||PW[i].tr.includes('trotzig')||PW[i].tr.includes('geschunden')))poWMem(i,-4,'anderswo fragst du das Volk, hier nicht')});say('mitsprache','Das Volk wird gefragt','Zweimal Mitsprache in Missionen: Welten unter einem Statthalter erwarten jetzt dasselbe.')}
+ if(P.gnade>=2&&!D.gnade){PO.scare=Math.max(0,(PO.scare||0)-1);poIds().forEach(i=>{if(PW[i].tr.includes('stolz'))poWMem(i,-3,'du giltst als weich')});say('gnade','Ein milder Herr','Zweimal Milde in Missionen: Dein Ruf als Tyrann verblasst, stolze Welten halten dich für weich.')}
+ if(P.heimlich>=2&&!D.heimlich){say('heimlich','Der Hof flüstert','Zweimal Heimlichkeit in Missionen: Intrigen gegen dich finden leichter Helfer, deine eigenen gelingen eher.')}}
+/* Eine Wahl mit Mitteln an die Regeln binden. Gilt für geschriebene und für erzeugte Missionen gleich. */
+function mtlBind(o,w){if(o._mb||!o.tg)return o;o._mb=1;if(w&&!o.on)o.on=w;const if0=o.if,no0=o.no,fx0=o.fx,s0=o.s||'';o.if=()=>(!if0||if0())&&!mtlLock(o);Object.defineProperty(o,'no',{get:()=>mtlLock(o)||no0||'Das geht jetzt nicht.'});Object.defineProperty(o,'s',{get:()=>s0+mtlPrev(o)});o.fx=()=>{if(fx0)fx0();mtlApply(o)};return o}
+/* Geschriebene Missionen bekommen ihre Mittel als Daten dazu. */
+{const tg=(id,st,i,t,w,nofx)=>{const o=MIS[id]&&MIS[id].st[st]&&MIS[id].st[st].o[i];if(o){o.tg=t;if(nofx)o.nofx=1;mtlBind(o,w)}};
+ tg('glut','a',0,['opfer'],'gol');tg('glut','a',1,['zwang'],'gol',1);tg('glut','a',2,['waffen'],'gol')}
+/* ---------- Ereignisse aus der Lage erzeugen ---------- */
+const MSIT=[
+ {id:'unruhe',pick:()=>poIds().slice().sort((a,b)=>PO.w[a].m-PO.w[b].m)[0],t:w=>'Unruhe auf '+WO[w].name,src:w=>'Aus der Lage: Stimmung '+PO.w[w].m,
+  d:w=>{const P=PW[w],m=P.mem.find(x=>poWV(P,x)<=-1);return'Auf '+WO[w].name+' ruht die Arbeit. '+(m?'Der Grund, den alle nennen: '+m.t+'. ':'Einen einzelnen Grund nennt niemand. ')+'Die Welt ist '+P.tr.join(' und ')+', regiert wird sie durch '+POF[PO.w[w].f][0]+'.'},
+  o:[['Die Garnison einrücken lassen','Ruhe sofort.',['zwang'],'Die Garnison hat die Ruhe erzwungen.'],['Die Wortführer anhören','Kostet Zeit und eine Zusage.',['mitsprache'],'Du hast die Wortführer gehört.'],['Abgaben für ein Jahr erlassen','Kostet Einnahmen.',['geld','gnade'],'Die Abgaben sind erlassen.'],['Ein Aufgebot der Nachbarwelten schicken','Fremde Wehrpflichtige stellen die Ordnung her.',['aufgebot'],'Das Aufgebot hält die Welt.'],['Agenten einschleusen','Die Wortführer verschwinden leise.',['heimlich','zwang'],'Die Wortführer sind verschwunden.']]},
+ {id:'pilger',pick:()=>poIds().find(i=>PW[i].tr.includes('fromm'))||poIds().find(i=>PO.folk[i]),t:w=>'Der Pilgerzug nach '+WO[w].name,src:w=>'Aus der Lage: '+WO[w].name+' ist '+PW[w].tr.join(', '),
+  d:w=>'Tausende ziehen zu einem Heiligtum auf '+WO[w].name+'. Die Häfen sind verstopft, der Handel stockt, und die Priester bitten um deinen Schutz für den Zug.',
+  o:[['Den Zug unter deinen Schutz stellen','Du stellst dich hinter ihren Glauben.',['glaube'],'Der Zug steht unter deinem Schutz.'],['Hafengebühren von den Pilgern nehmen','Ein gutes Geschäft.',['handel'],'Die Pilger zahlen.'],['Den Zug auflösen','Die Häfen sind sofort frei.',['zwang'],'Der Zug ist aufgelöst.'],['Die Welt selbst entscheiden lassen','Ihr Rat regelt es.',['mitsprache'],'Die Welt hat selbst entschieden.']]},
+ {id:'fund',pick:()=>poIds().find(i=>PW[i].tr.includes('kaufmännisch'))||poIds()[1],t:w=>'Der Fund in den Archiven von '+WO[w].name,src:w=>'Aus der Lage: '+WO[w].name+' ist '+PW[w].tr.join(', '),
+  d:w=>'In einem versiegelten Archiv auf '+WO[w].name+' liegen Sternkarten aus der Zeit vor deinem Haus. Die Welt hält sie für ihr Erbe.',
+  o:[['Der Welt lassen und Abschriften erbitten','Langsam, aber sie geben gern.',['mitsprache','gnade'],'Die Karten bleiben auf der Welt, du hast Abschriften.'],['Bei Nacht bergen','Niemand muss es erfahren.',['heimlich'],'Die Karten liegen in deinem Gewölbe.'],['Die Karten kaufen','Ein fairer Preis.',['handel','geld'],'Du hast die Karten gekauft.'],['Beschlagnahmen','Sie gehören dem Reich.',['zwang'],'Die Karten sind beschlagnahmt.']]}];
+PO.genN=0;
+function misGen(k){const T=MSIT.find(x=>x.id===k)||MSIT[PO.genN%MSIT.length],w=T.pick();if(!w)return null;const id='gen'+(++PO.genN);
+ MIS[id]={t:T.t(w),src:T.src(w),stg:4,hidden:1,gen:1,w,s0:'a',st:{a:{d:T.d(w),o:T.o.map(x=>mtlBind({l:x[0],s:x[1],tg:x[2],end:x[3],fx:()=>miMod(T.t(w),x[3]+' Mittel: '+x[2].map(m=>MTL[m].n).join(', ')+'.',T.t(w))},w))}}};
+ NVM.act[id]={s:'a',hist:[],wait:null};return id}
+NACT.misgen=a=>{const id=misGen(a);if(id)toast('Neues Ereignis: '+MIS[id].t);refreshWin('missionen');refreshWin('politik')};
+{const _t=poTick;poTick=function(n){const r=_t.apply(this,arguments);if(PO.week%3===0&&!Object.keys(NVM.act).some(i=>MIS[i].gen)){const id=misGen();if(id)miRep('Neues Ereignis: '+MIS[id].t,MIS[id].src)}return r}}
+/* ---------- Anzeige ---------- */
+function mtlRuleHtml(){const ids=poIds();return`<h3 class="sec" style="margin-top:14px">WAS DEINE POLITIK IN MISSIONEN SPERRT</h3><p class="note" style="margin-top:0">Jede Wahl in einer Mission nutzt ein oder zwei Mittel. Herrschaftsform und Gesetze sperren Mittel, und jedes Mittel merken sich die Welten nach ihrem Wesen. Was du zweimal tust, wird zur Erwartung.</p>`+MRULE.map(R=>{const hit=ids.filter(i=>R.if(i));return`<div class="polog"><b style="color:${hit.length?'var(--red)':'#9ccb76'}">${ic(hit.length?'lock':'check')} ${MTL[R.m].n}</b><span class="note">${esc(R.src)}: ${hit.length?'gesperrt'+(hit.length<ids.length?' auf '+hit.map(i=>WO[i].name).join(', '):' im ganzen Reich'):'frei'}</span></div>`}).join('')+`<p class="note">Bisher eingesetzt: ${Object.keys(PO.prec).length?Object.keys(PO.prec).map(m=>MTL[m].n+' '+PO.prec[m]+'×').join(', '):'noch nichts'}.</p>`}
+{const _g=poGesetzHtml;poGesetzHtml=function(ids){return _g(ids)+mtlRuleHtml()}}
+{const _m=bMissionen;bMissionen=function(w){const h=_m(w);if(!/data-n="mitime"/.test(h))return h;return h.replace(/(<button class="btn small[^>]*data-n="mitime")/,`<button class="btn small" data-n="misgen" ${tip('Ereignis aus der Lage','Nur in der Studie. Erzeugt ein Ereignis aus dem Zustand deiner Welten: Stimmung, Wesen, Erinnerungen und Herrschaftsform.')}>${ic('plus')}Ereignis aus der Lage</button> $1`)};WT.missionen.body=bMissionen}
+ARTS.push(['Mittel','Missionen und Politik sprechen dieselbe Sprache [V]. Jede Wahl in einer Mission nutzt Mittel wie Zwang, Milde, Mitsprache, Heimlichkeit, Aufgebot, Glaube oder Handel. Herrschaftsformen und Gesetze sperren Mittel: Unter Volksherrschaft gibt es keinen Zwang, ohne Wehrpflicht kein Aufgebot, unter einem Ständerat nichts Heimliches. Umgekehrt merkt sich jede Welt nach ihrem Wesen, welche Mittel du einsetzt, und was du zweimal tust, wird im Reich zur Erwartung. Ereignisse auf Planeten entstehen aus der Lage der Welt.']);

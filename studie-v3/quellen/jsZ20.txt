@@ -1,0 +1,236 @@
+/* ====== jsZ20: Lücken gefüllt (Eigner, 2026-12-06: „dann fülle die lücken“). Verwaltung wirkt auf die angezeigten Erträge, Sektoren stehen auf der Karte, der Rundgang ändert den Zustand hinter den Fenstern, jeder Knopf sagt beim Zeigen, was er tut. Alle Zahlen [V] ====== */
+{const st=document.createElement('style');st.textContent='.ecoadm{border-left:4px solid var(--sc,#c9a45c);background:#17110c;padding:6px 10px;margin:8px 0;font-size:14.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ecoadm .btn{margin-left:auto}.ecot{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 4px}.ecot th,.ecot td{padding:4px 6px;border-bottom:1px solid #3a2c1c;text-align:right}.ecot th:first-child,.ecot td:first-child,.ecot th:nth-child(2),.ecot td:nth-child(2){text-align:left}.ecot tfoot td{font-weight:600;border-top:1px solid var(--gold-lo);border-bottom:0}.ecot i.sw{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:middle;border:1px solid #0008}';document.head.appendChild(st)}
+/* ---------- A: Verwaltung wirkt auf die Erträge ---------- */
+const sekOfW=id=>NV.sek.list.find(S=>S.id===NV.sek.of[id])||null;
+const sekAdm=id=>{if(!PO.w[id]||NV.stage<5||!WORLDS.includes(WO[id]))return{eff:100,cut:0,who:'',S:null,on:false};const S=sekOfW(id);if(!S){const K=sekCrown();return{eff:K.eff,cut:0,who:'du selbst',S:null,on:true}}const X=sekState(S),c=X.c;return{eff:X.eff,cut:c&&sekHas(c,'gierig')?3*X.ws.length:0,who:c?c.n:'kein Statthalter',S,on:true}};
+const ECOK=['ad','ps','pr'];
+const gEco=k=>{const e=NV.guide&&NV.guide.f.eco;return!e?1:e==='erz'?(k==='ad'?1.4:k==='ps'?.8:1):(k==='ps'?1.4:k==='ad'?.8:1)};
+function ecoApply(){Object.values(WO).forEach(w=>{if(!w||!w.rate)return;const a=w._ea;if(!a||ECOK.some(k=>Math.abs((w.rate[k]||0)-(a[k]||0))>1e-9))w._eb={...w.rate};const A=sekAdm(w.id),m=A.eff/100*(1-A.cut/100),o={...w.rate};ECOK.forEach(k=>{o[k]=(w._eb[k]||0)*m*(w.id==='aur'?gEco(k):1)});w.rate=o;w._ea={...o}})}
+const ecoSum=o=>ECOK.reduce((s,k)=>s+(o[k]||0)*3600,0);
+const ecoLine=id=>{const A=sekAdm(id);if(!A.on)return'';const w=WO[id],lost=Math.round(ecoSum(w._eb||w.rate)*(w.id==='aur'?1:1)-ecoSum(w.rate)),col=A.S?A.S.c:'#c9a45c',m=Math.round(A.eff*(1-A.cut/100));return`<div class="ecoadm" style="--sc:${col}"><span><b>Verwaltung ${m} %</b> · ${A.S?esc(A.S.n)+', '+esc(A.who):'von dir selbst verwaltet'}${m<100?' · Die Erträge unten sind schon gedrosselt'+(A.cut?' ('+A.cut+' % behält der Statthalter)':'')+'.':' · Die Welt liefert voll.'}</span><button class="btn small" data-n="sekopen" ${tip('Sektoren öffnen','Zeigt, wer diese Welt verwaltet und was das kostet.')}>Sektoren</button></div>`};
+{const _w=bWorld;bWorld=function(w){ecoApply();let h=_w(w);const l=ecoLine(w.d.id);if(l){if(h.includes('<h3 class="sec">LÄUFT</h3>'))h=h.replace('<h3 class="sec">LÄUFT</h3>',l+'<h3 class="sec">LÄUFT</h3>');else if(h.includes('<p class="note">Die Auslastung drosselt'))h=h.replace('<p class="note">Die Auslastung drosselt',l+'<p class="note">Die Auslastung drosselt')}return h}}
+{const _s=setStage;setStage=function(n,q){_s(n,q);const G=NV.guide;gApply();ecoApply();if(G&&(G.on||Object.keys(G.f).length)||NV.sek.list.length)rerenderAll()}}
+{const _f=refreshWin;refreshWin=function(t){ecoApply();if(t==='politik'&&S.wins.some(w=>w.type==='world'))_f('world');return _f.apply(this,arguments)}}
+NACT.sekopen=()=>{if(typeof ctxHide==='function')ctxHide();const w=openWin('politik',{});if(w){w.tab='sektor';fillWin(w)}};
+/* Die Sektorenseite rechnet vor, was die Verwaltung an Ertrag kostet */
+{const _s=sekHtml;sekHtml=function(){ecoApply();const ids=poIds();let tb=0,tr=0;const rows=ids.map(i=>{const A=sekAdm(i),w=WO[i],b=ecoSum(w._eb||w.rate)*(i==='aur'?(gEco('ad')*(w._eb.ad||0)+gEco('ps')*(w._eb.ps||0)+gEco('pr')*(w._eb.pr||0))/Math.max(1e-9,(w._eb.ad||0)+(w._eb.ps||0)+(w._eb.pr||0)):1),r=ecoSum(w.rate);tb+=b;tr+=r;const m=Math.round(A.eff*(1-A.cut/100));return`<tr><td><i class="sw" style="background:${A.S?A.S.c:'#c9a45c'}"></i>${esc(w.name)}</td><td>${A.S?esc(A.who):'du selbst'}</td><td style="color:${m<100?'var(--red)':'#9ccb76'}">${m} %</td><td>+${nf(Math.round(r))}/h</td><td>${b-r>=1?'−'+nf(Math.round(b-r))+'/h':'nichts'}</td></tr>`}).join('');
+ const t=`<h3 class="sec" style="margin-top:14px">WAS DIE VERWALTUNG KOSTET</h3><table class="ecot"><thead><tr><th>Welt</th><th>verwaltet von</th><th>Verwaltung</th><th>Ertrag</th><th>geht verloren</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Reich</td><td></td><td>${tb?Math.round(tr/tb*100):100} %</td><td>+${nf(Math.round(tr))}/h</td><td>${tb-tr>=1?'−'+nf(Math.round(tb-tr))+'/h':'nichts'}</td></tr></tfoot></table><div class="note">Ertrag: Adamant, Psikristall und Promethium zusammen je Stunde. Dieselben Zahlen stehen im Fenster jeder Welt und in der Leiste oben [V].</div>`;
+ return _s().replace('<h3 class="sec" style="margin-top:14px">WELTEN ZUTEILEN</h3>',t+'<h3 class="sec" style="margin-top:14px">WELTEN ZUTEILEN</h3>')}}
+/* ---------- B: Sektoren auf der Karte ---------- */
+XC.sek=s=>{const S=NV.sek.list.find(x=>x.id===s.id),X=S?sekState(S):null,K=sekCrown(),ws=S?X.ws:K.ws,eff=S?X.eff:K.eff,load=S?X.load:K.load,cap=S?X.cap:K.cap;return{t:ic('crown')+' '+(S?S.n:'Von dir selbst verwaltet'),info:`<div class="note">${S?(X.c?'Statthalter: '+esc(X.c.n)+' · '+X.c.tr.join(', '):'kein Statthalter'):'Deine eigene Hand'} [V]</div><div>${ws.map(i=>esc(WO[i].name)).join(', ')||'keine Welt'}</div><div>Last <b>${sekNum(load)}</b>${cap?' von '+cap:''} · Verwaltung <b style="color:${eff<100?'var(--red)':'#9ccb76'}">${eff} %</b></div>${eff<100?'<div class="note">Die Erträge dieser Welten sind auf '+eff+' % gedrosselt, und die Stimmung sinkt jede Woche.</div>':''}`,rows:[{i:'expand',v:'Sektoren öffnen',s:'Welten zuteilen und Statthalter einsetzen',pri:1,f:()=>NACT.sekopen()},xLex('Sektoren und Statthalter')]}};XNEW.sek=1;
+/* Ländereien: Jede Stelle im System gehört zur nächsten eigenen Welt und trägt die Farbe ihres Sektors (Eigner, 2026-12-07: Flächen statt Verbindungen) */
+const SEKL={key:'',cv:document.createElement('canvas')};
+function sekLand(c,grp){const sc=SYSP['1:27'],k=cam.k,cx=SX(sc.x),cy=SY(sc.y),Rs=R_SYS*k*1.06,R0=R_SYS*k*.13,D=R_SYS*k*.34;if(R_SYS*k<70)return;
+ const pts=[];grp.forEach((g,gi)=>g.ids.forEach((id,j)=>{const q=plScreen(WO[id].pl);pts.push({x:q.x,y:q.y,g:gi,j:pts.length})}));if(!pts.length)return;
+ const q=3,x0=Math.max(0,Math.floor((Math.min(...pts.map(p=>p.x))-D*1.2)/q)*q),x1=Math.min(W,Math.max(...pts.map(p=>p.x))+D*1.2),y0=Math.max(0,Math.floor((Math.min(...pts.map(p=>p.y))-D*1.2)/q)*q),y1=Math.min(H,Math.max(...pts.map(p=>p.y))+D*1.2);if(x1<=x0||y1<=y0)return;
+ const key=[Math.round(cx),Math.round(cy),k.toFixed(3),W,H,grp.map(g=>(g.S?g.S.c:'-')+g.ids.join('')).join('|')].join(',');
+ if(key!==SEKL.key){SEKL.key=key;const cv=SEKL.cv;cv.width=W;cv.height=H;const o=cv.getContext('2d');o.clearRect(0,0,W,H);const nx=Math.ceil((x1-x0)/q),ny=Math.ceil((y1-y0)/q),own=new Int8Array(nx*ny).fill(-1);
+  for(let iy=0;iy<ny;iy++){const y=y0+iy*q+q/2;for(let ix=0;ix<nx;ix++){const x=x0+ix*q+q/2,dc=Math.hypot(x-cx,y-cy);if(dc>Rs||dc<R0)continue;const wx=(x-cx)/k,wy=(y-cy)/k;let best=-1,bd=1e9;for(const p of pts){const d=Math.hypot(x-p.x,y-p.y)*(1+.16*Math.sin(wx*1.9+p.j*2.1)*Math.cos(wy*2.3-p.j));if(d<bd){bd=d;best=p.g}}if(bd<D)own[iy*nx+ix]=best}}
+  const col=grp.map(g=>g.S?g.S.c:'#c9a45c');
+  for(let iy=0;iy<ny;iy++){let run=-1,st=0;for(let ix=0;ix<=nx;ix++){const v=ix<nx?own[iy*nx+ix]:-2;if(v!==run){if(run>=0){o.globalAlpha=.17;o.fillStyle=col[run];o.fillRect(x0+st*q,y0+iy*q,(ix-st)*q,q)}run=v;st=ix}}}
+  o.globalAlpha=.85;for(let iy=0;iy<ny;iy++)for(let ix=0;ix<nx;ix++){const v=own[iy*nx+ix],r=ix+1<nx?own[iy*nx+ix+1]:-1,d=iy+1<ny?own[(iy+1)*nx+ix]:-1;if(v!==r&&(v>=0||r>=0)){o.fillStyle=col[v>=0?v:r];o.fillRect(x0+(ix+1)*q-1,y0+iy*q,v>=0&&r>=0?2:1.5,q)}if(v!==d&&(v>=0||d>=0)){o.fillStyle=col[v>=0?v:d];o.fillRect(x0+ix*q,y0+(iy+1)*q-1,q,v>=0&&d>=0?2:1.5)}}}
+ c.save();c.globalAlpha=clamp((R_SYS*k-70)/60,0,1);c.drawImage(SEKL.cv,0,0,W,H);c.restore()}
+{const _d=draw;draw=function(now){_d(now);if(mfOff('land'))return;if(R_SYS*cam.k<40)return;if(NV.stage<5||NA.on||(typeof BV!=='undefined'&&BV.on))return;const ids=poIds();if(ids.length<2)return;const K=sekCrown();if(!NV.sek.list.length&&K.eff>=100)return;
+ const c=g2,t=now/1000,grp=[{S:null,ids:K.ws,eff:K.eff,who:'du selbst'},...NV.sek.list.map(S=>{const X=sekState(S);return{S,ids:X.ws,eff:X.eff,who:X.c?X.c.n:'kein Statthalter'}})];
+ c.save();c.setTransform(DPR,0,0,DPR,0,0);c.lineCap='round';c.lineJoin='round';
+ sekLand(c,grp);
+ grp.forEach(g=>{if(!g.ids.length)return;const col=g.S?g.S.c:'#c9a45c',sc=SYSP['1:27'],cx=SX(sc.x),cy=SY(sc.y),P=g.ids.map(i=>plScreen(WO[i].pl)).sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));if(P.every(q=>q.x<-80||q.x>W+80||q.y<-80||q.y>H+80))return;
+  const pr=P[0].pr,zt=P[0].t,r=Math.max(5,pr*1.6),bad=g.eff<100,pu=S.anim?.5+.5*Math.sin(t*2.4):.7;
+  c.globalAlpha=.9;c.strokeStyle=col;c.lineWidth=zt>.5?2:1.5;if(!g.S)c.setLineDash([4,3]);P.forEach(q=>{c.beginPath();c.arc(q.x,q.y,r,0,7);c.stroke();if(bad){c.save();c.setLineDash([]);c.strokeStyle=`rgba(210,85,58,${.35+.5*pu})`;c.lineWidth=1.5;c.beginPath();c.arc(q.x,q.y,r+3+2*pu,0,7);c.stroke();c.restore()}});c.setLineDash([]);
+  if(zt>.5&&pr>=4){const top=P.reduce((a,q)=>q.y<a.y?q:a,P[0]),txt=(g.S?g.S.n:'Eigene Hand').toUpperCase(),sub=g.who+' · Verwaltung '+g.eff+' %',x=top.x,y=top.y-r-22;c.font='600 12px Cinzel,serif';const w1=c.measureText(txt).width;c.font='400 12px "EB Garamond",serif';const w=Math.max(w1,c.measureText(sub).width)+14;
+   c.globalAlpha=.82;c.fillStyle='#120d09';c.fillRect(x-w/2,y-13,w,32);c.globalAlpha=1;c.strokeStyle=col;c.lineWidth=1;c.strokeRect(x-w/2+.5,y-12.5,w-1,31);c.textAlign='center';c.font='600 12px Cinzel,serif';c.fillStyle=col;c.fillText(txt,x,y);c.font='400 12px "EB Garamond",serif';c.fillStyle=bad?'#ff9a80':'#d8cbb0';c.fillText(sub,x,y+14);
+   hits.push({t:'sek',id:g.S?g.S.id:'-',x,y:y+3,r:Math.max(18,w/2.4),pri:4})}});
+ c.restore()}}
+/* ---------- C: Der Rundgang ändert den Zustand hinter den Fenstern ---------- */
+const GLOST={},GWHY=new Set(['du hast die Wahl verweigert']);
+const gMood=(key,id,d,why)=>{const G=NV.guide;G.m=G.m||{};if(G.m[key]||!PW[id])return;G.m[key]=1;GWHY.add(why);poWMem(id,d,why,'guide')};
+function gUnlose(keep){Object.keys(GLOST).forEach(id=>{if(keep.includes(id))return;const p=WO[id].pl;p.grp=GLOST[id].g;p.ownerName=GLOST[id].o;delete GLOST[id]})}
+function gApply(){const G=NV.guide;if(!G)return;const f=G.f,i=G.i,a=WO.aur,n=NV.stage;if(!G.on&&!Object.keys(f).length){gUnlose([]);return}
+ gWorld();
+ if(f.gilde&&typeof GI!=='undefined')GI.out=f.gilde==='allein';
+ if(f.des&&n>=2&&a.ships)a.ships.aj=i>=5?{std:10,waffen:13,schild:19}[f.des]:20;
+ if(i>=5&&n>=5){const r2=(ST0.reports||[]).find(r=>r.kind==='Kampf');if(r2&&!S.reports.some(r=>r.id==='g-att'))S.reports.unshift({...r2,id:'g-att',title:'Abwehr: Kaltmark an Nox',sub:f.des==='schild'?'Deine Schildträger hielten die Linie. Ein Jäger verloren, die Angreifer entkamen.':f.des==='waffen'?'Deine Stachel zerschlugen die Angreifer. Sieben Jäger verloren, ein Trümmerfeld gewonnen.':'Deine Standardjäger hielten knapp. Zehn Jäger verloren, Nox beschädigt.',loss:f.des==='schild'?.05:f.des==='waffen'?.35:.5});
+  if(f.des==='schild')gMood('att','nox',4,'Kaltmarks Angriff fast ohne Schaden abgewehrt');else if(f.des==='waffen')gMood('att','nox',-3,'Trümmer über Nox nach dem Angriff der Kaltmark');else gMood('att','nox',-8,'Nox beim Angriff der Kaltmark beschädigt')}
+ if(i>=7&&f.gov){if(f.gov==='selbst')gMood('gov','gol',-8,'Ausschreitungen, weil du mit der Verwaltung nicht nachkommst');else if(f.gov==='lysa')gMood('gov','kes',4,'Lysa Morn verwaltet den Sektor glänzend');else gMood('gov','nox',2,'Hadrun Vey verwaltet ruhig und gerecht')}
+ if(f.tor&&typeof TRD!=='undefined'){TRD.member=f.tor==='selbst'?1:0;TRD.pass=f.tor==='zahlen'?1:0}
+ if(i>=9&&f.sek==='hart'&&f.gov==='hadrun')gMood('sek','aur',-4,'du hast den treuen Hadrun Vey abgesetzt');
+ const lost=i>=9&&f.sek==='hart'?(f.gov==='lysa'?['nox','kes']:f.gov==='selbst'?['gol','ves']:[]):[],who=f.gov==='lysa'?'Haus Morn (abgefallen)':'Freie Welt unter Kaltmarks Schutz';
+ gUnlose(lost);lost.forEach(id=>{const w=WO[id];if(!w||!w.pl)return;if(!GLOST[id])GLOST[id]={g:w.pl.grp,o:w.pl.ownerName};w.pl.grp='other';w.pl.ownerName=who;const k=WORLDS.indexOf(w);if(k>=0)WORLDS.splice(k,1)});
+ if(lost.length){NV.sek.list=NV.sek.list.filter(S=>f.gov!=='lysa'||S.g!=='lysa');lost.forEach(id=>delete NV.sek.of[id])}
+ if(f.dyson==='mit'&&n>=9)NV.dyson=Math.max(NV.dyson||0,3);
+ if(f.spur==='teilen'&&typeof NVS!=='undefined')['signal1','sonde','ring','glut','volk'].forEach(k=>NVS.sh[k]=1)}
+/* Forschung, Gebäude und Börse folgen den Entscheidungen des Rundgangs */
+const RN0=Object.fromEntries(RN.map(n=>[n.id,n.done||0])),GOAL0=S.goal,BX0=BX.map(x=>x.mine),BF0=S.bf.wa;
+const gResDone=(i,f)=>{const d={e4:i>=1,hy:i>=(f.res==='komm'?2:3),la:i>=(f.des==='waffen'?3:5),e8:i>=(f.eco==='psi'?3:5)};if(f.line==='waffen'){d.io=i>=6;d.pl=i>=8&&!f.wechsel}if(f.line==='schild'){d.sd=i>=6;d.wa=i>=8&&!f.wechsel}if(i>=9){d.io=d.wa=d.sd=true}if(i>=10)d.ks=true;return d};
+const gPx=(i,f)=>{const P={ad:1,ps:1,pr:1},why=[];if(i>=4&&f.eco==='erz'){P.ps*=1.15;why.push('Du förderst vor allem Adamant und musst Psikristall zukaufen: Psikristall +15 %')}if(i>=4&&f.eco==='psi'){P.ad*=1.15;why.push('Du förderst vor allem Psikristall und musst Adamant zukaufen: Adamant +15 %')}if(i>=8){P.pr*=1.3;why.push('Kaltmark sperrt den Weg zwischen den Galaxien: Promethium +30 %')}if(i>=9){P.ad*=1.25;why.push('Gorrims Dyson-Sphäre verschlingt Adamant: Adamant +25 %')}if(i>=10){P.pr*=1.2;why.push('Die Astrophagen fressen Sonnenlicht, alle heizen mit Promethium: Promethium +20 %')}return{P,why}};
+function gWorld(){const G=NV.guide,f=G.f,i=G.i,a=WO.aur;
+ const d=gResDone(i,f);RN.forEach(n=>{n.done=d[n.id]?1:0});const ch=f.line==='waffen'||(!f.line&&f.des==='waffen')?['la','io','pl','vn']:f.line==='schild'||(!f.line&&f.des==='schild')?['e8','sd','wa','ks']:['e8','wa','io'];S.goal=ch.find(k=>!RN.find(n=>n.id===k).done)||ch[ch.length-1];
+ if(f.res==='astro'&&i>=1&&i<=3)NV.astro=Math.max(NV.astro,1);
+ if(f.eco&&a.bl){const k=f.eco==='erz'?'ad':'ps';a.bl.filter(b=>b.k===k).slice(0,2).forEach(b=>{if(b._lv0===undefined)b._lv0=b.lv;b.lv=b._lv0+2})}
+ const X=gPx(i,f);BX.forEach((x,j)=>{x.mine=Math.max(100,Math.round(BX0[j]*X.P[x.tk]/X.P[x.mk]/100)*100);BOERSE[j].get=nf(x.mine)+' '+RSN[x.mk]});S.bf.wa=Math.max(100,Math.round(S.bf.ga*.6*X.P[S.bf.g]/X.P[S.bf.w]/100)*100)}
+function gWorldBack(){RN.forEach(n=>{n.done=RN0[n.id]});S.goal=GOAL0;BX.forEach((x,j)=>{x.mine=BX0[j];BOERSE[j].get=nf(x.mine)+' '+RSN[x.mk]});S.bf.wa=BF0}
+{const _b=bBoerse;bBoerse=function(){const G=NV.guide,h=_b();if(!G||(!G.on&&!Object.keys(G.f).length))return h;const X=gPx(G.i,G.f),pc=k=>{const v=Math.round((X.P[k]-1)*100);return`<span style="margin-right:14px">${RSN[k]} <b style="color:${v>0?'var(--red)':'#9ccb76'}">${v>0?'+'+v+' %':'unverändert'}</b></span>`};return`<div class="ecoadm"><span><b>Kurse heute</b> [V] · ${['ad','ps','pr'].map(pc).join('')}${X.why.length?'<br><span class="note">'+X.why.map(esc).join('. ')+'.</span>':'<br><span class="note">Noch bewegt nichts die Kurse.</span>'}</span></div>`+h}}
+{const _r=gReset;gReset=function(){_r();const G=NV.guide;G.m={};Object.keys(PW).forEach(id=>{if(PW[id].mem)PW[id].mem=PW[id].mem.filter(m=>m.k!=='guide'&&!GWHY.has(m.t))});for(let j=LED.length-1;j>=0;j--)if(GWHY.has(LED[j].why))LED.splice(j,1);if(typeof GI!=='undefined')GI.out=false;if(typeof TRD!=='undefined'){TRD.member=0;TRD.pass=0}if(typeof NVS!=='undefined')NVS.sh={signal1:1};gUnlose([]);gWorldBack()}}
+{const _p=NACT.gpick;NACT.gpick=function(a){const G=NV.guide,was=G.pick[G.i];_p(a);if(was===undefined&&G.pick[G.i]!==undefined){if(G.i===9&&G.f.dyson==='mit')WO.aur.res.ad=Math.max(0,WO.aur.res.ad-40000);gApply();ecoApply();rerenderAll();gRender()}}}
+/* Der Rundgang sagt, was sich hinter den Fenstern geändert hat */
+const gDelta=()=>{const G=NV.guide,f=G.f,i=G.i,o=[];if(i===0&&f.eco)o.push(f.eco==='erz'?'Aurelia: Adamant +40 %, Psikristall −20 % je Stunde':'Aurelia: Psikristall +40 %, Adamant −20 % je Stunde');if(i===1&&f.res)o.push('Aurelia: '+(f.eco==='erz'?'Adamant-Tiefbohrungen':'Psikristall-Steinbrüche')+' zwei Stufen höher. Forschung: Machina-Energetik 4 erforscht'+(f.res==='astro'?', dein Horizont reicht bis zur Nachbarschaft':''));if(i===4)o.push('Börse: Kurse neu, weil du '+(f.eco==='erz'?'Psikristall':'Adamant')+' zukaufen musst');if(i===5&&f.line)o.push('Forschung: Ziel ist jetzt „'+RN.find(n=>n.id===S.goal).n+'“');if(i>=8&&i<=10)o.push('Börse: Kurse neu');if(i===2&&f.des)o.push('Baukasten: Entwurf „'+(gAj()?gAj().name:'')+'“, 20 Jäger im Orbit von Aurelia');if(i===3&&f.gilde)o.push(f.gilde==='bei'?'Gildenfenster: Du bist Mitglied':'Gildenfenster: Du gehörst keiner Gilde an');if(i===4&&f.nox)o.push('Hof und Politik: Nox '+(f.nox==='demo'?'wählt selbst':'hat einen Statthalter, Stimmung −8'));if(i===5&&f.line)o.push('Berichte: Abwehr an Nox, noch '+WO.aur.ships.aj+' Jäger. Baukasten: Linie '+DZL[f.line][0]);if(i===6&&f.gov)o.push(f.gov==='selbst'?'Sektoren: alles in deiner Hand, Erträge gedrosselt':'Sektoren und Karte: Kernsektor unter '+sekP(f.gov).n+', Erträge neu berechnet');if(i===7&&f.tor)o.push(f.tor==='selbst'?'Handel: Du gehörst zur Raumfahrergilde':'Handel: Passage gebucht');if(i===8&&f.sek)o.push('Sektoren und Karte: neu geschnitten, Erträge neu berechnet');if(i===9&&f.dyson==='mit')o.push('Aurelia: 40.000 Adamant geliefert, die Sphäre hat eine Stufe mehr');if(i===10&&f.spur==='teilen')o.push('Spurenkarte: Deine fünf Funde sind geteilt');return o};
+{const _g=gRender;gRender=function(){_g();const G=NV.guide;if(!G.on||G.i>=GS.length||G.pick[G.i]===undefined)return;const d=gDelta(),e=GD.querySelector('.gres');if(d.length&&e&&!e.querySelector('.gdl'))e.insertAdjacentHTML('beforeend','<div class="note gdl" style="margin-top:6px"><b>Geändert im Spiel:</b> '+d.map(esc).join(' · ')+'</div>')}}
+/* ---------- D: Jeder Knopf sagt beim Zeigen, was er tut ---------- */
+const NTIP={
+sw:['Schalter','Schaltet diese Einstellung ein oder aus. Gilt sofort.'],
+gback:['Wieder eintreten','Nur in der Studie: macht deinen Austritt rückgängig, damit du die Gilde weiter ansehen kannst.'],
+ghand:['Leitung übergeben','Das gewählte Mitglied führt ab sofort die Gilde. Du behältst deinen Platz, aber nicht mehr die Rechte der Leitung.'],
+gdlg:e=>/Abbrechen/.test(e.textContent)?['Abbrechen','Schließt die Nachfrage. Nichts ändert sich.']:[e.textContent.trim(),'Öffnet zuerst eine Nachfrage. Erst dort wird es ernst.'],
+gkill:['Gilde endgültig auflösen','Alle Mitglieder verlieren die Gilde, ihre Ränge und die gemeinsame Sicht. Das lässt sich nicht rückgängig machen.'],
+gleave:['Austreten','Du verlässt die Gilde, verlierst deinen Rang und siehst ihre Systeme nicht mehr durch den Nebel.'],
+gsave:['Profil speichern','Übernimmt Namen, Kürzel und Text der Gilde. Alle Mitglieder sehen die Änderung sofort.'],
+gkick:['Aus der Gilde entfernen','Das Mitglied verliert Rang und gemeinsame Sicht. Es erfährt, wer es entfernt hat.'],
+grmove:['Rang verschieben','Stellt den Rang eine Stufe höher oder tiefer. Höhere Ränge dürfen tiefere verwalten.'],
+grdef:['Als Standardrang setzen','Neue Mitglieder beginnen künftig mit diesem Rang.'],
+grdel:['Rang löschen','Der Rang verschwindet. Wer ihn trägt, fällt auf den Standardrang.'],
+gradd:['Rang anlegen','Legt einen neuen Rang ohne Rechte an. Die Rechte setzt du danach einzeln.'],
+gapp:e=>/Annehmen/.test(e.textContent)?['Bewerbung annehmen','Der Spieler wird Mitglied mit dem Standardrang und sieht ab sofort die Systeme der Gilde.']:['Bewerbung ablehnen','Der Spieler erhält eine Absage und kann sich später neu bewerben.'],
+gmdel:['Nachricht löschen','Entfernt die Nachricht für alle im Gildenchat.'],
+gsend:['Senden','Schickt deine Nachricht an alle Mitglieder im Gildenchat.'],
+gapply:['Bewerben','Schickt der Leitung dieser Gilde deine Bewerbung. Bis zur Antwort bleibst du ohne Gilde.'],
+gfound:['Gilde gründen','Du gründest eine eigene Gilde und wirst ihre Leitung. Das kostet Rohstoffe [V].'],
+freq:e=>/Annehmen/.test(e.textContent)?['Freundschaft annehmen','Ihr seht einander als Freunde auf der Karte und könnt euch direkt schreiben.']:['Anfrage ablehnen','Die Anfrage verschwindet. Der Spieler erfährt nichts weiter.'],
+open:e=>[e.textContent.trim().replace(/\s+/g,' '),'Öffnet dieses Fenster.'],
+winopen:e=>[e.textContent.trim().replace(/\s+/g,' '),'Öffnet das zugehörige Fenster.'],
+pmrep:['Melden','Meldet diese Unterhaltung der Spielleitung. Sie sieht die letzten Nachrichten.'],
+pmblock:['Blockieren','Dieser Spieler kann dir nicht mehr schreiben. Unter Soziales hebst du das wieder auf.'],
+pmdel:['Unterhaltung löschen','Entfernt die Unterhaltung nur bei dir. Dein Gegenüber behält sie.'],
+unblock:['Freigeben','Der Spieler darf dir wieder schreiben.'],
+adaily:['Tagesbelohnung abholen','Schreibt dir die Erfahrung für heute gut. Morgen gibt es eine neue.'],
+aget:['Erfahrung abholen','Schreibt dir die Erfahrungspunkte dieses Erfolgs gut.'],
+ktoast:e=>[e.textContent.trim(),'In der Studie nur angedeutet: Im Spiel wird die Änderung hier gespeichert.'],
+kkeydel:['Passkey entfernen','Mit diesem Gerät kannst du dich danach nicht mehr ohne Passwort anmelden.'],
+kkeyadd:['Passkey hinzufügen','Hinterlegt dieses Gerät für die Anmeldung ohne Passwort.'],
+kmain:['Hauptplanet ändern','Macht die gewählte Welt zu deinem Hauptplaneten. Dort landen neue Flotten und Meldungen zuerst.'],
+kvac:['Urlaubsmodus','Im Urlaub kann dich niemand angreifen, und deine Welten fördern nichts. Laufende Flüge kommen noch an [V].'],
+kprob:['Problem absenden','Schickt deine Beschreibung an die Spielleitung.'],
+kdel:e=>/Abbrechen/.test(e.textContent)?['Abbrechen','Dein Konto bleibt bestehen.']:/Ja/.test(e.textContent)?['Konto wirklich löschen','In der Studie geschieht nichts. Im Spiel wären Konto und Welten nach einer Frist endgültig weg.']:['Konto löschen','Öffnet zuerst eine Nachfrage.'],
+arch:['Rundenarchiv','Zeigt die abgeschlossenen Runden mit Regelsatz, Dauer und Siegern.'],
+anext:['Regelsatz der nächsten Runde','Wählt, mit welchen Regeln die nächste Runde startet. Die laufende Runde bleibt unberührt.'],
+around:['Neue Runde starten','Beendet die laufende Runde, legt sie ins Archiv und beginnt neu mit dem gewählten Regelsatz. Das lässt sich nicht rückgängig machen.'],
+adlg:e=>/Abbrechen/.test(e.textContent)?['Abbrechen','Schließt die Nachfrage. Nichts ändert sich.']:[e.textContent.trim(),'Öffnet zuerst eine Nachfrage mit den Folgen.'],
+aend:['Endzeit einläuten','Alle Spieler erhalten die Meldung, und die Macht von außen erscheint. Das lässt sich nicht rückgängig machen.'],
+atf:e=>/Abbrechen/.test(e.textContent)?['Abbrechen','Die Test-Features bleiben verborgen.']:['Test-Features anzeigen','Zeigt unfertige Funktionen für die Spielleitung. Sie können Fehler enthalten.'],
+asave:['Einstellungen speichern','Übernimmt die Einstellungen dieser Runde. Sie gelten für alle Spieler.'],
+apl:['Spielerliste','Zeigt alle Spieler der Runde mit Punkten und Gilde.'],
+alock:['Sperren oder freigeben','Ein gesperrter Spieler kann sich nicht anmelden. Seine Welten bleiben stehen.'],
+arep:['Meldung erledigt','Legt die Meldung zu den Akten. Der Meldende erfährt, dass sie bearbeitet ist.'],
+ainv:['Einladen','Schickt eine Einladung in diese Runde an die eingetragene Adresse.'],
+ainvdel:['Einladung zurückziehen','Der Einladungslink wird ungültig.'],
+amulti:['Geteilte Verbindung bestätigen','Vermerkt, dass diese Spieler erlaubt vom selben Anschluss spielen. Sie dürfen dann nicht miteinander handeln [V].'],
+aann:['An alle senden','Schickt deine Ankündigung als Meldung an jeden Spieler der Runde.'],
+trade:['Tauschen','Tauscht die eingetragene Menge sofort zum angezeigten Kurs. Der Kurs bewegt sich danach.'],
+demo:['Abreißen','Nimmt dem Gebäude eine Stufe oder entfernt es ganz. Du bekommst einen Teil der Rohstoffe zurück [V].'],
+wname:['Umbenennen','Gibt der Welt den eingetragenen Namen. Andere Spieler sehen ihn auf der Karte.'],
+convoy:['Konvoi abliefern lassen','Nur in der Studie: Der laufende Konvoi kommt sofort an, damit du die Folge siehst.'],
+wgive:e=>/Abbrechen/.test(e.textContent)?['Abbrechen','Die Kolonie bleibt bei dir.']:/Ja/.test(e.textContent)?['Kolonie wirklich aufgeben','Die Welt wird frei, Gebäude und Lager gehen verloren.']:['Kolonie aufgeben','Öffnet zuerst eine Nachfrage.'],
+bmenu:['Gebäude','Zeigt, was du mit diesem Gebäude tun kannst: ausbauen, drosseln oder abreißen.'],
+siteexp:['Expedition senden','Schickt eine Expedition an diesen Ort. Sie ist Tage unterwegs und kann Funde oder Verluste bringen [V].'],
+sitego:['Auf der Karte zeigen','Fliegt mit der Karte zu diesem Ort. Nichts wird verändert.'],
+route:['Route ansehen','Zeigt Weg, Ware, Ertrag und Gefahr dieser Handelsroute.'],
+astroup:['Astronomie erforschen','Startet die nächste Stufe der Astronomie. Sie erweitert, wie weit du siehst.'],
+siteopen:['Ort öffnen','Zeigt, was über diesen Ort bekannt ist und was du dort tun kannst.'],
+dysonup:['Stufe bauen','Baut die nächste Stufe des Monuments. Das kostet viel Adamant und dauert Tage [V].'],
+dysonshow:['Auf der Karte zeigen','Fliegt zum Monument. Nichts wird verändert.'],
+phage:['Astrophagen in der Studie','Nur in der Studie: löst das Ereignis aus oder beendet es, damit du die Folgen siehst.'],
+astroset:['Horizont zeigen','Fliegt so weit hinaus, dass dein ganzer Sichtbereich zu sehen ist.'],
+stgo:['Zum Fenster','Öffnet das Fenster, in dem dieser Schritt erledigt wird.'],
+stgall:['Alles zeigen','Nur in der Studie: zeigt alle Menüpunkte, auch die späterer Stadien.'],
+stage:['Stadium wählen','Nur in der Studie: schaltet Karte, Menü und Fenster in dieses Stadium des Spiels.'],
+btopen:['Schlacht ansehen','Öffnet die Schlachtansicht. Du siehst den Verlauf und kannst vor- und zurückspulen.'],
+dyshare:['Energie teilen','Schaltet um, ob Freunde oder Gildenmitglieder im System Energie vom Schwarm erhalten.'],
+poliege:e=>/Annehmen/.test(e.textContent)?['Lehnseid annehmen','Du erhältst Schutz und zahlst dafür Abgaben. Krieg gegen den Lehnsherrn ist dann Wortbruch.']:['Frei bleiben','Du lehnst ab. Kein Schutz, keine Abgaben.'],
+poawayok:['Verstanden','Schließt den Bericht über deine Abwesenheit.'],
+poseat:['Als Kommandant einsetzen','Dieser Erbe führt die Geschäfte, solange du fort bist. Wer erst gerufen wird, wenn es brennt, merkt es sich.'],
+reich:['Reich und Meldungen','Wechselt zwischen der Übersicht deines Reichs und den offenen Meldungen.'],
+rall:['Ganzes Reich zeigen','Fliegt so weit hinaus, dass alle deine Welten auf der Karte liegen.'],
+rauto:['Freie Hand','Mit freier Hand entscheidet dieser Rat selbst und meldet nur das Ergebnis. Sonst fragt er dich vorher.'],
+rfly:['Auf der Karte','Fliegt zu dem Ort, um den es in dieser Meldung geht.'],
+rrule:['Regel ein oder aus','Eine geltende Regel wendet der Rat ohne Rückfrage an.'],
+rprop:['Warum?','Zeigt, aus welchen Gründen der Rat das vorschlägt.'],
+jgjump:['Durch das Tor schauen','Fliegt mit der Karte zum anderen Ende des Tors. Deine Schiffe bleiben, wo sie sind.'],
+openres:['Zur Forschung','Öffnet den Forschungsbaum an der passenden Stelle.'],
+haloexp:['Expedition entsenden','Schickt eine Expedition in den Halo. Sie ist lange unterwegs und kann verloren gehen [V].'],
+augemis:['Zur Questkette','Öffnet die Missionen beim Auge des Universums.'],
+spopen:['Spurenkarte','Öffnet die Karte aller Hinweise auf das Signal.'],
+dralarm:['Probealarm','Die Türme fahren zur bedrohten Seite und richten sich aus. Es kostet nichts.'],
+invon:['Einsetzen','Legt fest, auf welcher Flotte oder in welchem Lager dieser Gegenstand liegt.'],
+invrec:['Empfänger wählen','Bestimmt, wer diesen Gegenstand bekommt.'],
+mshmove:['Mutterschiff verlegen','Das Mutterschiff bricht zu diesem Ort auf. Unterwegs kann es nichts bauen und nichts versorgen.'],
+mshshow:['Auf der Karte zeigen','Fliegt zum Mutterschiff. Nichts wird verändert.'],
+tresc:['Geleit stellen','Stellt Kampfschiffe als Geleit für diese Route ab. Überfälle werden seltener, die Schiffe fehlen dir anderswo.'],
+trgate:['Tor sperren oder öffnen','Ein gesperrtes Tor hält Feinde auf, aber auch den Handel. Betroffene Welten merken es sich.'],
+trtoll:['Zoll ändern','Höherer Zoll bringt mehr je Ladung und vertreibt Händler. Niedriger Zoll lockt sie an.'],
+trjoin:['Raumfahrergilde','Mitglieder warten Tore und fliegen ohne Gebühr. Dafür stellen sie Schiffe ab.'],
+trpass:['Passage buchen','Du zahlst die Gebühr und darfst die Tore der Raumfahrergilde nutzen.'],
+trchart:['Neu kartieren','Schickt Späher los, die die Route neu vermessen. Eine frische Karte senkt die Gefahr.'],
+fgin:['Hineinzoomen','Fliegt mit der Karte näher heran. Nichts wird verändert.'],
+fgsys:['Ins System','Fliegt in dieses Sternsystem. Nichts wird verändert.'],
+depth:['Selbst ansehen','Wechselt die Tiefe dieses Fensters: Blick zeigt nur das Ergebnis, Lenken die Richtung, Meistern alle Schalter.'],
+chr:['Chronik dieser Welt','Zeigt, was diese Welt sich gemerkt hat und woraus ihre Stimmung besteht.'],
+xcr:['Dorthin fliegen','Fliegt mit der Karte zu diesem Ort. Nichts wird verändert.'],
+fldoct:['Doktrin wählen','Legt fest, wie dieser Verband kämpft. Die Wahl gilt ab dem nächsten Gefecht.'],
+flshow:['Versorgung auf der Karte','Zeichnet die Versorgungsrouten dieser Flotte auf die Karte oder blendet sie aus.'],
+flsup:['Versorgungsroute legen','Frachter pendeln ab jetzt zwischen Welt und Flotte. Ohne Versorgung kämpft die Flotte schwächer.'],
+flwhy:['Warum?','Zeigt, woraus sich dieser Wert zusammensetzt.'],
+flskill:['Fähigkeit wählen','Der Kommandeur lernt diese Fähigkeit und bringt sie in jedes Gefecht mit.'],
+flname:['Kommandeur ernennen','Gibt dieser Flotte einen Kommandeur. Er sammelt Erfahrung und bringt eigene Stärken mit.'],
+needgo:['Ansehen','Öffnet das Fenster, in dem du dieses Bedürfnis stillst.'],
+needback:['Überlassenes zurückholen','Alles, was du abgegeben oder ausgeblendet hast, steht wieder in deiner Liste.'],
+trkpol:['Nachbestellen lassen','Der Kämmerer bestellt von selbst nach, sobald ein Lager unter 20.000 fällt [V].'],
+trnew:['Route ziehen','Du wählst danach auf der Karte Start und Ziel. Die Route läuft, sobald Frachter frei sind.'],
+trswhy:['Warum?','Zeigt, warum diese Route so viel oder so wenig einbringt.'],
+dzsel:['Entwurf wählen','Zeigt diesen Entwurf im Baukasten. Der Stern markiert den Entwurf, den die Werft gerade baut.'],
+dzpri:['Schwerpunkt','Verteilt die Energie des Schiffs neu: mehr für Waffen, Schild oder Antrieb.'],
+dzadd:['Bauteil ändern','Baut ein Teil mehr ein oder nimmt eines heraus. Der geänderte Entwurf muss danach entwickelt werden.'],
+dzuse:['Einsetzen','Die Werft baut neue Schiffe dieses Rumpfs ab jetzt nach diesem Entwurf. Vorhandene Schiffe bleiben, wie sie sind.'],
+dzfight:['Probegefecht','Lässt den Entwurf gegen einen Gegner antreten. Es kostet nichts und zeigt Stärken und Schwächen.'],
+dzmsh:['Für das Mutterschiff übernehmen','Das Mutterschiff wird ab jetzt nach diesem Entwurf gebaut.'],
+dzreset:['Zurück zum Grundmuster','Verwirft deine Änderungen und stellt den Standardentwurf wieder her. Das kostet nichts.'],
+dzdel:['Entwurf löschen','Der Entwurf verschwindet. Schiffe, die danach gebaut wurden, bleiben bestehen.'],
+gtmode:['Ansicht wählen','Wechselt zwischen den Erklärungen: wie ein Sprung läuft und wie ein Tor entsteht.'],
+gtto:['Ziel wählen','Legt fest, wohin das neue Tor führen soll.'],
+gtgo:['Auftrag erteilen','Der Bau des Tors beginnt. Er braucht Lieferungen und Wochen an Zeit [V].'],
+gtdel:['Lieferung schicken','Frachter bringen das fehlende Material zur Baustelle. Die Rohstoffe werden sofort abgezogen.'],
+gtstop:['Auftrag abbrechen','Der Bau endet. Geliefertes Material bleibt als Wrack zurück.'],
+gtshow:['Auf der Karte zeigen','Fliegt zur Baustelle. Nichts wird verändert.'],
+namode:['Regie oder frei','Regie führt die Kamera von selbst durch die Szene. Frei lässt dich selbst drehen und zoomen.'],
+nacard:['Aktionen','Zeigt, was du mit dem Gezeigten tun kannst.'],
+nawin:['Fenster öffnen','Öffnet das Fenster, das zu dieser Nahansicht gehört.'],
+naclose:['Zur Karte','Schließt die Nahansicht und kehrt zur Karte zurück.'],
+zmode:['Zollpolitik wählen','Legt fest, wie streng du fremde Händler behandelst. Das ändert deine Einnahmen und was du über fremden Verkehr erfährst.'],
+anomshow:['Auf der Karte zeigen','Fliegt zu dieser Erscheinung. Nichts wird verändert.'],
+mus:['Musik','Schaltet die Musik ein oder aus.'],
+uevgo:['Dorthin','Öffnet das Fenster oder fliegt an den Ort, an dem du auf dieses Ereignis reagieren kannst.'],
+uev:['Ereignis aufklappen','Zeigt, was geschehen ist und welche Folgen es für dich hat.'],
+gstart:['Rundgang starten','Beginnt den Rundgang von vorn. Die Studie springt dafür ins erste Stadium.'],
+gend:['Rundgang schließen','Beendet den Rundgang. Die Studie bleibt im jetzigen Stadium.'],
+glook:['Zeigen','Öffnet, was in diesem Schritt neu ist. Nichts wird entschieden.'],
+gnext:['Weiter','Lässt die Zeit bis zum nächsten Schritt vergehen. Deine Entscheidung wirkt dort nach.'],
+gpick:['Entscheiden','Trifft diese Entscheidung. Im Rundgang gilt sie für alle späteren Schritte.'],
+pocact:['Am Hof handeln','Führt diese Handlung aus. Die betroffene Person merkt es sich.'],
+pomarry:['Vermählen','Verbindet dein Haus mit diesem. Das bringt ein Bündnis und bindet dich an dessen Feinde.'],
+posch:['Intrige beginnen','Startet das Vorhaben mit der gezeigten Chance. Scheitert es, erfährt das Ziel davon.'],
+techsell:['Technik abgeben','Verkaufen bringt einmal Geld und gibt das Wissen ganz aus der Hand. Eine Lizenz bringt jede Woche weniger, bleibt aber deine.'],
+hscat:['Wertung wählen','Zeigt die Rangliste in dieser Wertung.'],
+hswho:['Spieler oder Gilden','Wechselt zwischen der Rangliste der Spieler und der der Gilden.'],
+gas:['Rang zuweisen','Gibt dem Mitglied diesen Rang mit allen Rechten, die dazu gehören.'],
+ast:['Erfolge filtern','Zeigt nur die Erfolge in diesem Zustand.'],
+poev:['Entscheiden','Trifft diese Entscheidung. Anlass, Handlung und erwartete Folge stehen auf dem Knopf.'],
+pohire:['Anwerben','Holt diese Person an deinen Hof. Ihr Wesen bestimmt, was sie gut kann und was sie dir übel nimmt.'],
+miopt:['Diesen Weg wählen','Entscheidet die Mission auf diese Weise. Die Folgen stehen auf dem Knopf.'],
+rdo:['Vorschlag annehmen','Der Rat führt diesen Vorschlag aus. Was er bewirkt, steht auf dem Knopf.'],
+spsel:['Spur ansehen','Zeigt, was über diese Spur bekannt ist und wer sie kennt.'],
+zshow:['Auf der Karte zeigen','Fliegt zu diesem Verkehr. Nichts wird verändert.'],
+trgood:['Ware wechseln','Die Route befördert ab der nächsten Fahrt eine andere Ware. Ertrag und Gefahr ändern sich.'],
+gwshow:['Tor zeigen','Fliegt zu diesem Tor und zeigt seinen Zustand.'],
+sekopen:['Sektoren öffnen','Zeigt, wer welche Welt verwaltet und was das kostet.']};
+const ntipSet=e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-n]');if(!b||b.hasAttribute('data-tip')||b.closest('[data-tip]')!==null)return;let t=NTIP[b.dataset.n];if(typeof t==='function')t=t(b);if(!t||!t[0])return;b.setAttribute('data-tip',t[0].replace(/\|/g,'/')+'|'+t[1])};
+['mouseover','focusin','pointerdown','touchstart'].forEach(k=>window.addEventListener(k,ntipSet,true));
+if(window.__z)Object.assign(window.__z,{NTIP,ecoApply,sekAdm,gApply});
+{const _e=NACT.gend;NACT.gend=function(){_e();gReset();setStage(NV.stage,true);gRender()}}

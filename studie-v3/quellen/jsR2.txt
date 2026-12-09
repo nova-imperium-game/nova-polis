@@ -1,0 +1,21 @@
+/* ====== jsR2: Der Verteidigungsring in der Schlacht. Die Türme fahren zur bedrohten Seite, richten sich aus und feuern. Nur Darstellung: Die Kampfwerte bleiben, wie sie sind [V] ====== */
+const BRG={R:1.27,hh:.032,N:72,NT:14,a:[]};
+{const n=v3.n([.2,1,.14]),e1=v3.n(v3.x(n,[0,0,1])),e2=v3.x(n,e1);BRG.n=n;BRG.e1=e1;BRG.e2=e2}
+const brP=(a,h,R)=>{const r=R===undefined?BRG.R:R,ca=Math.cos(a)*r,sa=Math.sin(a)*r,E=BRG.e1,F=BRG.e2,n=BRG.n;return[E[0]*ca+F[0]*sa+n[0]*h,E[1]*ca+F[1]*sa+n[1]*h,E[2]*ca+F[2]*sa+n[2]*h]};
+function bRingStep(st){const B=BV.B,dt=BV.dt,t=BV.ts,foe=B.u.filter(u=>u.side==='A'&&!st.dead[u.i]&&!st.gone[u.i]&&!u.hide&&u.P),wrap=d=>((d+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;BRG.foe=foe;
+ let phi=null;if(foe.length){const cen=foe.reduce((s,u)=>v3.a(s,u.P.p),[0,0,0]);phi=Math.atan2(v3.d(cen,BRG.e2),v3.d(cen,BRG.e1))}
+ for(let j=0;j<BRG.NT;j++){const home=j/BRG.NT*6.2832+t*.01,tg=phi===null?home:phi+(j-(BRG.NT-1)/2)*.15+.05*Math.sin(t*.8+j*1.7);let a=BRG.a[j]===undefined?home:BRG.a[j];const d=wrap(tg-a);a+=clamp(d,-.45*dt,.45*dt);BRG.a[j]=a;
+  if(phi!==null&&BV.play&&Math.abs(d)<.35&&Math.random()<.2*dt*BV.q&&!(st.end&&BV.T>st.endT+300)){const T=foe[Math.floor(Math.random()*foe.length)],p=brP(a,BRG.hh+.03),b=['u',T.i,[(Math.random()-.5)*.7,(Math.random()-.5)*.08,(Math.random()-.5)*.1]];BV.fx.push({k:'beam',a:['p',p],b,t0:t,dur:.4,col:'255,225,150',w:.006});
+   if(st.sh[T.i]>0)BV.fx.push({k:'sh',a:['u',T.i],t0:t,dur:.5,sz:T.L*.8});else BV.fx.push({k:'ex',a:b,t0:t,dur:.45,sz:T.L*.13});if(Math.random()<.3)bSnd('lance',.18)}}}
+function bRingDraw(c,st,front){const C=CM.C,pz=-v3.d(C,CM.f),N=BRG.N,hh=BRG.hh,L=[];
+ for(let i=0;i<N;i++){const a0=i/N*6.2832,a1=a0+6.2832/N,am=(a0+a1)/2,M=brP(am,0),dz=v3.d(v3.s(M,C),CM.f);if((dz<=pz)!==front)continue;if(!front&&bHid(M))continue;L.push({i,a0,a1,am,M,dz})}
+ BRG.a.forEach((a,j)=>{const M=brP(a,hh),dz=v3.d(v3.s(M,C),CM.f);if((dz<=pz)!==front)return;if(!front&&bHid(M))return;L.push({tur:1,j,a,M,dz})});
+ L.sort((x,y)=>y.dz-x.dz);
+ L.forEach(s=>{if(s.tur){const b=bpj(s.M);if(!b)return;const foe=BRG.foe||[],T=foe.length?foe[s.j%foe.length]:null,dir=T?v3.n(v3.s(T.P.p,s.M)):v3.n(v3.a(brP(s.a,0,1),v3.m(BRG.n,.8))),tip=bpj(v3.a(s.M,v3.m(dir,.075))),z=CM.F/b[2]*.017;if(z<1.2)return;
+   c.fillStyle='#2a2521';c.strokeStyle=T?'#e0a23a':'#c9a24a';c.lineWidth=Math.max(.7,z*.14);c.beginPath();c.rect(b[0]-z,b[1]-z*.9,z*2,z*1.1);c.fill();c.stroke();c.beginPath();c.arc(b[0],b[1]-z*.9,z*.7,Math.PI,0);c.fill();c.stroke();if(tip){c.strokeStyle='#b9ad96';c.lineWidth=Math.max(1,z*.45);c.lineCap='round';c.beginPath();c.moveTo(b[0],b[1]-z*.9);c.lineTo(tip[0],tip[1]-z*.9);c.stroke();c.lineCap='butt'}return}
+  const p=[bpj(brP(s.a0,-hh)),bpj(brP(s.a1,-hh)),bpj(brP(s.a1,hh)),bpj(brP(s.a0,hh))];if(p.some(q=>!q))return;const rad=brP(s.am,0,1),out=v3.d(rad,v3.s(C,s.M))>0,lit=clamp(.3+.95*v3.d(out?rad:v3.m(rad,-1),BSUN),.24,1),px=CM.F/s.dz*hh*2,alt=s.i%2;
+  const col=out?[alt?96:84,alt?90:78,alt?82:72]:[74,62,52];c.fillStyle=`rgb(${Math.round(col[0]*lit)},${Math.round(col[1]*lit)},${Math.round(col[2]*lit)})`;c.beginPath();c.moveTo(p[0][0],p[0][1]);c.lineTo(p[1][0],p[1][1]);c.lineTo(p[2][0],p[2][1]);c.lineTo(p[3][0],p[3][1]);c.closePath();c.fill();
+  if(px>3){c.strokeStyle=`rgba(200,186,160,${.7*lit})`;c.lineWidth=Math.max(.7,px*.08);c.beginPath();c.moveTo(p[3][0],p[3][1]);c.lineTo(p[2][0],p[2][1]);c.stroke();c.strokeStyle='rgba(16,13,11,.75)';c.beginPath();c.moveTo(p[0][0],p[0][1]);c.lineTo(p[1][0],p[1][1]);c.stroke();
+   if(out){c.strokeStyle='rgba(16,13,11,.5)';c.lineWidth=.6;c.beginPath();c.moveTo(p[0][0],p[0][1]);c.lineTo(p[3][0],p[3][1]);c.stroke();if(s.i%9===4){c.fillStyle='rgba(150,215,255,.95)';c.fillRect((p[0][0]+p[2][0])/2-.9,(p[0][1]+p[2][1])/2-.9,1.8,1.8)}}
+   else for(let j=0;j<3;j++){if(hash(41,s.i,j)>.65)continue;const u=hash(43,s.i,j),v=.2+.6*hash(44,s.i,j),w=Math.max(.8,px*.07);c.fillStyle=hash(42,s.i,j)<.75?'rgba(255,160,90,.9)':'rgba(255,230,190,.9)';c.fillRect(lerp(lerp(p[0][0],p[1][0],u),lerp(p[3][0],p[2][0],u),v),lerp(lerp(p[0][1],p[1][1],u),lerp(p[3][1],p[2][1],u),v),w,w)}}})}
+{const _bp=bPlanet;bPlanet=function(c,st){const gone=BV.wb&&BV.wb.ph>=2;if(!gone){bRingStep(st);bRingDraw(c,st,false)}_bp(c,st);if(!gone)bRingDraw(c,st,true)}}

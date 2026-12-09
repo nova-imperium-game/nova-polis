@@ -1,0 +1,37 @@
+/* ====== jsZ44: Der Schieber ordnet nach Frist und nennt den Einsatz. Anliegen-Fenster tragen die Wahl selbst (Befund aus 20 durchgespielten Szenarien, 2026-12-09). Fristen und Einsätze sind Beispielwerte [V] ====== */
+const Z44H=s=>{const h=Math.max(1,Math.round(s/3600));return s<3600?'noch '+Math.max(1,Math.round(s/60))+' Min':h>=24?'noch '+Math.floor(h/24)+' T'+(h%24?' '+(h%24)+' h':''):'noch '+h+' h'};
+function z44Meta(n){const k=n.k,H=3600;let dl=n.u>=2?24*H:7*24*H,st='';
+ if(k==='angr'){const e=lageEvents().find(x=>x.urg&&!x.past);dl=e?Math.max(0,e.t-S.now):600;st='Nox verliert Vorräte und Verteidigung'}
+ else if(k==='gauf'){dl=20*H;st='Golgatha fördert 40 % weniger Adamant'}
+ else if(k==='ford'){dl=30*H;st='die Stimmung der Welt sinkt weiter'}
+ else if(k==='meld'){dl=48*H;st='zwei Galaxien fallen ab'}
+ else if(k.startsWith('sup'))st='Treibstoff kostet 60 % mehr, keine Reparatur';
+ else if(k.startsWith('rt'))st='30 % der Fracht gehen verloren';
+ else if(k.startsWith('rs')){dl=72*H;st='der Preis am Ziel fällt um 15 %'}
+ else if(k==='mis')st='dein Sprecher wählt den sicheren Weg';
+ return{dl,st}}
+{const _n=needs;needs=function(){const N=_n();N.forEach(n=>{const m=z44Meta(n);n.dl=m.dl;n.st=m.st;n.s0=n.s;if(n.k==='ford'&&typeof dtTitle==='function'){const t=dtTitle('poev');if(t&&t!=='Forderung einer Welt')n.t=t}
+  n.s=n.s0+(n.u===2?'':' · '+Z44H(n.dl))+(n.st?' · Sonst: '+n.st:'')});
+ return N.sort((a,b)=>(a.k==='angr'?-1:b.k==='angr'?1:0)||b.u-a.u||a.dl-b.dl||b.r-a.r)}}
+lageMsgs=function(){const M=[],ev=lageEvents().filter(e=>!e.past),att=ev.some(e=>e.urg&&/Feindflotte/.test(e.title));
+ ev.filter(e=>e.urg).forEach(e=>M.push({k:'e:'+e.title,urg:1,dec:1,dl:e.t-S.now,icon:e.icon||'warn',title:e.title,sub:e.sub||'',st:/Feindflotte/.test(e.title)?'Nox verliert Vorräte und Verteidigung':'',t:e.t,go:()=>doOpen(e.open)}));
+ if(needOn())needs().slice(0,7).forEach(n=>{if(n.k==='angr'&&att)return;M.push({k:'n:'+n.k,urg:n.dl<3600?1:0,dec:1,need:1,dl:n.dl,when:n.u===2?'heute fällig':Z44H(n.dl),icon:n.ic,title:n.t,sub:n.st?'Sonst: '+n.st:n.s0,st:n.st,go:()=>NACT.needgo(n.k)})});
+ ev.filter(e=>!e.urg).forEach(e=>M.push({k:'e:'+e.title,urg:0,dec:0,dl:1e12,icon:e.icon||'star',title:e.title,sub:e.sub||'',t:e.t,go:e.open?()=>doOpen(e.open):null}));
+ return M.filter(m=>!(NV.ack||{})[m.k]).sort((a,b)=>b.dec-a.dec||a.dl-b.dl)};
+lBand=function(ln){if(!ln)return;const M=lageMsgs(),D=M.filter(m=>m.dec),I=M.filter(m=>!m.dec),cur=D.length?D[0]:I.length?I[(S.rot||0)%I.length]:null;LMSG={};M.forEach(m=>LMSG[m.k]=m);
+ const d=document.createElement('div');d.className='lline'+(cur&&cur.urg?' urgent':'');
+ const tg=`data-lage-toggle aria-expanded="${S.sheetUp}" aria-label="Lage ${S.sheetUp?'einklappen':'aufklappen'}"`;
+ d.innerHTML=cur?`<span class="grip"></span><button class="lmain" ${tg} ${tip('Lage','Antippen klappt das Blatt auf: Braucht dich, Zeitleiste, Funk, Berichte.')}>${ic(cur.icon)}<span class="ltag">${cur.urg?'DRINGEND':cur.dec?'BRAUCHT DICH':'INFO'}</span><span class="x">${esc(cur.title)}</span><span class="s">${esc(cur.sub)}</span>${cur.t!==undefined?`<span class="t" data-t="${cur.t}">${fmt(cur.t-S.now)}</span>`:cur.when?`<span class="t">${cur.when}</span>`:''}</button>${cur.go?`<button class="btn small lbt go" data-n="lgo" data-a="${esc(cur.k)}" ${tip('Öffnen','Öffnet die Stelle, an der du darüber entscheidest.')}>Öffnen</button>`:''}<button class="btn small lbt" data-n="lack" data-a="${esc(cur.k)}" aria-label="${cur.dec?'Später':'Zur Kenntnis genommen'}" ${cur.dec?tip('Später','Nimmt das Anliegen aus dem Band. Es bleibt unter „Braucht dich“ stehen, und die Frist läuft weiter.'):tip('Zur Kenntnis genommen','Nimmt die Meldung aus dem Band. Die nächste rückt nach.')}>${ic(cur.dec?'clock':'check')}<span>${cur.dec?'Später':'Zur Kenntnis'}</span></button>${M.length>1?`<span class="lcnt" ${tip('Was noch wartet',(D.length-(cur.dec?1:0))+' weitere Anliegen brauchen dich, nach Frist geordnet. '+I.length+' Meldungen sind nur zur Kenntnis.')}>${cur.dec?(D.length>1?(D.length-1)+' weitere · ':'')+I.length+' Infos':'noch '+(I.length-1)}</span>`:''}`
+  :`<span class="grip"></span><button class="lmain" ${tg}>${ic('check')}<span class="x">Alles ruhig</span><span class="s">Nichts wartet auf dich. Antippen zeigt Zeitleiste, Funk und Berichte.</span></button>`;
+ ln.replaceWith(d)};
+{const _a=NACT.lack;NACT.lack=function(k){const m=LMSG[k];_a.apply(this,arguments);if(m&&m.dec)toast('Bleibt unter „Braucht dich“ stehen'+(m.st?'. Ohne dich: '+m.st+'.':'.'))}}
+{const st=document.createElement('style');st.textContent='@media (max-width:760px){.lline .lbt.go{display:inline-flex}.lline .lmain .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}}.lline .lmain .t{white-space:nowrap}';document.head.appendChild(st)}
+/* Die Wahl steht im Anliegen-Fenster */
+NACT.z44um=id=>{const r=TRD.routes.find(x=>x.id===id);if(!r)return;r.risk='gering, umgelegt';toast(r.n+' fährt jetzt um das Gebiet der Plünderer herum. Die Flugzeit steigt um 30 % [V].');refreshWin('handel')};
+NTIP.z44um=['Route umlegen','Die Konvois meiden das Gebiet der Plünderer. Die Flugzeit steigt um 30 % [V], dafür kommt die Fracht an.'];
+{const _d=dtNeed;dtNeed=function(k){let h=_d(k);const re=/<button class="arow pri" data-n="dtneed"[\s\S]*?<\/button>/;let rows='';
+ if(k.startsWith('rt')){const id=k.slice(2);rows=aRow(`data-n="tresc" data-a="${id}"`,'shield','Geleit stellen','Die Fracht kommt wieder ganz an. Die Schiffe fehlen dir anderswo.',{pri:1})+aRow(`data-n="z44um" data-a="${id}"`,'map','Route umlegen','Kein Überfall mehr, dafür 30 % längere Flugzeit [V].')}
+ else if(k.startsWith('sup')){const id=k.slice(3);rows=aRow(`data-n="flsup" data-a="${id}"`,'vault','Versorgungsroute legen','Frachter pendeln zur Flotte. Die Route lässt sich plündern.',{pri:1})+aRow(`data-n="winopen" data-a="mutter"`,'fleet','Mutterschiff schicken','Es versorgt die Flotte vor Ort. Du wählst das Schiff und den Ort.')+aRow(`data-n="winopen" data-a="flotten"`,'fleet','Flotte verlegen','Öffnet Flotten und Kommandeure.')}
+ if(rows&&re.test(h))h=h.replace(re,rows);return h}}
+['tresc','z44um','flsup'].forEach(k=>{const f=NACT[k];if(f)NACT[k]=function(){const r=f.apply(this,arguments);refreshWin('detail');refreshWin('lagebild');lageDirty=true;renderLage();return r}});
+ARTS.push(['Rangfolge im Band','Das Band unten zeigt zuerst, was eine Entscheidung braucht, geordnet nach Frist [V]. „Dringend“ heißt: weniger als eine Stunde. Jede Zeile nennt, was sonst geschieht. „Später“ nimmt ein Anliegen aus dem Band, es bleibt aber unter „Braucht dich“ stehen.']);

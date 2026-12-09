@@ -1,0 +1,335 @@
+
+/* ====== Bauansicht: Oberfläche des Planeten (#158, Endlos-Zoom aus #160) ====== */
+const FT={m:'Erzader',c:'Kristallbett',f:'Gasfeld',o:'Ödland',r:'Vorläuferruine',g:'Gebirge',w:'Ozean'};
+const FBLOCK={g:'Gebirge: erst die Weltenschmiede ebnet es (#51)',w:'Ozean: braucht eine Ozeanplattform'};
+const BCOL={ad:'#c9b27a',ps:'#6fb4e8',pr:'#e08a2a',sk:'#f1d27a',sf:'#b8884a',ag:'#8fa0a8',ws:'#9fb4c8'};
+
+const BSHORT={ad:'Adamantbohrung',ps:'Psi-Steinbruch',pr:'Raffinerie',sk:'Kathedrale',sf:'Schmiede',ag:'Gewölbe',rk:'Raketensilo',sd:'Schildkuppel'};
+const SFTY=['m','c','f','o'];
+const sfBest=k=>{const y=BN[k].y;const mx=Math.max(...SFTY.map(t=>y[t]));return{mx,types:SFTY.filter(t=>y[t]===mx)}};
+const sfBestTxt=k=>{const b=sfBest(k);return 'Am besten auf '+b.types.map(t=>FT[t]).join(' oder ')+' (+'+b.mx+' %). Vorläuferruine: +15 % auf alles.'};
+const sfTyBest=t=>{const l=BLD.filter(b=>!RN.find(x=>x.id===b.k&&!x.done)).map(b=>[b,b.y[t]]).sort((a,c)=>c[1]-a[1]);return l[0]};
+const FCOL={m:'rgba(170,160,145,.8)',c:'rgba(70,140,200,.9)',f:'rgba(230,125,50,.9)',o:'rgba(140,110,200,.8)',r:'rgba(241,210,122,.95)',g:'rgba(90,84,76,.9)',w:'rgba(30,70,130,.95)'};
+const FHINT={m:'Erzadern speisen Bergbau: Adamant-Tiefbohrung.',c:'Kristallbetten: Psikristall-Steinbruch.',f:'Gasfelder: Promethium-Raffinerie.',o:'Ödland ist neutral. Sonne und Kathedrale lohnen sich am meisten (+12 %), alles andere bringt kleine +5 bis +8 %. Hier bauen, was keine Ader braucht.',r:'Die Ruine verstärkt jedes Gebäude um +15 %. Beste Lage für das, was dir am wichtigsten ist.',g:'Nicht bebaubar, bis die Weltenschmiede es ebnet.',w:'Nicht bebaubar ohne Ozeanplattform.'};
+const SF={on:false,wid:null,vis:false};S.sfp=null;
+const sfWo=()=>WO[SF.wid];
+const sfFind=(wid,id)=>{const wo=WO[wid];return wo?wo.bl.find(b=>b.id===id)||null:null};
+const sfDir=(i)=>{const x=i%SFW,y=Math.floor(i/SFW),o=y%2,d=[[o?1:0,-1],[1,0],[o?1:0,1],[o?0:-1,1],[-1,0],[o?0:-1,-1]];return d.map(([dx,dy])=>{const nx=(x+dx+SFW)%SFW,ny=y+dy;return ny<0||ny>=SFH?-1:ny*SFW+nx})};
+const sfNb=i=>sfDir(i).filter(n=>n>=0);
+
+function sfGen(w){const r=rng(w.name.length*7+11),N=SFW*SFH,t=Array(N).fill('o'),pick=a=>a[Math.floor(r()*a.length)];
+ const free=()=>{const a=[];for(let i=0;i<N;i++)if(t[i]==='o')a.push(i);return a};
+ const grow=(c,n,ty)=>{const cells=[c];t[c]=ty;let g=0;while(cells.length<n&&g++<500){const a=pick(cells),nb=sfNb(a).filter(x=>t[x]==='o');if(!nb.length)continue;const x=pick(nb);t[x]=ty;cells.push(x)}};
+ [30,17,9].forEach(n=>grow(pick(free()),n,'w'));
+ for(let k=0;k<3;k++){let c=pick(free()),d=Math.floor(r()*6),len=10+Math.floor(r()*6);for(let s=0;s<len;s++){if(t[c]==='o')t[c]='g';const dr=sfDir(c);if(r()<.35)d=(d+(r()<.5?1:5))%6;let nx=dr[d];if(nx<0||t[nx]==='w'){d=(d+3)%6;nx=dr[d]}if(nx<0)break;c=nx;if(r()<.3){const sb=sfNb(c).filter(x=>t[x]==='o');if(sb.length)t[pick(sb)]='g'}}}
+ [['m',5,3,5],['c',4,3,4],['f',4,3,4]].forEach(([ty,cnt,a,b])=>{for(let k=0;k<cnt;k++){const f=free();if(f.length)grow(pick(f),a+Math.floor(r()*(b-a+1)),ty)}});
+ for(let k=0;k<7;k++){const f=free();if(f.length)t[pick(f)]='r'}
+ w.fields=t.map(x=>({t:x,b:null}));w.bl=[]}
+function sfSeed(wo,k,lv,st,n,ty){const cells=[st],seen=new Set(cells);for(let q=0;q<cells.length&&cells.length<n;q++)sfNb(cells[q]).forEach(x=>{if(cells.length<n&&!seen.has(x)&&!wo.fields[x].b){seen.add(x);cells.push(x)}});sfMk(wo,k,lv,cells,ty)}
+WORLDS.forEach(sfGen);
+function sfGrowCells(wo,st,n){const cells=[st],seen=new Set(cells);for(let q=0;q<cells.length&&cells.length<n;q++)sfNb(cells[q]).forEach(x=>{if(cells.length<n&&!seen.has(x)&&sfFree(wo,x)){seen.add(x);cells.push(x)}});return cells}
+function sfStage(wo,share,lv0,lv1,specials,seed){const r=rng(seed),N=wo.fields.length,idx=[...Array(N).keys()],pick=a=>a[Math.floor(r()*a.length)],M={m:'ad',c:'ps',f:'pr',o:'ad',r:'ps'};
+ specials.forEach(([k,lv,cnt,ty])=>{const cand=idx.filter(i=>sfFree(wo,i)&&wo.fields[i].t===ty&&sfGrowCells(wo,i,cnt).length===cnt);if(cand.length)sfMk(wo,k,lv,sfGrowCells(wo,pick(cand),cnt))});
+ const target=Math.round(share*idx.filter(i=>!FBLOCK[wo.fields[i].t]).length),used=()=>wo.fields.filter(f=>f.b).length;
+ for(const pref of [['m','c','f'],['r','o']]){const cand=idx.filter(i=>pref.includes(wo.fields[i].t)).sort(()=>r()-.5);
+  for(const i of cand){if(used()>=target)return;if(!sfFree(wo,i))continue;const lv=lv0+Math.floor(r()*(lv1-lv0+1)),n=1+Math.floor((lv-1)/3),cells=sfGrowCells(wo,i,n);sfMk(wo,M[wo.fields[i].t],lv,cells)}}}
+
+const sfFree=(wo,i)=>{const f=wo.fields[i];return !f.b&&!f.res&&!FBLOCK[f.t]};
+/* Fläche für eine Stufe: das gewählte Feld plus (Größe−1) freie Nachbarfelder, automatisch gewählt (B8 Variante 2) */
+function sfExtend(wo,base,i,sz){if(!sfFree(wo,i))return null;const ch=[i];
+ while(ch.length<sz){const pool=[];[...ch,...base].forEach(c=>sfNb(c).forEach(n=>{if(sfFree(wo,n)&&!ch.includes(n)&&!pool.includes(n))pool.push(n)}));
+  const near=pool.filter(n=>ch.some(c=>sfNb(c).includes(n)));const pick=(near.length?near:pool)[0];if(pick===undefined)return null;ch.push(pick)}
+ return ch}
+function sfCand(wo,bl){const out=[];const seen=new Set();bl.cells.forEach(c=>sfNb(c).forEach(n=>{if(seen.has(n))return;seen.add(n);if(sfFree(wo,n)&&sfExtend(wo,bl.cells,n,BN[bl.k].sz))out.push(n)}));return out}
+function sfEff(wo,bl){let prod=0,time=0;const lines=[],bd={};
+ bl.cells.forEach(c=>sfNb(c).forEach(n=>{const o=wo.fields[n].b;if(o&&o!==bl.id)bd[o]=(bd[o]||0)+1}));
+ Object.entries(bd).forEach(([id,e])=>{const o=wo.bl.find(x=>x.id===id);if(!o)return;
+  if(o.k==='ag'&&['ad','ps','pr'].includes(bl.k)){prod+=4*e;lines.push([o,e,'+'+4*e+' % Ertrag (Lagerbonus)'])}
+  else if(o.k==='sf'){time+=3*e;lines.push([o,e,'−'+3*e+' % Bauzeit (Servitorenschmiede)'])}
+  else lines.push([o,e,'keine Wirkung'])});
+ return{prod,time,lines}}
+const sfBonus=(wo,bl)=>Math.round(bl.cells.reduce((a,c)=>a+BN[bl.k].y[wo.fields[c].t],0)/bl.cells.length);
+const sfCost=lv=>({ad:Math.round(3800*Math.pow(1.35,lv-1)/10)*10,ps:Math.round(950*Math.pow(1.35,lv-1)/10)*10});
+const sfTime=(wo,bl)=>{const t=bl?sfEff(wo,bl).time:0;return Math.round(20*(1-Math.min(30,t)/100))};
+function sfFinish(q){const wo=WO[q.w];q.cells.forEach(c=>wo.fields[c].res=false);
+ if(q.mode==='merge'){sfMergeDo(wo,q);if(SF.wid===wo.id)sfRender();refreshWin('bldg');gainXp(40,'Verbund fertig');return}
+ if(q.mode==='new'){const id='b'+(++S0.bid);q.cells.forEach(c=>wo.fields[c].b=id);wo.bl.push({id,k:q.b,lv:1,cells:q.cells.slice()})}
+ else{const bl=wo.bl.find(x=>x.id===q.bl);if(bl){bl.lv++;if(q.high)bl.high=(bl.high||0)+1;q.cells.forEach(c=>{wo.fields[c].b=bl.id;bl.cells.push(c)})}}
+ if(SF.wid===wo.id)sfRender();refreshWin('bldg');gainXp(40,'Gebäude fertig')}
+function sfSetB(k){S.sfp={mode:'new',b:k,f:null,cells:null};sfRender()}
+function sfPick(k,i){S.sfp={mode:'new',b:k,f:null,cells:null};sfCellSel(i)}
+const sfNeed=(wo,p)=>p.mode==='new'?BN[p.b].sz:BN[wo.bl.find(x=>x.id===p.bl).k].sz;
+const sfBase=(wo,p)=>p.mode==='grow'?wo.bl.find(x=>x.id===p.bl).cells:[];
+const sfDone=(wo,p)=>!!p&&p.cells&&p.cells.length===sfNeed(wo,p);
+function sfCellSel(i){const wo=sfWo(),p=S.sfp;if(!wo||!p)return;const f=wo.fields[i],need=sfNeed(wo,p),ch=p.cells||[];
+ if(ch.includes(i)){p.cells=ch.slice(0,ch.indexOf(i));p.f=p.cells.length?p.cells[0]:null;sfRender();return}
+ if(FBLOCK[f.t]){toast(FBLOCK[f.t]);return}if(f.b||f.res){toast('Das Feld ist belegt.');return}
+ const base=sfBase(wo,p),near=[...ch,...base].some(c=>sfNb(c).includes(i));
+ if(ch.length===0){
+  if(p.mode==='grow'&&!near){toast('Neue Fläche muss an das Gebäude grenzen.');return}
+  if(!sfExtend(wo,base,i,need)){toast('Hier ist nicht genug freie Fläche nebeneinander.');return}
+ }else if(!near){toast('Das nächste Feld muss an das Gewählte grenzen.');return}
+ else if(ch.length+1<need&&!sfExtendFrom(wo,[...ch,i],base,need)){toast('Von dort reicht die freie Fläche nicht.');return}
+ if(ch.length>=need)return;
+ p.cells=[...ch,i];p.f=p.cells[0];sfRender()}
+function sfExtendFrom(wo,have,base,need){const set=new Set(have);let n=have.length;const q=[...have];const seen=new Set(have);
+ while(q.length&&n<need){const c=q.shift();sfNb(c).forEach(x=>{if(seen.has(x)||!sfFree(wo,x))return;seen.add(x);n++;q.push(x)})}return n>=need}
+function sfConfirm(){const wo=sfWo(),p=S.sfp;if(!wo||!p||!sfDone(wo,p))return;
+ const bl=p.mode==='grow'?wo.bl.find(x=>x.id===p.bl):null,k=p.mode==='new'?p.b:bl.k,lv=bl?bl.lv+1:1,c=sfCost(lv);
+ if(wo.res.ad<c.ad||wo.res.ps<c.ps){toast('Es fehlen Rohstoffe.');return}
+ wo.res.ad-=c.ad;wo.res.ps-=c.ps;p.cells.forEach(x=>wo.fields[x].res=true);
+ const B=BN[k],tm=sfTime(wo,bl);S.queue.push({id:'q'+(++S.zid),w:wo.id,n:B.n+(bl?' Stufe '+lv:''),i:B.i,lvl:lv,total:tm,left:tm,kind:'bl',mode:p.mode,b:k,bl:bl&&bl.id,cells:p.cells.slice()});
+ S.sfp=null;toast('Bau gestartet (Zeitraffer: '+tm+' s)');lageDirty=true;renderStrip();sfRender();refreshWin('bldg')}
+
+const SFR={rot:0,tilt:-6,rt:0,tt:-6,s:1};
+const sfLo=i=>((i%SFW)+(Math.floor(i/SFW)%2?.5:0))*360/SFW,sfLa=i=>(Math.floor(i/SFW)-(SFH-1)/2)*1.5*360/SFW/Math.sqrt(3);
+function sfTarget(rot,tilt){const d=(((rot-SFR.rot)%360)+540)%360-180;SFR.rt=SFR.rot+d;SFR.tt=clamp(tilt,-45,45)}
+function sfFace(i){sfTarget(-sfLo(i),-sfLa(i))}
+function sfCell(i,ct,st){const R=500,r=Math.PI/180,rho=360/SFW/Math.sqrt(3);
+ const pt=(lo,la)=>{const l2=(lo+SFR.rot)*r,a=la*r,x=Math.cos(a)*Math.sin(l2),y=Math.sin(a),z=Math.cos(a)*Math.cos(l2);return[R+R*x,R+R*(y*ct+z*st),-y*st+z*ct]};
+ const lo=sfLo(i),la=sfLa(i),m=pt(lo,la);if(m[2]<.18)return{vis:false,z:m[2]};
+ const c=[270,330,30,90,150,210].map(t=>{const a2=t*r;return pt(lo+rho*Math.cos(a2)*.985,la+rho*Math.sin(a2)*.985)});
+ if(c.some(p=>p[2]<.02))return{vis:false,z:m[2]};
+ const xs=c.map(p=>p[0]),ys=c.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y,l=c.map(p=>[p[0]-x,p[1]-y]);
+ return{vis:true,z:m[2],x,y,w,h,l,cx:m[0]-x,cy:m[1]-y,f:Math.min(1,Math.min(w/1.1,h/1.2)/90)}}
+function sfGeoAt(only){const r=Math.PI/180,ct=Math.cos(SFR.tilt*r),st=Math.sin(SFR.tilt*r);if(only!==undefined)return sfCell(only,ct,st);const out=[];for(let i=0;i<SFW*SFH;i++)out.push(sfCell(i,ct,st));return out}
+function sfPlace(){const bd=$('#sf-board');if(!bd)return;const G=sfGeoAt(),F=v=>v.toFixed(1);
+ for(const b of bd.children){const di=b.dataset&&b.dataset.sc;if(di===undefined)continue;const g=G[+di];
+  if(!g.vis){if(b._v!==0){b.style.display='none';b._v=0}continue}
+  if(b._v!==1){b.style.display='';b._v=1}
+  if(!b._p){const sv=b.firstChild;b._s=sv;b._p=sv.querySelector('polygon');b._e=sv.querySelector('.ed path');b._ed=b.dataset.ed?b.dataset.ed.split(',').map(Number):[];b._jn=b.dataset.jn?b.dataset.jn.split(',').map(Number):[];b._n=sv.querySelectorAll('.cn path');b._c=b.lastChild}
+  const st=b.style;st.left=F(g.x)+'px';st.top=F(g.y)+'px';st.width=F(g.w)+'px';st.height=F(g.h)+'px';
+  b._s.setAttribute('width',F(g.w));b._s.setAttribute('height',F(g.h));
+  b._p.setAttribute('points',g.l.map(q=>F(q[0])+','+F(q[1])).join(' '));
+  b._e.setAttribute('d',b._ed.map(e=>{const A=g.l[e],B=g.l[(e+1)%6];return 'M'+F(A[0])+' '+F(A[1])+'L'+F(B[0])+' '+F(B[1])}).join(''));
+  if(b._jn.length){const dd=b._jn.map(e=>{const A=g.l[e],B=g.l[(e+1)%6];return 'M'+F(g.cx)+' '+F(g.cy)+'L'+F((A[0]+B[0])/2)+' '+F((A[1]+B[1])/2)}).join('');b._n[0].setAttribute('d',dd);b._n[1].setAttribute('d',dd)}
+  const cs=b._c.style;cs.left=F(g.cx)+'px';cs.top=F(g.cy)+'px';cs.setProperty('--f',g.f.toFixed(2))}}
+function sfSpin(){if(Math.abs(SFR.rot-SFR.rt)<.05&&Math.abs(SFR.tilt-SFR.tt)<.05)return;SFR.rot+=(SFR.rt-SFR.rot)*.2;SFR.tilt+=(SFR.tt-SFR.tilt)*.2;SF.dirty=true}
+let sfd=null,sfSupp=false;
+document.addEventListener('pointerdown',e=>{if(!SF.on||!e.target.closest('#sf-board')||(e.pointerType==='mouse'&&e.button))return;sfd={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,moved:false,id:e.pointerId}},true);
+document.addEventListener('pointermove',e=>{if(!sfd||e.pointerId!==sfd.id)return;if(!sfd.moved&&Math.hypot(e.clientX-sfd.x0,e.clientY-sfd.y0)<8)return;sfd.moved=true;const k=57.3/Math.max(80,500*SFR.s);
+ SFR.rot+=(e.clientX-sfd.x)*k;SFR.tilt=clamp(SFR.tilt+(e.clientY-sfd.y)*k,-45,45);SFR.rt=SFR.rot;SFR.tt=SFR.tilt;sfd.x=e.clientX;sfd.y=e.clientY;SF.dirty=true});
+const sfUp=()=>{if(sfd&&sfd.moved){sfSupp=true;setTimeout(()=>sfSupp=false,80)}sfd=null};
+document.addEventListener('pointerup',sfUp);document.addEventListener('pointercancel',sfUp);
+window.addEventListener('click',e=>{if(sfSupp){e.stopPropagation();e.preventDefault()}},true);
+function sfRender(){
+ sfRadClose();const wo=sfWo();if(!wo)return;const p=S.sfp,T=TYPES[wo.pl.type];
+ const hot=new Set(),sel=new Set(p&&p.cells||[]);
+ if(p&&(p.mode==='grow'||p.b)){const need=sfNeed(wo,p),ch=p.cells||[],base=sfBase(wo,p);
+  if(ch.length&&ch.length<need){[...ch,...base].forEach(c=>sfNb(c).forEach(n=>{if(sfFree(wo,n)&&!ch.includes(n)&&(ch.length+1>=need||sfExtendFrom(wo,[...ch,n],base,need)))hot.add(n)}))}
+  else if(!ch.length){if(p.mode==='new')wo.fields.forEach((f,i)=>{if(sfExtend(wo,[],i,need))hot.add(i)});else{const bl=wo.bl.find(x=>x.id===p.bl);if(bl)sfCand(wo,bl).forEach(i=>hot.add(i))}}}
+ const nm=!!(p&&p.cells&&p.cells.length&&p.cells.length<sfNeed(wo,p));
+ const grow=p&&p.mode==='grow'?wo.bl.find(x=>x.id===p.bl):null,gk=p?(p.mode==='new'?p.b:grow&&grow.k):null;
+ 
+ $('#sf-board').innerHTML='<div class="sf-disc"></div>'+wo.fields.map((f,i)=>{const bl=f.b?wo.bl.find(x=>x.id===f.b):null,B=bl?BN[bl.k]:null,g={f:1};
+  const same=n=>bl&&n>=0&&n<wo.fields.length&&wo.fields[n].b===f.b;
+  const dr=sfDir(i),jn=dr.map(n=>bl&&n>=0&&wo.fields[n].b===f.b);
+  const first=bl&&Math.min(...bl.cells)===i,pend=f.res?S.queue.find(q=>q.kind==='bl'&&q.cells.includes(i)):null;
+  const y1=hot.has(i)&&gk?BN[gk].y[f.t]:0;
+  const ed=[0,1,2,3,4,5].filter(e=>!jn[e]).join(','),jl=bl?[0,1,2,3,4,5].filter(e=>jn[e]).join(','):'';
+  const lab=!bl&&!f.res&&true?`<span class="ft">${FT[f.t]}</span>`:'';
+  const dk=!bl&&!f.res&&!wo.foreign&&typeof defCells==='function'?defCells(wo).get(i):null;
+  const sky=bl?'':dk?`<span class="dfx ${dk}" title="${dk==='ll'?'Lichtlanze':'Raketensilo'} (braucht kein Feld)">${DFSVG[dk]}</span>`:'';
+  const inner=sky+(first?ic(B.i)+(true?`<span class="lv">Stufe ${bl.lv}</span>`:''):'')+(pend&&Math.min(...pend.cells)===i?ic(pend.i)+(true?`<span class="lv">im Bau</span>`:''):'')+lab+(y1?`<span class="yl">+${y1} %</span>`:'');
+  const best=hot.has(i)&&gk&&(f.t==='r'||BN[gk].y[f.t]===sfBest(gk).mx);
+  return `<button class="sc t-${f.t} ${bl?'b':''} ${hot.has(i)?(nm?'need':'hot'):''} ${best?'best':''} ${sel.has(i)?'pick':''} ${f.res?'res':''}" style="${bl?'--bc:'+BCOL[bl.k]:''}" data-ed="${ed}" data-jn="${jl}" data-sc="${i}" data-drop="field:${i}" ${tip(FT[f.t],bl?B.n+', Stufe '+bl.lv:f.res?'Im Bau':FBLOCK[f.t]||'Frei',hot.has(i)&&gk?'Ertrag hier +'+y1+' %'+(best?' (beste Wahl)':''):(!bl&&!f.res&&!FBLOCK[f.t]?FHINT[f.t]:''))} aria-label="Feld ${i+1}, ${FT[f.t]}${bl?', '+B.n:''}"><svg aria-hidden="true"><polygon/><g class="cn"><path/><path class="cl"/></g><g class="ed"><path/></g></svg><span class="ct">${inner}</span></button>`}).join('');
+ if(hot.size&&!sfd){const G=sfGeoAt();let bz=-2,bi=-1;hot.forEach(h=>{if(G[h].z>bz){bz=G[h].z;bi=h}});if(bz<.5&&bi>=0)sfFace(bi)}
+ const bn=$('#sf-banner');if(bn){if(p&&p.b||p&&p.mode==='grow'){const nd=sfNeed(wo,p),n=(p.cells||[]).length,Bn=BN[gk]?BN[gk].n:'';bn.className=nm?'on red':'on';bn.textContent=nm?`${Bn}: Feld ${n+1} von ${nd} wählen. Es muss direkt neben dem ersten Feld liegen (rot markiert).`:n>=nd?`${Bn}: bereit, unten bestätigen.`:`${Bn}: ${nd>1?'erstes Feld':'Feld'} wählen (markiert).`}else bn.className=''}
+ sfPlace();
+ const tray=BLD.map(b=>{const rn=RN.find(x=>x.id===b.k&&!x.done);if(rn)return `<button class="chipw" data-rgoal="${rn.id}" ${tip(b.n+' (gesperrt)','Braucht Forschung. Antippen setzt sie als Forschungsziel.')} style="opacity:.65">${ic('lock')}${BSHORT[b.k]||b.n}</button>`;return `<button class="chipw" data-dragw="build:${b.k}:${wo.id}" data-sfb="${b.k}" ${tip(b.n,sfBestTxt(b.k),'Fläche je Stufe: '+b.sz+(b.sz>1?' Felder':' Feld'))} style="${p&&p.mode==='new'&&p.b===b.k?'border-color:#fff':''}">${ic(b.i)}${BSHORT[b.k]||b.n}</button>`}).join(' ');
+ let conf=`<p class="note" style="margin:6px 0 0">Ziehe ein Gebäude auf ein Feld, oder tippe das Gebäude und dann ein markiertes Feld. Die Zahl auf dem Feld ist der Ertrag dort, ★ und grün sind die beste Wahl. Ein Gebäude auf der Oberfläche antippen: Infos, Ausbau, Nachbarn.</p>`;
+ if(mobile()&&!p)conf=`<p class="note" style="margin:6px 0 0">Tippe ein freies Feld: ein Kreismenü öffnet sich, dort wählst du das Gebäude. Ziehe auf dem Planeten, um ihn zu drehen. Ein Gebäude antippen: Infos und Ausbau.</p>`;
+ else if(!p)conf=`<p class="note" style="margin:6px 0 0">Klicke ein freies Feld: ein Kreismenü öffnet sich, dort wählst du das Gebäude. Das kleine i am Gebäude öffnet seinen Lexikon-Eintrag. Ziehen dreht den Planeten, Mausrad oder Zoom vergrößert die Felder.</p>`;
+ if(p&&(p.mode==='grow'||p.b)){const bl=grow,k=gk,B=BN[k],lv=bl?bl.lv+1:1,c=sfCost(lv);
+  if(!sfDone(wo,p))conf=`<p class="note" style="margin:6px 0 0"><b>${B.n}${bl?' Stufe '+lv:''}</b> braucht ${sfNeed(wo,p)} ${sfNeed(wo,p)>1?'Felder nebeneinander':'Feld'}: ${p.cells&&p.cells.length?'Feld '+p.cells.length+' von '+sfNeed(wo,p)+' gewählt. Wähle ein angrenzendes markiertes Feld (ein gewähltes Feld antippen nimmt es zurück).':'wähle ein markiertes Feld'+(bl?' neben dem Gebäude':'')+'.'} <b style="color:var(--green)">${sfBestTxt(k)}</b> <button class="btn small" data-sfno>Abbrechen</button></p>`;
+  else{const f=wo.fields[p.f],tmp={cells:p.cells,k},bonus=Math.round(p.cells.reduce((a,x)=>a+B.y[wo.fields[x].t],0)/p.cells.length);
+   conf=`<div class="card" style="margin-top:8px"><span class="slot" style="width:56px;height:56px">${ic(B.i)}</span><div style="flex:1"><b style="font-family:var(--head)">${B.n}${bl?' · Stufe '+lv:''}</b><div class="note">${p.cells.length} ${p.cells.length>1?'Felder':'Feld'} (${[...new Set(p.cells.map(x=>FT[wo.fields[x].t]))].join(', ')}): Feldertrag +${bonus} %</div><div class="cost" style="margin-top:3px"><span class="${wo.res.ad<c.ad?'no':''}">${ic('adamant')}${nf(c.ad)}</span><span class="${wo.res.ps<c.ps?'no':''}">${ic('psi')}${nf(c.ps)}</span><span>${ic('clock')}${sfTime(wo,bl)} s (Zeitraffer)</span></div></div><div style="display:grid;gap:6px"><button class="btn primary small" data-sfok ${dis(wo.res.ad>=c.ad&&wo.res.ps>=c.ps,rmiss(wo,c))}>Bauen</button><button class="btn small" data-sfno>Abbrechen</button></div></div>`}}
+ const lg=`<details class="sflgd" ${mobile()?'':'open'}><summary class="sec" style="margin:10px 0 4px;cursor:pointer">FELDER: WAS PASST WOHIN</summary>${['m','c','f','o','r','g','w'].map(t=>{const bb=FBLOCK[t]?null:sfTyBest(t);return `<div class="sflg"><i style="background:${FCOL[t]}"></i><div><b>${FT[t]}</b>${bb&&t!=='r'?` <span style="color:var(--green)">→ ${bb[0].n} +${bb[1]} %</span>`:''}<small>${FHINT[t]}</small></div></div>`}).join('')}</details>`;
+ const pend=!!(p&&(p.mode==='grow'||p.b));$('#sf-ui').classList.toggle('slim',!pend);
+ $('#sf-ui').innerHTML=`<div class="sfh"><button class="sfname" ${wo.foreign?`data-plgo="${wo.ref}"`:wo.isMoon?`data-moonopen="aur"`:`data-wc="${wo.id}"`} ${tip(wo.name,wo.foreign?'Planetenkarte zeigen':wo.isMoon?'Mondmenü öffnen':'Weltmenü öffnen')}><b>${esc(wo.name)}</b><span class="note">${wo.isMoon?wo.fields.filter(f=>f.b).length+'/'+wo.fields.filter(f=>f.t==='n').length+' Mondfelder':wo.fields.filter(f=>f.b).length+'/'+wo.fields.length+' [V]'}</span></button>${wo.foreign?`<span class="note" style="color:var(--red)">${ic('eye')} Auspex · ${esc(wo.owner)}</span>`:''}<span class="sp"></span>${wo.moonWo||wo.isMoon?`<button class="btn small" data-sfmoon ${tip(wo.isMoon?'Zum Planeten':'Zum Mond','Bauansicht wechseln')}>${ic('planet')}${wo.isMoon?'Planet':'Mond'}</button>`:''}<button class="btn small sfq" data-tuthelp="sf" ${tip('Hilfe','Den Bauansicht-Tipp noch einmal zeigen.')} aria-label="Hilfe zur Bauansicht">?</button><button class="btn small" data-sfexit ${tip('Zurück zur Welt')}>${ic('chev-l')}${mobile()?'':'Zurück'}</button></div>${pend?conf:''}`;if(mobile()&&pend){const c=$('#sf-ui [data-sfok]');if(c)c.scrollIntoView({block:'nearest'})}}
+function syncSurf(){const el=$('#surf');if(!el)return;
+ /* Welt unter der Bildmitte. Am Rand der Scheibe blendet die Bauansicht weich aus, statt umzuspringen (Flug Planet ⇄ Mond). */
+ let best=null,a=0;const M=mobile()?Math.min(W,H):H;if(cam.k>140)WORLDS.concat(Object.values(typeof SCW==='object'?SCW:{}),WORLDS.filter(w=>w.moonWo&&w.moonWo._scr&&performance.now()-w.moonWo._scr.t<400).map(w=>w.moonWo)).forEach(w=>{const q=w.isMoon?{x:w._scr.x,y:w._scr.y,pr:w._scr.pr}:plScreen(w.pl),d=Math.hypot(q.x-W/2,q.y-H/2),av=smooth((q.pr-.28*M)/(.18*M))*smooth((1.12*q.pr-d)/(.3*q.pr));if(av>a||(av===a&&av>0&&best&&q.pr>best.q.pr)){a=av;best={w,q}}});
+ if(a<=0)best=null;
+ /* Die Sichtbarkeit folgt dem Zoom mit kurzer Trägheit, damit beim Flug nichts aufblitzt oder wegspringt. Solange die Bauansicht ausblendet, bleibt sie an ihrer Welt. */
+ {const nw=performance.now(),dv=Math.min(.1,(nw-(SF.tv||nw))/1000);SF.tv=nw;if(best&&SF.wid&&best.w.id!==SF.wid)SF.av=Math.min(SF.av||0,.15);
+  if(!best&&SF.vis&&(SF.av||0)>.03){const w=WO[SF.wid],q=w&&(w.isMoon?(w._scr&&performance.now()-w._scr.t<400?{x:w._scr.x,y:w._scr.y,pr:w._scr.pr}:null):w.pl&&plScreen(w.pl));if(q)best={w,q}}
+  SF.av=(SF.av||0)+(a-(SF.av||0))*(S.anim?1-Math.exp(-dv/.13):1);if(Math.abs(a-SF.av)<.01)SF.av=a;a=best?SF.av:(SF.av=0)}
+ if(best&&SF.moonOn&&best.w.moonWo)best={w:best.w.moonWo,q:best.q};
+ const mbg=$('#sf-moonbg');if(mbg){const on=best&&best.w.isMoon;mbg.style.display=on?'block':'none';if(on){const d=best.q.pr*2;mbg.style.width=mbg.style.height=d+'px';mbg.style.left=(best.q.x-best.q.pr)+'px';mbg.style.top=(best.q.y-best.q.pr)+'px'}}
+ if(a<=0){if(SF.vis){if(typeof spinKeep==='function')spinKeep(WO[SF.wid],performance.now()/1000);SF.wid=null;SF.vis=false;SF.on=false;SF.moonOn=false;document.body.classList.remove('sfon');el.classList.remove('vis','on');el.style.opacity=0;renderCrumbs.last=null}return}
+ if(SF.wid!==best.w.id){if(SF.wid&&typeof spinKeep==='function')spinKeep(WO[SF.wid],performance.now()/1000);const nw=best.w,keep=typeof spinOf==='function'&&nw.pl&&!nw.isMoon&&!nw.foreign;
+  if(keep){const sp=spinOf(nw,performance.now()/1000);SFR.rot=SFR.rt=sp.rot;SFR.tilt=SFR.tt=sp.tilt}SF.wid=nw.id;S.sfp=null;
+  if(!keep){const b0=nw.bl[0];if(b0)sfFace(b0.cells[0]);SFR.rot=SFR.rt;SFR.tilt=SFR.tt}SF.t0=performance.now();sfRender()}
+ /* Die Drehung der Karte läuft beim Hineinzoomen aus: volle Fahrt, solange die Felder kaum sichtbar sind, Stillstand in der Bauansicht */
+ {const nowT=performance.now(),dt=Math.min(.1,(nowT-(SF.tl||nowT))/1000);SF.tl=nowT;const wv=WO[SF.wid],f=clamp(1-a/.75,0,1);if(f>0&&S.anim&&wv&&wv.pl&&!wv.isMoon&&!wv.foreign&&!sfd&&typeof TYPES==='object'){SFR.rot+=-(360/(TYPES[wv.pl.type].turn/6))*dt*f;SFR.rt=SFR.rot;SF.dirty=true}}
+ if(!SF.vis){SF.vis=true;el.classList.add('vis')}
+ const on=a>.75;if(on!==SF.on){SF.on=on;el.classList.toggle('on',on);document.body.classList.toggle('sfon',on);renderCrumbs.last=null;if(on){/* steht keine eigene Bebauung im Blick, dreht die Welt sanft zum nächsten Gebäude weiter */const w0=WO[SF.wid];if(w0&&w0.bl.length&&!w0.foreign){let bz=-2,bi=null;w0.bl.forEach(b=>b.cells.forEach(c=>{const z=sfGeoAt(c).z;if(z>bz){bz=z;bi=c}}));if(bz<.88&&bi!==null)sfFace(bi)}sfRender();setTimeout(()=>tutShow('sf'),400)}}
+ const s=best.q.pr/500,Wb=1000*s,Hb=Wb;SFR.s=s;SFR.tx=best.q.x-Wb/2;SFR.ty=best.q.y-Hb/2;if(SF.on)sfSpin();if(SF.dirty){SF.dirty=false;sfPlace();if(typeof sf3d==='function')sf3d()}else if(typeof sf3d==='function'&&!$('#sf-3d'))sf3d();sfJets(S.anim?performance.now()/1000:0);if(SF.on){if(SF.rad)sfRadPlace()}else if(SF.rad)sfRadClose();
+ $('#sf-board').style.transform=`translate(${best.q.x-Wb/2}px,${best.q.y-Hb/2}px) scale(${s})`;el.style.opacity=a}
+$('#sf-board').addEventListener('wheel',e=>{e.preventDefault();fly=null;const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,cam.k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
+
+/* Kreismenü am Feld (Handy und Desktop) */
+function sfRadEl(){let e=$('#sf-radial');if(!e){e=document.createElement('div');e.id='sf-radial';$('#surf').appendChild(e)}if(!$('#sf-banner')){const b=document.createElement('div');b.id='sf-banner';$('#surf').appendChild(b)}return e}
+function sfRadClose(){SF.rad=null;const e=$('#sf-radial');if(e){e.className='';e.innerHTML=''}}
+const sfCostTxt=(wo,c,m,tm,nomiss)=>{const a=Math.round(c.ad*(m||1)),b=Math.round(c.ps*(m||1)),ms=nomiss?'':rmiss(wo,c,m||1);return ' Kosten: '+nf(a)+' Adamant, '+nf(b)+' Psikristall'+(tm?', Bauzeit '+tm+' s im Zeitraffer':'')+'.'+(ms?' '+ms:'')};
+function sfRadOpen(i){const wo=sfWo(),f=wo.fields[i],e=sfRadEl(),LIST=wo.isMoon?MBLD:BLD,n=LIST.length;SF.rad={i};
+ const items=LIST.map((b,k)=>{const rn=RN.find(x=>x.id===b.k&&!x.done),a=-Math.PI/2+k*2*Math.PI/n,y=b.y[f.t]||0,bs=sfBest(b.k),best=f.t==='r'||(bs&&y===bs.mx),sz=BN[b.k].sz;
+  const ex=!rn&&!FOERD.includes(b.k)&&wo.bl.find(x=>x.k===b.k),att=rn?`data-rgoal="${rn.id}"`:ex?`data-radgrow="${ex.id}"`:`data-rad="${b.k}"`;
+  return `<button class="rb ${rn?'lk':''} ${best&&!rn?'bst':''}" ${att} style="--ax:${Math.cos(a).toFixed(3)};--ay:${Math.sin(a).toFixed(3)}" ${tip(b.n+(rn?' (gesperrt)':''),rn?'Braucht Forschung. Antippen setzt sie als Forschungsziel.':(ex?'Steht schon auf dieser Welt (Stufe '+ex.lv+'). Antippen öffnet den Ausbau auf Stufe '+(ex.lv+1)+'.':(f.t==='r'?'+15 %':'Ertrag hier +'+y+' %')+(sz>1?' · braucht '+sz+' Felder nebeneinander':'')+(best?' · beste Wahl':'')+'.')+sfCostTxt(wo,sfCost(ex?ex.lv+1:1),1,sfTime(wo,ex||null))+(wo.isMoon?' Mondkosten sind Studienwerte [V].':''))}>${ic(rn?'lock':b.i)}<span class="rl">${BSHORT[b.k]||b.n}</span><span class="ri" data-lexq="${b.n}" role="button" aria-label="${b.n} im Lexikon">i</span>${rn?'':ex?`<span class="ry" style="color:var(--gold-hi)">Ausbauen · St. ${ex.lv}</span>`:`<span class="ry">${sz>1?sz+' Felder · ':''}${wo.isMoon?'Mond':'+'+(f.t==='r'?15:y)+' %'+(best?' ★':'')}</span>`}</button>`}).join('');
+ e.innerHTML=items+`<button class="rx" data-radx aria-label="Menü schließen">${ic('x')}<span class="rl">${FT[f.t]}</span></button><button class="rq" data-lexq="${FT[f.t]}">i ${FT[f.t]}</button>${(()=>{const c=sfCost(1),ok=wo.res.ad>=c.ad&&wo.res.ps>=c.ps;return `<span class="rcost ${ok?'':'no'}">Neubau: ${nf(c.ad)} Adamant · ${nf(c.ps)} Psi · ${sfTime(wo,null)} s${ok?'':' · zu wenig Rohstoffe'}${wo.isMoon?' [V]':''}</span>`})()}`;e.className='on';sfRadPlace(true)}
+function sfRadPlace(){const e=$('#sf-radial');if(!SF.rad||!e)return;const G=sfGeoAt(SF.rad.i);if(!G||!G.vis){sfRadClose();return}
+ const wo=sfWo(),gg=G,bx=gg.x+gg.cx,by=gg.y+gg.cy;let x=SFR.tx+bx*SFR.s,y=SFR.ty+by*SFR.s;const r=mobile()?96:104;
+ x=clamp(x,r+36,W-r-36);y=clamp(y,r+86,H-r-(mobile()?120:70));e.style.left=x+'px';e.style.top=y+'px';e.style.setProperty('--r',r+'px')}
+function sfClick(ev,t,d,w){const wo=sfWo();
+ if(d.showsurf){const o=WO[d.showsurf],q=plW(o.pl);if(w){w.min=true;renderWins()}flyTo(q.x,q.y+(mobile()?.16*H/430:0),mobile()?430:520);return true}
+ if(wo&&wo.foreign&&(d.sc!==undefined||d.radb||d.rad||d.radgrow||d.sfup||d.sfgrow)){sfRadClose();toast('Fremder Planet von '+wo.owner+': nur Ansicht aus dem Auspex-Bericht.');return true}
+ if(d.sfmoon!==undefined){S.sfp=null;sfRadClose();moonSwitch();return true}
+ if(d.sfexit!==undefined){const pl=wo&&wo.pl,q=plW(pl);flyTo(q.x,q.y,330);S.sfp=null;return true}
+ if(d.sfrot){const m=d.sfrot;if(m==='l'||m==='r')sfTarget(SFR.rt+(m==='l'?-1:1)*360/SFW*2,SFR.tt);else sfTarget(SFR.rt,SFR.tt+(m==='u'?-1:1)*22);return true}
+ if(d.radx!==undefined){sfRadClose();return true}
+ if(d.radb&&SF.rad){const o=sfWo(),[act,id]=d.radb.split(':'),bl=sfFind(o.id,id);sfRadClose();if(!bl)return true;
+  if(act==='up'){if(sfNeedCell(bl)){if(!sfCand(o,bl).length){toast('Kein freies Nachbarfeld. Bau in die Höhe oder schaffe Platz.');return true}S.sfp={mode:'grow',bl:bl.id,f:null,cells:null};sfFace(bl.cells[0]);sfRender()}else sfLvUp(o,bl,false);return true}
+  if(act==='high'){sfLvUp(o,bl,true);return true}
+  if(act==='merge'){sfMerge(o,bl);return true}
+  openWin('bldg',{w:o.id,id:bl.id,key:'b:'+bl.id});const x=S.wins.find(v=>v.type==='bldg'&&v.d.id===bl.id);if(x){x.tab=act==='nb'?'nachbarn':'ueber';x.min=false;fillWin(x);renderWins()}return true}
+ if(d.rad&&SF.rad){const i=SF.rad.i;sfRadClose();S.sfp={mode:'new',b:d.rad,f:null,cells:null};sfCellSel(i);return true}
+ if(d.sfup){const [id,h]=d.sfup.split(':');const o=w&&WO[w.d.w];if(o)sfLvUp(o,sfFind(o.id,id),!!h);if(w)fillWin(w);return true}
+ if(d.radgrow&&SF.rad){const o=sfWo();sfRadClose();const ww=openWin('bldg',{w:o.id,id:d.radgrow,key:'b:'+d.radgrow});const x=S.wins.find(v=>v.type==='bldg'&&v.d.id===d.radgrow);if(x){x.tab='ausbau';fillWin(x)}return true}
+ if(d.sfmerge){const o=w&&WO[w.d.w];if(o){const [a,b]=d.sfmerge.split('|');sfMerge(o,sfFind(o.id,a),b?[sfFind(o.id,a),sfFind(o.id,b)]:null);if(w&&S.wins.includes(w))fillWin(w)}return true}
+ if(d.sfb){sfSetB(d.sfb);return true}
+ if(d.sfno!==undefined){S.sfp=null;sfRender();return true}
+ if(d.sfok!==undefined){sfConfirm();return true}
+ if(d.sfgrow){const e=wo&&sfFind(wo.id,d.sfgrow);const o=w&&WO[w.d.w];if(!o)return true;const bl=sfFind(o.id,d.sfgrow);if(!sfCand(o,bl).length){toast('Keine freie Fläche neben dem Gebäude.');return true}
+  if(!SF.on||SF.wid!==o.id){const q=plW(o.pl);SF.wid=o.id;flyTo(q.x,q.y,520)}S.sfp={mode:'grow',bl:bl.id,f:null,cells:null};sfFace(bl.cells[0]);if(w){w.min=true;renderWins()}if(mobile()){S.ptab='karte';renderPview();renderTabbar()}sfRender();return true}
+ if(d.sc!==undefined&&wo){const i=+d.sc,f=wo.fields[i],p=S.sfp;
+  if(p&&(p.mode==='grow'||p.b)){sfCellSel(i);return true}
+  if(f.b){sfRadBld(i);return true}
+  if(f.res){toast('Hier wird gerade gebaut.');return true}
+  if(FBLOCK[f.t]){sfRadBlocked(i);return true}
+  sfRadOpen(i);return true}
+ return false}
+function bBldg(w){const bl=sfFind(w.d.w,w.d.id);if(!bl)return'<p class="note">Gebäude nicht gefunden.</p>';const wo=WO[w.d.w],B=BN[bl.k],tab=w.tab||'ueber',ef=sfEff(wo,bl);
+ const tabs=`<div class="tabsw">${[['ueber','Übersicht'],['ausbau','Ausbau'],['nachbarn','Nachbarn']].map(t=>`<button data-wtab="${t[0]}" aria-current="${tab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+ const mix={};bl.cells.forEach(c=>{const t=FT[wo.fields[c].t];mix[t]=(mix[t]||0)+1});
+ if(tab==='ueber'){const fb=sfBonus(wo,bl);
+  return tabs+`<div class="card"><span class="slot" style="width:72px;height:72px;border-color:${BCOL[bl.k]}">${ic(B.i)}</span><div style="flex:1"><h3 style="font-size:18px">${B.n}</h3><div class="note">Stufe ${bl.lv} · ${bl.cells.length} Felder · ${wo.name}</div></div></div>
+  <h3 class="sec" style="margin-top:12px">ERTRAG</h3><dl class="kv"><dt>Felder</dt><dd>+${fb} %</dd><dt>Nachbarn</dt><dd>${ef.prod?'+'+ef.prod+' %':'–'}</dd><dt>Bauzeit</dt><dd>${ef.time?'−'+ef.time+' %':'–'}</dd><dt>Gesamt</dt><dd><b style="color:var(--green)">+${fb+ef.prod} %</b> auf den klassischen Wert</dd></dl>
+  <h3 class="sec" style="margin-top:12px">FELDER UNTER DEM GEBÄUDE</h3><div class="chips">${Object.entries(mix).map(([t,n])=>`<span class="chip">${esc(t)} ×${n}</span>`).join('')}</div>
+  <p class="note">Beispielwerte [V]. Auf lauter Ödland spielt der Planet wie heute (klassische Formeln, nur Faktoren kommen dazu).</p>`}
+ if(tab==='ausbau'){const c=sfCost(bl.lv+1),cand=sfCand(wo,bl),ok=wo.res.ad>=c.ad&&wo.res.ps>=c.ps,okH=wo.res.ad>=c.ad*1.5&&wo.res.ps>=c.ps*1.5;
+  return tabs+`<h3 class="sec" style="margin-top:0">NÄCHSTE STUFE ${bl.lv+1}</h3><div class="cost"><span class="${wo.res.ad<c.ad?'no':''}">${ic('adamant')}${nf(c.ad)}</span><span class="${wo.res.ps<c.ps?'no':''}">${ic('psi')}${nf(c.ps)}</span><span>${ic('clock')}${sfTime(wo,bl)} s (Zeitraffer)</span></div>
+  <p class="note">${sfNeedCell(bl)?`Stufe ${bl.lv+1} braucht ${B.sz} ${B.sz>1?'freie Felder':'freies Feld'} neben dem Gebäude (jede 3. Stufe). ${cand.length?cand.length+' mögliche Felder.':'Zurzeit ist keine freie Fläche in Reichweite. Du kannst teurer in die Höhe bauen (+50 % Kosten und Zeit), Ozean oder Gebirge erschließen oder ein Nachbargebäude abreißen.'}`:`Stufe ${bl.lv+1} wächst auf der vorhandenen Fläche, kein neues Feld nötig. Erst Stufe ${Math.ceil((bl.lv+1)/3)*3+1} braucht wieder ein Feld.`}</p>
+  <div class="actions" style="justify-content:flex-start;flex-wrap:wrap">${sfNeedCell(bl)?`<button class="btn primary" data-sfgrow="${bl.id}" ${dis(cand.length&&ok,!cand.length?'Keine freie Fläche neben dem Gebäude. Baue in die Höhe oder lege zusammen.':rmiss(wo,c))}>${ic('hammer')}Fläche wählen</button><button class="btn" data-sfup="${bl.id}:h" ${dis(okH,rmiss(wo,c,1.5))} ${tip('In die Höhe bauen','Ohne neues Feld, +50 % Kosten und Bauzeit. Der Komplex wird sichtbar höher.')}>${ic('spire')}In die Höhe (+50 %)</button>`:`<button class="btn primary" data-sfup="${bl.id}" ${dis(ok,rmiss(wo,c))}>${ic('hammer')}Ausbauen</button>`}</div>${ok?'':'<p class="note late">Es fehlen Rohstoffe.</p>'}`}
+ const mg=FOERD.includes(bl.k)&&bl.cells.length>1?`<p class="note" style="margin-top:0">Verbund aus ${bl.cells.length} Feldern.</p>`:'',busyB=b=>sfBusy(b.id);
+ return tabs+mg+`<h3 class="sec" style="margin-top:0">GRENZEN AN</h3>${ef.lines.length?ef.lines.map(([o,e,t])=>`<div class="card" style="margin-bottom:6px"><span class="slot" style="width:44px;height:44px;border-color:${BCOL[o.k]}">${ic(BN[o.k].i)}</span><div style="flex:1"><b>${BN[o.k].n}</b><div class="note">${e} ${e>1?'Grenzfelder':'Grenzfeld'} · ${o.k===bl.k&&FOERD.includes(bl.k)?'gleiches Gebäude, Stufe '+o.lv+' · verbunden: Stufe '+sfMergeLv([bl,o]):t}</div></div>${o.k===bl.k&&FOERD.includes(bl.k)?(()=>{const mc=sfMergeCost([bl,o]),mW=busyB(bl)||busyB(o)?'Erst die laufenden Ausbauten abwarten.':rmiss(wo,mc);return `<button class="btn small primary" data-sfmerge="${bl.id}|${o.id}" ${dis(!mW,mW)} ${tip('Verbinden','Ein Verbund: höchste Stufe plus die Hälfte der anderen. Gebühr '+nf(mc.ad)+' Adamant, '+nf(mc.ps)+' Psi, Umbauzeit im Zeitraffer '+sfMergeTime([bl,o])+' s [V].')}>${ic('plus')}Verbinden</button>`})():''}</div>`).join(''):'<p class="note">Keine Nachbargebäude.</p>'}
+ <p class="note">Je länger die gemeinsame Grenze, desto stärker die Wirkung. Regeln als Beispiel [V]: Gewölbe neben einer Mine +4 % je Grenzfeld, Servitorenschmiede −3 % Bauzeit je Grenzfeld.</p>`}
+
+/* Lexikon: Einträge für Gebäude und Feldtypen, aus dem Kreismenü abrufbar */
+const artAdd=(n,t)=>{const a=ARTS.find(x=>x[0]===n);if(a)a[1]+=' '+t;else ARTS.push([n,t])};
+BLD.forEach(b=>{const ty=['m','c','f','o'].map(t=>FT[t]+' +'+b.y[t]+' %').join(', ');artAdd(b.n,`Gebäude. Braucht ${b.sz} ${b.sz>1?'Felder nebeneinander':'Feld'}. Ertrag je Feld: ${ty}, Vorläuferruine +15 %. ${sfBestTxt(b.k)} Gebirge und Ozean sind nicht bebaubar. Bauen: freies Feld antippen, im Kreismenü wählen.`)});
+['m','c','f','o','r','g','w'].forEach(t=>artAdd(FT[t],'Feldtyp. '+FHINT[t]+(FBLOCK[t]?' '+FBLOCK[t]+'.':'')));
+document.addEventListener('click',e=>{const q=e.target.closest('[data-lexq]');if(!q)return;e.stopPropagation();e.preventDefault();if(!q.dataset.lexq)return;S.lex.q=q.dataset.lexq;S.lex.open=true;renderLex();const c=$('#lex-c');if(c)c.scrollTop=0},true);
+
+/* Ozean und Gebirge: per Forschung bebaubar; gesperrte Felder führen im Kreismenü direkt zur Forschung */
+RN.push({id:'op',n:'Ozeanplattformen',x:420,y:310,req:['e8']},{id:'ws',n:'Weltenschmiede (Gebirge ebnen)',x:820,y:250,req:['op','pl']});
+BLD.forEach(b=>{b.y.w=b.k==='pr'?10:4;b.y.g=b.k==='ad'?10:5});
+FHINT.w='Ozean. Erst mit der Forschung Ozeanplattformen bebaubar, dann Raffinerie +10 %, alles andere +4 %.';
+FHINT.g='Gebirge. Erst mit der Forschung Weltenschmiede bebaubar, dann Adamant-Tiefbohrung +10 %, alles andere +5 %.';
+const FBLOCK0={...FBLOCK},FBRN={w:'op',g:'ws'};
+function sfUnlock(){Object.entries(FBRN).forEach(([t,id])=>{const n=RN.find(x=>x.id===id);if(n&&n.done)delete FBLOCK[t];else FBLOCK[t]=FBLOCK0[t]})}
+sfUnlock();
+function sfRadBlocked(i){const wo=sfWo(),f=wo.fields[i],e=sfRadEl(),id=FBRN[f.t],n=RN.find(x=>x.id===id);SF.rad={i};
+ const q=S.queue.find(x=>x.kind==='rs'&&x.rid===id);
+ e.innerHTML=`<button class="rb lk" data-rgoal="${id}" style="--ax:0;--ay:-1;width:96px;height:96px" ${tip(n.n,'Noch nicht erforscht. Antippen setzt die Forschung als Ziel und öffnet sie.')}>${ic('book')}<span class="rl" style="max-width:88px;white-space:normal">${n.n}</span><span class="ry" style="color:var(--gold-hi)">${q?'läuft':'erforschen'}</span></button><button class="rx" data-radx aria-label="Menü schließen">${ic('x')}<span class="rl">${FT[f.t]}</span></button><button class="rq" data-lexq="${FT[f.t]}">i ${FT[f.t]}</button>`;
+ e.className='on';sfRadPlace()}
+/* Sichtbare Industrie: Häuserblöcke und Flieger auf bebauten Feldern */
+function sfSky(i,bl,first){const r=rng(i*13+7),L=bl.lv,G=30;let o='';const f=v=>v.toFixed(1);
+ const win=(x,y0,w,h)=>{let s='';const cols=Math.max(1,Math.floor(w/2.6)),rows=Math.max(1,Math.floor(h/3.2));for(let a=0;a<rows;a++)for(let b=0;b<cols;b++){const q=r();if(q<.55)s+=`<rect class="${q<.12?'wl lt':'wl'}" x="${f(x+.9+b*2.6)}" y="${f(y0+1.4+a*3.2)}" width="1.2" height="1.5" style="animation-delay:${f(r()*3)}s"/>`}return s};
+ const box=(x,w,h,d)=>{const y=G-h,dy=d*.5;return `<path class="fs" d="M${f(x+w)} ${f(y)}l${f(d)} ${f(-dy)}v${f(h)}l${f(-d)} ${f(dy)}z"/><path class="ft" d="M${f(x)} ${f(y)}l${f(d)} ${f(-dy)}h${f(w)}l${f(-d)} ${f(dy)}z"/><rect class="ff" x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}"/>`+win(x,y,w,h)};
+ const spire=(x,w,h,d,sh)=>box(x,w,h,d)+`<path class="fs" d="M${f(x+w/2+d/2)} ${f(G-h-sh-d*.25)}L${f(x+w+d)} ${f(G-h-d*.5)}L${f(x+w)} ${f(G-h)}z"/><path class="ff" d="M${f(x+w/2+d/2)} ${f(G-h-sh-d*.25)}L${f(x+w)} ${f(G-h)}L${f(x)} ${f(G-h)}z"/><circle class="lt" cx="${f(x+w/2+d/2)}" cy="${f(G-h-sh-d*.25)}" r=".9"/>`;
+ const dome=(x,w,h,d)=>box(x,w,h,d)+`<path class="fd" d="M${f(x)} ${f(G-h)}a${f(w/2+d/2)} ${f(w/2.2)} 0 0 1 ${f(w+d)} ${f(-d*.5)}z"/>`;
+ const tank=(x,w,h)=>`<rect class="fc" x="${f(x)}" y="${f(G-h)}" width="${f(w)}" height="${f(h)}"/><ellipse class="ft" cx="${f(x+w/2)}" cy="${f(G-h)}" rx="${f(w/2)}" ry="${f(w/5)}"/><path class="wl" d="M${f(x)} ${f(G-h*.5)}h${f(w)}" stroke-width=".5" stroke="rgba(0,0,0,.5)"/>`;
+ const chim=(x,h)=>`<rect class="fc" x="${f(x)}" y="${f(G-h)}" width="2.2" height="${f(h)}"/><circle class="smk" cx="${f(x+1.1)}" cy="${f(G-h-2)}" r="2" style="animation-delay:${f(r()*3)}s"/><circle class="smk" cx="${f(x+1.1)}" cy="${f(G-h-2)}" r="1.6" style="animation-delay:${f(1.5+r()*3)}s"/>`;
+ const shard=(x,h)=>`<path class="fx" d="M${f(x)} ${G}l${f(2+r()*2)} ${f(-h)}l${f(2+r()*2)} ${f(h*.9)}z"/>`;
+ const k=bl.k,hs=1+Math.min(L,20)*.12,n=2+Math.floor(r()*2)+(L>6?1:0);
+ o+=`<path class="fg" d="M2 ${G}l6 -3h52l-6 3z"/>`;
+ let x=6;for(let q=0;q<n;q++){const w=6+r()*6,d=3+r()*2,h=(5+r()*9)*hs;
+  if(k==='sk'&&q===Math.floor(n/2))o+=spire(x,w+2,h*1.2,d,h*.7);
+  else if(k==='ag'&&q===0)o+=dome(x,w+3,h*.5,d);
+  else if(k==='pr'&&r()<.6)o+=tank(x,w*.8,h*.6);
+  else if(k==='ps'&&r()<.5){o+=shard(x,h*.9)+shard(x+3,h*.6);x+=2}
+  else if(k==='ad'&&q===0){o+=`<path class="fc" d="M${f(x+4)} ${G}l2 ${f(-h*1.3)}l2 ${f(h*1.3)}M${f(x+5)} ${f(G-h*.6)}h2" stroke="currentColor" stroke-width=".8" fill="none"/>`+box(x,w*.6,h*.35,d)}
+  else if(r()<.25)o+=spire(x,w,h,d,h*.35);else o+=box(x,w,h,d);
+  if((k==='sf'||k==='ad'||k==='pr')&&r()<.5)o+=chim(x+w*.6,h*.9+4);
+  x+=w*.85+1;if(x>50)break}
+ return `<span class="sky" style="--hl:${Math.min(1,.4+L*.04)}"><svg viewBox="0 -8 64 40" aria-hidden="true">${o}</svg></span>`+
+ (()=>{let jets='';const nj=bl.cells.length>1?0:Math.min(4,bl.lv+1);for(let k=0;k<nj;k++)jets+=`<i class="jet" style="--d:${(5+k*1.7+r()*2).toFixed(1)}s;--r:${(26+k*9).toFixed(0)}px;animation-delay:-${(r()*6).toFixed(1)}s"></i>`;
+ return jets})()}
+function drawIndustry(c,px,py,pr,wo,t){const T=TYPES[wo.pl.type],rot=S.anim?-(t*360/(T.turn/6))%360:0,r=Math.PI/180,ti=-8*r,ct=Math.cos(ti),st=Math.sin(ti);
+ const P=i=>{const l2=(sfLo(i)+rot)*r,a=sfLa(i)*r,x=Math.cos(a)*Math.sin(l2),y=Math.sin(a),z=Math.cos(a)*Math.cos(l2);return[px+pr*x,py+pr*(y*ct+z*st),-y*st+z*ct]};
+ const cells=[];wo.fields.forEach((f,i)=>{if(f.b)cells.push(i)});if(!cells.length)return;const sz=Math.max(1.4,pr*.045);
+ c.save();c.beginPath();c.arc(px,py,pr,0,7);c.clip();
+ cells.forEach(i=>{const q=P(i);if(q[2]<.08)return;const bl=wo.bl.find(b=>b.id===wo.fields[i].b),col=BCOL[bl.k]||'#f1d27a',rr=rng(i*5+1);c.globalAlpha=Math.min(1,q[2]*1.4);
+  for(let k=0;k<3;k++){const ox=(rr()-.5)*sz*4,oy=(rr()-.5)*sz*3,h=sz*(1+rr()*2+bl.lv*.3);c.fillStyle=col;c.fillRect(q[0]+ox,q[1]+oy-h,sz,h)}
+  const gl=c.createRadialGradient(q[0],q[1],0,q[0],q[1],sz*5);gl.addColorStop(0,'rgba(255,220,140,.55)');gl.addColorStop(1,'rgba(255,220,140,0)');c.fillStyle=gl;c.beginPath();c.arc(q[0],q[1],sz*5,0,7);c.fill()});
+ c.globalAlpha=1;c.restore();
+ const jet=(x,y,z)=>{if(z<.05)return;c.fillStyle='rgba(220,240,255,.95)';c.shadowColor='#9fd0ff';c.shadowBlur=4;c.beginPath();c.arc(x,y,Math.max(1,pr*.012),0,7);c.fill();c.shadowBlur=0};
+ wo.bl.forEach(bl=>{const cs=bl.cells;if(cs.length>1){const path=cs.concat(cs.slice(1,-1).reverse()),L=path.length,n=Math.min(5,bl.lv+cs.length-1),per=4+cs.length*1.5;
+   for(let j=0;j<n;j++){const f=((t/per+j/n)%1)*L,a=Math.floor(f)%L,v=f-Math.floor(f),A=P(path[a]),B=P(path[(a+1)%L]),e=v*v*(3-2*v);jet(A[0]+(B[0]-A[0])*e,A[1]+(B[1]-A[1])*e-Math.sin(v*Math.PI)*pr*.04,A[2])}}
+  else{const A=P(cs[0]);for(let j=0;j<Math.min(3,bl.lv);j++){const an=t*(1.2+j*.3)+j*2;jet(A[0]+Math.cos(an)*pr*.06,A[1]+Math.sin(an)*pr*.035,A[2])}}});
+ for(let j=0;j<Math.floor(wo.bl.length/2);j++){const a=wo.bl[j].cells[0],b=wo.bl[(j*3+1)%wo.bl.length].cells[0],u=(t*.08+j*.29)%1,A=P(a),B=P(b);jet(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u-Math.sin(u*Math.PI)*pr*.1,A[2]+(B[2]-A[2])*u)}}
+
+function sfJets(t){const bd=$('#sf-board'),wo=sfWo();if(!bd||!wo)return;const ns='http://www.w3.org/2000/svg';let sv=$('#sf-jets');
+ if(!sv||sv.parentNode!==bd){if(sv)sv.remove();sv=document.createElementNS(ns,'svg');sv.id='sf-jets';sv.setAttribute('viewBox','0 0 1000 1000');bd.appendChild(sv)}
+ const cache={},C=i=>cache[i]||(cache[i]=sfGeoAt(i)),pts=[];
+ wo.bl.forEach(bl=>{const cs=bl.cells;if(cs.length<2)return;const path=cs.concat(cs.slice(1,-1).reverse()),L=path.length,n=Math.min(5,bl.lv+cs.length-1),per=4+cs.length*1.5;
+  for(let j=0;j<n;j++){const f=((t/per+j/n)%1)*L,a=Math.floor(f)%L,v=f-Math.floor(f),A=C(path[a]),B=C(path[(a+1)%L]);if(!A.vis||!B.vis)continue;const e=v*v*(3-2*v),ax=A.x+A.cx,ay=A.y+A.cy,bx=B.x+B.cx,by=B.y+B.cy;pts.push([ax+(bx-ax)*e,ay+(by-ay)*e-Math.sin(v*Math.PI)*22])}});
+ while(sv.childNodes.length<pts.length){const c=document.createElementNS(ns,'circle');c.setAttribute('r','4.5');c.setAttribute('class','sjet');sv.appendChild(c)}
+ [...sv.childNodes].forEach((c,i)=>{if(i<pts.length){c.setAttribute('cx',pts[i][0].toFixed(1));c.setAttribute('cy',pts[i][1].toFixed(1));c.style.display=''}else c.style.display='none'})}
+
+/* Förderer dürfen mehrfach stehen, Sondergebäude nur einmal; jede 3. Stufe braucht ein Feld, sonst in die Höhe */
+const FOERD=['ad','ps','pr'];
+const sfNeedCell=bl=>{const z=BN[bl.k].sz;return bl.cells.length+(+bl.high||0)*z<z*(1+Math.floor(bl.lv/3))};
+/* Verbund: angrenzende gleiche Fördergebäude zu einem zusammenlegen. Stufe = höchste + Hälfte der übrigen (abgerundet) [V] */
+function sfGroup(wo,bl){if(!FOERD.includes(bl.k))return [bl];const out=[bl],q=[bl];while(q.length){const b=q.shift();b.cells.forEach(c=>sfNb(c).forEach(n=>{const id=wo.fields[n].b;if(!id)return;const o=wo.bl.find(x=>x.id===id);if(o&&o.k===bl.k&&!out.includes(o)){out.push(o);q.push(o)}}))}return out}
+function sfMergeLv(g){const l=g.map(b=>b.lv).sort((a,b)=>b-a);return l[0]+l.slice(1).reduce((a,x)=>a+Math.floor(x/2),0)}
+const sfMergeCost=(g)=>{const c=sfCost(sfMergeLv(g));return {ad:Math.round(c.ad*.25/10)*10,ps:Math.round(c.ps*.25/10)*10}};
+const sfBusy=id=>S.queue.some(q=>q.kind==='bl'&&(q.bl===id||(q.grp&&q.grp.includes(id))));
+const sfMergeTime=g=>8+4*(g.length-1);
+function sfMerge(wo,bl,only){const g=only&&only.every(Boolean)?only:sfGroup(wo,bl);if(g.length<2)return;if(g.some(b=>sfBusy(b.id))){toast('Erst die laufenden Ausbauten abwarten.');return}
+ const c=sfMergeCost(g);if(wo.res.ad<c.ad||wo.res.ps<c.ps){toast('Es fehlen Rohstoffe.');return}wo.res.ad-=c.ad;wo.res.ps-=c.ps;
+ const L=sfMergeLv(g),main=g.reduce((a,b)=>b.lv>a.lv?b:a),tm=sfMergeTime(g);
+ S.queue.push({id:'q'+(++S.zid),w:wo.id,n:BN[main.k].n+': Verbund Stufe '+L,i:BN[main.k].i,lvl:L,total:tm,left:tm,kind:'bl',mode:'merge',b:main.k,bl:main.id,grp:g.map(b=>b.id),cells:[]});
+ toast('Zusammenlegen gestartet (Zeitraffer: '+tm+' s). Die Gebäude fördern solange weiter.');lageDirty=true;renderStrip();refreshWin('bldg');if(SF.wid===wo.id)sfRender()}
+function sfMergeDo(wo,q){const g=q.grp.map(id=>wo.bl.find(b=>b.id===id)).filter(Boolean);if(g.length<2)return;
+ const L=sfMergeLv(g),main=wo.bl.find(b=>b.id===q.bl)||g[0];g.forEach(b=>{if(b===main)return;b.cells.forEach(x=>{wo.fields[x].b=main.id;main.cells.push(x)});wo.bl=wo.bl.filter(x=>x!==b)});
+ main.lv=L;main.high=g.reduce((a,b)=>a+(+b.high||0),0);S.wins.filter(w=>w.type==='bldg'&&!wo.bl.some(b=>b.id===w.d.id)).forEach(closeWin);
+ toast(BN[main.k].n+': '+g.length+' Gebäude sind jetzt ein Verbund Stufe '+L+'.');lageDirty=true}
+function sfLvUp(wo,bl,high){if(!bl)return;const lv=bl.lv+1,c0=sfCost(lv),m=high?1.5:1,c={ad:Math.round(c0.ad*m),ps:Math.round(c0.ps*m)};if(wo.res.ad<c.ad||wo.res.ps<c.ps){toast('Es fehlen Rohstoffe.');return}
+ wo.res.ad-=c.ad;wo.res.ps-=c.ps;const B=BN[bl.k],tm=Math.round(sfTime(wo,bl)*m);S.queue.push({id:'q'+(++S.zid),w:wo.id,n:B.n+' Stufe '+lv+(high?' (in die Höhe)':''),i:B.i,lvl:lv,total:tm,left:tm,kind:'bl',mode:'grow',b:bl.k,bl:bl.id,cells:[],high});
+ toast('Ausbau gestartet (Zeitraffer: '+tm+' s)');lageDirty=true;renderStrip();if(SF.wid===wo.id)sfRender()}
+
+/* Kreismenü für ein bestehendes Gebäude */
+function sfRadBld(i){const wo=sfWo(),f=wo.fields[i],bl=wo.bl.find(b=>b.id===f.b),B=BN[bl.k],e=sfRadEl();SF.rad={i};
+ const nc=sfNeedCell(bl),cand=nc?sfCand(wo,bl).length:1,c=sfCost(bl.lv+1),ok=wo.res.ad>=c.ad&&wo.res.ps>=c.ps,okH=wo.res.ad>=c.ad*1.5&&wo.res.ps>=c.ps*1.5,busy=sfBusy(bl.id);
+ const bw='Läuft schon: Stufe '+(bl.lv+1)+' ist in der Bauschleife.',upW=busy?bw:!cand?'Kein freies Nachbarfeld. Baue in die Höhe oder lege gleiche Nachbarn zusammen.':!ok?rmiss(wo,c):'';
+ const it=[['up','hammer','Ausbauen',busy?'läuft schon':!cand?'kein Feld frei':!ok?'zu wenig Rohstoffe':nc?'Stufe '+(bl.lv+1)+' · Feld wählen':'Stufe '+(bl.lv+1),!upW,(upW&&(busy||!cand)?upW:(nc?'Diese Stufe braucht ein neues Feld neben dem Gebäude.':'Wächst auf der vorhandenen Fläche.')+sfCostTxt(wo,c,1,sfTime(wo,bl),true)),upW]];
+ if(nc){const hW=busy?bw:!okH?rmiss(wo,c,1.5):'';it.push(['high','spire','In die Höhe',hW?(busy?'läuft schon':'zu wenig Rohstoffe'):'+50 % Kosten',!hW,(busy?hW:'Ohne neues Feld, teurer und langsamer.'+sfCostTxt(wo,c,1.5,Math.round(sfTime(wo,bl)*1.5),true)),hW])}
+ const grp=sfGroup(wo,bl);if(grp.length>1){const mc=sfMergeCost(grp);const mW=grp.some(b=>sfBusy(b.id))?'Erst die laufenden Ausbauten im Verbund abwarten.':rmiss(wo,mc);it.push(['merge','plus','Zusammenlegen','→ Stufe '+sfMergeLv(grp)+' · '+sfMergeTime(grp)+' s',!mW,mW||grp.length+' angrenzende gleiche Gebäude werden ein Verbund: höchste Stufe plus die Hälfte der übrigen. Gebühr '+nf(mc.ad)+' Adamant, '+nf(mc.ps)+' Psi, Umbauzeit im Zeitraffer '+sfMergeTime(grp)+' s [V].',mW])}
+ it.push(['menu','menu','Menü','Infos, Ertrag',true,'Öffnet das Gebäudefenster.'],['nb','users','Nachbarn','Grenzboni',true,'Welche Gebäude angrenzen und was das bringt.']);
+ const n=it.length;
+ e.innerHTML=it.map((x,k)=>{const a=-Math.PI/2+k*2*Math.PI/n;return `<button class="rb ${x[4]?'':'lk'}" data-radb="${x[0]}:${bl.id}" ${dis(x[4],x[6]||'Gerade nicht möglich.')} style="--ax:${Math.cos(a).toFixed(3)};--ay:${Math.sin(a).toFixed(3)}" ${tip(x[2],x[6]&&x[5]===x[6]?'Nicht möglich: '+x[6]:x[5])}>${ic(x[1])}<span class="rl">${x[2]}</span><span class="ry" style="color:var(--gold-hi)">${x[3]}</span></button>`}).join('')+
+  `<button class="rx" data-radx aria-label="Menü schließen">${ic('x')}<span class="rl">${B.n.split('-')[0]} ${bl.lv}${bl.cells.length>1&&FOERD.includes(bl.k)?' · Verbund '+bl.cells.length:''}</span></button><button class="rq" data-lexq="${B.n}">i ${B.n}</button><span class="rcost ${ok?'':'no'}">Stufe ${bl.lv+1}: ${nf(c.ad)} Adamant · ${nf(c.ps)} Psi · ${sfTime(wo,bl)} s${ok?'':' · zu wenig Rohstoffe'}</span>`;
+ e.className='on';sfRadPlace()}
+
+/* Studie: drei Stadien. Aurelia spät, Nox mittendrin, Kestrel ganz am Anfang */
+sfStage(WO.aur,.62,4,14,[['sk',12,4,'o'],['sf',9,3,'o'],['ag',7,3,'o']],11);
+/* Aurelia: späte Spieler haben ihre Förderer längst zu Verbünden zusammengelegt. Nox bleibt getrennt, zum Ausprobieren */
+(function(wo){let g;while((g=wo.bl.map(b=>sfGroup(wo,b)).find(x=>x.length>1))){const L=sfMergeLv(g),m=g.reduce((a,b)=>b.lv>a.lv?b:a);g.forEach(b=>{if(b===m)return;b.cells.forEach(x=>{wo.fields[x].b=m.id;m.cells.push(x)});wo.bl=wo.bl.filter(x=>x!==b)});m.lv=Math.min(L,20)}})(WO.aur);
+sfStage(WO.nox,.2,1,5,[['ag',3,1,'o']],23);
+/* Entwicklungsstufen zum Vergleich: junge Kolonie mit dichter Wolkendecke und eine bis zum Kern ausgebeutete Welt ohne Wolken */
+sfStage(WO.ves,.06,1,3,[['ag',1,1,'o']],31);
+sfStage(WO.gol,.9,17,26,[['sk',24,6,'o'],['sf',22,5,'o'],['ag',20,5,'o'],['sk',19,4,'o'],['sf',18,4,'o']],47);
+sfSeed(WO.kes,'pr',1,85,1,'f');
+if(SF.wid)sfRender();

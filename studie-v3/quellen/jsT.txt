@@ -1,0 +1,96 @@
+
+/* ====== jsT: Spielstadien zum Ausprobieren. Schalter im Admin-Fenster, nur Studie [V] ====== */
+const STG=[
+ {n:'Landung',ep:'Start',as:0,w:['aur'],d:'Ein Planet, ein kleines Baufeld ohne Hindernisse, keine Karte über den Planeten hinaus. Das Kommando nennt nur den nächsten Schritt.'},
+ {n:'Koordinaten',ep:'Früh',as:0,w:['aur'],d:'Astronomie 1 schaltet das Koordinatensystem frei. Du siehst dein System mit Positionen. Fremde Körper sind grau, manche nur ein Fragezeichen.'},
+ {n:'Erster Flug',ep:'Früh',as:0,w:['aur'],d:'Kommunikationstechnik 1 bringt die erste Raumfahrt: Schiffsschmiede, kleine Schiffe, der Orbit.'},
+ {n:'Erster Kontakt',ep:'Früh',as:1,w:['aur'],d:'Kommunikationstechnik 2 und 3: Satelliten, dann Nachrichten, dann die Gilde. Die Nachbarsysteme tauchen auf.'},
+ {n:'Kolonien',ep:'Mitte',as:2,w:['aur','nox','ves'],d:'Mehrere Welten, dein Sektor, erste Angriffe, die Börse. Ab hier gelten die normalen Hindernisse auf neuen Welten.'},
+ {n:'Schild und Dock',ep:'Mitte',as:2,w:['aur','nox','ves','kes'],d:'Verteidigung, Schutzdom mit Schildtor, Weltraumdock, große Rümpfe, Verbandsangriffe.'},
+ {n:'Galaxie',ep:'Mitte',as:3,w:['aur','nox','kes','ves','gol'],d:'Die ganze Galaxie mit ihrem Kern, Belagerungen, der Herold, der Mond.'},
+ {n:'Zwischen den Galaxien',ep:'Spät',as:4,w:['aur','nox','kes','ves','gol'],d:'Die Nachbargalaxie und der Dunkle-Materie-Strom, Expeditionen, Mutterschiffe.'},
+ {n:'Sektoren',ep:'Spät',as:5,w:['aur','nox','kes','ves','gol'],d:'Der Galaxienhaufen mit Schlund und Aschenkrone. Viele Welten in Sektoren mit Schwerpunkt: folgt in der Studie.'},
+ {n:'Monumente',ep:'Spät',as:6,w:['aur','nox','kes','ves','gol'],d:'Der Tiefe Raum, die Dyson-Sphäre um deine Sonne, der Streit um einzigartige Orte.'},
+ {n:'Vorzeichen',ep:'Ende',as:6,w:['aur','nox','kes','ves','gol'],d:'Die Astrophagen verdunkeln deine Sonne. Am Rand des Bekannten erscheint ein fremdes Signal.'},
+ {n:'Der Sturm',ep:'Ende',as:6,w:['aur','nox','kes','ves','gol'],d:'Die Macht von außen trifft ein und rollt auf die Galaxien zu.'}];
+NV.stage=9;NV.showAll=false;
+/* Was sich wann öffnet, und der Satz für den Tooltip, solange es gesperrt ist */
+const SUNL={research:[1,'Forschung öffnet sich mit Astronomie 1, dem Koordinatensystem.'],soziales:[3,'Erst Satelliten mit Kommunikation lassen dich andere hören: Kommunikationstechnik 2.'],gilde:[3,'Einer Gilde trittst du bei, sobald deine ersten Raumschiffe fliegen: Kommunikationstechnik 3.'],news:[3,'Neuigkeiten erreichen dich mit dem ersten Funkkontakt.'],boerse:[4,'Die Börse öffnet mit deiner zweiten Welt.'],highscore:[4,'Die Rangliste siehst du ab der zweiten Welt.'],erfolge:[4,'Erfolge zählen ab der zweiten Welt.'],profil:[3,'Name und Logo brauchst du erst, wenn andere dich hören.'],verband:[5,'Verbandsangriffe brauchen große Rümpfe aus dem Weltraumdock.'],herold:[6,'Der Herold berichtet, sobald du die Galaxie kennst.'],archiv:[6,'Das Rundenarchiv öffnet mit der Galaxie.'],missionen:[6,'Missionen beginnen mit der Galaxie.'],inventar:[6,'Fundstücke bringen erst Expeditionen.'],astro:[1,'Astronomie ist deine erste Forschung.'],target:[2,'Flüge brauchen die erste Raumfahrt: Kommunikationstechnik 1.']};
+const stgLocked=k=>SUNL[k]&&NV.stage<SUNL[k][0];
+const ALLMENU=[],ALLARTS=[],ST0={};
+const ARTSTG=[[/Dyson|Monument/,9],[/Astrophag/,10],[/Sturm von außen/,10],[/Belager|Herold|Mond|Phalanx|Warp|Galaxientyp|Schwarzes Loch|Supernova|Schlund|Strom|Aschenkrone|Riskante|Systemtyp|Dunkle Materie|Neutronen|Pulsar/,6],[/Verband|Schildtor|Weltraumdock|Schutzdom|Lanze|Verteidigung|Bastion/,5],[/Gilde|Freund|Nachricht|Erkunden|Auspex|Sozial|Funk/,3],[/Schiffsschmiede|Fracht|Lastbarke|Abfang|Sturmjäger|Flotte|Flug|Asteroideng|Orbit/,2],[/Astronomie|Forschung|Koordinat/,1],[/Adamant|Psikristall|Promethium|Energie|Feld|Bau|Lager|Ödland|Erzader|Kristallbett|Gasfeld|Sonnenkathedrale|Kommando|Lexik|Servitor|Rohstoff|Gewölbe|Vorläufer|Gebirge|Ozean/,0]];
+const artStage=t=>{for(const a of ARTSTG)if(a[0].test(t))return a[1];return 4};
+FT.u='Unerschlossen';FBLOCK.u='Noch nicht erschlossen: Dein Baufeld wächst mit der Sonnenkathedrale [V]';FCOL.u='rgba(40,36,32,.9)';
+ARTS.push(['Der Sturm von außen','Weit jenseits des Bekannten ruht eine fremde Macht. Spät in der Runde erwacht sie und rollt auf die Galaxien zu [V]. Vorzeichen sind fremde Signale am Rand der Karte. Wer dann noch allein steht, hat es schwer: Bündnisse, Dyson-Energie und die Funde der Expeditionen entscheiden.']);
+ARTS.push(['Spielstadien','Das Spiel führt dich Schritt für Schritt heran [V]. Am Anfang siehst du nur deinen Planeten und wenige Menüpunkte. Astronomie 1 bringt das Koordinatensystem, Kommunikationstechnik zuerst die Raumfahrt, dann Satelliten, dann Nachrichten und die Gilde. In „Hilfe & Optionen“ kannst du alles sofort einblenden: Gesperrtes ist dann grau und sagt, was es öffnet.']);
+function stgSnap(){if(ST0.done)return;ST0.done=1;ST0.worlds=WORLDS.slice();ST0.sys=(BYSYS['1:27']||[]).slice();ST0.fleets=S.fleets.slice();ST0.reports=S.reports.slice();ST0.queue=S.queue.slice();ST0.att=ATT.on;ST0.lay={...S.layers};ST0.infl=S.infl;ST0.moon=WO.aur.moon;ST0.moonWo=WO.aur.moonWo;ST0.defx=JSON.parse(JSON.stringify(DEFX));ARTS.forEach(a=>ALLARTS.push(a));MENU.forEach(m=>ALLMENU.push(m));
+ const a=WO.aur;ST0.aur={fields:a.fields.map(f=>({...f})),bl:a.bl.map(b=>({...b,cells:b.cells.slice()})),ships:{...a.ships},def:a.def,res:{...a.res},cap:{...a.cap},rate:{...a.rate},hint:a.hint,idle:a.idle}}
+/* Die junge Heimat: ein kleines Baufeld ohne Hindernisse, das mit dem Stadium wächst */
+function stgHome(n){const a=WO.aur,o=ST0.aur;a._tw=null;a._gs=null;a._dc=null;a._gate=null;
+ if(n>=4){a.fields=o.fields.map(f=>({...f}));a.bl=o.bl.map(b=>({...b,cells:b.cells.slice()}));a.ships={...o.ships};a.def=o.def;a.res={...o.res};a.cap={...o.cap};a.rate={...o.rate};a.hint=o.hint;a.idle=o.idle;return}
+ const sk=o.bl.find(b=>b.k==='sk')||o.bl[0],c0=sk.cells[0],ring=[c0],seen=new Set(ring),size=[7,19,37,61][n];for(let q=0;q<ring.length&&ring.length<size;q++)sfNb(ring[q]).forEach(x=>{if(ring.length<size&&!seen.has(x)){seen.add(x);ring.push(x)}});
+ const ty=['o','m','c','f','o','o','m','r','o','c','o','f','o','o','m','o','g','o','c','o','f','o','o','m','o','o','w','o','c','o'];
+ a.fields=o.fields.map((f,i)=>{const k=ring.indexOf(i);return k<0?{t:'u',b:null}:{t:ty[k%ty.length],b:null}});a.bl=[];
+ const free=t=>ring.find(i=>!a.fields[i].b&&(!t||a.fields[i].t===t)),two=()=>{for(const i of ring){if(a.fields[i].b||FBLOCK[a.fields[i].t])continue;const j=sfNb(i).find(x=>ring.includes(x)&&!a.fields[x].b&&!FBLOCK[a.fields[x].t]);if(j!==undefined)return[i,j]}return null};
+ const L=[[1,0,0,0,0,0,0],[2,2,1,1,0,0,0],[4,4,3,3,2,1,0],[6,6,5,5,4,4,2]][n];
+ sfMk(a,'sk',L[0],[c0]);if(L[1])sfMk(a,'ad',L[1],[free('m')]);if(L[2])sfMk(a,'ps',L[2],[free('c')]);if(L[3])sfMk(a,'pr',L[3],[free('f')]);
+ if(L[4]){const t=two();if(t)sfMk(a,'sf',L[4],t)}if(L[5]){const t=two();if(t)sfMk(a,'ws',L[5],t)}if(L[6]){const f=free('o');if(f!==undefined)sfMk(a,'ag',L[6],[f])}
+ a.ships=[{},{},{fl:2,aj:4},{fl:6,lb:1,aj:12}][n];a.def=0;const k=[.004,.012,.04,.1][n];a.res={ad:Math.round(o.res.ad*k),ps:Math.round(o.res.ps*k),pr:Math.round(o.res.pr*k*(n?1:0))};a.cap={ad:10000*(n+1),ps:10000*(n+1),pr:10000*(n+1)};a.rate={ad:.02*(n+1),ps:.01*(n+1),pr:n?.005*n:0};a.idle=false;a.hint=['Gerade gelandet','Das Koordinatensystem steht','Erste Schiffe im Orbit','Du hörst andere Imperien'][n]}
+function setStage(n,quiet){stgSnap();n=clamp(n,0,STG.length-1);NV.stage=n;const G=STG[n];
+ S.wins.slice().forEach(w=>{if(w.type!=='admin')closeWin(w)});S.sel=null;S.nameTap=null;if(SF.on&&typeof sfClose==='function')sfClose();
+ stgHome(n);WORLDS.length=0;ST0.worlds.forEach(w=>{if(G.w.includes(w.id))WORLDS.push(w)});S.active='aur';
+ BYSYS['1:27']=ST0.sys.filter(p=>p.grp==='me'?WORLDS.some(w=>w.pl===p):n>=4);
+ NV.astro=G.as;ATT.on=n>=5&&ST0.att;S.fleets=n>=4?ST0.fleets.slice():[];S.reports=n>=4?ST0.reports.slice():[];S.queue=n>=4?ST0.queue.slice():[];
+ S.layers.fleets=n>=2&&ST0.lay.fleets;S.layers.guild=n>=3&&ST0.lay.guild;S.infl=n>=4&&ST0.infl;WO.aur.moon=n>=6?ST0.moon:null;WO.aur.moonWo=n>=6?ST0.moonWo:null;
+ Object.keys(DEFX).forEach(k=>{DEFX[k]=n>=5?{...ST0.defx[k]}:{dome:0,plat:0,silo:0}});if(n<5)WORLDS.forEach(w=>{if(w!==WO.aur)w._def0=w._def0===undefined?w.def:w._def0});
+ NV.dyson=n>=9?Math.max(2,NV.dyson||0):0;NV.plan=n>=9?1:0;NV.phage=n===10?1:0;NV.cure=n>=11?1:0;
+ stgMenu();document.body.dataset.stg=n;document.body.classList.toggle('stg-early',n<4);
+ const pw=plW(WO.aur.pl);if(n===0)flyTo(pw.x,pw.y,260,900);else if(n<4)flyTo(SYSP['1:27'].x,SYSP['1:27'].y,n<3?34:9,900);else if(n>=10){const h=horizon();flyTo(h.x,h.y,Math.min(W,H)/(2.5*h.r),900)}else flyTo(n<6?SYSP['1:27'].x:60,n<6?SYSP['1:27'].y:-10,n<6?3.2:n<7?1.5:n<9?.8:.42,900);
+ rerenderAll();renderMenu();renderChip&&renderChip();if(typeof hzRender==='function')hzRender();if(!quiet)toast('Stadium '+n+': '+G.n+' ('+G.ep+')')}
+function stgMenu(){MENU.length=0;ALLMENU.forEach(m=>{if(NV.showAll||!stgLocked(m[0]))MENU.push(m)});ARTS.length=0;ALLARTS.forEach(a=>{if(NV.showAll||artStage(a[0])<=NV.stage)ARTS.push(a)})}
+{const _rm=renderMenu;renderMenu=function(){_rm();$$('#menu-d [data-menu],#qbar [data-menu]').forEach(b=>{const k=b.dataset.menu;if(stgLocked(k)){b.classList.add('lk');b.dataset.tip='Noch nicht verfügbar|'+SUNL[k][1];b.setAttribute('aria-disabled','true')}});const h=$('#hz');if(h)h.style.display=NV.stage<1&&!NV.showAll?'none':''}}
+{const _mg=menuGo;menuGo=function(k){if(stgLocked(k)){toast(SUNL[k][1]);$('#menu-d').classList.remove('on');return}_mg(k)}}
+{const _ow=openWin;openWin=function(type,d,o){if(stgLocked(type)&&NV.stage<SUNL[type][0]){toast(SUNL[type][1]);return null}return _ow(type,d,o)}}
+{const _uf=UN_FLEETS;UN_FLEETS=function(){return NV.stage<5?[]:_uf()}}
+{const _le=lageEvents;lageEvents=function(){const n=NV.stage;let ev=_le();if(n<5)ev=ev.filter(e=>e.kind!=='union');if(n<6)ev=ev.filter(e=>e.kind!=='Herold');
+ if(n<4)ev=[{t:S.now+1,title:'Nächster Schritt: '+STEP[n][0],sub:STEP[n][1],icon:'flag',open:'cmd',urg:0}];return ev}}
+/* Der nächste gute Schritt je Stadium: Text, Erklärung, Knopf, Ziel */
+const STEP=[['Baue eine Adamant-Tiefbohrung','Tippe auf deinen Planeten, wähle ein Feld mit „Erzader“ neben der Sonnenkathedrale und baue dort.','Zur Bauansicht','build'],
+ ['Erforsche Kommunikationstechnik 1','Sie bringt die erste Raumfahrt. Baue dafür Psikristall und Promethium weiter aus.','Forschung öffnen','research'],
+ ['Starte deinen ersten Frachtläufer','Stufe die Schiffsschmiede hoch. Kleine Schiffe starten vom Boden in den Orbit.','Zur Bauansicht','build'],
+ ['Tritt einer Gilde bei','Deine Satelliten hören jetzt andere Imperien. Nachrichten und Gilden stehen dir offen.','Gilde öffnen','gilde'],
+ ['Erkunde ein Nachbarsystem','Tippe ein System im Nebel an und wähle „Erkunden“. So findest du Platz für die nächste Kolonie.','Zur Karte','map'],
+ ['Baue das Weltraumdock','Schiffsschmiede Stufe 10 bringt das Dock im Orbit und damit Fregatten und Kathedralschiffe.','Zur Bauansicht','build'],
+ ['Lies den Herold und plane eine Belagerung','Die Galaxie ist offen. Der Herold zeigt, wo gekämpft wird.','Herold öffnen','herold'],
+ ['Rüste eine Expedition aus','Zwischen den Galaxien liegen der Strom und später Schlund und Aschenkrone.','Astronomie öffnen','astro'],
+ ['Ordne deine Welten in Sektoren','Mit vielen Welten führst du über Schwerpunkte statt über einzelne Felder. Folgt in der Studie.','Kommando ansehen','none'],
+ ['Hole den Bauplan der Dyson-Sphäre','In der Alten Glut stehen fremde Sphären. Eine Expedition bringt den Bauplan.','Astronomie öffnen','astro'],
+ ['Suche das Gegenmittel','Astrophagen verdunkeln deine Sonne. Hole das Gegenmittel aus der Aschenkrone oder forsche gemeinsam.','Astronomie öffnen','astro'],
+ ['Schließe Bündnisse','Die Macht von außen ist da. Allein hält ihr niemand stand.','Gilde öffnen','gilde']];
+NACT.stgo=a=>{if(a==='build'){const w=S.wins.find(x=>x.type==='cmd');if(w)closeWin(w);const pw=plW(WO.aur.pl);S.sel=null;renderSel();flyTo(pw.x,pw.y,620,900)}else if(a==='map'){flyTo(SYSP['1:27'].x,SYSP['1:27'].y,5,800)}else if(a!=='none')openWin(a,{})};
+NACT.stage=a=>{setStage(+a);const w=S.wins.find(x=>x.type==='admin');if(w)fillWin(w)};
+NACT.stgall=a=>{stgSnap();NV.showAll=a==='1';stgMenu();rerenderAll();renderMenu()};
+{const _bc=bCmd;bCmd=function(w){const n=NV.stage,s=STEP[n],card=`<section class="stepc"><small>NÄCHSTER GUTER SCHRITT · STADIUM ${n} · ${STG[n].n.toUpperCase()}</small><b>${s[0]}</b><p>${s[1]}</p>${s[3]==='none'?'':`<button class="btn small primary" data-n="stgo" data-a="${s[3]}">${s[2]}</button>`}</section>`;
+ if(n<4&&!NV.showAll)return card+`<p class="note">Das Kommando wächst mit deinem Reich. Ab der zweiten Welt erscheinen hier Welten, Aufträge und Warnungen. Alles sofort einblenden kannst du in „Hilfe &amp; Optionen“.</p>`;return card+_bc(w)}}
+{const _bo=bOptions;bOptions=function(w){return _bo(w)+`<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #2a1f16"><div style="flex:1"><b style="font-weight:500">Einsteigerführung</b><div class="note">An: Menü, Karte und Lexikon zeigen nur, was du schon nutzen kannst. Aus: alles ist sichtbar, Gesperrtes grau mit Erklärung.</div></div><div class="seg"><button data-n="stgall" data-a="0" aria-pressed="${!NV.showAll}">An</button><button data-n="stgall" data-a="1" aria-pressed="${!!NV.showAll}">Aus</button></div></div>`}}
+/* Admin: Reiter „Spielstadien“ */
+{const _ba=WT.admin.body,ATABS=[['stadien','Spielstadien'],['uni','Universum'],['players','Spieler'],['events','Ereignisprotokoll'],['orders','Aufträge'],['errors','Fehler'],['reports','Gemeldete Nachrichten'],['inv','Einladungen'],['auto','Automatisierung'],['multi','Mehrfachkonten'],['ann','Servernachricht']];
+ WT.admin.body=function(w){if(!w.tab)w.tab='stadien';if(w.tab!=='stadien')return _ba(w).replace('<div class="tabsw ntabs">','<div class="tabsw ntabs"><button data-wtab="stadien" aria-current="false">Spielstadien</button>');
+  const tabs=nTabs(w,ATABS,'stadien')[1];let ep='';
+  return tabs+`<p class="note" style="margin-top:0">Nur für dich: Springe zwischen Zeitpunkten einer Runde. Jedes Stadium stellt Karte, Menü, Lexikon und Kommando so ein, wie ein Spieler sie dann sieht. Alle Inhalte sind Beispielwerte.</p>`+STG.map((s,i)=>{const h=s.ep!==ep?`<h3 class="sec" style="margin:12px 0 6px">${s.ep==='Start'?'START':s.ep==='Früh'?'FRÜHES SPIEL':s.ep==='Mitte'?'MITTE':s.ep==='Spät'?'SPÄTES SPIEL':'ENDSPIEL'}</h3>`:'';ep=s.ep;
+   return h+`<button class="arow ${i===NV.stage?'pri':''}" data-n="stage" data-a="${i}" aria-pressed="${i===NV.stage}">${ic(i===NV.stage?'check':'play')}<span><b>${i} · ${s.n}</b><small>${s.d} Welten: ${s.w.length} · Astronomie ${s.as}</small></span>${ic('chev-r')}</button>`}).join('')
+   +`<h3 class="sec" style="margin:12px 0 6px">ABKÜRZUNGEN</h3><button class="arow" data-n="btopen">${ic('swords')}<span><b>Schlacht um Brennstein</b><small>Die 3D-Schlacht mit Befehlsbogen je Runde. Sonst über die Karte: System 1:31, Brennstein antippen. Ab Stadium 5.</small></span>${ic('chev-r')}</button><div style="display:flex;align-items:center;gap:12px;padding:10px 0"><div style="flex:1"><b style="font-weight:500">Gesperrtes trotzdem zeigen</b><div class="note">Wie die Option „Einsteigerführung aus“: alles sichtbar, Gesperrtes grau mit Tooltip.</div></div><div class="seg"><button data-n="stgall" data-a="1" aria-pressed="${!!NV.showAll}">An</button><button data-n="stgall" data-a="0" aria-pressed="${!NV.showAll}">Aus</button></div></div>`}}
+/* Karte in den frühen Stadien: fremde Körper des Heimatsystems grau oder nur als Fragezeichen */
+{const _dr=draw;draw=function(now){_dr(now);const n=NV.stage,c=g2,k=cam.k,t=now/1000;c.setTransform(DPR,0,0,DPR,0,0);
+ if(n>=1&&n<4&&k>7){const sp=SYSP['1:27'],x=SX(sp.x),y=SY(sp.y);[[2,0],[6,0],[9,0],[12,0],[7,1],[14,2],[11,1]].forEach(u=>{const p=u[0],a=hash(1,27,p*7)*Math.PI*2,px=x+Math.cos(a)*ro(p)*k,py=y+Math.sin(a)*ro(p)*k,pr=Math.max(3,R_SYS*.045*k*(u[1]===2?.6:.85));if(px<-40||px>W+40||py<-40||py>H+40)return;
+   c.save();c.globalAlpha=u[1]===2?.35+.15*Math.sin(t*1.5):.8;c.fillStyle=u[1]?'#2a2a30':'#4a4a52';c.strokeStyle='#77777f';c.lineWidth=1;if(u[1])c.setLineDash([3,4]);c.beginPath();c.arc(px,py,pr,0,7);c.fill();c.stroke();c.setLineDash([]);
+   if(pr>7){c.fillStyle='#b8b8c0';c.font=`600 ${Math.min(22,Math.max(11,pr*.9))}px Cinzel,serif`;c.textAlign='center';c.fillText('?',px,py+pr*.3);if(pr>14){c.font='italic 12px "EB Garamond",serif';c.fillStyle='#8a8a92';c.fillText(u[1]===2?'Vermuteter Körper · unbestätigt':u[1]?'Unbekannter Körper':'Fremder Planet · keine Daten',px,py+pr+15)}}c.restore();
+   hits.push({t:'lex',q:'Spielstadien',x:px,y:py,r:Math.max(10,pr),pri:2})})}
+ if(n>=10&&k<1.2){const MW=machtW(),hx=SX(MW.x),hy=SY(MW.y),pu=.5+.5*Math.sin(t*2),far=n===10;c.save();const R=(far?70:230)*Math.max(.5,k),gr=c.createRadialGradient(hx,hy,0,hx,hy,R);gr.addColorStop(0,`rgba(255,60,40,${far?.25:.5})`);gr.addColorStop(1,'rgba(255,60,40,0)');c.fillStyle=gr;c.beginPath();c.arc(hx,hy,R,0,7);c.fill();
+   c.strokeStyle=`rgba(255,90,70,${.5+.4*pu})`;c.lineWidth=1.5;c.setLineDash([5,6]);c.beginPath();c.arc(hx,hy,R*(.4+.1*pu),0,7);c.stroke();c.setLineDash([]);
+   if(!far){const a0=Math.atan2(SY(0)-hy,SX(0)-hx);for(let i=0;i<9;i++){const a=a0+(i-4)*.11,d=R*(.5+((t*.03+i*.13)%1)*.9);shipGlyph(c,hx+Math.cos(a)*d,hy+Math.sin(a)*d,5,a,'#ff5a4a')}c.strokeStyle='rgba(255,90,70,.55)';c.setLineDash([8,7]);c.lineDashOffset=-t*14;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+(SX(0)-hx)*.3,hy+(SY(0)-hy)*.3);c.stroke();c.setLineDash([])}
+   c.globalAlpha=Math.max(lbA(),k<.2?1:0);c.fillStyle='#ff8a75';c.font='600 13px Cinzel,serif';c.textAlign='center';c.fillText(far?'DAS ZWEITE SIGNAL':'DIE MACHT VON AUSSEN',hx,hy-R*.5-10);c.font='400 13px "EB Garamond",serif';c.fillStyle='#d8a090';c.fillText(far?'näher, lauter, dieselben Worte [V]':'kommt von jenseits der Grenze · die ersten Haufen am Rand fallen [V]',hx,hy-R*.5+6);c.restore();hits.push({t:'lex',q:'Der Sturm von außen',x:hx,y:hy,r:Math.max(30,R*.5),pri:3})}}}
+/* Ebenen-Knöpfe und Legende wachsen mit dem Stadium */
+const LAYSTG={boerse:4,guild:3,fog:3,infl:4,fleets:2},LAYTIP={boerse:'Die Börse öffnet mit deiner zweiten Welt.',guild:'Die Gilden-Ebene kommt mit dem ersten Funkkontakt.',fog:'Nebel gibt es erst, wenn du über dein System hinaus siehst.',infl:'Einfluss zählt ab der zweiten Welt.',fleets:'Flotten siehst du mit der ersten Raumfahrt.'};
+{const _rt=renderTr;renderTr=function(){_rt();$$('#tr [data-layer]').forEach(b=>{const k=b.dataset.layer;if(NV.stage<LAYSTG[k]){if(NV.showAll){b.classList.add('lk');b.dataset.tip='Noch nicht verfügbar|'+LAYTIP[k]}else b.style.display='none'}})}}
+{const _rl=renderLegend;renderLegend=function(){_rl();const n=NV.stage,el=$('#legend');el.style.display=n<1&&!NV.showAll?'none':'';if(n>=4)return;const L=$$('#legend .lg'),keep=n<3?[0,4]:[0,1,2,3,4,6];L.forEach((d,i)=>{if(!keep.includes(i)){if(NV.showAll)d.style.opacity=.35;else d.style.display='none'}});if(n<3&&L[4])L[4].lastElementChild.textContent='noch unbekannt'}}

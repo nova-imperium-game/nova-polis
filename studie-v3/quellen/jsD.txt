@@ -1,0 +1,212 @@
+
+/* ====== Eingabe: Karte ====== */
+const galName=id=>S.race==='ewige'?'Kreis '+id:S.race==='brut'?'Jagdgrund '+id:'Galaxie '+id;
+function pick(x,y){let best=null;for(const h of hits){const d=Math.hypot(h.x-x,h.y-y);if(d<=h.r+4&&(!best||h.pri>best.pri||(h.pri===best.pri&&d<best.d)))best={...h,d}}return best}
+function zoomAt(sx,sy,k){k=clamp(k,fgMinK(),2600);const wx=(sx-W/2)/cam.k+cam.x,wy=(sy-H/2)/cam.k+cam.y;cam.k=k;cam.x=wx-(sx-W/2)/k;cam.y=wy-(sy-H/2)/k}
+function setClear(v){S.clear=v;document.body.classList.toggle('clear',v);$('#menu-d').classList.remove('on')}
+const ptrs=new Map();let pinch=null,panning=false;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY,sx:e.offsetX,sy:e.offsetY});fly=null;if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:cam.k}}});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.offsetX-p.x,dy=e.offsetY-p.y;p.x=e.offsetX;p.y=e.offsetY;
+ if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()];zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.k*(Math.hypot(a.x-b.x,a.y-b.y)||1)/pinch.d)}
+ else if(ptrs.size===1){if(Math.hypot(p.x-p.sx,p.y-p.sy)>5)panning=true;if(panning){cam.x-=dx/cam.k;cam.y-=dy/cam.k;cv.classList.add('dragging')}}});
+cv.addEventListener('pointerup',e=>{const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);cv.classList.remove('dragging');if(p&&!panning&&!pinch&&!suppressClick&&e.button!==2)mapClick(e.offsetX,e.offsetY);if(!ptrs.size){panning=false;pinch=null;suppressClick=false}});
+cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);if(!ptrs.size){panning=false;pinch=null}});
+cv.addEventListener('wheel',e=>{e.preventDefault();fly=null;zoomAt(e.offsetX,e.offsetY,cam.k*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
+cv.addEventListener('dblclick',e=>{const h=pick(e.offsetX,e.offsetY);if(h&&h.t==='planet'){const w=plW(h.pl);flyTo(w.x,w.y,Math.max(cam.k,380))}});
+function sysFly(g,s,k=22){const p=SYSP[g+':'+s];flyTo(p.x,p.y,k)}
+function pickLine(x,y){let best=null;const tol=mobile()?16:9;for(const l of lineHits){const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y,L=dx*dx+dy*dy||1,u=clamp(((x-l.a.x)*dx+(y-l.a.y)*dy)/L,0,1),d=Math.hypot(x-(l.a.x+u*dx),y-(l.a.y+u*dy));if(d<=tol&&(!best||d<best.d)){const fr=clamp(l.fr,0,1),sx=l.pos?l.pos[0]:lerp(l.a.x,l.b.x,fr),sy=l.pos?l.pos[1]:lerp(l.a.y,l.b.y,fr);best={d,f:l.f,ds:Math.hypot(x-sx,y-sy),wx:(sx-W/2)/cam.k+cam.x,wy:(sy-H/2)/cam.k+cam.y}}}return best}
+function mapClick(x,y){const h=pick(x,y),lf=pickLine(x,y);
+ if(lf&&(!h||h.pri<3||(lf.ds<=(mobile()?18:12)&&h.r>18))){if(S.clear)setClear(false);S.sel={t:'fleet',f:lf.f,wx:lf.wx,wy:lf.wy};renderSel();return}
+ if(S.clear){setClear(false);if(!h)return}else if(!h){S.sel=null;S.nameTap=null;renderSel();setClear(true);return}
+ if(S.pickFrom&&(h.t==='planet'||h.t==='free')){const to=h.t==='planet'?{g:h.pl.g,s:h.pl.s,p:h.pl.p}:{g:h.g,s:h.s,p:h.p};openWin('target',{from:S.pickFrom,to,key:'t:'+S.pickFrom+':'+to.g+':'+to.s+':'+to.p});S.pickFrom=null;return}
+ if(h.t==='gal'){flyTo(GAL[h.g-1].x,GAL[h.g-1].y,1.35);return}
+ if(h.t==='site'){openWin('site',{id:h.id,key:'site:'+h.id});return}
+ if(h.t==='astro'){openWin('astro',{});return}
+  if(h.t==='jgate'){S.sel={t:'jgate',g:h.g,s:h.s,to:h.to};renderSel();return}
+  if(h.t==='auge'){S.sel={t:'auge'};renderSel();return}
+  if(h.t==='fsys'){S.sel={t:'fsys',g:h.g,i:h.i};renderSel();return}
+  if(h.t==='msh'){openWin('mutter',{});return}
+  if(h.t==='spur'){openWin('spuren',{});return}
+  if(h.t==='dring'){S.sel={t:'dring',id:h.id};renderSel();return}
+  if(h.t==='halo'){S.sel={t:'halo',id:h.id};renderSel();return}
+  if(h.t==='fgal'){S.sel={t:'fgal',g:h.g};renderSel();return}
+  if(h.t==='fgc'){NACT.rfly(h.c);return}
+  if(h.t==='battle'){S.sel={t:'battle'};renderSel();if(cam.k<12)sysFly(1,31);return}
+ if(h.t==='lex'){S.lex.q=h.q;S.lex.open=true;renderLex();const lc=$('#lex-c');if(lc)lc.scrollTop=0;return}
+ if(h.t==='boerse'){openWin('boerse',{});return}
+ if(h.t==='siege'){openWin('siege',{});return}
+ if(h.t==='moon'){const w=openWin('moon',{w:h.wo.id});fillWin(w);return}
+ if(h.t==='sys'){S.sel={t:'sys',g:h.g,s:h.s};renderSel();if(cam.k<10)sysFly(h.g,h.s);return}
+ if(h.t==='planet'){S.sel={t:'planet',pl:h.pl};S.nameTap=h.pl.id;renderSel();if(cam.k<12)sysFly(h.pl.g,h.pl.s);return}
+ if(h.t==='free'){openWin('target',{from:S.active,to:{g:h.g,s:h.s,p:h.p},key:'t:'+S.active+':'+h.g+':'+h.s+':'+h.p})}}
+function goHomePl(){const h=WORLDS[0];S.active=h.id;if(mobile()){S.ptab='karte';renderPview();renderTabbar();S.wins.forEach(x=>x.min=true);renderWins()}renderAct();renderStrip();const pw=plW(PLID[h.pl]||h.pl);flyTo(pw.x,pw.y,mobile()?.22*Math.min(W,H)/(R_SYS*.045):330)}
+$('#brand').onclick=goHomePl;$('#brand').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHomePl()}};
+$('#z-in').onclick=()=>flyTo(cam.x,cam.y,cam.k*2.2,350);$('#z-out').onclick=()=>flyTo(cam.x,cam.y,cam.k/2.2,350);$('#z-home').onclick=()=>sysFly(1,27);
+/* ====== Telefon ====== */
+const PT=[['karte','Karte','map'],['welten','Welten','planet'],['kommando','Kommando','command'],['berichte','Berichte','reports'],['menue','Mehr','menu']];
+function termTab(k,l){if(S.race==='ewige')return{karte:'Sternkarte',berichte:'Chronik'}[k]||l;if(S.race==='brut')return{karte:'Jagdgrund'}[k]||l;return l}
+function renderTabbar(){$('#tabbar').innerHTML=PT.map(t=>`<button data-ptab="${t[0]}" aria-current="${S.ptab===t[0]}">${ic(t[2])}${termTab(t[0],t[1])}${t[0]==='berichte'&&!S.msgRead?'<span class="badge">1</span>':''}</button>`).join('')}
+function renderPview(){const el=$('#pview'),t=S.ptab;el.classList.toggle('on',mobile()&&t!=='karte');if(t==='karte')return;let h='';
+ if(t==='welten')h=WORLDS.map(w=>`<button class="wc ${S.active===w.id?'on':''}" data-wc="${w.id}" style="grid-template-columns:90px 1fr;margin-bottom:10px;padding:12px">${planetHtml(w.pl.type,84)}<div><b style="font-size:16px">${esc(w.name)}</b><small>[${w.ref}]</small><div class="mini" style="margin-top:6px">${RES.map(r=>`<span class="${w.res[r.k]/w.cap[r.k]>.9?'lo':''}">${ic(r.i)}${kf(w.res[r.k])}</span>`).join('')}</div><div class="note" style="margin-top:4px">${esc(w.hint)}</div><div class="states">${wState(w)}</div></div></button>`).join('');
+ else if(t==='kommando')h=bCmd({});
+ else if(t==='berichte')h=`<button class="mrow" data-do="herold" style="margin-bottom:10px">${ic('reports')}<span>Imperialer Herold (öffentliche Nachrichten)</span>${ic('chev-r')}</button>`+panel('Berichte',`<div>${['alle','Kampf','Auspex','Flotte','Lieferung'].map(f=>`<button class="chip2" data-rf="${f}" aria-pressed="${S.rfilter===f}">${f==='alle'?'Alle':f}</button>`).join('')}</div>`+S.reports.filter(r=>S.rfilter==='alle'||r.kind===S.rfilter).sort((a,b)=>b.t-a.t).map(r=>`<button class="te" data-ev="report:${r.id}"><b>${esc(r.title)}</b><span class="when">vor ${human(S.now-r.t)}</span><small>${r.kind}</small></button>`).join(''),{icon:'reports'});
+
+ else{const G=[['SPIELEN',['lagebild','flotten','werft','research','verband','boerse','herold','missionen','inventar','mutter','handel','politik','rat','chronik','reich','spuren','tore']],['GEMEINSCHAFT',['soziales','gilde','highscore','erfolge']],['WISSEN',['lex','news','options','info']],['ICH',['profil','konto','archiv']],['SPIELLEITUNG',['admin']]];
+  h=G.map(g=>`<div class="mgrp"><h3 class="sec">${g[0]}</h3>${g[1].filter(k=>MENU.some(x=>x[0]===k)).map(k=>{const m=MENU.find(x=>x[0]===k);return `<button class="mrow" data-menu="${m[0]}">${ic(m[1])}<span>${m[2]}</span>${ic('chev-r')}</button>`}).join('')}</div>`).join('')+`<div class="mgrp"><h3 class="sec">ANZEIGE</h3><button class="mrow" id="btn-anim2" data-anim2>${ic('motion')}<span>Animationen ${S.anim?'an':'aus'}</span></button></div>`}
+ el.innerHTML=h;if(typeof plLinkify==='function'&&t==='berichte')plLinkify(el);if(mobile()&&t!=='karte')setTimeout(()=>tutShow(t==='kommando'?'cmd':t),300)}
+/* ====== Menü ====== */
+const MENU=[['cmd','command','Kommandozentrale'],['rundgang','flag','Rundgang durch eine Runde'],['hof','crown','Hof und Lagen'],['verwalt','cog','Reichsverwaltung'],['lagebild','warn','Was dich braucht'],['ueberblick','eye','Überblick nach Frage'],['einfluss','flag','Einfluss und Korridore'],['flotten','fleet','Flotten und Kommandeure'],['werft','hammer','Flottenbaukasten'],['landkrieg','swords','Bodenkrieg'],['tore','gate','Sprungtore'],['research','book','Forschung'],['verband','swords','Verbandsangriff'],['boerse','scales','Börse'],['herold','reports','Imperialer Herold'],['missionen','flag','Missionen'],['spuren','eye','Spurenkarte'],['inventar','vault','Inventar und Ausrüstung'],['mutter','fleet','Mutterschiffe'],['handel','scales','Handel und Routen'],['waren','vault','Waren und Bedarf'],['soziales','users','Soziales (Freunde, Nachrichten)'],['gilde','shield','Gilde'],['politik','crown','Hof und Politik'],['rat','users','Der Rat'],['chronik','book','Chronik'],['reich','planet','Das Reich'],['highscore','crown','Highscore'],['erfolge','star','Erfolge'],['lex','book','Lexikon'],['news','reports','Neuigkeiten'],['info','info','Über diese Studie'],['profil','crown','Profil und Logo'],['konto','cog','Einstellungen und Konto'],['archiv','book','Rundenarchiv'],['admin','cog','Admin']].filter(m=>!['missionen','inventar'].includes(m[0])||WT[m[0]]);
+function renderMenu(){$('#menu-d').innerHTML=MENU.map((m,i)=>`${['soziales','lex','profil','admin'].includes(m[0])?'<hr>':''}<button data-menu="${m[0]}">${ic(m[1])}${m[2]}</button>`).join('')}
+function menuGo(k){$('#menu-d').classList.remove('on');$('#menu-b').setAttribute('aria-expanded','false');
+ if(k==='lex'){S.lex.open=true;setTimeout(()=>tutShow('lex'),300);if(mobile()){S.ptab='karte';renderPview();renderTabbar()}renderLex();return}
+ if(k==='soziales'){if(mobile()){S.ptab='karte';renderPview();renderTabbar()}socOpen('freunde');return}
+ if(mobile()){S.ptab='karte';renderPview();renderTabbar()}
+ openWin(k,{})}
+/* ====== Klicks ====== */
+const rerenderAll=()=>{renderStrip();renderAct();renderTr();renderLegend();renderLage();renderLex();renderTabbar();renderPview();renderClassic();renderSel();refreshWin();renderWins()};
+function setOpt(k,v){v=v==='1'?true:v==='0'?false:v;
+ if(k==='q'){qlSet(v);refreshWin('options');return}
+ if(k==='anim'){S.anim=v;document.body.classList.toggle('noanim',!v);$('#btn-anim').setAttribute('aria-pressed',v)}
+ else if(k==='fog')S.fog=v;else if(k==='infl')S.infl=v;else if(k==='guild')S.layers.guild=v;else if(k==='fleets')S.layers.fleets=v;
+ else if(k==='tut'){TUTS.all=!v;if(v)tutSeen.clear();tutSave()}else if(k==='circles')S.circles=v;else if(k==='cset')S.cset=v;else if(k==='classic'){S.classic=v;renderClassic()}
+ else if(k==='race'){if(lkOn('race',v)){toast('Diese Rasse schaltet sich ab Stufe '+lkLv('race',v)+' frei.');refreshWin('options');return}S.race=v;document.body.dataset.race=v;$('#brand-t').textContent={imperium:'NOVA IMPERIUM',ewige:'NOVA · DIE EWIGEN',brut:'NOVA · DER SCHWARM'}[v];toast('Rasse: '+{imperium:'Imperium',ewige:'Ewige',brut:'Brut'}[v]+(v==='imperium'?'':'. Nur die Rahmen ändern sich.'));renderTabbar()}
+ renderTr();renderLegend();refreshWin('options');refreshWin('konto');renderCrumbs.last=null}
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('button,[data-goal],[data-showsys],[data-do],[data-ev],#legend.min');if(!t){if(!ev.target.closest('.menu'))$('#menu-d').classList.remove('on');return}
+ if(suppressClick){suppressClick=false;return}
+ const d=t.dataset,win=t.closest('.win'),w=win&&S.wins.find(x=>x.id===win.id);
+ if(!t.closest('.menu'))$('#menu-d').classList.remove('on');
+ if(t.id==='menu-b'){const o=$('#menu-d').classList.toggle('on');t.setAttribute('aria-expanded',o);return}
+ if(t.id==='cmd-b'||d.cmdOpen!==undefined){openWin('cmd',{});return}
+ if(t.id==='btn-info'){openWin('info',{});return}
+ if(d.anim2!==undefined){setOpt('anim',!S.anim);renderPview();return}
+ if(t.id==='btn-anim'){setOpt('anim',!S.anim);toast(S.anim?'Animationen an':'Animationen aus');return}
+ if(t.id==='me-chip'){openWin('profil',{});return}
+ if(t.id==='lex-tab'||t.id==='lex-x'){const was=S.lex.open||S.lex.pin;S.lex.open=t.id==='lex-tab'?!was:false;if(!S.lex.open)S.lex.pin=false;renderLex();return}
+ if(t.id==='lex-pin'){S.lex.pin=!S.lex.pin;S.lex.open=true;renderLex();return}
+ if(d.wx!==undefined&&w){if(w.pin){toast('Angeheftet. Erst die Nadel lösen.');return}closeWin(w);return}
+ if(d.wmin!==undefined&&w){w.min=true;renderWins();return}
+ if(d.wpin!==undefined&&w){w.pin=!w.pin;savePins();renderWins();toast(w.pin?'Angeheftet: nach dem Login minimiert':'Nicht mehr angeheftet');return}
+ if(d.wrest){const x=S.wins.find(q=>q.id===d.wrest);if(x){x.min=false;focusWin(x);renderWins()}return}
+ if(d.wtab&&w){w.tab=d.wtab;fillWin(w);return}
+ if(win&&w&&!t.closest('.ph')){focusWin(w);renderWins()}
+ if(d.menu){menuGo(d.menu);return}
+ if(d.ptab){S.ptab=d.ptab;if(d.ptab==='menue'||d.ptab!=='karte')S.sheetUp=false;renderTabbar();renderPview();renderLage();return}
+ if(d.wc){S.active=d.wc;if(mobile()){S.ptab='karte';renderPview();renderTabbar()}openWin('world',{id:d.wc});renderStrip();renderAct();return}
+ if(d.actgo!==undefined){if(mobile()){S.ptab='karte';renderPview();renderTabbar();S.wins.forEach(x=>x.min=true);renderWins()}const pw=plW(PLID[act().pl.id]||act().pl);flyTo(pw.x,pw.y,mobile()?.22*Math.min(W,H)/(R_SYS*.045):330);return}
+ if(d.actstep){const i=WORLDS.findIndex(x=>x.id===S.active);S.active=WORLDS[(i+ +d.actstep+WORLDS.length)%WORLDS.length].id;if(mobile()){S.ptab='karte';renderPview();renderTabbar();const pw=plW(PLID[WO[S.active].pl]||WO[S.active].pl);flyTo(pw.x,pw.y,.22*Math.min(W,H)/(R_SYS*.045))}renderAct();renderStrip();refreshWin('target');refreshWin('cmd');return}
+ if(d.setactive){S.active=d.setactive;renderAct();renderStrip();refreshWin('world');refreshWin('cmd');toast('Aktive Welt: '+act().name);return}
+ if(d.openworld){S.active=d.openworld;openWin('world',{id:d.openworld});renderStrip();renderAct();return}
+ if(d.showsys){const [g,s]=d.showsys.split(':').map(Number);sysFly(g,s);if(mobile())return;return}
+ if(d.showpl){const pl=PLID[d.showpl],p=plW(pl);flyTo(p.x,p.y,300);return}
+ if(d.doMap!==undefined){return}
+ if(d.do!==undefined){doOpen(d.do);return}
+ if(d.ev!==undefined){doOpen(d.ev);return}
+ if(d.layer){const k=d.layer;if(k==='boerse'){S.layers.boerse=!S.layers.boerse;if(S.layers.boerse)openWin('boerse',{})}else if(k==='fog')S.fog=!S.fog;else if(k==='infl')S.infl=!S.infl;else S.layers[k]=!S.layers[k];renderTr();refreshWin('options');refreshWin('cmd');return}
+ if(d.legendMin!==undefined||t.closest('#legend.min')){S.legendMin=!S.legendMin;renderLegend();return}
+ if(d.crumb){if(d.crumb==='p'){const pl=curPl();if(pl){const q=plW(pl);flyTo(q.x,q.y,330)}return}if(d.crumb==='b')return;if(d.crumb==='u')flyTo(590,-330,.3);else if(d.crumb==='g')flyTo(GAL[gc()-1].x,GAL[gc()-1].y,1.35);else if(d.crumb.startsWith('s:')){const [,g,s]=d.crumb.split(':');sysFly(+g,+s)}return}
+ if(d.gstep){const i=(gc()-1+ +d.gstep+GAL.length)%GAL.length;flyTo(GAL[i].x,GAL[i].y,1.35);return}
+ if(d.fl){const s=S.sel;if(!s||s.t!=='fleet')return;if(d.fl==='follow')flyTo(s.wx,s.wy,Math.max(cam.k,6));else{const f=s.f;if(f.siege)openWin('siege',{});else if(f.kind==='enemy')doOpen('world:nox:abwehr');else if(f.kind==='union')openWin('verband',{});else openWin('cmd',{})}return}
+ if(d.selact){const s=S.sel;if(d.selact==='x'){S.sel=null;renderSel();return}
+  if(!s)return;if(d.selact==='zoom'){if(s.t==='planet'){const p=plW(s.pl);flyTo(p.x,p.y,380)}else sysFly(s.g,s.s)}
+  else if(d.selact==='world'){const wo=WORLDS.find(x=>x.pl===s.pl);S.active=wo.id;openWin('world',{id:wo.id});renderStrip();renderAct()}
+  else if(d.selact==='send'){openWin('target',{from:S.active,to:{g:s.pl.g,s:s.pl.s,p:s.pl.p},key:'t:'+S.active+':'+s.pl.id})}
+  else if(d.selact==='spy')sendFleet({id:'-',d:{from:S.active,to:{g:s.pl.g,s:s.pl.s,p:s.pl.p},mission:'Auspex-Erkundung'}});
+  else if(d.selact==='sys'){const g=s.t==='sys'?s.g:s.pl.g,ss=s.t==='sys'?s.s:s.pl.s;openWin('system',{g,s:ss})}return}
+ if(d.send){const a=d.send.split(':');const to=a[0]==='planet'?{g:+a[1],s:+a[2],p:+a[3]}:{g:+a[1],s:+a[2],p:+a[3]};openWin('target',{from:S.active,to,key:'t:'+S.active+':'+to.g+':'+to.s+':'+to.p});return}
+ if(d.send0){S.pickFrom=d.send0;S.sheetUp=false;renderLage();if(mobile()){w&&(w.min=true);renderWins()}else if(w){w.min=true;renderWins()}toast('Klicke auf der Karte eine Welt als Ziel an.');return}
+ if(d.spy){const pl=PLID[d.spy];sendFleet({id:'-',d:{from:S.active,to:{g:pl.g,s:pl.s,p:pl.p},mission:'Auspex-Erkundung'}});return}
+ if(sfClick(ev,t,d,w))return;
+ if(d.defn&&w){w.defN=clamp((w.defN||2)+ +d.defn,1,9);fillWin(w);return}
+ if(d.builddef&&w){const wo=WO[d.builddef],n=w.defN||2;wo.res.ad-=n*1200;S.queue.push({id:'q'+(++S.zid),w:wo.id,n:'Lichtlanze',i:'swords',lvl:n,total:n*12,left:n*12,kind:'def'});toast('Verteidigung wird gebaut.');lageDirty=true;fillWin(w);renderStrip();return}
+ if(d.tfrom&&w){w.d.from=d.tfrom;fillWin(w);return}
+ if(d.mission&&w){w.d.mission=d.mission;fillWin(w);return}
+ if(d.preset!==undefined&&w){const p=S.presets[+d.preset],wo=WO[w.d.from];if(p.all){S.sel_ships={...wo.ships};S.cargo={ad:0,ps:0,pr:0}}else if(p.r){const s={};['fr','aj','lb','sj','fl'].forEach(k=>{if(wo.ships[k])s[k]=wo.ships[k]});S.sel_ships=s;const c=cap(s);S.cargo={ad:Math.min(wo.res.ad,Math.floor(c*.4/1000)*1000),ps:Math.min(wo.res.ps,Math.floor(c*.3/1000)*1000),pr:0}}else if(p.combat){const s={};['aj','sj','fr','ks','jk','vn'].forEach(k=>{if(wo.ships[k])s[k]=wo.ships[k]});S.sel_ships=s;S.cargo={ad:0,ps:0,pr:0}}else if(p.cg){const s={};['fl','lb'].forEach(k=>{if(wo.ships[k])s[k]=wo.ships[k]});S.sel_ships=s}else if(p.half){const s={};Object.entries(wo.ships).forEach(([k,n])=>{if(n>1)s[k]=Math.floor(n/2)});S.sel_ships=s}else if(p.ships){const s={};Object.entries(p.ships).forEach(([k,n])=>{const v=Math.min(n,wo.ships[k]||0);if(v)s[k]=v});S.sel_ships=s;S.cargo={...p.cargo}}fillWin(w);toast('Vorlage „'+p.n+'“');return}
+ if(d.savepreset!==undefined&&w){S.presets.push({n:'Eigene '+(S.presets.filter(x=>x.ships).length+1),ships:{...S.sel_ships},cargo:{...S.cargo}});fillWin(w);toast('Vorlage gespeichert (pro Spieler, auf dem Server)');return}
+ if(d.delpreset!==undefined&&w){S.presets.splice(+d.delpreset,1);fillWin(w);return}
+ if(d.dosend!==undefined&&w){sendFleet(w);return}
+ if(d.add){bumpSel(d.add,ev.shiftKey?10:1);return}if(d.sub){bumpSel(d.sub,ev.shiftKey?-10:-1);return}
+ if(d.cg){const [k,s]=d.cg.split(':');const room=cap(S.sel_ships)-(S.cargo.ad+S.cargo.ps+S.cargo.pr);if(+s>0&&room<1000){toast('Die Laderäume sind voll.');return}S.cargo[k]=clamp(S.cargo[k]+ +s*1000,0,act().res[k]);$$('.lo').forEach(e=>e.innerHTML=loadoutHtml());$$('.lsum').forEach(e=>e.innerHTML=sumHtml());refreshWin('verband');return}
+ if(d.goal){S.goal=d.goal;refreshWin('research');refreshWin('cmd');return}
+ if(d.opt){const [k,v]=d.opt.split(':');setOpt(k,v);return}
+ if(d.tauschen!==undefined){toast('Angebot angenommen (Studie). Lieferung per Frachter kommt mit #386.');return}
+ if(d.toast){toast(d.toast);return}
+ if(d.reward!==undefined){act().res.ad+=5000;S.rewardTaken=true;toast('5.000 Adamant gutgeschrieben.');refreshWin('cmd');return}
+ if(d.kog){S.kogLvl=+d.kog;refreshWin('cmd');return}
+ if(d.ltab){S.ltab=d.ltab;renderLage();return}
+ if(d.rf){S.rfilter=d.rf;renderLage();renderPview();return}
+ if(d.lageToggle!==undefined){S.sheetUp=!S.sheetUp;renderLage();return}
+ /* Dashboard */
+ if(d.dedit!==undefined){dashAction('edit');return}if(d.dcancel!==undefined){dashAction('cancel');return}if(d.dsave!==undefined){dashAction('save');return}if(d.dsavenew!==undefined){dashAction('savenew');return}if(d.dnew!==undefined){dashAction('new');return}if(d.ddel!==undefined){dashAction('del');return}
+ if(d.dmv){const [i,s]=d.dmv.split(':').map(Number);dMut(it=>{const x=it.splice(i,1)[0];it.splice(i+s,0,x)});return}
+ if(d.dsz){const [i,n]=d.dsz.split(':').map(Number);dMut(it=>{it[i][1]=n});return}
+ if(d.drm!==undefined){dMut(it=>it.splice(+d.drm,1));return}
+ if(d.dadd){dMut(it=>it.push([d.dadd,CP[d.dadd].sp[0]]));return}
+ /* Verband */
+ if(d.pub!==undefined){U().pub=d.pub==='1';refreshWin('verband');return}
+ if(d.ready!==undefined){const m=meOf(U());if(m.state==='bereit'){m.state='wartet';say('Du hast die Bereitschaft zurückgenommen.')}else{if(!cnt(S.sel_ships)){toast('Wähle zuerst Schiffe (Aufstellung).');return}m.state='bereit';say('Du bist bereit.')}lageDirty=true;refreshWin('verband');popSt('me');return}
+ if(d.start!==undefined){S.phase='flying';const u=U();u.players.forEach(p=>{if(p.state==='bereit')p.state='unterwegs'});u.arrival=Math.min(u.arrival,28);say('Der Verband ist gestartet.');lageDirty=true;refreshWin('verband');return}
+ if(d.recall!==undefined){S.phase='lobby';const u=U();u.players.forEach(p=>{if(p.state==='unterwegs')p.state='bereit'});u.arrival=1122;say('Rückruf: Der Verband dreht um.');lageDirty=true;refreshWin('verband');return}
+ if(d.leave!==undefined){const u=U(),m=meOf(u);if(m&&m.role==='lead'){toast('Als Leitung löst du den Verband auf. In der Studie bleibt er bestehen.');return}u.players=u.players.filter(p=>p.id!=='me');say('Du hast den Verband verlassen.');refreshWin('verband');return}
+ if(d.open){S.uid=d.open;if(w){w.tab='lobby';fillWin(w)}return}
+ if(d.joinu){joinDlg(d.joinu);return}
+ if(d.confirmJoin!==undefined){if(!cnt(S.sel_ships)){toast('Wähle zuerst Schiffe.');return}const u=UN[S.joinTarget];if(u.players.length>=u.max){toast('Der Verband ist voll.');return}Object.values(UN).forEach(x=>x.players=x.players.filter(p=>p.id!=='me'));u.players.push({id:'me',name:ME.name,emb:ME.emb,lvl:ME.lvl,state:'wartet',role:'mem',nf:1,delay:S.joinTarget==='a'?0:9,fleet:null});S.uid=S.joinTarget;$('#dlg').close();say('Du bist beigetreten.');lageDirty=true;const vw=openWin('verband',{});vw.tab='lobby';refreshWin('verband');return}
+ if(d.invite!==undefined){inviteDlg();return}
+ if(d.inv!==undefined){const f=$('#dlg')._fr[+d.inv],u=UN.a;const ex=f[0]==='Ostara'?FR.osta:P(f[0].toLowerCase(),f[0],f[1],'eingeladen',{},{lvl:11});if(!u.players.includes(ex))u.players.push(ex);ex.state='eingeladen';$('#dlg').close();say(f[0]+' wurde eingeladen.');if(f[0]!=='Ostara')utimers.push(setTimeout(()=>{if(S.phase==='lobby'&&ex.state==='eingeladen'){ex.state='wartet';ex.fleet={fr:5,aj:10};say(f[0]+' ist beigetreten.');lageDirty=true;refreshWin('verband')}},6000));refreshWin('verband');return}
+ if(d.shape){ME.emb={...ME.emb,shape:d.shape};syncMe();return}if(d.sym){ME.emb={...ME.emb,sym:d.sym};syncMe();return}if(d.c1){ME.emb={...ME.emb,c1:d.c1};syncMe();return}if(d.c2){ME.emb={...ME.emb,c2:d.c2};syncMe();return}
+ if(d.rand!==undefined){const r=a=>a[Math.floor(Math.random()*a.length)];ME.emb=E(r(Object.keys(SHAPES)),r(SYMS),r(C1),r(C2));syncMe();return}
+});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.dataset.dset!==undefined)dashAction('set',t.value);if(t.dataset.cgi){S[t.dataset.cgi==='g'?'cg':'cs']=clamp(+t.value||1,1,t.dataset.cgi==='g'?2:50);renderClassic()}});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='pname-in'){ME.name=t.value.slice(0,20)||'Kommandant';PLAYERS.me.n=ME.name;const a=UN.a.players[0];if(a)a.name=ME.name;renderChip();try{localStorage.setItem('nova-v3m-me',JSON.stringify({name:ME.name,emb:ME.emb}))}catch(e){}}if(t.id==='lexq'){S.lex.q=t.value;const p=t.selectionStart;renderLex();const i=$('#lexq');i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t.id==='chatin'&&t.value.trim()){say(t.value.trim(),false,ME.name);t.value=''}
+ if(ev.key==='Enter'&&t.id==='funkin'&&t.value.trim()){S.funk.push({w:ME.name,t:t.value.trim()});renderLage()}
+ if(ev.key==='Escape'){if(S.sfp){S.sfp=null;sfRender();return}if(S.clear)setClear(false);else if(S.lex.open&&!S.lex.pin){S.lex.open=false;renderLex()}}
+ if((ev.key==='Enter'||ev.key===' ')&&t.matches&&t.matches('[data-goal],[data-showsys]')){t.dispatchEvent(new MouseEvent('click',{bubbles:true}));ev.preventDefault()}});
+/* ====== Dialoge ====== */
+const dlg=$('#dlg');dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+function joinDlg(uid){S.joinTarget=uid;dlg.innerHTML=`<section class="panel"><div class="pb"><header class="ph">${ic('fleet')}<h2>Flotte für „${esc(UN[uid].name)}“ wählen</h2><span class="pr"><button class="iconbtn" onclick="this.closest('dialog').close()" aria-label="Schließen">${ic('x')}</button></span></header><div class="pc grid g-load"><div class="lo">${loadoutHtml()}</div><div><div class="lsum">${sumHtml()}</div><div class="actions" style="margin-top:14px"><button class="btn" onclick="this.closest('dialog').close()">Abbrechen</button><button class="btn primary" data-confirm-join>${ic('swords')}Entsenden</button></div></div></div></div></section>`;dlg.showModal()}
+function inviteDlg(){const fr=[['Hrodwin',E('shield','flame',C1[1],C2[3]),'online'],['Ostara',FR.osta.emb,'online'],['Maelis',E('round','star',C1[4],C2[1]),'in der Gilde'],['Brannock',E('hex','crown',C1[0],C2[1]),'Freund']],u=UN.a,free=u.max-u.players.length;dlg._fr=fr;
+ dlg.innerHTML=`<section class="panel" style="max-width:520px;margin:auto"><div class="pb"><header class="ph">${ic('userplus')}<h2>Spieler einladen</h2><span class="pr"><button class="iconbtn" onclick="this.closest('dialog').close()" aria-label="Schließen">${ic('x')}</button></span></header><div class="pc flush"><div class="rows">${fr.map((f,i)=>`<div class="msg" style="grid-template-columns:48px 1fr auto"><div>${emblem(f[1],44)}</div><div><b style="font-family:var(--head)">${f[0]}</b><div class="note">${f[2]}</div></div><button class="btn small" data-inv="${i}" ${dis(!(free<1||u.players.some(p=>p.name===f[0])),free<1?'Der Verband ist voll.':'Ist schon im Verband.')}>Einladen</button></div>`).join('')}</div><p class="note" style="padding:10px 16px;margin:0">Wer mitfliegen darf, legt die Rundeneinstellung fest: Gilde, Freunde oder beides.</p></div></div></section>`;dlg.showModal()}
+/* ====== Tooltips ====== */
+const tp=$('#tip');
+function showTip(el){const parts=(el.getAttribute('data-tip')||'Nicht möglich').split('|'),wy=el.getAttribute('aria-disabled')==='true'&&el.dataset.why;tp.innerHTML=`<b>${parts[0]}</b>`+parts.slice(1).filter(x=>!wy||!x.startsWith('Nicht möglich')).map(x=>/\[V\]/.test(x)?`<em>${x}</em>`:`<span>${x}</span>`).join('')+(wy?`<span class="why">Nicht möglich: ${esc(wy)}</span>`:'');tp.classList.add('on');const r=el.getBoundingClientRect(),w=tp.offsetWidth,h=tp.offsetHeight;let x=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2)),y=r.top-h-8;if(y<8)y=r.bottom+8;tp.style.left=x+'px';tp.style.top=y+'px'}
+document.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip],[aria-disabled="true"][data-why]');if(t)showTip(t);else tp.classList.remove('on')});
+document.addEventListener('focusin',e=>{const t=e.target.closest('[data-tip]');if(t)showTip(t)});document.addEventListener('focusout',()=>tp.classList.remove('on'));
+/* ====== Zeit ====== */
+let tick=0;
+function resolveAttack(){ATT.on=false;S.fleets=S.fleets.filter(f=>f.id!=='att');const nox=WO.nox,ok=nox.def>=3;
+ const r={id:'ra'+S.zid++,kind:'Kampf',title:ok?'Angriff auf Nox abgewehrt':'Nox wurde geplündert',sub:ok?'Kaltmarks Flotte zog sich zurück. Deine Lichtlanzen hielten.':'Kaltmark plünderte 30 % der Vorräte. Hätten drei Lichtlanzen gestanden, wäre Nox sicher gewesen.',t:S.now,loss:ok?.1:.45,loot:ok?0:42000,parts:[{name:'Nox-Abwehr',emb:E('shield','shield',C1[3],C2[0]),sent:nox.def+8,a:nox.def*400+3000}]};
+ if(!ok)RES.forEach(x=>nox.res[x.k]*=.7);S.reports.unshift(r);toast('Feindkontakt! Zu den Waffen!');openWin('report',{rid:r.id});lageDirty=true}
+function finishUnion(){gainXp(150,'Verbandsangriff');const u=UN.a,ps=u.players.filter(p=>p.state==='unterwegs').map(p=>({name:p.id==='me'?ME.name:p.name,emb:p.id==='me'?ME.emb:p.emb,sent:cnt(fleetOf(p)),a:atk(fleetOf(p))}));const tg=PLID[u.tg];
+ const r={id:'ru'+S.zid++,kind:'Verband',title:'Verband „'+u.name+'“ siegt',sub:'Sturmangriff auf '+tg.name+' [1:29:7]: Sieg. Beute nach Angriffsanteil verteilt.',t:S.now,loss:.18,loot:380000,parts:ps};S.reports.unshift(r);resetLobby();toast('Feindkontakt! Zu den Waffen!');openWin('report',{rid:r.id});lageDirty=true;refreshWin('verband')}
+setInterval(()=>{tick++;S.now++;if(S.sg&&!S.sg.over&&S.now>=sgDeadline())sgTimeout();
+ WORLDS.forEach(w=>RES.forEach(r=>{w.res[r.k]=Math.min(w.cap[r.k],w.res[r.k]+w.rate[r.k])}));
+ let fin=false;S.queue.forEach(q=>q.left--);S.queue.filter(q=>q.left<=0).forEach(q=>{fin=true;const wo=WO[q.w];if(q.kind==='rs')rsFinish(q);else if(q.kind==='ship'){let c0=0;Object.entries(q.ships).forEach(([k,n])=>{wo.ships[k]=(wo.ships[k]||0)+n;c0+=n});gainXp(2*c0,'Schiffsbau')}else if(q.kind==='bl')sfFinish(q);else if(q.kind==='field'){wo.fields[q.f].b=q.b}else if(q.kind==='def')wo.def+=q.lvl;toast('Das Werk ist vollbracht: '+q.n)});if(fin){S.queue=S.queue.filter(q=>q.left>0);lageDirty=true;renderStrip();refreshWin('world');refreshWin('cmd')}
+ S.fleets.filter(f=>f.kind==='me'&&S.now>=f.t0+f.dur).forEach(arrive);
+ if(ATT.on&&S.now>=ATT.at)resolveAttack();
+ UN.a.arrival--;UN.b.arrival--;UN.c.arrival--;if(S.phase==='flying'&&UN.a.arrival<=0)finishUnion();
+ if(tick%5===0&&!lageEvents().some(e=>e.urg)){S.rot=(S.rot||0)+1;lageDirty=true}
+ if(tick%45===0){S.funk.push({w:['Gorrim','Seraphine','Torvik'][tick/45%3|0],t:['Ich warte am Sammelpunkt.','Eisenfall hat 14 Fregatten.','Wer bringt Promethium?'][tick/45%3|0]});if(S.ltab==='funk')lageDirty=true}
+ $$('[data-t]').forEach(e=>e.textContent=fmt(+e.dataset.t-S.now));$$('[data-cd]').forEach(e=>e.textContent=fmt(UN.a.arrival));$$('[data-cdu]').forEach(e=>e.textContent=fmt(UN[e.dataset.cdu].arrival));
+ $$('[data-attcd]').forEach(e=>e.textContent=fmt(ATT.at-S.now));
+ S.queue.forEach(q=>{$$(`[data-qt="${q.id}"]`).forEach(e=>e.textContent=fmt(q.left));$$(`[data-qb="${q.id}"]`).forEach(e=>e.style.width=(1-q.left/q.total)*100+'%')});
+ $$('[data-age]').forEach(e=>e.textContent=human(S.now-(+e.dataset.age)));
+ tickStrip();if(lageDirty)renderLage();if(tick%3===0)refreshWin('cmd')},1000);
+let lastCr=0;
+let lastDraw=0,lastLoop=0;
+function loop(now){stepFly(now);qlWatch(now-(lastLoop||now));lastLoop=now;const f=QL.t.fps;if(!f||now-lastDraw>=f-3){lastDraw=now;if(!document.hidden)draw(now);syncSurf()}if(now-lastCr>250){lastCr=now;renderCrumbs()}requestAnimationFrame(loop)}
+/* ====== Start ====== */
+function boot(){
+ $$('#wins,.win').length;resize();new ResizeObserver(resize).observe($('#mapwrap'));window.addEventListener('resize',()=>{resize();renderWins();renderPview()});
+ resetLobby();
+ cam.k=clamp(H/760,.9,2.2);cam.x=60;cam.y=-10;
+ renderMenu();renderChip();renderStrip();renderAct();renderTr();renderLegend();renderLage();renderLex();renderTabbar();renderPview();renderCrumbs();
+ if(mobile())S.legendMin=true,renderLegend();
+ try{const pins=JSON.parse(localStorage.getItem('nova-v3m-pins')||'[]');pins.forEach(p=>{const w=openWin(p.type,p.d||{});w.pin=true;w.min=true});renderWins()}catch(e){}
+ requestAnimationFrame(loop);
+ setTimeout(()=>tutShow('start'),1200)}
+boot();
+})();
+</script>
+</body>
+</html>

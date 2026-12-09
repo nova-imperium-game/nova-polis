@@ -1,0 +1,6 @@
+/* ====== Z41: Zoom und Klick treffen, was unter dem Zeiger liegt ====== */
+/* Die Nahansicht fing bisher alles im Umkreis von 50 px. Liegt der Zeiger auf einer Welt oder einem anderen Ding ohne Nahansicht, greift sie nur noch, wenn er wirklich auf dem Schiff steht. */
+{const _n=naPick;naPick=function(sx,sy){const s=_n(sx,sy);if(!s)return s;const h=pick(sx,sy);if(h&&Math.hypot(s.from.x-h.x,s.from.y-h.y)>2&&Math.hypot(s.from.x-sx,s.from.y-sy)>14)return null;return s}}
+ARTS.push(['Treffen auf der Karte','Ein Klick auf ein Schiff wählt das Schiff, auch wenn es gerade vor einer Welt steht [V]. Die Welt bleibt daneben anklickbar. Wer mit dem Rad auf eine Welt zoomt, bleibt bei der Welt: die Nahansicht eines Konvois öffnet sich nur, wenn der Zeiger auf dem Konvoi steht.']);
+/* In der Bauansicht ist der Horizont ohne Belang: sein Knopf weicht, damit Pfad und Kartenfilter in die Leiste passen. */
+{const st=document.createElement('style');st.textContent=`body.sfon #tl [data-n="open"][data-a="astro"]{display:none}@media(min-width:761px) and (max-width:1120px){#tl #hz{display:none}}@media(min-width:761px){body #minrow{top:108px}}`;document.head.appendChild(st)}

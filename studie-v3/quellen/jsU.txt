@@ -1,0 +1,51 @@
+/* ====== jsU: Monumente (Dyson), wohin ihre Energie fließt, und Wissen, das unterschiedlich schnell altert. Alle Werte sind Beispielwerte [V] ====== */
+NV.dyShare={guild:true,friend:false};
+/* je Stern höchstens EIN Monument. own: das eigene, sonst Besitzer und Ausbaustufe */
+const MONU={'1:27':{own:1},'1:29':{o:'kalt',st:3},'1:22':{o:'nyx',st:5}},MONK={};
+let MONREADY=false;
+function sysRep(key){return S.reports.some(r=>r.kind==='Auspex'&&r.pl&&r.pl.indexOf(key+':')===0)}
+/* Fremde Monumente kennt man erst nach einem Scan des Systems. Danach bleibt das Wissen: Ein Monument verschwindet nicht. */
+function monKnown(key){const m=MONU[key];if(!m)return false;if(m.own)return NV.dyson>0;if(NV.stage<6)return false;if(MONK[key])return true;
+ const g=PLAYERS[m.o].g;if(!S.fog||g==='friend'||g==='guild'||S.scout[key]||sysRep(key)){MONK[key]=1;
+  if(MONREADY)setTimeout(()=>{S.reports.unshift({id:'rmon'+key,kind:'Auspex',title:'Monument entdeckt in '+key,sub:(m.st>=5?'Dyson-Sphäre':'Dyson-Schwarm')+' von '+PLAYERS[m.o].n+', Stufe '+m.st+' von 5. Um diese Sonne kann kein zweites Monument entstehen. Wer das System erobert, erobert es mit [V].',pl:null,t:S.now,open:0});toast('Monument entdeckt: '+(m.st>=5?'Dyson-Sphäre':'Dyson-Schwarm')+' von '+PLAYERS[m.o].n+' in '+key);lageDirty=true;if(typeof renderRep==='function')renderRep()},0);
+  return true}return false}
+/* Wer bekommt die Energie? me: Besitzer. guild/friend: freigegeben. null: geht leer aus und steht im Schatten */
+function dyRole(m,pl){if(m.own){if(pl.grp==='me')return'me';if(pl.grp==='guild'&&NV.dyShare.guild)return'guild';if(pl.grp==='friend'&&NV.dyShare.friend)return'friend';return null}return pl.owner===m.o?'own':null}
+function dyShareHtml(){const pls=BYSYS['1:27']||[],m=MONU['1:27'],got=pls.filter(p=>dyRole(m,p)),dark=pls.filter(p=>!dyRole(m,p)),bt=(k,l)=>`<button class="btn small ${NV.dyShare[k]?'primary':''}" data-n="dyshare" data-a="${k}" aria-pressed="${NV.dyShare[k]}">${ic(NV.dyShare[k]?'check':'lock')}${l}</button>`;
+ return `<div class="card"><span>${ic('energy')}</span><div style="flex:1;min-width:170px"><b>Wohin fließt die Energie?</b><div class="note">Deine Welten im System bekommen sie immer. Für andere im System gibst du sie frei, sonst stehen sie im Schatten des Schwarms [V]. Auf der Karte siehst du die Ströme.</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${bt('guild','Gilde beliefern')}${bt('friend','Freunde beliefern')}</div><div class="note">Empfänger: ${got.map(p=>esc(p.name)+(p.grp==='me'?'':' ('+GRP[p.grp]+')')).join(', ')||'niemand'}.${dark.length?' Im Schatten, −'+NV.dyson*8+' % Solarenergie: '+dark.map(p=>esc(p.name)+' ('+esc(p.ownerName)+')').join(', ')+'.':''}</div><div class="note" style="color:#cdbf9f">Einzigartig: Um diese Sonne kann es nur ein Monument geben. Wer das System erobert, erobert es mit [V].</div></div></div>`}
+NACT.dyshare=k=>{NV.dyShare[k]=!NV.dyShare[k];toast(NV.dyShare[k]?(k==='guild'?'Gildenmitglieder':'Freunde')+' im System erhalten jetzt Energie vom Schwarm.':(k==='guild'?'Gildenmitglieder':'Freunde')+' im System stehen wieder im Schatten.');refreshWin('astro')};
+{const _st=drawStar;drawStar=function(c,x,y,starR,R,g,s,v,t,k){_st(c,x,y,starR,R,g,s,v,t,k);const key=g+':'+s,m=MONU[key];if(!m||!monKnown(key))return;
+ const st=m.own?NV.dyson:m.st,og=m.own?'me':PLAYERS[m.o].g,col=grpCol(og),r=Math.max(starR*2.1,6),on=m.own?'Kommandant Vael':PLAYERS[m.o].n,nm=st>=5?'DYSON-SPHÄRE':'DYSON-SCHWARM';
+ if(!m.own)dysonStar(c,x,y,r,st,t);
+ if(R<=40){/* von weitem: ein Zeichen in der Farbe des Besitzers */
+  c.save();c.strokeStyle=col;c.lineWidth=1.5;c.beginPath();c.arc(x,y,r+4,-.6,1);c.stroke();c.beginPath();c.arc(x,y,r+4,2.55,4.15);c.stroke();c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=1;const yy=y-r-9;c.beginPath();c.moveTo(x,yy-5);c.lineTo(x+4,yy);c.lineTo(x,yy+5);c.lineTo(x-4,yy);c.closePath();c.fill();c.stroke();
+  if(k>=2.4&&!m.own){c.font='500 11px "EB Garamond",serif';c.textAlign='center';c.fillStyle=col;c.fillText('Monument',x,yy-9)}c.restore();
+  hits.push(m.own?{t:'astro',x,y:yy,r:9,pri:3}:{t:'lex',q:'Monumente',x,y:yy,r:9,pri:3});return}
+ /* im System: die Ströme */
+ c.save();c.lineCap='round';(BYSYS[key]||[]).forEach((pl,pi)=>{const q=plScreen(pl),role=dyRole(m,pl),dx=q.x-x,dy=q.y-y,d=Math.hypot(dx,dy)||1;if(d<r+8)return;const ux=dx/d,uy=dy/d,x0=x+ux*(r+3),y0=y+uy*(r+3),x1=q.x-ux*(q.pr+4),y1=q.y-uy*(q.pr+4),bx=(x0+x1)/2-uy*d*.12,by=(y0+y1)/2+ux*d*.12,mx=.25*x0+.5*bx+.25*x1,my=.25*y0+.5*by+.25*y1;
+   if(role){const pc=role==='own'?col:grpCol(role);c.strokeStyle=pc;c.globalAlpha=.16;c.lineWidth=2+st*.5;c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(bx,by,x1,y1);c.stroke();
+    c.globalAlpha=.95;c.lineWidth=1.6+st*.3;c.setLineDash([.1,9+(pi%3)]);c.lineDashOffset=S.anim?-t*(20+pi*2):0;c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(bx,by,x1,y1);c.stroke();c.setLineDash([]);
+    if(R>110){c.globalAlpha=1;c.font='600 12px "EB Garamond",serif';c.textAlign='center';c.fillStyle=pc;c.fillText('+'+st*20+' % Energie',q.x,q.y-q.pr*1.75-24)}}
+   else if(m.own||R>110){c.globalAlpha=.5;c.strokeStyle='#8f8f98';c.lineWidth=1;c.setLineDash([2,6]);c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(bx,by,x1,y1);c.stroke();c.setLineDash([]);c.globalAlpha=.9;c.strokeStyle='#c07a6a';c.lineWidth=1.5;c.beginPath();c.moveTo(mx-4,my-4);c.lineTo(mx+4,my+4);c.moveTo(mx+4,my-4);c.lineTo(mx-4,my+4);c.stroke();
+    if(R>110){c.font='500 12px "EB Garamond",serif';c.textAlign='center';c.fillStyle='#c79a8c';c.fillText('im Schatten · −'+st*8+' % Solar',q.x,q.y-q.pr*1.75-24)}}});
+ c.restore();
+ if(R>60){c.textAlign='center';c.font='600 11px Cinzel,serif';c.fillStyle=col;const ly=y-r*1.9-(NV.phage&&m.own?30:12);c.fillText(nm+' · STUFE '+st+' VON 5',x,ly);c.font='400 12px "EB Garamond",serif';c.fillStyle='#cdbf9f';c.fillText(m.own?'Dein Monument · einzigartig in diesem System':on+' · Monument · dauerhaft bekannt',x,ly+14);
+  hits.push(m.own?{t:'astro',x,y:ly+4,r:60,pri:3}:{t:'lex',q:'Monumente',x,y:ly+4,r:60,pri:3})}}}
+ARTS.push(['Monumente','Monumente wie der Dyson-Schwarm sind auf der Karte sichtbar und einzigartig: Wo eines steht, kann kein zweites entstehen [V]. Fremde Monumente siehst du erst, wenn du das System ausgespäht hast. Danach bleibt das Wissen, denn ein Monument verschwindet nicht einfach. Die Ströme zeigen, wohin der Ertrag fließt: zu den Welten des Besitzers und zu denen, für die er ihn freigibt, etwa Gilde oder Freunde. Wer leer ausgeht, steht im Schatten. Ein Monument ist ein Grund zu kämpfen: Wer das System erobert, erobert es mit.']);
+ARTS.push(['Wissen altert','Was du über andere weißt, hat drei Arten [V]. Dauerhaft: Planet, Besitzer und Monumente bleiben bekannt. Langsam: Ausbau und Verteidigung sind einen Tag frisch und verblassen über neun Tage. Flüchtig: Flotten und Vorräte sind zwei Stunden frisch, nach einem Tag wertlos. Die Karte zeigt es mit drei Zeichen am Planeten: grün ist frisch, bernstein altert, grau ist veraltet. Verblasste Flotten sind ein Stand von früher, kein Versprechen.']);
+
+/* ---- Wissen altert ---- */
+const KN={ff:2,fd:24,sf:24,sd:216};
+function fleetF(h){return h===null?0:h<=KN.ff?1:h>=KN.fd?0:1-(h-KN.ff)/(KN.fd-KN.ff)*.8}
+function slowF(h){return h===null?0:h<=KN.sf?1:Math.max(.3,1-(h-KN.sf)/(KN.sd-KN.sf)*.7)}
+function ageTxt(h){return h<48?h+' h':Math.round(h/24)+' Tagen'}
+function knowLine(h){return fleetF(h)>0?'Flotte laut Bericht vor '+ageTxt(h)+(h>KN.ff?' · altert':' · frisch'):'Flotte unbekannt · Bericht vor '+ageTxt(h)+' ist dafür zu alt'}
+const KNC={f:'#7fd67f',a:'#e0a23a',d:'#85858e'};
+function knowSt(h){return['f',h<=KN.sf?'f':'a',h<=KN.ff?'f':h<KN.fd?'a':'d']}
+function knowPips(c,x,y,h){const s=knowSt(h);c.save();c.lineWidth=1.2;[-11,0,11].forEach((dx,i)=>{const st=s[i],X=x+dx;c.fillStyle=KNC[st];c.strokeStyle=st==='d'?KNC.d:'rgba(0,0,0,.7)';c.beginPath();if(i===0){c.moveTo(X,y-4.5);c.lineTo(X+4.5,y);c.lineTo(X,y+4.5);c.lineTo(X-4.5,y)}else if(i===1)c.rect(X-3.6,y-3.6,7.2,7.2);else{c.moveTo(X,y-4.5);c.lineTo(X+4.6,y+3.8);c.lineTo(X-4.6,y+3.8)}c.closePath();if(st!=='d')c.fill();c.stroke()});c.restore();hits.push({t:'lex',q:'Wissen altert',x,y,r:17,pri:3})}
+function knowChips(h){const s=knowSt(h),w={f:'frisch',a:'altert',d:'veraltet'};return 'Bericht vor '+ageTxt(h)+`<div class="knrow"><span class="kn f" ${tip('Dauerhaft','Planet, Besitzer und Monumente bleiben bekannt.')}>◆ Bestand</span><span class="kn ${s[1]}" ${tip('Langsam: '+w[s[1]],'Ausbau und Verteidigung: einen Tag frisch, verblasst über neun Tage [V].')}>■ Ausbau ${w[s[1]]}</span><span class="kn ${s[2]}" ${tip('Flüchtig: '+w[s[2]],'Flotten und Vorräte: zwei Stunden frisch, nach einem Tag wertlos [V].')}>▲ Flotte ${w[s[2]]}</span></div>`}
+{const _dd=drawDefense;drawDefense=function(c,px,py,pr,pl,own,wo,rep,t){if(!own&&rep!==null&&rep>KN.sf){c.save();c.globalAlpha*=slowF(rep);_dd(c,px,py,pr,pl,own,wo,rep,t);c.restore()}else _dd(c,px,py,pr,pl,own,wo,rep,t)}}
+{const _rl=renderLegend;renderLegend=function(){_rl();if(NV.stage<4&&!NV.showAll)return;const b=$('#legend .lg-b');if(!b)return;const pip=(k,l)=>`<div class="lg"><svg width="16" height="16"><rect x="4" y="4" width="8" height="8" fill="${k==='d'?'none':KNC[k]}" stroke="${k==='d'?KNC.d:'rgba(0,0,0,.6)'}"/></svg><span>${l}</span></div>`;b.insertAdjacentHTML('beforeend',pip('f','Wissen frisch')+pip('a','Wissen altert')+pip('d','Wissen veraltet'))}}
+/* Beispiele für die Studie: ein halber Tag alt (Flotte altert), vier Tage alt (Flotte wertlos, Ausbau verblasst) */
+S.reports.push({id:'r5',kind:'Auspex',title:'Auspex-Bericht Welt 1-26-5',sub:'',pl:'1:26:5',t:-14*3600},{id:'r6',kind:'Auspex',title:'Auspex-Bericht Eisenfuß',sub:'',pl:'1:29:3',t:-4*86400});S.scout['1:26']=1;
+Object.keys(MONU).forEach(k=>monKnown(k));MONREADY=true;

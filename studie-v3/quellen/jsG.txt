@@ -1,0 +1,145 @@
+
+/* ====== Landangriff: Belagerung und rundenbasierter Bodenkampf auf Hexfeld (#155, Alpha) ====== */
+const SGW=8,SGH=7;
+const SGT={o:'Ebene',b:'Bunker',r:'Ruine',k:'Krater',h:'Kommandohöhe',g:'Generator',l:'Landezone',z:'Lazarett',n:'Minenfeld',t:'Sensorturm',e:'Energiezaun',s:'Rohstofflager',x:'Strahlung'};
+const SGFX={o:'Keine Wirkung.',b:'Verteidiger −25 % erlittener Schaden. Der Verteidiger startet dort.',r:'Deckung: Fernkampf trifft nur zu 80 %.',k:'Unpassierbar.',h:'Wer sie hält, darf den Orbitalschlag rufen.',g:'Wer ihn hält: +1 Befehlspunkt je Runde, der Energiezaun fällt, EMP möglich.',l:'Startzone des Angreifers.',z:'Einheiten, die dort die Runde beenden, heilen 15 Lebenspunkte.',n:'Verborgen für den Angreifer: 25 Schaden beim Betreten. Der Sensorturm deckt sie auf.',t:'Wer ihn hält, deckt alle Minen auf.',e:'Der Angreifer kommt nicht durch, bis Generator gehalten oder EMP.',s:'Wer es am Rundenende hält, gewinnt Beute (Angreifer 600, Verteidiger 500 Einkommen).',x:'8 Schaden je Runde für jede Einheit dort.'};
+const SGFILL={o:'#241a12',b:'#4a3418',r:'#3a3028',k:'#0a0806',h:'#3a3a18',g:'#18344a',l:'#14301c',z:'#173a22',n:'#241a12',t:'#2a2f52',e:'#2a1850',s:'#3a3010',x:'#3a3a10'};
+const ABIL={orb:[2,'Orbitalschlag','flame'],air:[2,'Luftschlag','wings'],pod:[3,'Landungskapsel','userplus'],smoke:[1,'Rauchwand','eye'],emp:[2,'EMP','energy'],rush:[1,'Kampfrausch','swords'],race:[1,'','crown']};
+const sgNb=i=>{const x=i%SGW,y=Math.floor(i/SGW),o=y%2,d=[[o?1:0,-1],[1,0],[o?1:0,1],[o?0:-1,1],[-1,0],[o?0:-1,-1]];return d.map(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx<0||nx>=SGW||ny<0||ny>=SGH?-1:ny*SGW+nx}).filter(n=>n>=0)};
+const sgCube=c=>{const x=c%SGW,y=Math.floor(c/SGW),q=x-(y-(y&1))/2;return[q,y,-q-y]};
+const sgDist=(a,b)=>{const A=sgCube(a),B=sgCube(b);return Math.max(Math.abs(A[0]-B[0]),Math.abs(A[1]-B[1]),Math.abs(A[2]-B[2]))};
+const SGU={a:[['Sturmtrupp',60,14,1,3,'shield','s'],['Sturmtrupp',60,14,1,3,'shield','s'],['Plasma-Schütze',40,16,3,2,'flame','f'],['Servitor-Läufer',90,20,1,2,'cog','w'],['Kommandant',70,18,2,3,'crown','k']],
+ d:[['Miliz',40,10,1,2,'users','s'],['Miliz',40,10,1,2,'users','s'],['Bollwerk-Schütze',50,15,3,1,'swords','f'],['Bollwerk-Schütze',50,15,3,1,'swords','f'],['Wachgeschütz',80,18,4,0,'skull','w'],['Servitor-Techniker',45,8,1,2,'cog','r']]};
+const SGA=()=>S.sp&&S.sp.list?S.sp.list:SGU.a;
+const SGBASE=120;
+const sgStorm=()=>S.sg&&S.sg.round%6===0;
+const sgRg=u=>Math.max(1,u.rg-(sgStorm()?1:0));
+function sgStart(plKey){const pl=PLID[plKey]||PLID['1:29:7'],r=rng(plKey.length*31+pl.p),t=Array(SGW*SGH).fill('o');
+ for(let i=0;i<t.length;i++){const x=i%SGW,v=r();t[i]=x===0?'l':v<.09?'k':v<.2?'r':'o'}
+ const put=(a,c)=>a.forEach(i=>t[i]=c);
+ put([27],'h');put([29],'g');put([11],'t');put([44],'s');put([14],'z');put([10,42],'x');put([20,28,36],'n');put([22,38,31,13,45],'b');put([21,37],'e');
+ const apos=[0,8,16,24,32,40,48,1,9,17,25,33,41,49],dpos=[30,22,38,31,29,13],u=[];apos.forEach(i=>{if(t[i]==='k')t[i]='l'});
+ SGA().forEach((s,i)=>u.push({id:'a'+i,side:'a',n:s[0],hp:s[1],max:s[1],atk:s[2],rg:s[3],mv:s[4],ic:s[5],cl:s[6],pos:apos[i]}));
+ SGU.d.forEach((s,i)=>u.push({id:'d'+i,side:'d',n:s[0],hp:s[1],max:s[1],atk:s[2],rg:s[3],mv:s[4],ic:s[5],cl:s[6],pos:dpos[i]}));
+ S.sg={pl,plKey,t,u,round:1,max:48,supply:(S.sp?S.sp.supply:100),orbOk:!!(S.sp&&S.sp.orbOk),convoy:[],bp:2,infra:0,loot:0,dInc:0,plan:[],sel:null,abil:null,fence:true,reveal:false,smoke:[],mines:[20,28,36],log:['Landungstruppen sind gelandet. Die Verteidigung des Orbits ist zerstört.'],phase:3,over:null,t0:S.now,bank:0,pods:0,rev:[],deadline:S.now+SGBASE}}
+const sgAt=p=>S.sg.u.find(x=>x.hp>0&&x.pos===p);
+const sgDeadline=()=>{const g=S.sg;return g.t0+SGBASE+g.bank+10*g.plan.length};
+function sgVirt(){const m={};S.sg.u.forEach(x=>{if(x.hp>0)m[x.id]=x.pos});S.sg.plan.forEach(p=>{if(p.k==='move')m[p.u]=p.to});return m}
+function sgReach(id){const g=S.sg,u=g.u.find(x=>x.id===id),vm=sgVirt(),occ=new Set(Object.values(vm)),out=new Set(),start=vm[id],mv=u.mv+(g.plan.some(p=>p.k==='surge')?1:0),dug=g.plan.some(p=>p.k==='dig'&&p.u===id);const q=[[start,0]],seen=new Set([start]);
+ if(dug)return out;
+ while(q.length){const [c,d]=q.shift();if(d>=mv)continue;sgNb(c).forEach(n=>{if(seen.has(n)||g.t[n]==='k'||occ.has(n)||(g.t[n]==='e'&&g.fence&&u.side==='a'))return;seen.add(n);out.add(n);q.push([n,d+1])})}return out}
+function sgDmg(a,tg,tpos,fl){const g=S.sg;let m=1;if(g.t[tpos]==='b'&&tg.side==='d')m*=.75;if(g.t[tpos]==='r'&&a.rg>1)m*=.8;if(a.rg>1&&g.smoke.includes(tpos))m*=.5;if(a.side==='d')m*=1.15;if(fl.dug&&fl.dug.has(tg.id))m*=.75;if(fl.surge&&tg.side==='a')m*=1.2;if(fl.rush&&fl.rush.has(a.id))m*=1.5;return Math.round(a.atk*m*sgRps(a,tg))}
+function sgKill(tg,log,fl){if(tg.hp>0)return;if(tg.side==='d')S.sg.loot+=900;else{S.sg.dInc+=700;if(S.race==='ewige'){S.sg.rev.push({u:tg,pos:tg.pos,r:S.sg.round+1});}}}
+function sgHit(a,tg,log,fl){const d=sgDmg(a,tg,tg.pos,fl);tg.hp=Math.max(0,tg.hp-d);log.push(`${a.side==='a'?'Du':'Gegner'}: ${a.n} trifft ${tg.n} (−${d})${tg.hp<=0?', vernichtet':''}`);sgKill(tg,log,fl)}
+function sgCost(k){return ABIL[k][0]}
+function sgRun(){const g=S.sg;if(!g||g.over)return;const log=[],fl={dug:new Set(),surge:false,rush:new Set(),emp:false};
+ const storm=sgStorm();if(storm)log.push('Sandsturm: alle Reichweiten sinken um 1.');
+ const keep=Math.max(0,Math.min(120,sgDeadline()-S.now));
+ g.plan.forEach(p=>{const u=g.u.find(x=>x.id===p.u);
+  if(p.k==='move'){if(!u||u.hp<=0)return;if(!sgAt(p.to)&&g.t[p.to]!=='k'){u.pos=p.to;if(g.mines.includes(p.to)){g.mines=g.mines.filter(m=>m!==p.to);u.hp=Math.max(0,u.hp-25);log.push(`Du: ${u.n} tritt auf eine Mine (−25)${u.hp<=0?', vernichtet':''}`);if(g.t[p.to]==='n')g.t[p.to]='o'}}}
+  else if(p.k==='atk'){if(!u||u.hp<=0)return;const t=g.u.find(x=>x.id===p.t);if(t&&t.hp>0&&sgDist(u.pos,t.pos)<=sgRg(u))sgHit(u,t,log,fl)}
+  else if(p.k==='orb'){g.supply=Math.max(0,g.supply-10);if(g.round%5===0){log.push('Orbitalschlag prallt am Schildgenerator des Verteidigers ab.');return}g.u.filter(x=>x.hp>0&&sgDist(x.pos,p.to)<=1).forEach(x=>{x.hp=Math.max(0,x.hp-40);log.push(`Orbitalschlag trifft ${x.n} (−40)${x.hp<=0?', vernichtet':''}`);sgKill(x,log,fl)})}
+  else if(p.k==='air'){g.supply=Math.max(0,g.supply-8);const x=sgAt(p.to);if(x){x.hp=Math.max(0,x.hp-(g.round%2===0?18:35));log.push((g.round%2===0?'Flakfeuer des Verteidigers schwächt den Luftschlag. ':'')+`Luftschlag trifft ${x.n} (−${g.round%2===0?18:35})${x.hp<=0?', vernichtet':''}`);sgKill(x,log,fl)}else log.push('Luftschlag schlägt ins Leere.')}
+  else if(p.k==='pod'){g.supply=Math.max(0,g.supply-6);if(!sgAt(p.to)&&g.t[p.to]!=='k'){g.u.push({id:'p'+(++g.pods),side:'a',n:'Landungstrupp',hp:50,max:50,atk:13,rg:1,mv:3,ic:'shield',pos:p.to});log.push('Eine Landungskapsel setzt Verstärkung ab.')}}
+  else if(p.k==='smoke'){g.smoke=[p.to,...sgNb(p.to)];log.push('Rauchwand: Fernkampf gegen Einheiten im Rauch halbiert.')}
+  else if(p.k==='emp'){fl.emp=true;g.fence=false;log.push('EMP: Energiezaun und Wachgeschütz fallen für diese Runde aus.')}
+  else if(p.k==='rush'&&u&&u.hp>0){fl.rush.add(u.id);u.hp=Math.max(1,u.hp-15);log.push(`${u.n} geht in den Kampfrausch (−15, +50 % Schaden).`)}
+  else if(p.k==='dig'&&u&&u.hp>0){fl.dug.add(u.id);log.push(`${u.n} gräbt sich ein (−25 % Schaden, bewegt sich nicht).`)}
+  else if(p.k==='surge'){fl.surge=true;log.push('Schwarmwelle: +1 Bewegung, aber +20 % erlittener Schaden.')}});
+ g.u.filter(x=>x.hp>0&&x.side==='d').forEach(d=>{const as=g.u.filter(x=>x.hp>0&&x.side==='a');if(!as.length)return;
+  if(fl.emp&&d.n==='Wachgeschütz')return;
+  const near=()=>as.filter(a=>a.hp>0).sort((a,b)=>sgDist(d.pos,a.pos)-sgDist(d.pos,b.pos))[0];
+  let t=near();for(let s=0;s<d.mv&&t&&sgDist(d.pos,t.pos)>sgRg(d);s++){const nb=sgNb(d.pos).filter(n=>!sgAt(n)&&g.t[n]!=='k'&&g.t[n]!=='e').sort((a,b)=>sgDist(a,t.pos)-sgDist(b,t.pos))[0];if(nb!==undefined&&sgDist(nb,t.pos)<sgDist(d.pos,t.pos))d.pos=nb;else break}
+  if(t&&sgDist(d.pos,t.pos)<=sgRg(d))sgHit(d,t,log,fl)});
+ if(g.round%3===0){const free=[...Array(SGW*SGH).keys()].filter(i=>(i%SGW===2||i%SGW===3)&&g.t[i]==='o'&&!g.mines.includes(i)&&!sgAt(i));if(free.length){g.mines.push(free[(g.round*7)%free.length]);log.push('Der Verteidiger legt Minen (nicht sichtbar).')}}
+ if(g.round%4===0&&g.u.filter(x=>x.side==='d'&&x.hp>0).length<6){const sp=[22,38,31,13].find(i=>!sgAt(i));if(sp!==undefined){g.u.push({id:'m'+g.round,side:'d',n:'Miliz',hp:40,max:40,atk:10,rg:1,mv:2,ic:'users',pos:sp});log.push('Die Bevölkerung greift zu den Waffen: neue Miliz (der Verteidiger zahlt mit Produktion).')}}
+ if(g.round%6===5)log.push('Ein Sandsturm zieht auf (nächste Runde Reichweite −1).');
+ sgSupport(g,log);
+ /* Rundenende: Felder wirken */
+ g.u.filter(x=>x.hp>0).forEach(u=>{const f=g.t[u.pos];
+  if(f==='z'&&u.hp<u.max){u.hp=Math.min(u.max,u.hp+15);log.push(`${u.n} wird im Lazarett versorgt (+15).`)}
+  if(f==='x'){u.hp=Math.max(0,u.hp-8);log.push(`${u.n} nimmt Strahlung (−8)${u.hp<=0?', vernichtet':''}`);sgKill(u,log,fl)}
+  if(f==='s'){if(u.side==='a'){g.loot+=600}else{g.dInc+=500}}
+  if(f==='t'&&u.side==='a'&&!g.reveal){g.reveal=true;log.push('Der Sensorturm deckt alle Minen auf.')}
+  if(f==='g'&&u.side==='a'&&g.fence){g.fence=false;log.push('Der Generator ist unser: der Energiezaun fällt.')}});
+ g.rev=g.rev.filter(r=>{if(r.r>g.round)return true;if(!sgAt(r.pos)&&g.t[r.pos]!=='k'&&r.u.side==='a'){r.u.hp=Math.round(r.u.max/2);r.u.pos=r.pos;log.push(`Wiedererwachen: ${r.u.n} steht wieder auf.`)}return false});
+ if(!g.fence&&!g.u.some(x=>x.hp>0&&x.side==='a'&&g.t[x.pos]==='g')&&g.t.includes('e')&&false){}
+ const genHeld=g.u.some(x=>x.hp>0&&x.side==='a'&&g.t[x.pos]==='g');
+ g.plan=[];g.sel=null;g.abil=null;g.smoke=[];g.round++;g.supply=Math.max(0,g.supply-sgUpkeep());g.infra+=3;g.bp+=1+(genHeld?1:0);
+ sgConvoys(g,log);g.log=log.concat(g.log).slice(0,14);g.t0=S.now;g.bank=keep;g.deadline=sgDeadline();
+ const ad=g.u.filter(x=>x.side==='d'&&x.hp>0).length,aa=g.u.filter(x=>x.side==='a'&&x.hp>0).length;
+ if(!ad){g.over='won';g.phase=4;S.reports.unshift({id:'rs'+(++S.zid),kind:'Kampf',title:'Belagerung von '+g.pl.name+': Planet erobert',sub:'Bodenkampf nach '+g.round+' Runden gewonnen. Infrastruktur −'+g.infra+' %.',t:S.now,loss:.3,loot:g.loot,parts:[{name:ME.name,emb:ME.emb,sent:5,a:aa*400}]});toast('Der Planet '+g.pl.name+' ist erobert.');gainXp(400,'Planet erobert');lageDirty=true}
+ else if(!aa){g.over='lost';g.phase=4;toast('Die Landungstruppen sind vernichtet. Die Belagerung ist gebrochen.')}
+ else if(!g.supply){g.over='lost';g.phase=4;toast('Der Nachschub ist leer. Die Belagerung ist gebrochen.')}
+ else if(g.round>g.max){g.over='lost';g.phase=4}
+ refreshWin('siege')}
+function sgTimeout(){const g=S.sg;if(!g||g.over)return;toast('Zeit abgelaufen: Die geplanten Züge verfallen, die Einheiten halten Stellung.');g.plan=[];g.bp=Math.max(0,g.bp);sgRun()}
+function sgSurgeOn(){return S.sg.plan.some(p=>p.k==='surge')}
+function bSiegeBattle(){const g=S.sg;
+ if(!g)return `<p class="note" style="margin-top:0">Keine Belagerung aktiv. Sie beginnt, wenn die Verteidigung eines Planeten zerstört ist und du die Mission „Belagern“ mit Landungstruppen schickst (im Zielfenster eines fremden Planeten).</p><div class="actions" style="justify-content:flex-start"><button class="btn primary" data-sga="start">${ic('swords')}Beispiel: Belagerung von Eisenfall beginnen</button></div>`;
+ const vm=sgVirt(),sel=g.sel&&g.u.find(x=>x.id===g.sel),reach=sel&&!g.abil?sgReach(sel.id):new Set(),r0=34,hw=r0*Math.sqrt(3);
+ const cx=i=>hw*((i%SGW)+(Math.floor(i/SGW)%2?.5:0))+hw/2+8,cy=i=>r0*1.5*Math.floor(i/SGW)+r0+8;
+ const hp=i=>[30,90,150,210,270,330].map(a=>[cx(i)+r0*Math.cos(a*Math.PI/180),cy(i)+r0*Math.sin(a*Math.PI/180)].map(v=>v.toFixed(1)).join(',')).join(' ');
+ const shown=t=>t==='n'&&!g.reveal?'o':t;
+ let cells='';for(let i=0;i<SGW*SGH;i++){const t=shown(g.t[i]),mine=g.reveal&&g.mines.includes(i),can=reach.has(i),vmv=Object.entries(vm).find(([,p])=>p===i),tgt=sel&&vmv&&g.u.find(x=>x.id===vmv[0]).side==='d'&&sgDist(vm[sel.id],i)<=sgRg(sel);
+  const tgtAb=g.abil&&['orb','air','pod','smoke'].includes(g.abil);
+  cells+=`<g data-sgh="${i}" style="cursor:pointer"><polygon points="${hp(i)}" fill="${SGFILL[t]}" stroke="${can?'#f1d27a':tgt||tgtAb?'#ee7660':t==='e'&&g.fence?'#8a5aff':'#5a4630'}" stroke-width="${can||tgt?2.6:t==='e'&&g.fence?2:1}"><title>${SGT[t]}${mine?' (Mine)':''}: ${SGFX[t]}</title></polygon>${g.smoke.includes(i)?`<circle cx="${cx(i)}" cy="${cy(i)}" r="26" fill="#aaa" opacity=".25"/>`:''}${t==='o'&&!mine?'':`<text x="${cx(i)}" y="${cy(i)+r0-8}" text-anchor="middle" font-size="8" fill="#b9a982" font-family="Cinzel,serif">${(mine?'MINE':SGT[t]).toUpperCase()}</text>`}</g>`}
+ let units='';g.u.filter(u=>u.hp>0).forEach(u=>{const p=vm[u.id],col=u.side==='a'?'#4a8ae0':'#d85a46',ghost=p!==u.pos,dug=g.plan.some(q=>q.k==='dig'&&q.u===u.id);
+  units+=`<g data-sgu="${u.id}" style="cursor:pointer"><circle cx="${cx(p)}" cy="${cy(p)}" r="15" fill="${col}" stroke="${g.sel===u.id?'#fff':dug?'#c9b27a':'#000'}" stroke-width="${g.sel===u.id?3:dug?3:1.5}"/><use href="#i-${u.ic}" x="${cx(p)-8}" y="${cy(p)-8}" width="16" height="16" style="color:#fff"/><rect x="${cx(p)-14}" y="${cy(p)+16}" width="28" height="4" fill="#000"/><rect x="${cx(p)-14}" y="${cy(p)+16}" width="${28*u.hp/u.max}" height="4" fill="${u.side==='a'?'#9ccb76':'#f0a050'}"/><title>${u.n}, ${u.hp}/${u.max} HP</title></g>`});
+ {const pos={};g.u.forEach(x=>{if(x.hp>0)pos[x.id]=x.pos});const bd=(x,y,n,col)=>`<g><circle cx="${x}" cy="${y}" r="9" fill="#120c08" stroke="${col}" stroke-width="2"/><text x="${x}" y="${(+y+3.6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Cinzel,serif">${n}</text></g>`;
+  const ar=(a,b,col,mk,N)=>{const x1=cx(a),y1=cy(a),x2=cx(b),y2=cy(b),d=Math.hypot(x2-x1,y2-y1)||1,ux=(x2-x1)/d,uy=(y2-y1)/d;return `<line x1="${(x1+ux*16).toFixed(1)}" y1="${(y1+uy*16).toFixed(1)}" x2="${(x2-ux*18).toFixed(1)}" y2="${(y2-uy*18).toFixed(1)}" stroke="${col}" stroke-width="3" marker-end="url(#${mk})"/>`+bd(((x1+x2)/2).toFixed(1),((y1+y2)/2).toFixed(1),N,col)};
+  g.plan.forEach((p,n)=>{const N=n+1;
+   if(p.k==='move'&&pos[p.u]!==undefined){units+=ar(pos[p.u],p.to,'#6fb0ff','sgm',N);pos[p.u]=p.to}
+   else if(p.k==='atk'){const t=g.u.find(x=>x.id===p.t);if(t&&pos[p.u]!==undefined)units+=ar(pos[p.u],t.pos,'#ff6a55','sgr',N)}
+   else if(p.to!==undefined)units+=bd((cx(p.to)+16).toFixed(1),(cy(p.to)-16).toFixed(1),N,'#f1d27a');
+   else if(pos[p.u]!==undefined)units+=bd((cx(pos[p.u])+16).toFixed(1),(cy(pos[p.u])-16).toFixed(1),N,'#f1d27a')})}
+ g.plan.filter(p=>['orb','air','pod','smoke'].includes(p.k)).forEach(p=>{units+=`<circle cx="${cx(p.to)}" cy="${cy(p.to)}" r="${p.k==='pod'?10:24}" fill="none" stroke="${p.k==='pod'?'#4a8ae0':p.k==='smoke'?'#bbb':'#ee7660'}" stroke-width="2.5" stroke-dasharray="5 3"/>`});
+ const svg=`<svg viewBox="0 0 ${hw*SGW+hw/2+16} ${r0*1.5*SGH+r0*.6+16}" style="width:100%;background:radial-gradient(#201610,#090604);border:1px solid var(--frame)" role="img" aria-label="Schlachtfeld, Hexfeld"><defs><marker id="sgm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6fb0ff"/></marker><marker id="sgr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff6a55"/></marker></defs>${cells}${units}</svg>`;
+ const steps=['Orbit','Belagerung','Bodenkampf','Ergebnis'].map((n,i)=>`<span class="chip" style="${i+1===g.phase?'border-color:var(--gold-hi);color:#fff':'opacity:.55'}">${i+1} ${n}</span>`).join('');
+ const acts=sel?`<div class="card" style="margin-top:6px;padding:8px"><span class="slot" style="width:44px;height:44px">${ic(sel.ic)}</span><div style="flex:1"><b>${sel.n}</b><div class="note">${sel.hp}/${sel.max} HP · Angriff ${sel.atk} · Reichweite ${sgRg(sel)} · Bewegung ${sel.mv+(sgSurgeOn()?1:0)}</div><div class="note">${sgClassNote(sel)}</div><div class="note">Leuchtende Felder: Bewegung. Gegner in Reichweite anklicken: Angriff planen.</div></div></div>`:'<p class="note">Wähle eine eigene (blaue) Einheit.</p>';
+ const onHex=(t)=>g.u.some(x=>x.hp>0&&x.side==='a'&&vm[x.id]===g.t.indexOf(t));
+ const raceN={imperium:['Bollwerk','Die gewählte Einheit gräbt sich ein: −25 % Schaden, bewegt sich nicht.'],ewige:['Wiedererwachen','Passiv: vernichtete Einheiten stehen nach 1 Runde mit halber Gesundheit wieder auf.'],brut:['Schwarmwelle','Alle Einheiten +1 Bewegung, aber +20 % erlittener Schaden.']}[S.race]||['Bollwerk',''];
+ const ok={orb:g.orbOk&&g.bp>=(onHex('h')?1:2),air:g.bp>=2,pod:g.bp>=3,smoke:g.bp>=1,emp:g.bp>=2&&onHex('g'),rush:g.bp>=1&&!!sel,race:S.race==='ewige'?false:(S.race==='brut'?g.bp>=1&&!sgSurgeOn():g.bp>=1&&!!sel)};
+ const why={orb:g.orbOk?'Forschung und Kampfschiff im Orbit sind da. 2 Befehlspunkte (1, wenn eine eigene Einheit die Kommandohöhe hält und das Ziel markiert). Trifft ein Feld und seine Nachbarn, auch eigene. Kostet 10 Nachschub. Jede 5. Runde fängt der Schildgenerator des Verteidigers den Schlag ab.':'Gesperrt: braucht die Forschung Orbitale Artillerie und ein Kampfschiff (Kathedralschiff oder größer) im Orbit. Beides wählst du vor dem Anflug.',air:'2 Befehlspunkte, 8 Nachschub. Bomber im Orbit treffen ein Feld für 35 Schaden.',pod:'3 Befehlspunkte, 6 Nachschub. Setzt eine Verstärkung auf ein freies Feld ab.',smoke:'1 Befehlspunkt. Fernkampf gegen Einheiten im Rauch wird halbiert.',emp:'Braucht eine Einheit auf dem Generator und 2 Befehlspunkte. Zaun und Wachgeschütz fallen für die Runde aus.',rush:'1 Befehlspunkt, braucht eine gewählte Einheit. +50 % Schaden, dafür −15 Lebenspunkte.',race:raceN[1]};
+ const ab=['orb','air','pod','smoke','emp','rush'].map(k=>`<button class="btn small ${g.abil===k?'primary':''}" data-sga="ab:${k}" ${dis(ok[k],why[k]||'Gerade nicht bereit.')} ${tip(ABIL[k][1]+' ('+ABIL[k][0]+' BP)',why[k])}>${ic(ABIL[k][2])}${ABIL[k][1]}</button>`).join('')+`<button class="btn small" data-sga="ab:race" ${dis(ok.race,'Die Rassenfähigkeit lädt noch.')} ${tip(raceN[0]+' (Rassenfähigkeit)',why.race)}>${ic('crown')}${raceN[0]}</button>`;
+ const q=g.plan.map((p,i)=>{const u=g.u.find(x=>x.id===p.u),t=p.t&&g.u.find(x=>x.id===p.t);const txt={move:()=>u.n+' zieht',atk:()=>u.n+' greift '+t.n+' an',orb:()=>'Orbitalschlag',air:()=>'Luftschlag',pod:()=>'Landungskapsel',smoke:()=>'Rauchwand',emp:()=>'EMP',rush:()=>u.n+': Kampfrausch',dig:()=>u.n+' gräbt sich ein',surge:()=>'Schwarmwelle'}[p.k]();return `<div class="te" style="cursor:default;grid-template-columns:auto 1fr"><span>${i+1}.</span><b>${txt}</b></div>`}).join('')||'<p class="note">Noch keine Züge geplant. Geplante Züge erscheinen als nummerierte Pfeile auf dem Feld (blau: Bewegung, rot: Angriff, gold: Fähigkeit).</p>';
+ const lg=Object.keys(SGT).filter(k=>k!=='o'&&k!=='k').map(k=>`<div class="sflg"><i style="background:${SGFILL[k]};border:1px solid #6a5636"></i><div><b>${SGT[k]}</b><small>${SGFX[k]}</small></div></div>`).join('');
+ return `<div class="chips" style="margin-bottom:8px">${steps}</div>
+ <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px" class="wgrid"><div>${svg}
+  <div class="note" style="margin-top:4px">${g.over?'':'Der Verteidiger ist im Vorteil (+15 % Schaden). '}Runde ${g.round} von ${g.max}${sgStorm()?' · <b style="color:var(--red)">Sandsturm: Reichweite −1</b>':''}.</div>
+  <details style="margin-top:6px"><summary style="cursor:pointer;color:var(--gold-hi)">Felder und ihre Wirkung</summary>${lg}</details><details style="margin-top:6px"><summary style="cursor:pointer;color:var(--gold-hi)">Einheiten, Gegenspiel und Verteidiger-Fähigkeiten</summary>${sgInfo()}</details></div>
+ <div><dl class="kv"><dt>Planet</dt><dd>${esc(g.pl.name)}</dd><dt>Nachschub</dt><dd><div class="pbar ${g.supply<30?'danger':''}"><i style="width:${g.supply}%"></i></div></dd><dt>Infrastruktur</dt><dd class="${g.infra?'late':''}">−${g.infra} %</dd><dt>Befehlspunkte</dt><dd>${g.bp}</dd><dt>Zug läuft noch</dt><dd><b data-t="${sgDeadline()}">${fmt(sgDeadline()-S.now)}</b></dd><dt>Beute</dt><dd>${nf(g.loot)}</dd><dt>Verteidiger gewinnt</dt><dd>${nf(g.dInc)}</dd></dl>
+  <p class="note" style="margin:2px 0 6px">Zeitbank: 1 h je Zug (Zeitraffer 2 min), jeder geplante Zug gibt +10 s, übrige Zeit bleibt erhalten. Läuft sie ab, verfallen die Züge.</p>
+  ${g.over?'':`<div class="actions" style="justify-content:flex-start;margin:6px 0 8px;flex-wrap:wrap"><button class="btn primary" data-sga="run">${ic('play')}Züge ausführen</button><button class="btn small" data-sga="undo" ${dis(g.plan.length,'Noch kein Zug geplant.')}>Letzten Zug zurück</button><button class="btn small" data-sga="supply" ${tip('Nachschub senden','Konvoi mit Lastbarke: +30 % Nachschub, kostet 3.000 Promethium und 1.200 Psikristall, kommt in 2 Runden an und kann von den Sondenschiffen des Verteidigers abgefangen werden.')}>${ic('fleet')}Nachschub</button><button class="btn small" data-sga="giveup">Abziehen</button></div>`}
+  ${g.over?`<div class="card" style="margin-top:8px"><b style="color:${g.over==='won'?'var(--green)':'var(--red)'}">${g.over==='won'?'Planet erobert':'Belagerung gebrochen'}</b></div><div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn" data-sga="start">Neue Belagerung (Beispiel)</button></div>`:`${acts}
+  <h3 class="sec" style="margin-top:8px">FÄHIGKEITEN</h3><div class="actions" style="justify-content:flex-start;margin:4px 0 8px;flex-wrap:wrap">${ab}</div>
+  <h3 class="sec" style="margin-top:4px">PLAN (${g.plan.length} von 10)</h3>${q}`}
+  <h3 class="sec">VERLAUF</h3><div class="note" style="max-height:130px;overflow:auto">${g.log.map(esc).join('<br>')}</div></div></div>
+ <p class="note">Studie [V]: Werte, Gelände und Gegner-KI sind Beispiele. Der Server rechnet jeden Zug, der Browser plant nur. Bis zu 10 Züge im Voraus, höchstens 1 h zwischen den Zügen, höchstens 2 Tage Belagerung. Offen aus #155: abwechselnd oder gleichzeitig ziehen (S1), Verteidiger-Sicht, Schaden an den Gebäuden des Planeten.</p>`}
+WT.siege={ic:'swords',w:980,h:720,title:()=>'Belagerung'};
+document.addEventListener('click',e=>{const g=S.sg;
+ const a=e.target.closest('[data-sga]');if(a){const k=a.dataset.sga;
+  if(k==='start'){sgPrep('1:29:7');openWin('siege',{});refreshWin('siege')}
+  else if(!g)return;
+  else if(k==='run')sgRun();
+  else if(k==='undo'){const p=g.plan.pop();if(p&&ABIL[p.k])g.bp+=ABIL[p.k][0];if(p&&(p.k==='dig'||p.k==='surge'))g.bp+=1;refreshWin('siege')}
+  else if(k==='supply')sgConvoySend()
+  else if(k==='giveup'){g.over='lost';g.phase=4;refreshWin('siege')}
+  else if(k.startsWith('ab:')){const ab=k.slice(3);if(g.plan.length>=10){toast('Höchstens 10 Züge im Voraus.');return}
+   if(['orb','air','pod','smoke'].includes(ab)){g.abil=g.abil===ab?null:ab;refreshWin('siege')}
+   else if(ab==='emp'){g.bp-=2;g.plan.push({k:'emp',u:g.sel||'a0'});refreshWin('siege')}
+   else if(ab==='rush'){if(!g.sel)return;g.bp-=1;g.plan.push({k:'rush',u:g.sel});refreshWin('siege')}
+   else if(ab==='race'){if(S.race==='brut'){g.bp-=1;g.plan.push({k:'surge',u:'a0'})}else if(S.race!=='ewige'){if(!g.sel)return;g.bp-=1;g.plan.push({k:'dig',u:g.sel})}refreshWin('siege')}}
+  return}
+ if(!g||g.over)return;
+ const u=e.target.closest('[data-sgu]'),h=e.target.closest('[data-sgh]');
+ if(u){const x=g.u.find(y=>y.id===u.dataset.sgu);if(!x)return;
+  if(g.abil&&['orb','air'].includes(g.abil)&&g.plan.length<10){g.bp-=sgCost(g.abil);g.plan.push({k:g.abil,u:g.sel||'a0',to:x.pos});g.abil=null;refreshWin('siege');return}
+  if(x.side==='a'){g.sel=x.id;g.abil=null;refreshWin('siege');return}
+  if(g.sel&&g.plan.length<10){const s=g.u.find(y=>y.id===g.sel),vm=sgVirt();if(sgDist(vm[s.id],x.pos)<=sgRg(s)){g.plan.push({k:'atk',u:s.id,t:x.id});refreshWin('siege')}else toast('Außer Reichweite. Zuerst näher heranziehen.');return}}
+ if(h){const i=+h.dataset.sgh;
+  if(g.abil&&g.plan.length<10){if(['orb','air','smoke'].includes(g.abil)||(g.abil==='pod'&&!sgAt(i)&&g.t[i]!=='k')){g.bp-=sgCost(g.abil);g.plan.push({k:g.abil,u:g.sel||'a0',to:i});g.abil=null;refreshWin('siege')}else toast('Dort geht das nicht.');return}
+  const tgt=g.u.find(y=>y.hp>0&&y.pos===i);if(tgt&&tgt.side==='d'){return}
+  if(g.sel&&g.plan.length<10&&sgReach(g.sel).has(i)){g.plan.push({k:'move',u:g.sel,to:i});refreshWin('siege')}}},true);
+CP.siege.r=(sp)=>{const g=S.sg;if(!g)return `<p class="note" style="margin-top:0">Keine Belagerung aktiv. Sie beginnt mit der Mission „Belagern“ auf einen Planeten ohne Verteidigung.</p><button class="btn small" data-sga="start">Beispiel starten</button>`;
+ return `<div class="card" style="padding:8px"><span>${ic('shield')}</span><div style="flex:1"><b style="font-family:var(--head);font-size:13px">Belagerung ${esc(g.pl.name)}</b><div class="note">${g.over?(g.over==='won'?'Planet erobert':'Belagerung gebrochen'):'Runde '+g.round+' von '+g.max+' · Nachschub '+g.supply+' %'}</div></div><button class="btn small primary" data-do="siege">${g.over?'Ansehen':'Zum Zug'}</button></div>${sp===2?`<div class="pbar ${g.supply<30?'danger':''}"><i style="width:${g.supply}%"></i></div><p class="note">Infrastruktur −${g.infra} %, ${g.u.filter(x=>x.side==='a'&&x.hp>0).length} eigene Einheiten, ${g.u.filter(x=>x.side==='d'&&x.hp>0).length} Gegner.${g.over?'':' Zug läuft noch <b data-t="'+sgDeadline()+'">'+fmt(sgDeadline()-S.now)+'</b>.'}</p>`:''}`};

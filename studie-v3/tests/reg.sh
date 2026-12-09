@@ -1,0 +1,4 @@
+cd /tmp
+run(){ n=$1; shift; timeout -k 2 $1 node $2.js $3 > reg_$n.out 2>&1; echo "$n exit $? : $(tail -2 reg_$n.out | tr '\n' ' ' | cut -c1-260)"; }
+run dtd 150 dt d; run dtm 150 dt m; run hsd 150 hs d; run hsm 150 hs m; run wn 150 wn; run wzd 150 wz d; run wrd 150 wr d; run wrm 150 wr m; run pfd 150 pf d; run rc 150 rc; run ib 150 ib; run au 150 au; run n1m 150 n1 m; run u1m 150 u1 m; run play 200 play; run lkd 150 lk d; run ort 150 ort; run z35 150 z35 d; run a1m 200 a1 m
+echo ALLDONE

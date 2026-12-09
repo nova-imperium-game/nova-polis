@@ -1,0 +1,180 @@
+/* ===== Sternentypen, Galaxientypen, Orte im Leerraum und riskante Passagen. Alles Vorschlag [V]. ===== */
+const STYPE={
+ gelb:{n:'Gelbe Sonne',col:'255,215,150',core:'#ffe9b8',sz:1,plus:'Ausgewogen: keine Abzüge, volle Felderzahl.',minus:'Kein besonderer Bonus.'},
+ zwilling:{n:'Zwillingsstern',col:'255,205,140',core:'#fff0c8',sz:.8,plus:'+25 % Energie aus Sonnenkathedralen, zwei Sonnen scheinen fast immer.',minus:'Auspex-Berichte über Welten hier altern doppelt so schnell (Strahlung).'},
+ rot:{n:'Roter Zwerg',col:'255,140,100',core:'#ffb090',sz:.7,plus:'+15 % Psikristall, Bauzeit −10 %: ein ruhiger, langlebiger Stern.',minus:'−15 % Energie.'},
+ kalt:{n:'Kalter Riese',col:'255,110,70',core:'#ff9a6a',sz:1.7,plus:'+25 % Promethium, Gasriesen auf jeder Position ab 6.',minus:'−20 % Energie, innere Positionen 1 bis 3 sind verschluckt.'},
+ blau:{n:'Blauer Riese',col:'150,190,255',core:'#dbe8ff',sz:1.45,plus:'+40 % Energie, +10 % Adamant.',minus:'Harte Strahlung: Schilde der Verteidigung −10 %.'},
+ weiss:{n:'Weißer Zwerg',col:'235,240,255',core:'#ffffff',sz:.5,plus:'+15 % Forschung im Scholarium: der Sternenrest ist ein Labor.',minus:'Nur die Positionen 1 bis 8 sind besiedelbar.'},
+ pulsar:{n:'Pulsar',col:'150,255,235',core:'#e8fffb',sz:.55,plus:'+25 % Forschung. Pulsarwind: Flüge vom Pulsar weg sind 15 % schneller. Als Navigationsfeuer lässt er Verbände sekundengenau eintreffen.',minus:'Flüge zum Pulsar hin sind 15 % langsamer. Schilde der Verteidigung −20 %.'},
+ nebel:{n:'Protostern im Nebel',col:'200,140,255',core:'#e8c8ff',sz:1.05,plus:'Flotten im System sind für Auspex und Phalanx unsichtbar: ein Versteck.',minus:'Flüge in dieses System und aus ihm heraus dauern 20 % länger.'}};
+const SFIX={'1:27':'gelb','1:28':'zwilling','1:29':'kalt','1:24':'pulsar','1:31':'blau','1:22':'nebel','1:18':'weiss','1:33':'rot','1:26':'rot','1:30':'zwilling'};
+const SMIX={1:['gelb','gelb','gelb','rot','rot','zwilling','blau','kalt','weiss','pulsar','nebel','gelb'],2:['blau','blau','nebel','nebel','nebel','zwilling','gelb','gelb','rot','blau'],3:['rot','rot','rot','weiss','weiss','kalt','kalt','pulsar','pulsar','gelb']};
+const stypeOf=(g,s)=>SFIX[g+':'+s]||SMIX[g][Math.floor(hash(g,s,9)*SMIX[g].length)%SMIX[g].length];
+const GTYPE={1:{n:'Spiralgalaxie',sub:'deine Heimat',plus:'Alle Sternentypen kommen vor. Der Kern ist dicht, die Arme sind ruhig.',minus:'Keine Besonderheit.'},
+ 2:{n:'Irreguläre Zwerggalaxie',sub:'jung, voller Nebel',plus:'Junge Sterne: viele Blaue Riesen und Nebel. Viel Energie und gute Verstecke.',minus:'Kaum alte Sterne, also wenig Forschungsboni.'},
+ 3:{n:'Elliptische Galaxie',sub:'alt und still',plus:'Alte Sterne: Rote Zwerge, Weiße Zwerge, Pulsare. Viel Forschung und Psikristall.',minus:'Kaum Gas: wenige Kalte Riesen, Promethium ist knapp.'}};
+/* Stern zeichnen: Typ ist schon aus der Ferne an Farbe, Größe und Form erkennbar, auch im Nebel des Krieges */
+function drawStar(c,x,y,starR,R,g,s,v,t,k){const T=STYPE[stypeOf(g,s)],hid=v==='hidden',al=hid?.45:1,tp=stypeOf(g,s),sr=Math.max(1.6,starR*T.sz),an=S.anim?t:0;
+ if(tp==='nebel'&&k>=.9){const gr=c.createRadialGradient(x,y,0,x,y,sr*7);gr.addColorStop(0,`rgba(190,120,255,${.28*al})`);gr.addColorStop(.5,`rgba(120,90,220,${.12*al})`);gr.addColorStop(1,'rgba(120,90,220,0)');c.fillStyle=gr;c.beginPath();c.ellipse(x,y,sr*7,sr*5,.5,0,7);c.fill()}
+ if(tp==='pulsar'&&k>=1.4){const a=an*2.6+s,L=Math.min(260,sr*11+14);c.save();c.translate(x,y);c.rotate(a);for(const d of[1,-1]){const gr=c.createLinearGradient(0,0,d*L,0);gr.addColorStop(0,`rgba(${T.col},${.7*al})`);gr.addColorStop(1,`rgba(${T.col},0)`);c.fillStyle=gr;c.beginPath();c.moveTo(0,0);c.lineTo(d*L,-L*.07);c.lineTo(d*L,L*.07);c.closePath();c.fill()}c.restore()}
+ const cores=tp==='zwilling'?[[Math.cos(an*.9+s)*sr*1.25,Math.sin(an*.9+s)*sr*.7,1],[-Math.cos(an*.9+s)*sr*1.25,-Math.sin(an*.9+s)*sr*.7,.72]]:[[0,0,1]];
+ cores.forEach(([dx,dy,f],ci)=>{const rr=sr*f,col=ci?'255,150,110':T.col;
+  if(k>=.9){const grd=c.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,rr*3.2);grd.addColorStop(0,`rgba(${col},${.95*al})`);grd.addColorStop(.35,`rgba(${col},${.3*al})`);grd.addColorStop(1,`rgba(${col},0)`);c.fillStyle=grd;c.beginPath();c.arc(x+dx,y+dy,rr*3.2,0,7);c.fill()}
+  c.globalAlpha=hid?.6:1;c.fillStyle=ci?'#ffc4a0':T.core;c.beginPath();c.arc(x+dx,y+dy,Math.min(rr,R*.1*T.sz+2),0,7);c.fill();c.globalAlpha=1});
+ if(k>5&&R<500){c.textAlign='center';c.font='500 11px "EB Garamond",serif';c.fillStyle=`rgba(${T.col},${hid?.6:.9})`;c.fillText(T.n,x,y+starR+34);hits.push({t:'lex',q:'Systemtypen',x,y:y+starR+31,r:16,pri:2})}}
+/* Orte im Leerraum */
+const SITES=[
+ {id:'schlund',n:'Der Schlund',kind:'Schwarzes Loch',x:590,y:-283,r:24},
+ {id:'strom',n:'Dunkle-Materie-Strom',kind:'Dunkle Materie',x:640,y:5,r:20},
+ {id:'sn',n:'Aschenkrone',kind:'Supernova-Überrest',x:215,y:-560,r:26},
+ {id:'kern1',n:'Kern von Galaxie 1',kind:'Galaktischer Kern',x:0,y:0,r:5,core:1},{id:'kern2',n:'Kern von Galaxie 2',kind:'Galaktischer Kern',x:1250,y:170,r:5,core:2},{id:'kern3',n:'Kern von Galaxie 3',kind:'Galaktischer Kern',x:520,y:-1020,r:5,core:3}];
+const SITE=Object.fromEntries(SITES.map(s=>[s.id,s]));
+function drawHoleSimple(c,x,y,R,t,al){c.save();c.translate(x,y);c.globalAlpha=al;const gl=c.createRadialGradient(0,0,R,0,0,R*4.5);gl.addColorStop(0,'rgba(255,150,60,.35)');gl.addColorStop(1,'rgba(255,150,60,0)');c.fillStyle=gl;c.beginPath();c.arc(0,0,R*4.5,0,7);c.fill();
+ c.rotate(-.35);const disk=(a0,a1)=>{c.lineWidth=R*.55;c.strokeStyle='rgba(255,170,80,.85)';c.beginPath();c.ellipse(0,0,R*2.3,R*.62,0,a0,a1);c.stroke()};
+ disk(Math.PI,2*Math.PI);c.fillStyle='#000';c.beginPath();c.arc(0,0,R,0,7);c.fill();disk(0,Math.PI);c.restore()}
+/* ===== Schwarzes Loch, gerechnet statt gemalt =====
+   Für jeden Bildpunkt läuft ein Lichtstrahl rückwärts durch die Raumzeit um das Loch (Schwarzschild-Metrik, Bahngleichung u'' + u = 3/2·rs·u²).
+   Trifft er die dünne Gasscheibe, leuchtet der Punkt. Daraus entstehen von selbst: der Schatten (2,6 Schwarzschild-Radien), der Bogen der Scheibenrückseite über und
+   unter dem Loch, der dünne Photonenring und die helle Seite, auf der das Gas auf uns zu rast (Doppler-Effekt). Gerechnet wird einmal, in kleinen Portionen. */
+const BH={w:384,h:232,s:14.2,el:.17,rin:3,rout:11.5,row:0,ready:false,last:-9,raw:[],px:null};
+function bhTrace(){if(!BH.nh){BH.nh=new Uint8Array(BH.w*BH.h);BH.cv=document.createElement('canvas');BH.cv.width=BH.w;BH.cv.height=BH.h;BH.gl=document.createElement('canvas');BH.gl.width=BH.w>>2;BH.gl.height=BH.h>>2;BH.img=BH.cv.getContext('2d').createImageData(BH.w,BH.h)}
+ const w=BH.w,h=BH.h,ce=Math.cos(BH.el),se=Math.sin(BH.el),D=30,t0=performance.now(),raw=BH.raw;
+ while(BH.row<h&&performance.now()-t0<7){const py=BH.row++;for(let px=0;px<w;px++){const X=(px+.5-w/2)/BH.s,Y=(h/2-py-.5)/BH.s;
+   let x=X,y=-D*ce+Y*se,z=D*se+Y*ce,vx=0,vy=ce,vz=-se,n=0,cap=0;const hx=y*vz-z*vy,hy=z*vx-x*vz,hz=x*vy-y*vx,h2=hx*hx+hy*hy+hz*hz,hits=[];
+   for(let i=0;i<1400;i++){const r2=x*x+y*y+z*z,r=Math.sqrt(r2);if(r<1.002){cap=1;break}if(r>D+3&&x*vx+y*vy+z*vz>0)break;
+    const dt=r<2.2?.012*r:r<6?.03*r:.07*r,a=-1.5*h2/(r2*r2*r)*dt;vx+=a*x;vy+=a*y;vz+=a*z;const nx=x+vx*dt,ny=y+vy*dt,nz=z+vz*dt;
+    if((z>0)!==(nz>0)&&n<2){const u=z/(z-nz),cx=x+(nx-x)*u,cy=y+(ny-y)*u,rc=Math.hypot(cx,cy);if(rc>=BH.rin&&rc<=BH.rout){const ph=Math.atan2(cy,cx),be=Math.sqrt(.5/(rc-1)),vl=Math.hypot(vx,vy,vz),cs=(Math.sin(ph)*vx-Math.cos(ph)*vy)/vl,g=Math.sqrt(1-1/rc)*Math.sqrt(1-be*be)/(1-be*cs);hits.push(rc,ph,g);n++}}
+    x=nx;y=ny;z=nz}
+   const o=py*w+px;BH.nh[o]=n;if(n)raw.push(o,cap,n,...hits);else{const d=BH.img.data;d[o*4+3]=cap?255:0}}}
+ if(BH.row>=h){/* feste Anteile je Treffer vorab: Helligkeit, Farbe nach Temperatur, Winkelanteile für die Drehung */
+  const ramp=[[.3,120,24,8],[.5,214,84,22],[.7,255,160,64],[.9,255,222,160],[1.15,255,248,235],[1.6,214,232,255]],col=x=>{if(x<=ramp[0][0])return ramp[0].slice(1);for(let i=1;i<ramp.length;i++)if(x<=ramp[i][0]){const a=ramp[i-1],b=ramp[i],u=(x-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,a[3]+(b[3]-a[3])*u]}return ramp[ramp.length-1].slice(1)};
+  const P=[],H=[];let i=0;while(i<raw.length){const o=raw[i],cap=raw[i+1],n=raw[i+2];P.push(o,cap,n);i+=3;for(let k=0;k<n;k++,i+=3){const r=raw[i],ph=raw[i+1],g=raw[i+2],F=(1-Math.sqrt(.88*BH.rin/r))*Math.pow(BH.rin/r,1.25)*5.2*(.84+.16*Math.sin(r*6.1+1.4*Math.sin(r*1.7)))*(k?.7:1)*Math.min(1,(BH.rout-r)/1.6),C=col(Math.pow(g,.9)*Math.pow(BH.rin/r,.3)*1.2),rb=r*2,b0=Math.floor(rb);
+    H.push(F*Math.pow(g,2),C[0],C[1],C[2],b0,rb-b0,Math.sin(5*ph),Math.cos(5*ph),Math.sin(13*ph),Math.cos(13*ph))}}
+  BH.px=new Int32Array(P);BH.H=new Float32Array(H);BH.raw=null;BH.ready=true}}
+function bhShade(t){const P=BH.px,H=BH.H,d=BH.img.data,NB=26,s3=new Float32Array(NB),c3=new Float32Array(NB),s8=new Float32Array(NB),c8=new Float32Array(NB);
+ for(let b=0;b<NB;b++){const om=2.4*Math.pow(b/2+.25,-1.5)*t,a3=5*om-b*2.4,a8=13*om-b*5.1;s3[b]=Math.sin(a3);c3[b]=Math.cos(a3);s8[b]=Math.sin(a8);c8[b]=Math.cos(a8)}
+ let hi=0;for(let i=0;i<P.length;i+=3){const o=P[i]*4,cap=P[i+1],n=P[i+2];let R=0,G=0,B=0,T=1;
+  for(let k=0;k<n;k++,hi+=10){const b=H[hi+4],f=H[hi+5],S3=H[hi+6],C3=H[hi+7],S8=H[hi+8],C8=H[hi+9],b1=b+1,
+    p0=.6*(S3*c3[b]-C3*s3[b])+.4*(S8*c8[b]-C8*s8[b]),p1=.6*(S3*c3[b1]-C3*s3[b1])+.4*(S8*c8[b1]-C8*s8[b1]),I=H[hi]*(.76+.24*(p0+(p1-p0)*f)),al=I*1.3>.96?.96:I*1.3,br=I*1.35+.12>1?1:I*1.35+.12,w=T*al*br;
+   R+=w*H[hi+1];G+=w*H[hi+2];B+=w*H[hi+3];T*=1-al}
+  const A=cap?1:1-T;if(A<=.003){d[o+3]=0;continue}d[o]=R/A;d[o+1]=G/A;d[o+2]=B/A;d[o+3]=A*255}
+ BH.cv.getContext('2d').putImageData(BH.img,0,0);const g=BH.gl.getContext('2d');g.clearRect(0,0,BH.gl.width,BH.gl.height);g.imageSmoothingQuality='high';g.drawImage(BH.cv,0,0,BH.gl.width,BH.gl.height)}
+function drawHole(c,x,y,R,t,al){if(R<5){drawHoleSimple(c,x,y,R,t,al);return}if(!BH.ready){bhTrace();if(!BH.ready){drawHoleSimple(c,x,y,R,t,al);return}}
+ if(Math.abs(t-BH.last)>.03){bhShade(t);BH.last=t}
+ const sc=R/(2.6*BH.s),w=BH.w*sc,h=BH.h*sc;c.save();c.translate(x,y);c.rotate(-.35);c.imageSmoothingQuality='high';
+ c.globalCompositeOperation='lighter';c.globalAlpha=al*.6;c.drawImage(BH.gl,-w*.56,-h*.6,w*1.12,h*1.2);c.globalCompositeOperation='source-over';c.globalAlpha=al;c.drawImage(BH.cv,-w/2,-h/2,w,h);
+ /* Photonenring: Licht, das das Loch fast umrundet hat, sammelt sich am Rand des Schattens */
+ c.strokeStyle='rgba(255,236,205,.55)';c.lineWidth=Math.max(.6,R*.016);c.beginPath();c.arc(0,0,R*1.012,0,7);c.stroke();c.restore()}
+/* ===== Gravitationslinse: Die Sterne hinter einer Masse erscheinen verschoben und zu Bögen verzogen =====
+   Punktmasse (Schwarzes Loch): Jeder Stern hat zwei Bilder bei θ± = (β ± √(β² + 4θE²))/2, außen das helle, innen gespiegelt das schwache. Liegt er genau dahinter, wird er zum Einsteinring.
+   Dunkle Materie: weiche Massenklumpen ohne Schatten. Man sieht sie nur daran, dass sie die Sterne dahinter verschieben und quer zum Klumpen strecken. */
+const STARS2=(()=>{const r=rng(77),a=[];for(let i=0;i<1500;i++)a.push({x:r(),y:r(),r:r()*.9+.35,a:r()*.5+.25,g:r()<.12});return a})();
+const DMC=(()=>{const r=rng(31),a=[],A=GAL[0],B=GAL[1],cx=640,cy=-60;for(let i=0;i<11;i++){const u=.14+.72*(i/10),q=1-u;a.push({x:q*q*A.x+2*q*u*cx+u*u*B.x+(r()-.5)*40,y:q*q*A.y+2*q*u*cy+u*u*B.y+(r()-.5)*90,e:16+r()*20,c:14+r()*10})}return a})();
+function siteVis(s,k){const x=SX(s.x),y=SY(s.y),R=clamp(s.r*k,s.core?3:7,420);if(x<-500||x>W+500||y<-500||y>H+500)return null;if(s.core&&(k<1.6||k>40))return null;const al=s.core?clamp((k-1.6)/1,0,1):clamp((14-k)/6,0,1)*clamp((k-.09)/.1,0,1);return al>0?{x,y,R,al}:null}
+function lensList(k){const L=[];if(k>60)return L;SITES.forEach(s=>{if((s.kind!=='Schwarzes Loch'&&!s.core)||!knownSite(s.id))return;const v=siteVis(s,k);if(!v)return;const Rs=s.core?v.R:v.R*.55;if(Rs<4)return;L.push({x:v.x,y:v.y,e:Rs*2.3*Math.sqrt(v.al),rs:Rs*1.05,soft:0})});
+ if(k<4&&knownSite('strom')){const a=clamp((4-k)/2,0,1);if(a>0)DMC.forEach(d=>{const x=SX(d.x),y=SY(d.y);if(x>-300&&x<W+300&&y>-300&&y<H+300)L.push({x,y,e:Math.max(5,d.e*k)*a,soft:Math.max(4,d.c*k)})})}
+ return L}
+/* Zeichnet einen Hintergrundstern durch die nächste Linse. only: Der Stern gehört zum dichten Feld, das nur nahe einer Masse sichtbar wird (die Linse verstärkt schwache Quellen). */
+function lensStar(c,LZ,x,y,r,a,only,gal){let l=null,bu=6.5;for(let i=0;i<LZ.length;i++){const q=LZ[i],d=Math.hypot(x-q.x,y-q.y)/q.e;if(d<bu){bu=d;l=q}}if(!l)return false;
+ const dx=x-l.x,dy=y-l.y,b=Math.hypot(dx,dy)||.01,ux=dx/b,uy=dy/b,w=bu<4?1:1-(bu-4)/2.5,e2=l.e*l.e*w*w,ang=Math.atan2(uy,ux);if(only)a*=w;c.strokeStyle=c.fillStyle;
+ const img=(th,mt,mr,al)=>{const ath=Math.abs(th);if(al<.03||ath<(l.rs||0))return;const X=l.x+ux*th,Y=l.y+uy*th,len=(gal?r*2.2:r)*Math.abs(mt),wd=Math.max(.5,r*mr);c.globalAlpha=Math.min(1,al);
+  if(len<2.2){c.beginPath();c.ellipse(X,Y,Math.max(.5,len*.55),Math.max(.4,wd*.55),ang+Math.PI/2,0,7);c.fill()}
+  else{const hw=Math.min(Math.PI,len*.5/ath),a0=th>0?ang:ang+Math.PI;c.lineWidth=Math.min(2.2,wd);c.lineCap='round';c.beginPath();c.arc(l.x,l.y,ath,a0-hw,a0+hw);c.stroke()}};
+ if(l.soft){const s2=l.soft*l.soft,al=e2*b/(b*b+s2),th=b+al,mr=clamp(1+e2*(s2-b*b)/((b*b+s2)*(b*b+s2)),.45,1.6);img(th,Math.min(6,th/b),mr,a*Math.min(1.8,Math.sqrt(th/b)));return true}
+ const s=Math.sqrt(b*b+4*e2),tp=(b+s)/2,tm=(b-s)/2,mtp=Math.min(40,tp/b),mrp=1/(1+e2/(tp*tp)),mtm=Math.min(40,-tm/b),mrm=1/(1+e2/(tm*tm));
+ img(tp,mtp,mrp,a*Math.min(1.7,Math.sqrt(mtp*mrp)));img(tm,mtm,mrm,a*Math.min(1.2,mtm*mrm*1.4));return true}
+function drawSites(c,t,k){if(k>60)return;const an=S.anim?t:0;
+ /* Dunkle-Materie-Strom: unsichtbare Masse zwischen Galaxie 1 und 2, sichtbar nur daran, wie sie das Licht dahinter verbiegt */
+ if(k<4&&knownSite('strom')){const a=clamp((4-k)/2,0,1);/* Falschfarbe wie in den Massenkarten der Astronomen: Violett zeigt, wo die unsichtbare Masse sitzt. Sichtbar ist sonst nur, wie sie die Sterne dahinter verzieht. */
+  DMC.forEach((d,i)=>{const x=SX(d.x),y=SY(d.y),rr=(d.e+d.c)*2.6*k;if(x<-rr||x>W+rr||y<-rr||y>H+rr)return;const g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,`rgba(150,120,255,${.11*a})`);g.addColorStop(.5,`rgba(120,100,240,${.05*a})`);g.addColorStop(1,'rgba(120,100,240,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill();if(k<2.5)hits.push({t:'site',id:'strom',x,y,r:Math.max(14,rr*.6),pri:1})})}
+ SITES.forEach(s=>{if(!knownSite(s.id))return;const x=SX(s.x),y=SY(s.y),R=clamp(s.r*k,s.core?3:7,420);if(x<-500||x>W+500||y<-500||y>H+500)return;if(s.core&&(k<1.6||k>40))return;
+  const al=s.core?clamp((k-1.6)/1,0,1):clamp((14-k)/6,0,1)*clamp((k-.09)/.1,0,1);if(al<=0)return;
+  if(s.kind==='Schwarzes Loch'||s.core)drawHole(c,x,y,s.core?R:R*.55,an,al);
+  else if(s.kind==='Dunkle Materie'){c.save();c.globalAlpha=al;c.setLineDash([3,5]);c.strokeStyle='rgba(200,185,255,.8)';c.lineWidth=1.2;c.beginPath();c.arc(x,y,R,0,7);c.stroke();c.setLineDash([]);for(let i=0;i<3;i++){c.strokeStyle=`rgba(210,200,255,${.5-.12*i})`;c.beginPath();c.arc(x,y,R*(.45+.22*i),an*.3+i*2,an*.3+i*2+1.6);c.stroke()}c.restore()}
+  else{c.save();c.globalAlpha=al;for(let i=0;i<14;i++){const a0=i*.449+hash(5,i,1)*.4,rr=R*(.75+.35*hash(5,i,2))*(1+.03*Math.sin(an*.8+i));c.strokeStyle=i%3?`rgba(90,220,200,${.35+.3*hash(5,i,3)})`:`rgba(255,110,90,${.4+.3*hash(5,i,3)})`;c.lineWidth=1+2*hash(5,i,4);c.beginPath();c.arc(x,y,rr,a0,a0+.5+.5*hash(5,i,5));c.stroke()}
+   const gr=c.createRadialGradient(x,y,0,x,y,R*1.2);gr.addColorStop(0,'rgba(120,230,220,.18)');gr.addColorStop(1,'rgba(120,230,220,0)');c.fillStyle=gr;c.beginPath();c.arc(x,y,R*1.2,0,7);c.fill();c.fillStyle='#e8fffb';c.beginPath();c.arc(x,y,Math.max(1.2,R*.05),0,7);c.fill();c.restore()}
+  if((!s.core||k>2.4)&&lbA()>0){c.globalAlpha=al*lbA();c.textAlign='center';c.font=`600 ${s.core?11:13}px Cinzel,serif`;c.fillStyle='#e9dfc8';c.fillText(s.n.toUpperCase(),x,y+R*(s.core?2.7:1.4)+18);c.font='400 12px "EB Garamond",serif';c.fillStyle='#a8997f';c.fillText(s.kind+(s.core?'':' · Expeditionsort'),x,y+R*(s.core?2.7:1.4)+33);c.globalAlpha=1}
+  
+  hits.push({t:'site',x,y,r:Math.max(16,R*1.5),pri:2,id:s.id})})}
+/* Fenster: Ort im Leerraum */
+const SINFO={
+ schlund:{phys:'Ein Schwarzes Loch im Schwerpunkt der drei Galaxien. Das Bild ist gerechnet, nicht gemalt: Für jeden Bildpunkt läuft ein Lichtstrahl durch die gekrümmte Raumzeit um das Loch. Der schwarze Kreis ist der Schatten, 2,6-mal so groß wie das Loch selbst. Die Scheibe ist Gas, das beim Hineinstürzen heiß wird. Der Bogen über dem Loch ist ihre Rückseite: Die Schwerkraft biegt deren Licht über das Loch hinweg. Die helle Seite ist die, auf der das Gas auf dich zu rast. Sterne hinter dem Loch erscheinen verschoben, doppelt und zu Bögen verzogen (Gravitationslinse). Verschiebe die Karte und sieh zu, wie sie um den Schatten wandern.',
+  fx:['Schlundpassage: Flüge zwischen Galaxien nutzen die Schwerkraftschleuder und brauchen die halbe Zeit. Je Schiff 12 % Verlustrisiko [V]. Wählbar im Flugauftrag unter „Route“.','Zeitdehnung: Eine Expedition an den Ereignishorizont kommt später zurück als geplant, bringt aber Dunkle Materie und seltene Fundstücke.'],
+  exp:{n:'Expedition zum Ereignishorizont',risk:.15,loot:{ps:22000},dm:3,txt:'Hohes Risiko, seltene Beute.'}},
+ strom:{phys:'Dunkle Materie leuchtet nicht und lässt sich nicht anfassen. Man erkennt sie nur an ihrer Schwerkraft: Sie verschiebt das Licht der Sterne dahinter und zieht es quer zu den Massenklumpen in die Länge. Genau das zeigt die Karte: Die Sterne im Strom sind durch elf unsichtbare Klumpen gerechnet verzerrt. Der violette Schleier ist Falschfarbe, wie in den Massenkarten der Astronomen. Der Strom verbindet Galaxie 1 und Galaxie 2.',
+  fx:['Stromroute: Flüge zwischen Galaxie 1 und 2 gleiten im Schwerefeld mit. 30 % weniger Treibstoff, für Auspex und Phalanx unsichtbar, dafür 10 % langsamer. Wählbar im Flugauftrag unter „Route“.','Dunkle Materie ist ein Stoff für späte Warp-Forschung und für Ausrüstung.'],
+  exp:{n:'Dunkle Materie ernten',risk:.03,loot:{},dm:2,txt:'Geringes Risiko, braucht Frachtraum.'}},
+ sn:{phys:'Die Hülle eines explodierten Sterns. Sie dehnt sich noch aus und ist voller schwerer Elemente, die nur in einer Supernova entstehen. In der Mitte sitzt der Rest des Sterns: ein Neutronenstern.',
+  fx:['Schwere Elemente: Bergung bringt sehr viel Adamant.','Reststrahlung beschädigt Schiffe ohne Schild.'],
+  exp:{n:'Bergung in der Aschenkrone',risk:.06,loot:{ad:60000,pr:8000},dm:0,txt:'Mittleres Risiko, viel Adamant.'}}};
+const coreInfo={phys:'Im Kern jeder Galaxie sitzt ein supermassereiches Schwarzes Loch. Rundherum stehen die Sterne dicht, und Trümmer kreisen schnell.',fx:['Kernpassage: Lange Flüge innerhalb der Galaxie kürzen durch den Kern ab und brauchen 40 % weniger Zeit. Je Schiff 8 % Verlustrisiko [V]. Wählbar im Flugauftrag unter „Route“, ab 12 Systemen Abstand.']};
+const expShips=wo=>{const o={};[['fl',5],['fr',2],['aj',6]].forEach(([k,n])=>{const h=Math.min(n,wo.ships[k]||0);if(h)o[k]=h});return o};
+const shipTxt=o=>Object.keys(o).map(k=>o[k]+' '+(SH[k]?SH[k].n:k)).join(', ')||'keine';
+function bSite(w){const s=SITE[w.d.id],I=s.core?coreInfo:SINFO[s.id],wo=WO[S.active]||WORLDS[0],sh=expShips(wo),has=Object.keys(sh).length>0,out=S.fleets.some(f=>f.to&&f.to.site===s.id||f.from&&f.from.site===s.id);
+ return `<div class="card"><span class="slot" style="width:56px;height:56px">${ic('star')}</span><div style="flex:1"><b style="font-family:var(--head);font-size:16px">${s.n}</b><div class="note">${s.kind}${s.core?' · '+GTYPE[s.core].n:s.far?'':' · Leerraum zwischen den Galaxien'}</div></div></div>
+ <h3 class="sec">WAS IST DAS?</h3><p style="margin:0">${I.phys}</p>
+ <h3 class="sec">WAS BRINGT ES IM SPIEL? [V]</h3><ul style="margin:0;padding-left:18px">${I.fx.map(x=>`<li>${x}</li>`).join('')}</ul>
+ ${I.exp?`<h3 class="sec">EXPEDITION</h3><div class="card"><div style="flex:1"><b>${I.exp.n}</b><div class="note">${I.exp.txt} Verlustrisiko je Schiff ${Math.round(I.exp.risk*100)} % [V]. Erwartete Beute: ${[I.exp.loot.ad?nf(I.exp.loot.ad)+' Adamant':'',I.exp.loot.ps?nf(I.exp.loot.ps)+' Psikristall':'',I.exp.loot.pr?nf(I.exp.loot.pr)+' Promethium':'',I.exp.dm?I.exp.dm+' Dunkle Materie':''].filter(Boolean).join(', ')||I.exp.gain||'nichts'}.</div><div class="note">Start von <b>${esc(wo.name)}</b> (aktive Welt) mit: ${shipTxt(sh)}.</div></div></div>
+ <div class="actions" style="justify-content:flex-start"><button class="btn primary" data-n="siteexp" data-a="${s.id}" ${dis(has&&!out,out?'Eine Expedition ist schon unterwegs.':'Auf '+wo.name+' stehen keine Frachtläufer, Fregatten oder Abfangjäger bereit.')}>${ic('play')}Expedition senden</button><button class="btn" data-n="sitego" data-a="${s.id}">${ic('map')}Auf der Karte zeigen</button></div>
+ <p class="note">Dunkle Materie im Besitz: <b>${NV.dm||0}</b>. Studie: Der Flug läuft im Zeitraffer.</p>`:`<div class="actions" style="justify-content:flex-start"><button class="btn" data-n="sitego" data-a="${s.id}">${ic('map')}Auf der Karte zeigen</button></div>`}`}
+WT.site={ic:'star',w:520,h:680,title:w=>SITE[w.d.id].n,body:bSite};
+NACT.sitego=id=>{const s=SITE[id];flyTo(s.x,s.y,s.core?6:2.2)};
+NACT.siteexp=id=>{const s=SITE[id],wo=WO[S.active]||WORLDS[0],sh=expShips(wo);if(!Object.keys(sh).length)return;Object.keys(sh).forEach(k=>wo.ships[k]-=sh[k]);
+ S.fleets.push({id:'x'+(++S.zid),from:refOf(wo.ref),to:{wx:s.x,wy:s.y,g:0,s:0,p:0,site:id,name:s.n},t0:S.now,dur:24,kind:'me',label:'Expedition: '+s.n,mission:'Expedition',ships:sh,cargo:{},fromW:wo.id,col:'#c8b8ff'});
+ toast('Expedition gestartet: '+s.n+'.');refreshWin('site');refreshWin('world');lageDirty=true};
+/* Routen: Standard, Kernpassage, Schlundpassage, Stromroute. Dazu Pulsarwind und Nebel. */
+const ROUTE={std:{n:'Standardroute',d:'Sicher und berechenbar.',f:1,risk:0},
+ kern:{n:'Kernpassage',d:'Abkürzung durch den dichten Kern der Galaxie.',f:.6,risk:.08},
+ schlund:{n:'Schlundpassage',d:'Schwerkraftschleuder am Schwarzen Loch.',f:.5,risk:.12},
+ strom:{n:'Stromroute',d:'Im Dunkle-Materie-Strom: sparsam und unsichtbar.',f:1.1,risk:0,fuel:.7}};
+function routesFor(fr,to){if(to.wx!==undefined)return['std'];if(fr.g!==to.g){const r=['std','schlund'];if(fr.g+to.g===3)r.push('strom');return r}return Math.abs(fr.s-to.s)>=12?['std','kern']:['std']}
+function windOf(fr,to){const a=stypeOf(fr.g,fr.s),b=stypeOf(to.g,to.s),same=fr.g===to.g&&fr.s===to.s;let f=1;const n=[];if(same)return{f,n};
+ if(a==='pulsar'){f*=.85;n.push('Pulsarwind im Rücken −15 %')}if(b==='pulsar'){f*=1.15;n.push('Pulsarwind von vorn +15 %')}if(a==='nebel'||b==='nebel'){f*=1.2;n.push('Nebel +20 %')}return{f,n}}
+const _bTargetO=bTarget;
+bTarget=function(w){let h=_bTargetO(w);const to=w.d.to,from=WO[w.d.from],fr=refOf(from.ref),rs=routesFor(fr,to);if(!rs.includes(w.d.route))w.d.route='std';const R=ROUTE[w.d.route],wd=windOf(fr,to),dd=dist(fr,to),tm=(600+dd*.9)*(inInfl(to)?.9:1)*R.f*wd.f,n=cnt(S.sel_ships);
+ if(['Belagern','Verbandsangriff'].includes(w.d.mission))return h;
+ h=h.replace(/(<dt>Flugzeit<\/dt><dd>)[^<]*/,(m,a)=>a+fmt(tm)+(wd.n.length?` <span class="note">(${wd.n.join(', ')})</span>`:'')+(R.f!==1?` <span class="${R.f<1?'ontime':'late'}">${R.f<1?'−':'+'}${Math.round(Math.abs(1-R.f)*100)} % ${R.n}</span>`:''));
+ if(R.fuel)h=h.replace(/(<dt>Verbrauch<\/dt><dd class="[^"]*">)([^<]*)/,(m,a,b)=>a+b+' <span class="ontime">−30 % im Strom</span>');
+ const st=STYPE[stypeOf(to.g,to.s)],box=`<h3 class="sec" style="margin-top:12px">ROUTE</h3>${rs.length>1?`<div class="rsets">${rs.map(k=>{const r=ROUTE[k];return `<button class="rset" data-n="route" data-a="${k}" aria-pressed="${w.d.route===k}"><b>${r.n}</b><span class="note">${r.d}</span><span class="note">${r.f<1?'Flugzeit −'+Math.round((1-r.f)*100)+' %':r.f>1?'Flugzeit +'+Math.round((r.f-1)*100)+' %':'Normale Flugzeit'}${r.fuel?' · Treibstoff −30 % · unsichtbar':''}</span><span class="note" style="color:${r.risk?'#ff9a8a':'var(--green)'}">${r.risk?'Verlustrisiko '+Math.round(r.risk*100)+' % je Schiff':'Kein Verlustrisiko'}</span></button>`}).join('')}</div>${R.risk?`<p class="note" style="color:#ff9a8a;margin:6px 0 0">${ic('alert')} Bei ${n||'den gewählten'} Schiffen gehen im Mittel ${n?Math.max(1,Math.round(n*R.risk)):'einige'} verloren, mit Pech deutlich mehr. Ladung verlorener Frachter ist weg. Forschung „Warp-Theorie“ senkt das Risiko [V].</p>`:''}`:`<p class="note" style="margin:0">Nur die Standardroute. Eine Kernpassage gibt es ab 12 Systemen Abstand, Schlund und Strom zwischen Galaxien.</p>`}<p class="note" style="margin:6px 0 0">Zielstern: <button class="lnk" data-lexq="Systemtypen">${st.n}</button>${wd.n.length?' · '+wd.n.join(', '):''}</p>`;
+ return h.replace('<dl class="kv" style="margin-top:10px"><dt>Entfernung</dt>',box+'<dl class="kv" style="margin-top:10px"><dt>Entfernung</dt>')};
+NACT.route=(k,el)=>{const we=el.closest('.win'),w=we&&S.wins.find(x=>x.id===we.id);if(w){w.d.route=k;fillWin(w)}};
+const _sendFleetO=sendFleet;
+sendFleet=function(w){const to=w.d.to,from=WO[w.d.from],fr=refOf(from.ref),rk=w.d.route||'std',R=ROUTE[rk],wd=windOf(fr,to),n0=S.fleets.length,last=S.fleets[n0-1];_sendFleetO(w);
+ const f=S.fleets[S.fleets.length-1];if(!f||f===last||S.fleets.length<=n0)return;f.dur=Math.max(5,f.dur*R.f*wd.f);if(R.fuel){f.stealth=true;f.label+=' (Stromroute)'}
+ if(R.risk){const via=rk==='kern'?SITE['kern'+fr.g]:SITE.schlund,pa=SYSP[fr.g+':'+fr.s],pb=SYSP[to.g+':'+to.s],d1=Math.hypot(via.x-pa.x,via.y-pa.y),d2=Math.hypot(via.x-pb.x,via.y-pb.y),tot=f.dur;
+  f.final=to;f.to={wx:via.x,wy:via.y,g:0,s:0,p:0,name:via.n};f.dur=tot*d1/(d1+d2);f.dur2=tot-f.dur;f.risk=R.risk;f.route=R.n;f.label+=' ('+R.n+')'}};
+const _arriveO=arrive;
+arrive=function(f){
+ if(f.final){S.fleets=S.fleets.filter(x=>x!==f);const lost={};let nl=0;Object.keys(f.ships).forEach(k=>{const n=f.ships[k],l=Math.min(n,Math.round(n*f.risk*(.3+1.4*Math.random())));if(l){lost[k]=l;f.ships[k]-=l;nl+=l}});
+  const left=cnt(f.ships);S.reports.unshift({id:'r'+f.id+'p',kind:'Flotte',title:f.route+(nl?': '+nl+' Schiffe verloren':': ohne Verluste'),sub:nl?'Verloren: '+shipTxt(lost)+'. Der Rest fliegt weiter nach '+tname(f.final)+'.':'Alle Schiffe sind durch und fliegen weiter nach '+tname(f.final)+'.',t:S.now,open:0});
+  toast(f.route+': '+(nl?nl+' Schiffe verloren ('+shipTxt(lost)+').':'ohne Verluste durchgekommen.'));
+  if(left)S.fleets.push({...f,id:f.id+'b',from:f.to,to:f.final,final:null,t0:S.now,dur:f.dur2,label:f.label.replace(' ('+f.route+')','')});lageDirty=true;if(typeof renderRep==='function')renderRep();return}
+ if(f.to&&f.to.site){S.fleets=S.fleets.filter(x=>x!==f);const s=SITE[f.to.site],E=SINFO[s.id].exp,lost={};let nl=0;Object.keys(f.ships).forEach(k=>{const n=f.ships[k],l=Math.min(n,Math.round(n*E.risk*(.3+1.4*Math.random())));if(l){lost[k]=l;f.ships[k]-=l;nl+=l}});
+  const left=cnt(f.ships),home=WO[f.fromW];NV.dm=(NV.dm||0)+(left?E.dm:0);
+  S.reports.unshift({id:'r'+f.id+'s',kind:'Flotte',title:'Expedition: '+s.n,sub:(left?'Beute: '+[E.loot.ad?nf(E.loot.ad)+' Adamant':'',E.loot.ps?nf(E.loot.ps)+' Psikristall':'',E.loot.pr?nf(E.loot.pr)+' Promethium':'',E.dm?E.dm+' Dunkle Materie':''].filter(Boolean).join(', ')+'. ':'Die Expedition ist verschollen. ')+(nl?'Verloren: '+shipTxt(lost)+'.':'Keine Verluste.'),t:S.now,open:0});
+  toast('Expedition '+s.n+': '+(left?'Beute an Bord, Rückflug.':'verschollen.'));
+  if(left&&home)S.fleets.push({id:f.id+'r',from:f.to,to:refOf(home.ref),t0:S.now,dur:s.id==='schlund'?40:24,kind:'me',label:'Rückkehr: '+s.n,mission:'Verlegung',ships:f.ships,cargo:{ad:0,ps:0,pr:0,...E.loot},fromW:home.id,col:'#c8b8ff'});
+  refreshWin('site');lageDirty=true;if(typeof renderRep==='function')renderRep();return}
+ return _arriveO(f)};
+/* Systemfenster und Weltmenü nennen den Stern mit Vor- und Nachteil */
+const starCard=(g,s)=>{const T=STYPE[stypeOf(g,s)];return `<div class="card" style="margin-bottom:10px"><span class="slot" style="width:46px;height:46px;border-radius:50%;background:radial-gradient(${T.core},rgba(${T.col},.5) 45%,transparent 72%);border:0"></span><div style="flex:1"><b style="font-family:var(--head)">${T.n}</b> <button class="lnk" data-lexq="Systemtypen">Systemtyp</button><div class="note" style="color:var(--green)">+ ${T.plus}</div><div class="note" style="color:#ff9a8a">− ${T.minus}</div></div></div>`};
+const _bSystemO=bSystem;bSystem=function(w){return starCard(w.d.g,w.d.s)+_bSystemO(w)};
+{const _bw=bWorld;bWorld=function(w){const h=_bw(w),wo=WO[w.d.id];if((w.tab||'ueber')!=='ueber'||!wo||!wo.ref)return h;const [g,s]=wo.ref.split(':').map(Number);return h.replace('<h3 class="sec">UMWELT</h3>','<h3 class="sec">STERN DES SYSTEMS</h3>'+starCard(g,s)+'<h3 class="sec">UMWELT</h3>')}}
+ARTS.push(['Systemtypen','Jedes System hat einen Stern, und der Typ bestimmt, was sich dort lohnt [V]. '+Object.values(STYPE).map(T=>T.n+': '+T.plus+' Dafür: '+T.minus).join(' ')+' Den Typ erkennst du auf der Karte an Farbe, Größe und Form, auch im Nebel des Krieges.']);
+ARTS.push(['Galaxientypen','Galaxien unterscheiden sich in ihren Sternen [V]. '+[1,2,3].map(g=>'Galaxie '+g+', '+GTYPE[g].n+': '+GTYPE[g].plus+' '+GTYPE[g].minus).join(' ')]);
+ARTS.push(['Pulsar','Ein Pulsar ist ein schnell drehender Neutronenstern. Seine zwei Strahlen streichen wie ein Leuchtfeuer durch den Raum. Im Spiel [V]: Der Teilchenwind schiebt Flotten, die vom Pulsar wegfliegen (15 % schneller), und bremst Flotten, die auf ihn zufliegen (15 % langsamer). Verbände nutzen den Takt als Uhr und treffen sekundengenau ein.']);
+ARTS.push(['Schwarzes Loch','Zwischen den drei Galaxien liegt „Der Schlund“, im Kern jeder Galaxie ein supermassereiches Schwarzes Loch. Im Spiel [V]: Die Schlundpassage halbiert die Flugzeit zwischen Galaxien, die Kernpassage spart 40 % innerhalb einer Galaxie. Beides kostet mit Pech Schiffe. Expeditionen an den Ereignishorizont dauern wegen der Zeitdehnung länger und bringen Dunkle Materie.']);
+ARTS.push(['Dunkle Materie','Dunkle Materie sieht man nicht. Man erkennt sie nur daran, dass ihre Schwerkraft das Licht der Sterne dahinter verbiegt. Im Spiel [V]: Der Dunkle-Materie-Strom verbindet Galaxie 1 und 2. Flotten auf der Stromroute sparen 30 % Treibstoff und sind für Auspex unsichtbar. Geerntete Dunkle Materie braucht man für späte Warp-Forschung und für Ausrüstung.']);
+ARTS.push(['Riskante Passage','Im Flugauftrag wählst du unter „Route“ zwischen der sicheren Standardroute und einer Abkürzung [V]. Kernpassage: 40 % schneller, 8 % Verlustrisiko je Schiff, ab 12 Systemen Abstand. Schlundpassage: halbe Flugzeit zwischen Galaxien, 12 % Verlustrisiko. Stromroute: sparsam und unsichtbar, aber langsamer. Verlorene Schiffe und ihre Ladung sind weg. Der Bericht nennt die Verluste, sobald die Flotte die Engstelle passiert hat.']);
+ARTS.push(['Supernova-Überrest','Die „Aschenkrone“ ist die Hülle eines explodierten Sterns. Schwere Elemente entstehen nur in einer Supernova, deshalb bringt die Bergung dort sehr viel Adamant [V]. Die Reststrahlung kostet mit Pech Schiffe.']);
+Object.assign(SECLEX,{'ROUTE':'Riskante Passage','STERN DES SYSTEMS':'Systemtypen','WAS BRINGT ES IM SPIEL? [V]':'Schwarzes Loch'});
+/* ===== Menü am Rechner: Schnellleiste in der Kopfzeile, „Menü“ öffnet alle Einträge mehrspaltig mit einer Zeile Erklärung ===== */
+const MDESC={cmd:'Alle Welten, Aufträge und Warnungen auf einen Blick',research:'Forschungsbaum und Zielforschung',verband:'Gemeinsame Angriffe planen und beitreten',boerse:'Rohstoffe tauschen, Lieferung per Frachter',herold:'Nachrichten und Gerüchte der Runde',missionen:'Aufträge allein, zu zweit oder als Raid',inventar:'Fundstücke, Ausrüstung und Rezepte',soziales:'Freunde, Nachrichten, Blockliste',gilde:'Mitglieder, Ränge und Rechte, Chat',highscore:'Rangliste nach Punkten',erfolge:'Erfolge und tägliche Belohnung',lex:'Alle Begriffe kurz erklärt',news:'Was sich im Spiel geändert hat',options:'Anzeige, Farben und Tipps',info:'Worum es in dieser Studie geht',profil:'Name, Logo und Erfahrungsstufe',konto:'Anmeldung, Meldungen, Urlaub',archiv:'Frühere Runden vergleichen',admin:'Rundeneinstellungen und Spielleitung',politik:'Gesetze, Welten, Thronfolge, Haus und Intrigen',reich:'Alle Welten und Lehen im Überblick',mutter:'Bewegliche Stützpunkte deiner Flotte',handel:'Routen, Zölle und Handelsposten',spuren:'Hinweise aller Spieler zum Auge'};
+const MGRP=[['SPIELEN',['cmd','research','verband','boerse','herold','missionen','inventar']],['REICH',['politik','reich','mutter','handel','spuren']],['GEMEINSCHAFT',['soziales','gilde','highscore','erfolge']],['WISSEN',['lex','news','options','info']],['ICH',['profil','konto','archiv']],['SPIELLEITUNG',['admin']]];
+const MQUICK=[['cmd','Kommando'],['research','Forschung'],['missionen','Missionen'],['inventar','Inventar'],['verband','Verband'],['boerse','Börse'],['gilde','Gilde'],['soziales','Soziales'],['herold','Herold'],['highscore','Highscore'],['lex','Lexikon']];
+renderMenu=function(){const M=Object.fromEntries(MENU.map(m=>[m[0],m]));
+ $('#menu-d').classList.add('mega');$('#menu-d').innerHTML=MGRP.map(([g,ks])=>`<div class="mcol"><h4>${g}</h4>${ks.filter(k=>M[k]).map(k=>`<button data-menu="${k}">${ic(M[k][1])}<span><b>${M[k][2].replace(/ \(.*\)/,'')}</b><small>${MDESC[k]||''}</small></span></button>`).join('')}</div>`).join('');
+ let q=$('#qbar');if(!q){q=document.createElement('nav');q.id='qbar';q.setAttribute('aria-label','Schnellzugriff');$('#top .menu').after(q)}
+ q.innerHTML=MQUICK.filter(([k])=>M[k]).map(([k,n])=>`<button data-menu="${k}" ${tip(M[k][2],MDESC[k]||'')}>${ic(M[k][1])}<span>${n}</span></button>`).join('')};
+ARTS.push(['Asteroidengürtel','Position 16 jedes Systems ist ein Asteroidengürtel. Dorthin gehen Expeditionen: Sie bringen Rohstoffe, selten Fundstücke, und kommen manchmal mit Verlusten zurück. Weitere Expeditionsorte liegen im Leerraum zwischen den Galaxien: der Schlund, der Dunkle-Materie-Strom und die Aschenkrone.']);

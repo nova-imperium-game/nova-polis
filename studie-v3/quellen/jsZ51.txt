@@ -1,0 +1,2 @@
+/* ====== jsZ51: Zugriff für die Integrationstests des Zusammenspiels (metrik/zusammenspiel.js). Ändert nichts am Spiel ====== */
+window.__sys={get TRD(){return TRD},trState,efSt,efPct,efF,efN,efRaw,z50St,z50N,Z50P,z49St,z49Ed,wrCalc,needs,hsPop:typeof hsPop!=='undefined'?hsPop:null,HSE:typeof HSE!=='undefined'?HSE:null,PW:typeof PW!=='undefined'?PW:null,get PO(){return PO},MIS:typeof MIS!=='undefined'?MIS:null,WO,act};

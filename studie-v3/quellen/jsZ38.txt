@@ -1,0 +1,50 @@
+/* ====== jsZ38: obere Leiste in Gruppen, Weltenliste einklappbar und lösbar (Eigner, 2026-12-08) ====== */
+{const st=document.createElement('style');st.textContent=`
+#qbar.grp{overflow:visible}#qbar .qg{position:relative;display:flex}#qbar .qg>button .car{font-size:10px;opacity:.7;margin-left:-2px}
+#qbar .qg>button[aria-expanded=true]{color:#fff;border-bottom-color:var(--ember);background:rgba(212,165,55,.08)}
+#qbar .qg .drop{left:0;min-width:250px}#qbar .qg .drop button{height:auto;min-height:38px;text-transform:none;letter-spacing:.02em;font-size:15px;white-space:normal;border-bottom:0}
+#qbar .qg .drop button span{display:flex;flex-direction:column;align-items:flex-start;gap:0}#qbar .qg .drop button small{font-family:var(--body,inherit);font-size:13px;color:var(--dim);text-transform:none;letter-spacing:0}
+#qbar .qg .n{background:var(--ember);color:#fff;border-radius:8px;font-size:10px;padding:0 5px;margin-left:2px}
+#qbar.grp{overflow:visible;flex-wrap:nowrap}#qbar.grp>*{flex:0 0 auto}
+@media(max-width:1500px){#qbar.grp button{padding:0 6px;gap:4px;letter-spacing:.04em}#qbar.grp button .ic{display:none}}
+@media(max-width:1180px){#qbar.grp button{padding:0 4px;font-size:11px;letter-spacing:.02em}}
+@media(max-width:1060px){#qbar.grp{display:none}}
+.strip-h .sb{background:none;border:0;color:var(--gold);padding:0 3px;cursor:pointer;display:inline-flex}.strip-h .sb .ic{width:14px;height:14px}.strip-h .sb:hover{color:#fff}
+.strip-h{gap:6px}.strip-h .cnt{margin-left:auto}
+@media(min-width:761px){
+body.wsmin #strip{width:56px;padding:6px 4px;gap:6px;overflow-x:hidden}body.wsmin #strip .strip-h{flex-direction:column;gap:4px;align-items:center}body.wsmin #strip .strip-h>span:first-child,body.wsmin #strip .strip-h .sbd{display:none}
+body.wsmin #strip .wcm{display:grid;place-items:center;width:46px;height:46px;background:none;border:1px solid transparent;padding:0;cursor:pointer;position:relative}body.wsmin #strip .wcm.on{border-color:var(--gold)}body.wsmin #strip .wcm:hover{background:rgba(212,165,55,.1)}
+body.wsmin #strip .wcm i{position:absolute;right:2px;top:2px;width:8px;height:8px;border-radius:50%;background:#e0603a}
+body.wsmin #tl,body.wsmin #sel{left:82px}body.wsmin #lage{left:76px}
+body.wsoff #strip{display:none}body.wsoff #lage{left:8px}}
+.win.weltenw [data-wmin],.win.weltenw [data-wmax]{display:none}
+.wsg{font-family:var(--head);font-size:11px;letter-spacing:.14em;color:var(--dim);margin:10px 0 4px;display:flex;justify-content:space-between}.wsg:first-child{margin-top:0}
+.wslist .wc{width:100%;margin-bottom:6px}`;document.head.appendChild(st)}
+/* --- Leiste: ab acht Einträgen fasst sie nach den Spalten des Menüs zusammen --- */
+const QGN={'SPIELEN':'Aufbau','FLOTTE UND WEGE':'Flotte','REICH':'Reich','HANDEL UND GILDE':'Handel und Gilde','WISSEN':'Wissen'},QGI={'SPIELEN':'hammer','FLOTTE UND WEGE':'fleet','REICH':'crown','HANDEL UND GILDE':'scales','WISSEN':'book'};
+NV.qgOpen=null;
+{const _rm=renderMenu;renderMenu=function(){_rm();const q=$('#qbar');if(!q)return;const M=Object.fromEntries(MENU.map(m=>[m[0],m])),G=MGRP.filter(g=>QGN[g[0]]).map(g=>[g[0],g[1].filter(k=>M[k]&&k!=='cmd')]).filter(g=>g[1].length),n=G.reduce((a,g)=>a+g[1].length,0);q.classList.toggle('grp',n>7);if(n<=7)return;
+ const lk=k=>typeof stgLocked==='function'&&stgLocked(k),off=k=>typeof modOff==='function'&&modOff(k),btn=(k,drop)=>`<button data-menu="${k}" class="${lk(k)||off(k)?'lk':''}" ${lk(k)?`aria-disabled="true" data-tip="Noch nicht verfügbar|${SUNL[k][1]}"`:drop?'':tip(M[k][2],MDESC[k]||'')}>${ic(M[k][1])}<span>${drop?`<b style="font-weight:500">${M[k][2].replace(/ \(.*\)/,'')}</b><small>${MDESC[k]||''}</small>`:M[k][2].replace(/ \(.*\)/,'').replace('Kommandozentrale','Kommando')}</span></button>`;
+ q.innerHTML=(M.cmd?btn('cmd'):'')+G.map(([g,ks])=>ks.length===1?btn(ks[0]):`<div class="qg"><button data-n="qgrp" data-a="${g}" aria-haspopup="true" aria-expanded="${NV.qgOpen===g}" ${tip(QGN[g],ks.map(k=>M[k][2].replace(/ \(.*\)/,'')).join(', '))}>${ic(QGI[g])}<span>${QGN[g]}</span><span class="car">▾</span></button><div class="drop ${NV.qgOpen===g?'on':''}">${ks.map(k=>btn(k,1)).join('')}</div></div>`).join('')}}
+NACT.qgrp=g=>{NV.qgOpen=NV.qgOpen===g?null:g;renderMenu()};
+document.addEventListener('click',e=>{if(NV.qgOpen&&!(e.target.closest&&e.target.closest('#qbar .qg>button'))){NV.qgOpen=null;renderMenu()}});
+NTIP.qgrp=['Gruppe öffnen','Zeigt die Fenster dieser Gruppe.'];
+/* --- Weltenliste: einklappen oder als Fenster lösen --- */
+NV.ws=NV.ws||'voll';
+const wsWin=()=>S.wins.find(w=>w.type==='welten');
+{const _r=renderStrip;renderStrip=function(){_r();const el=$('#strip');if(!el)return;const cb=el.querySelector('[data-cmd-open]');if(cb)cb.remove();const hd=el.querySelector('.strip-h');
+ if(hd&&!hd.querySelector('.sb')){const c=hd.lastElementChild;if(c)c.classList.add('cnt');hd.insertAdjacentHTML('beforeend',`<button class="sb sbd" data-n="wsdet" aria-label="Weltenliste als Fenster lösen" ${tip('Als Fenster lösen','Die Weltenliste wird ein eigenes Fenster, nach Systemen geordnet. Schließen legt sie zurück an den Rand.')}>${ic('expand')}</button><button class="sb" data-n="wsmin" aria-label="Weltenliste ein- oder ausklappen" ${tip(NV.ws==='min'?'Ausklappen':'Einklappen','Eingeklappt bleibt nur eine schmale Leiste mit deinen Welten.')}>${ic(NV.ws==='min'?'chev-r':'chev-l')}</button>`)}
+ if(NV.ws==='min'&&!mobile()){[...el.querySelectorAll('.wc')].forEach(b=>{const w=WO[b.dataset.wc];if(!w)return;const m=document.createElement('button');m.className='wcm'+(S.active===w.id?' on':'');m.dataset.wc=w.id;m.setAttribute('aria-label',w.name);m.dataset.tip=w.name+'|'+RES.map(r=>r.n+' '+kf(w.res[r.k])).join(' · ');m.innerHTML=planetHtml(w.pl.type,34)+(b.querySelector('.states')&&/swords|warn/.test(b.querySelector('.states').innerHTML)?'<i></i>':'');b.replaceWith(m)});el.querySelectorAll('.rsum,.rhd').forEach(x=>x.style.display='none')}
+ document.body.classList.toggle('wsmin',NV.ws==='min');if(wsWin())refreshWin('welten')}}
+NACT.wsmin=()=>{NV.ws=NV.ws==='min'?'voll':'min';renderStrip()};
+function wsBody(){const by={};WORLDS.forEach(w=>{const k=w.pl.g+':'+w.pl.s;(by[k]=by[k]||[]).push(w)});const tmp=document.createElement('div');const keep=NV.ws;NV.ws='voll';wsBody.busy=1;try{tmp.innerHTML=$('#strip').innerHTML}finally{NV.ws=keep;wsBody.busy=0}
+ const card=id=>{const b=tmp.querySelector('.wc[data-wc="'+id+'"]');return b?b.outerHTML:`<button class="wc ${S.active===id?'on':''}" data-wc="${id}">${planetHtml(WO[id].pl.type,56)}<div><b>${esc(WO[id].name)}</b><small>[${WO[id].ref}]</small><div class="mini">${RES.map(r=>`<span>${ic(r.i)}${kf(WO[id].res[r.k])}</span>`).join('')}</div></div></button>`};
+ const gals={};Object.keys(by).forEach(k=>{const g=k.split(':')[0];(gals[g]=gals[g]||[]).push(k)});
+ return `<p class="note" style="margin-top:0">Deine Welten nach Galaxie und System. Bei vielen Welten klappst du Systeme zu und siehst nur ihre Summe.</p>${typeof sumOn==='function'&&sumOn()?sumHtml():''}<div class="wslist">`+Object.keys(gals).map(g=>`<div class="wsg"><span>GALAXIE ${g}</span><span>${gals[g].reduce((a,k)=>a+by[k].length,0)} Welten</span></div>`+gals[g].map(k=>{const cl=NV.wsCl&&NV.wsCl[k],W=by[k];return `<button class="drow" data-n="wssys" data-a="${k}" style="width:100%;text-align:left;cursor:pointer" ${tip('System '+k,cl?'Aufklappen':'Zuklappen. Die Zeile zeigt dann die Summe des Systems.')}>${ic(cl?'chev-r':'planet')}<div><b>System ${k}</b><div class="note">${W.length} ${W.length===1?'Welt':'Welten'}${cl?' · '+RES.map(r=>r.n+' '+kf(W.reduce((a,w)=>a+w.res[r.k],0))).join(' · '):''}</div></div></button>`+(cl?'':W.map(w=>card(w.id)).join(''))}).join('')).join('')+'</div>'}
+WT.welten={ic:'planet',w:290,h:600,title:()=>'Welten',body:()=>wsBody()};WLEX.welten='Weltenliste';
+NACT.wssys=k=>{NV.wsCl=NV.wsCl||{};NV.wsCl[k]=!NV.wsCl[k];refreshWin('welten')};
+NACT.wsdet=()=>{const w=openWin('welten',{});if(w&&!mobile()){w.x=8;w.y=64;renderWins()}toast('Weltenliste als Fenster. Schließen legt sie zurück an den Rand.')};
+{const _rw=renderWins;renderWins=function(){const w=wsWin();if(w&&w.min){closeWin(w);return}_rw();const on=!!wsWin();document.body.classList.toggle('wsoff',on);if(on){const el=wEls[wsWin().id];if(el)el.classList.add('weltenw')}}}
+Object.assign(NTIP,{wsmin:['Ein- oder ausklappen','Macht Platz für die Karte.'],wsdet:['Als Fenster lösen','Die Weltenliste wird ein Fenster, das du verschieben kannst.'],wssys:['System auf- oder zuklappen','Zugeklappt zeigt das System nur seine Summe.']});
+ARTS.push(['Weltenliste','Die Weltenliste links kannst du einklappen: Dann bleibt eine schmale Leiste mit deinen Welten, und die Karte bekommt den Platz. Oder du löst sie als Fenster. Dort sind die Welten nach Galaxie und System geordnet, und ein zugeklapptes System zeigt nur seine Summe. Schließen legt die Liste zurück an den Rand.']);
+{const g=MGRP.find(x=>x[0]==='HANDEL UND GILDE');if(g&&!g[1].includes('waren'))g[1].splice(1,0,'waren')}

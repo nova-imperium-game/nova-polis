@@ -1,0 +1,58 @@
+/* ====== Z43: Aufräumen (Peter, 2026-12-08: „das UI wirkt noch sehr aufgeregt, zu viele Infos zu dicht“). Sternenkarte und Weltansicht als Beispiel: erst das Wichtige, der Rest einen Klick dahinter. ====== */
+/* --- Sternenkarte: Namen statt Zahlen. Vorräte stehen schon in der Weltenliste; an der Karte nur noch bei der gewählten Welt oder per Kartenfilter. Ländereien sind ein Filter, kein Dauerzustand. --- */
+{const g=MF.find(x=>x[0]==='REICH');if(g){const e=['vorr','vault','Vorräte an den Planeten','Zahlen der Lager unter jeder Welt. Aus: nur bei der gewählten Welt.',2];g[1].push(e);MFK.push(e)}
+ if(NV.mf.vorr===undefined)NV.mf.vorr=false;if(NV.mf.land===undefined)NV.mf.land=false;
+ const _r=drawRes;drawRes=function(c,px,py,pr,pl,own,wo,rep){if(mfOff('vorr')&&!SF.on&&!(S.sel&&S.sel.t==='planet'&&S.sel.pl===pl))return;return _r(c,px,py,pr,pl,own,wo,rep)}}
+{const st=document.createElement('style');st.textContent=`
+@media(min-width:761px){
+ #hz span{display:none}#hz{padding-left:10px;padding-right:10px}
+ #strip{gap:5px}
+ .wc{grid-template-columns:38px 1fr;gap:9px;padding:6px 8px;align-items:center}
+ .wc .pw,.wc .pw .planet{--size:36px!important}
+ .wc>div:last-child{display:grid;grid-template-columns:1fr auto;column-gap:6px;row-gap:2px;align-items:center;min-width:0}
+ .wc small,.wc .mbar{display:none}
+ .wc .states{grid-column:2;grid-row:1;margin:0}
+ .wc .mini{grid-column:1/3}
+}
+.wsum{display:flex;gap:14px;align-items:center;margin:2px 0 10px}
+.wsum .pw,.wsum .pw .planet{--size:64px!important;flex:none}
+.wsum .wsl{font-size:17px;line-height:1.3}
+.wsum .wsl .sep{color:var(--dim);margin:0 7px}.wsum .pw{margin:0!important}
+.wres3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:10px 0}
+.wres3>div>div:first-child{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;font-size:15px}
+.wmore{margin-top:12px;border-top:1px solid #2a1f16}
+.wkette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:4px}
+.wkette>div{padding:0 14px;border-left:1px solid #2a1f16;position:relative}.wkette>div:first-child{padding-left:0;border-left:0}
+.wkette h5{margin:0 0 8px;font-family:var(--head);font-size:11px;letter-spacing:.12em;color:var(--gold);font-weight:500}
+.wkr{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:5px 0;border-bottom:1px solid #1e1610;font-size:15px;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0;color:inherit;font-family:inherit}
+.wkr i{grid-column:1;font-style:normal;color:var(--dim);font-size:13px}.wkr em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:13px;color:var(--gold)}
+.wkb{cursor:pointer}.wkb:hover span{color:var(--gold)}
+@media(max-width:760px){.wkette{grid-template-columns:1fr}.wkette>div{padding:10px 0 0;border-left:0}}
+.wmore>summary{cursor:pointer;padding:9px 0;color:var(--dim);font-family:var(--head);font-size:12px;letter-spacing:.1em;list-style-position:inside}
+.wmore[open]>summary{color:var(--gold)}
+@media(max-width:760px){.wres3{grid-template-columns:1fr;gap:6px}}
+`;document.head.appendChild(st)}
+/* --- Weltansicht, Reiter Übersicht: oben eine Zeile zur Welt, dann was hier geschieht, Vorräte nebeneinander, Einwohner, zwei Knöpfe. Stern, Umwelt und Verwaltung liegen zugeklappt darunter. --- */
+NV.wmore=NV.wmore||{};
+/* Reiter Bauen: eine Kette statt zweier getrennter Orte. Links was die Welt fördert und baut, in der Mitte ihre Werkstätten, rechts wen das versorgt. Die lange Liste aller Gebäude liegt zugeklappt darunter. */
+function wkBauen(w,h){const i=w.d.id,wo=WO[i];if(!wo||!wo.bl||typeof wrOn!=='function'||!wrOn()||!NV.wr.cap[i])return null;const t=document.createElement('template');t.innerHTML=h;const R0=t.content,tabs=R0.querySelector('.tabsw'),ort=R0.querySelector('.ortb'),act=[...R0.children].find(e=>e.classList.contains('actions'));if(!tabs)return null;if(ort)ort.remove();
+ const R=wrCalc(),W=NV.wr,L=W.ws[i]||[],free=W.slots[i]-L.length,can=WGK.filter(k=>!WG[k][5]||WG[k][5].includes(wo.pl.type)),uses=new Set();L.forEach(k=>WG[k][3].forEach(x=>uses.add(x)));
+ const grp={};wo.bl.forEach(b=>{const n=BN[b.k]?BN[b.k].n:b.k;(grp[n]=grp[n]||[]).push(b.lv)});const rk=n=>/^Adamant-T/.test(n)?'ad':/^Psikristall-S/.test(n)?'ps':/^Promethium-R/.test(n)?'pr':null;
+ const c1=Object.entries(grp).sort((a,b)=>(rk(b[0])?1:0)-(rk(a[0])?1:0)).map(([n,l])=>{const r=rk(n),mn=Math.min(...l),mx=Math.max(...l);return `<div class="wkr"><span>${esc(n)}${l.length>1?' ×'+l.length:''}</span><i>Stufe ${mn===mx?mn:mn+' bis '+mx}</i>${r&&uses.has(r)?`<em ${tip('Wird hier verarbeitet',WGR[r]+' geht in '+L.filter(k=>WG[k][3].includes(r)).map(k=>WG[k][4]).join(', ')+'.')}>› ${L.filter(k=>WG[k][3].includes(r)).map(k=>WG[k][4])[0]}</em>`:''}</div>`}).join('');
+ const c2=L.map((k,n)=>{const e=R.eff[i+':'+n]||0,inp=WG[k][3].map(x=>WG[x]?WG[x][0]:WGR[x]);return `<button class="wkr wkb" data-n="dtopen" data-a="gut:${k}" ${tip(WG[k][4],'Stellt '+WG[k][0]+' her'+(inp.length?' aus '+inp.join(' und '):'')+'. Läuft mit '+Math.round(e*100)+' %'+(e<.99?', weil Eingänge fehlen':'')+'. Ein Klick zeigt die Ware.')}><span>${esc(WG[k][4])}</span><i>${inp.length?inp.join(' + ')+' › ':''}${WG[k][0]}</i><em style="color:${e<.99?'#f0a080':'#9fd39a'}">${Math.round(e*100)} %</em></button>`}).join('')+(free>0?`<div class="note" style="margin-top:6px">${free} ${free===1?'Werkplatz':'Werkplätze'} frei. Bauen:</div><div class="wsl">${can.map(k=>{const kn=W.know[k]||0;return `<button data-n="wrbuild" data-a="${i}:${k}" aria-disabled="${!kn}" ${tip(WG[k][4]+' bauen',kn?'Stellt '+WG[k][0]+' her. Kostet 30.000 Adamant.':'Noch nicht entwickelt. Entwickle '+WG[k][0]+' unter „Waren und Bedarf“.')}>${wgChip(k)}</button>`}).join('')}</div>`:`<div class="note" style="margin-top:6px">Alle ${W.slots[i]} Werkplätze sind belegt.</div>`);
+ const lim=R.lim[i].filter(x=>x&&x!=='-'),c3=`<button class="ortr" data-n="dtopen" data-a="volk:${i}" style="border:1px solid var(--line);padding:6px 8px;display:block;width:100%;text-align:left" ${tip('Einwohner und Stände','Öffnet, wer auf dieser Welt lebt und was fehlt.')}><span>${r1(R.pop[i])} von ${W.cap[i]} Mio · meist ${WST[wrDom(R.cls[i])][0]}</span><span style="display:block;margin-top:5px">${wrBar(R.cls[i],W.cap[i])}</span></button><div class="note" style="margin-top:6px">${wrWhy(R,i)}</div>${lim.length?`<div class="wsl" style="margin-top:6px">${[...new Set(lim)].map(k=>`<button data-n="dtopen" data-a="gut:${k}" ${tip(WG[k][0]+' fehlt','Zeigt, wo '+WG[k][0]+' entsteht und warum es hier nicht ankommt.')}>${wgChip(k)} fehlt</button>`).join('')}</div>`:''}`;
+ const out=document.createElement('div');out.appendChild(tabs);const box=document.createElement('div');box.innerHTML=`<div class="wkette"><div><h5>1 · FÖRDERN UND BAUEN</h5>${c1}</div><div><h5>2 · VERARBEITEN</h5>${c2}</div><div><h5>3 · VERSORGEN</h5>${c3}</div></div><div class="actions" style="margin-top:10px"><button class="btn small primary" data-showpl="${wo.ref}">${ic('expand')}Auf der Oberfläche bauen</button><button class="btn small" data-n="open" data-a="waren">${ic('vault')}Waren aller Welten</button></div>`;[...box.children].forEach(e=>out.appendChild(e));if(act)act.remove();
+ const more=document.createElement('details');more.className='wmore';more.setAttribute('data-wmore',i+':b');if(NV.wmore[i+':b'])more.open=true;more.innerHTML=`<summary>Alle ${wo.bl.length} Gebäude einzeln</summary>`;[...R0.children].forEach(e=>more.appendChild(e));out.appendChild(more);return out.innerHTML}
+{const _b=bWorld;bWorld=function(w){let h=_b(w);if(typeof h!=='string')return h;if(w.tab==='bauen'){try{const r=wkBauen(w,h);if(r)return r}catch(e){}}
+ if(w.tab&&w.tab!=='ueber'&&h.indexOf('class="ortb"')>=0){try{const t=document.createElement('template');t.innerHTML=h;const o=t.content.querySelector('.ortb');if(o){o.remove();h=t.innerHTML}}catch(e){}}
+ if(h.indexOf('class="wgrid"')<0)return h;try{
+  const t=document.createElement('template');t.innerHTML=h;const R=t.content,grid=R.querySelector('.wgrid'),kv=grid&&grid.querySelector('dl.kv'),pw=grid&&grid.querySelector('.pw');if(!kv||!pw)return h;
+  const P={},extra=[];[...kv.querySelectorAll('dt')].forEach(dt=>{const dd=dt.nextElementSibling,k=dt.textContent.trim();if(!dd)return;if(['Position','Typ','Felder','Hinweis'].includes(k))P[k]=dd.innerHTML;else extra.push(esc(k)+': '+dd.innerHTML)});
+  const sum=document.createElement('div');sum.className='wsum';sum.innerHTML=pw.outerHTML+`<div style="min-width:0"><div class="wsl">${P.Position||''}${P.Typ?'<span class="sep">·</span>'+P.Typ:''}${P.Felder?'<span class="sep">·</span>'+P.Felder.replace(' belegt','')+' Felder':''}</div>${P.Hinweis?`<div class="note">${P.Hinweis}</div>`:''}${extra.length?`<div class="note">${extra.join(' · ')}</div>`:''}</div>`;
+  const kids=[...R.children],tabs=kids.find(e=>e.classList.contains('tabsw')),ort=R.querySelector('.ortb'),volk=kids.find(e=>e.matches('button.ortr[data-n="dtopen"]')),acts=kids.find(e=>e.classList.contains('actions'));
+  const hV=kids.find(e=>e.matches('h3.sec')&&/VORR/i.test(e.textContent)),res=document.createElement('div');res.className='wres3';if(hV){let n=hV.nextElementSibling;while(n&&n.tagName==='DIV'&&n.querySelector('.pbar')&&!n.className){const nx=n.nextElementSibling;res.appendChild(n);n=nx}hV.remove()}
+  const hL=kids.find(e=>e.matches('h3.sec')&&/L.UFT/i.test(e.textContent));if(hL&&ort){let n=hL.nextElementSibling;while(n&&n.classList.contains('qitem')){const nx=n.nextElementSibling;n.remove();n=nx}hL.remove()}
+  grid.remove();const top=[tabs,sum,ort,res.children.length?res:null,volk,acts].filter(Boolean),more=document.createElement('details');more.className='wmore';more.setAttribute('data-wmore',w.d.id);if(NV.wmore[w.d.id])more.open=true;more.innerHTML='<summary>Stern, Umwelt und Verwaltung</summary>';
+  [...R.children].forEach(e=>{if(!top.includes(e))more.appendChild(e)});const out=document.createElement('div');top.forEach(e=>out.appendChild(e));if(more.children.length>1)out.appendChild(more);return out.innerHTML}catch(e){return h}}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wmore)NV.wmore[d.dataset.wmore]=d.open},true);
+ARTS.push(['Aufgeräumte Ansichten','Zwei Ansichten sind als Beispiel aufgeräumt [V]. Auf der Sternenkarte stehen unter deinen Welten ihre Namen. Die Zahlen der Lager zeigt die Karte nur bei der gewählten Welt, alle zugleich über den Kartenfilter „Vorräte an den Planeten“. Auch die Ländereien sind ein Filter. In der Weltansicht steht oben eine Zeile zur Welt, darunter was hier gerade geschieht, die drei Vorräte nebeneinander und die Einwohner. Stern, Umwelt und Verwaltung liegen zugeklappt darunter.']);

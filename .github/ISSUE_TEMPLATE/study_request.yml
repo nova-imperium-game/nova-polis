@@ -1,0 +1,36 @@
+name: Idea or change of the study
+description: A new idea, a requirement or a change of the V3 interface study.
+title: '[Studie]: '
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or German. Mark every statement as in the OKF bundle: **[E]** confirmed by the owner, **[V]** proposal, **[U]** open.
+        Do not invent rules or numbers: name the source, or list the point under "Open decisions".
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I searched the existing issues and pull requests for a duplicate.
+          required: true
+        - label: I checked `okf/index.md` and `okf/open-points.md`.
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: The idea or change and the problem it solves.
+    validations:
+      required: true
+  - type: textarea
+    id: consequences
+    attributes:
+      label: Consequences in other systems
+      description: Every decision names its consequences in other systems (interplay matrix).
+  - type: textarea
+    id: open
+    attributes:
+      label: Open decisions
+      description: What the owner still has to decide, with options.

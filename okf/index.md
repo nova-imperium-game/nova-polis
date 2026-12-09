@@ -1,0 +1,29 @@
+---
+okf_version: "0.2"
+---
+
+# Overview
+
+* [Overview and legend](/overview.md) - what nova-polis is, where it came from, legend of the markers (E/V/U)
+* [Open points](/open-points.md) - what the owner still decides or checks
+
+# Concept and study of V3
+
+* [The first hours](/features/v3-first-hours.md) - the owner's ideas on leading a player in: research opens coordinates, space flight, messages and the guild in turn, the interface grows; stages of the study [V]
+* [Politics, peoples and vassals](/features/v3-politics.md) - the owner's ideas on succession, democratisation, tyranny, native species and vassals; collected, not yet designed
+* [The long game](/features/v3-long-game.md) - proposal [V]: how the ideas of the study become one game - six epochs, four threads, careers, sectors, battles on the map, time scale
+* [V3 overall concept](/features/v3-concept.md) - proposal [V] of 2026-12-06: one map, one court, one ledger; ten rules, the layers of the interface, the hand-over to the design study and the requirements
+* [V3 guiding concepts](/features/v3-principles.md) - the short list of central concepts [V] of 2026-12-06: show, don't tell, zoom levels, and the other rules every feature is checked against.
+* [Reference games for V3](/features/v3-reference-games.md) - research: what Homeworld, Stellaris, Heroes of Might and Magic, Crusader Kings 3, Silk & Silver, Dwarf Fortress, RimWorld, Civilization and others teach
+* [Progressive disclosure](/features/v3-progressive-disclosure.md) - stage and focus: Glance, Manage, Master, triggers, the concept budget, nothing harmful hidden
+* [Advisors and court](/features/v3-advisors-court.md) - the Rat with five seats, the delegation ladder, characters, schemes with a shown chance
+* [The ledger](/features/v3-systemic-interplay.md) - one record of facts that all systems write and rules read, the event director, „Warum?“, the coupling matrix
+* [Interplay matrix of v3](/features/v3-interplay-matrix.md) - which system acts on which on the study, each coupling with an integration test, the gaps and the conclusions
+* [State of the v3 interface study](/features/v3-study-status.md) - hand-over of 2026-12-09: live version, where sources and tests are kept, last measured values, open findings, next steps
+* [Design system of v3](/features/v3-design-system.md) - rules for buttons, spacing, order, number, labels and duplicated information, each with a deterministic test and the places found on the study
+* [Economy and trade in v3](/features/v3-economy-hansa.md) - three depths of trade, price memory, convoys, couplings, the loops to close
+* [Fleets and commanders](/features/v3-fleets-commanders.md) - three levels of command, the commander, supply
+* [Classic and modern](/features/v3-mode-switch.md) - rule set per round, interface per player, list form, presets, what carries over
+* [Lexicanum for V3](/features/v3-lexicanum-concept.md) - three layers, article types generated from data, stubs, coverage tests
+* [V3 gaps](/features/v3-gaps.md) - missing concepts, holes in the logic and useful additions, each with a recommendation
+* [Ideas of the interface study V3](/features/v3-study-ideas.md) - what the owner asked for on 2026-12-05: macropolis and pit, star types, black holes, Dyson sphere and astrophage, missions, inventory, experience; proposals of the study [V]
