@@ -17,7 +17,7 @@ Starts one action. The label names the action.
 
 ## In the study today (2026-12-09)
 
-`button.btn` with `.primary`, `.small`, `.ready-on`, `.go`; on the desktop 322 small, 111 small main, 32 normal and 17 normal main buttons in 27 of 40 windows. 1,403 further buttons have no component class at all (see [inventory](/design/inventory.md)).
+`button.btn` with `.primary`, `.small`, `.ready-on`, `.go`; on the desktop 322 small, 111 small main, 32 normal and 17 normal main buttons in 27 of 40 windows. About 106 further buttons (unique per window) belong to no component, 76 of them option buttons in `.pof` (see [inventory](/design/inventory.md)).
 
 ## Anatomy
 

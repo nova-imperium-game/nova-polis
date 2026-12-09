@@ -1,13 +1,16 @@
 {
 "sum": {
 "device": "m",
+"uniqueElements": 2027,
+"bareButtons": 1299,
+"bareButtonsUnique": 372,
 "viewport": {
 "width": 390,
 "height": 800
 },
 "views": 107,
 "elements": 4454,
-"kinds": 85,
+"kinds": 94,
 "fontSizes": [
 "9px",
 "10px",
@@ -38,37 +41,9 @@
 },
 "list": [
 {
-"k": "button",
-"n": 1299,
-"views": 40,
-"fs": [
-"17px",
-"14px",
-"12px",
-"13px",
-"11px"
-],
-"h": [
-28,
-29,
-31,
-34,
-36,
-44,
-46,
-48,
-62,
-94
-],
-"bg": 4,
-"col": 6,
-"rad": [
-"0px"
-]
-},
-{
 "k": "p.note",
 "n": 166,
+"unique": 133,
 "views": 36,
 "fs": [
 "14px"
@@ -89,8 +64,26 @@
 ]
 },
 {
+"k": "button in .wbtns",
+"n": 300,
+"unique": 102,
+"views": 34,
+"fs": [
+"17px"
+],
+"h": [
+44
+],
+"bg": 1,
+"col": 1,
+"rad": [
+"0px"
+]
+},
+{
 "k": "h2",
 "n": 125,
+"unique": 53,
 "views": 34,
 "fs": [
 "14px",
@@ -111,6 +104,7 @@
 {
 "k": "button.whelp",
 "n": 96,
+"unique": 30,
 "views": 30,
 "fs": [
 "14px"
@@ -127,6 +121,7 @@
 {
 "k": "div.note",
 "n": 471,
+"unique": 316,
 "views": 29,
 "fs": [
 "14px"
@@ -148,6 +143,7 @@
 {
 "k": "button.btn.small",
 "n": 322,
+"unique": 144,
 "views": 27,
 "fs": [
 "12px"
@@ -170,6 +166,7 @@
 {
 "k": "button.pln",
 "n": 256,
+"unique": 100,
 "views": 23,
 "fs": [
 "16px",
@@ -196,6 +193,7 @@
 {
 "k": "span.note",
 "n": 299,
+"unique": 171,
 "views": 20,
 "fs": [
 "14px"
@@ -219,6 +217,7 @@
 {
 "k": "h3.sec",
 "n": 123,
+"unique": 93,
 "views": 20,
 "fs": [
 "13px"
@@ -237,6 +236,7 @@
 {
 "k": "button.btn.primary.small",
 "n": 111,
+"unique": 35,
 "views": 19,
 "fs": [
 "12px"
@@ -253,8 +253,27 @@
 ]
 },
 {
+"k": "button in .seg",
+"n": 239,
+"unique": 84,
+"views": 18,
+"fs": [
+"12px",
+"11px"
+],
+"h": [
+34
+],
+"bg": 2,
+"col": 2,
+"rad": [
+"0px"
+]
+},
+{
 "k": "div.card",
 "n": 37,
+"unique": 33,
 "views": 15,
 "fs": [
 "17px"
@@ -291,6 +310,7 @@
 {
 "k": "button.hq",
 "n": 88,
+"unique": 17,
 "views": 14,
 "fs": [
 "13px",
@@ -307,8 +327,26 @@
 ]
 },
 {
+"k": "button in .tabsw",
+"n": 482,
+"unique": 60,
+"views": 12,
+"fs": [
+"12px"
+],
+"h": [
+34
+],
+"bg": 1,
+"col": 2,
+"rad": [
+"0px"
+]
+},
+{
 "k": "input",
 "n": 102,
+"unique": 31,
 "views": 11,
 "fs": [
 "13px",
@@ -337,6 +375,7 @@
 {
 "k": "div.seg[group]",
 "n": 37,
+"unique": 14,
 "views": 10,
 "fs": [
 "17px"
@@ -355,6 +394,7 @@
 {
 "k": "button.btn.primary",
 "n": 17,
+"unique": 12,
 "views": 10,
 "fs": [
 "13px"
@@ -371,8 +411,28 @@
 ]
 },
 {
+"k": "button in .pof",
+"n": 210,
+"unique": 76,
+"views": 8,
+"fs": [
+"12px"
+],
+"h": [
+34,
+46,
+62
+],
+"bg": 1,
+"col": 1,
+"rad": [
+"0px"
+]
+},
+{
 "k": "span.chip",
 "n": 42,
+"unique": 25,
 "views": 8,
 "fs": [
 "12px",
@@ -392,6 +452,7 @@
 {
 "k": "select",
 "n": 41,
+"unique": 15,
 "views": 8,
 "fs": [
 "13.3333px",
@@ -413,6 +474,7 @@
 {
 "k": "button.on",
 "n": 40,
+"unique": 23,
 "views": 7,
 "fs": [
 "12px"
@@ -429,6 +491,7 @@
 {
 "k": "button.btn",
 "n": 32,
+"unique": 23,
 "views": 7,
 "fs": [
 "13px"
@@ -447,6 +510,7 @@
 {
 "k": "button.arow",
 "n": 45,
+"unique": 19,
 "views": 5,
 "fs": [
 "17px"
@@ -466,6 +530,7 @@
 {
 "k": "div.pbar.pom",
 "n": 44,
+"unique": 7,
 "views": 5,
 "fs": [
 "17px"
@@ -482,6 +547,7 @@
 {
 "k": "div.seg",
 "n": 35,
+"unique": 10,
 "views": 5,
 "fs": [
 "17px"
@@ -499,6 +565,7 @@
 {
 "k": "button.lmain",
 "n": 5,
+"unique": 5,
 "views": 5,
 "fs": [
 "17px"
@@ -515,6 +582,7 @@
 {
 "k": "button.btn.go.lbt.small",
 "n": 5,
+"unique": 5,
 "views": 5,
 "fs": [
 "12px"
@@ -531,6 +599,7 @@
 {
 "k": "button.btn.lbt.small",
 "n": 5,
+"unique": 5,
 "views": 5,
 "fs": [
 "12px"
@@ -547,6 +616,7 @@
 {
 "k": "small.note",
 "n": 32,
+"unique": 28,
 "views": 4,
 "fs": [
 "14px"
@@ -566,8 +636,26 @@
 ]
 },
 {
+"k": "button in .ltabs",
+"n": 24,
+"unique": 24,
+"views": 4,
+"fs": [
+"11px"
+],
+"h": [
+48
+],
+"bg": 1,
+"col": 2,
+"rad": [
+"0px"
+]
+},
+{
 "k": "button.iconbtn.ldet",
 "n": 4,
+"unique": 4,
 "views": 4,
 "fs": [
 "17px"
@@ -584,6 +672,7 @@
 {
 "k": "div.ltabs[tablist]",
 "n": 4,
+"unique": 4,
 "views": 4,
 "fs": [
 "17px"
@@ -600,6 +689,7 @@
 {
 "k": "button.te",
 "n": 27,
+"unique": 27,
 "views": 3,
 "fs": [
 "17px"
@@ -622,6 +712,7 @@
 {
 "k": "div.pbar",
 "n": 26,
+"unique": 4,
 "views": 3,
 "fs": [
 "17px",
@@ -639,6 +730,7 @@
 {
 "k": "div.pw[img]",
 "n": 17,
+"unique": 11,
 "views": 3,
 "fs": [
 "17px"
@@ -657,6 +749,7 @@
 {
 "k": "div.nseg.seg",
 "n": 11,
+"unique": 4,
 "views": 3,
 "fs": [
 "17px"
@@ -674,6 +767,7 @@
 {
 "k": "textarea",
 "n": 4,
+"unique": 3,
 "views": 3,
 "fs": [
 "14px"
@@ -691,6 +785,7 @@
 {
 "k": "button.chip2",
 "n": 48,
+"unique": 12,
 "views": 2,
 "fs": [
 "13px"
@@ -707,6 +802,7 @@
 {
 "k": "g[button]",
 "n": 28,
+"unique": 16,
 "views": 2,
 "fs": [
 "17px"
@@ -723,6 +819,7 @@
 {
 "k": "button.iconbtn",
 "n": 27,
+"unique": 27,
 "views": 2,
 "fs": [
 "17px"
@@ -740,6 +837,7 @@
 {
 "k": "h4",
 "n": 21,
+"unique": 12,
 "views": 2,
 "fs": [
 "12px",
@@ -758,6 +856,7 @@
 {
 "k": "button.past.te",
 "n": 13,
+"unique": 13,
 "views": 2,
 "fs": [
 "17px"
@@ -777,6 +876,7 @@
 {
 "k": "span.badge",
 "n": 13,
+"unique": 3,
 "views": 2,
 "fs": [
 "10px",
@@ -795,6 +895,7 @@
 {
 "k": "button.lnk",
 "n": 11,
+"unique": 10,
 "views": 2,
 "fs": [
 "12px"
@@ -812,6 +913,7 @@
 {
 "k": "a",
 "n": 10,
+"unique": 10,
 "views": 2,
 "fs": [
 "14px"
@@ -829,6 +931,7 @@
 {
 "k": "label.note",
 "n": 7,
+"unique": 4,
 "views": 2,
 "fs": [
 "14px"
@@ -846,6 +949,7 @@
 {
 "k": "button.wc",
 "n": 6,
+"unique": 6,
 "views": 2,
 "fs": [
 "17px"
@@ -863,6 +967,7 @@
 {
 "k": "h3",
 "n": 3,
+"unique": 2,
 "views": 2,
 "fs": [
 "17px",
@@ -881,6 +986,7 @@
 {
 "k": "svg.pfr.s1[img]",
 "n": 3,
+"unique": 2,
 "views": 2,
 "fs": [
 "17px"
@@ -897,6 +1003,7 @@
 {
 "k": "button.on.wc",
 "n": 2,
+"unique": 2,
 "views": 2,
 "fs": [
 "17px"
@@ -914,6 +1021,7 @@
 {
 "k": "button.wzline",
 "n": 2,
+"unique": 2,
 "views": 2,
 "fs": [
 "12px"
@@ -930,6 +1038,7 @@
 {
 "k": "g",
 "n": 138,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -945,8 +1054,26 @@
 ]
 },
 {
+"k": "button in .wsl",
+"n": 33,
+"unique": 15,
+"views": 1,
+"fs": [
+"13px"
+],
+"h": [
+29
+],
+"bg": 1,
+"col": 1,
+"rad": [
+"0px"
+]
+},
+{
 "k": "button.wbx",
 "n": 18,
+"unique": 15,
 "views": 1,
 "fs": [
 "14px"
@@ -966,6 +1093,7 @@
 {
 "k": "button.lkopt",
 "n": 16,
+"unique": 16,
 "views": 1,
 "fs": [
 "17px"
@@ -984,6 +1112,7 @@
 {
 "k": "button.sw",
 "n": 15,
+"unique": 11,
 "views": 1,
 "fs": [
 "17px"
@@ -1000,6 +1129,7 @@
 {
 "k": "button.opt",
 "n": 14,
+"unique": 14,
 "views": 1,
 "fs": [
 "17px"
@@ -1016,6 +1146,7 @@
 {
 "k": "button.hofp",
 "n": 9,
+"unique": 9,
 "views": 1,
 "fs": [
 "17px"
@@ -1033,6 +1164,7 @@
 {
 "k": "button.hofl",
 "n": 9,
+"unique": 9,
 "views": 1,
 "fs": [
 "17px"
@@ -1051,6 +1183,7 @@
 {
 "k": "span.badge.off",
 "n": 9,
+"unique": 7,
 "views": 1,
 "fs": [
 "10px",
@@ -1070,6 +1203,7 @@
 {
 "k": "div.ubq[tablist]",
 "n": 7,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1086,6 +1220,7 @@
 {
 "k": "svg.m1.pf[img]",
 "n": 7,
+"unique": 2,
 "views": 1,
 "fs": [
 "17px"
@@ -1102,6 +1237,7 @@
 {
 "k": "div.ach.card.ok",
 "n": 6,
+"unique": 6,
 "views": 1,
 "fs": [
 "17px"
@@ -1118,6 +1254,7 @@
 {
 "k": "div.ach.card",
 "n": 6,
+"unique": 6,
 "views": 1,
 "fs": [
 "17px"
@@ -1133,8 +1270,26 @@
 ]
 },
 {
+"k": "button in .pflooks",
+"n": 6,
+"unique": 6,
+"views": 1,
+"fs": [
+"17px"
+],
+"h": [
+94
+],
+"bg": 1,
+"col": 1,
+"rad": [
+"0px"
+]
+},
+{
 "k": "button.chip",
 "n": 3,
+"unique": 3,
 "views": 1,
 "fs": [
 "15px"
@@ -1151,6 +1306,7 @@
 {
 "k": "div.row",
 "n": 3,
+"unique": 3,
 "views": 1,
 "fs": [
 "17px"
@@ -1168,6 +1324,7 @@
 {
 "k": "button.mrow.socth",
 "n": 3,
+"unique": 3,
 "views": 1,
 "fs": [
 "15px"
@@ -1184,6 +1341,7 @@
 {
 "k": "button.gc",
 "n": 2,
+"unique": 2,
 "views": 1,
 "fs": [
 "14px"
@@ -1198,8 +1356,26 @@
 ]
 },
 {
+"k": "button in .hofurg",
+"n": 2,
+"unique": 2,
+"views": 1,
+"fs": [
+"14px"
+],
+"h": [
+31
+],
+"bg": 1,
+"col": 1,
+"rad": [
+"0px"
+]
+},
+{
 "k": "svg[img]",
 "n": 2,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1216,6 +1392,7 @@
 {
 "k": "div.meter",
 "n": 2,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1232,6 +1409,7 @@
 {
 "k": "button.btn.ready-on",
 "n": 2,
+"unique": 1,
 "views": 1,
 "fs": [
 "13px"
@@ -1248,6 +1426,7 @@
 {
 "k": "div.opts[group]",
 "n": 2,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1265,6 +1444,7 @@
 {
 "k": "div.card.rcur",
 "n": 2,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1279,8 +1459,26 @@
 ]
 },
 {
+"k": "button in .gsw",
+"n": 2,
+"unique": 2,
+"views": 1,
+"fs": [
+"17px"
+],
+"h": [
+36
+],
+"bg": 1,
+"col": 1,
+"rad": [
+"0px"
+]
+},
+{
 "k": "button.is",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "14px"
@@ -1297,6 +1495,7 @@
 {
 "k": "div.dqk.note",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "14px"
@@ -1313,6 +1512,7 @@
 {
 "k": "button.arow.pri",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1329,6 +1529,7 @@
 {
 "k": "div.xpbig[group]",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1345,6 +1546,7 @@
 {
 "k": "div.xpbar[progressbar]",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1361,6 +1563,7 @@
 {
 "k": "svg.m-1.pf[img]",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1377,6 +1580,7 @@
 {
 "k": "svg.m-2.pf[img]",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1393,6 +1597,7 @@
 {
 "k": "dl.kv",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "16px"
@@ -1409,6 +1614,7 @@
 {
 "k": "td.note",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "14px"
@@ -1425,6 +1631,7 @@
 {
 "k": "button.te.urg",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1441,6 +1648,7 @@
 {
 "k": "div.brand[button]",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "14px"
@@ -1457,6 +1665,7 @@
 {
 "k": "button.actname",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "14px"
@@ -1473,6 +1682,7 @@
 {
 "k": "button.me-chip",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "17px"
@@ -1489,6 +1699,7 @@
 {
 "k": "h1",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "22px"
@@ -1505,6 +1716,7 @@
 {
 "k": "button.h-link",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "11px"
@@ -1521,6 +1733,7 @@
 {
 "k": "button.h-x",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "11px"
@@ -1535,8 +1748,26 @@
 ]
 },
 {
+"k": "button in .crumbs",
+"n": 1,
+"unique": 1,
+"views": 1,
+"fs": [
+"12px"
+],
+"h": [
+28
+],
+"bg": 1,
+"col": 1,
+"rad": [
+"0px"
+]
+},
+{
 "k": "button.btn.mfb.small",
 "n": 1,
+"unique": 1,
 "views": 1,
 "fs": [
 "12px"
