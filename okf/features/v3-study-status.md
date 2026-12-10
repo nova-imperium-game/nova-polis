@@ -21,8 +21,10 @@ Everything below this line is a report of the study thread **[V]**.
   `9a189385-4483-4e91-a86d-3a33700b6449`, first published 2026-12-09
   with the component catalogue; version `1796858275-20ab` of 2026-12-09
   adds the empire overview of section 86; version
-  `1796862672-902b` of 2026-12-10 the full phone menu; current version
-  `1796863153-78c6` of 2026-12-10 the flood of laws of section 87). It replaces
+  `1796862672-902b` of 2026-12-10 the full phone menu; version
+  `1796863153-78c6` of 2026-12-10 the flood of laws of section 87;
+  current version `1796863620-50cc` of 2026-12-10 closes the interplay
+  gaps L01 to L10). It replaces
   <https://claude.ai/artifact/3q3KWeJVNDjhxizqa9SbVT> (artifact
   `16e76852-…`, last version `1796833187-c6ab`), which belongs to the
   former account and can no longer be updated. The older clickable study
@@ -60,7 +62,7 @@ Everything below this line is a report of the study thread **[V]**.
 | Requirement coverage | 47 of 84 sections covered, 11 exempt with a reason, 26 open; 65 scenarios and questions, none without a requirement | current |
 | Design rules | 43 views, places per rule in the design system page | current |
 | Opacity over zoom | 6 of 6 layers pass | current |
-| Interplay | 32 of 32 couplings hold; 10 of 11 gap tests missing (L11 added with the flood of laws) | 2026-12-10 |
+| Interplay | 42 of 42 couplings hold; 1 gap left (L11, council loyalty on output); L01 to L10 closed or found (#39) | 2026-12-10 |
 | Regression tests | 19 of 19 pass without script errors; the coverage test of clickable kinds reports none missing (112 kinds) | 2026-12-09, after the last change |
 
 ## 3. Open findings
@@ -97,11 +99,10 @@ Everything below this line is a report of the study thread **[V]**.
    rules (window header, tabs, help mark of 18 by 18, small buttons on
    the phone, one main button in lists), then the windows with the most
    places; rerun `designtest.js` after each step.
-2. Close the loop of supply, mood and output (L01, L02), then give
-   relations and contested systems a consequence (L04, L08), then let
-   missions and talks offer or lock a choice by standing or shortage
-   (L05, L06); each closed gap moves from „Lücke“ to „soll“ in
-   `zusammenspiel.js`.
+2. Done 2026-12-10 (#39): the gaps L01 to L06 and L08 to L10 are
+   closed and tested as „soll“ in `zusammenspiel.js`. Still open: talks
+   with houses and the court offer no choice by standing or shortage
+   yet.
 3. Write scenarios for the 26 uncovered sections or exempt them with a
    reason; fix the weak scenarios of finding 5.
 4. Fix `aria-required-children` and lower the LCP.

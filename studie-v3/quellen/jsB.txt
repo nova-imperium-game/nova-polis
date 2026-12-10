@@ -130,6 +130,6 @@ function draw(now){
  /* Einheiten: kleine Schwärme um eigene Welten schon in der Galaxie-Ansicht */
  if(k>1.2&&k<12)WORLDS.forEach(w=>{const q=plScreen(w.pl);if(q.pr>=7)return;for(let i=0;i<3;i++){const a=t*.6+i*2.1;shipGlyph(c,q.x+Math.cos(a)*11,q.y+Math.sin(a)*11,2.2,a+1.57,'#9fe08f')}});
 }
-const REPORT_AGE=pl=>{if(pl.grp==='me')return null;const r=S.reports.find(r=>r.kind==='Auspex'&&r.pl===pl.id);if(!r)return null;const h=Math.floor((S.now-r.t)/3600);return h<216?h:null};
+const REPORT_AGE=pl=>{if(pl.grp==='me')return null;const r=S.reports.find(r=>r.kind==='Auspex'&&r.pl===pl.id);if(!r)return null;const h=Math.floor((S.now-r.t)/3600/(typeof z55RepSlow==='function'?z55RepSlow(pl):1));return h<216?h:null};
 const PSHIPS={'1:29:7':{fr:14,ks:2,aj:30,jk:1},'1:22:6':{fr:6,aj:12}};
 const ATT={on:true,at:761,from:{g:1,s:29,p:7},to:{g:1,s:27,p:9}};

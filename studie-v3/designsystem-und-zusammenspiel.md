@@ -81,12 +81,12 @@ W = wirkt und ist getestet. A = nur als Zahl oder Text gezeigt. L = fehlt, ein L
 | wirkt \ getroffen | Handel | Piraten | Einfluss | Beziehungen | Stimmung, Politik | Versorgung | Energie, Ertrag | Flotten | Missionen, Gespräche | Band | Karte, 3D |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **Handel und Routen** | | W Z01 | W Z02 | W Z03 (bewusst keine) | | | | | | W Z04 | W |
-| **Piraten** | W Z06 | | W Z07 | W Z05 | | L L03 | | | | | W |
-| **Einfluss** | A | A | | | L L08 | | | W Z09 | | L L08 | W |
-| **Beziehungen** | | | W Z11 | | | | | L L04 | L L05 | L L04 | W |
-| **Stimmung und Politik** | | | | | | | L L02 | | W L07 | W Z16 | W Z12, Z14 |
-| **Versorgung, Nahrung** | | | | | L L01 | | | | L L06 | W | W Z15 |
-| **Energie** | | | | | | | L L10 | | | W | W |
+| **Piraten** | W Z06 | | W Z07 | W Z05 | | W L03 | | | | | W |
+| **Einfluss** | A | A | | | W L08 | | | W Z09 | W L09 | W L08 | W |
+| **Beziehungen** | | W L04 | W Z11 | | | | | W L04 | W L05 | W L04 | W |
+| **Stimmung und Politik** | | | | | | | W L02 | | W L07 | W Z16 | W Z12, Z14 |
+| **Versorgung, Nahrung** | | | | | W L01 | | W L02 | | W L06 | W | W Z15 |
+| **Energie** | | | | | | | W L10 | | | W | W |
 | **Flotten** | W | W | | | W Z13 | | | | | | W |
 | **Missionen und Gespräche** | | | | W | W | | | | | W | |
 | **Chronik** | | W Z08 | | | W | | | | | | |
@@ -111,16 +111,16 @@ W = wirkt und ist getestet. A = nur als Zahl oder Text gezeigt. L = fehlt, ein L
 | Z14 | Politik, 3D | ein Fest ist auf der Oberfläche zu sehen | Banner |
 | Z15 | Versorgung, 3D | fehlende Nahrung lässt Viertel dunkel und den Verkehr dünn | 100 auf 25 % |
 | Z16 | Stimmung, Band | eine Welt unter Stimmung 40 meldet sich im Band | drei Anliegen |
-| L01 | Versorgung, Stimmung | Hunger senkt die Stimmung | fehlt |
-| L02 | Stimmung, Ertrag | schlechte Stimmung senkt den Ertrag (das Band droht 40 % weniger an) | fehlt |
-| L03 | Piraten, Güter | Nest ausheben beendet auch „Piraten plündern deine Konvois“ der Güterwege | fehlt, zwei Piratensysteme nebeneinander |
-| L04 | Beziehungen, Krieg | Kaltmark reagiert, wenn das Ansehen fällt | fehlt |
-| L05 | Beziehungen, Missionen | eine Missionswahl hängt vom Ansehen bei einem Haus ab | fehlt, 0 von 41 Wahlen |
-| L06 | Versorgung, Missionen | Missionen greifen Mangel an Nahrung oder Gütern auf | fehlt, 0 von 41 Wahlen |
-| L07 | Stimmung, Missionen | Missionen lesen oder ändern die Stimmung einer Welt | vorhanden, 4 von 41 Wahlen |
-| L08 | Einfluss, Stimmung | ein umstrittenes System erzeugt Unruhe oder ein Ereignis | fehlt, nur ein roter Hinweis |
-| L09 | Einfluss, Berichte | mehr Einfluss lässt Berichte langsamer altern | fehlt, nur Zahl |
-| L10 | Energie, Ertrag | zu wenig Energie senkt den Ertrag | fehlt, nur in 3D und als Hinweis |
+| L01 | Versorgung, Stimmung | Hunger senkt die Stimmung | geschlossen 2026-12-10: Hunger vertieft sich je Woche um 3 (unter 50 % um 6), bis −20 |
+| L02 | Stimmung, Ertrag | schlechte Stimmung senkt den Ertrag (das Band droht 40 % weniger an) | geschlossen: unter Stimmung 40 −2 % je Punkt, höchstens −40 % |
+| L03 | Piraten, Güter | Nest ausheben beendet auch „Piraten plündern deine Konvois“ der Güterwege | geschlossen: ein ausgehobenes Nest senkt die Lage der Güterwege um eine Stufe |
+| L04 | Beziehungen, Krieg | Kaltmark reagiert, wenn das Ansehen fällt | geschlossen: unter Ansehen 10 stellt Kaltmark eine Forderung (zahlen, Gesandter, abweisen) |
+| L05 | Beziehungen, Missionen | eine Missionswahl hängt vom Ansehen bei einem Haus ab | geschlossen: „Die Raumfahrergilde vorher fragen“ ab Ansehen 60 |
+| L06 | Versorgung, Missionen | Missionen greifen Mangel an Nahrung oder Gütern auf | geschlossen: Lotse bringt Nahrung, Glutgeborene nur ohne Mangel |
+| L07 | Stimmung, Missionen | Missionen lesen oder ändern die Stimmung einer Welt | vorhanden, 6 von 44 Wahlen |
+| L08 | Einfluss, Stimmung | ein umstrittenes System erzeugt Unruhe oder ein Ereignis | geschlossen: Anliegen im Schieber, kaufmännische Welten −2 Stimmung je Woche |
+| L09 | Einfluss, Berichte | mehr Einfluss lässt Berichte langsamer altern | geschlossen: Bericht altert mit Faktor 1 + Einfluss |
+| L10 | Energie, Ertrag | zu wenig Energie senkt den Ertrag | geschlossen: Förderung folgt der Energie |
 
 Alle Zahlen sind Beispielwerte der Studie [V].
 
