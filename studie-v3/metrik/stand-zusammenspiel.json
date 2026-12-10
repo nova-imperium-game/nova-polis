@@ -285,9 +285,9 @@
   "nach": "Stimmung",
   "req": "S87",
   "art": "soll",
-  "t": "Der Ständerat einer Welt fühlt sich übergangen: nur Welten mit Ständerat merken sich die Gesetzesflut",
+  "t": "Jede Welt misst die Flut an ihrer eigenen Form: unter einem Statthalter murren Volksherrschaft und Ständerat, Statthalter-Welten nicht; unter Volksherrschaft murrt die Demokratie kaum",
   "ok": true,
-  "wert": "gemerkt: ves · Ständerat: ves"
+  "wert": "gemerkt: nox,ves · Nox unter Statthalter -5, unter Volksherrschaft -2"
  },
  {
   "id": "Z30",
@@ -367,7 +367,7 @@
   "art": "soll",
   "t": "Eine ehrgeizige Ratsherrin rebelliert statt zu gehen: jede Welt verliert Stimmung",
   "ok": true,
-  "wert": "Sitz aufstand, Stimmung 80/81/64/75/38 auf 79/51/32/52/17"
+  "wert": "Sitz aufstand, Stimmung 80/81/64/75/38 auf 79/46/32/52/17"
  },
  {
   "id": "Z38",
@@ -378,6 +378,66 @@
   "t": "Jede Woche gewinnt ein Sitz 2 Treue zurück, höchstens bis zum Anfangswert",
   "ok": true,
   "wert": "Treue 59 auf 61 auf 62"
+ },
+ {
+  "id": "Z39",
+  "von": "Herrschaftsform",
+  "nach": "Gesetzesflut",
+  "req": "S87",
+  "art": "soll",
+  "t": "Die Form am Herrschersitz bestimmt die Schwelle: unter Volksherrschaft kostet erst das vierte Gesetz, unter Ständerat schon das zweite",
+  "ok": true,
+  "wert": "Volksherrschaft 0/0/0/2, Ständerat 0/3/6/9"
+ },
+ {
+  "id": "Z40",
+  "von": "Herrschaftsform",
+  "nach": "Gesetzesflut",
+  "req": "S87",
+  "art": "soll",
+  "t": "Unter Volksherrschaft beruhigt ein Aufheben: ein Gesetz fällt aus der Zählung",
+  "ok": true,
+  "wert": "Gesetze 2 auf 1"
+ },
+ {
+  "id": "Z41",
+  "von": "Ständerat",
+  "nach": "Gesetze",
+  "req": "S87",
+  "art": "soll",
+  "t": "Unter Ständerat blockieren die Häuser Gesetze zu ihren Rechten, solange ihre Stimmung unter 50 liegt; Aufheben geht",
+  "ok": true,
+  "wert": "Steuern bleiben 1, Recht der Völker 1, Schutzzoll aufgehoben true"
+ },
+ {
+  "id": "Z42",
+  "von": "Herrschaftsform",
+  "nach": "Rat (Treue)",
+  "req": "S87",
+  "art": "soll",
+  "t": "Unter Tyrannei blockiert der Rat aus Angst nicht, sondern flieht unter 15 Treue",
+  "ok": true,
+  "wert": "Steuern trotz Treue 25: 2, Späherin weg"
+ },
+ {
+  "id": "Z43",
+  "von": "Herrschaftsform",
+  "nach": "Gesetzesflut",
+  "req": "S87",
+  "art": "soll",
+  "t": "Unter Tyrannei zählt ein Aufheben doppelt",
+  "ok": true,
+  "wert": "Gesetze 1 auf 3"
+ },
+ {
+  "id": "Z44",
+  "von": "Herrschaftsform",
+  "nach": "Gesetzesflut",
+  "req": "S87",
+  "art": "soll",
+  "t": "Unter Volksherrschaft merkt sich das Volk eine Flut länger: über fünf Gesetze zählen sie 12 statt 6 Wochen",
+  "ok": true,
+  "wert": "Fenster 6 auf 12 bei 6 Gesetzen"
  },
  {
   "id": "L01",

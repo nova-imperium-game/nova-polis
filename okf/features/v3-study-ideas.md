@@ -2467,13 +2467,9 @@ consequences for decisions.
   `studie-v3/tests/gz.js` on desktop and phone, scenario
   `gesetzesflut`, both detail windows in `designtest.js` without
   findings.
-* **[U]** The threshold (two laws), the curve (linear, three points),
-  the window (eight weeks), the trait factors and whether a repeal
-  counts are example values. The loyalty of a council seat has no
-  effect beyond being shown (gap L11). Whether the empire-wide rules of
-  „Das Reich“ count as laws depends on the decision to merge them with
-  the laws of „Hof und Politik“; the count already reads every change
-  that goes through the law action.
+* Answered by the owner on 2026-12-10, see below: values per form of
+  government, more traits, graded council loyalty, administrative laws
+  count.
 
 ### Answers of the owner (2026-12-10)
 
@@ -2488,6 +2484,35 @@ it wants to be asked; already the second law costs attitude, the
 displeasure rises steadily and lasts long, because the houses were
 passed over. The houses of a council of estates also block a law when
 it touches their rights.
+
+**[E]** (owner, 2026-12-10) For the rule of the people and for tyranny:
+a natural mix of the offered characters. The form of the world with the
+seat of the ruler decides how council and court react, and every world
+reacts by how the seat world is governed, measured by its own form;
+democracies love democracy.
+
+* **[V]** Values per form (form of the seat world):
+
+  | Form | Character | Free | 3rd / 4th / 5th law | Counts | Repeal |
+  |---|---|---|---|---|---|
+  | Governor | sober | 2 | −3 / −6 / −9 | 8 weeks | counts |
+  | Council of estates | wants to be asked; houses block laws on their rights (taxes, trade, conscription) while the mood of its worlds is under 50 | 1 | −6 / −9 / −12 | 12 weeks | counts |
+  | Rule of the people | used to laws, freedom-loving, repeal calms, mistrust in a flood | 3 | 0 / −2 / −5 | 6 weeks, 12 above five laws | takes one law out of the count |
+  | Tyranny | fear keeps still, then it breaks; repeal is weakness | 4 | 0 / 0 / −3 | 16 weeks | counts twice |
+
+  Under tyranny the council does not block out of fear; under 15
+  loyalty a seat flees instead of rebelling.
+* **[V]** How strongly a world reacts, by its own form (row) and the form
+  of the seat world (column), times the cost and its traits:
+
+  | World \ seat | People | Estates | Governor | Tyranny |
+  |---|---|---|---|---|
+  | Rule of the people | ×0.25 | ×0.75 | ×1 | ×1.5 |
+  | Council of estates | ×0.75 | ×0.5 | ×1 | ×1.5 |
+  | Governor | ×0.5 | ×0.5 | 0 | ×0.5 |
+  | Tyranny | 0 | 0 | 0 | 0 |
+
+  The seat world itself reacts through the court and council only.
 
 **[E]** (owner, 2026-12-10) More traits take part, for example pious or
 pragmatic, in addition to loyal and ambitious.
@@ -2514,11 +2539,9 @@ away or rebels.
   2 loyalty per week up to its starting value.
 * **[V]** Enacting or repealing one of the four administrative laws
   counts like any law.
-* **[U]** The guidelines for rule of the people and tyranny; which laws
-  touch the rights of the houses; which form decides for court and council (proposal: the form
-  of the world with the seat of the ruler, each world reacts by its own
-  form); the output of the other seats (fleets, knowledge, research,
-  herald) has no number in the study yet.
+* **[U]** Whether a matching form also gives a standing bonus on the
+  mood outside the flood of laws; the output of the other seats (fleets,
+  knowledge, research, herald) has no number in the study yet.
 
 ## 88. Laws, not rules: one place for what holds in the whole realm
 

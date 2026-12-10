@@ -52,12 +52,12 @@ The row acts, the column is affected.
 | **Fleets** | W (escort) | W (clearing) | | | W Z13 (garrison) | | | | | | W |
 | **Missions and talks** | | | | W (houses) | W | | | | | W | |
 | **Chronicle** | | W Z08 | | | W | | | | | | |
-| **Laws (flood of laws)** | | | | | W Z27, Z28, Z29, Z31 (court, council, council of estates) | | | | W Z32 (preview at the decision) | | |
+| **Laws (flood of laws)** | | | | | W Z27, Z28, Z29, Z31 (court, council, worlds by form), Z39–Z44 (form of government) | | | | W Z32 (preview at the decision) | | |
 | **Council (loyalty)** | | | | | W Z37 (revolt) | | W L11, Z36 | | | | |
 | **Administrative laws** | | | | | W Z34 | | | | | | |
 
-49 couplings are tested and hold (study of 2026-12-10): Z01 to Z38
-(Z24 to Z26 for the empire overview, Z27 to Z38 for the flood of
+55 couplings are tested and hold (study of 2026-12-10): Z01 to Z44
+(Z24 to Z26 for the empire overview, Z27 to Z44 for the flood of
 laws, section 87 of the ideas) and the former gaps L01 to L11, which
 are now tests of kind „soll“ under their old IDs: L07 turned out to
 exist, nine were closed on 2026-12-10 (#39), and L11 (council loyalty on
@@ -92,7 +92,7 @@ output) with the grading of loyalty. No gap is left.
 | Z23 | relations → politics | the consent of the occupier depends on the standing | refused at 22, granted from 50 |
 | Z27 | laws → court | from the third law in eight weeks every advisor at court loses attitude, and the law takes effect | 36/26 to 34/21 |
 | Z28 | laws → council | two laws are taken, from the third every seat loses loyalty | 62/78/46/71/66 to 59/76/41/68/63 |
-| Z29 | laws → mood | only worlds with a council of estates remember the flood of laws | Vesper only |
+| Z29 | laws → mood | every world measures the flood by its own form against the form of the seat world | Nox and Vesper under a governor |
 | Z30 | time → laws | after eight weeks a law no longer counts; the next costs nothing | 6 to 0 |
 | Z31 | laws → picture of the council | the picture murmurs only once more laws count than accepted | calm to murmuring |
 | Z32 | laws → decision | what the decision shows beforehand happens exactly | predicted equals result |
@@ -102,6 +102,12 @@ output) with the grading of loyalty. No gap is left.
 | Z36 | council loyalty → output | under 15 the treasurer leaves, output −20 %, re-staffing lifts it | 1.68 to 1.34 to 1.68 |
 | Z37 | council loyalty → mood | an ambitious seat rebels instead of leaving; every world loses mood | all worlds remember |
 | Z38 | time → council loyalty | a seat regains 2 loyalty per week up to its start | 59 to 61 to 62 |
+| Z39 | form of government → flood of laws | the form of the seat world sets the threshold | people 0/0/0/2, estates 0/3/6/9 |
+| Z40 | form of government → flood of laws | under rule of the people a repeal takes a law out of the count | 2 to 1 |
+| Z41 | council of estates → laws | the houses block laws on their rights under mood 50; repeal passes | taxes stay |
+| Z42 | form of government → council loyalty | under tyranny the council does not block but flees under 15 | seat leaves |
+| Z43 | form of government → flood of laws | under tyranny a repeal counts twice | 1 to 3 |
+| Z44 | form of government → flood of laws | under rule of the people a flood is remembered longer | 6 to 12 weeks |
 | L01 | supply → mood | hunger lowers the mood of the world, a bit more every week; a fed world forgets it quickly | Golgatha 38 to 30 to 29 |
 | L02 | mood → output | under mood 40 the output falls by 2 % per point, at most 40 % (the band threatened 40 % less) | 6.45 to 4.03 at mood 10, back to 7.49 at 90 |
 | L03 | pirates → goods | clearing a nest lowers the situation on the goods lanes by one step; with both nests cleared „Piraten plündern deine Konvois“ is gone | concern true to false, situation 0 |
