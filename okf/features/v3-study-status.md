@@ -23,8 +23,9 @@ Everything below this line is a report of the study thread **[V]**.
   adds the empire overview of section 86; version
   `1796862672-902b` of 2026-12-10 the full phone menu; version
   `1796863153-78c6` of 2026-12-10 the flood of laws of section 87;
-  current version `1796863620-50cc` of 2026-12-10 closes the interplay
-  gaps L01 to L10). It replaces
+  version `1796863620-50cc` of 2026-12-10 closes the interplay gaps L01
+  to L10; current version `1796864947-709c` of 2026-12-10 merges the
+  rules into the laws, section 88). It replaces
   <https://claude.ai/artifact/3q3KWeJVNDjhxizqa9SbVT> (artifact
   `16e76852-…`, last version `1796833187-c6ab`), which belongs to the
   former account and can no longer be updated. The older clickable study
@@ -54,12 +55,12 @@ Everything below this line is a report of the study thread **[V]**.
 
 | Measure | Value | Run |
 |---|---|---|
-| Scenario measure | 83.7 of 100 over 72 scenarios, 1 under 60 (konvoi 0); before the new scenarios the old 55 gave 82.7 | 2026-12-10, after main of 2026-12-10 with #41 and #43 |
+| Scenario measure | 83.5 of 100 over 73 scenarios, 1 under 60 (konvoi 0); before the new scenarios the old 55 gave 82.7 | 2026-12-10, after main of 2026-12-10 with #41, #43 and #46 |
 | Success, efficiency, lostness | 99 %, 0.87, 0.41; 0 dead ends; clicks and ideal clicks per scenario in `studie-v3/metrik/stand-szenarien.json` | same run |
 | Time by keystroke model | 6.2 s per scenario | same run |
-| Loading and reaction | LCP p95 3972 ms, INP p95 200 ms, CLS 0.013 | same run |
+| Loading and reaction | LCP p95 3940 ms, INP p95 208 ms, CLS 0.013 | same run |
 | Overview questions | 88.7 over 11 questions, 1.5 places on average | 2026-12-10 |
-| Requirement coverage | 69 of 87 sections covered, 18 exempt with a reason, 0 open; 83 scenarios and questions, none without a requirement; `abdeckung.js --streng` passes | 2026-12-10 |
+| Requirement coverage | 70 of 88 sections covered, 18 exempt with a reason, 0 open; 84 scenarios and questions, none without a requirement; `abdeckung.js --streng` passes | 2026-12-10 |
 | Design rules | 43 views, places per rule in the design system page | current |
 | Opacity over zoom | 6 of 6 layers pass | current |
 | Interplay | 42 of 42 couplings hold; 1 gap left (L11, council loyalty on output); L01 to L10 closed or found (#39) | 2026-12-10 |
@@ -115,7 +116,7 @@ Everything below this line is a report of the study thread **[V]**.
 6. The centre of the pirate area lies on the route, so a click there
    picks the route first.
 7. Accessibility: one critical rule of axe-core,
-   `aria-required-children`, in 18 of the 72 scenario views; one view
+   `aria-required-children`, in 18 of the 73 scenario views; one view
    breaks `target-size`.
 8. LCP p95 of about 3900 ms on the throttled profile.
 9. Two questions to the owner are unanswered: whether „Profil und

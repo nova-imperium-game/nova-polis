@@ -1,5 +1,5 @@
 {
- "mean": 83.7,
+ "mean": 83.5,
  "out": [
   {
    "id": "konvoi",
@@ -16,9 +16,9 @@
     "eff": 0.25,
     "lost": 0.71,
     "klm": 10.6,
-    "inp": 232,
+    "inp": 144,
     "cls": 0.003,
-    "lcp": 336,
+    "lcp": 368,
     "ax": {
      "critical": 1,
      "ids": [
@@ -52,9 +52,9 @@
     "eff": 0.75,
     "lost": 0.5,
     "klm": 10.6,
-    "inp": 120,
+    "inp": 96,
     "cls": 0.005,
-    "lcp": 364,
+    "lcp": 340,
     "ax": {},
     "dz": {
      "D1": [
@@ -106,9 +106,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 128,
+    "inp": 176,
     "cls": 0.003,
-    "lcp": 332,
+    "lcp": 352,
     "ax": {
      "critical": 1,
      "ids": [
@@ -146,9 +146,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 256,
+    "inp": 192,
     "cls": 0.003,
-    "lcp": 4084,
+    "lcp": 3956,
     "ax": {
      "serious": 6,
      "ids": [
@@ -206,7 +206,7 @@
    "F": 80,
    "A": 1,
    "clicks": 3,
-   "words": 486,
+   "words": 485,
    "ratio": 3.36,
    "miss": [
     "Last"
@@ -217,15 +217,14 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 112,
+    "inp": 96,
     "cls": 0.003,
-    "lcp": 384,
+    "lcp": 332,
     "ax": {},
     "dz": {
      "D2": [
       "ÜBERBLICK | MELDUNGEN 2.0 px",
       "MELDUNGEN | SEKTOREN 2.0 px",
-      "SEKTOREN | REGELN 2.0 px",
       "FÖRDERUNG | WERFT 5.0 px",
       "WERFT | FORSCHUNG 5.0 px",
       "FORSCHUNG | HANDEL 5.0 px",
@@ -296,7 +295,7 @@
       "5 Knöpfe: FÖRDERUNG | WERFT | FORSCHUNG | HANDEL"
      ],
      "D6": [
-      "30 Knöpfe sichtbar"
+      "29 Knöpfe sichtbar"
      ]
     },
     "perr": 0
@@ -326,7 +325,7 @@
     "klm": 10.6,
     "inp": 200,
     "cls": 0.003,
-    "lcp": 336,
+    "lcp": 332,
     "ax": {
      "critical": 1,
      "ids": [
@@ -373,9 +372,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 80,
+    "inp": 88,
     "cls": 0.002,
-    "lcp": 340,
+    "lcp": 352,
     "ax": {},
     "dz": {
      "D2": [
@@ -412,7 +411,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 3920,
+    "lcp": 3908,
     "ax": {},
     "dz": {
      "D1": [
@@ -439,6 +438,63 @@
    }
   },
   {
+   "id": "gesetz-verwaltung",
+   "req": [
+    "S88"
+   ],
+   "cov": [],
+   "t": "Verwaltungsgesetz erlassen: Funde still bergen",
+   "score": 71,
+   "F": 100,
+   "A": 0.5,
+   "clicks": 3,
+   "words": 359,
+   "ratio": 2.2,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 0.6666666666666666,
+    "lost": 0.67,
+    "klm": 7.9,
+    "inp": 104,
+    "cls": 0.003,
+    "lcp": 3792,
+    "ax": {},
+    "dz": {
+     "D1": [
+      "? 18×18",
+      "? 18×18"
+     ],
+     "D2": [
+      "LAGE | GESETZE 2.0 px",
+      "GESETZE | WELTEN 2.0 px",
+      "WELTEN | THRONFOLGE 2.0 px",
+      "THRONFOLGE | VÖLKER 2.0 px",
+      "VÖLKER | HAUS 2.0 px",
+      "HAUS | BERATER 2.0 px",
+      "BERATER | INTRIGEN 2.0 px",
+      "LEHEN | SEKTOREN 2.0 px",
+      "SEKTOREN | HÄUSER 2.0 px",
+      "übereinander: LAGE | LEHEN 2.0 px",
+      "KRIEG ERKLÄREN: KALTMARK | KRIEG ERKLÄREN: NYX-BUND 5.0 px",
+      "NIEDRIG | NORMAL 5.0 px",
+      "NORMAL | HOCH 5.0 px",
+      "FREIWILLIG | PFLICHT 5.0 px",
+      "FREI | SCHUTZZOLL 5.0 px",
+      "RECHT DER SIEGER | GLEICHES RECHT 5.0 px"
+     ],
+     "D3": [
+      "EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
+     ],
+     "D12": [
+      "11 px: „?“"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
    "id": "schlacht-befehl",
    "req": [
     "S14",
@@ -450,7 +506,7 @@
    "F": 100,
    "A": 0.5,
    "clicks": 3,
-   "words": 318,
+   "words": 316,
    "ratio": 2.44,
    "miss": [],
    "errs": [],
@@ -459,9 +515,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 184,
-    "cls": 0.004,
-    "lcp": 332,
+    "inp": 112,
+    "cls": 0.005,
+    "lcp": 340,
     "ax": {},
     "dz": {
      "D1": [
@@ -544,7 +600,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 3944,
+    "lcp": 3856,
     "ax": {},
     "dz": {
      "D1": [
@@ -593,7 +649,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 3864,
+    "lcp": 3836,
     "ax": {},
     "dz": {
      "D1": [
@@ -645,9 +701,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 144,
+    "inp": 128,
     "cls": 0.003,
-    "lcp": 3876,
+    "lcp": 3924,
     "ax": {},
     "dz": {
      "D2": [
@@ -694,9 +750,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 144,
+    "inp": 192,
     "cls": 0.003,
-    "lcp": 368,
+    "lcp": 360,
     "ax": {
      "critical": 1,
      "ids": [
@@ -755,7 +811,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 344,
+    "lcp": 400,
     "ax": {},
     "dz": {
      "D2": [
@@ -781,6 +837,96 @@
    }
   },
   {
+   "id": "herrschersitz",
+   "req": [
+    "S85"
+   ],
+   "cov": [],
+   "t": "Herrschersitz auf eine andere Welt verlegen",
+   "score": 73,
+   "F": 83,
+   "A": 1,
+   "clicks": 3,
+   "words": 346,
+   "ratio": 2.62,
+   "miss": [
+    "Bezahlbar"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.67,
+    "klm": 7.9,
+    "inp": 160,
+    "cls": 0.003,
+    "lcp": 3916,
+    "ax": {},
+    "dz": {
+     "D1": [
+      "? 18×18"
+     ],
+     "D2": [
+      "LAGE | GESETZE 2.0 px",
+      "GESETZE | WELTEN 2.0 px",
+      "WELTEN | THRONFOLGE 2.0 px",
+      "THRONFOLGE | VÖLKER 2.0 px",
+      "VÖLKER | HAUS 2.0 px",
+      "HAUS | BERATER 2.0 px",
+      "BERATER | INTRIGEN 2.0 px",
+      "LEHEN | SEKTOREN 2.0 px",
+      "SEKTOREN | HÄUSER 2.0 px",
+      "übereinander: LAGE | LEHEN 2.0 px",
+      "STATTHALTER | STÄNDERAT 5.0 px",
+      "STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
+      "VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
+      "STEUERGESCHENK | FEST 5.0 px",
+      "FEST | GARNISON VERSTÄRKEN 5.0 px",
+      "STATTHALTER | STÄNDERAT 5.0 px",
+      "STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
+      "VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
+      "STEUERGESCHENK | FEST 5.0 px",
+      "FEST | GARNISON VERSTÄRKEN 5.0 px",
+      "STATTHALTER | STÄNDERAT 5.0 px",
+      "STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
+      "VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
+      "STEUERGESCHENK | FEST 5.0 px",
+      "FEST | GARNISON VERSTÄRKEN 5.0 px",
+      "STATTHALTER | STÄNDERAT 5.0 px",
+      "STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
+      "VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
+      "STEUERGESCHENK | FEST 5.0 px",
+      "FEST | GARNISON VERSTÄRKEN 5.0 px",
+      "STATTHALTER | STÄNDERAT 5.0 px",
+      "STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
+      "VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
+      "STEUERGESCHENK | FEST 5.0 px",
+      "FEST | GARNISON VERSTÄRKEN 5.0 px"
+     ],
+     "D3": [
+      "EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
+     ],
+     "D5": [
+      "4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
+      "4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
+      "4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
+      "4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
+      "4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI"
+     ],
+     "D6": [
+      "26 Knöpfe sichtbar"
+     ],
+     "D8": [
+      "zu lang: DURCHSPIELEN: KALTMARK BESETZT DIESE WELT"
+     ],
+     "D12": [
+      "11 px: „?“"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
    "id": "meldungen",
    "req": [
     "S48"
@@ -791,7 +937,7 @@
    "F": 100,
    "A": 1,
    "clicks": 3,
-   "words": 389,
+   "words": 388,
    "ratio": 3.66,
    "miss": [],
    "errs": [],
@@ -802,7 +948,7 @@
     "klm": 7.9,
     "inp": 168,
     "cls": 0.003,
-    "lcp": 348,
+    "lcp": 384,
     "ax": {
      "critical": 1,
      "ids": [
@@ -813,7 +959,6 @@
      "D2": [
       "ÜBERBLICK | MELDUNGEN 2.0 px",
       "MELDUNGEN | SEKTOREN 2.0 px",
-      "SEKTOREN | REGELN 2.0 px",
       "übereinander: Truppen aus dem Nachbarn Schnell, kostet | Abgaben senken −10 % Ertrag des Sektors  6.0 px",
       "übereinander: Abgaben senken −10 % Ertrag des Sektors  | Statthalter machen lassen Er entscheidet 6.0 px",
       "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
@@ -861,9 +1006,9 @@
     "eff": 0.75,
     "lost": 0.5,
     "klm": 10.6,
-    "inp": 104,
+    "inp": 120,
     "cls": 0.005,
-    "lcp": 360,
+    "lcp": 348,
     "ax": {},
     "dz": {
      "D1": [
@@ -960,7 +1105,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 4044,
+    "lcp": 3936,
     "ax": {},
     "dz": {
      "D3": [
@@ -968,83 +1113,6 @@
      ],
      "D2": [
       "übereinander: Tor nach 1:40 · gewartet (88) Wartung: R | Tor nach 1:39 · verschlissen (31) Wartun 6.0 px"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "herrschersitz",
-   "req": [
-    "S85"
-   ],
-   "cov": [],
-   "t": "Herrschersitz auf eine andere Welt verlegen",
-   "score": 76,
-   "F": 83,
-   "A": 1,
-   "clicks": 3,
-   "words": 321,
-   "ratio": 2.12,
-   "miss": [
-    "Bezahlbar"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 3,
-    "eff": 1,
-    "lost": 0.67,
-    "klm": 7.9,
-    "inp": 192,
-    "cls": 0.003,
-    "lcp": 3972,
-    "ax": {},
-    "dz": {
-     "D1": [
-      "? 18×18"
-     ],
-     "D2": [
-      "LAGE | GESETZE 2.0 px",
-      "GESETZE | WELTEN 2.0 px",
-      "WELTEN | THRONFOLGE 2.0 px",
-      "THRONFOLGE | VÖLKER 2.0 px",
-      "VÖLKER | HAUS 2.0 px",
-      "HAUS | BERATER 2.0 px",
-      "BERATER | INTRIGEN 2.0 px",
-      "LEHEN | SEKTOREN 2.0 px",
-      "SEKTOREN | HÄUSER 2.0 px",
-      "übereinander: LAGE | LEHEN 2.0 px",
-      "STATTHALTER | STÄNDERAT 5.0 px",
-      "STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
-      "VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
-      "STATTHALTER | STÄNDERAT 5.0 px",
-      "STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
-      "VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
-      "STATTHALTER | STÄNDERAT 5.0 px",
-      "STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
-      "VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
-      "STATTHALTER | STÄNDERAT 5.0 px",
-      "STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
-      "VOLKSHERRSCHAFT | TYRANNEI 5.0 px",
-      "STATTHALTER | STÄNDERAT 5.0 px",
-      "STÄNDERAT | VOLKSHERRSCHAFT 5.0 px",
-      "VOLKSHERRSCHAFT | TYRANNEI 5.0 px"
-     ],
-     "D3": [
-      "EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
-     ],
-     "D5": [
-      "4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
-      "4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
-      "4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
-      "4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI",
-      "4 Knöpfe: STATTHALTER | STÄNDERAT | VOLKSHERRSCHAFT | TYRANNEI"
-     ],
-     "D8": [
-      "zu lang: DURCHSPIELEN: KALTMARK BESETZT DIESE WELT"
-     ],
-     "D12": [
-      "11 px: „?“"
      ]
     },
     "perr": 0
@@ -1073,9 +1141,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 10.6,
-    "inp": 184,
+    "inp": 168,
     "cls": 0.003,
-    "lcp": 344,
+    "lcp": 392,
     "ax": {
      "critical": 1,
      "ids": [
@@ -1113,9 +1181,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 10.6,
-    "inp": 176,
+    "inp": 184,
     "cls": 0.003,
-    "lcp": 360,
+    "lcp": 352,
     "ax": {
      "critical": 1,
      "ids": [
@@ -1155,9 +1223,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 184,
+    "inp": 128,
     "cls": 0.003,
-    "lcp": 332,
+    "lcp": 364,
     "ax": {},
     "dz": {
      "D2": [
@@ -1189,9 +1257,9 @@
     "eff": 0.75,
     "lost": 0.5,
     "klm": 10.6,
-    "inp": 80,
+    "inp": 96,
     "cls": 0.003,
-    "lcp": 340,
+    "lcp": 344,
     "ax": {},
     "dz": {
      "D2": [
@@ -1227,7 +1295,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 3920,
+    "lcp": 3956,
     "ax": {},
     "dz": {
      "D2": [
@@ -1269,9 +1337,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 168,
-    "cls": 0.005,
-    "lcp": 352,
+    "inp": 152,
+    "cls": 0.003,
+    "lcp": 356,
     "ax": {},
     "dz": {
      "D2": [
@@ -1311,7 +1379,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 404,
+    "lcp": 492,
     "ax": {},
     "dz": {
      "D1": [
@@ -1377,7 +1445,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 376,
+    "lcp": 412,
     "ax": {},
     "dz": {
      "D1": [
@@ -1437,9 +1505,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 176,
+    "inp": 208,
     "cls": 0.003,
-    "lcp": 336,
+    "lcp": 344,
     "ax": {},
     "dz": {
      "D2": [
@@ -1484,7 +1552,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 3884,
+    "lcp": 3920,
     "ax": {},
     "dz": {
      "D1": [
@@ -1529,9 +1597,9 @@
     "eff": 0.75,
     "lost": 0.5,
     "klm": 10.6,
-    "inp": 152,
+    "inp": 192,
     "cls": 0.003,
-    "lcp": 3840,
+    "lcp": 3940,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1561,7 +1629,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 344,
+    "lcp": 372,
     "ax": {},
     "dz": {
      "D1": [
@@ -1609,7 +1677,7 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 120,
+    "inp": 96,
     "cls": 0.003,
     "lcp": 368,
     "ax": {},
@@ -1657,7 +1725,7 @@
     "klm": 2.6,
     "inp": 80,
     "cls": 0.003,
-    "lcp": 376,
+    "lcp": 364,
     "ax": {},
     "dz": {
      "D2": [
@@ -1692,9 +1760,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 160,
+    "inp": 176,
     "cls": 0.003,
-    "lcp": 372,
+    "lcp": 364,
     "ax": {
      "critical": 1,
      "ids": [
@@ -1736,7 +1804,7 @@
     "klm": 2.6,
     "inp": 88,
     "cls": 0.003,
-    "lcp": 388,
+    "lcp": 356,
     "ax": {},
     "dz": {
      "D12": [
@@ -1769,7 +1837,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 3960,
+    "lcp": 3888,
     "ax": {},
     "dz": {
      "D3": [
@@ -1806,7 +1874,7 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.011,
-    "lcp": 792,
+    "lcp": 824,
     "ax": {},
     "dz": {
      "D1": [
@@ -1842,7 +1910,7 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.002,
-    "lcp": 1748,
+    "lcp": 1752,
     "ax": {},
     "dz": {
      "D12": [
@@ -1872,9 +1940,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 104,
+    "inp": 120,
     "cls": 0.003,
-    "lcp": 348,
+    "lcp": 340,
     "ax": {},
     "dz": {
      "D1": [
@@ -1921,9 +1989,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 168,
+    "inp": 160,
     "cls": 0.003,
-    "lcp": 348,
+    "lcp": 388,
     "ax": {
      "critical": 1,
      "ids": [
@@ -1958,9 +2026,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 176,
+    "inp": 120,
     "cls": 0.003,
-    "lcp": 3912,
+    "lcp": 3892,
     "ax": {},
     "dz": {
      "D1": [
@@ -2021,7 +2089,7 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 176,
+    "inp": 192,
     "cls": 0.003,
     "lcp": 380,
     "ax": {},
@@ -2063,9 +2131,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 176,
+    "inp": 104,
     "cls": 0.003,
-    "lcp": 3968,
+    "lcp": 3940,
     "ax": {},
     "dz": {
      "D2": [
@@ -2116,7 +2184,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 344,
+    "lcp": 356,
     "ax": {},
     "dz": {
      "D2": [
@@ -2147,9 +2215,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 160,
+    "inp": 176,
     "cls": 0.003,
-    "lcp": 392,
+    "lcp": 360,
     "ax": {},
     "dz": {
      "D2": [
@@ -2187,9 +2255,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 64,
+    "inp": 56,
     "cls": 0.011,
-    "lcp": 456,
+    "lcp": 848,
     "ax": {
      "critical": 1,
      "ids": [
@@ -2258,7 +2326,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 4020,
+    "lcp": 4008,
     "ax": {},
     "dz": {
      "D2": [
@@ -2308,9 +2376,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 168,
+    "inp": 152,
     "cls": 0.003,
-    "lcp": 364,
+    "lcp": 392,
     "ax": {
      "critical": 1,
      "ids": [
@@ -2345,7 +2413,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 404,
+    "lcp": 348,
     "ax": {},
     "dz": {
      "D1": [
@@ -2390,9 +2458,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 152,
     "cls": 0.003,
-    "lcp": 352,
+    "lcp": 380,
     "ax": {
      "critical": 1,
      "ids": [
@@ -2427,9 +2495,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 10.6,
-    "inp": 192,
+    "inp": 152,
     "cls": 0.013,
-    "lcp": 364,
+    "lcp": 340,
     "ax": {
      "critical": 1,
      "ids": [
@@ -2468,9 +2536,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 136,
+    "inp": 272,
     "cls": 0.003,
-    "lcp": 360,
+    "lcp": 364,
     "ax": {
      "critical": 1,
      "ids": [
@@ -2507,9 +2575,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 168,
+    "inp": 192,
     "cls": 0.003,
-    "lcp": 336,
+    "lcp": 396,
     "ax": {},
     "dz": {
      "D4": [
@@ -2539,9 +2607,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
+    "inp": 136,
     "cls": 0.003,
-    "lcp": 368,
+    "lcp": 340,
     "ax": {
      "critical": 1,
      "ids": [
@@ -2575,9 +2643,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 104,
+    "inp": 120,
     "cls": 0.003,
-    "lcp": 656,
+    "lcp": 360,
     "ax": {},
     "dz": {
      "D2": [
@@ -2612,9 +2680,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 96,
+    "inp": 80,
     "cls": 0.003,
-    "lcp": 364,
+    "lcp": 336,
     "ax": {},
     "dz": {
      "D2": [
@@ -2653,7 +2721,7 @@
     "lost": 0,
     "klm": 2.6,
     "inp": 80,
-    "cls": 0.003,
+    "cls": 0.004,
     "lcp": 332,
     "ax": {},
     "dz": {
@@ -2689,9 +2757,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
+    "inp": 144,
     "cls": 0.003,
-    "lcp": 392,
+    "lcp": 336,
     "ax": {},
     "dz": {
      "D2": [
@@ -2730,9 +2798,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 72,
+    "inp": 104,
     "cls": 0.003,
-    "lcp": 340,
+    "lcp": 356,
     "ax": {
      "critical": 1,
      "ids": [
@@ -2780,9 +2848,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 168,
+    "inp": 272,
     "cls": 0.003,
-    "lcp": 328,
+    "lcp": 364,
     "ax": {
      "critical": 1,
      "ids": [
@@ -2819,9 +2887,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 96,
-    "cls": 0.004,
-    "lcp": 360,
+    "inp": 88,
+    "cls": 0.005,
+    "lcp": 384,
     "ax": {},
     "dz": {
      "D2": [
@@ -2861,9 +2929,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 136,
+    "inp": 128,
     "cls": 0.003,
-    "lcp": 372,
+    "lcp": 340,
     "ax": {
      "critical": 1,
      "ids": [
@@ -2901,9 +2969,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 104,
+    "inp": 88,
     "cls": 0.003,
-    "lcp": 376,
+    "lcp": 336,
     "ax": {},
     "dz": {
      "D2": [
@@ -2937,9 +3005,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 184,
+    "inp": 168,
     "cls": 0.003,
-    "lcp": 380,
+    "lcp": 368,
     "ax": {},
     "dz": {
      "D2": [
@@ -3022,7 +3090,7 @@
     "klm": 5.3,
     "inp": 200,
     "cls": 0.003,
-    "lcp": 364,
+    "lcp": 376,
     "ax": {},
     "dz": {
      "D2": [
@@ -3103,9 +3171,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 128,
+    "inp": 72,
     "cls": 0.003,
-    "lcp": 400,
+    "lcp": 356,
     "ax": {},
     "dz": {
      "D2": [
@@ -3141,9 +3209,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 160,
+    "inp": 208,
     "cls": 0.003,
-    "lcp": 348,
+    "lcp": 416,
     "ax": {},
     "dz": {
      "D1": [
@@ -3194,7 +3262,7 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 328,
+    "lcp": 348,
     "ax": {},
     "dz": {
      "D1": [
@@ -3227,9 +3295,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 128,
+    "inp": 112,
     "cls": 0.003,
-    "lcp": 364,
+    "lcp": 384,
     "ax": {},
     "dz": {
      "D1": [
@@ -3281,8 +3349,8 @@
     "lost": 0.5,
     "klm": 5.3,
     "inp": 176,
-    "cls": 0.003,
-    "lcp": 360,
+    "cls": 0.005,
+    "lcp": 352,
     "ax": {},
     "dz": {
      "D2": [
@@ -3317,9 +3385,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 88,
+    "inp": 72,
     "cls": 0.003,
-    "lcp": 364,
+    "lcp": 332,
     "ax": {},
     "dz": {
      "D1": [
@@ -3352,9 +3420,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 104,
+    "inp": 96,
     "cls": 0.003,
-    "lcp": 368,
+    "lcp": 340,
     "ax": {},
     "dz": {
      "D2": [
@@ -3390,7 +3458,7 @@
     "klm": 5.3,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 352,
+    "lcp": 340,
     "ax": {},
     "dz": {
      "D2": [
