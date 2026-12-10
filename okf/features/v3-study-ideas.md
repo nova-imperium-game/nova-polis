@@ -2401,6 +2401,11 @@ This is an exception to the rule that views are not overloaded.
   pixels high there.
 * **[V]** The window opens from stage 3, when there is more than one
   world to compare (progressive disclosure).
+* **[V]** The entry is in the group „Reich“ of the menu on every
+  device; on the phone under „Mehr → Reich“. The list of „Mehr“ is built
+  from the same groups as the menu of desktop and tablet, so no window
+  is missing on the phone (before, it had an older list of its own).
+  `tests/rt.js` checks the entry on desktop, tablet and phone.
 * **[V]** Consequences in other systems: none of the game. The table
   only reads; every change elsewhere (seat moved, resources spent,
   supply route laid) shows at once in an open table. The interplay tests

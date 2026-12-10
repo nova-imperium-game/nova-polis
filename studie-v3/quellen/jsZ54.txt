@@ -21,6 +21,7 @@
 .rtab .rtgo{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:28px;padding:0;cursor:pointer;color:var(--gold-hi);text-decoration:underline;text-underline-offset:3px}
 .rtab .rtgo:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
 .rtab tfoot td{border-top:1px solid var(--gold-lo);border-bottom:0;color:var(--txt);font-weight:600}
+@media(max-width:1100px){.rtab th{white-space:normal;vertical-align:bottom;letter-spacing:0}.rtab{font-size:13px}.rtab td{padding:2px 6px}.rtab th button{padding:6px}}
 @media(max-width:760px){.rt-tools .nform input,.rt-tools .btn{min-height:44px}.rtab th{white-space:normal}.rtab th button,.rtab .rtgo{min-height:44px}.rtab td{padding:0 6px}}`;document.head.appendChild(st)}
 const RT_TABS=[['welten','Welten'],['rohstoffe','Rohstoffe'],['flotten','Flotten'],['haeuser','Häuser'],['forschung','Forschung']];
 NV.rt=NV.rt||{sort:{},cols:{},q:{},open:false};
@@ -70,10 +71,10 @@ NACT.rtgo=a=>{const i=a.indexOf(':'),kind=a.slice(0,i),id=a.slice(i+1);
  if(kind==='sys'){const[g,s]=id.split(':').map(Number);if(mobile()){S.ptab='karte';renderPview();renderTabbar();S.wins.forEach(x=>x.min=true);renderWins()}return sysFly(g,s)}
  if(kind==='fl')return openWin('flotten',{});
  if(kind==='rs'){S.goal=id;return openWin('research',{})}};
-/* Filtern ohne neu zu zeichnen, damit das Feld den Fokus behält */
+/* Filtern zeichnet nur Zeilen und Summe neu, mit dem aktuellen Stand, damit das Feld den Fokus behält */
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.rtq)return;const tab=t.dataset.rtq;NV.rt.q[tab]=t.value;
  const host=t.closest('.wb');if(!host)return;const all=rtRows(tab),rows=all.filter(r=>rtMatch(r,t.value)),ids=new Set(rows.map(r=>String(r.id)));
- host.querySelectorAll('.rtab tbody tr[data-rtrow]').forEach(tr=>{tr.hidden=!ids.has(tr.dataset.rtrow)});const cols=rtCols(tab),tf=host.querySelector('.rtab tfoot');if(tf)tf.innerHTML=rtFoot(cols,rows);const n=host.querySelector('.rt-count');if(n)n.textContent=rows.length+' von '+all.length});
+ const cols=rtCols(tab),tb=host.querySelector('.rtab tbody'),tf=host.querySelector('.rtab tfoot');if(tb){tb.innerHTML=rows.length?rows.map(r=>`<tr data-rtrow="${esc(r.id)}">${cols.map(c=>rtCell(c,r)).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="note">Keine Zeile passt zum Filter.</td></tr>`;plLinkify(tb)}if(tf)tf.innerHTML=rtFoot(cols,rows);const n=host.querySelector('.rt-count');if(n)n.textContent=rows.length+' von '+all.length});
 /* Ganze Zeile anklickbar: führt wie der Name zum Objekt. Per Tastatur über den Namen. */
 document.addEventListener('click',e=>{const tr=e.target.closest&&e.target.closest('.rtab tbody tr[data-rtrow]');if(!tr||e.target.closest('button,a,input'))return;const b=tr.querySelector('.rtgo');if(b)b.click()});
 /* Die Tabelle zeigt immer den aktuellen Stand: ändert sich ein anderes Fenster, wird sie mit aufgefrischt */
