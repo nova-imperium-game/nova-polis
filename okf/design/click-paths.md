@@ -16,6 +16,34 @@ the 73 scenarios in `studie-v3/metrik/szenarien.js`, counted by
   checked as a step of its own after the design fixes, starting from the
   scenario paths, not from the screenshot paths.
 
+## 0. The click limit
+
+* **[E]** (owner, 2026-12-10) No action takes more than 4 clicks: the
+  first goes into the menu, the second into the overview, the third into
+  the detail view, the fourth is the action. This holds for every
+  action, without exception.
+* **[E]** (owner, 2026-12-10) Shorter paths are for the most important
+  and most frequent actions of the game, for example through the band
+  („Schieber“) or the time line in 2 clicks. A list of these scenarios
+  is fixed.
+* **[V]** Test: `studie-v3/metrik/klickgrenze.js` reads the last result
+  of `messen.js` and `klickgrenze.json`. Clicks are counted up to the
+  place of the decision, so the limit is 3 there (the action is the
+  4th); the fast list has 2 (the action is the 3rd). Red for a scenario
+  above the limit that is not listed under `offen`, for a listed one
+  that now holds the limit, for a failed scenario and for a fast
+  scenario above 2. It runs in the CI job „Format and update log“ and
+  at the end of every full `messen.js` run.
+* **[V]** Proposed fast list (23 scenarios, all at 2 or less today): the
+  day start (desktop, phone, new player), the attack on Nox, the band
+  list, „später“ and the phone band, the six top rows of „Braucht
+  dich“, the time line, the own flight, building a mine and a workshop,
+  energy, a full store, building ships, research, the own world on the
+  map, a battle on the map. **[U]** to be confirmed by the owner.
+* Above the limit on 2026-12-10, listed under `offen` until fixed:
+  angreifen, belagern, bericht-lesen, gilde-mission, gesetzesflut,
+  leuchtfeuer (each 5 clicks with the action).
+
 ## 1. How clicks are counted
 
 * A click is a click from the start view (stage 12, map, band closed) to
@@ -72,9 +100,8 @@ dyson-freigabe) show that `ideal` is set too high there **[V]**.
 
 ## 4. Questions to the owner
 
-1. **[U]** Rule for `ideal`: one click per level the player must choose
-   (entry, tab, row), counted from the start view? Then the ideals are
-   recomputed and group 1 is no longer a gap.
+1. Answered on 2026-12-10 by the click limit (section 0). **[U]** How
+   tabs inside a window fit menu, overview, detail, action.
 2. **[U]** Should a click on a band row of a certain kind open the band
    on the matching tab, or should the band remember the last tab?
 3. **[U]** Map navigation: count flying to a foreign system as 2 clicks

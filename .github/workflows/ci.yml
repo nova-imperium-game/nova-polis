@@ -117,6 +117,8 @@ jobs:
       - run: npm run format:check
       - name: Update log entries well-formed
         run: node scripts/okf-log.ts check
+      - name: Click limit of the study scenarios
+        run: node studie-v3/metrik/klickgrenze.js
 
   # Every new or changed [E] in okf/ names its source, and every pull request
   # links an issue with a „Geklärt“ comment, except Renovate and the label
