@@ -1,0 +1,7 @@
+/* ====== jsP5namen: Namen für Symbolknöpfe (Regel D23, WCAG 4.1.2; Phase 5)
+   Knöpfe nur mit Symbol (etwa „Zum Planeten“, „Nachricht schreiben“ in Soziales) hatten einen Tooltip (data-tip),
+   aber keinen zugänglichen Namen. Hat ein Knopf weder Text noch aria-label, wird der Titel des Tooltips sein Name.
+   Knöpfe mit sichtbarem Text bleiben unberührt, sonst wiche der Name vom sichtbaren Text ab (WCAG 2.5.3). */
+{function namen(){document.querySelectorAll('button[data-tip]:not([aria-label]):not([aria-labelledby])').forEach(b=>{if(b.textContent.trim()||b.title)return;const t=(b.dataset.tip||'').split('|')[0].trim();if(t)b.setAttribute('aria-label',t)})}
+ let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;namen()})};
+ new MutationObserver(ms=>{for(const m of ms)if(m.addedNodes.length){plan();return}}).observe(document.body,{childList:true,subtree:true});namen()}
