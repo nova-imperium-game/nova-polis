@@ -14,6 +14,7 @@ const REGELN={
  D11:['Gleiche Breite im Stapel','Übereinander stehende Knöpfe einer Gruppe haben dieselbe linke Kante und Breite','Carbon: same width'],
  D27:['Rahmen','Der feste Rahmen der App (Kopf, Leisten, Band, Werkzeuge) hat je Gerät höchstens so viele Knöpfe wie die Grenze RAHMEN; er zählt nicht in D5 und D6','Eigner 2026-12-10: eigene Grenze, schlanker Rahmen mit Seitendocks, Ratsche auf den größten Stand (Desktop 18, Tablet 12, Telefon 13); Kartenwerkzeuge eigene Grenze (7, 6, 7) [V]'],
  D26:['Kartenfeld','Ein Feld einer Karte ist an der kürzeren Seite mindestens 24 Pixel groß, auf Touchgeräten 44; Abstand, Anzahl und Raster der Knopfregeln gelten für Kartenfelder nicht','Eigner 2026-12-10; Werte wie D1 [V]'],
+ D28:['Kaputter Wert','Kein sichtbarer Text zeigt einen Programmwert statt einer Angabe: NaN, undefined, [object Object], Infinity','eigene Regel [V], 2026-12-10 nach einem NaN in der Highscore'],
  D12:['Schrift','Keine Schrift unter 12 Pixel, höchstens 6 Schriftgrößen je Ansicht','eigene Skala [V]']};
 function pruefe(sel,mobil,ohneKopf){
  const root=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length).pop();if(!root)return null;
@@ -43,5 +44,7 @@ function pruefe(sel,mobil,ohneKopf){
  B.forEach(e=>{const t=lab(e);if(/auflösen|löschen|abreißen|austreten|entlassen|verstoßen|hinrichten|aufgeben|zerlegen|kündigen/i.test(t)){if(prim(e))add('D10','Hauptknopf zerstört: '+t);const r=R(e),near=B.find(o=>o!==e&&!/auflösen|löschen|abreißen|austreten|entlassen|zerlegen/i.test(lab(o))&&Math.abs(R(o).top-r.top)<r.height*.5&&Math.min(Math.abs(R(o).right-r.left),Math.abs(R(o).left-r.right))<15.5);if(near)add('D10',t+' direkt neben '+lab(near))}});
  {const fs=new Map();const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode()){const pe=n.parentElement;if(!pe||!n.nodeValue.trim()||!vis(pe)||pe.closest('svg,[aria-hidden=true]'))continue;const s=Math.round(parseFloat(getComputedStyle(pe).fontSize)*2)/2;if(!fs.has(s))fs.set(s,n.nodeValue.trim().slice(0,24))}
   [...fs.keys()].filter(s=>s<12).forEach(s=>add('D12',s+' px: „'+fs.get(s)+'“'));if(fs.size>6)add('D12',fs.size+' Schriftgrößen: '+[...fs.keys()].sort((a,b)=>a-b).join(', '))}
+ // D28: Programmwerte im sichtbaren Text
+ {const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),seen=new Set();let n;while((n=tw.nextNode())){const m=/(^|[^\p{L}\p{N}_])(NaN|undefined|Infinity|\[object Object\])(?![\p{L}\p{N}_])/u.exec(n.nodeValue);if(!m)continue;const el=n.parentElement;if(!el||!vis(el)||!inView(el)||el.closest('script,style,code,pre'))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim().slice(0,60);if(seen.has(t))continue;seen.add(t);add('D28',m[2]+': '+t)}}
  return{n:B.length,V}}
 module.exports={REGELN,pruefe};

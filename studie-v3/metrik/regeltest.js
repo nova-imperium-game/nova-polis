@@ -33,6 +33,7 @@ const REGELN = {
   D24: 'Abgeschnittener Text',
   D26: 'Kartenfeld',
   D27: 'Rahmen',
+  D28: 'Kaputter Wert',
 };
 
 // Messwerte (px, Verhältnisse, Prozente, Spielzahlen) schwanken mit kleinen Layoutänderungen;

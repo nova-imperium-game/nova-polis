@@ -1,5 +1,5 @@
 /* ====== jsN: Klassisches Spiel vollständig: Highscore, Gilde, Erfolge, Neuigkeiten, Konto, Archiv, Admin, Börsenlieferung ====== */
-const NV={rules:'modern',hs:{cat:0,who:'sp'},vac:false,main:'aur',only:false,block:['Schattenhand'],
+const NV={rules:'modern',hsc:{cat:0,who:'sp'},vac:false,main:'aur',only:false,block:['Schattenhand'],
  freq:[{n:'Halvard',g:'ASH'},{n:'Ilsabet',g:''}],
  push:{dev:false,bau:true,forsch:true,flotte:true,angriff:true,pm:true,gchat:false,gment:true},
  ach:{cat:'Alle',st:'alle',q:'',daily:false},
@@ -20,7 +20,7 @@ NACT.open=a=>{openWin(a,{})};
 const HSD=[['kalt','KLT','Eisenfall',412300,188000,224300],['nyx','NYX','Grabmal-9',398100,241000,157100],['gorr','EIS','Brennstein',365400,201000,164400],['me','EIS','Aurelia',352900,214500,138400],['vald','FER','Ferrum',301200,190300,110900],['sera','','Morgenrast',288700,203100,85600],['torv','EIS','Hohlstein',254000,121000,133000],['osta','EIS','Lichtfall',212500,150200,62300],['Haus Valcor','VAL',null,198400,90100,108300],['Brüderschaft Ashkar','ASH',null,176900,101700,75200],['Halvard','ASH',null,143200,99000,44200],['Schattenhand','',null,97400,31000,66400],['Ilsabet','',null,61800,52300,9500]];
 const HSG=[['EIS','Die Eisernen Sterne',4],['KLT','Kaltmark-Pakt',1],['NYX','Nyx-Bund',1],['FER','Ferrum-Kontor',1],['ASH','Brüderschaft Ashkar',2],['VAL','Haus Valcor',1]];
 const hsName=r=>PLAYERS[r[0]]?PLAYERS[r[0]].n:r[0];
-function bHighscore(){const h=NV.hs,ci=3+h.cat,cats=['Gesamt','Wirtschaft','Militär'];
+function bHighscore(){const h=NV.hsc,ci=3+h.cat,cats=['Gesamt','Wirtschaft','Militär'];
  const head=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">${nSeg('hscat',h.cat,cats.map((c,i)=>[i,c]))}<span style="flex:1"></span>${nSeg('hswho',h.who,[['sp','Spieler'],['gi','Gilden']])}</div>`;
  let body;
  if(h.who==='sp'){const rows=[...HSD].sort((a,b)=>b[ci]-a[ci]);
@@ -28,7 +28,7 @@ function bHighscore(){const h=NV.hs,ci=3+h.cat,cats=['Gesamt','Wirtschaft','Mili
  else{const rows=HSG.map(g=>{const m=HSD.filter(r=>r[1]===g[0]);const s=m.reduce((a,r)=>a+r[ci],0);return [g[0],g[1],m.length,s,Math.round(s/Math.max(1,m.length))]}).sort((a,b)=>b[3]-a[3]);
   body=`<table class="ntab"><thead><tr><th>Platz</th><th>Gilde</th><th>Mitglieder</th><th style="text-align:right">Punkte</th><th style="text-align:right">Ø Punkte</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${r[0]===GI.tag?'me':''}"><td>${i+1}</td><td><b>[${esc(r[0])}]</b> ${esc(r[1])}</td><td>${r[2]}</td><td style="text-align:right">${nf(r[3])}</td><td style="text-align:right">${nf(r[4])}</td></tr>`).join('')}</tbody></table>`}
  return head+body+`<p class="note">Stand: vor 4 Minuten [V]. ${['Gesamt zählt Wirtschaft und Militär zusammen.','Wirtschaft zählt Gebäude, Forschung und Lager nach der Einstellung der Runde.','Militär zählt Schiffe und Verteidigung nach der Einstellung der Runde.'][h.cat]} Im Regelsatz Modern verbirgt der Nebel des Krieges den Hauptplaneten fremder Spieler ohne Bericht.</p>`}
-NACT.hscat=a=>{NV.hs.cat=+a;refreshWin('highscore')};NACT.hswho=a=>{NV.hs.who=a;refreshWin('highscore')};
+NACT.hscat=a=>{NV.hsc.cat=+a;refreshWin('highscore')};NACT.hswho=a=>{NV.hsc.who=a;refreshWin('highscore')};
 WT.highscore={ic:'crown',w:560,h:600,title:()=>'Highscore',body:bHighscore};
 
 /* ---------- Gilde: Profil, Mitglieder, Ränge und Rechte, Bewerbungen, Chat, Protokoll ---------- */
