@@ -2564,10 +2564,20 @@ advisor sabotages, at last he defects.
   own area (marshal: flights 10 % longer; spymaster: reports age 10 %
   faster; astronomer: research 10 % longer; speaker of the herald:
   feasts and tax gifts 10 % weaker); under 30 sabotage, −25 % (not under
-  tyranny, where seats flee instead); under 15 the advisor defects to
+  tyranny, see below); under 15 the advisor defects to
   Kaltmark with his knowledge, his area stays at −25 % until the seat is
   re-staffed with loyalty 50. The flight order names the marshal's
   delay.
+
+**[E]** (owner, 2026-12-10) Under the other forms the advisors keep
+sabotaging. Under tyranny defectors are possible as well, but nobody
+sabotages, because tyranny comes with draconian punishment; that is its
+advantage.
+
+* **[V]** Under tyranny an advisor under 30 loyalty stays at −10 % and
+  does not sabotage; under 15 the marshal, spymaster, astronomer and
+  speaker of the herald defect to Kaltmark, the treasurer flees as
+  before.
 
 ## 88. Laws, not rules: one place for what holds in the whole realm
 

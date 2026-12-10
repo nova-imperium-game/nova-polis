@@ -52,12 +52,12 @@ The row acts, the column is affected.
 | **Fleets** | W (escort) | W (clearing) | | | W Z13 (garrison) | | | | | | W |
 | **Missions and talks** | | | | W (houses) | W | | | | | W | |
 | **Chronicle** | | W Z08 | | | W | | | | | | |
-| **Laws (flood of laws)** | | | | | W Z27, Z28, Z29, Z31 (court, council, worlds by form), Z39–Z46 (form of government, standing fit), Z47–Z51 (other advisors) | | | | W Z32 (preview at the decision) | | |
+| **Laws (flood of laws)** | | | | | W Z27, Z28, Z29, Z31 (court, council, worlds by form), Z39–Z46 (form of government, standing fit), Z47–Z52 (other advisors) | | | | W Z32 (preview at the decision) | | |
 | **Council (loyalty)** | | | | | W Z37 (revolt) | | W L11, Z36 | | | | |
 | **Administrative laws** | | | | | W Z34 | | | | | | |
 
-62 couplings are tested and hold (study of 2026-12-10): Z01 to Z51
-(Z24 to Z26 for the empire overview, Z27 to Z51 for the flood of
+63 couplings are tested and hold (study of 2026-12-10): Z01 to Z52
+(Z24 to Z26 for the empire overview, Z27 to Z52 for the flood of
 laws, section 87 of the ideas) and the former gaps L01 to L11, which
 are now tests of kind „soll“ under their old IDs: L07 turned out to
 exist, nine were closed on 2026-12-10 (#39), and L11 (council loyalty on
@@ -105,7 +105,7 @@ output) with the grading of loyalty. No gap is left.
 | Z39 | form of government → flood of laws | the form of the seat world sets the threshold | people 0/0/0/2, estates 0/3/6/9 |
 | Z40 | form of government → flood of laws | under rule of the people a repeal takes a law out of the count | 2 to 1 |
 | Z41 | council of estates → laws | the houses block laws on their rights under mood 50; repeal passes | taxes stay |
-| Z42 | form of government → council loyalty | under tyranny the council does not block but flees under 15 | seat leaves |
+| Z42 | form of government → council loyalty | under tyranny the council does not block; under 15 the treasurer flees, the other advisors defect | treasurer leaves, spymaster defects |
 | Z43 | form of government → flood of laws | under tyranny a repeal counts twice | 1 to 3 |
 | Z44 | form of government → flood of laws | under rule of the people a flood is remembered longer | 6 to 12 weeks |
 | Z45 | form of government → mood | standing fit: a democracy gains when the seat world becomes a rule of the people, loses under tyranny | 81 to 92, 74 |
@@ -115,6 +115,7 @@ output) with the grading of loyalty. No gap is left.
 | Z49 | council (astronomer) → research | loyalty under 50: new research 10 % longer | 14 to 15 |
 | Z50 | council (herald) → mood | loyalty under 50: feasts and tax gifts weaker | 14 to 13 |
 | Z51 | council (loyalty) → espionage | under 15 an advisor defects to Kaltmark with knowledge, −25 % until re-staffed | 0.75 to 1 |
+| Z52 | form of government → council (loyalty) | under tyranny no advisor sabotages: under 30 it stays at −10 % | 0.75 to 0.9 |
 | L01 | supply → mood | hunger lowers the mood of the world, a bit more every week; a fed world forgets it quickly | Golgatha 38 to 30 to 29 |
 | L02 | mood → output | under mood 40 the output falls by 2 % per point, at most 40 % (the band threatened 40 % less) | 6.45 to 4.03 at mood 10, back to 7.49 at 90 |
 | L03 | pirates → goods | clearing a nest lowers the situation on the goods lanes by one step; with both nests cleared „Piraten plündern deine Konvois“ is gone | concern true to false, situation 0 |

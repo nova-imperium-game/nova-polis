@@ -97,7 +97,7 @@
   "art": "soll",
   "t": "Ein Leuchtfeuer kostet Rohstoffe der aktiven Welt und hebt den Einfluss dahinter",
   "ok": true,
-  "wert": "Psikristall 96402.21 auf 36402.21000000001, 1:22 10 auf 46 %"
+  "wert": "Psikristall 96401.3 auf 36401.3, 1:22 10 auf 46 %"
  },
  {
   "id": "Z11",
@@ -247,7 +247,7 @@
   "art": "soll",
   "t": "Eine Ausgabe senkt den Bestand in der offenen Tabelle der Rohstoffe",
   "ok": true,
-  "wert": "Adamant 184204 auf 64204"
+  "wert": "Adamant 184202 auf 64202"
  },
  {
   "id": "Z26",
@@ -415,9 +415,19 @@
   "nach": "Rat (Treue)",
   "req": "S87",
   "art": "soll",
-  "t": "Unter Tyrannei blockiert der Rat aus Angst nicht, sondern flieht unter 15 Treue",
+  "t": "Unter Tyrannei blockiert der Rat aus Angst nicht; unter 15 Treue flieht der Kämmerer, die übrigen Berater laufen über",
   "ok": true,
-  "wert": "Steuern trotz Treue 25: 2, Späherin weg"
+  "wert": "Steuern trotz Treue 25: 2, Kämmerer weg, Späherin über"
+ },
+ {
+  "id": "Z52",
+  "von": "Herrschaftsform",
+  "nach": "Rat (Treue)",
+  "req": "S87",
+  "art": "soll",
+  "t": "Unter Tyrannei sabotiert kein Berater (drakonische Strafen): unter 30 Treue bleibt es bei −10 %",
+  "ok": true,
+  "wert": "Späherin bei Treue 25: 0.75, unter Tyrannei 0.9"
  },
  {
   "id": "Z43",
