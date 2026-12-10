@@ -70,7 +70,7 @@ parent:
 | `.seg` | 84 | [segmented control](/design/components/segmented-control.md) |
 | `.tabsw` | 60 | [tab bar](/design/components/tab-bar.md), window tabs |
 | `.ltabs` | 24 | [tab bar](/design/components/tab-bar.md), band tabs |
-| `.pof` | 76 | no component: option buttons of politics, laws and offices, styled by their parent like a small button |
+| `.pof` | 76 | no component until 2026-12-10; since then `studie-v3/quellen/jsP5wahl.txt` makes a group with a chosen button (`.on`) a segmented control (`role=group`, `aria-pressed`) and the other groups small buttons (`.btn.small`); gap 8 pixels |
 | `.wsl`, `.pflooks`, `.qg`, `.hofurg`, `.grp`, `.crumbs` | 30 | no component: local button groups |
 
 Findings:

@@ -17,7 +17,7 @@ Chooses one of a few values of one setting; the segments touch.
 
 ## In the study today (2026-12-09)
 
-`div.seg` (35) and `div.seg[role=group]` (37) in 10 windows, `div.nseg.seg`; buttons with `aria-pressed`.
+`div.seg` (35) and `div.seg[role=group]` (37) in 10 windows, `div.nseg.seg`; buttons with `aria-pressed`. Since 2026-12-10 also the choice groups `.pof` with a chosen button (`.on`): `role=group` and `aria-pressed` added at run time (`jsP5wahl.txt`); before, the choice showed only by colour.
 
 ## Anatomy
 
