@@ -1,0 +1,12 @@
+/* ====== jsP5haupt: Ein Hauptknopf je Ansicht (Regel D4, Befund S7; Phase 5)
+   Gilt für jedes Fenster und das Band, ohne die Stellen zu ändern, die Knöpfe bauen. Haben mehrere sichtbare
+   Knöpfe die Hauptform (.btn.primary, .arow.pri), bleibt sie nur an einem: am ersten in einer dringenden Zeile
+   (.red), sonst am ersten der Ansicht. Listen sind nach Dringlichkeit sortiert, so bleibt das Dringendste
+   hervorgehoben und die übrigen Zeilen zeigen einen normalen Knopf. Die Funktion der Knöpfe ändert sich nicht. */
+{const P='.btn.primary,.arow.pri',SC='.win,#lage';
+ const demote=e=>{e.classList.contains('arow')?e.classList.remove('pri'):e.classList.remove('primary');e.dataset.p5neben=''};
+ function einHaupt(){document.querySelectorAll(SC).forEach(sc=>{const ps=[...sc.querySelectorAll(P)].filter(e=>e.getClientRects().length&&e.closest(SC)===sc);if(ps.length<2)return;
+  const keep=ps.find(e=>{const r=e.closest('.drow,.card,.socrow');return r&&r.classList.contains('red')})||ps[0];ps.forEach(e=>{if(e!==keep)demote(e)})})}
+ let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;einHaupt()})};
+ new MutationObserver(ms=>{for(const m of ms)if(m.addedNodes.length){plan();return}}).observe(document.body,{childList:true,subtree:true});
+ einHaupt()}
