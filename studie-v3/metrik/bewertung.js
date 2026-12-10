@@ -15,7 +15,7 @@ const AXE_MAP={'color-contrast':'D15','target-size':'D1'};const axeRegel=id=>AXE
  for(const [i,s] of MAN.shots.entries()){if(/bauteilkatalog/i.test(s.title)||i%tn!==tk)continue;
   let fehler=null;for(let v=0;v<2;v++){try{if(p.isClosed())await neu();await oeffne(p,file,s.steps);fehler=null;break}catch(e){fehler=e;await neu()}}
   if(fehler){R.push({title:s.title,file:s.file,error:String(fehler).slice(0,200)});continue}
-  const root=await p.evaluate(()=>document.querySelector('#wins > *:last-child')?'#wins > *:last-child':'body');
+  const root=await p.evaluate(()=>{document.querySelectorAll('[data-bwroot]').forEach(e=>e.removeAttribute('data-bwroot'));const w=[...document.querySelectorAll('#wins > *')].filter(e=>e.getClientRects().length).pop();if(!w)return 'body';w.setAttribute('data-bwroot','');return '[data-bwroot]'}); // letztes sichtbares Fenster; angedockte, am Handy verborgene Fenster liegen auch in #wins
   await p.evaluate(src=>{if(!window.axe){const sc=document.createElement('script');sc.textContent=src;document.head.appendChild(sc)}},AXE);
   if(!(await p.evaluate(()=>!!window.__pruefe)))await p.addScriptTag({content:'window.__pruefe='+pruefe.toString()+';window.__proben='+proben.toString()});
   let d=null,dErr=null;for(let v=0;v<2&&!d;v++)d=await p.evaluate(([r,m])=>window.__pruefe(r,m,true),[root,dev!=='d']).catch(e=>{dErr=String(e).slice(0,200);return null});

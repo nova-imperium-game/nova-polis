@@ -1,29 +1,6 @@
 {
- "mean": 84.3,
+ "mean": 84.8,
  "out": [
-  {
-   "id": "sturm-von-aussen",
-   "req": [
-    "S43"
-   ],
-   "cov": [],
-   "t": "Die Macht von außen auf der Karte",
-   "score": 0,
-   "fail": "Stelle nicht gefunden",
-   "clicks": 1,
-   "X": {
-    "ideal": 1,
-    "eff": 1,
-    "lost": 0,
-    "klm": 2.6,
-    "inp": 96,
-    "cls": 0.047,
-    "lcp": 640,
-    "ax": {},
-    "dz": null,
-    "perr": 0
-   }
-  },
   {
    "id": "astrophagen",
    "req": [
@@ -47,9 +24,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 328,
-    "cls": 0.047,
-    "lcp": 520,
+    "inp": 224,
+    "cls": 0.025,
+    "lcp": 328,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -78,9 +55,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 288,
-    "cls": 0.047,
-    "lcp": 512,
+    "inp": 160,
+    "cls": 0.025,
+    "lcp": 376,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -109,9 +86,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 192,
-    "cls": 0.047,
-    "lcp": 544,
+    "inp": 128,
+    "cls": 0.022,
+    "lcp": 416,
     "ax": {},
     "dz": {
      "D3": [
@@ -150,9 +127,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 200,
-    "cls": 0.047,
-    "lcp": 544,
+    "inp": 112,
+    "cls": 0.025,
+    "lcp": 424,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -179,9 +156,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 192,
-    "cls": 0.049,
-    "lcp": 524,
+    "inp": 200,
+    "cls": 0.027,
+    "lcp": 364,
     "ax": {},
     "dz": {
      "D1": [
@@ -259,9 +236,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 104,
-    "cls": 0.047,
-    "lcp": 508,
+    "inp": 88,
+    "cls": 0.024,
+    "lcp": 440,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -288,9 +265,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 168,
-    "cls": 0.047,
-    "lcp": 444,
+    "inp": 104,
+    "cls": 0.025,
+    "lcp": 384,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -316,9 +293,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 264,
-    "cls": 0.047,
-    "lcp": 596,
+    "inp": 152,
+    "cls": 0.025,
+    "lcp": 344,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -349,9 +326,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 216,
-    "cls": 0.047,
-    "lcp": 564,
+    "inp": 184,
+    "cls": 0.025,
+    "lcp": 396,
     "ax": {},
     "dz": {
      "D6": [
@@ -383,9 +360,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 216,
-    "cls": 0.047,
-    "lcp": 488,
+    "inp": 176,
+    "cls": 0.025,
+    "lcp": 404,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -411,9 +388,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 128,
-    "cls": 0.047,
-    "lcp": 496,
+    "inp": 112,
+    "cls": 0.025,
+    "lcp": 436,
     "ax": {},
     "dz": {
      "D9": [
@@ -448,9 +425,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 144,
-    "cls": 0.047,
-    "lcp": 484,
+    "inp": 96,
+    "cls": 0.025,
+    "lcp": 396,
     "ax": {},
     "dz": {
      "D9": [
@@ -460,6 +437,42 @@
       "„mehr leuchten. jede expedition“",
       "„jede expedition schiebt die“",
       "„schiebt die grenze weiter“"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "schiffe-bauen",
+   "req": [
+    "S65"
+   ],
+   "cov": [],
+   "t": "Schiffe bauen",
+   "score": 73,
+   "F": 75,
+   "A": 1,
+   "clicks": 4,
+   "words": 171,
+   "ratio": 2.03,
+   "miss": [
+    "Bestand"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 0.5,
+    "lost": 0.75,
+    "klm": 10.6,
+    "inp": 208,
+    "cls": 0.025,
+    "lcp": 368,
+    "ax": {},
+    "dz": {
+     "D9": [
+      "„angriff 5 · hülle“",
+      "„hülle 400 · fracht“",
+      "„gesperrt: braucht forschung plasma-lehre“"
      ]
     },
     "perr": 0
@@ -487,9 +500,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 168,
-    "cls": 0.047,
-    "lcp": 532,
+    "inp": 128,
+    "cls": 0.025,
+    "lcp": 308,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -517,9 +530,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 256,
-    "cls": 0.047,
-    "lcp": 440,
+    "inp": 208,
+    "cls": 0.025,
+    "lcp": 416,
     "ax": {},
     "dz": {
      "D9": [
@@ -551,9 +564,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 160,
-    "cls": 0.047,
-    "lcp": 456,
+    "inp": 128,
+    "cls": 0.025,
+    "lcp": 320,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -579,9 +592,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 192,
-    "cls": 0.047,
-    "lcp": 568,
+    "inp": 152,
+    "cls": 0.025,
+    "lcp": 384,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -609,9 +622,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 208,
-    "cls": 0.047,
-    "lcp": 548,
+    "inp": 200,
+    "cls": 0.025,
+    "lcp": 360,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -630,7 +643,7 @@
    "A": 1,
    "clicks": 3,
    "words": 188,
-   "ratio": 1.99,
+   "ratio": 2.04,
    "miss": [
     "Wahlen"
    ],
@@ -640,9 +653,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 192,
-    "cls": 0.047,
-    "lcp": 552,
+    "inp": 136,
+    "cls": 0.025,
+    "lcp": 324,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -668,9 +681,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 184,
-    "cls": 0.047,
-    "lcp": 464,
+    "inp": 168,
+    "cls": 0.025,
+    "lcp": 356,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -700,9 +713,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 224,
-    "cls": 0.049,
-    "lcp": 500,
+    "inp": 176,
+    "cls": 0.027,
+    "lcp": 412,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -720,7 +733,7 @@
    "A": 1,
    "clicks": 2,
    "words": 1189,
-   "ratio": 5.26,
+   "ratio": 5.34,
    "miss": [],
    "errs": [],
    "X": {
@@ -729,8 +742,8 @@
     "lost": 0.5,
     "klm": 5.3,
     "inp": 184,
-    "cls": 0.037,
-    "lcp": 620,
+    "cls": 0.025,
+    "lcp": 364,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -756,9 +769,38 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 232,
-    "cls": 0.047,
-    "lcp": 476,
+    "inp": 200,
+    "cls": 0.025,
+    "lcp": 440,
+    "ax": {},
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "ware-fehlt",
+   "req": [
+    "S79",
+    "S82"
+   ],
+   "cov": [],
+   "t": "Werkzeug fehlt",
+   "score": 81,
+   "F": 100,
+   "A": 1,
+   "clicks": 5,
+   "words": 136,
+   "ratio": 1.76,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 0.4,
+    "lost": 0.6,
+    "klm": 13.3,
+    "inp": 304,
+    "cls": 0.025,
+    "lcp": 348,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -785,9 +827,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 184,
-    "cls": 0.047,
-    "lcp": 476,
+    "inp": 152,
+    "cls": 0.025,
+    "lcp": 396,
     "ax": {},
     "dz": {
      "D5": [
@@ -854,7 +896,7 @@
    "A": 1,
    "clicks": 3,
    "words": 145,
-   "ratio": 1.44,
+   "ratio": 1.49,
    "miss": [
     "Wer plündert"
    ],
@@ -864,9 +906,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 256,
-    "cls": 0.047,
-    "lcp": 516,
+    "inp": 192,
+    "cls": 0.025,
+    "lcp": 380,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -895,9 +937,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 160,
-    "cls": 0.047,
-    "lcp": 596,
+    "inp": 80,
+    "cls": 0.025,
+    "lcp": 396,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -915,7 +957,7 @@
    "A": 1,
    "clicks": 3,
    "words": 128,
-   "ratio": 1.32,
+   "ratio": 1.36,
    "miss": [
     "Wo die Flotte steht"
    ],
@@ -925,47 +967,11 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 192,
-    "cls": 0.047,
-    "lcp": 648,
+    "inp": 184,
+    "cls": 0.025,
+    "lcp": 308,
     "ax": {},
     "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "schiffe-bauen",
-   "req": [
-    "S65"
-   ],
-   "cov": [],
-   "t": "Schiffe bauen",
-   "score": 83,
-   "F": 75,
-   "A": 1,
-   "clicks": 2,
-   "words": 171,
-   "ratio": 2.03,
-   "miss": [
-    "Bestand"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 312,
-    "cls": 0.047,
-    "lcp": 540,
-    "ax": {},
-    "dz": {
-     "D9": [
-      "„angriff 5 · hülle“",
-      "„hülle 400 · fracht“",
-      "„gesperrt: braucht forschung plasma-lehre“"
-     ]
-    },
     "perr": 0
    }
   },
@@ -990,9 +996,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 128,
-    "cls": 0.047,
-    "lcp": 520,
+    "inp": 120,
+    "cls": 0.025,
+    "lcp": 324,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1020,9 +1026,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 184,
-    "cls": 0.047,
-    "lcp": 512,
+    "inp": 104,
+    "cls": 0.025,
+    "lcp": 344,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1050,9 +1056,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 240,
-    "cls": 0.047,
-    "lcp": 488,
+    "inp": 160,
+    "cls": 0.025,
+    "lcp": 388,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1080,11 +1086,109 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 256,
-    "cls": 0.047,
-    "lcp": 464,
+    "inp": 120,
+    "cls": 0.022,
+    "lcp": 400,
     "ax": {},
     "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "sturm-von-aussen",
+   "req": [
+    "S43"
+   ],
+   "cov": [],
+   "t": "Die Macht von außen auf der Karte",
+   "score": 84,
+   "F": 60,
+   "A": 1,
+   "clicks": 1,
+   "words": 61,
+   "ratio": 1,
+   "miss": [
+    "Wie stark",
+    "Wann sie mich erreicht"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 1,
+    "eff": 1,
+    "lost": 0,
+    "klm": 2.6,
+    "inp": 88,
+    "cls": 0.025,
+    "lcp": 324,
+    "ax": {},
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "mine-ausbauen",
+   "req": [
+    "S82",
+    "S1"
+   ],
+   "cov": [],
+   "t": "Mine auf Aurelia ausbauen",
+   "score": 86,
+   "F": 100,
+   "A": 1,
+   "clicks": 4,
+   "words": 195,
+   "ratio": 1.39,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 0.5,
+    "lost": 0.75,
+    "klm": 10.6,
+    "inp": 304,
+    "cls": 0.025,
+    "lcp": 388,
+    "ax": {},
+    "dz": {
+     "D11": [
+      "Nahrung 83 | Stahlplatten 99 | Linsen 70",
+      "Werkzeug fehlt 114 | Arznei fehlt 97"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "werkstatt-bauen",
+   "req": [
+    "S82"
+   ],
+   "cov": [],
+   "t": "Freien Werkplatz belegen",
+   "score": 86,
+   "F": 100,
+   "A": 1,
+   "clicks": 4,
+   "words": 195,
+   "ratio": 1.39,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 0.5,
+    "lost": 0.75,
+    "klm": 10.6,
+    "inp": 240,
+    "cls": 0.025,
+    "lcp": 352,
+    "ax": {},
+    "dz": {
+     "D11": [
+      "Nahrung 83 | Stahlplatten 99 | Linsen 70",
+      "Werkzeug fehlt 114 | Arznei fehlt 97"
+     ]
+    },
     "perr": 0
    }
   },
@@ -1109,9 +1213,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 200,
-    "cls": 0.047,
-    "lcp": 520,
+    "inp": 120,
+    "cls": 0.025,
+    "lcp": 388,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1141,7 +1245,7 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.011,
-    "lcp": 1488,
+    "lcp": 876,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1171,8 +1275,8 @@
     "lost": 0,
     "klm": 0,
     "inp": 0,
-    "cls": 0.046,
-    "lcp": 576,
+    "cls": 0.024,
+    "lcp": 1808,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1198,9 +1302,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 192,
-    "cls": 0.047,
-    "lcp": 548,
+    "inp": 168,
+    "cls": 0.025,
+    "lcp": 372,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1218,7 +1322,7 @@
    "A": 1,
    "clicks": 3,
    "words": 211,
-   "ratio": 1.93,
+   "ratio": 1.95,
    "miss": [],
    "errs": [],
    "X": {
@@ -1226,9 +1330,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 192,
-    "cls": 0.047,
-    "lcp": 488,
+    "inp": 120,
+    "cls": 0.025,
+    "lcp": 436,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1257,9 +1361,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 224,
-    "cls": 0.037,
-    "lcp": 520,
+    "inp": 168,
+    "cls": 0.025,
+    "lcp": 392,
     "ax": {},
     "dz": {
      "D4": [
@@ -1292,9 +1396,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 160,
-    "cls": 0.047,
-    "lcp": 480,
+    "inp": 168,
+    "cls": 0.025,
+    "lcp": 324,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1321,9 +1425,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 336,
-    "cls": 0.047,
-    "lcp": 588,
+    "inp": 152,
+    "cls": 0.025,
+    "lcp": 448,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1349,9 +1453,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 240,
-    "cls": 0.048,
-    "lcp": 524,
+    "inp": 136,
+    "cls": 0.026,
+    "lcp": 316,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1369,7 +1473,7 @@
    "A": 1,
    "clicks": 2,
    "words": 292,
-   "ratio": 2.2,
+   "ratio": 2.18,
    "miss": [],
    "errs": [],
    "X": {
@@ -1377,9 +1481,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 256,
-    "cls": 0.047,
-    "lcp": 500,
+    "inp": 160,
+    "cls": 0.025,
+    "lcp": 336,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1405,9 +1509,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 128,
-    "cls": 0.047,
-    "lcp": 576,
+    "inp": 112,
+    "cls": 0.025,
+    "lcp": 396,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1434,8 +1538,8 @@
     "lost": 0.5,
     "klm": 5.3,
     "inp": 160,
-    "cls": 0.047,
-    "lcp": 492,
+    "cls": 0.025,
+    "lcp": 408,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1459,11 +1563,11 @@
    "X": {
     "ideal": 2,
     "eff": 1,
-    "lost": 0,
+    "lost": 0.5,
     "klm": 5.3,
     "inp": 64,
     "cls": 0.011,
-    "lcp": 1512,
+    "lcp": 964,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1482,7 +1586,7 @@
    "A": 1,
    "clicks": 2,
    "words": 257,
-   "ratio": 2.13,
+   "ratio": 2.18,
    "miss": [],
    "errs": [],
    "X": {
@@ -1490,9 +1594,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 168,
-    "cls": 0.047,
-    "lcp": 508,
+    "inp": 200,
+    "cls": 0.025,
+    "lcp": 344,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1518,9 +1622,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 232,
-    "cls": 0.047,
-    "lcp": 560,
+    "inp": 184,
+    "cls": 0.025,
+    "lcp": 352,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1548,38 +1652,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 184,
-    "cls": 0.047,
-    "lcp": 508,
-    "ax": {},
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "ware-fehlt",
-   "req": [
-    "S79",
-    "S82"
-   ],
-   "cov": [],
-   "t": "Werkzeug fehlt",
-   "score": 91,
-   "F": 100,
-   "A": 1,
-   "clicks": 3,
-   "words": 136,
-   "ratio": 1.71,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 0.6666666666666666,
-    "lost": 0.33,
-    "klm": 7.9,
-    "inp": 280,
-    "cls": 0.047,
-    "lcp": 464,
+    "inp": 96,
+    "cls": 0.025,
+    "lcp": 396,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1605,9 +1680,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 288,
-    "cls": 0.047,
-    "lcp": 472,
+    "inp": 112,
+    "cls": 0.025,
+    "lcp": 344,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1634,9 +1709,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 168,
-    "cls": 0.037,
-    "lcp": 484,
+    "inp": 104,
+    "cls": 0.025,
+    "lcp": 360,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1665,9 +1740,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 144,
-    "cls": 0.047,
-    "lcp": 560,
+    "inp": 136,
+    "cls": 0.025,
+    "lcp": 420,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1695,9 +1770,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 160,
-    "cls": 0.049,
-    "lcp": 488,
+    "inp": 72,
+    "cls": 0.027,
+    "lcp": 332,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1716,7 +1791,7 @@
    "A": 1,
    "clicks": 2,
    "words": 188,
-   "ratio": 1.99,
+   "ratio": 2.04,
    "miss": [],
    "errs": [],
    "X": {
@@ -1724,9 +1799,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 208,
-    "cls": 0.047,
-    "lcp": 468,
+    "inp": 216,
+    "cls": 0.025,
+    "lcp": 404,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1753,8 +1828,8 @@
     "lost": 0.5,
     "klm": 5.3,
     "inp": 112,
-    "cls": 0.048,
-    "lcp": 492,
+    "cls": 0.026,
+    "lcp": 392,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1771,7 +1846,7 @@
    "F": 100,
    "A": 1,
    "clicks": 1,
-   "words": 299,
+   "words": 308,
    "ratio": 1.12,
    "miss": [],
    "errs": [],
@@ -1780,9 +1855,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 144,
-    "cls": 0.047,
-    "lcp": 492,
+    "inp": 64,
+    "cls": 0.025,
+    "lcp": 360,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1809,9 +1884,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 104,
-    "cls": 0.047,
-    "lcp": 500,
+    "inp": 96,
+    "cls": 0.025,
+    "lcp": 368,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1837,15 +1912,44 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 216,
-    "cls": 0.049,
-    "lcp": 748,
+    "inp": 416,
+    "cls": 0.027,
+    "lcp": 412,
     "ax": {},
     "dz": {
      "D11": [
       "STUDIE: ZEIT VERGEHEN LASSEN 268 | REGELN DER GILDE ANSEHEN 245"
      ]
     },
+    "perr": 0
+   }
+  },
+  {
+   "id": "energie",
+   "req": [
+    "S82",
+    "S83"
+   ],
+   "cov": [],
+   "t": "Energiemangel erkennen und beheben",
+   "score": 95,
+   "F": 100,
+   "A": 1,
+   "clicks": 3,
+   "words": 95,
+   "ratio": 1,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 1,
+    "eff": 0.3333333333333333,
+    "lost": 0.67,
+    "klm": 7.9,
+    "inp": 248,
+    "cls": 0.025,
+    "lcp": 452,
+    "ax": {},
+    "dz": {},
     "perr": 0
    }
   },
@@ -1870,9 +1974,37 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 136,
-    "cls": 0.049,
-    "lcp": 476,
+    "inp": 104,
+    "cls": 0.027,
+    "lcp": 352,
+    "ax": {},
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "lager-voll",
+   "req": [
+    "S78"
+   ],
+   "cov": [],
+   "t": "Kestrel: Promethium-Lager läuft voll",
+   "score": 95,
+   "F": 100,
+   "A": 1,
+   "clicks": 3,
+   "words": 87,
+   "ratio": 1,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 1,
+    "eff": 0.3333333333333333,
+    "lost": 0.67,
+    "klm": 7.9,
+    "inp": 192,
+    "cls": 0.022,
+    "lcp": 388,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1898,9 +2030,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 264,
-    "cls": 0.047,
-    "lcp": 524,
+    "inp": 192,
+    "cls": 0.025,
+    "lcp": 348,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1926,9 +2058,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 176,
-    "cls": 0.047,
-    "lcp": 456,
+    "inp": 136,
+    "cls": 0.025,
+    "lcp": 416,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1946,7 +2078,7 @@
    "A": 1,
    "clicks": 2,
    "words": 169,
-   "ratio": 1.47,
+   "ratio": 1.51,
    "miss": [],
    "errs": [],
    "X": {
@@ -1954,78 +2086,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 264,
-    "cls": 0.047,
-    "lcp": 500,
+    "inp": 168,
+    "cls": 0.025,
+    "lcp": 380,
     "ax": {},
     "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "mine-ausbauen",
-   "req": [
-    "S82",
-    "S1"
-   ],
-   "cov": [],
-   "t": "Mine auf Aurelia ausbauen",
-   "score": 96,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 195,
-   "ratio": 1.39,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 280,
-    "cls": 0.047,
-    "lcp": 464,
-    "ax": {},
-    "dz": {
-     "D11": [
-      "Nahrung 83 | Stahlplatten 99 | Linsen 70",
-      "Werkzeug fehlt 114 | Arznei fehlt 97"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "werkstatt-bauen",
-   "req": [
-    "S82"
-   ],
-   "cov": [],
-   "t": "Freien Werkplatz belegen",
-   "score": 96,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 195,
-   "ratio": 1.39,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 288,
-    "cls": 0.047,
-    "lcp": 456,
-    "ax": {},
-    "dz": {
-     "D11": [
-      "Nahrung 83 | Stahlplatten 99 | Linsen 70",
-      "Werkzeug fehlt 114 | Arznei fehlt 97"
-     ]
-    },
     "perr": 0
    }
   },
@@ -2049,9 +2114,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 168,
-    "cls": 0.048,
-    "lcp": 516,
+    "inp": 112,
+    "cls": 0.026,
+    "lcp": 388,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2077,38 +2142,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 280,
-    "cls": 0.047,
-    "lcp": 536,
-    "ax": {},
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "energie",
-   "req": [
-    "S82",
-    "S83"
-   ],
-   "cov": [],
-   "t": "Energiemangel erkennen und beheben",
-   "score": 100,
-   "F": 100,
-   "A": 1,
-   "clicks": 1,
-   "words": 95,
-   "ratio": 1,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 1,
-    "eff": 1,
-    "lost": 0,
-    "klm": 2.6,
-    "inp": 264,
-    "cls": 0.047,
-    "lcp": 472,
+    "inp": 200,
+    "cls": 0.025,
+    "lcp": 396,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2136,36 +2172,8 @@
     "lost": 0,
     "klm": 0,
     "inp": 0,
-    "cls": 0.047,
-    "lcp": 572,
-    "ax": {},
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "lager-voll",
-   "req": [
-    "S78"
-   ],
-   "cov": [],
-   "t": "Kestrel: Promethium-Lager läuft voll",
-   "score": 100,
-   "F": 100,
-   "A": 1,
-   "clicks": 1,
-   "words": 87,
-   "ratio": 1,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 1,
-    "eff": 1,
-    "lost": 0,
-    "klm": 2.6,
-    "inp": 160,
-    "cls": 0.047,
-    "lcp": 588,
+    "cls": 0.025,
+    "lcp": 472,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2192,9 +2200,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 168,
-    "cls": 0.049,
-    "lcp": 476,
+    "inp": 200,
+    "cls": 0.027,
+    "lcp": 408,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2220,9 +2228,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 136,
-    "cls": 0.047,
-    "lcp": 488,
+    "inp": 72,
+    "cls": 0.025,
+    "lcp": 404,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2248,9 +2256,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 152,
-    "cls": 0.049,
-    "lcp": 488,
+    "inp": 112,
+    "cls": 0.026,
+    "lcp": 352,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2276,9 +2284,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 168,
-    "cls": 0.047,
-    "lcp": 464,
+    "inp": 112,
+    "cls": 0.025,
+    "lcp": 400,
     "ax": {},
     "dz": {},
     "perr": 0
