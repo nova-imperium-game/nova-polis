@@ -1,9 +1,20 @@
 
 /* ====== jsV6: Gesetzesflut. Je mehr Gesetze du in kurzer Zeit erlässt, desto weniger mögen Rat und Berater sie. Die Gesetze gelten trotzdem voll: Die Systeme halten sich daran, aber sie finden es nicht gut (Eigner, 2026-12-10). Schwelle, Kurve und Fenster sind Beispielwerte [V] ====== */
-/* frei: so viele Gesetze im Fenster nimmt der Rat hin. je: Haltung, die jedes weitere Gesetz mehr kostet. fenster: Wochen, die ein Gesetz mitzählt. */
-const GZ={frei:2,je:3,fenster:8,acts:[]};
-const gzN=()=>GZ.acts.filter(a=>PO.week-a.wk<GZ.fenster).length;
-const gzCost=n=>n>GZ.frei?GZ.je*(n-GZ.frei):0;
+/* Werte je Herrschaftsform (Eigner, 2026-12-10: aus einer Leitlinie je Form). Es gilt die Form der Welt mit dem Herrschersitz [V].
+ frei: so viele Gesetze im Fenster nimmt der Rat hin. je und kurve: was jedes weitere kostet. fenster: Wochen, die ein Gesetz mitzählt. auf: was ein Aufheben bewirkt. Alle Zahlen [V] */
+const GZF={statt:{l:'nüchtern',frei:2,je:3,kurve:'gleich',fenster:8,auf:'zählt'},
+ rat:{l:'will gefragt werden',frei:1,je:3,kurve:'gleich',fenster:12,auf:'zählt',haus:50},
+ demo:{l:'gewohnt, freiheitsliebend, Aufheben beruhigt',frei:3,je:2,kurve:'steil',fenster:6,auf:'beruhigt',flut:{ab:5,fenster:12}},
+ tyr:{l:'Furcht hält still, dann bricht es; Aufheben ist Schwäche',frei:4,je:3,kurve:'steil',fenster:16,auf:'doppelt',flucht:1}};
+const gzSitz=()=>typeof PHOME!=='undefined'&&PHOME.id?PHOME.id:'aur';
+const gzFK=()=>{const w=PO.w[gzSitz()];return w&&GZF[w.f]?w.f:'statt'};
+const gzF=()=>GZF[gzFK()];
+const gzCnt=w=>GZ.acts.filter(a=>a.c!==false&&PO.week-a.wk<w).length;
+const GZ={acts:[],base:Object.assign({},PO.law)};
+Object.defineProperties(GZ,{frei:{get:()=>gzF().frei},je:{get:()=>gzF().je},fenster:{get:()=>{const F=gzF();return F.flut&&gzCnt(F.fenster)>F.flut.ab?F.flut.fenster:F.fenster}}});
+const gzN=()=>gzCnt(GZ.fenster);
+/* gleich: je weiteres Gesetz je Punkte mehr (3, 6, 9). steil: 2, 5, 9, 14 bei je 2. */
+const gzCost=n=>{const F=gzF(),k=n-F.frei;return k<=0?0:F.kurve==='steil'?Math.round(F.je*k*(k+3)/4):F.je*k};
 /* Wesen dämpfen oder verstärken den Unmut (Eigner, 2026-12-10: mehr Merkmale wirken mit). Die Faktoren werden multipliziert. Nur sichtbare Wesenszüge zählen. Werte [V] */
 const GZTR=[['treu',.5,'hält zu dir'],['loyal',.5,'hält zu dir'],['furchtsam',.5,'wagt kein Murren'],['pragmatisch',.75,'misst ein Gesetz an seinem Nutzen'],['fromm',.75,'schätzt Ordnung'],['kaufmännisch',.75,'will Ruhe für den Handel'],['gründlich',1.25,'jedes Gesetz macht Arbeit'],['stolz',1.25,'will gefragt werden'],['eitel',1.25,'will gefragt werden'],['trotzig',1.25,'vergisst kein Gebot'],['ehrgeizig',1.5,'jedes Gesetz nimmt Spielraum'],['freiheitsliebend',1.5,'jedes Gesetz ist eine Fessel']];
 const gzFac=t=>GZTR.reduce((f,x)=>new RegExp('(^|[ ,])'+x[0]+'($|[ ,])').test(t)?f*x[1]:f,1);
@@ -20,6 +31,10 @@ function gzWarn(c,o0,o1){const T=x=>c.tr.includes(x)||(c.seen&&c.hid.includes(x)
  if(T('gierig')&&!c.bribed&&o0>=28&&o1<28)return'wird anfällig für Geld von außen';
  if(T('ehrgeizig')&&!c.asked&&!c.prop&&o0>=50&&o1<50)return'fordert in der nächsten Woche mehr Einfluss';
  return''}
+/* Jede Welt misst die Gesetzesflut daran, wie die Herrscherwelt geführt wird, gemessen an ihrer eigenen Form (Eigner, 2026-12-10: Demokratien lieben Demokratie). Zeile: Form der Welt, Spalte: Form der Herrscherwelt. Werte [V] */
+const GZAFF={demo:{demo:.25,rat:.75,statt:1,tyr:1.5},rat:{demo:.75,rat:.5,statt:1,tyr:1.5},statt:{demo:.5,rat:.5,statt:0,tyr:.5},tyr:{demo:0,rat:0,statt:0,tyr:0}};
+const gzAff=i=>i===gzSitz()?0:(GZAFF[PO.w[i].f]||{})[gzFK()]||0;
+const GZAFT={demo:'die Volksversammlung',rat:'der Ständerat',statt:'der Statthalter',tyr:'die Welt'};
 /* Welcher Ratssitz für welches Gesetz zuständig ist. Fällt seine Treue unter die Schwelle, blockiert er diese Gesetze [V] */
 const GZDOM={steuer:'kaem',zoll:'kaem',pr:'kaem',build:'kaem',wehr:'mar',wake:'mar',quiet:'spae',recht:'her'};
 const gzLawName=k=>LAWS[k]?LAWS[k].n:typeof VGZ!=='undefined'&&VGZ.find(x=>x[0]===k)?VGZ.find(x=>x[0]===k)[1]:k;
@@ -29,23 +44,26 @@ const gzRebel=s=>/ehrgeizig|stolz|eitel/.test(s.tr);
 function gzPlan(){const n=gzN()+1,cost=gzCost(n),P={n,cost,court:[],seats:[],worlds:[]};
  poCourt().forEach(c=>{const d=-Math.round(cost*gzFac(c.tr.join(' '))),o0=poOp(c);let o1=o0;if(d){c.mem.unshift({k:'gesetz',t:'',v:d,age:0});o1=poOp(c);c.mem.shift()}P.court.push({c,d,o0,o1,warn:d?gzWarn(c,o0,o1):''})});
  gzSeats().forEach(s=>{if(s.gone)return;const d=-Math.round(cost*gzFac(s.tr)),l1=clamp(s.l+d,0,100),a=gzStage(s.l),b=gzStage(l1);P.seats.push({s,d,l0:s.l,l1,warn:b>a?(b===3?(gzRebel(s)?'rebelliert':'fällt ab und nimmt mit: '+s.leak):b===2?'blockiert Gesetze zu '+gzDomN(s):'führt seine Bereiche mit −10 % Ertrag'):''})});
- poIds().filter(i=>PO.w[i].f==='rat').forEach(i=>{const d=-Math.round(cost*gzFac(PW[i].tr.join(' '))),m0=PO.w[i].m;let m1=m0;if(d){PW[i].mem.unshift({k:'gesetz',t:'',v:d,age:0});m1=PO.w[i].m;PW[i].mem.shift()}P.worlds.push({i,d,m0,m1,warn:d&&m0>=40&&m1<40?'Stimmung unter 40: die Welt meldet ein Anliegen':''})});
+ poIds().filter(i=>gzAff(i)>0).forEach(i=>{const d=-Math.round(cost*gzAff(i)*gzFac(PW[i].tr.join(' '))),m0=PO.w[i].m;let m1=m0;if(d){PW[i].mem.unshift({k:'gesetz',t:'',v:d,age:0});m1=PO.w[i].m;PW[i].mem.shift()}P.worlds.push({i,d,m0,m1,who:GZAFT[PO.w[i].f],warn:d&&m0>=40&&m1<40?'Stimmung unter 40: die Welt meldet ein Anliegen':''})});
  return P}
 /* Ein Satz für die Stelle der Entscheidung und die Rückfrage */
 function gzLine(){const P=gzPlan();if(!P.cost)return'Rat und Berater nehmen es hin: '+P.n+'. Gesetz in '+GZ.fenster+' Wochen, '+GZ.frei+' gehen ohne Unmut.';
  const w=P.court.filter(x=>x.warn).map(x=>x.c.n.split(' ').pop()+' '+x.warn).concat(P.seats.filter(x=>x.warn).map(x=>x.s.p.split(' ').pop()+' '+x.warn));
- return'Das '+P.n+'. Gesetz in '+GZ.fenster+' Wochen: Rat und Berater verlieren '+P.cost+' Haltung, je nach Wesen weniger oder mehr'+(P.worlds.length?', Ständerat '+P.worlds.map(x=>WO[x.i].name+' '+String(x.d).replace('-','−')).join(', '):'')+(w.length?'. Folge: '+w.join('; '):'')+'.'}
+ return'Das '+P.n+'. Gesetz in '+GZ.fenster+' Wochen: Rat und Berater verlieren '+P.cost+' Haltung, je nach Wesen weniger oder mehr'+(P.worlds.length?', Welten '+P.worlds.filter(x=>x.d).map(x=>WO[x.i].name+' '+String(x.d).replace('-','−')).join(', '):'')+(w.length?'. Folge: '+w.join('; '):'')+'.'}
 /* Ausführen: Das Gesetz gilt schon, wenn das hier läuft. Rat und Berater halten sich daran, merken es sich aber. */
-function gzApply(k,v,lab){const P=gzPlan(),what=lab||LAWS[k].n+' '+LAWS[k].o[v];GZ.acts.unshift({k,v,wk:PO.week,n:P.n,cost:P.cost,lab:what});if(!P.cost)return;
+function gzApply(k,v,lab,rep){const what=lab||LAWS[k].n+' '+LAWS[k].o[v];
+ if(rep&&gzF().auf==='beruhigt'){const o=GZ.acts.find(a=>a.c!==false&&PO.week-a.wk<GZ.fenster);if(o){o.c=false;o.off=what}GZ.acts.unshift({k,v,wk:PO.week,n:gzN(),cost:0,lab:what,c:false,rep:1});poLog('Aufgehoben: '+what,'Unter Volksherrschaft beruhigt ein Aufheben: '+(o?'„'+o.lab+'“ zählt nicht mehr mit':'es zählt nicht mit')+'. Gesetze im Zeitraum: '+gzN()+'.');refreshWin('rat');refreshWin('politik');return}
+ if(rep&&gzF().auf==='doppelt')GZ.acts.unshift({k,v,wk:PO.week,n:gzN()+1,cost:0,lab:what+' (Schwäche)',rep:1});
+ const P=gzPlan();GZ.acts.unshift({k,v,wk:PO.week,n:P.n,cost:P.cost,lab:what,rep:rep?1:0});if(!P.cost)return;
  const why='das '+P.n+'. Gesetz in '+GZ.fenster+' Wochen: '+what;
- P.court.forEach(x=>{if(x.d)poMem(x.c,'gesetz',why,x.d)});P.seats.forEach(x=>{x.s.l=x.l1});P.worlds.forEach(x=>{if(x.d)poWMem(x.i,x.d,'der Ständerat wurde nicht gefragt: '+what,'gesetz')});
+ P.court.forEach(x=>{if(x.d)poMem(x.c,'gesetz',why,x.d)});P.seats.forEach(x=>{x.s.l=x.l1});P.worlds.forEach(x=>{if(x.d)poWMem(x.i,x.d,x.who+' mag nicht, wie '+POF[gzFK()][0]+' regiert: '+what,'gesetz')});
  const w=P.court.filter(x=>x.warn).map(x=>x.c.n+' '+x.warn).concat(P.seats.filter(x=>x.warn).map(x=>x.s.n+' '+x.s.p+' '+x.warn));
- poLog('Rat und Berater murren über '+what,'Das Gesetz gilt, und alle halten sich daran. Aber es ist das '+P.n+'. Gesetz in '+GZ.fenster+' Wochen: Haltung am Hof '+P.court.map(x=>x.c.n.split(' ').pop()+' '+String(x.d).replace('-','−')).join(', ')+', Treue im Rat '+P.seats.map(x=>x.s.p.split(' ').pop()+' '+String(x.d).replace('-','−')).join(', ')+(P.worlds.length?', Ständerat '+P.worlds.map(x=>WO[x.i].name+' '+String(x.d).replace('-','−')).join(', '):'')+'.'+(w.length?' '+w.join('. ')+'.':''));
+ poLog('Rat und Berater murren über '+what,'Das Gesetz gilt, und alle halten sich daran. Aber es ist das '+P.n+'. Gesetz in '+GZ.fenster+' Wochen: Haltung am Hof '+P.court.map(x=>x.c.n.split(' ').pop()+' '+String(x.d).replace('-','−')).join(', ')+', Treue im Rat '+P.seats.map(x=>x.s.p.split(' ').pop()+' '+String(x.d).replace('-','−')).join(', ')+(P.worlds.length?', Welten '+P.worlds.filter(x=>x.d).map(x=>WO[x.i].name+' '+String(x.d).replace('-','−')).join(', '):'')+'.'+(w.length?' '+w.join('. ')+'.':''));
  refreshWin('rat');refreshWin('politik')}
-{const _f=NACT.polaw;NACT.polaw=function(a){const[k]=String(a).split(':'),ov=PO.law[k];const r=_f.apply(this,arguments);if(PO.law[k]!==ov)gzApply(k,PO.law[k]);return r}}
+{const _f=NACT.polaw;NACT.polaw=function(a){const[k]=String(a).split(':'),ov=PO.law[k];const r=_f.apply(this,arguments);if(PO.law[k]!==ov)gzApply(k,PO.law[k],null,PO.law[k]===GZ.base[k]);return r}}
 /* Am Ort der Entscheidung: oben im Reiter Gesetze der Rat als Bild, die Zahl der Gesetze und was das nächste kostet; an jedem Gesetz ein Weg ins eigene Fenster. */
 function gzHead(){const n=gzN(),P=gzPlan(),pr=gzRatShift(P);
- return `${typeof pfRat==='function'?'<div class="pfst">'+pfRat(0)+'</div>':''}<div class="pochips"><span class="chip" ${tip('Gesetze in '+GZ.fenster+' Wochen','Jedes Gesetz zählt '+GZ.fenster+' Wochen lang. '+GZ.frei+' nehmen Rat und Berater hin, jedes weitere kostet '+GZ.je+' Haltung mehr als das davor.')}>Gesetze in ${GZ.fenster} Wochen: ${n}</span><span class="chip" data-gzn="1">Nächstes Gesetz: ${P.cost?'Rat und Berater −'+P.cost:'ohne Unmut'}</span><button class="btn small" data-n="dtopen" data-a="gz:flut">Gesetzesflut im Detail</button></div><p class="note" data-gzline="1" data-pr="${pr}">${esc(gzLine())}</p>`}
+ return `${typeof pfRat==='function'?'<div class="pfst">'+pfRat(0)+'</div>':''}<div class="pochips"><span class="chip" data-gzf="${gzFK()}" ${tip('Herrschaft am Sitz','Wie Rat und Hof auf viele Gesetze reagieren, hängt von der Herrschaftsform der Welt mit deinem Herrschersitz ab: '+POF[gzFK()][0]+', '+gzF().l+'.')}>${esc(POF[gzFK()][0])}: ${esc(gzF().l)}</span><span class="chip" ${tip('Gesetze in '+GZ.fenster+' Wochen','Jedes Gesetz zählt '+GZ.fenster+' Wochen lang. '+GZ.frei+' nehmen Rat und Berater hin, jedes weitere kostet '+GZ.je+' Haltung mehr als das davor.')}>Gesetze in ${GZ.fenster} Wochen: ${n}</span><span class="chip" data-gzn="1">Nächstes Gesetz: ${P.cost?'Rat und Berater −'+P.cost:'ohne Unmut'}</span><button class="btn small" data-n="dtopen" data-a="gz:flut">Gesetzesflut im Detail</button></div><p class="note" data-gzline="1" data-pr="${pr}">${esc(gzLine())}</p>`}
 /* Das Bild des Rates murrt, solange mehr Gesetze zählen, als er hinnimmt: eine Stufe ab dem ersten Gesetz mit Unmut, zwei ab doppeltem Unmut. */
 const gzFl=n=>n>GZ.frei?(gzCost(n)>=2*GZ.je?2:1):0;
 const gzRatBase=()=>clamp((typeof pfRatBase==='function'?pfRatBase():0)-gzFl(gzN()),-2,2);
@@ -55,4 +73,4 @@ function gzRatShift(P){const C=P.court,b0=typeof pfRatBase==='function'?pfRatBas
  h=h.replace(/data-n="polaw" data-a="([a-z]+):(\d+)"/g,(s,k,i)=>s+(PO.law[k]===+i?'':` data-pr="${pr}"`));
  h=h.replace(/(<div class="ndlg"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b>)([^<]+)(<\/b>)/g,(s,a,n,b)=>{const k=Object.keys(LAWS).find(x=>LAWS[x].n===n);return k?a+n+b+`<button class="btn small" data-n="dtopen" data-a="gz:${k}" ${tip('Folgen im Detail','Öffnet ein eigenes Fenster: was das Gesetz bringt, wie jede Welt, der Rat und die Berater es aufnehmen.')}>Folgen im Detail</button>`:s});
  const i=h.indexOf('<div class="ndlg');return i>=0?h.slice(0,i)+gzHead()+h.slice(i):gzHead()+h}}
-ARTS.push(['Gesetzesflut','Je mehr Gesetze du in kurzer Zeit erlässt, desto weniger mögen Rat und Berater sie [V]. Jedes Gesetz zählt acht Wochen. Zwei nehmen sie hin, jedes weitere kostet drei Punkte Haltung mehr als das davor: das dritte drei, das vierte sechs. Treue Berater nehmen es halb so schwer, ehrgeizige anderthalbmal. Der Ständerat einer Welt fühlt sich übergangen und verliert Stimmung. Das Gesetz gilt trotzdem voll, alle halten sich daran. Die Folgen kommen über die Haltung: Ein ehrgeiziger Berater fordert mehr Einfluss, ein bestechlicher nimmt Geld von außen, wer tief genug sinkt, verlässt den Hof und nimmt sein Wissen mit. Das Bild des Rates zeigt die Stimmung. Wer mit wenigen Gesetzen regiert, hat einen ruhigen Hof.']);
+ARTS.push(['Gesetzesflut','Je mehr Gesetze du in kurzer Zeit erlässt, desto weniger mögen Rat und Berater sie [V]. Jedes Gesetz zählt acht Wochen. Zwei nehmen sie hin, jedes weitere kostet drei Punkte Haltung mehr als das davor: das dritte drei, das vierte sechs. Treue Berater nehmen es halb so schwer, ehrgeizige anderthalbmal. Jede Welt misst die Flut daran, wie die Herrscherwelt geführt wird: Demokratien nehmen es von einer Volksherrschaft leicht, von einem Tyrannen schwer, Welten mit Statthalter oder Tyrannei kümmert es kaum. Wie stark Rat und Hof murren, hängt von der Herrschaftsform der Herrscherwelt ab. Das Gesetz gilt trotzdem voll, alle halten sich daran. Die Folgen kommen über die Haltung: Ein ehrgeiziger Berater fordert mehr Einfluss, ein bestechlicher nimmt Geld von außen, wer tief genug sinkt, verlässt den Hof und nimmt sein Wissen mit. Das Bild des Rates zeigt die Stimmung. Wer mit wenigen Gesetzen regiert, hat einen ruhigen Hof.']);
