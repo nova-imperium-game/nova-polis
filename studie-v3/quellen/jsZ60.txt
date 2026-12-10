@@ -1,5 +1,5 @@
 
-/* ====== jsZ60: Leistung der übrigen Berater im Rat (Eigner, 2026-12-10): Marschall, Späherin, Astronomin und Sprecher des Herolds. Stufe 1 (unter 50 Treue) −10 % im eigenen Bereich, Sabotage (unter 30) und Überlaufen −25 %. Werte [V] ====== */
+/* ====== jsZ60: Leistung der übrigen Berater im Rat (Eigner, 2026-12-10): Marschall, Späherin, Astronomin und Sprecher des Herolds. Stufe 1 (unter 50 Treue) −10 % im eigenen Bereich, Sabotage (unter 30) und Überlaufen −25 %. Tyrannei (Eigner, 2026-12-10): keine Sabotage wegen drakonischer Strafen, Überlaufen bleibt möglich. Werte [V] ====== */
 const gzPerf=k=>{const s=SEATS[k];if(!s)return 1;if(s.gone)return .75;const g=gzStage(s.l);return g>=2&&!gzF().flucht?.75:g>=1?.9:1};
 /* Zeit: 10 % bzw. 25 % länger (Faktor 1,1 / 1,25) */
 const gzSlow=k=>2-gzPerf(k);
