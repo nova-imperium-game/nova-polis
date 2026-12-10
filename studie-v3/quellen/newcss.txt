@@ -820,3 +820,15 @@ small{font-size:max(12px,min(14px,.83em))}
 .hq{width:24px!important;height:24px!important;font-size:14px}.lcnt,.strip-h .sb,select{min-height:24px}.strip-h .sb{min-width:24px}.chip:has(>.pln){display:inline-block!important}.chip>.pln{display:inline!important}
 input[type=checkbox],input[type=radio]{width:18px;height:18px}label:has(>input[type=checkbox],>input[type=radio]){min-height:24px;display:flex;align-items:center;gap:8px}td>input[type=checkbox]{width:24px;height:24px}
 @media (pointer:coarse){label:has(>input[type=checkbox],>input[type=radio]){min-height:44px!important}td>input[type=checkbox]{width:44px!important;height:44px!important}input[type=range]{min-height:44px!important}}
+/* D16 (Phase 5): Rahmen von Bedienelementen heben sich mit mindestens 3:1 ab. Segmentknöpfe ohne eigene Fläche, die Gruppe trägt den Rahmen. */
+input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea,.cmdrnd .chip:not(.on),.ndlg .arow,.wsl>button:not(.on):not([aria-pressed=true]):not(:disabled):not([aria-disabled=true]){border-color:rgba(212,165,55,.7)!important}.rsum{border-color:rgba(212,165,55,.7)!important}.seg button:not([aria-pressed=true]){background:transparent!important}
+/* D24 (Phase 5): Text wird nicht abgeschnitten. Fenstertitel, Vorschauen und Knopftexte brechen um, Knöpfe in Aktionsleisten sind mindestens so breit wie ihr Text. */
+.ph h2{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}.socth .note{white-space:normal!important;overflow:visible!important}.actions>.btn{min-width:fit-content}
+/* D11 (Phase 5): Auf dem Telefon füllen Knöpfe einer umbrechenden Reihe die Zeile, so haben übereinander stehende Knöpfe dieselbe Kante und Breite. */
+@media (max-width:760px){:is(.tutf,.cmdrnd,.pof,.dtl,.actions,[style*="flex-wrap:wrap"],[style*="flex-wrap: wrap"])>:is(.btn,button,.chip):not(.hq){flex-grow:1}.h-meta{flex-wrap:nowrap}}
+@media (max-width:760px){.tutf>.btn{flex-basis:100%}.h-meta{flex-wrap:nowrap!important}[style*="flex-wrap"]>:is(input,select,.btn):not(.hq){flex-grow:1}}
+@media (max-width:760px){[style*="flex-wrap"]>.sp{display:none}[style*="flex-wrap"]>[style*="flex:1"]:not(.btn):not(button){flex-basis:100%}}
+@media (max-width:760px){:has(>[data-leak])>.btn{flex-basis:100%}}
+td>.pof{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}:has(>[data-boffer])>:is(select,.btn){flex:1 1 100%}
+@media (max-width:760px){[style*="flex-wrap"]>.note{flex-basis:100%}}@media (max-width:1180px){.h-meta{flex-wrap:nowrap!important}}
+@media (max-width:760px){[style*="flex-wrap"]>span[style*="flex:1"]:empty{display:none}[style*="flex-wrap"]:not(:has(>.hq))>.btn:not(.hq){flex:1 1 100%;max-width:none}}

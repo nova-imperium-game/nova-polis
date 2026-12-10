@@ -11,3 +11,9 @@
 {function namen(){document.querySelectorAll('button[data-tip]:not([aria-label]):not([aria-labelledby])').forEach(b=>{if(b.textContent.trim()||b.title)return;const t=(b.dataset.tip||'').split('|')[0].trim();if(t)b.setAttribute('aria-label',t)})}
  let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;namen()})};
  new MutationObserver(ms=>{for(const m of ms)if(m.addedNodes.length){plan();return}}).observe(document.body,{childList:true,subtree:true});namen()}
+{/* D10 (Phase 5): Ein zerstörender Knopf steht mindestens 16 Pixel vom Nachbarknopf in derselben Zeile entfernt. */
+ const GEF=/auflösen|löschen|abreißen|austreten|entlassen|verstoßen|hinrichten|aufgeben|zerlegen|kündigen/i;
+ function abstand(){document.querySelectorAll('button,[role=button]').forEach(b=>{const t=b.getAttribute('aria-label')||b.innerText||'';if(!GEF.test(t))return;const r=b.getBoundingClientRect();if(!r.width)return;
+  for(const [o,s] of [[b.previousElementSibling,'Left'],[b.nextElementSibling,'Right']]){if(!o||!o.matches('button,[role=button]'))continue;const q=o.getBoundingClientRect();if(!q.width||Math.abs(q.top-r.top)>r.height*.5)continue;const gap=s==='Left'?r.left-q.right:q.left-r.right;if(gap<16)b.style['margin'+s]=((parseFloat(getComputedStyle(b)['margin'+s])||0)+16-gap)+'px'}})}
+ let q3=false;const plan3=()=>{if(q3)return;q3=true;requestAnimationFrame(()=>{q3=false;abstand()})};
+ new MutationObserver(ms=>{for(const m of ms)if(m.addedNodes.length){plan3();return}}).observe(document.body,{childList:true,subtree:true});plan3()}

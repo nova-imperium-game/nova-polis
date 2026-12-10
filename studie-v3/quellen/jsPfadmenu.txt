@@ -102,7 +102,7 @@ document.addEventListener("click", (ev) => {
     let h = _wb(w);
     if (typeof h !== "string") return h;
     if (w.type === "politik" && (!w.tab || w.tab === "lage") && typeof LAWS !== "undefined") {
-      const rows = Object.keys(LAWS).map((k, i) => `<div class="drow"><span><b>${esc(LAWS[k].n)}</b> <span class="note">${esc(LAWS[k].o[PO.law[k]] || "")}</span></span><button class="btn small ${i ? "" : "primary"}" data-n="dtopen" data-a="gz:${k}" ${tip("Gesetz " + LAWS[k].n, "Öffnet das Gesetz: was es bringt, wie jede Welt, der Rat und die Berater es aufnehmen.")}>Öffnen</button></div>`).join("");
+      const rows = Object.keys(LAWS).map((k, i) => `<div class="drow" style="grid-template-columns:1fr auto"><span><b>${esc(LAWS[k].n)}</b> <span class="note">${esc(LAWS[k].o[PO.law[k]] || "")}</span></span><button class="btn small ${i ? "" : "primary"}" data-n="dtopen" data-a="gz:${k}" ${tip("Gesetz " + LAWS[k].n, "Öffnet das Gesetz: was es bringt, wie jede Welt, der Rat und die Berater es aufnehmen.")}>Öffnen</button></div>`).join("");
       const sec = `<h3 class="sec">GESETZE</h3>${rows}`;
       const i = h.indexOf('<h3 class="sec">DEIN REICH');
       h = i >= 0 ? h.slice(0, i) + sec + h.slice(i) : h + sec;
@@ -110,7 +110,7 @@ document.addEventListener("click", (ev) => {
     if (w.type === "gilde" && (!w.tab || w.tab === "ueber") && typeof gpCalls === "function" && !(typeof GI !== "undefined" && GI.out)) {
       const C = gpCalls(), A = NV.gp && NV.gp.ans ? NV.gp.ans : {};
       const open = C.filter((c) => !A[c.id]);
-      const sec = `<h3 class="sec">RUFE AN DICH</h3>` + (C.length ? C.map((c, i) => `<div class="drow"><span><b>${ic("flag")} ${c.t}</b> <span class="note">Gerufen von ${esc(gpN(c.by))}. ${A[c.id] ? (A[c.id] === "nein" ? "Abgesagt." : "Zugesagt.") : "Erbeten: " + c.ask}</span></span><button class="btn small ${c === open[0] ? "primary" : ""}" data-n="dtopen" data-a="ruf:${c.id}">Öffnen</button></div>`).join("") : `<p class="note">Gerade ruft niemand.</p>`);
+      const sec = `<h3 class="sec">RUFE AN DICH</h3>` + (C.length ? C.map((c, i) => `<div class="drow" style="grid-template-columns:1fr auto"><span><b>${ic("flag")} ${c.t}</b> <span class="note">Gerufen von ${esc(gpN(c.by))}. ${A[c.id] ? (A[c.id] === "nein" ? "Abgesagt." : "Zugesagt.") : "Erbeten: " + c.ask}</span></span><button class="btn small ${c === open[0] ? "primary" : ""}" data-n="dtopen" data-a="ruf:${c.id}">Öffnen</button></div>`).join("") : `<p class="note">Gerade ruft niemand.</p>`);
       const m = /<div class="tabsw ntabs">[\s\S]*?<\/div>/.exec(h);
       if (m) { const j = m.index + m[0].length; h = h.slice(0, j) + sec + h.slice(j) } else h = sec + h;
     }
