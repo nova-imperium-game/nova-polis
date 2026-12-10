@@ -1,7 +1,7 @@
 /* ====== jsPfadmenu: Klickgrenze, höchstens 4 Klicks je Aktion (Peter, 2026-12-10)
    Menü, Übersicht, Detailansicht, Aktion. Dafür:
    1. Das Menü zeigt die Reiter jedes Fensters, als Reiter markiert, und springt direkt hinein (Peter).
-   2. Einzelne Reiter lassen sich ins Menü heften, unter „Mein Menü“ (Peter).
+   2. Einzelne Reiter lassen sich ins Menü heften, unter „Mein Menü“ (Peter). Beides nur am Rechner, nicht am Handy (Peter).
    3. Die erste Seite von Gilde und Hof zeigt die Zeilen der Reiter direkt: Rufe der Gilde, Gesetze (Peter: Übersicht zeigt Detailzeilen).
    4. Neue Übersicht „Ziele“: bekannte fremde Welten mit Angreifen, Belagern, Ausspähen (Peter).
    5. Eine Zeile unter „Berichte“ im Band öffnet sofort das Berichtsfenster (Peter: Berichte im eigenen Fenster). */
@@ -48,22 +48,15 @@ function mtDecor(root) {
     _rm();
     const d = $("#menu-d");
     if (!d) return;
-    mtDecor(d);
     const old = d.querySelector(".mpin");
     if (old) old.remove();
+    d.querySelectorAll(".mtabs").forEach((x) => x.remove());
+    if (mobile()) return;
+    mtDecor(d);
     d.insertAdjacentHTML("afterbegin", mpinCol());
   };
 }
-{
-  const _p = renderPview;
-  renderPview = function () {
-    _p();
-    const el = $("#pview");
-    if (!el || !mobile() || !el.querySelector(".mrow[data-menu]")) return;
-    mtDecor(el);
-    if (!el.querySelector(".mpin")) el.insertAdjacentHTML("afterbegin", mpinCol().replace('class="mcol mpin"', 'class="mgrp mpin"').replace("<h4>MEIN MENÜ</h4>", '<h3 class="sec">MEIN MENÜ</h3>'));
-  };
-}
+/* Am Handy zeigt das Menü weder Reiter noch „Mein Menü“; die Grenze von 4 Klicks gilt dort über Übersicht und Detail (Peter, 2026-12-10). */
 function mtGo(k, t) {
   const d = $("#menu-d");
   if (d) d.classList.remove("on");
@@ -74,7 +67,7 @@ function mtGo(k, t) {
   const w = S.wins.filter((x) => x.type === k).pop();
   if (w) { w.tab = t; w.min = false; fillWin(w); focusWin(w); renderWins() }
 }
-const mpinRedraw = () => { renderMenu(); if (mobile() && S.ptab && S.ptab !== "karte") renderPview() };
+const mpinRedraw = () => renderMenu();
 document.addEventListener("click", (ev) => {
   const e = ev.target.closest && ev.target.closest("[data-mtab],[data-mpedit]");
   if (!e) return;
