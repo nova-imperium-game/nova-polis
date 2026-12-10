@@ -1021,6 +1021,8 @@ body.bt-on #toasts{z-index:960}body.bt-on #tip{z-index:970}
 @media(max-width:760px){.win .ph h2{white-space:normal;line-height:1.2;letter-spacing:.04em;hyphens:auto;overflow-wrap:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}}
 /* D17 (Phase 5): Eingabefelder, Auswahllisten und Farbfelder (.sw, 3 Pixel, weil das gewählte Feld schon einen Umriss trägt) zeigen den Tastaturfokus mit einem goldenen Umriss; vorher änderte sich beim Fokus nichts. */
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold-hi)!important;outline-offset:1px}.sw:focus-visible{outline:3px solid var(--gold-hi)!important;outline-offset:2px}
+/* D26 (Phase 5): Auf Touchgeräten liegt eine Karte in einem Rahmen, der sich mit dem Finger verschieben lässt; Zoomknöpfe darüber (jsP5karte.txt). */
+.p5zoom{display:flex;gap:8px;justify-content:flex-end;margin:0 0 8px}.p5karte{max-width:100%;max-height:70vh;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;border:1px solid #3a2c1c}
 
 </style>
 </head>
