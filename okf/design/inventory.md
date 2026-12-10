@@ -33,7 +33,7 @@ study has today.
 |---|---|
 | Atoms | [Button](/design/components/button.md), [Icon button](/design/components/icon-button.md), [Text button](/design/components/text-button.md), [Help mark](/design/components/help-mark.md), [Value chip](/design/components/chip.md), [Filter chip](/design/components/filter-chip.md), [Badge](/design/components/badge.md), [Progress bar](/design/components/progress-bar.md), [Segmented control](/design/components/segmented-control.md), [Stepper](/design/components/stepper.md), [Slider](/design/components/slider.md), [Select](/design/components/select.md), [Text field](/design/components/text-field.md), [Section heading](/design/components/section-heading.md), [Note](/design/components/note.md) |
 | Molecules | [Action row](/design/components/action-row.md), [Card](/design/components/card.md), [Tab bar](/design/components/tab-bar.md), [Window header](/design/components/window-header.md), [Tooltip](/design/components/tooltip.md) |
-| Organisms | [Window](/design/components/window.md), [Data table](/design/components/data-table.md), [Band](/design/components/band.md), [Selection card](/design/components/selection-card.md), [Top bar and map bar](/design/components/top-bar.md) |
+| Organisms | [Window](/design/components/window.md), [Data table](/design/components/data-table.md), [Band](/design/components/band.md), [Selection card](/design/components/selection-card.md), [Top bar and map bar](/design/components/top-bar.md), [Side dock](/design/components/side-dock.md) |
 | Templates | desktop (1400 × 900), tablet (820 × 1180), phone (390 × 800) **[V]** |
 | Pages | the 40 windows of the menu and their detail windows |
 

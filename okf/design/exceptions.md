@@ -25,7 +25,7 @@ mark needs a row in this table first.
 | App header `#top` | D5, D6 | Global navigation (home, settings, info, profile), always in the same place. D5 is about action groups in content. Hick's law applies to unfamiliar choices; a fixed, learned frame does not add decision time. The frame has its own limit, rule D27 (owner, 2026-12-10). An open menu inside the header is not frame and counts for D6. |
 | Bottom navigation `#tabbar` (phone) | D5, D6 | Navigation bar with five destinations, the usual pattern for phones (3 to 5 destinations). Same reason as the header. |
 | Situation band `#lage` | D5, D6 | Persistent toolbar: summary line, open, later, detach. Same place in every view. |
-| World strip `#strip`, map toolbar `#tl`, lexicon tab `#lex` | D6 | Fixed frame of the main view, see header. |
+| Rails of the side docks `.p6rail` | D6 | Fixed frame of the main view, see header: one button to fold the dock, the minimised windows (from five as one button „n minimiert“), „Aufräumen“. World strip and lexicon tab are gone since 2026-12-10; the map toolbar `#tl` is no longer an exception and has its own limit in D27. |
 | Title of the situation line on the phone `.lmain .x` | D24 | One-line summary in the band. The full text is in the accessible name of the line and in the sheet one tap away. Wrapping made the band three lines high and covered the map (tested 2026-12-10). |
 | Workshop chips `.wsl` (Waren und Bedarf) | D5, D6 | One chip per good and slot: a palette, not an action row. A menu would hide which goods a world can make, which is the point of the view. |
 

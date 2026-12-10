@@ -47,3 +47,5 @@ D1, D2, D5, D17, D23. Every rule names its test in the
 ## Open
 
 Five buttons in one group break D5; group them [V].
+
+Since 2026-12-10 the pin means „Andocken“ (owner **[E]**): undocked it offers „Links andocken“ and „Rechts andocken“, docked it reads „Lösen“. A docked window keeps help and close; full screen, minimise and the resize handles are hidden. The old meaning „favourite, minimised after login“ is gone. On the phone the pin in the menu ⋯ puts the window into the bottom bar. See [side dock](/design/components/side-dock.md).

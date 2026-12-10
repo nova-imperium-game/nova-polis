@@ -1,0 +1,160 @@
+/* ====== jsP6dock: Schlanker Rahmen mit Seitendocks (Peter, 2026-12-10)
+   Der Rahmen ist nur noch Kopf und Lage-Band. Weltenleiste, Lexikon-Reiter und die Reihe der minimierten Fenster entfallen.
+   Dafür gibt es links und rechts je ein Dock: bis zu drei Fenster untereinander, die Höhe teilt eine verschiebbare Trennlinie.
+   Eingeklappt bleibt eine schmale Leiste mit einem Knopf. Die Nadel im Fensterkopf heißt jetzt „Andocken“ (links oder rechts),
+   angedockte Fenster bleiben über den Login erhalten; der alte Favorit „nach dem Login minimiert“ entfällt.
+   Angedockte Fenster zählen nicht zu den drei offenen Fenstern. Minimierte Fenster liegen in der linken Leiste, ab fünf als „n minimiert“.
+   Tablet (bis 1120 px): ein Dock zur Zeit, über der Karte, beim Start eingeklappt. Handy: kein Dock; die untere Leiste zeigt
+   Karte, bis zu drei angedockte Fenster und „Mehr“, freie Plätze füllen Kommando und Berichte; einen festen Welten-Reiter gibt es nicht mehr (Eigner);
+   Minimierte stehen unter „Mehr“. Erster Start (Eigner): am Rechner und Tablet liegt links die Weltenliste, eingeklappt; am Handy ist kein Dock belegt. */
+const P6={l:{open:true,w:320},r:{open:true,w:320}},P6MAX=3,P6MINS=4;
+const p6tab=()=>matchMedia('(max-width:1120px)').matches;
+const p6side=s=>s==='l'?'links':'rechts';
+try{localStorage.removeItem('nova-v3m-pins')}catch(e){}
+function p6save(){try{localStorage.setItem('nova-v3m-dock',JSON.stringify({l:P6.l,r:P6.r,wins:S.wins.filter(w=>w.dock).map(w=>({type:w.type,d:w.d,side:w.dock,dh:w.dh||1}))}))}catch(e){}}
+savePins=function(){p6save()};
+{const mw=$('#mapwrap');['l','r'].forEach(s=>{const a=document.createElement('aside');a.className='p6dock';a.id='p6dock'+s.toUpperCase();a.dataset.side=s;a.hidden=true;a.setAttribute('aria-label',(s==='l'?'Linkes':'Rechtes')+' Dock');
+ a.innerHTML=`<div class="p6rail" role="toolbar" aria-orientation="vertical" aria-label="Leiste ${p6side(s)}" data-ausnahme="D6"></div><div class="p6panel"></div><div class="p6edge" role="separator" tabindex="0" aria-orientation="vertical" aria-valuemin="240" aria-valuemax="560" aria-label="Breite des ${s==='l'?'linken':'rechten'} Docks" data-p6edge="${s}"></div>`;mw.appendChild(a)})}
+const p6wins=s=>S.wins.filter(w=>w.dock===s).sort((a,b)=>(a.dord||0)-(b.dord||0));
+function p6dock(w,s,quiet){if(!w)return;if(w.dock===s)return;const n=mobile()?S.wins.filter(x=>x.dock).length:p6wins(s).length;if(n>=P6MAX){toast(mobile()?'Die untere Leiste ist voll: höchstens drei Fenster. Erst eins lösen.':'Das Dock '+p6side(s)+' ist voll: höchstens drei Fenster. Erst eins lösen.');return}
+ w.dock=s;w.pin=true;w.min=quiet&&mobile();w.max=false;w.dh=w.dh||1;w.dord=++S.zid;if(!quiet){P6[s].open=true;if(p6tab())P6[s==='l'?'r':'l'].open=false}p6save();renderWins();if(mobile())renderTabbar();
+ if(!quiet)toast(mobile()?WT[w.type].title(w)+' liegt jetzt in der unteren Leiste.':WT[w.type].title(w)+' ist '+p6side(s)+' angedockt. Die Nadel löst es wieder.')}
+function p6undock(w){if(!w||!w.dock)return;const cw=$('#wins').clientWidth;w.dock=null;w.pin=false;w.x=clamp(p6off('l')+12,8,Math.max(8,cw-w.w-8));w.y=72;p6save();renderWins();if(mobile())renderTabbar();toast(WT[w.type].title(w)+' ist gelöst und liegt frei.')}
+function p6off(s){const el=$('#p6dock'+s.toUpperCase());return el&&!el.hidden?el.getBoundingClientRect().width+8:0}
+/* Anordnen: angedockte Fenster in ihr Dock, alle anderen zurück in #wins */
+function p6render(){const mob=mobile(),host=$('#wins');if(!host)return;
+ S.wins.forEach(w=>{const el=wEls[w.id];if(!el)return;
+  if(w.dock&&!mob){w.min=false;w.max=false;el.classList.add('p6d');el.classList.remove('max')}
+  else if(el.classList.contains('p6d')){el.classList.remove('p6d');el.style.flex='';if(el.parentElement!==host)host.appendChild(el)}
+  const pb=el.querySelector('[data-wpin]');if(pb){pb.setAttribute('aria-pressed',!!w.dock);pb.setAttribute('aria-label',w.dock?'Lösen':'Andocken');pb.dataset.tip=w.dock?'Lösen|Nimmt das Fenster aus dem Dock, es liegt dann frei':'Andocken|Legt das Fenster links oder rechts an den Rand. Angedockt bleibt es nach dem Login.'}
+  const xb=el.querySelector('[data-wx]');if(xb&&w.dock){xb.removeAttribute('aria-disabled');delete xb.dataset.why}});
+ ['l','r'].forEach(s=>{const box=$('#p6dock'+s.toUpperCase()),D=P6[s],W=mob?[]:p6wins(s);
+  const mins=s==='l'&&!mob?S.wins.filter(w=>w.min&&!w.dock):[],tidy=s==='l'&&!mob?S.wins.filter(w=>!w.pin&&!WKEEP.includes(w.type)).length:0;
+  const show=!mob&&(W.length>0||mins.length>0||tidy>=2);box.hidden=!show;const open=show&&W.length>0&&D.open;box.classList.toggle('open',open);
+  let h='';if(W.length)h+=`<button class="p6rb" data-n="p6t" data-a="${s}" aria-expanded="${open}" aria-label="Dock ${p6side(s)} ${open?'einklappen':'ausklappen'}" ${tip(open?'Einklappen':'Ausklappen','Dock '+p6side(s)+': '+W.map(w=>WT[w.type].title(w)).join(', '))}>${ic(open===(s==='l')?'chev-l':'chev-r')}</button>`;
+  if(mins.length){h+='<i class="p6sep" aria-hidden="true"></i>';if(mins.length<=P6MINS)h+=mins.map(w=>`<button class="p6rb p6m" data-wrest="${w.id}" aria-label="${esc(WT[w.type].title(w))} wiederherstellen" ${tip(WT[w.type].title(w),'Minimiert. Ein Klick holt das Fenster zurück.')}>${ic(WT[w.type].ic)}</button>`).join('');
+   else h+=`<button class="p6rb p6m p6all" data-n="p6mins" aria-expanded="${!!P6.ml}" aria-label="${mins.length} minimierte Fenster" ${tip(mins.length+' minimiert','Zeigt die Liste der minimierten Fenster.')}>${ic('min')}<b>${mins.length}</b></button>`+(P6.ml?`<div class="p6ml" role="group" aria-label="Minimierte Fenster">${mins.map(w=>`<button class="mrow" data-wrest="${w.id}">${ic(WT[w.type].ic)}<span>${esc(WT[w.type].title(w))}</span></button>`).join('')}</div>`:'')}
+  if(tidy>=2)h+=`<button class="p6rb" data-n="wtidy" aria-label="Aufräumen: ${tidy} Fenster ohne Nadel schließen" ${tip('Aufräumen ('+tidy+')','Schließt alle Fenster ohne Nadel. Angedockte Fenster und die Lage bleiben.')}>${ic('x')}</button>`;
+  const rail=box.querySelector('.p6rail');if(rail.innerHTML!==h)rail.innerHTML=h;
+  const pan=box.querySelector('.p6panel');pan.style.width=D.w+'px';box.querySelector('.p6edge').setAttribute('aria-valuenow',D.w);
+  const want=[];W.forEach((w,i)=>{const el=wEls[w.id];if(!el)return;if(i){let sp=pan.querySelector(`.p6split[data-b="${w.id}"]`);if(!sp){sp=document.createElement('div');sp.className='p6split';sp.setAttribute('role','separator');sp.tabIndex=0;sp.setAttribute('aria-orientation','horizontal');sp.dataset.b=w.id}sp.dataset.a=W[i-1].id;sp.setAttribute('aria-label','Höhe zwischen '+WT[W[i-1].type].title(W[i-1])+' und '+WT[w.type].title(w));want.push(sp)}
+   el.style.cssText='';el.style.flex=(w.dh||1)+' 1 0';want.push(el)});
+  const cur=[...pan.children];if(cur.length!==want.length||cur.some((c,i)=>c!==want[i])){cur.forEach(c=>{if(!want.includes(c))c.remove()});want.forEach((c,i)=>{if(pan.children[i]!==c)pan.insertBefore(c,pan.children[i]||null)})}});
+ const L=p6off('l'),R=p6off('r'),Lo=$('#p6dockL').classList.contains('open')?L:0,Ro=$('#p6dockR').classList.contains('open')?R:0,dx=((Lo-p6prev.L)-(Ro-p6prev.R))/2;if(dx&&cam&&cam.k){cam.x-=dx/cam.k;if(fly){fly.x0-=dx/fly.k0;fly.x1-=dx/fly.k1}}p6prev.L=Lo;p6prev.R=Ro;document.body.style.setProperty('--p6l',L+'px');document.body.style.setProperty('--p6r',R+'px');document.body.classList.toggle('p6on',!mob)}
+/* Die Karte bleibt voll breit unter den Docks. Damit nichts dahinter verschwindet, rückt die Mitte der Karte in die Mitte der freien Fläche:
+   Auf- und Zuklappen verschiebt die Kamera um die halbe Breitenänderung, Flüge und der Heimatpunkt zielen auf die freie Mitte. */
+const p6prev={L:0,R:0},p6mid=()=>(p6prev.L-p6prev.R)/2;
+{const _f=flyTo;flyTo=function(x,y,k){const a=[...arguments];a[0]=x-p6mid()/(k?clamp(k,fgMinK(),2600):cam.k);return _f.apply(this,a)}}
+{const _h=stgHome;stgHome=function(){const r=_h.apply(this,arguments);if(cam&&cam.k)cam.x-=p6mid()/cam.k;return r}}
+renderMinRow=function(){document.body.classList.remove('hasmin');const m=$('#minrow');if(m)m.innerHTML='';p6render()};
+NACT.p6t=s=>{P6[s].open=!P6[s].open;if(P6[s].open&&p6tab())P6[s==='l'?'r':'l'].open=false;p6save();p6render()};
+NACT.p6mins=()=>{P6.ml=!P6.ml;p6render()};
+NACT.p6side=(a)=>{const [id,s]=String(a).split('|');p6pickClose();p6dock(S.wins.find(w=>w.id===id),s)};
+function p6pickClose(){const m=$('#p6pick');if(m)m.remove();const b=document.querySelector('[data-wpin][aria-expanded=true]');if(b)b.setAttribute('aria-expanded','false')}
+/* Nadel und Schließen im Fensterkopf: vor den alten Handlern abfangen */
+window.addEventListener('click',e=>{if(mobile()&&e.target.closest&&e.target.closest('#tabbar [data-ptab]')){S.wins.forEach(w=>{if(w.dock)w.min=true});setTimeout(renderWins,0)}
+ const t=e.target.closest&&e.target.closest('[data-wpin],[data-wx],[data-p6tab],#pview [data-wrest]');
+ if(!t){if(!(e.target.closest&&e.target.closest('#p6pick')))p6pickClose();if(P6.ml&&!(e.target.closest&&e.target.closest('.p6rail'))){P6.ml=false;p6render()}return}
+ if(t.matches('#pview [data-wrest]')){S.ptab='karte';renderPview();setTimeout(renderTabbar,0);return}
+ if(t.dataset.p6tab){e.stopPropagation();const w=S.wins.find(x=>x.id===t.dataset.p6tab);if(!w)return;S.ptab='karte';renderPview();w.min=false;focusWin(w);renderWins();renderTabbar();return}
+ const el=t.closest('.win'),w=el&&S.wins.find(x=>x.id===el.id);if(!w)return;
+ if(t.matches('[data-wx]')){if(w.dock){e.stopPropagation();e.preventDefault();closeWin(w);p6save();if(mobile())renderTabbar()}return}
+ e.stopPropagation();e.preventDefault();if(w.dock){p6undock(w);return}if(mobile()){p6dock(w,'l');return}
+ const open=$('#p6pick');p6pickClose();if(open&&open.dataset.w===w.id)return;
+ const m=document.createElement('div');m.id='p6pick';m.dataset.w=w.id;m.setAttribute('role','menu');m.setAttribute('aria-label','Andocken');
+ m.innerHTML=['l','r'].map(s=>`<button role="menuitem" data-n="p6side" data-a="${w.id}|${s}">${ic(s==='l'?'chev-l':'chev-r')}${s==='l'?'Links':'Rechts'} andocken</button>`).join('');document.body.appendChild(m);
+ const r=t.getBoundingClientRect();m.style.top=Math.round(r.bottom+4)+'px';m.style.left=Math.round(Math.min(r.left,innerWidth-200))+'px';t.setAttribute('aria-expanded','true');m.querySelector('button').focus()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#p6pick')){const b=document.querySelector('[data-wpin][aria-expanded=true]');p6pickClose();b&&b.focus();e.stopPropagation()}},true);
+/* Ziehen: Fensterkopf an den linken oder rechten Rand legt an; Trennlinien und Breite per Maus oder Pfeiltasten */
+let p6drag=null;
+window.addEventListener('pointerdown',e=>{const t=e.target;if(!t.closest)return;
+ const ph=t.closest('.win.p6d .ph');if(ph&&!t.closest('button')){e.stopPropagation();return}
+ const sp=t.closest('.p6split,.p6edge');if(!sp)return;e.preventDefault();e.stopPropagation();
+ if(sp.classList.contains('p6edge')){const s=sp.dataset.p6edge;p6drag={k:'w',s,x:e.clientX,w0:P6[s].w}}
+ else{const a=S.wins.find(w=>w.id===sp.dataset.a),b=S.wins.find(w=>w.id===sp.dataset.b),ea=wEls[a.id],eb=wEls[b.id];p6drag={k:'h',a,b,y:e.clientY,ha:ea.offsetHeight,hb:eb.offsetHeight,sum:(a.dh||1)+(b.dh||1)}}},true);
+window.addEventListener('pointermove',e=>{
+ if(typeof wdrag!=='undefined'&&wdrag&&!mobile()){const r=$('#wins').getBoundingClientRect();document.body.classList.toggle('p6hintl',e.clientX<r.left+36);document.body.classList.toggle('p6hintr',e.clientX>r.right-36)}
+ if(!p6drag)return;if(p6drag.k==='w'){const d=(e.clientX-p6drag.x)*(p6drag.s==='l'?1:-1);P6[p6drag.s].w=clamp(Math.round(p6drag.w0+d),240,560);p6render()}
+ else{const dy=e.clientY-p6drag.y,ha=clamp(p6drag.ha+dy,90,p6drag.ha+p6drag.hb-90),f=ha/(p6drag.ha+p6drag.hb);p6drag.a.dh=+(p6drag.sum*f).toFixed(3);p6drag.b.dh=+(p6drag.sum*(1-f)).toFixed(3);p6render()}});
+window.addEventListener('pointerup',e=>{
+ if(typeof wdrag!=='undefined'&&wdrag&&!mobile()){const r=$('#wins').getBoundingClientRect(),w=wdrag.w;document.body.classList.remove('p6hintl','p6hintr');if(e.clientX<r.left+36)setTimeout(()=>p6dock(w,'l'),0);else if(e.clientX>r.right-36)setTimeout(()=>p6dock(w,'r'),0)}
+ if(p6drag){p6drag=null;p6save()}},true);
+document.addEventListener('keydown',e=>{const sp=e.target.closest&&e.target.closest('.p6split,.p6edge');if(!sp)return;
+ if(sp.classList.contains('p6edge')){const s=sp.dataset.p6edge,k={ArrowLeft:s==='l'?-20:20,ArrowRight:s==='l'?20:-20}[e.key];if(!k)return;e.preventDefault();P6[s].w=clamp(P6[s].w+k,240,560);p6render();p6save();return}
+ const k={ArrowUp:-.1,ArrowDown:.1}[e.key];if(!k)return;e.preventDefault();const a=S.wins.find(w=>w.id===sp.dataset.a),b=S.wins.find(w=>w.id===sp.dataset.b),sum=(a.dh||1)+(b.dh||1);a.dh=clamp(+(a.dh||1)+k*sum,.25*sum,.75*sum);b.dh=sum-a.dh;p6render();p6save()});
+/* Neue freie Fenster nicht unter ein Dock legen; ein angedocktes Fenster öffnen klappt sein Dock aus */
+{const _o=openWin;openWin=function(type,d,o){const n0=S.wins.length,w=_o.apply(this,arguments);if(!w||mobile())return w;
+ if(w.dock){if(!P6[w.dock].open){P6[w.dock].open=true;if(p6tab())P6[w.dock==='l'?'r':'l'].open=false;p6render()}return w}
+ if(S.wins.length>n0){const cw=$('#wins').clientWidth,L=p6off('l'),R=p6off('r');if(w.w<=cw-L-R-24){if(w.x<L+8)w.x=L+12;if(w.x+w.w>cw-R-8)w.x=Math.max(L+12,cw-R-w.w-12);renderWins()}}return w}}
+/* Szenario-Wechsel schließt Fenster, das Dock bleibt */
+{const _s=setStage;setStage=function(){P6.keep=1;try{return _s.apply(this,arguments)}finally{P6.keep=0}}}
+/* Lexikon: ein normales Fenster aus dem Menü, andockbar, lösbar, ganz zu schließen. Hilfe-Knöpfe öffnen es. */
+WT.lexikon={ic:'book',w:380,h:620,title:()=>'Lexikon',body:()=>'<div class="p6lex"></div>'};
+const p6lexHome=()=>{const lc=$('#lex-c');if(lc&&lc.parentElement!==$('#lex'))$('#lex').appendChild(lc)};
+{const _f=fillWin;fillWin=function(w){if(!w||w.type!=='lexikon')return _f.apply(this,arguments);p6lexHome();const r=_f.apply(this,arguments);const el=wEls[w.id],h=el&&el.querySelector('.p6lex'),lc=$('#lex-c');if(h&&lc)h.appendChild(lc);return r}}
+{const _c=closeWin;closeWin=function(w){if(P6.keep&&w&&w.dock)return;if(w&&w.type==='lexikon')p6lexHome();return _c.apply(this,arguments)}}
+{const _r=renderLex;renderLex=function(){_r.apply(this,arguments);const want=S.lex.open||S.lex.pin;S.lex.open=false;S.lex.pin=false;$('#lex').classList.remove('open','pin');document.body.classList.remove('lexo');
+ if(want){const w=openWin('lexikon',{});if(w){const lc=$('#lex-c');if(lc)lc.scrollTop=0}}}}
+ARTS.push(['Docks','Links und rechts kannst du Fenster andocken: die Nadel im Fensterkopf, dann „Links andocken“ oder „Rechts andocken“, oder du ziehst den Fensterkopf an den Rand. Ein Dock hält bis zu drei Fenster untereinander; die Trennlinie zwischen ihnen verschiebst du mit der Maus oder den Pfeiltasten. Der Knopf in der schmalen Leiste klappt das Dock ein und aus. Angedockte Fenster bleiben nach dem Login. Minimierte Fenster liegen in der linken Leiste. Am Handy stehen angedockte Fenster in der unteren Leiste.']);
+{const a=ARTS.find(x=>x[0]==='Weltenliste');if(a)a[1]='Die Weltenliste ist ein Fenster: Menü oder untere Leiste am Handy. Beim ersten Start liegt sie links im Dock. Dort sind die Welten nach Galaxie und System geordnet, und ein zugeklapptes System zeigt nur seine Summe.'}
+/* Die Weltenliste ist ein Fenster des Menüs (neben der Kommandozentrale), damit sie nach dem Schließen wieder zu holen ist */
+if(typeof MDESC!=='undefined')MDESC.welten='Deine Welten nach Galaxie und System, zum Andocken';
+{const g=MGRP.find(x=>x[1].includes('cmd'));if(g&&!g[1].includes('welten'))g[1].splice(g[1].indexOf('cmd')+1,0,'welten')}
+setTimeout(()=>{const e=['welten','planet','Weltenliste'];[...new Set([MENU,ALLMENU])].forEach(M=>{if(M===ALLMENU&&!M.length)return;if(!M.some(m=>m[0]==='welten')){const i=M.findIndex(m=>m[0]==='cmd');M.splice(i<0?M.length:i+1,0,e)}});renderMenu()},0);
+/* Handy: untere Leiste aus den Docks */
+const P6DEF=[['kommando','Kommando','command'],['berichte','Berichte','reports']],P6PT={cmd:'kommando'};
+renderTabbar=function(){const tb=$('#tabbar');if(!tb)return;const D=S.wins.filter(w=>w.dock).sort((a,b)=>(a.dock<b.dock?-1:a.dock>b.dock?1:(a.dord||0)-(b.dord||0))),sl=[];
+ D.forEach(w=>{if(sl.length>=3)return;const pt=P6PT[w.type];if(pt){if(!sl.some(x=>x.pt===pt)){const p=P6DEF.find(x=>x[0]===pt);sl.push({pt,l:p[1],i:p[2]})}}else if(w.type==='welten')sl.push({pt:'welten',l:'Welten',i:'planet'});else sl.push({w})});
+ P6DEF.forEach(p=>{if(sl.length<3&&!sl.some(x=>x.pt===p[0]))sl.push({pt:p[0],l:p[1],i:p[2]})});
+ const top=S.ptab==='karte'?S.wins.filter(w=>!w.min).slice(-1)[0]:null,wcur=top&&sl.some(x=>x.w===top);
+ const pb=(k,l,i,cur,extra='')=>`<button data-ptab="${k}" aria-current="${cur}">${ic(i)}${termTab(k,l)}${extra}</button>`;
+ const nmin=S.wins.filter(w=>w.min&&!w.dock).length;
+ tb.innerHTML=pb('karte','Karte','map',S.ptab==='karte'&&!wcur)+sl.map(x=>x.w?`<button data-p6tab="${x.w.id}" aria-current="${x.w===top}" aria-label="${esc(WT[x.w.type].title(x.w))}">${ic(WT[x.w.type].ic)}<span class="p6tl">${esc(WT[x.w.type].title(x.w))}</span></button>`:pb(x.pt,x.l,x.i,S.ptab===x.pt,x.pt==='berichte'&&!S.msgRead?'<span class="badge">1</span>':'')).join('')+pb('menue','Mehr','menu',S.ptab==='menue',nmin?`<span class="badge" aria-label="${nmin} minimiert">${nmin}</span>`:'')};
+{const _p=renderPview;renderPview=function(){const r=_p.apply(this,arguments);const el=$('#pview');if(el&&mobile()&&S.ptab==='menue'&&!el.querySelector('.p6minp')){const M=S.wins.filter(w=>w.min&&!w.dock);if(M.length)el.insertAdjacentHTML('afterbegin',`<div class="mgrp p6minp"><h3 class="sec">MINIMIERT</h3>${M.map(w=>`<button class="mrow" data-wrest="${w.id}">${ic(WT[w.type].ic)}<span>${esc(WT[w.type].title(w))}</span>${ic('chev-r')}</button>`).join('')}</div>`)}return r}}
+{const _w=renderWins;renderWins=function(){const r=_w.apply(this,arguments);if(mobile())renderTabbar();return r}}
+/* Start: gespeicherte Docks oder die Vorbelegung (Weltenliste links) */
+setTimeout(()=>{{const b=$("#brand");if(b){b.onclick=null;b.onkeydown=null}}let s=null;try{s=JSON.parse(localStorage.getItem('nova-v3m-dock')||'null')}catch(e){}
+ if(s&&s.l){P6.l=Object.assign(P6.l,s.l);P6.r=Object.assign(P6.r,s.r||{})}const o={l:s&&s.l?s.l.open!==false:false,r:s&&s.r?s.r.open!==false:true};
+ const L=s&&Array.isArray(s.wins)?s.wins:mobile()?[]:[{type:'welten',d:{},side:'l'}];L.forEach(k=>{try{const w=openWin(k.type,k.d||{});if(w){w.dh=k.dh||1;p6dock(w,k.side,true)}}catch(e){}});
+ P6.l.open=o.l;P6.r.open=o.r;if(p6tab()&&o.l&&o.r)P6.r.open=false;p6save();p6render();if(mobile())renderTabbar()},0);
+matchMedia('(max-width:760px)').addEventListener('change',()=>{p6render();renderWins()});
+{const st=document.createElement('style');st.textContent=`
+#strip,#lex,#minrow{display:none!important}
+.p6lex .lc{padding:2px 0}.p6lex input{width:100%;background:#0b0806;border:1px solid #4a3a26;padding:9px 12px;min-height:42px;margin-bottom:10px;outline:0;color:#e8dcc0}.p6lex input:focus-visible{outline:2px solid var(--gold-hi)}.p6lex .art.hl{border-left:3px solid var(--gold-hi);padding-left:8px;background:#2a1d1355}
+.wslist .drow{margin-bottom:8px!important}
+#brand{cursor:default!important;filter:none!important}
+@media(min-width:761px){#btn-anim,#btn-info{display:none!important}}
+.p6dock{position:absolute;top:58px;bottom:60px;z-index:20;display:flex;gap:4px;pointer-events:none}
+.p6dock[hidden]{display:none}
+#p6dockL{left:8px}#p6dockR{right:8px;flex-direction:row-reverse}
+.p6dock>*{pointer-events:auto}
+.p6rail{width:46px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;background:rgba(14,10,7,.86);border:1px solid var(--frame);box-shadow:0 8px 24px #0009;align-self:flex-start;position:relative}
+.p6rb{width:44px;height:44px;display:grid;place-items:center;background:none;border:1px solid transparent;color:var(--gold);cursor:pointer;position:relative;padding:0}
+.p6rb:hover{border-color:var(--gold-lo);color:var(--gold-hi)}.p6rb:focus-visible{outline:2px solid var(--gold-hi);outline-offset:-2px}
+.p6rb .ic{width:20px;height:20px}.p6rb b{position:absolute;right:2px;bottom:2px;font:600 12px var(--head);color:var(--gold-hi)}
+.p6sep{width:28px;height:1px;background:var(--frame);display:block}
+.p6ml{position:absolute;left:52px;top:0;min-width:240px;display:flex;flex-direction:column;background:#150f0b;border:1px solid var(--gold-lo);box-shadow:0 8px 24px #0009;z-index:5}
+#p6dockR .p6ml{left:auto;right:52px}
+.p6ml .mrow{min-height:44px;display:flex;gap:8px;align-items:center;padding:0 12px;background:none;border:0;color:#e8dcc0;text-align:left;cursor:pointer}
+.p6panel{display:none;flex-direction:column;gap:0;min-height:0}
+.p6dock.open .p6panel{display:flex}
+.p6edge{display:none;width:8px;margin:0 -6px;cursor:col-resize;z-index:2}
+.p6dock.open .p6edge{display:block}
+#p6dockL .p6edge{order:3}
+.p6edge:hover,.p6edge:focus-visible,.p6split:hover,.p6split:focus-visible{background:rgba(212,165,55,.35);outline:0}
+.p6split{height:8px;flex:none;cursor:row-resize}
+.win.p6d{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;min-height:90px;max-width:none!important;max-height:none!important;transform:none!important;translate:none!important;opacity:1!important;z-index:auto!important}
+.win.p6d .panel{height:100%}
+.win.p6d .rz,.win.p6d [data-wmax],.win.p6d [data-wmin]{display:none!important}
+.win.p6d .ph{cursor:default}
+#p6pick{position:fixed;z-index:9999;display:flex;flex-direction:column;min-width:200px;background:#1a120c;border:1px solid var(--gold-lo);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#p6pick button{min-height:44px;padding:0 16px;display:flex;gap:8px;align-items:center;text-align:left;background:none;border:0;color:#e8dcc0;font:500 13px var(--head);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+#p6pick button+button{border-top:1px solid rgba(212,165,55,.2)}#p6pick button:focus-visible,#p6pick button:hover{outline:2px solid var(--gold-hi);outline-offset:-2px}
+body.p6on #tl{left:calc(var(--p6l,0px) + 10px)!important}
+body.p6on #legend{right:var(--p6r,0px)!important}
+body.p6hintl #wins{box-shadow:inset 6px 0 0 var(--gold-hi)}body.p6hintr #wins{box-shadow:inset -6px 0 0 var(--gold-hi)}
+body.clear #p6dockL{translate:-120% 0;opacity:0;pointer-events:none}body.clear #p6dockR{translate:120% 0;opacity:0;pointer-events:none}
+.p6dock{transition:translate .55s cubic-bezier(.3,.8,.2,1),opacity .4s}
+@media(max-width:1120px){.p6dock{z-index:60}#lage .lline .lmain>.s{display:none}}
+@media(max-width:760px){.p6dock{display:none!important}#tabbar .p6tl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}}
+`;document.head.appendChild(st)}

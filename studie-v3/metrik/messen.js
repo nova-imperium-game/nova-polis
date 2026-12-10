@@ -10,7 +10,8 @@ let AXE='';try{AXE=fs.readFileSync(process.env.AXE||require.resolve('axe-core/ax
 const lin=(v,a,b)=>Math.max(0,Math.min(1,(b-v)/(b-a)));
 (async()=>{const b=await chromium.launch();const out=[];
 for(const s of SZ){if(only.length&&!only.includes(s.id))continue;
- const p=await b.newPage({viewport:s.m?{width:390,height:800}:{width:1400,height:900},hasTouch:!!s.m,isMobile:!!s.m});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ const p=await b.newPage({viewport:s.m?{width:390,height:800}:{width:1400,height:900},hasTouch:!!s.m,isMobile:!!s.m});const mitte=()=>p.evaluate(()=>{const o=id=>{const e=document.querySelector(id);return e&&!e.hidden&&e.classList.contains('open')?e.getBoundingClientRect().width+8:0};return(o('#p6dockL')-o('#p6dockR'))/2}); // Dock: die Karte rückt in die Mitte der freien Fläche
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.addInitScript(()=>{window.__pm={cls:0,lcp:0,inp:0};try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput)window.__pm.cls+=e.value})).observe({type:'layout-shift',buffered:true})}catch(e){}try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{window.__pm.lcp=e.startTime})).observe({type:'largest-contentful-paint',buffered:true})}catch(e){}try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(e.interactionId&&e.duration>window.__pm.inp)window.__pm.inp=e.duration})).observe({type:'event',durationThreshold:16,buffered:true})}catch(e){}});
  await p.goto('file://'+file);await p.waitForTimeout(1300);await p.evaluate(n=>window.__d.setStage(n,true),s.st);await p.waitForTimeout(1500);
  await p.evaluate(()=>document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()}));await p.waitForTimeout(400);
@@ -24,10 +25,10 @@ for(const s of SZ){if(only.length&&!only.includes(s.id))continue;
  for(const st of s.steps){if(fail)break;
   if(st.prep){await p.evaluate(st.prep);await p.waitForTimeout(st.w||500);continue}
   if(st.c)await clickEl({t:st.c,inn:st.in,nth:st.n});else if(st.q)await clickEl({q:st.q,nth:st.n});else if(st.row)await clickEl({row:st.row,inn:st.in});
-  else if(st.xy){await p.mouse.click(st.xy[0],st.xy[1]);clicks++}
+  else if(st.xy){await p.mouse.click(st.xy[0]+await mitte(),st.xy[1]);clicks++}
   else if(st.win){await clickEl({q:'#menu-b'});await p.waitForTimeout(600);if(!fail){const q='.menu [data-menu="'+st.win+'"]';const ok=await p.evaluate(q=>!!document.querySelector(q),q);if(ok)await clickEl({q});else fail='nicht im Menü: '+st.win}}
   else if(st.sys){await p.evaluate(k=>{const d=window.__d,q=d.SYSP[k];d.flyTo(q.x,q.y,14,1)},st.sys);clicks+=2;await p.waitForTimeout(1500)}
-  else if(st.pt){await p.evaluate(q=>{window.__d.flyTo(q[0],q[1],q[2],1)},st.pt);await p.waitForTimeout(1800);const pos=await p.evaluate(()=>{const c=document.querySelector('#map canvas,canvas#map,canvas');const r=c.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}});await p.mouse.click(pos.x,pos.y);clicks++}
+  else if(st.pt){await p.evaluate(q=>{window.__d.flyTo(q[0],q[1],q[2],1)},st.pt);await p.waitForTimeout(1800);const pos=await p.evaluate(()=>{const c=document.querySelector('#map canvas,canvas#map,canvas');const r=c.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}});await p.mouse.click(pos.x+await mitte(),pos.y);clicks++}
    else if(st.ring){await p.evaluate(k=>{const d=window.__d,q=d.SYSP[k];d.flyTo(q.x,q.y,3.2,1)},st.ring);clicks++;await p.waitForTimeout(1800);const pos=await p.evaluate(k=>{const[g,s0]=k.split(':').map(Number),x=(window.__d.hits||[]).find(e=>e.t==='sys'&&e.g===g&&e.s===s0);return x?{x:x.x,y:x.y}:null},st.ring);if(pos){await p.mouse.click(pos.x+13,pos.y);clicks++}else fail='kein System '+st.ring}
   else if(st.hit){const pos=await p.evaluate(h=>{const x=(window.__d.hits||[]).find(e=>e.t===h.t&&(!h.id||e.id===h.id));return x?{x:x.x,y:x.y}:null},st.hit);if(pos){await p.mouse.click(pos.x,pos.y);clicks++}else fail='kein Kartenobjekt '+st.hit.t}
   await p.waitForTimeout(st.w||500)}
