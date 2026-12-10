@@ -55,8 +55,8 @@ Everything below this line is a report of the study thread **[V]**.
 
 | Measure | Value | Run |
 |---|---|---|
-| Scenario measure | 83.5 of 100 over 73 scenarios, 1 under 60 (konvoi 0); before the new scenarios the old 55 gave 82.7 | 2026-12-10, after main of 2026-12-10 with #41, #43 and #46 |
-| Success, efficiency, lostness | 99 %, 0.87, 0.41; 0 dead ends; clicks and ideal clicks per scenario in `studie-v3/metrik/stand-szenarien.json` | same run |
+| Scenario measure | 85.2 of 100 over 73 scenarios, 0 under 60; window paths now click the menu (before: 83.5 with konvoi 0) | 2026-12-10, click path review |
+| Success, efficiency, lostness | 100 %, 0.90, 0.37; 0 dead ends; clicks and ideal clicks per scenario in `studie-v3/metrik/stand-szenarien.json` | same run |
 | Time by keystroke model | 6.2 s per scenario | same run |
 | Loading and reaction | LCP p95 3940 ms, INP p95 208 ms, CLS 0.013 | same run |
 | Overview questions | 88.7 over 11 questions, 1.5 places on average | 2026-12-10 |
@@ -90,11 +90,8 @@ Everything below this line is a report of the study thread **[V]**.
      schiff-entwerfen (a standard design has nothing to develop; the
      scenario now opens the changed design), gilde-mission (the call
      has to be opened), spur-eintragen (the trace has to be selected).
-   * Gaps of the study, left visible in the measure: konvoi (the row of
-     an own flight in the time line says only „Ein Vorgang in deinem
-     Reich“, „Öffnen“ leads to the command centre, whose flight rows
-     cannot be clicked; the card with „Zurückrufen“ opens only from the
-     route on the map), gegenstand (the item names the ship it needs
+   * Gaps of the study, left visible in the measure: konvoi (fixed on
+     2026-12-10, see [click paths](/design/click-paths.md)), gegenstand (the item names the ship it needs
      but not which fleet has one), gilde-mission (a call shows no
      deadline), spur-eintragen (no reward for sharing), astronomie and
      dyson-freigabe (the swarm lies deep in the astronomy window, 458
