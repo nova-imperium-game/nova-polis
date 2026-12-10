@@ -32,6 +32,7 @@ const REGELN = {
   D23: 'Name, Rolle, Wert',
   D24: 'Abgeschnittener Text',
   D26: 'Kartenfeld',
+  D27: 'Rahmen',
 };
 
 // Messwerte (px, Verhältnisse, Prozente, Spielzahlen) schwanken mit kleinen Layoutänderungen;

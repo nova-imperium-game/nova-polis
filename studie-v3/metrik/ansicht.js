@@ -8,7 +8,7 @@ const warte=(p,ms)=>p.clock.runFor(ms);
 async function oeffne(p,file,steps){await p.goto('file://'+file);await warte(p,1200);
  for(const s of steps){
   if(s.do==='stage'){await p.evaluate(a=>window.__d.setStage(a,true),s.a);await warte(p,1000)}
-  else if(s.do==='tipsOff'){await p.evaluate(()=>document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()}))}
+  else if(s.do==='tipsOff'){await p.evaluate(()=>{document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()});document.querySelectorAll('#toasts .toast').forEach(e=>e.remove())})}
   else if(s.do==='openWin'){await p.evaluate(a=>window.__d.openWin(a,{}),s.a)}
   else if(s.do==='tab'){await p.evaluate(a=>{const e=document.querySelector('#wins > *:last-child [data-wtab="'+a+'"]');e&&e.click()},s.a)}
   else if(s.do==='dtopen'){await p.evaluate(a=>window.__d.NACT.dtopen(a),s.a)}
