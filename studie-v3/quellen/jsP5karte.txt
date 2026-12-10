@@ -1,0 +1,25 @@
+/* ====== jsP5karte: Karten auf Touchgeräten (Regel D26; Phase 5, Entscheidung des Eigners 2026-12-10)
+   Auf Touchgeräten (pointer:coarse) startet eine Karte ([data-karte]) so groß, dass jedes Feld mindestens
+   44 Pixel misst, in einem Rahmen, der sich mit dem Finger verschieben lässt. Zwei Knöpfe und zwei Finger
+   (Spreizen, Zusammenziehen) zoomen in drei Stufen. Zoom und Ausschnitt bleiben beim Neuzeichnen des Fensters. */
+{const TOUCH=matchMedia('(pointer:coarse)'),STUFEN=[1,1.4,1.8],BASIS=470;let stufe=0,sx=0,sy=0;
+ /* Startgröße: so breit wie bisher (Rahmen, höchstens 600), aber nie unter BASIS, damit ein Feld 44 Pixel misst. */
+ function breite(box){return Math.round(Math.max(BASIS,Math.min(600,box.clientWidth-2))*STUFEN[stufe])}
+ function setze(box,svg){const w=breite(box)+'px';if(svg.style.width!==w){svg.style.width=w;svg.style.maxWidth='none'}
+  const t=box.previousElementSibling;if(t&&t.matches('.p5zoom')){const [m,p]=t.querySelectorAll('button');m.disabled=stufe===0;p.disabled=stufe===STUFEN.length-1}}
+ function zoom(box,svg,d){const n=Math.max(0,Math.min(STUFEN.length-1,stufe+d));if(n===stufe)return;
+  const f=STUFEN[n]/STUFEN[stufe],cx=box.scrollLeft+box.clientWidth/2,cy=box.scrollTop+box.clientHeight/2;stufe=n;setze(box,svg);
+  box.scrollLeft=cx*f-box.clientWidth/2;box.scrollTop=cy*f-box.clientHeight/2}
+ function karten(){if(!TOUCH.matches)return;document.querySelectorAll('svg[data-karte]').forEach(svg=>{
+  let box=svg.parentElement;if(!box.matches('.p5karte')){
+   const z=document.createElement('div');z.className='p5zoom';z.setAttribute('role','group');z.setAttribute('aria-label','Kartenzoom');
+   z.innerHTML='<button class="btn small" type="button" aria-label="Karte verkleinern">−</button><button class="btn small" type="button" aria-label="Karte vergrößern">+</button>';
+   box=document.createElement('div');box.className='p5karte';svg.before(z);z.after(box);box.append(svg);
+   const [m,p]=z.querySelectorAll('button');m.onclick=()=>zoom(box,svg,-1);p.onclick=()=>zoom(box,svg,1);
+   box.addEventListener('scroll',()=>{sx=box.scrollLeft;sy=box.scrollTop},{passive:true});
+   let d0=0;const ab=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+   box.addEventListener('touchstart',e=>{if(e.touches.length===2)d0=ab(e)},{passive:true});
+   box.addEventListener('touchmove',e=>{if(e.touches.length!==2||!d0)return;const r=ab(e)/d0;if(r>1.25||r<.8){zoom(box,svg,r>1?1:-1);d0=ab(e)}},{passive:true});
+   setze(box,svg);box.scrollLeft=sx;box.scrollTop=sy}else setze(box,svg)})}
+ let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;karten()})};
+ new MutationObserver(ms=>{for(const m of ms)if(m.addedNodes.length){plan();return}}).observe(document.body,{childList:true,subtree:true});karten()}
