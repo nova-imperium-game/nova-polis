@@ -64,11 +64,11 @@ Grenze von D9: Der Test findet gleiche Wortfolgen. Dieselbe Tatsache in anderen 
 
 ## 2. Abdeckung der Anforderungen
 
-Als Anforderungen gelten die Abschnitte S1 bis S84 in `okf/features/v3-study-ideas.md`. Der Test `abdeckung.js` prüft zwei Dinge: Jedes Szenario und jede Überblicksfrage nennt mindestens eine Anforderung, und jede Anforderung hat mindestens ein Szenario oder eine begründete Ausnahme.
+Als Anforderungen gelten die Abschnitte S1 bis S87 in `okf/features/v3-study-ideas.md`. Der Test `abdeckung.js` prüft zwei Dinge: Jedes Szenario und jede Überblicksfrage nennt mindestens eine Anforderung, und jede Anforderung hat mindestens ein Szenario oder eine begründete Ausnahme.
 
-- 65 Szenarien und Fragen, keines ohne Anforderung.
-- 47 von 84 Anforderungen sind abgedeckt, 11 sind mit Begründung ausgenommen.
-- 26 sind offen: S5, S6, S9, S11, S12, S14, S16, S18, S22, S31, S32, S34, S35, S38, S39, S40, S41, S42, S43, S56, S57, S59, S66, S68, S69, S71.
+- 83 Szenarien und Fragen, keines ohne Anforderung (Stand 10. Dezember 2026).
+- 69 von 87 Anforderungen sind abgedeckt, 18 sind mit Begründung ausgenommen, keine ist offen. `node abdeckung.js --streng` läuft durch.
+- Klicks je Szenario und die ideale Zahl stehen nach jedem vollen Lauf in `metrik/stand-szenarien.json`.
 
 ## 3. Zusammenspiel der Systeme
 

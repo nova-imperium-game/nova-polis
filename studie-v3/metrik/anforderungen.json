@@ -1,5 +1,5 @@
 {
-  "quelle": "okf/features/v3-study-ideas.md (Abschnitte) im Repo nova-imperium",
+  "quelle": "okf/features/v3-study-ideas.md (Abschnitte) in diesem Repository",
   "anforderungen": {
     "S1": "Macropolis and open-pit mine",
     "S2": "Star types, galaxy types and places in the void",
@@ -91,16 +91,22 @@
   },
   "ausnahmen": {
     "S2": "Aussehen der Sterntypen, keine Entscheidung und keine Frage des Spielers",
+    "S5": "Grundsätze der Oberfläche (wenige Klicks, jede Aktion zeigt, was zur Entscheidung nötig ist); gemessen von allen Szenarien zusammen und vom Designsystem-Test, nicht von einem eigenen Szenario. Drehkreuz und Radialmenü der Bauansicht sind 3D und mit Klicks nicht prüfbar",
     "S10": "Musik und Ton, mit Klicks nicht prüfbar",
+    "S11": "Bild der Schiffsschmiede und des Schildtors: Aussehen und Bewegung, keine Entscheidung",
     "S21": "Sammelabschnitt ohne eigene Festlegung",
     "S23": "Liste eingebauter Module, die Module haben eigene Abschnitte",
     "S25": "Designsprache: wird vom Designsystem-Test geprüft, nicht von einem Szenario",
     "S29": "3D-Modelle, Aussehen",
+    "S31": "Zeigen statt sagen: Aussehen der Modelle je Zoomstufe, geprüft über die Bildschirmfotos, nicht über Klicks",
+    "S32": "Nahansicht: Kamera und Regie, keine Entscheidung",
     "S33": "Maßstab der Schiffe, Aussehen",
+    "S42": "Nahansicht der Anomalien: Aussehen",
     "S45": "Abgleich der Anforderungen, ein Arbeitsschritt",
     "S46": "Liste aus dem Abgleich, die Punkte haben eigene Abschnitte",
     "S62": "Texte und Ton der Sprache, mit Klicks nicht prüfbar",
-    "S74": "Nahansicht: Lichtbeugung und Umgebung, Aussehen",
-    "S85": "Geprüft durch die Integrationstests Z17 bis Z23 in zusammenspiel.js; ein Szenario für den Weg im Fenster fehlt noch."
+    "S66": "Grenze beim Herauszoomen: Verhalten der Karte, keine Entscheidung; gehört in einen Regressionstest",
+    "S71": "Nahansicht aus der Lage erzeugt: Aussehen",
+    "S74": "Nahansicht: Lichtbeugung und Umgebung, Aussehen"
   }
 }
