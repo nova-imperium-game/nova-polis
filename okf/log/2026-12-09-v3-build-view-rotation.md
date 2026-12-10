@@ -2,6 +2,7 @@
 type: log-entry
 date: 2026-12-09T23:55
 kind: Fix
+issues: [37]
 ---
 
 The owner (2026-12-09): since the morning update for the phone (graphics levels, entry 2026-12-09-v3-graphics-quality), rotating the planet in the build view stutters, even on strong hardware, at the levels "Niedrig" and "Hoch".
