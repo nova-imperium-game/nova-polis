@@ -816,3 +816,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 small{font-size:max(12px,min(14px,.83em))}
 /* D2, D11, D16, D17 (Phase 5): Reiter-Chips im Menü in einem Raster gleicher Breite mit 8 Pixel Abstand, Rahmen deckend genug (3:1), sichtbarer Tastaturfokus. */
 .mtabs{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px!important}.mtabs button.mtab,.drop .mtabs button.mtab{border-color:rgba(212,165,55,.7)!important;border-left-color:rgba(212,165,55,.9)!important}.mtabs button.mtab.pin{border-left-color:var(--gold-hi,#f3d36b)!important}.mtab:focus-visible{outline:2px solid var(--gold-hi,#f3d36b)!important;outline-offset:1px}
+/* D1 (Phase 5): Ziele mindestens 24 × 24 Pixel, auf Touchgeräten 44 hoch. Ein Kontrollkästchen in einem Label zählt mit seinem Label (WCAG 2.5.8). */
+.hq{width:24px!important;height:24px!important;font-size:14px}.lcnt,.strip-h .sb,select{min-height:24px}.strip-h .sb{min-width:24px}.chip:has(>.pln){display:inline-block!important}.chip>.pln{display:inline!important}
+input[type=checkbox],input[type=radio]{width:18px;height:18px}label:has(>input[type=checkbox],>input[type=radio]){min-height:24px;display:flex;align-items:center;gap:8px}td>input[type=checkbox]{width:24px;height:24px}
+@media (pointer:coarse){label:has(>input[type=checkbox],>input[type=radio]){min-height:44px!important}td>input[type=checkbox]{width:44px!important;height:44px!important}input[type=range]{min-height:44px!important}}
