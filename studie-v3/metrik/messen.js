@@ -16,7 +16,8 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+file);await p.waitForTimeout(1300);await p.evaluate(n=>window.__d.setStage(n,true),s.st);await p.waitForTimeout(1500);
  await p.evaluate(()=>document.querySelectorAll('button').forEach(b=>{if(/ALLE TIPPS AUS/i.test(b.innerText))b.click()}));await p.waitForTimeout(400);
  let clicks=0,fail='';const cov=[];
- const clickEl=async(arg)=>{const pos=await p.evaluate(({t,inn,nth,row,q})=>{const vis=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+ // Der Zeiger verlässt vor jedem Klick die letzte Stelle: Seit W8 (D25) bleibt ein Tooltip offen, solange der Zeiger darauf steht, und deckte sonst die nächste Zeile ab.
+ const clickEl=async(arg)=>{await p.mouse.move(1,1);await p.waitForTimeout(200);const pos=await p.evaluate(({t,inn,nth,row,q})=>{const vis=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
    if(q){const e=[...document.querySelectorAll(q)].filter(vis)[nth||0];if(!e)return 'kein '+q;e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
    const root=inn?[...document.querySelectorAll(inn)].filter(vis).pop():document;if(!root)return 'kein Bereich '+inn;
    if(row){const re=new RegExp(row,'i');const btn=[...root.querySelectorAll('button')].filter(vis).filter(b=>/^(öffnen|ansehen)$/i.test(b.innerText.trim())).find(b=>{const e=b.closest('.drow,.ndlg,.te,.card')||b.parentElement;return e&&e!==root&&re.test(e.innerText)});if(!btn){const sm=[...root.querySelectorAll('details:not([open]) > summary')].filter(vis)[0];if(sm){sm.scrollIntoView({block:'nearest'});const r=sm.getBoundingClientRect();return{x:r.left+20,y:r.top+r.height/2,again:1}}return 'keine Zeile '+row}btn.scrollIntoView({block:'nearest'});const r=btn.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}

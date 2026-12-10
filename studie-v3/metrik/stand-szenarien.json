@@ -1,5 +1,5 @@
 {
- "mean": 85.4,
+ "mean": 85.7,
  "out": [
   {
    "id": "astrophagen",
@@ -24,10 +24,10 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 168,
+    "inp": 256,
     "cls": 0.025,
-    "lcp": 340,
-    "ax": {},
+    "lcp": 328,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -55,10 +55,10 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 360,
+    "inp": 128,
     "cls": 0.025,
-    "lcp": 424,
-    "ax": {},
+    "lcp": 340,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -86,10 +86,10 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 120,
+    "inp": 136,
     "cls": 0.025,
-    "lcp": 420,
-    "ax": {},
+    "lcp": 336,
+    "ax": null,
     "dz": {
      "D3": [
       "− | + 38.0 px",
@@ -127,10 +127,10 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 136,
+    "inp": 112,
     "cls": 0.025,
-    "lcp": 388,
-    "ax": {},
+    "lcp": 316,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -147,7 +147,7 @@
    "F": 100,
    "A": 0.5,
    "clicks": 3,
-   "words": 319,
+   "words": 318,
    "ratio": 2.6,
    "miss": [],
    "errs": [],
@@ -156,10 +156,10 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 280,
+    "inp": 88,
     "cls": 0.027,
-    "lcp": 372,
-    "ax": {},
+    "lcp": 308,
+    "ax": null,
     "dz": {
      "D1": [
       "Zeitpunkt der Schlacht 750×16"
@@ -236,10 +236,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 80,
+    "inp": 56,
     "cls": 0.024,
-    "lcp": 396,
-    "ax": {},
+    "lcp": 296,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -265,10 +265,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 104,
+    "inp": 88,
     "cls": 0.025,
-    "lcp": 372,
-    "ax": {},
+    "lcp": 280,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -293,10 +293,10 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 200,
+    "inp": 160,
     "cls": 0.025,
-    "lcp": 396,
-    "ax": {},
+    "lcp": 268,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -326,10 +326,10 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 200,
+    "inp": 192,
     "cls": 0.025,
-    "lcp": 412,
-    "ax": {},
+    "lcp": 304,
+    "ax": null,
     "dz": {
      "D6": [
       "Aktionsliste mit 11 Zeilen"
@@ -360,10 +360,10 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 136,
+    "inp": 128,
     "cls": 0.025,
-    "lcp": 408,
-    "ax": {},
+    "lcp": 412,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -388,10 +388,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 120,
+    "inp": 80,
     "cls": 0.025,
-    "lcp": 360,
-    "ax": {},
+    "lcp": 272,
+    "ax": null,
     "dz": {
      "D9": [
       "„eine ferne galaxie, deren“",
@@ -425,10 +425,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 104,
+    "inp": 96,
     "cls": 0.025,
-    "lcp": 392,
-    "ax": {},
+    "lcp": 440,
+    "ax": null,
     "dz": {
      "D9": [
       "„eine ferne galaxie, deren“",
@@ -464,10 +464,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 80,
     "cls": 0.025,
-    "lcp": 368,
-    "ax": {},
+    "lcp": 308,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -494,10 +494,10 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 176,
+    "inp": 216,
     "cls": 0.025,
-    "lcp": 396,
-    "ax": {},
+    "lcp": 312,
+    "ax": null,
     "dz": {
      "D9": [
       "„123.000 adamant, 62.000 psikristall,“",
@@ -515,12 +515,12 @@
    ],
    "cov": [],
    "t": "Sprungtor: nutzen, warten oder in Auftrag geben",
-   "score": 76,
+   "score": 75,
    "F": 100,
    "A": 0.5,
    "clicks": 2,
-   "words": 451,
-   "ratio": 1.87,
+   "words": 493,
+   "ratio": 1.94,
    "miss": [],
    "errs": [],
    "X": {
@@ -528,38 +528,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 104,
+    "inp": 80,
     "cls": 0.025,
-    "lcp": 396,
-    "ax": {},
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "gilde-regeln",
-   "req": [
-    "S68"
-   ],
-   "cov": [],
-   "t": "Gildenleitung: Regeln und Folgen setzen",
-   "score": 76,
-   "F": 100,
-   "A": 0.5,
-   "clicks": 3,
-   "words": 262,
-   "ratio": 1.79,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 3,
-    "eff": 1,
-    "lost": 0.67,
-    "klm": 7.9,
-    "inp": 136,
-    "cls": 0.025,
-    "lcp": 328,
-    "ax": {},
+    "lcp": 280,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -586,10 +558,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 216,
+    "inp": 136,
     "cls": 0.025,
-    "lcp": 424,
-    "ax": {},
+    "lcp": 280,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -617,10 +589,10 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 176,
+    "inp": 128,
     "cls": 0.025,
-    "lcp": 404,
-    "ax": {},
+    "lcp": 312,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -645,10 +617,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 192,
+    "inp": 136,
     "cls": 0.025,
-    "lcp": 384,
-    "ax": {},
+    "lcp": 292,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -677,10 +649,10 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 176,
-    "cls": 0.027,
-    "lcp": 348,
-    "ax": {},
+    "inp": 136,
+    "cls": 0.026,
+    "lcp": 316,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -705,10 +677,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 104,
+    "inp": 88,
     "cls": 0.025,
-    "lcp": 332,
-    "ax": {},
+    "lcp": 272,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -733,10 +705,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 208,
+    "inp": 168,
     "cls": 0.025,
-    "lcp": 392,
-    "ax": {},
+    "lcp": 320,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -762,10 +734,10 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 152,
+    "inp": 144,
     "cls": 0.025,
-    "lcp": 448,
-    "ax": {},
+    "lcp": 312,
+    "ax": null,
     "dz": {
      "D5": [
       "4 Knöpfe: Aurelia | Nox | Kestrel | Vesper",
@@ -841,10 +813,10 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 144,
+    "inp": 192,
     "cls": 0.025,
-    "lcp": 352,
-    "ax": {},
+    "lcp": 476,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -872,10 +844,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 120,
+    "inp": 104,
     "cls": 0.025,
-    "lcp": 392,
-    "ax": {},
+    "lcp": 244,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -902,10 +874,10 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 160,
+    "inp": 176,
     "cls": 0.025,
-    "lcp": 384,
-    "ax": {},
+    "lcp": 340,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -932,10 +904,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 176,
+    "inp": 112,
     "cls": 0.025,
-    "lcp": 404,
-    "ax": {},
+    "lcp": 316,
+    "ax": null,
     "dz": {
      "D9": [
       "„angriff 5 · hülle“",
@@ -967,10 +939,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 80,
     "cls": 0.025,
-    "lcp": 424,
-    "ax": {},
+    "lcp": 272,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -997,10 +969,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 128,
+    "inp": 96,
     "cls": 0.025,
-    "lcp": 420,
-    "ax": {},
+    "lcp": 304,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1027,10 +999,10 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 176,
+    "inp": 112,
     "cls": 0.025,
-    "lcp": 416,
-    "ax": {},
+    "lcp": 316,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1057,10 +1029,10 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 128,
+    "inp": 96,
     "cls": 0.025,
-    "lcp": 416,
-    "ax": {},
+    "lcp": 312,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1088,10 +1060,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 80,
+    "inp": 48,
     "cls": 0.025,
-    "lcp": 388,
-    "ax": {},
+    "lcp": 444,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1100,16 +1072,17 @@
    "id": "weg-zwischen-galaxien",
    "req": [
     "S38",
-    "S16"
+    "S16",
+    "S89"
    ],
    "cov": [],
    "t": "Weg in eine andere Galaxie finden",
-   "score": 86,
+   "score": 85,
    "F": 100,
    "A": 1,
    "clicks": 2,
-   "words": 451,
-   "ratio": 1.87,
+   "words": 493,
+   "ratio": 1.94,
    "miss": [],
    "errs": [],
    "X": {
@@ -1117,10 +1090,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 208,
+    "inp": 104,
     "cls": 0.025,
-    "lcp": 416,
-    "ax": {},
+    "lcp": 364,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1149,8 +1122,8 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.011,
-    "lcp": 916,
-    "ax": {},
+    "lcp": 860,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1180,8 +1153,8 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.024,
-    "lcp": 1872,
-    "ax": {},
+    "lcp": 1764,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1206,10 +1179,10 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 184,
+    "inp": 112,
     "cls": 0.025,
-    "lcp": 352,
-    "ax": {},
+    "lcp": 272,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1234,10 +1207,10 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 184,
-    "cls": 0.025,
-    "lcp": 364,
-    "ax": {},
+    "inp": 136,
+    "cls": 0.022,
+    "lcp": 412,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1267,8 +1240,8 @@
     "klm": 7.9,
     "inp": 136,
     "cls": 0.025,
-    "lcp": 368,
-    "ax": {},
+    "lcp": 260,
+    "ax": null,
     "dz": {
      "D4": [
       "2 Hauptknöpfe: Durch das Tor schauen Zeigt das System a | Wartung bezahlen 621.000 Adamant · das T"
@@ -1277,6 +1250,34 @@
       "Aktionsliste mit 12 Zeilen"
      ]
     },
+    "perr": 0
+   }
+  },
+  {
+   "id": "gilde-regeln",
+   "req": [
+    "S68"
+   ],
+   "cov": [],
+   "t": "Gildenleitung: Regeln und Folgen setzen",
+   "score": 87,
+   "F": 100,
+   "A": 1,
+   "clicks": 3,
+   "words": 273,
+   "ratio": 1.59,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.67,
+    "klm": 7.9,
+    "inp": 152,
+    "cls": 0.025,
+    "lcp": 268,
+    "ax": null,
+    "dz": {},
     "perr": 0
    }
   },
@@ -1300,10 +1301,10 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 128,
+    "inp": 184,
     "cls": 0.025,
-    "lcp": 348,
-    "ax": {},
+    "lcp": 248,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1329,10 +1330,10 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 224,
+    "inp": 128,
     "cls": 0.025,
-    "lcp": 336,
-    "ax": {},
+    "lcp": 256,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1357,10 +1358,10 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 192,
-    "cls": 0.025,
-    "lcp": 332,
-    "ax": {},
+    "inp": 112,
+    "cls": 0.026,
+    "lcp": 344,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1387,8 +1388,8 @@
     "klm": 5.3,
     "inp": 136,
     "cls": 0.025,
-    "lcp": 332,
-    "ax": {},
+    "lcp": 268,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1415,8 +1416,8 @@
     "klm": 5.3,
     "inp": 104,
     "cls": 0.025,
-    "lcp": 336,
-    "ax": {},
+    "lcp": 308,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1441,10 +1442,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 264,
+    "inp": 136,
     "cls": 0.025,
-    "lcp": 440,
-    "ax": {},
+    "lcp": 280,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1469,10 +1470,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 64,
+    "inp": 48,
     "cls": 0.011,
-    "lcp": 864,
-    "ax": {},
+    "lcp": 772,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1498,10 +1499,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 216,
+    "inp": 160,
     "cls": 0.025,
-    "lcp": 460,
-    "ax": {},
+    "lcp": 352,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1526,10 +1527,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 168,
+    "inp": 144,
     "cls": 0.025,
-    "lcp": 328,
-    "ax": {},
+    "lcp": 356,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1556,10 +1557,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 120,
+    "inp": 96,
     "cls": 0.025,
-    "lcp": 408,
-    "ax": {},
+    "lcp": 288,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1585,10 +1586,10 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 144,
+    "inp": 128,
     "cls": 0.025,
-    "lcp": 388,
-    "ax": {},
+    "lcp": 320,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1613,10 +1614,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 104,
+    "inp": 112,
     "cls": 0.025,
-    "lcp": 428,
-    "ax": {},
+    "lcp": 432,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1642,10 +1643,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 128,
+    "inp": 80,
     "cls": 0.025,
-    "lcp": 384,
-    "ax": {},
+    "lcp": 272,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1661,8 +1662,8 @@
    "F": 100,
    "A": 1,
    "clicks": 1,
-   "words": 332,
-   "ratio": 1.32,
+   "words": 345,
+   "ratio": 1.39,
    "miss": [],
    "errs": [],
    "X": {
@@ -1670,10 +1671,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 96,
+    "inp": 104,
     "cls": 0.025,
     "lcp": 336,
-    "ax": {},
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1701,10 +1702,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 136,
+    "inp": 88,
     "cls": 0.025,
-    "lcp": 436,
-    "ax": {},
+    "lcp": 328,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1731,10 +1732,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 88,
-    "cls": 0.026,
+    "inp": 96,
+    "cls": 0.027,
     "lcp": 344,
-    "ax": {},
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1762,8 +1763,8 @@
     "klm": 5.3,
     "inp": 248,
     "cls": 0.025,
-    "lcp": 388,
-    "ax": {},
+    "lcp": 364,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1788,10 +1789,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
-    "cls": 0.026,
-    "lcp": 380,
-    "ax": {},
+    "inp": 72,
+    "cls": 0.023,
+    "lcp": 456,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1817,10 +1818,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 104,
+    "inp": 80,
     "cls": 0.025,
-    "lcp": 416,
-    "ax": {},
+    "lcp": 304,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1845,10 +1846,10 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 160,
+    "inp": 192,
     "cls": 0.027,
-    "lcp": 344,
-    "ax": {},
+    "lcp": 284,
+    "ax": null,
     "dz": {
      "D11": [
       "STUDIE: ZEIT VERGEHEN LASSEN 268 | REGELN DER GILDE ANSEHEN 245"
@@ -1879,9 +1880,9 @@
     "lost": 0.67,
     "klm": 7.9,
     "inp": 96,
-    "cls": 0.027,
-    "lcp": 464,
-    "ax": {},
+    "cls": 0.024,
+    "lcp": 408,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1906,10 +1907,10 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 208,
+    "inp": 152,
     "cls": 0.025,
-    "lcp": 440,
-    "ax": {},
+    "lcp": 272,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1934,10 +1935,10 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 160,
-    "cls": 0.022,
-    "lcp": 444,
-    "ax": {},
+    "inp": 88,
+    "cls": 0.025,
+    "lcp": 260,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1962,10 +1963,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 224,
+    "inp": 152,
     "cls": 0.025,
-    "lcp": 396,
-    "ax": {},
+    "lcp": 308,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -1991,10 +1992,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 208,
+    "inp": 120,
     "cls": 0.025,
-    "lcp": 468,
-    "ax": {},
+    "lcp": 304,
+    "ax": null,
     "dz": {
      "D11": [
       "Nahrung 83 | Stahlplatten 99 | Linsen 70",
@@ -2024,16 +2025,44 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 160,
+    "inp": 112,
     "cls": 0.025,
-    "lcp": 388,
-    "ax": {},
+    "lcp": 276,
+    "ax": null,
     "dz": {
      "D11": [
       "Nahrung 83 | Stahlplatten 99 | Linsen 70",
       "Werkzeug fehlt 114 | Arznei fehlt 97"
      ]
     },
+    "perr": 0
+   }
+  },
+  {
+   "id": "ordal",
+   "req": [
+    "S89"
+   ],
+   "cov": [],
+   "t": "Ordal besetzen: wer die einzige Quelle von Richtquarz hält und was daraus folgt",
+   "score": 98,
+   "F": 100,
+   "A": 1,
+   "clicks": 2,
+   "words": 167,
+   "ratio": 1,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 88,
+    "cls": 0.025,
+    "lcp": 324,
+    "ax": null,
+    "dz": {},
     "perr": 0
    }
   },
@@ -2057,10 +2086,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 128,
+    "inp": 96,
     "cls": 0.026,
-    "lcp": 388,
-    "ax": {},
+    "lcp": 340,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -2085,10 +2114,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 176,
+    "inp": 136,
     "cls": 0.025,
-    "lcp": 380,
-    "ax": {},
+    "lcp": 284,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -2114,10 +2143,10 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 232,
+    "inp": 200,
     "cls": 0.025,
-    "lcp": 396,
-    "ax": {},
+    "lcp": 332,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -2145,8 +2174,8 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.025,
-    "lcp": 404,
-    "ax": {},
+    "lcp": 320,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -2171,10 +2200,10 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 128,
+    "inp": 104,
     "cls": 0.025,
-    "lcp": 364,
-    "ax": {},
+    "lcp": 492,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -2200,10 +2229,10 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 184,
+    "inp": 136,
     "cls": 0.026,
-    "lcp": 336,
-    "ax": {},
+    "lcp": 316,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -2228,10 +2257,10 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 120,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 392,
-    "ax": {},
+    "lcp": 320,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -2256,10 +2285,10 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 72,
     "cls": 0.026,
-    "lcp": 432,
-    "ax": {},
+    "lcp": 296,
+    "ax": null,
     "dz": {},
     "perr": 0
    }
@@ -2284,10 +2313,10 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 96,
     "cls": 0.025,
-    "lcp": 396,
-    "ax": {},
+    "lcp": 292,
+    "ax": null,
     "dz": {},
     "perr": 0
    }

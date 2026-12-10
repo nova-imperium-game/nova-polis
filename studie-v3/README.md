@@ -6,7 +6,7 @@ das Artifact `16e76852-…` des früheren Kontos, das sich nicht mehr aktualisie
 Die alte klickbare Studie (Artifact `30427833-…`) wird nicht mehr neu veröffentlicht.
 
 Die Entscheidungen und offenen Punkte stehen im OKF dieses Repos:
-`okf/features/v3-study-ideas.md` (Abschnitte 1 bis 87), `okf/features/v3-design-system.md`,
+`okf/features/v3-study-ideas.md` (Abschnitte 1 bis 89), `okf/features/v3-design-system.md`,
 `okf/features/v3-interplay-matrix.md`, `okf/features/v3-study-status.md`, `okf/open-points.md`.
 
 ## Inhalt
@@ -17,7 +17,7 @@ Die Entscheidungen und offenen Punkte stehen im OKF dieses Repos:
   von jedem Ort aus: `bash studie-v3/quellen/mk.sh`. Die Ausgabe landet in `studie-v3/build/`
   (nicht eingecheckt, `OUT=<ordner>` setzt einen anderen Ort).
 - `medien/`: Video und Standbild des Herolds, die die Studie lädt.
-- `metrik/`: Szenarien (`szenarien.js`, 73 Stück, jedes mit Anforderung `req`; Ergebnis mit Klicks je Szenario in `stand-szenarien.json`), Überblicksfragen
+- `metrik/`: Szenarien (`szenarien.js`, 74 Stück, jedes mit Anforderung `req`; Ergebnis mit Klicks je Szenario in `stand-szenarien.json`), Überblicksfragen
   (`fragen.js`), Messung (`messen.js`, `ueberblick.js`), Abdeckung der Anforderungen
   (`abdeckung.js`, `anforderungen.json`), Designregeln (`designregeln.js`,
   `designtest.js`), Bauteil-Inventar (`inventar.js`, Desktop, Tablet `t`, Handy `m`), Deckkraft über Zoom (`zoomtest.js`), Zusammenspiel der Systeme

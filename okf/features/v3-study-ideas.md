@@ -1131,6 +1131,9 @@ modules that were still missing in the study.
   a black hole. Where no gate path exists a fleet cruises.
 * **[U]** How many gates a galaxy may hold, and whether an anomaly can be
   closed or claimed.
+* **[E]** (owner, 2026-12-10) Changed by section 89: gates between
+  galaxies are allowed. They need Richtquarz from Ordal and replace the
+  anomalies, which collapse once their dark matter is mined out.
 
 ## 39. The jump on the star map takes time
 
@@ -2614,3 +2617,70 @@ or hard to survey.
   whether more laws come and when the tab then needs a filter or
   groups; whether the flood of laws (section 87) also counts the
   administrative laws (today it does not).
+
+## 89. Ordal and Richtquarz: one world, gates between galaxies, and its uprising
+
+The owner's idea of 2026-12-10 (tracking issue #83). Inspired by a
+well-known novel, but original: no names, terms or look taken from it.
+
+* **[E]** (owner, 2026-12-10) One world with a resource that exists only
+  there. The guild of navigators needs it to build, tune and maintain
+  jump gates. Later an uprising can start from this world; missions and
+  decisions can suppress it.
+* **[E]** (owner, 2026-12-10) The world exists exactly once in the whole
+  universe. After its discovery it becomes a central place of power
+  struggles, and jump gates become really helpful for routes.
+* **[E]** (owner, 2026-12-10) The resource makes gates between galaxies
+  possible and lucrative. Dark matter stays the material for gates
+  between systems inside a galaxy. The anomalies between galaxies keep
+  their role, are mined down over time and replaced by gates.
+* **[E]** (owner, 2026-12-10) A gate between galaxies uses the resource
+  permanently for its new alignment, because the galaxies drift.
+* **[E]** (owner, 2026-12-10) The world can be conquered. The deposit is
+  unlimited, but mining gets ever more expensive the more aggressively it
+  is mined. There is no substitute source.
+* **[E]** (owner, 2026-12-10) The uprising can win. A wave of uprisings
+  then goes out to all worlds with bad mood in the whole universe, and a
+  new house can arise; it comes as a sixth house beyond the five of
+  section 76. Aggressive mining drives the uprising.
+* **[E]** (owner, 2026-12-10) Gates replace the finite dark matter: an
+  anomaly collapses when its dark matter is mined out; afterwards it
+  carries no route anymore, only a small endless trickle of dark matter
+  remains. Scarcity of dark matter late in a round is intended. The
+  drift creates the need for the stronger resource, and players decide
+  themselves where and how galaxies are connected.
+* **[E]** (owner, 2026-12-10) Names: the world is Ordal, a glass world of
+  miners (no desert, no natives); the resource is Richtquarz.
+* **[V]** Built in the study (`studie-v3/quellen/jsP7ordal.txt`): Ordal
+  on the map of galaxy 3, known from Astronomie 5, clickable, with a
+  window „Ordal und Richtquarz“ under „Flotte und Wege“ next to
+  „Sprungtore“. Who holds it sets mining to gentle, usual or hard
+  (4, 10, 18 units a week; 20,000 Adamant a unit times 1, 1.6, 2.8;
+  every week of hard mining adds 5 % „Raubbau“ to the price, gentle
+  mining takes it back). Unrest of the miners changes by −4, +1, +6 a
+  week, +2 at high Raubbau, +1 for each grudge. From 60 it seethes,
+  from 85 they rise: mining stops, no Richtquarz flows. If the uprising
+  lasts three weeks, it wins.
+* **[V]** Ways to end it, each a „means“ of section 6 with its
+  consequences at the place: garrison (force, 60,000 Adamant, −20,
+  a lasting grudge), a share for the miners (money, −25, every unit
+  +25 %), a council of elders (a say, −30, hard mining no longer
+  allowed; not a law of the realm, so the flood of laws does not count
+  it), a mission to find the ringleaders (secrecy, −35 or +15 and a
+  grudge), and during the uprising the guild (a shared mission of
+  section 68, −40, 100,000 Adamant under the Hanse). Under 50 the
+  uprising is over.
+* **[V]** A victory: Ordal belongs to the „Schürferbund von Ordal“, a
+  sixth house led by the game; every own world under mood 50 gets −10
+  („Aufstandswelle von Ordal“); the bund sells Richtquarz only to a
+  realm it likes (standing 50 or more).
+* **[V]** The guild's bridge to the second galaxy needs 6 Richtquarz a
+  week. Without supply it loses 25 points of alignment a week; at 0 it
+  is out of alignment and fleets cruise again. Ordering a new gate
+  between galaxies (target 2:11 in „Sprungtore“) needs 40 Richtquarz.
+  The dark matter stream loses 3 units a week; at 0 it collapses, carries
+  no route and leaves 1 a week.
+* **[V]** Unrest and uprising stand in the band („Was dich braucht“); a
+  decision and the victory are facts in the chronicle. Tests Z53 to Z59
+  in `metrik/zusammenspiel.js`, scenario `ordal`.
+* **[U]** Open, for the owner: see open point O49.

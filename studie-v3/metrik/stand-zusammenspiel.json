@@ -97,7 +97,7 @@
   "art": "soll",
   "t": "Ein Leuchtfeuer kostet Rohstoffe der aktiven Welt und hebt den Einfluss dahinter",
   "ok": true,
-  "wert": "Psikristall 96401.3 auf 36401.3, 1:22 10 auf 46 %"
+  "wert": "Psikristall 96402.21 auf 36402.21000000001, 1:22 10 auf 46 %"
  },
  {
   "id": "Z11",
@@ -247,7 +247,7 @@
   "art": "soll",
   "t": "Eine Ausgabe senkt den Bestand in der offenen Tabelle der Rohstoffe",
   "ok": true,
-  "wert": "Adamant 184202 auf 64202"
+  "wert": "Adamant 184204 auf 64204"
  },
  {
   "id": "Z26",
@@ -618,6 +618,76 @@
   "t": "Zu wenig Energie senkt die Förderrate der Welt",
   "ok": true,
   "wert": "Rate 6.45 auf 0.00"
+ },
+ {
+  "id": "Z53",
+  "von": "Abbau (Ordal)",
+  "nach": "Unruhe",
+  "req": "S89",
+  "art": "soll",
+  "t": "Harter Abbau auf Ordal treibt die Unruhe der Schürfer und macht jede Einheit teurer",
+  "ok": true,
+  "wert": "Unruhe 53 auf 65, Preis 32000 auf 67200"
+ },
+ {
+  "id": "Z54",
+  "von": "Aufstand (Ordal)",
+  "nach": "Sprungtore",
+  "req": "S89",
+  "art": "soll",
+  "t": "Im Aufstand fließt kein Richtquarz, die Brücke zwischen den Galaxien verliert ihre Ausrichtung",
+  "ok": true,
+  "wert": "Lage 2, Ausrichtung 100 auf 75"
+ },
+ {
+  "id": "Z55",
+  "von": "Aufstand (Ordal)",
+  "nach": "Stimmung der Welten",
+  "req": "S89",
+  "art": "soll",
+  "t": "Siegt der Aufstand, trifft eine Welle jede unzufriedene Welt",
+  "ok": true,
+  "wert": "Lage 3, Erinnerungen 0 auf 2"
+ },
+ {
+  "id": "Z56",
+  "von": "Aufstand (Ordal)",
+  "nach": "Häuser",
+  "req": "S89",
+  "art": "soll",
+  "t": "Ein siegreicher Aufstand bringt ein sechstes Haus hervor",
+  "ok": true,
+  "wert": "Häuser 5 auf 6"
+ },
+ {
+  "id": "Z57",
+  "von": "Mission (Ordal)",
+  "nach": "Aufstand",
+  "req": "S89",
+  "art": "soll",
+  "t": "Die Gilde zu Hilfe rufen beendet den Aufstand und kostet Adamant",
+  "ok": true,
+  "wert": "Lage 0, Adamant −100000"
+ },
+ {
+  "id": "Z58",
+  "von": "Dunkle Materie",
+  "nach": "Anomalien",
+  "req": "S89",
+  "art": "soll",
+  "t": "Ist der Dunkle-Materie-Strom leer geschürft, bricht er zusammen",
+  "ok": true,
+  "wert": "Strom 0, zusammengebrochen 1"
+ },
+ {
+  "id": "Z59",
+  "von": "Richtquarz",
+  "nach": "Sprungtore",
+  "req": "S89",
+  "art": "soll",
+  "t": "Ein Tor zwischen Galaxien lässt sich nur mit Richtquarz in Auftrag geben",
+  "ok": true,
+  "wert": "ohne: Phase -1, mit: Phase 0"
  },
  {
   "id": "L11",
