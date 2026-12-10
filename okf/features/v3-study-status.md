@@ -55,12 +55,12 @@ Everything below this line is a report of the study thread **[V]**.
 
 | Measure | Value | Run |
 |---|---|---|
-| Scenario measure | 82.5 of 100 over 54 scenarios, 2 under 60 (konvoi 0, astronomie 56) | before the last two small changes |
-| Success, efficiency, lostness | 93 %, 0.86, 0.41; 3 dead ends | same run |
-| Time by keystroke model | 6.1 s per scenario | same run |
-| Loading and reaction | LCP p95 4200 ms, INP p95 248 ms, CLS 0.011 | same run |
-| Overview questions | 89.1 over 9 questions; 2 questions added since | earlier run |
-| Requirement coverage | 47 of 84 sections covered, 11 exempt with a reason, 26 open; 65 scenarios and questions, none without a requirement | current |
+| Scenario measure | 83.5 of 100 over 73 scenarios, 1 under 60 (konvoi 0); before the new scenarios the old 55 gave 82.7 | 2026-12-10, after main of 2026-12-10 with #41, #43 and #46 |
+| Success, efficiency, lostness | 99 %, 0.87, 0.41; 0 dead ends; clicks and ideal clicks per scenario in `studie-v3/metrik/stand-szenarien.json` | same run |
+| Time by keystroke model | 6.2 s per scenario | same run |
+| Loading and reaction | LCP p95 3940 ms, INP p95 208 ms, CLS 0.013 | same run |
+| Overview questions | 88.7 over 11 questions, 1.5 places on average | 2026-12-10 |
+| Requirement coverage | 70 of 88 sections covered, 18 exempt with a reason, 0 open; 84 scenarios and questions, none without a requirement; `abdeckung.js --streng` passes | 2026-12-10 |
 | Design rules | 43 views, places per rule in the design system page | current |
 | Opacity over zoom | 6 of 6 layers pass | current |
 | Interplay | 42 of 42 couplings hold; 1 gap left (L11, council loyalty on output); L01 to L10 closed or found (#39) | 2026-12-10 |
@@ -78,18 +78,47 @@ Everything below this line is a report of the study thread **[V]**.
    to missions, contested systems, reports, energy to output.
 3. The advantages of influence other than faster fleets are numbers
    only (toll, fewer raids, slower ageing of reports).
-4. 26 sections of the ideas page have no scenario: 5, 6, 9, 11, 12, 14,
-   16, 18, 22, 31, 32, 34, 35, 38, 39, 40, 41, 42, 43, 56, 57, 59, 66,
-   68, 69, 71.
-5. Weak scenarios: konvoi (the path fails), astronomie (the Dyson swarm
-   lies deep in the astronomy window), schiff-entwerfen, erbstreit,
-   gilde-mission (no reward shown), spur-eintragen (no reward shown),
-   gegenstand (no fitting fleet).
+4. Every section has a scenario or a reason since 2026-12-10. The
+   seven new reasons (sections 5, 11, 31, 32, 42, 66, 71) are in
+   `studie-v3/metrik/anforderungen.json`: looks, camera or a behaviour
+   of the map, not a decision. Section 66 belongs into a regression
+   test.
+5. Weak scenarios, after the review of 2026-12-10 **[V]**:
+   * Errors in the scenario, fixed: astronomie (a pattern with a double
+     backslash never matched), erbstreit (the choices are „Die
+     Thronfolge regeln“ and two others, not „Erben bestimmen“),
+     schiff-entwerfen (a standard design has nothing to develop; the
+     scenario now opens the changed design), gilde-mission (the call
+     has to be opened), spur-eintragen (the trace has to be selected).
+   * Gaps of the study, left visible in the measure: konvoi (the row of
+     an own flight in the time line says only „Ein Vorgang in deinem
+     Reich“, „Öffnen“ leads to the command centre, whose flight rows
+     cannot be clicked; the card with „Zurückrufen“ opens only from the
+     route on the map), gegenstand (the item names the ship it needs
+     but not which fleet has one), gilde-mission (a call shows no
+     deadline), spur-eintragen (no reward for sharing), astronomie and
+     dyson-freigabe (the swarm lies deep in the astronomy window, 458
+     words).
+   * Gaps shown by the new scenarios: the card at the border of the
+     known does not say what comes next, what it costs or how long it
+     takes; the card of the power from outside names neither strength
+     nor arrival; the card of a battle shows no state; the card of a
+     gate names neither charging time nor the time with and without
+     the gate (both stand in the window); the move of the ruler's seat
+     does not say whether the stock is enough.
+   * Buttons in the lower part of a window lie under the band at the
+     lower edge and can be clicked only after scrolling („Stachelschwein“
+     in the fleet construction kit, the gate rows in „Sprungtore“).
+     `messen.js` reports this as „VERDECKT“.
+   * The ring world at 1:40 cannot be selected in stage 12, because the
+     system is still in the fog; section 22 is measured through the
+     defence ring instead.
 6. The centre of the pirate area lies on the route, so a click there
    picks the route first.
 7. Accessibility: one critical rule of axe-core,
-   `aria-required-children`, in 17 views.
-8. LCP p95 of 4200 ms on the throttled profile.
+   `aria-required-children`, in 18 of the 73 scenario views; one view
+   breaks `target-size`.
+8. LCP p95 of about 3900 ms on the throttled profile.
 9. Two questions to the owner are unanswered: whether „Profil und
    Logo“ moves into „Einstellungen und Konto“, and issue 28 of the
    design repository.
@@ -104,8 +133,9 @@ Everything below this line is a report of the study thread **[V]**.
    closed and tested as „soll“ in `zusammenspiel.js`. Still open: talks
    with houses and the court offer no choice by standing or shortage
    yet.
-3. Write scenarios for the 26 uncovered sections or exempt them with a
-   reason; fix the weak scenarios of finding 5.
+3. Close the gaps of finding 5 in the study (the flight row first),
+   then rerun `messen.js`. Done on 2026-12-10: scenarios for all
+   sections or a reason.
 4. Fix `aria-required-children` and lower the LCP.
 5. Rerun the full scenario measure and the overview questions after
    these steps and record the values here.
