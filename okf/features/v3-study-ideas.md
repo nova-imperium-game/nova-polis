@@ -2474,3 +2474,39 @@ consequences for decisions.
   „Das Reich“ count as laws depends on the decision to merge them with
   the laws of „Hof und Politik“; the count already reads every change
   that goes through the law action.
+
+## 88. Laws, not rules: one place for what holds in the whole realm
+
+**[E]** (owner, 2026-12-10) What holds for the whole realm is called a
+law („Gesetz“), not a rule; a realm has no rules.
+
+**[E]** (owner, 2026-12-10) The laws of the realm and the former rules
+are merged in „Hof und Politik“; the solution must not become too much
+or hard to survey.
+
+* **[V]** The tab „Regeln“ of „Das Reich“ is gone. Its four standing
+  orders (surplus of Promethium to the shipyard sectors, wake me at an
+  attack above 50,000 points, build new worlds by the focus, salvage
+  finds quietly) are laws of the administration in „Hof und Politik →
+  Gesetze“, in a short section „Verwaltung“ under the laws of the realm
+  (taxes, conscription, trade, law of the peoples).
+* **[V]** To stay easy to survey, each administrative law is one row:
+  its name, one line of what it does, and a segmented control „gilt /
+  aus“; no card, no preview of mood, because these laws do not change
+  the mood. The laws of the realm keep their levels and the preview of
+  the mood of every world. Enacting or lifting a law of either kind goes
+  into the chronicle of politics.
+* **[V]** The tab „Gesetze“ shows laws only. The measures for one world
+  (tax gift, feast, garrison) moved from it to that world in the tab
+  „Welten“, under its form of rule; the way to the administrative laws
+  got shorter (scenario from 65 to 75 of 100 before the flood of laws added its costs; 71 now).
+* **[V]** Consequences in other systems: the governors follow the
+  administrative laws; the four laws are stored, but the study plays
+  none of their effects yet. `tests/gr.js` checks on desktop, tablet and
+  phone that „Das Reich“ has no tab „Regeln“, that both kinds of law
+  stand in one tab, that „gilt“ and „aus“ switch a law, and the target
+  size; the scenario `gesetz-verwaltung` measures the way there.
+* **[U]** The effects of the four administrative laws in the study;
+  whether more laws come and when the tab then needs a filter or
+  groups; whether the flood of laws (section 87) also counts the
+  administrative laws (today it does not).

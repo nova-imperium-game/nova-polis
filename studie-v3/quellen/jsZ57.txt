@@ -1,23 +1,13 @@
-/* ====== jsZ57: Reiter nach dem Muster „Tabs“ (ARIA Authoring Practices)
-   Bauteil Reiterleiste, Regeln D23 und D17 (Phase 5).
-   Gilt für alle Reiterleisten, ohne die 14 Stellen zu ändern, die sie bauen: Fensterreiter (.tabsw, data-wtab),
-   Reiter des Bands (.ltabs, data-ltab) und die Fragen von „Überblick nach Frage“ (.ubq).
-   tablist und tab mit aria-selected; nur der gewählte Reiter ist in der Tab-Reihenfolge, die Pfeiltasten,
-   Pos1 und Ende wechseln den Reiter und behalten den Fokus, auch wenn das Fenster neu gezeichnet wird.
-   aria-current bleibt (erlaubt, die Gestaltung hängt daran); aria-pressed ist bei tab nicht erlaubt und wird zu aria-selected. */
-{const TL='.tabsw,.ltabs,.ubq',key=b=>b.dataset.wtab!==undefined?['wtab',b.dataset.wtab]:b.dataset.ltab!==undefined?['ltab',b.dataset.ltab]:null;
- function tabsAria(){document.querySelectorAll(TL).forEach(tl=>{const bs=[...tl.querySelectorAll(':scope > button')].filter(key);if(bs.length<2)return;
-  if(tl.getAttribute('role')!=='tablist')tl.setAttribute('role','tablist');let any=false;
-  bs.forEach(b=>{if(b.getAttribute('role')!=='tab')b.setAttribute('role','tab');if(b.hasAttribute('aria-pressed')){b.setAttribute('aria-selected',b.getAttribute('aria-pressed'));b.removeAttribute('aria-pressed')}
-   const on=b.getAttribute('aria-current')==='true'||b.getAttribute('aria-selected')==='true';if(b.getAttribute('aria-selected')!==String(on))b.setAttribute('aria-selected',String(on));any=any||on});
-  bs.forEach((b,i)=>{const ti=(b.getAttribute('aria-selected')==='true'||(!any&&i===0))?'0':'-1';if(b.getAttribute('tabindex')!==ti)b.setAttribute('tabindex',ti)})})}
- let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;tabsAria()})};
- new MutationObserver(ms=>{for(const m of ms)if(m.type==='childList'&&m.addedNodes.length||m.type==='attributes'){plan();return}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current','aria-pressed']});
- tabsAria();
- document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[role=tab]'),tl=b&&b.closest('[role=tablist]');if(!tl||e.altKey||e.ctrlKey||e.metaKey)return;
-  const bs=[...tl.querySelectorAll(':scope > [role=tab]')].filter(x=>x.getClientRects().length),i=bs.indexOf(b);if(i<0)return;
-  const j=e.key==='ArrowRight'||e.key==='ArrowDown'?(i+1)%bs.length:e.key==='ArrowLeft'||e.key==='ArrowUp'?(i-1+bs.length)%bs.length:e.key==='Home'?0:e.key==='End'?bs.length-1:-1;if(j<0)return;
-  e.preventDefault();e.stopPropagation();const k=key(bs[j]),win=tl.closest('.win'),wid=win&&win.id,inLage=!!tl.closest('#lage');bs[j].click();
-  /* Das Fenster zeichnet sich beim Wechsel oft neu: den neuen Reiter danach wieder fokussieren. */
-  requestAnimationFrame(()=>{const sc=wid?document.getElementById(wid):inLage?document.getElementById('lage'):document;const t=sc&&sc.querySelector('[data-'+k[0]+'="'+CSS.escape(k[1])+'"]');if(t){t.focus();tabsAria()}})},true);
- const st=document.createElement('style');st.textContent='.chip2[role=tab][aria-selected=true]{border-color:var(--gold-hi);color:var(--gold-hi);background:#2a1d13}';document.head.appendChild(st)}
+/* ====== jsZ57: Gesetze statt Regeln (Eigner, 2026-12-10). Was im ganzen Reich gilt, heißt Gesetz und steht an einem Ort: „Hof und Politik → Gesetze“. Die vier Vorgaben, die bisher unter „Das Reich → Regeln“ standen, sind dort Verwaltungsgesetze. Knapp gehalten: je Gesetz eine Zeile mit gilt/aus [V] ====== */
+{const i=RTABS.findIndex(t=>t[0]==='regel');if(i>=0)RTABS.splice(i,1)}
+{const a=ARTS.find(x=>x[0]==='Das Reich');if(a)a[1]=a[1].replace('gibst Regeln vor','gibst Gesetze vor')}
+{const st=document.createElement('style');st.textContent=`.vgz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.vgz:last-child{border-bottom:0}.vgz .note{margin:0}.vgz .seg{grid-column:auto}@media(max-width:760px){.vgz .seg button{min-height:44px}}`;document.head.appendChild(st)}
+const VGZ=[['pr','Überschuss an Promethium geht an Sektoren mit Schwerpunkt Werft','Sonst bleibt er liegen, bis die Lager voll sind.'],['wake','Bei einem Angriff über 50.000 Punkte werde ich geweckt','Auch wenn der Sektor freie Hand hat.'],['build','Neue Welten werden nach dem Schwerpunkt ausgebaut','Der Statthalter folgt einem Bauplan, den du einmal festlegst.'],['quiet','Funde werden still geborgen','Niemand erfährt davon, auch die Gilde nicht.']];
+function vgzHtml(){return `<h3 class="sec" style="margin-top:14px">VERWALTUNG</h3><p class="note" style="margin-top:0">Diese Gesetze befolgen deine Statthalter. Sie ändern die Stimmung nicht.</p>`+VGZ.map(x=>{const on=!!NVR.rules[x[0]];return `<div class="vgz" data-vgz="${x[0]}"><div><b>${x[1]}</b><p class="note">${x[2]}</p></div><div class="seg" role="group" aria-label="${esc(x[1])}"><button data-n="vgz" data-a="${x[0]}:1" aria-pressed="${on}">gilt</button><button data-n="vgz" data-a="${x[0]}:0" aria-pressed="${!on}">aus</button></div></div>`}).join('')}
+NACT.vgz=a=>{const[k,v]=a.split(':'),on=v==='1';if(!!NVR.rules[k]===on)return;NVR.rules[k]=on;const x=VGZ.find(y=>y[0]===k);if(typeof poLog==='function')poLog('Gesetz: '+x[1],on?'gilt jetzt im ganzen Reich':'aufgehoben');toast((on?'Gesetz gilt: ':'Gesetz aufgehoben: ')+x[1]+'.');refreshWin('politik');refreshWin('reich')};
+NTIP.vgz=b=>{const[k,v]=b.dataset.a.split(':');const x=VGZ.find(y=>y[0]===k);return[v==='1'?'Gesetz erlassen':'Gesetz aufheben',x?x[2]:'']};
+/* Der Reiter Gesetze zeigt nur Gesetze. Die Maßnahmen je Welt (Steuergeschenk, Fest, Garnison) gelten einer Welt und stehen jetzt bei ihr im Reiter „Welten“ */
+const VGZM='<h3 class="sec" style="margin-top:14px">MASSNAHMEN JE WELT</h3>';
+function vgzMeasures(ids){const h=_vgzG(ids),i=h.indexOf(VGZM),o={};if(i<0)return o;const re=/<div class="pof"><button data-n="pogift" data-a="(\w+)"[\s\S]*?<\/div>/g;let m;const t=h.slice(i);while((m=re.exec(t)))o[m[1]]=m[0];return o}
+const _vgzG=poGesetzHtml;poGesetzHtml=function(ids){const h=_vgzG(ids),i=h.indexOf(VGZM);return (i<0?h:h.slice(0,i))+vgzHtml()};
+{const _w=poWeltHtml;poWeltHtml=function(ids){let h=_w(ids);const M=vgzMeasures(ids);ids.forEach(id=>{if(!M[id])return;const k=h.lastIndexOf('data-n="poform" data-a="'+id+':');if(k<0)return;const e=h.indexOf('</div>',k);if(e<0)return;h=h.slice(0,e+6)+`<div class="note" style="margin-top:6px">Maßnahmen</div>`+M[id]+h.slice(e+6)});return h}}

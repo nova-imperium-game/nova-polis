@@ -1,7 +1,7 @@
 # V3-Studie: Quellen, Messung und Tests
 
 Stand 9. Dezember 2026. Live-Fassung der Studie: https://claude.ai/artifact/L2eeFyY4bNcBcwfYVjmHwE
-(Artifact `9a189385-4483-4e91-a86d-3a33700b6449`, Version `1796863620-50cc`, Gesetzesflut und geschlossene Kopplungen L01 bis L10). Sie ersetzt
+(Artifact `9a189385-4483-4e91-a86d-3a33700b6449`, Version `1796864947-709c`, Gesetze statt Regeln). Sie ersetzt
 das Artifact `16e76852-…` des früheren Kontos, das sich nicht mehr aktualisieren lässt.
 Die alte klickbare Studie (Artifact `30427833-…`) wird nicht mehr neu veröffentlicht.
 
@@ -17,7 +17,7 @@ Die Entscheidungen und offenen Punkte stehen im OKF dieses Repos:
   von jedem Ort aus: `bash studie-v3/quellen/mk.sh`. Die Ausgabe landet in `studie-v3/build/`
   (nicht eingecheckt, `OUT=<ordner>` setzt einen anderen Ort).
 - `medien/`: Video und Standbild des Herolds, die die Studie lädt.
-- `metrik/`: Szenarien (`szenarien.js`, 54 Stück, jedes mit Anforderung `req`), Überblicksfragen
+- `metrik/`: Szenarien (`szenarien.js`, 73 Stück, jedes mit Anforderung `req`; Ergebnis mit Klicks je Szenario in `stand-szenarien.json`), Überblicksfragen
   (`fragen.js`), Messung (`messen.js`, `ueberblick.js`), Abdeckung der Anforderungen
   (`abdeckung.js`, `anforderungen.json`), Designregeln (`designregeln.js`,
   `designtest.js`), Bauteil-Inventar (`inventar.js`, Desktop, Tablet `t`, Handy `m`), Deckkraft über Zoom (`zoomtest.js`), Zusammenspiel der Systeme
