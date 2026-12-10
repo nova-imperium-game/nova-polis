@@ -97,7 +97,7 @@
   "art": "soll",
   "t": "Ein Leuchtfeuer kostet Rohstoffe der aktiven Welt und hebt den Einfluss dahinter",
   "ok": true,
-  "wert": "Psikristall 96402.21 auf 36402.21000000001, 1:22 10 auf 46 %"
+  "wert": "Psikristall 96401.3 auf 36401.3, 1:22 10 auf 46 %"
  },
  {
   "id": "Z11",
@@ -247,7 +247,7 @@
   "art": "soll",
   "t": "Eine Ausgabe senkt den Bestand in der offenen Tabelle der Rohstoffe",
   "ok": true,
-  "wert": "Adamant 184204 auf 64204"
+  "wert": "Adamant 184202 auf 64202"
  },
  {
   "id": "Z26",
@@ -258,6 +258,66 @@
   "t": "Eine Versorgungsroute ändert den Nachschub der Flotte in der offenen Tabelle",
   "ok": true,
   "wert": "Raubgeschwader: ohne Nachschub auf versorgt"
+ },
+ {
+  "id": "Z27",
+  "von": "Gesetze",
+  "nach": "Hof",
+  "req": "S87",
+  "art": "soll",
+  "t": "Ab dem dritten Gesetz in acht Wochen sinkt die Haltung jedes Beraters am Hof, und das Gesetz gilt trotzdem",
+  "ok": true,
+  "wert": "36/26 auf 34/21, Schutzzoll gilt true"
+ },
+ {
+  "id": "Z28",
+  "von": "Gesetze",
+  "nach": "Rat",
+  "req": "S87",
+  "art": "soll",
+  "t": "Die ersten zwei Gesetze nimmt der Rat hin, ab dem dritten sinkt die Treue jedes Ratssitzes",
+  "ok": true,
+  "wert": "62/78/46/71/66 · 62/78/46/71/66 · 59/76/41/68/63"
+ },
+ {
+  "id": "Z29",
+  "von": "Gesetze",
+  "nach": "Stimmung",
+  "req": "S87",
+  "art": "soll",
+  "t": "Der Ständerat einer Welt fühlt sich übergangen: nur Welten mit Ständerat merken sich die Gesetzesflut",
+  "ok": true,
+  "wert": "gemerkt: ves · Ständerat: ves"
+ },
+ {
+  "id": "Z30",
+  "von": "Zeit",
+  "nach": "Gesetze",
+  "req": "S87",
+  "art": "soll",
+  "t": "Nach acht Wochen zählt ein Gesetz nicht mehr: das nächste kostet wieder nichts",
+  "ok": true,
+  "wert": "nächstes Gesetz kostete 6, nach 8 Wochen 0"
+ },
+ {
+  "id": "Z31",
+  "von": "Gesetze",
+  "nach": "Bild des Rates",
+  "req": "S87",
+  "art": "soll",
+  "t": "Das Bild des Rates murrt erst, wenn mehr Gesetze zählen, als er hinnimmt",
+  "ok": true,
+  "wert": "vorher murrt false, nachher true"
+ },
+ {
+  "id": "Z32",
+  "von": "Gesetze",
+  "nach": "Entscheidung",
+  "req": "S87",
+  "art": "soll",
+  "t": "Was die Entscheidung vorher zeigt, tritt genau so ein (Haltung, Treue, Ständerat)",
+  "ok": true,
+  "wert": "vorhergesagt 34/21, eingetreten 34/21"
  },
  {
   "id": "L01",
@@ -358,5 +418,15 @@
   "t": "Zu wenig Energie senkt die Förderrate der Welt",
   "ok": true,
   "wert": "Rate 6.45 auf 0.00"
+ },
+ {
+  "id": "L11",
+  "von": "Rat (Treue)",
+  "nach": "Förderung",
+  "req": "S87",
+  "art": "luecke",
+  "t": "Ein Ratssitz mit wenig Treue führt seine Systeme schlechter (die Treue hat sonst keine Folge)",
+  "ok": false,
+  "wert": "Treue wird nur gezeigt"
  }
 ]

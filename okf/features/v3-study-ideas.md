@@ -2401,6 +2401,11 @@ This is an exception to the rule that views are not overloaded.
   pixels high there.
 * **[V]** The window opens from stage 3, when there is more than one
   world to compare (progressive disclosure).
+* **[V]** The entry is in the group „Reich“ of the menu on every
+  device; on the phone under „Mehr → Reich“. The list of „Mehr“ is built
+  from the same groups as the menu of desktop and tablet, so no window
+  is missing on the phone (before, it had an older list of its own).
+  `tests/rt.js` checks the entry on desktop, tablet and phone.
 * **[V]** Consequences in other systems: none of the game. The table
   only reads; every change elsewhere (seat moved, resources spent,
   supply route laid) shows at once in an open table. The interplay tests
@@ -2415,3 +2420,57 @@ This is an exception to the rule that views are not overloaded.
   sessions, an export as CSV and formulas are not built. Whether
   diplomacy needs more columns (treaties, war state) once those systems
   exist.
+
+## 87. Flood of laws: councils and advisors dislike many laws
+
+**[E]** (owner, 2026-12-10) Rules for the whole empire should be called
+laws; an empire has laws, not rules.
+
+**[E]** (owner, 2026-12-10) It is important that the councils and
+advisors do not like it, the more laws one brings. The different
+systems must respect the laws but not like them. That brings back
+consequences for decisions.
+
+* **[V]** A law counts for eight weeks after it is enacted. Two laws in
+  that window are taken without displeasure; every further law costs
+  three points more than the one before: the third 3, the fourth 6,
+  the fifth 9. Every change of a law counts, a repeal too, so going
+  back and forth is not free.
+* **[V]** Who disapproves: every advisor at court loses attitude
+  (memory of kind „gesetz“, fading like every memory); every seat of
+  the council loses loyalty by the same amount; the council of estates
+  of a world („Ständerat“) feels passed over and loses mood. Loyal
+  advisors take it half as hard, ambitious ones one and a half times,
+  because every law narrows their room. Only visible traits count.
+* **[V]** The laws still take full effect: income, armament, trade,
+  the bans on means in missions (section on means) stay exactly as
+  before. Nobody refuses a law.
+* **[V]** The consequences come through the existing weekly rules of
+  the court: an ambitious advisor under 50 demands more influence, a
+  bribable one under 28 takes money from outside, anyone under −25
+  leaves the court and takes his knowledge along. A world under 40
+  raises a concern in the band. The picture of the council murmurs one
+  step while more laws count than it accepts and two steps from double
+  displeasure.
+* **[V]** At the place of decision: the tab „Gesetze“ shows the picture
+  of the council, the number of laws in the window and what the next
+  law costs; hovering a law option tilts the picture as the council
+  would take it. Every law has its own detail window („Folgen im
+  Detail“) with what each option brings, the mood of each world, and a
+  table of every advisor, seat and council of estates with today,
+  after, and what follows. The window „Gesetzesflut“ shows the curve
+  and the laws that still count. The confirmation names the cost in
+  attitude and what follows.
+* **[V]** Tests: interplay tests Z27 to Z32 (court, council, council of
+  estates, the window of eight weeks, the picture of the council, the
+  preview equals the effect), gap test L11, regression test
+  `studie-v3/tests/gz.js` on desktop and phone, scenario
+  `gesetzesflut`, both detail windows in `designtest.js` without
+  findings.
+* **[U]** The threshold (two laws), the curve (linear, three points),
+  the window (eight weeks), the trait factors and whether a repeal
+  counts are example values. The loyalty of a council seat has no
+  effect beyond being shown (gap L11). Whether the empire-wide rules of
+  „Das Reich“ count as laws depends on the decision to merge them with
+  the laws of „Hof und Politik“; the count already reads every change
+  that goes through the law action.

@@ -52,11 +52,15 @@ The row acts, the column is affected.
 | **Fleets** | W (escort) | W (clearing) | | | W Z13 (garrison) | | | | | | W |
 | **Missions and talks** | | | | W (houses) | W | | | | | W | |
 | **Chronicle** | | W Z08 | | | W | | | | | | |
+| **Laws (flood of laws)** | | | | | W Z27, Z28, Z29, Z31 (court, council, council of estates) | | | | W Z32 (preview at the decision) | | |
+| **Council (loyalty)** | | | | | | | L L11 | | | | |
 
-All 36 couplings are tested and hold (study of 2026-12-10): Z01 to
-Z26, and the former gaps L01 to L10, which are now tests of kind „soll“
-under their old IDs. L07 turned out to exist; the other nine were
-closed on 2026-12-10 (#39).
+42 couplings are tested and hold (study of 2026-12-10): Z01 to Z32
+(Z24 to Z26 for the empire overview, Z27 to Z32 for the flood of
+laws, section 87 of the ideas) and the former gaps L01 to L10, which
+are now tests of kind „soll“ under their old IDs: L07 turned out to
+exist, the other nine were closed on 2026-12-10 (#39). One gap is left:
+L11 (council loyalty on output).
 
 ## 2. The tests
 
@@ -85,6 +89,12 @@ closed on 2026-12-10 (#39).
 | Z21 | occupation → mood | under occupation the bonus of the seat is negative | Aurelia 80 to 64 |
 | Z22 | occupation → politics | under occupation the seat does not move without consent | seat stays |
 | Z23 | relations → politics | the consent of the occupier depends on the standing | refused at 22, granted from 50 |
+| Z27 | laws → court | from the third law in eight weeks every advisor at court loses attitude, and the law takes effect | 36/26 to 34/21 |
+| Z28 | laws → council | two laws are taken, from the third every seat loses loyalty | 62/78/46/71/66 to 59/76/41/68/63 |
+| Z29 | laws → mood | only worlds with a council of estates remember the flood of laws | Vesper only |
+| Z30 | time → laws | after eight weeks a law no longer counts; the next costs nothing | 6 to 0 |
+| Z31 | laws → picture of the council | the picture murmurs only once more laws count than accepted | calm to murmuring |
+| Z32 | laws → decision | what the decision shows beforehand happens exactly | predicted equals result |
 | L01 | supply → mood | hunger lowers the mood of the world, a bit more every week; a fed world forgets it quickly | Golgatha 38 to 30 to 29 |
 | L02 | mood → output | under mood 40 the output falls by 2 % per point, at most 40 % (the band threatened 40 % less) | 6.45 to 4.03 at mood 10, back to 7.49 at 90 |
 | L03 | pirates → goods | clearing a nest lowers the situation on the goods lanes by one step; with both nests cleared „Piraten plündern deine Konvois“ is gone | concern true to false, situation 0 |
@@ -95,6 +105,7 @@ closed on 2026-12-10 (#39).
 | L08 | influence → mood | a contested system with own share raises a concern in the band and costs mercantile worlds 2 mood per week; an escort ends it | concern true, Kestrel 64 to 60 |
 | L09 | influence → reports | own influence in a system lets reports age more slowly (factor 1 + influence) | a report of 60 h counts 54 h, after a beacon 41 h |
 | L10 | energy → output | throttled energy lowers the output in the same ratio; the rates of the study hold for today's energy | 6.45 to 0.00 with all cathedrals off |
+| L11 | council loyalty → output | a seat with low loyalty runs its systems worse | **missing**: loyalty is shown only |
 
 ## 3. Conclusions
 

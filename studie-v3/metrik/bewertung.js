@@ -1,19 +1,25 @@
 // Bewertet jede Ansicht der Bildschirmfotos (screenshots/<gerät>/manifest.json) nach dem Designsystem:
 // D1–D13 mit designregeln.js, D14/D15/D23 mit axe-core (WCAG 2.2 A und AA), D16–D19 und D24 mit proben.js.
-// Aufruf: node bewertung.js [d|t|m] [aus.json] [datei]   Ergebnis je Regel: Ansichten, Fundstellen, Beispiele.
+// Aufruf: [TEIL=k/n] node bewertung.js [d|t|m] [aus.json] [datei]   Ergebnis je Regel: Ansichten, Fundstellen, Beispiele.
 const {chromium}=require('playwright');const path=require('path');const fs=require('fs');
 const {REGELN,pruefe}=require('./designregeln.js');const {proben}=require('./proben.js');const {neueSeite,oeffne}=require('./ansicht.js');
 const dev=process.argv[2]||'d',out=process.argv[3],file=path.resolve(process.argv[4]||path.join(__dirname,'../build/full_t.html'));
 const AXE=fs.readFileSync(process.env.AXE||require.resolve('axe-core/axe.min.js'),'utf8');
 const MAN=JSON.parse(fs.readFileSync(process.env.MAN||path.join(__dirname,'../screenshots',dev,'manifest.json'),'utf8'));
 const AXE_MAP={'color-contrast':'D15','target-size':'D1'};const axeRegel=id=>AXE_MAP[id]||(/aria|name|label|role|button-name|link-name|list|tabindex/.test(id)?'D23':'D14');
-(async()=>{const b=await chromium.launch();const p=await neueSeite(b,dev);const R=[];
- for(const s of MAN.shots){if(/bauteilkatalog/i.test(s.title))continue;
-  try{await oeffne(p,file,s.steps)}catch(e){R.push({title:s.title,file:s.file,error:String(e).slice(0,200)});continue}
+(async()=>{let b=await chromium.launch(),p=await neueSeite(b,dev);const R=[];
+ /* Stürzt die Seite ab ("Target page ... closed"), startet der Browser neu und die Ansicht wird einmal wiederholt; sonst scheitern alle folgenden Ansichten. */
+ const neu=async()=>{try{await b.close()}catch(e){}b=await chromium.launch();p=await neueSeite(b,dev)};
+ /* TEIL=k/n bewertet nur jede n-te Ansicht ab k (parallele Läufe, zusammengeführt von regeltest.js). */
+ const [tk,tn]=(process.env.TEIL||'0/1').split('/').map(Number);
+ for(const [i,s] of MAN.shots.entries()){if(/bauteilkatalog/i.test(s.title)||i%tn!==tk)continue;
+  let fehler=null;for(let v=0;v<2;v++){try{if(p.isClosed())await neu();await oeffne(p,file,s.steps);fehler=null;break}catch(e){fehler=e;await neu()}}
+  if(fehler){R.push({title:s.title,file:s.file,error:String(fehler).slice(0,200)});continue}
   const root=await p.evaluate(()=>document.querySelector('#wins > *:last-child')?'#wins > *:last-child':'body');
   await p.evaluate(src=>{if(!window.axe){const sc=document.createElement('script');sc.textContent=src;document.head.appendChild(sc)}},AXE);
   if(!(await p.evaluate(()=>!!window.__pruefe)))await p.addScriptTag({content:'window.__pruefe='+pruefe.toString()+';window.__proben='+proben.toString()});
-  const d=await p.evaluate(([r,m])=>window.__pruefe(r,m,true),[root,dev!=='d']).catch(()=>null);
+  let d=null,dErr=null;for(let v=0;v<2&&!d;v++)d=await p.evaluate(([r,m])=>window.__pruefe(r,m,true),[root,dev!=='d']).catch(e=>{dErr=String(e).slice(0,200);return null});
+  if(!d){R.push({title:s.title,file:s.file,error:'designregeln: '+dErr});continue}
   const pr=await p.evaluate(r=>window.__proben(r),root).catch(e=>({err:String(e)}));
   const ax=await p.evaluate(async r=>{const res=await window.axe.run({include:[[r]]},{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']},resultTypes:['violations']});return res.violations.map(v=>({id:v.id,impact:v.impact,n:v.nodes.length,ex:v.nodes.slice(0,3).map(x=>x.target.join(' '))}))},root).catch(e=>[{id:'axe-error',impact:'?',n:0,ex:[String(e).slice(0,100)]}]);
   const V={};if(d&&d.V)for(const k in d.V)V[k]=d.V[k];for(const k in pr)if(Array.isArray(pr[k])&&pr[k].length)V[k]=(V[k]||[]).concat(pr[k]);
