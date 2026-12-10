@@ -1,0 +1,34 @@
+{
+  "regel": "Höchstens 4 Klicks je Aktion: Menü, Übersicht, Detailansicht, Aktion (Peter, 2026-12-10). Gezählt wird bis zum Ort der Entscheidung, die Aktion ist der Klick danach.",
+  "ort": 3,
+  "schnell": {
+    "regel": "Die wichtigsten und häufigsten Aktionen: Ort in höchstens 2 Klicks, etwa über Schieber oder Zeitleiste. Liste ist ein Vorschlag [V].",
+    "ort": 2,
+    "ids": [
+      "tagesbeginn",
+      "tagesbeginn-handy",
+      "erster-schritt",
+      "angriff-abwehren",
+      "schieber-liste",
+      "schieber-spaeter",
+      "schieber-handy",
+      "aufstand",
+      "forderung",
+      "meldungen",
+      "erbstreit",
+      "piraten",
+      "haus-bittet",
+      "zeitleiste",
+      "konvoi",
+      "mine-ausbauen",
+      "werkstatt-bauen",
+      "energie",
+      "lager-voll",
+      "schiffe-bauen",
+      "forschung",
+      "eigene-welt-karte",
+      "schlacht-karte"
+    ]
+  },
+  "offen": ["angreifen", "belagern", "bericht-lesen", "gilde-mission", "gesetzesflut", "leuchtfeuer"]
+}
