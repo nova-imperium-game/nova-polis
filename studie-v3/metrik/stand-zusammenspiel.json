@@ -177,7 +177,7 @@
   "art": "soll",
   "t": "Der Bonus wandert mit dem Herrschersitz: die neue Welt gewinnt ihn, die alte verliert ihn",
   "ok": true,
-  "wert": "Aurelia 80 auf 72, Nox 81 auf 89"
+  "wert": "Aurelia 80 auf 72, Nox 81 auf 92"
  },
  {
   "id": "Z19",
@@ -237,7 +237,7 @@
   "art": "soll",
   "t": "Die offene Tabelle zeigt die neue Stimmung, sobald der Herrschersitz umzieht",
   "ok": true,
-  "wert": "Nox 81 auf 89"
+  "wert": "Nox 81 auf 92"
  },
  {
   "id": "Z25",
@@ -247,7 +247,7 @@
   "art": "soll",
   "t": "Eine Ausgabe senkt den Bestand in der offenen Tabelle der Rohstoffe",
   "ok": true,
-  "wert": "Adamant 184202 auf 64202"
+  "wert": "Adamant 184204 auf 64204"
  },
  {
   "id": "Z26",
@@ -440,6 +440,76 @@
   "wert": "Fenster 6 auf 12 bei 6 Gesetzen"
  },
  {
+  "id": "Z45",
+  "von": "Herrschaftsform",
+  "nach": "Stimmung",
+  "req": "S87",
+  "art": "soll",
+  "t": "Dauerhaft: Wird die Herrscherwelt eine Volksherrschaft, steigt die Stimmung der Demokratie Nox; wird sie eine Tyrannei, sinkt sie",
+  "ok": true,
+  "wert": "Nox 81, unter Volksherrschaft 92, unter Tyrannei 74"
+ },
+ {
+  "id": "Z46",
+  "von": "Herrschaftsform",
+  "nach": "Entscheidung",
+  "req": "S87",
+  "art": "soll",
+  "t": "Der Umzug des Sitzes nennt, wie sich die Passung der Formen auf jede Welt auswirkt, und das tritt ein",
+  "ok": true,
+  "wert": "nox 3, kes -3, ves 2, gol -3"
+ },
+ {
+  "id": "Z47",
+  "von": "Rat (Marschall)",
+  "nach": "Flotten",
+  "req": "S87",
+  "art": "soll",
+  "t": "Fällt die Treue des Marschalls unter 50, dauert jeder Flug 10 % länger, und der Flugauftrag sagt es",
+  "ok": true,
+  "wert": "Flug 27.1 auf 29.8, Auftrag nennt es true"
+ },
+ {
+  "id": "Z48",
+  "von": "Rat (Späherin)",
+  "nach": "Berichte",
+  "req": "S87",
+  "art": "soll",
+  "t": "Sabotiert die Späherin (Treue unter 30), altern Berichte um ein Viertel schneller",
+  "ok": true,
+  "wert": "Bericht 60 h alt zählt 54 h, bei Sabotage 68 h"
+ },
+ {
+  "id": "Z49",
+  "von": "Rat (Astronomin)",
+  "nach": "Forschung",
+  "req": "S87",
+  "art": "soll",
+  "t": "Fällt die Treue der Astronomin unter 50, dauert neue Forschung 10 % länger",
+  "ok": true,
+  "wert": "Forschung 14 auf 15"
+ },
+ {
+  "id": "Z50",
+  "von": "Rat (Herold)",
+  "nach": "Stimmung",
+  "req": "S87",
+  "art": "soll",
+  "t": "Fällt die Treue des Sprechers des Herolds unter 50, wirken Feste und Steuergeschenke schwächer",
+  "ok": true,
+  "wert": "Steuergeschenk 14 auf 13"
+ },
+ {
+  "id": "Z51",
+  "von": "Rat (Treue)",
+  "nach": "Spionage",
+  "req": "S87",
+  "art": "soll",
+  "t": "Fällt ein Berater (nicht der Kämmerer) unter 15, läuft er zu Kaltmark über und nimmt Wissen mit; sein Bereich leistet 25 % weniger, bis du neu besetzt",
+  "ok": true,
+  "wert": "Marschall über, Kaltmark weiß es true, Leistung 0.75, neu besetzt 1"
+ },
+ {
   "id": "L01",
   "von": "Versorgung",
   "nach": "Stimmung",
@@ -447,7 +517,7 @@
   "art": "soll",
   "t": "Hunger senkt die Stimmung der Welt, jede Woche etwas mehr",
   "ok": true,
-  "wert": "Stimmung 38 auf 30 auf 29"
+  "wert": "Stimmung 38 auf 30 auf 26"
  },
  {
   "id": "L02",
@@ -527,7 +597,7 @@
   "art": "soll",
   "t": "Mehr Einfluss lässt Berichte langsamer altern",
   "ok": true,
-  "wert": "Bericht 60 h alt zählt 54 h, nach dem Leuchtfeuer 41 h"
+  "wert": "Bericht 60 h alt zählt 60 h, nach dem Leuchtfeuer 45 h"
  },
  {
   "id": "L10",
