@@ -37,7 +37,7 @@ default, hover (lighter fill, glow), focus-visible (2 px gold-hi outline), activ
 
 ## Accessibility
 
-A `<button>` with a visible label or `aria-label`; disabled actions stay focusable with `aria-disabled` so the reason can be read (WCAG 4.1.2); the sheen stops under reduced motion (D19).
+A `<button>` with a visible label or `aria-label`; disabled actions stay focusable with `aria-disabled` so the reason can be read (WCAG 4.1.2); the sheen stops under reduced motion (D19). On touch devices (`pointer: coarse`) every button, select and text field is at least 44 pixels high (D1, WCAG 2.5.5), since 2026-12-10 in `newcss.txt`; names inside a sentence (`.pln`) are exempt like links.
 
 ## Rules and tests
 

@@ -1,0 +1,23 @@
+/* ====== jsZ57: Reiter nach dem Muster „Tabs“ (ARIA Authoring Practices)
+   Bauteil Reiterleiste, Regeln D23 und D17 (Phase 5).
+   Gilt für alle Reiterleisten, ohne die 14 Stellen zu ändern, die sie bauen: Fensterreiter (.tabsw, data-wtab),
+   Reiter des Bands (.ltabs, data-ltab) und die Fragen von „Überblick nach Frage“ (.ubq).
+   tablist und tab mit aria-selected; nur der gewählte Reiter ist in der Tab-Reihenfolge, die Pfeiltasten,
+   Pos1 und Ende wechseln den Reiter und behalten den Fokus, auch wenn das Fenster neu gezeichnet wird.
+   aria-current bleibt (erlaubt, die Gestaltung hängt daran); aria-pressed ist bei tab nicht erlaubt und wird zu aria-selected. */
+{const TL='.tabsw,.ltabs,.ubq',key=b=>b.dataset.wtab!==undefined?['wtab',b.dataset.wtab]:b.dataset.ltab!==undefined?['ltab',b.dataset.ltab]:null;
+ function tabsAria(){document.querySelectorAll(TL).forEach(tl=>{const bs=[...tl.querySelectorAll(':scope > button')].filter(key);if(bs.length<2)return;
+  if(tl.getAttribute('role')!=='tablist')tl.setAttribute('role','tablist');let any=false;
+  bs.forEach(b=>{if(b.getAttribute('role')!=='tab')b.setAttribute('role','tab');if(b.hasAttribute('aria-pressed')){b.setAttribute('aria-selected',b.getAttribute('aria-pressed'));b.removeAttribute('aria-pressed')}
+   const on=b.getAttribute('aria-current')==='true'||b.getAttribute('aria-selected')==='true';if(b.getAttribute('aria-selected')!==String(on))b.setAttribute('aria-selected',String(on));any=any||on});
+  bs.forEach((b,i)=>{const ti=(b.getAttribute('aria-selected')==='true'||(!any&&i===0))?'0':'-1';if(b.getAttribute('tabindex')!==ti)b.setAttribute('tabindex',ti)})})}
+ let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;tabsAria()})};
+ new MutationObserver(ms=>{for(const m of ms)if(m.type==='childList'&&m.addedNodes.length||m.type==='attributes'){plan();return}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current','aria-pressed']});
+ tabsAria();
+ document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[role=tab]'),tl=b&&b.closest('[role=tablist]');if(!tl||e.altKey||e.ctrlKey||e.metaKey)return;
+  const bs=[...tl.querySelectorAll(':scope > [role=tab]')].filter(x=>x.getClientRects().length),i=bs.indexOf(b);if(i<0)return;
+  const j=e.key==='ArrowRight'||e.key==='ArrowDown'?(i+1)%bs.length:e.key==='ArrowLeft'||e.key==='ArrowUp'?(i-1+bs.length)%bs.length:e.key==='Home'?0:e.key==='End'?bs.length-1:-1;if(j<0)return;
+  e.preventDefault();e.stopPropagation();const k=key(bs[j]),win=tl.closest('.win'),wid=win&&win.id,inLage=!!tl.closest('#lage');bs[j].click();
+  /* Das Fenster zeichnet sich beim Wechsel oft neu: den neuen Reiter danach wieder fokussieren. */
+  requestAnimationFrame(()=>{const sc=wid?document.getElementById(wid):inLage?document.getElementById('lage'):document;const t=sc&&sc.querySelector('[data-'+k[0]+'="'+CSS.escape(k[1])+'"]');if(t){t.focus();tabsAria()}})},true);
+ const st=document.createElement('style');st.textContent='.chip2[role=tab][aria-selected=true]{border-color:var(--gold-hi);color:var(--gold-hi);background:#2a1d13}';document.head.appendChild(st)}
