@@ -39,7 +39,7 @@ Everything below this line is a report of the study thread **[V]**.
   2026-12-09 matched these sources byte for byte.
 * Decisions and proposals:
   [Ideas of the interface study V3](/features/v3-study-ideas.md)
-  (sections 1 to 85),
+  (sections 1 to 87),
   [Design system of v3](/features/v3-design-system.md),
   [Interplay matrix of v3](/features/v3-interplay-matrix.md),
   [open points](/open-points.md) O41 to O46.
@@ -59,7 +59,7 @@ Everything below this line is a report of the study thread **[V]**.
 | Requirement coverage | 47 of 84 sections covered, 11 exempt with a reason, 26 open; 65 scenarios and questions, none without a requirement | current |
 | Design rules | 43 views, places per rule in the design system page | current |
 | Opacity over zoom | 6 of 6 layers pass | current |
-| Interplay | 16 of 16 couplings hold; 9 of 10 gap tests missing | current |
+| Interplay | 32 of 32 couplings hold; 10 of 11 gap tests missing (L11 added with the flood of laws) | 2026-12-10 |
 | Regression tests | 19 of 19 pass without script errors; the coverage test of clickable kinds reports none missing (112 kinds) | 2026-12-09, after the last change |
 
 ## 3. Open findings

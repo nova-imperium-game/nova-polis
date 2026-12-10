@@ -6,7 +6,7 @@ das Artifact `16e76852-…` des früheren Kontos, das sich nicht mehr aktualisie
 Die alte klickbare Studie (Artifact `30427833-…`) wird nicht mehr neu veröffentlicht.
 
 Die Entscheidungen und offenen Punkte stehen im OKF dieses Repos:
-`okf/features/v3-study-ideas.md` (Abschnitte 1 bis 85), `okf/features/v3-design-system.md`,
+`okf/features/v3-study-ideas.md` (Abschnitte 1 bis 87), `okf/features/v3-design-system.md`,
 `okf/features/v3-interplay-matrix.md`, `okf/features/v3-study-status.md`, `okf/open-points.md`.
 
 ## Inhalt
