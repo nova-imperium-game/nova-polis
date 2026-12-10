@@ -1,8 +1,9 @@
 // Szenarien für die Kennzahl "Entscheidungsreife". Jede Tatsache ist aus Sicht des Spielers gewählt:
 // Was muss ich wissen, um hier zu entscheiden? fx = [Name, Regex]. act = Regex eines Knopfs, der die Wahl ausführt.
 // Schritte: prep=Vorbereitung im Zustand der Studie (zählt keinen Klick), c=Klick auf Text, q=Klick auf Selektor, xy=Klick auf Karte, need=Anliegen im Schieber öffnen (3 Klicks),
-// win=Fenster über das Menü öffnen (zählt 2 Klicks), sys=Karte zum System (zählt 1 Klick), hit=Klick auf Kartenobjekt.
-const BAND=[{q:'#lage .lline .lmain',w:800},{c:'^BRAUCHT DICH',in:'#lage .ltabs',w:600}];
+// win=Fenster über das Menü öffnen (klickt MENÜ und den Eintrag, 2 Klicks; fehlt der Eintrag, scheitert das Szenario), sys=Karte zum System (zählt 1 Klick), hit=Klick auf Kartenobjekt.
+// Kürzester Weg zur Liste „Braucht dich“: der Zähler „N weitere“ im zugeklappten Band (1 Klick), nicht Band aufklappen und Reiter wählen (2 Klicks).
+const BAND=[{q:'#lage .lline .lcnt',w:900}];
 const need=re=>[...BAND,{row:re,in:'#lage .lbody',w:900}];
 const W='#wins > *:last-child';
 module.exports=[
@@ -66,8 +67,8 @@ module.exports=[
  fx:[['Stufe',/Stufe \d von/],['Wert heute',/Verteidigungswert/],['Nächste Stufe ab',/nächste Stufe ab/],['Was ihn wachsen lässt',/Lichtlanzen/]],act:/Verteidigung ausbauen/},
 {id:'mutterschiff',req:['S8'],ideal:2,t:'Mutterschiff verlegen',st:12,steps:[{win:'mutter'}],surf:W,
  fx:[['Wo es steht',/Ort:/],['Ertrag am Ort',/je Tag/],['Was es trägt',/trägt:/],['Flugzeit zum Ziel',/Flug|Tage/],['Ertrag am Ziel',/ASCHENKRONE[\s\S]{0,40}\+|bringt dort/i]],act:/ASCHENKRONE|SCHLUND/},
-{id:'konvoi',req:['S58'],ideal:1,t:'Eigenen Flug prüfen oder zurückrufen',st:12,steps:[{q:'#lage .lline .lmain',w:800},{c:'^ZEITLEISTE$',in:'#lage .ltabs',w:600},{c:'Versorgungsflug erreicht',in:'#lage .lbody',w:1200},{c:'^ÖFFNEN$',in:'#lage .lbody',w:1200}],surf:'#sel',
- fx:[['Von und nach',/Von[\s\S]{0,30}Nach/],['Ankunft',/Ankunft in/],['Fracht',/Fracht[\s\S]{0,12}\d[\d.]* (Promethium|Adamant|Psikristall)/],['Schiffe',/Frachtläufer|Schiffe/]],act:/Zurückrufen/},
+{id:'konvoi',req:['S58'],ideal:1,t:'Eigenen Flug prüfen oder zurückrufen',st:12,steps:[{q:'#lage .lline .lmain',w:800},{c:'Versorgungsflug erreicht',in:'#lage .lbody',w:1200}],surf:'#lage .lbody',
+ fx:[['Von und nach',/Von[\s\S]{0,30}Nach/],['Ankunft',/Ankunft in/],['Fracht',/Fracht[\s\S]{0,12}\d[\d.]* (Promethium|Adamant|Psikristall)/],['Schiffe',/Frachtläufer|Schiffe/]],act:/Zurückrufen/i},
 {id:'route-neu',req:['S20','S36'],ideal:2,t:'Neue Handelsroute ziehen',st:12,steps:[{win:'handel'}],surf:W,
  fx:[['Ziele mit Zoll',/Zoll \d+ %/],['Ware',/Ware/],['Erwarteter Ertrag',/erwartet|bringt etwa|\+[\d.]+ .{0,20}je Tag/i],['Risiko',/Risiko/]],act:/ROUTE ZIEHEN/},
 {id:'thronfolge',req:['S76'],ideal:2,t:'Thronfolge regeln',st:12,steps:[{win:'politik'},{c:'^THRONFOLGE$',w:800}],surf:W,
@@ -78,11 +79,11 @@ module.exports=[
  fx:[['Lage',/./],['Wahlen',/Das geschieht|Erwartet|Risiko/i],['Frist',/noch \d+/],['Einsatz',/AUF DEM SPIEL|Belohnung|gewinnst/i]],act:/./},
 {id:'eigene-welt-karte',req:['S27','S49'],ideal:1,t:'Eigene Welt auf der Karte',st:12,steps:[{q:'#z-home',w:2500},{xy:[883,711],w:900}],surf:'#sel',
  fx:[['Was dort läuft',/HIER/],['Vorräte',/\d+k|\d\.\d{3}/],['Aktionen',/Welt öffnen/],['Was sie braucht',/fehlt|braucht|voll/i]],act:/Welt öffnen/},
-{id:'einfluss-umstritten',req:['S83'],ideal:2,t:'Umstrittenes System entscheiden',st:12,steps:[{win:'einfluss'}],surf:W,
+{id:'einfluss-umstritten',req:['S83'],ideal:2,t:'Umstrittenes System entscheiden',st:12,steps:[{ring:'1:39',w:900},{c:'^Einfluss und Korridore öffnen',in:'#sel',w:900}],surf:W,
  fx:[['Anteile',/Kaltmark 44 %/],['Stand',/umstritten/],['Folge der Wahl',/von 55 auf 62 %/],['Vorteil',/Flugzeit/],['Schwellen',/ab 50 %/]],act:/Geleit für/},
 {id:'einfluss-system',req:['S83'],ideal:2,t:'Einfluss eines Systems von der Karte aus',st:12,steps:[{ring:'1:39',w:900}],surf:'#sel',
  fx:[['Anteile',/Kaltmark 44 %/],['Was ich darf',/du darfst hier/],['Vorteile',/schneller/],['Kosten',/60\.000 Psikristall/],['Folge der Wahl',/von 55 auf/]],act:/Astropathenchor bauen|Geleit für/},
-{id:'leuchtfeuer',req:['S83'],ideal:3,t:'Leuchtfeuer bauen',st:12,steps:[{win:'einfluss'},{c:'^1:39$',in:W,w:1200}],surf:'#sel',
+{id:'leuchtfeuer',req:['S83'],ideal:3,t:'Leuchtfeuer bauen',st:12,steps:[{ring:'1:39',w:900},{c:'^Einfluss und Korridore öffnen',in:'#sel',w:900},{c:'^1:39$',in:W,w:1200}],surf:'#sel',
  fx:[['Kosten',/60\.000 Psikristall/],['Wirkung',/1:22 von \d+ auf \d+ %/],['Alternativen',/Relais bauen[\s\S]*Navigatorhaus bauen/],['Bedingung oder Stand',/Kontrolle|Mitsprache/]],act:/Astropathenchor bauen/},
 {id:'schieber-spaeter',req:['S60'],ideal:1,t:'Schieber: Meldung auf später legen, die nächste lesen',st:12,steps:[{c:'^SPÄTER$',in:'#lage',w:800}],surf:'#lage',
  fx:[['Was es ist',/Aufstand auf Golgatha/],['Frist',/noch \d+ ?(h|T|Min)/],['Einsatz',/Sonst:/],['Was noch wartet',/\d+ weitere/]],act:/ÖFFNEN/},
@@ -112,7 +113,7 @@ module.exports=[
  fx:[['Stand',/\d+ von 13/],['Was ich zurückhalte',/nicht eingetragen/],['Folge des Teilens',/sehen sie alle/],['Lohn',/Ruhm|Punkte|Belohnung|Ansehen/],['Was andere zurückhalten',/hält es zurück/]],act:/In die Karte eintragen/i},
 {id:'flotte-haltung',req:['S77','S17'],ideal:3,t:'Flotte: Haltung und Zielvorrang',st:12,steps:[{win:'flotten'}],surf:W,
  fx:[['Haltung',/Haltung/],['Versorgung',/versorgt/],['Kommandeur',/Kommandeur/],['Treue',/Treue/],['Folge',/Rückzug bei Verlusten/]],act:/RAUBZUG|GELEIT/},
-{id:'astronomie',req:['S3'],ideal:3,t:'Dyson-Schwarm: nächste Stufe bauen',st:12,steps:[{win:'astro'}],surf:W,
+{id:'astronomie',req:['S3'],ideal:3,t:'Dyson-Schwarm: nächste Stufe bauen',st:12,steps:[{q:'#hz',w:900}],surf:W,
  fx:[['Stand',/Stufe \d von 5/],['Nutzen',/\+20 % Energie/],['Nebenwirkung',/dunkler/],['Kosten',/\d+\.\d{3} (Adamant|Psikristall)|\d+k/],['Dauer',/\d+ (Std|h|Tage|T)\b/]],act:/STUFE BAUEN/},
 {id:'reich-vergleich',req:['S86'],ideal:2,t:'Reich vergleichen: die Welt mit der schlechtesten Stimmung finden und auf der Karte zeigen',st:12,steps:[{win:'tabellen'},{c:'^STIMMUNG',in:W}],surf:W,
  fx:[['Stimmung je Welt',/STIMMUNG/i],['Einwohner',/EINWOHNER/i],['Ertrag',/ADAMANT\/H/i],['Summe und Mittel',/Ø \d+/],['Sortierung',/▲|▼/]],act:/^Golgatha$/i},
@@ -127,7 +128,7 @@ module.exports=[
  fx:[['Ort',/1:31:5/],['Runde',/Runde \d+/],['Wer gegen wen',/Kaltmark greift an/],['Meine Beteiligung',/du verteidigen/],['Stand der Schlacht',/\d+ von \d+|Verluste|fällt/]],act:/^Schlacht ansehen|^Verstärkung schicken/},
 {id:'schlacht-befehl',req:['S14','S18'],ideal:3,t:'Befehl für die nächste Runde der Schlacht',st:12,steps:[{hit:{t:'battle'},w:900},{c:'^Schlacht ansehen',in:'#sel',w:2000},{c:'^BEFEHL$',in:'#bt',w:900}],surf:'#bt',
  fx:[['Ab wann der Befehl gilt',/ab Runde \d+/],['Zielvorrang',/GROSSKAMPFSCHIFFE ZUERST/],['Energie',/AUF DIE WAFFEN/],['Was der Gegner tut',/kommen zurzeit/],['Seltenes Item',/SCHNEIDLANZE/],['Folge des Befehls',/fällt an|Verluste/]],act:/^BEFEHL GEBEN$/},
-{id:'dyson-freigabe',req:['S12'],ideal:2,t:'Energie des Dyson-Schwarms freigeben',st:12,steps:[{win:'astro'}],surf:W,
+{id:'dyson-freigabe',req:['S12'],ideal:2,t:'Energie des Dyson-Schwarms freigeben',st:12,steps:[{q:'#hz',w:900}],surf:W,
  fx:[['Wer sie bekommt',/Empfänger:/],['Wer im Schatten steht',/Im Schatten, −\d+ %/],['Einzigartig',/nur ein Monument/],['Folge für Mitspieler',/verlieren Solarenergie/]],act:/^GILDE BELIEFERN$|^FREUNDE BELIEFERN$/},
 {id:'grenze-des-bekannten',req:['S34'],ideal:1,t:'An der Grenze des Bekannten: weiter sehen',st:6,steps:[{hit:{t:'astro'},w:900}],surf:'#sel',
  fx:[['Was als Nächstes kommt',/Astronomie \d+ zeigt|Nachbargalaxie|Galaxienhaufen/],['Was es kostet',/kostet|\d+\.\d{3}/],['Wie lange',/Std|Tage|\d+ h\b/],['Wo ich es mache',/Astronomie öffnen/]],act:/^Astronomie öffnen|^Forschung öffnen/},

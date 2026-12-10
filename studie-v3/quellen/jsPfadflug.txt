@@ -1,0 +1,18 @@
+/* Klickpfade, Szenario konvoi [V]: Die Zeile eines eigenen Flugs in der Zeitleiste klappt auf wie die anderen Zeilen
+   und zeigt Von, Nach, Ankunft, Fracht und Schiffe. „Zurückrufen“ steht in der Zeile, „Auf der Karte zeigen“ wählt die Flotte.
+   Vorher sagte die Zeile nur „Ein Vorgang in deinem Reich“, und „Öffnen“ führte in die Kommandozentrale. */
+{const _le=lageEvents;lageEvents=function(){const L=_le();L.forEach(e=>{if(e.open!=='cmd'||e.sub!=='Eigene Flotte')return;const f=S.fleets.find(x=>x.kind==='me'&&!x.siege&&x.t0+x.dur===e.t);if(f)e.open='fleet:'+f.id});return L}}
+const flugVon=id=>S.fleets.find(x=>x.id===id);
+{const _l=levOf;levOf=function(spec){if(!spec||spec.indexOf('fleet:')!==0)return _l(spec);const f=flugVon(spec.slice(6));if(!f)return _l('cmd');
+ const fr=clamp(fracOf(f),0,1),left=f.dur?Math.max(0,Math.round(f.dur*(1-fr))):0,ships=f.ships?Object.entries(f.ships).map(([k,n])=>n+' × '+(SH[k]?SH[k].n:k)).join(', '):'',cg=f.cargo?Object.entries(f.cargo).filter(([,v])=>v>0).map(([k,v])=>nf(v)+' '+(RES.find(r=>r.k===k)||{n:k}).n).join(', '):'';
+ const F=['Von: '+tname(f.from),'Nach: '+tname(f.to),f.back?'Rückflug: Die Flotte ist auf dem Heimweg.':'Ankunft in '+fmt(left)];if(cg)F.push('Fracht: '+cg);if(ships)F.push('Schiffe: '+ships);
+ const e={id:'lev',d:(f.label||'Eigener Flug')+(f.back?'. Die Flotte fliegt heim; die Fracht bleibt an Bord.':'. Rufst du zurück, dreht die Flotte um und fliegt heim; die Fracht bleibt an Bord.'),f:F,go:[['flr',f.back?'Rückruf läuft':'Zurückrufen',f.id],['flm','Auf der Karte zeigen',f.id]]};LEVX.lev=e;return e}}
+{const _d=doOpen;doOpen=function(spec){if(spec&&spec.indexOf('fleet:')===0){const f=flugVon(spec.slice(6));if(f){flugZeigen(f);return}spec='cmd'}return _d(spec)}}
+function flugZeigen(f){const a=refScreen(f.from),b=refScreen(f.to),fr=clamp(fracOf(f),0,1),sx=a.x+(b.x-a.x)*fr,sy=a.y+(b.y-a.y)*fr,wx=(sx-W/2)/cam.k+cam.x,wy=(sy-H/2)/cam.k+cam.y;
+ if(S.clear&&typeof setClear==='function')setClear(false);S.sel={t:'fleet',f,wx,wy};renderSel();flyTo(wx,wy,Math.max(cam.k,6),1);if(mobile()){S.sheetUp=false;renderLage()}}
+{const _u=NACT.uevgo;NACT.uevgo=a=>{const[id,i]=a.split(':'),e=LEVX[id],g=e&&e.go&&e.go[+i];if(!g||(g[0]!=='flr'&&g[0]!=='flm'))return _u(a);const f=flugVon(g[2]);if(!f)return;
+ if(g[0]==='flm'){flugZeigen(f);return}
+ if(f.back){toast('Die Flotte ist schon auf dem Rückweg.');return}if(fracOf(f)>=.98){toast('Die Flotte ist schon angekommen.');return}
+ f.back=1;f.mission='Rückflug';toast((f.label||'Flotte')+': Rückruf. Die Flotte dreht um.');renderLage()}}
+/* Eine eben aufgeklappte Zeile der Zeitleiste oder der Berichte rückt ganz ins Bild, damit ihre Knöpfe ohne Scrollen sichtbar sind (einmal je Aufklappen). */
+{let flugZuletzt=null;const _rl=renderLage;renderLage=function(){_rl();const lev=NV.uev&&NV.uev.lev;if(!lev){flugZuletzt=null;return}if(lev===flugZuletzt)return;flugZuletzt=lev;const lb=$('#lage .lbody'),d=lb&&lb.querySelector('.uevd');if(!d)return;const r=d.getBoundingClientRect(),q=lb.getBoundingClientRect();if(r.bottom>q.bottom)lb.scrollTop+=Math.min(r.bottom-q.bottom+8,r.top-q.top-40)}}

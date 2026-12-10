@@ -1,0 +1,89 @@
+---
+type: Report
+title: Click paths of the v3 study (2026-12-10)
+description: Whether the scenario click paths are optimal - how clicks and ideal clicks are counted, what was wrong in the measure, what was fixed, the gaps left and the questions to the owner.
+tags: [v3, design, ux, scenarios]
+status: draft
+---
+
+# Click paths of the v3 study
+
+Part of the [design system of v3](/features/v3-design-system.md). Basis:
+the 73 scenarios in `studie-v3/metrik/szenarien.js`, counted by
+`messen.js`, results in `stand-szenarien.json`.
+
+* **[E]** (owner, 2026-12-09) Whether the click paths are optimal is
+  checked as a step of its own after the design fixes, starting from the
+  scenario paths, not from the screenshot paths.
+
+## 1. How clicks are counted
+
+* A click is a click from the start view (stage 12, map, band closed) to
+  the place where the decision is taken. The click on the choice itself
+  does not count.
+* `ideal` is set by hand per scenario **[V]**. There is no rule behind
+  it yet; see question 1.
+* **[V]** Before 2026-12-10 two step kinds were models, not clicks:
+  `win` opened a window directly and counted 2, `sys` flies the map to a
+  system and counts 2. `win` now clicks „MENÜ“ and the entry and fails
+  if the menu has no entry. `sys` is still a model (question 3).
+
+## 2. Findings and fixes of 2026-12-10
+
+| Finding | Scenarios | Change | Clicks |
+|---|---|---|---|
+| The measure took a longer path than the study offers: band open, tab „Braucht dich“, row. The counter „N weitere“ of the closed band opens the list directly. | aufstand, forderung, meldungen, erbstreit, piraten, haus-bittet, nachschub, route-gepluendert, gildenabgabe | **[V]** scenario path fixed | 3 → 2 (3 for the last three, see 3) |
+| Window not in the menu, counted as 2 clicks. „Astronomie und Horizont“ is a button in the map bar. | astronomie, dyson-freigabe | **[V]** scenario path fixed | 2 → 1 |
+| Window not in the menu at all; the player reaches „Einfluss und Korridore“ only from a system card. | einfluss-umstritten, leuchtfeuer | **[V]** scenario path made honest | 2 → 3, 3 → 4 |
+| Own flight in the time line said only „Ein Vorgang in deinem Reich“; „Öffnen“ led to the command centre, whose flight rows cannot be clicked. | konvoi | **[V]** the row opens like the others with from, to, arrival, cargo, ships, „Zurückrufen“ and „Auf der Karte zeigen“ (`quellen/jsPfadflug.txt`); an opened row scrolls fully into view | failed → 2, score 0 → 87 |
+| The fleet card showed cargo as a time („3:20:00 Promethium“). | (konvoi via map) | **[V]** number format | - |
+
+Full run after the fixes: 85.2 of 100 (before 83.5), success 100 %
+(before 99 %), 0 scenarios under 60.
+
+## 3. Gaps left
+
+All remaining scenarios are at most 1 click above `ideal` (22 of 73).
+They fall into five groups. None is changed yet, because each one is a
+design choice.
+
+1. **Content in a tab or row of a menu window** (window 2 + tab or row
+   1): thronfolge, gesetz-verwaltung, rat, mission, reich-vergleich,
+   gilde-mission, gesetzesflut. **[V]** Recommendation: accept and set
+   `ideal` by rule (question 1), not with deep links in the menu.
+2. **Map navigation to a foreign system**: ausspaehen, angreifen,
+   belagern, erkunden, ring-ausbauen, eigene-welt-karte,
+   einfluss-umstritten, leuchtfeuer. The 2 clicks for flying there are a
+   model; the study has no search or coordinate field. **[U]** question
+   3.
+3. **Behind „N weitere führt der Rat“**: nachschub, route-gepluendert,
+   gildenabgabe sit in the folded group of the „Braucht dich“ list
+   (at most seven lines). One more click is the price of that limit.
+   **[V]** Recommendation: accept.
+4. **Band tab other than the default**: astrophagen (tab „Universum“),
+   bericht-lesen (tab „Berichte“ and „Bericht öffnen“). The band always
+   opens on „Zeitleiste“. **[U]** question 2.
+5. **Single paths**: ware-fehlt (world, „Bauen“, „Werkzeug fehlt“).
+   **[V]** accept.
+
+Scenarios below their `ideal` (tagesbeginn, tagesbeginn-handy,
+erster-schritt, menue-finden, gegenstand, flotte-haltung, astronomie,
+dyson-freigabe) show that `ideal` is set too high there **[V]**.
+
+## 4. Questions to the owner
+
+1. **[U]** Rule for `ideal`: one click per level the player must choose
+   (entry, tab, row), counted from the start view? Then the ideals are
+   recomputed and group 1 is no longer a gap.
+2. **[U]** Should a click on a band row of a certain kind open the band
+   on the matching tab, or should the band remember the last tab?
+3. **[U]** Map navigation: count flying to a foreign system as 2 clicks
+   (zoom out, click) as now, or add a search field for systems?
+4. **[U]** Should „Einfluss und Korridore“ get a menu entry (group
+   „Reich“)? Today it opens only from a system card.
+
+## 5. Not measured
+
+* Discoverability: the counter „N weitere“ is the shortest path but is
+  small text in the band; whether players find it is not measured.
+* Paths on the tablet; the phone only in three scenarios.

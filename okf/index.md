@@ -24,6 +24,7 @@ okf_version: "0.2"
 * [Design tokens of v3](/design/tokens.md) - DTCG 2025.10 format, tiers, values and contrast, how they reach the code
 * [Component inventory of v3](/design/inventory.md) - Atomic Design levels, one page per component, measured inventory of the study
 * [Evaluation of the v3 study against the design system](/design/evaluation.md) - tooling (automatable or manual), measured findings per rule on desktop, tablet and phone, findings from the screenshots, conclusions
+* [Click paths of the v3 study](/design/click-paths.md) - how scenario clicks are counted, fixes of 2026-12-10, gaps left, questions to the owner
 * [Economy and trade in v3](/features/v3-economy-hansa.md) - three depths of trade, price memory, convoys, couplings, the loops to close
 * [Fleets and commanders](/features/v3-fleets-commanders.md) - three levels of command, the commander, supply
 * [Classic and modern](/features/v3-mode-switch.md) - rule set per round, interface per player, list form, presets, what carries over

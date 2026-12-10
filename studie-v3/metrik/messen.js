@@ -25,7 +25,7 @@ for(const s of SZ){if(only.length&&!only.includes(s.id))continue;
   if(st.prep){await p.evaluate(st.prep);await p.waitForTimeout(st.w||500);continue}
   if(st.c)await clickEl({t:st.c,inn:st.in,nth:st.n});else if(st.q)await clickEl({q:st.q,nth:st.n});else if(st.row)await clickEl({row:st.row,inn:st.in});
   else if(st.xy){await p.mouse.click(st.xy[0],st.xy[1]);clicks++}
-  else if(st.win){await p.evaluate(t=>{window.__d.openWin(t,{})},st.win);clicks+=2}
+  else if(st.win){await clickEl({q:'#menu-b'});await p.waitForTimeout(600);if(!fail){const q='.menu [data-menu="'+st.win+'"]';const ok=await p.evaluate(q=>!!document.querySelector(q),q);if(ok)await clickEl({q});else fail='nicht im Menü: '+st.win}}
   else if(st.sys){await p.evaluate(k=>{const d=window.__d,q=d.SYSP[k];d.flyTo(q.x,q.y,14,1)},st.sys);clicks+=2;await p.waitForTimeout(1500)}
   else if(st.pt){await p.evaluate(q=>{window.__d.flyTo(q[0],q[1],q[2],1)},st.pt);await p.waitForTimeout(1800);const pos=await p.evaluate(()=>{const c=document.querySelector('#map canvas,canvas#map,canvas');const r=c.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}});await p.mouse.click(pos.x,pos.y);clicks++}
    else if(st.ring){await p.evaluate(k=>{const d=window.__d,q=d.SYSP[k];d.flyTo(q.x,q.y,3.2,1)},st.ring);clicks++;await p.waitForTimeout(1800);const pos=await p.evaluate(k=>{const[g,s0]=k.split(':').map(Number),x=(window.__d.hits||[]).find(e=>e.t==='sys'&&e.g===g&&e.s===s0);return x?{x:x.x,y:x.y}:null},st.ring);if(pos){await p.mouse.click(pos.x+13,pos.y);clicks++}else fail='kein System '+st.ring}

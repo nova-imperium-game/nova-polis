@@ -126,4 +126,5 @@ Seen by looking at the images, not by a script:
   `steps` of the screenshot manifests are technical shortcuts (they call
   `openWin` and `dtopen` directly); the paths a player clicks are those
   of the scenarios (`metrik/szenarien.js`, clicks counted by
-  `messen.js`), and that check should start from them.
+  `messen.js`), and that check should start from them. Done on 2026-12-10, see
+  [click paths](/design/click-paths.md).
