@@ -23,8 +23,9 @@ Everything below this line is a report of the study thread **[V]**.
   adds the empire overview of section 86; version
   `1796862672-902b` of 2026-12-10 the full phone menu; version
   `1796863153-78c6` of 2026-12-10 the flood of laws of section 87;
-  current version `1796863620-50cc` of 2026-12-10 closes the interplay
-  gaps L01 to L10). It replaces
+  version `1796863620-50cc` of 2026-12-10 closes the interplay gaps L01
+  to L10; current version `1796864947-709c` of 2026-12-10 merges the
+  rules into the laws, section 88). It replaces
   <https://claude.ai/artifact/3q3KWeJVNDjhxizqa9SbVT> (artifact
   `16e76852-…`, last version `1796833187-c6ab`), which belongs to the
   former account and can no longer be updated. The older clickable study
