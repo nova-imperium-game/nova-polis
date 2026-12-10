@@ -1,60 +1,6 @@
 {
- "mean": 85.2,
+ "mean": 85.7,
  "out": [
-  {
-   "id": "belagern",
-   "req": [
-    "S82",
-    "S81"
-   ],
-   "cov": [],
-   "t": "Welt belagern",
-   "score": 60,
-   "F": 75,
-   "A": 0.5,
-   "clicks": 4,
-   "words": 328,
-   "ratio": 1.56,
-   "miss": [
-    "Flugzeit"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 3,
-    "eff": 0.75,
-    "lost": 0.5,
-    "klm": 10.6,
-    "inp": 104,
-    "cls": 0.005,
-    "lcp": 280,
-    "ax": {},
-    "dz": {
-     "D1": [
-      " 13×13",
-      "? 18×18"
-     ],
-     "D2": [
-      "BODENKRIEG | TRUPPEN-BAUKASTEN 2.0 px",
-      "TRUPPEN-BAUKASTEN | REGELN 2.0 px"
-     ],
-     "D3": [
-      "− | + 38.0 px",
-      "− | + 38.0 px",
-      "− | + 38.0 px",
-      "− | + 38.0 px",
-      "− | + 38.0 px",
-      "− | + 38.0 px",
-      "− | + 38.0 px",
-      "− | + 38.0 px"
-     ],
-     "D12": [
-      "11 px: „?“",
-      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
-     ]
-    },
-    "perr": 0
-   }
-  },
   {
    "id": "astrophagen",
    "req": [
@@ -78,9 +24,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 136,
+    "inp": 200,
     "cls": 0.003,
-    "lcp": 316,
+    "lcp": 332,
     "ax": {},
     "dz": {
      "D12": [
@@ -113,9 +59,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 152,
+    "inp": 232,
     "cls": 0.003,
-    "lcp": 316,
+    "lcp": 404,
     "ax": {
      "serious": 6,
      "ids": [
@@ -164,6 +110,60 @@
    }
   },
   {
+   "id": "belagern",
+   "req": [
+    "S82",
+    "S81"
+   ],
+   "cov": [],
+   "t": "Welt belagern",
+   "score": 65,
+   "F": 75,
+   "A": 0.5,
+   "clicks": 3,
+   "words": 328,
+   "ratio": 1.56,
+   "miss": [
+    "Flugzeit"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.33,
+    "klm": 7.9,
+    "inp": 136,
+    "cls": 0.003,
+    "lcp": 388,
+    "ax": {},
+    "dz": {
+     "D1": [
+      " 13×13",
+      "? 18×18"
+     ],
+     "D2": [
+      "BODENKRIEG | TRUPPEN-BAUKASTEN 2.0 px",
+      "TRUPPEN-BAUKASTEN | REGELN 2.0 px"
+     ],
+     "D3": [
+      "− | + 38.0 px",
+      "− | + 38.0 px",
+      "− | + 38.0 px",
+      "− | + 38.0 px",
+      "− | + 38.0 px",
+      "− | + 38.0 px",
+      "− | + 38.0 px",
+      "− | + 38.0 px"
+     ],
+     "D12": [
+      "11 px: „?“",
+      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
    "id": "sektor-statthalter",
    "req": [
     "S48"
@@ -185,9 +185,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 96,
+    "inp": 104,
     "cls": 0.003,
-    "lcp": 272,
+    "lcp": 388,
     "ax": {},
     "dz": {
      "D2": [
@@ -207,48 +207,6 @@
      ],
      "D6": [
       "29 Knöpfe sichtbar"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "bericht-lesen",
-   "req": [
-    "S13"
-   ],
-   "cov": [],
-   "t": "Auspex-Bericht lesen",
-   "score": 70,
-   "F": 80,
-   "A": 0.5,
-   "clicks": 4,
-   "words": 100,
-   "ratio": 1.43,
-   "miss": [
-    "Alter"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 3,
-    "eff": 0.75,
-    "lost": 0.5,
-    "klm": 10.6,
-    "inp": 136,
-    "cls": 0.003,
-    "lcp": 316,
-    "ax": {},
-    "dz": {
-     "D3": [
-      "OBERFLÄCHE ANSEHEN | AUF DER KARTE 10.0 px",
-      "ANGREIFEN | NEU AUSSPÄHEN 10.0 px"
-     ],
-     "D9": [
-      "„123.000 adamant, 62.000 psikristall,“",
-      "„62.000 psikristall, 30.000 promethium“"
-     ],
-     "D12": [
-      "11 px: „WAS DICH DORT ERWARTET ·“"
      ]
     },
     "perr": 0
@@ -280,7 +238,7 @@
     "klm": 2.6,
     "inp": 64,
     "cls": 0.002,
-    "lcp": 272,
+    "lcp": 328,
     "ax": {},
     "dz": {
      "D2": [
@@ -315,9 +273,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 80,
+    "inp": 112,
     "cls": 0.003,
-    "lcp": 292,
+    "lcp": 324,
     "ax": {},
     "dz": {
      "D1": [
@@ -354,7 +312,7 @@
    "F": 100,
    "A": 0.5,
    "clicks": 3,
-   "words": 359,
+   "words": 361,
    "ratio": 2.2,
    "miss": [],
    "errs": [],
@@ -363,9 +321,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 136,
+    "inp": 128,
     "cls": 0.003,
-    "lcp": 296,
+    "lcp": 312,
     "ax": {},
     "dz": {
      "D1": [
@@ -406,7 +364,7 @@
    "F": 100,
    "A": 0.5,
    "clicks": 3,
-   "words": 320,
+   "words": 316,
    "ratio": 2.44,
    "miss": [],
    "errs": [],
@@ -415,9 +373,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 120,
+    "inp": 104,
     "cls": 0.004,
-    "lcp": 272,
+    "lcp": 328,
     "ax": {},
     "dz": {
      "D1": [
@@ -498,9 +456,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 80,
+    "inp": 96,
     "cls": 0.003,
-    "lcp": 284,
+    "lcp": 332,
     "ax": {},
     "dz": {
      "D1": [
@@ -547,9 +505,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 72,
+    "inp": 80,
     "cls": 0.003,
-    "lcp": 260,
+    "lcp": 316,
     "ax": {},
     "dz": {
      "D1": [
@@ -601,9 +559,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 192,
+    "inp": 152,
     "cls": 0.003,
-    "lcp": 292,
+    "lcp": 328,
     "ax": {},
     "dz": {
      "D2": [
@@ -650,9 +608,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 96,
+    "inp": 104,
     "cls": 0.003,
-    "lcp": 280,
+    "lcp": 332,
     "ax": {},
     "dz": {
      "D2": [
@@ -706,7 +664,7 @@
     "klm": 7.9,
     "inp": 160,
     "cls": 0.003,
-    "lcp": 284,
+    "lcp": 320,
     "ax": {},
     "dz": {
      "D1": [
@@ -741,6 +699,356 @@
    }
   },
   {
+   "id": "bericht-lesen",
+   "req": [
+    "S13"
+   ],
+   "cov": [],
+   "t": "Auspex-Bericht lesen",
+   "score": 75,
+   "F": 80,
+   "A": 0.5,
+   "clicks": 3,
+   "words": 100,
+   "ratio": 1.43,
+   "miss": [
+    "Alter"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.33,
+    "klm": 7.9,
+    "inp": 160,
+    "cls": 0.003,
+    "lcp": 344,
+    "ax": {},
+    "dz": {
+     "D3": [
+      "OBERFLÄCHE ANSEHEN | AUF DER KARTE 10.0 px",
+      "ANGREIFEN | NEU AUSSPÄHEN 10.0 px"
+     ],
+     "D9": [
+      "„123.000 adamant, 62.000 psikristall,“",
+      "„62.000 psikristall, 30.000 promethium“"
+     ],
+     "D12": [
+      "11 px: „WAS DICH DORT ERWARTET ·“"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "tor-auftrag",
+   "req": [
+    "S30",
+    "S37"
+   ],
+   "cov": [],
+   "t": "Sprungtor: nutzen, warten oder in Auftrag geben",
+   "score": 76,
+   "F": 100,
+   "A": 0.5,
+   "clicks": 2,
+   "words": 451,
+   "ratio": 1.86,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 88,
+    "cls": 0.003,
+    "lcp": 360,
+    "ax": {},
+    "dz": {
+     "D3": [
+      "STROM ZEIGEN | SCHLUND ZEIGEN 10.0 px"
+     ],
+     "D2": [
+      "übereinander: Tor nach 1:40 · gewartet (88) Wartung: R | Tor nach 1:39 · verschlissen (31) Wartun 6.0 px"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "haus-bittet",
+   "req": [
+    "S76"
+   ],
+   "cov": [],
+   "t": "Glutsippe Askar bittet etwas",
+   "score": 78,
+   "F": 75,
+   "A": 1,
+   "clicks": 2,
+   "words": 298,
+   "ratio": 2.18,
+   "miss": [
+    "Frist"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0,
+    "klm": 5.3,
+    "inp": 176,
+    "cls": 0.003,
+    "lcp": 400,
+    "ax": {},
+    "dz": {
+     "D1": [
+      "Golgatha 53×20"
+     ],
+     "D2": [
+      "übereinander: Zustimmengegen dein Wesen · Stress +14 D | Ablehnenpasst zu dir · Stress −6 Du schi 6.0 px",
+      "übereinander: Ablehnenpasst zu dir · Stress −6 Du schi | Einen Sitz im Rat gebengegen dein Wesen  6.0 px",
+      "übereinander: Einen Sitz im Rat gebengegen dein Wesen  | Die Abgabe erhöhenpasst zu dir · Stress  6.0 px",
+      "übereinander: Die Abgabe erhöhenpasst zu dir · Stress  | Aus dem Eid entlassengegen dein Wesen ·  6.0 px",
+      "übereinander: Aus dem Eid entlassengegen dein Wesen ·  | Huldigung forderndein Wesen Nur mit „sto 6.0 px",
+      "übereinander: Huldigung forderndein Wesen Nur mit „sto | Erst Kundschafter schickendein Wesen Nur 6.0 px"
+     ],
+     "D9": [
+      "„geborene mit eigenem stollenreich.“",
+      "„eigenem stollenreich. sie haben“",
+      "„sie haben dir den“",
+      "„dir den eid geleistet“",
+      "„eid geleistet und in“",
+      "„und in dein haus“"
+     ],
+     "D12": [
+      "11 px: „gegen dein Wesen · Stres“",
+      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "mission",
+   "req": [
+    "S4",
+    "S55"
+   ],
+   "cov": [],
+   "t": "Mission entscheiden",
+   "score": 78,
+   "F": 75,
+   "A": 1,
+   "clicks": 3,
+   "words": 188,
+   "ratio": 1.97,
+   "miss": [
+    "Wahlen"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 0.6666666666666666,
+    "lost": 0.33,
+    "klm": 7.9,
+    "inp": 144,
+    "cls": 0.003,
+    "lcp": 332,
+    "ax": {},
+    "dz": {
+     "D2": [
+      "übereinander: Der Gilde antragen Im Schwurbund folgt j | Allein versuchen Deine Truppen reichen n 6.0 px"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "verband",
+   "req": [
+    "S28"
+   ],
+   "cov": [],
+   "t": "Verbandsangriff starten",
+   "score": 80,
+   "F": 100,
+   "A": 0.5,
+   "clicks": 2,
+   "words": 206,
+   "ratio": 2.39,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 128,
+    "cls": 0.003,
+    "lcp": 356,
+    "ax": {},
+    "dz": {
+     "D2": [
+      "LOBBY | VERBÄNDE DURCHSTÖBERN 2.0 px"
+     ],
+     "D3": [
+      "VERLASSEN | BEREIT 10.0 px",
+      "BEREIT | VERBAND STARTEN 10.0 px"
+     ],
+     "D12": [
+      "11 px: „WAS DICH DORT ERWARTET ·“",
+      "11 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 34"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "eigene-welt-karte",
+   "req": [
+    "S27",
+    "S49"
+   ],
+   "cov": [],
+   "t": "Eigene Welt auf der Karte",
+   "score": 80,
+   "F": 50,
+   "A": 1,
+   "clicks": 2,
+   "words": 72,
+   "ratio": 1,
+   "miss": [
+    "Vorräte",
+    "Was sie braucht"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 1,
+    "eff": 0.5,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 160,
+    "cls": 0.004,
+    "lcp": 348,
+    "ax": {},
+    "dz": {
+     "D2": [
+      "übereinander: Welt öffnen Übersicht, Bauen, Flotte | Bauansicht Hineinzoomen und Felder bebau 6.0 px",
+      "übereinander: Bauansicht Hineinzoomen und Felder bebau | Schiffe hierher verlegen Von Aurelia · F 6.0 px",
+      "übereinander: Schiffe hierher verlegen Von Aurelia · F | System ansehen Alle Welten von 1:27 6.0 px",
+      "übereinander: System ansehen Alle Welten von 1:27 | Schiffe entwerfen Flottenbaukasten: Rump 6.0 px",
+      "übereinander: Schiffe entwerfen Flottenbaukasten: Rump | Merken Setzt eine Fahne. Gemerkte Orte f 6.0 px"
+     ],
+     "D12": [
+      "10 px: „HIER“",
+      "11 px: „WAS KANN ICH HIER TUN?“"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "nachschub-automatisch",
+   "req": [
+    "S57"
+   ],
+   "cov": [],
+   "t": "Mindestbestand für den Nachschub festlegen",
+   "score": 80,
+   "F": 100,
+   "A": 1,
+   "clicks": 2,
+   "words": 1195,
+   "ratio": 5.36,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 104,
+    "cls": 0.003,
+    "lcp": 320,
+    "ax": {},
+    "dz": {
+     "D1": [
+      "? 18×18"
+     ],
+     "D8": [
+      "zu lang: STUDIE: EINEN KONVOI ABFANGEN LASSEN"
+     ],
+     "D9": [
+      "„bezahlt wird aus dem“",
+      "„stehen in einer liste.“",
+      "„(so ist es heute“",
+      "„es heute im spiel.)“"
+     ],
+     "D12": [
+      "11 px: „?“",
+      "8 Schriftgrößen: 11, 12, 13, 14, 14.5, 15.5, 16, 17"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "meldungen",
+   "req": [
+    "S48"
+   ],
+   "cov": [],
+   "t": "Meldungen der Statthalter",
+   "score": 81,
+   "F": 100,
+   "A": 1,
+   "clicks": 2,
+   "words": 388,
+   "ratio": 3.66,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0,
+    "klm": 5.3,
+    "inp": 160,
+    "cls": 0.003,
+    "lcp": 360,
+    "ax": {},
+    "dz": {
+     "D2": [
+      "ÜBERBLICK | MELDUNGEN 2.0 px",
+      "MELDUNGEN | SEKTOREN 2.0 px",
+      "übereinander: Truppen aus dem Nachbarn Schnell, kostet | Abgaben senken −10 % Ertrag des Sektors  6.0 px",
+      "übereinander: Abgaben senken −10 % Ertrag des Sektors  | Statthalter machen lassen Er entscheidet 6.0 px",
+      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
+      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
+      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
+      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
+      "übereinander: Sektorflotte schicken Die Werftgalaxien  | Aufgeben und räumen Welten verloren, Flo 6.0 px",
+      "übereinander: Aufgeben und räumen Welten verloren, Flo | Selbst ansehen Du fliegst hin und führst 6.0 px",
+      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
+      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
+      "übereinander: Bergen und behalten Wissen für dich alle | Mit der Gilde teilen Ansehen, alle forsc 6.0 px",
+      "übereinander: Mit der Gilde teilen Ansehen, alle forsc | Liegen lassen Nichts geschieht, vorerst 6.0 px",
+      "übereinander: Truppen aus dem Nachbarn Schnell, kostet | Abgaben senken −10 % Ertrag des Sektors  6.0 px",
+      "übereinander: Abgaben senken −10 % Ertrag des Sektors  | Statthalter machen lassen Er entscheidet 6.0 px",
+      "übereinander: Bergen und behalten Wissen für dich alle | Mit der Gilde teilen Ansehen, alle forsc 6.0 px",
+      "übereinander: Mit der Gilde teilen Ansehen, alle forsc | Liegen lassen Nichts geschieht, vorerst 6.0 px",
+      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
+      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px"
+     ],
+     "D9": [
+      "„sektor vehnsche kette ·“"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
    "id": "angreifen",
    "req": [
     "S27",
@@ -748,22 +1056,22 @@
    ],
    "cov": [],
    "t": "Feindwelt angreifen",
-   "score": 76,
+   "score": 81,
    "F": 100,
    "A": 1,
-   "clicks": 4,
+   "clicks": 3,
    "words": 269,
    "ratio": 2.79,
    "miss": [],
    "errs": [],
    "X": {
     "ideal": 3,
-    "eff": 0.75,
-    "lost": 0.5,
-    "klm": 10.6,
-    "inp": 112,
-    "cls": 0.004,
-    "lcp": 288,
+    "eff": 1,
+    "lost": 0.33,
+    "klm": 7.9,
+    "inp": 128,
+    "cls": 0.003,
+    "lcp": 368,
     "ax": {},
     "dz": {
      "D1": [
@@ -838,352 +1146,6 @@
    }
   },
   {
-   "id": "tor-auftrag",
-   "req": [
-    "S30",
-    "S37"
-   ],
-   "cov": [],
-   "t": "Sprungtor: nutzen, warten oder in Auftrag geben",
-   "score": 76,
-   "F": 100,
-   "A": 0.5,
-   "clicks": 2,
-   "words": 451,
-   "ratio": 1.86,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 104,
-    "cls": 0.003,
-    "lcp": 292,
-    "ax": {},
-    "dz": {
-     "D3": [
-      "STROM ZEIGEN | SCHLUND ZEIGEN 10.0 px"
-     ],
-     "D2": [
-      "übereinander: Tor nach 1:40 · gewartet (88) Wartung: R | Tor nach 1:39 · verschlissen (31) Wartun 6.0 px"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "haus-bittet",
-   "req": [
-    "S76"
-   ],
-   "cov": [],
-   "t": "Glutsippe Askar bittet etwas",
-   "score": 78,
-   "F": 75,
-   "A": 1,
-   "clicks": 2,
-   "words": 298,
-   "ratio": 2.18,
-   "miss": [
-    "Frist"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0,
-    "klm": 5.3,
-    "inp": 136,
-    "cls": 0.003,
-    "lcp": 288,
-    "ax": {},
-    "dz": {
-     "D1": [
-      "Golgatha 53×20"
-     ],
-     "D2": [
-      "übereinander: Zustimmengegen dein Wesen · Stress +14 D | Ablehnenpasst zu dir · Stress −6 Du schi 6.0 px",
-      "übereinander: Ablehnenpasst zu dir · Stress −6 Du schi | Einen Sitz im Rat gebengegen dein Wesen  6.0 px",
-      "übereinander: Einen Sitz im Rat gebengegen dein Wesen  | Die Abgabe erhöhenpasst zu dir · Stress  6.0 px",
-      "übereinander: Die Abgabe erhöhenpasst zu dir · Stress  | Aus dem Eid entlassengegen dein Wesen ·  6.0 px",
-      "übereinander: Aus dem Eid entlassengegen dein Wesen ·  | Huldigung forderndein Wesen Nur mit „sto 6.0 px",
-      "übereinander: Huldigung forderndein Wesen Nur mit „sto | Erst Kundschafter schickendein Wesen Nur 6.0 px"
-     ],
-     "D9": [
-      "„geborene mit eigenem stollenreich.“",
-      "„eigenem stollenreich. sie haben“",
-      "„sie haben dir den“",
-      "„dir den eid geleistet“",
-      "„eid geleistet und in“",
-      "„und in dein haus“"
-     ],
-     "D12": [
-      "11 px: „gegen dein Wesen · Stres“",
-      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "mission",
-   "req": [
-    "S4",
-    "S55"
-   ],
-   "cov": [],
-   "t": "Mission entscheiden",
-   "score": 78,
-   "F": 75,
-   "A": 1,
-   "clicks": 3,
-   "words": 188,
-   "ratio": 1.97,
-   "miss": [
-    "Wahlen"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 0.6666666666666666,
-    "lost": 0.33,
-    "klm": 7.9,
-    "inp": 120,
-    "cls": 0.003,
-    "lcp": 284,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Der Gilde antragen Im Schwurbund folgt j | Allein versuchen Deine Truppen reichen n 6.0 px"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "gilde-mission",
-   "req": [
-    "S70"
-   ],
-   "cov": [],
-   "t": "Gildenmission: beitragen oder nicht",
-   "score": 79,
-   "F": 80,
-   "A": 1,
-   "clicks": 4,
-   "words": 137,
-   "ratio": 1.41,
-   "miss": [
-    "Frist"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 3,
-    "eff": 0.75,
-    "lost": 0.5,
-    "klm": 10.6,
-    "inp": 96,
-    "cls": 0.003,
-    "lcp": 280,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Zusagen Du schickst, was erbeten ist. Go | Absagenpasst zu dir · Stress −6 Das bric 6.0 px"
-     ],
-     "D12": [
-      "11 px: „passt zu dir · Stress −6“",
-      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "verband",
-   "req": [
-    "S28"
-   ],
-   "cov": [],
-   "t": "Verbandsangriff starten",
-   "score": 80,
-   "F": 100,
-   "A": 0.5,
-   "clicks": 2,
-   "words": 206,
-   "ratio": 2.39,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 80,
-    "cls": 0.003,
-    "lcp": 272,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "LOBBY | VERBÄNDE DURCHSTÖBERN 2.0 px"
-     ],
-     "D3": [
-      "VERLASSEN | BEREIT 10.0 px",
-      "BEREIT | VERBAND STARTEN 10.0 px"
-     ],
-     "D12": [
-      "11 px: „WAS DICH DORT ERWARTET ·“",
-      "11 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 34"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "eigene-welt-karte",
-   "req": [
-    "S27",
-    "S49"
-   ],
-   "cov": [],
-   "t": "Eigene Welt auf der Karte",
-   "score": 80,
-   "F": 50,
-   "A": 1,
-   "clicks": 2,
-   "words": 72,
-   "ratio": 1,
-   "miss": [
-    "Vorräte",
-    "Was sie braucht"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 1,
-    "eff": 0.5,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 120,
-    "cls": 0.004,
-    "lcp": 296,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Welt öffnen Übersicht, Bauen, Flotte | Bauansicht Hineinzoomen und Felder bebau 6.0 px",
-      "übereinander: Bauansicht Hineinzoomen und Felder bebau | Schiffe hierher verlegen Von Aurelia · F 6.0 px",
-      "übereinander: Schiffe hierher verlegen Von Aurelia · F | System ansehen Alle Welten von 1:27 6.0 px",
-      "übereinander: System ansehen Alle Welten von 1:27 | Schiffe entwerfen Flottenbaukasten: Rump 6.0 px",
-      "übereinander: Schiffe entwerfen Flottenbaukasten: Rump | Merken Setzt eine Fahne. Gemerkte Orte f 6.0 px"
-     ],
-     "D12": [
-      "10 px: „HIER“",
-      "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "nachschub-automatisch",
-   "req": [
-    "S57"
-   ],
-   "cov": [],
-   "t": "Mindestbestand für den Nachschub festlegen",
-   "score": 80,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 1195,
-   "ratio": 5.36,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 64,
-    "cls": 0.003,
-    "lcp": 280,
-    "ax": {},
-    "dz": {
-     "D1": [
-      "? 18×18"
-     ],
-     "D8": [
-      "zu lang: STUDIE: EINEN KONVOI ABFANGEN LASSEN"
-     ],
-     "D9": [
-      "„bezahlt wird aus dem“",
-      "„stehen in einer liste.“",
-      "„(so ist es heute“",
-      "„es heute im spiel.)“"
-     ],
-     "D12": [
-      "11 px: „?“",
-      "8 Schriftgrößen: 11, 12, 13, 14, 14.5, 15.5, 16, 17"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "meldungen",
-   "req": [
-    "S48"
-   ],
-   "cov": [],
-   "t": "Meldungen der Statthalter",
-   "score": 81,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 388,
-   "ratio": 3.66,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0,
-    "klm": 5.3,
-    "inp": 128,
-    "cls": 0.003,
-    "lcp": 288,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "ÜBERBLICK | MELDUNGEN 2.0 px",
-      "MELDUNGEN | SEKTOREN 2.0 px",
-      "übereinander: Truppen aus dem Nachbarn Schnell, kostet | Abgaben senken −10 % Ertrag des Sektors  6.0 px",
-      "übereinander: Abgaben senken −10 % Ertrag des Sektors  | Statthalter machen lassen Er entscheidet 6.0 px",
-      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
-      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
-      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
-      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
-      "übereinander: Sektorflotte schicken Die Werftgalaxien  | Aufgeben und räumen Welten verloren, Flo 6.0 px",
-      "übereinander: Aufgeben und räumen Welten verloren, Flo | Selbst ansehen Du fliegst hin und führst 6.0 px",
-      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
-      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
-      "übereinander: Bergen und behalten Wissen für dich alle | Mit der Gilde teilen Ansehen, alle forsc 6.0 px",
-      "übereinander: Mit der Gilde teilen Ansehen, alle forsc | Liegen lassen Nichts geschieht, vorerst 6.0 px",
-      "übereinander: Truppen aus dem Nachbarn Schnell, kostet | Abgaben senken −10 % Ertrag des Sektors  6.0 px",
-      "übereinander: Abgaben senken −10 % Ertrag des Sektors  | Statthalter machen lassen Er entscheidet 6.0 px",
-      "übereinander: Bergen und behalten Wissen für dich alle | Mit der Gilde teilen Ansehen, alle forsc 6.0 px",
-      "übereinander: Mit der Gilde teilen Ansehen, alle forsc | Liegen lassen Nichts geschieht, vorerst 6.0 px",
-      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
-      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px"
-     ],
-     "D9": [
-      "„sektor vehnsche kette ·“"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
    "id": "route-gepluendert",
    "req": [
     "S20",
@@ -1206,9 +1168,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 128,
+    "inp": 184,
     "cls": 0.003,
-    "lcp": 288,
+    "lcp": 336,
     "ax": {},
     "dz": {
      "D2": [
@@ -1244,7 +1206,7 @@
     "klm": 5.3,
     "inp": 88,
     "cls": 0.003,
-    "lcp": 284,
+    "lcp": 348,
     "ax": {},
     "dz": {
      "D1": [
@@ -1286,9 +1248,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 176,
+    "inp": 160,
     "cls": 0.003,
-    "lcp": 284,
+    "lcp": 380,
     "ax": {},
     "dz": {
      "D2": [
@@ -1322,9 +1284,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 120,
+    "inp": 192,
     "cls": 0.003,
-    "lcp": 304,
+    "lcp": 372,
     "ax": {},
     "dz": {
      "D2": [
@@ -1367,9 +1329,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 64,
+    "inp": 96,
     "cls": 0.003,
-    "lcp": 276,
+    "lcp": 332,
     "ax": {},
     "dz": {
      "D1": [
@@ -1395,34 +1357,6 @@
    }
   },
   {
-   "id": "gesetzesflut",
-   "req": [
-    "S87"
-   ],
-   "cov": [],
-   "t": "Ein Gesetz erlassen und sehen, wie Rat, Hof und Ständerat es aufnehmen",
-   "score": 83,
-   "F": 100,
-   "A": 1,
-   "clicks": 4,
-   "words": 202,
-   "ratio": 1.88,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 3,
-    "eff": 0.75,
-    "lost": 0.5,
-    "klm": 10.6,
-    "inp": 192,
-    "cls": 0.003,
-    "lcp": 276,
-    "ax": {},
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
    "id": "forschung",
    "req": [
     "S67"
@@ -1444,9 +1378,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 72,
+    "inp": 120,
     "cls": 0.003,
-    "lcp": 276,
+    "lcp": 380,
     "ax": {},
     "dz": {
      "D1": [
@@ -1473,73 +1407,38 @@
    }
   },
   {
-   "id": "einfluss-umstritten",
+   "id": "gilde-mission",
    "req": [
-    "S83"
+    "S70"
    ],
    "cov": [],
-   "t": "Umstrittenes System entscheiden",
+   "t": "Gildenmission: beitragen oder nicht",
    "score": 84,
-   "F": 100,
+   "F": 80,
    "A": 1,
    "clicks": 3,
-   "words": 344,
-   "ratio": 1.75,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 0.6666666666666666,
-    "lost": 0.67,
-    "klm": 7.9,
-    "inp": 72,
-    "cls": 0.003,
-    "lcp": 292,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Geleit für „Aschenweg“ stellen Vorschau: | Astropathenchor in 1:39 bauen 60.000 Psi 6.0 px",
-      "übereinander: Astropathenchor in 1:39 bauen 60.000 Psi | Verrat durchspielen Was reißt, wenn Sera 6.0 px"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "leuchtfeuer",
-   "req": [
-    "S83"
+   "words": 137,
+   "ratio": 1.41,
+   "miss": [
+    "Frist"
    ],
-   "cov": [],
-   "t": "Leuchtfeuer bauen",
-   "score": 84,
-   "F": 100,
-   "A": 1,
-   "clicks": 4,
-   "words": 235,
-   "ratio": 1.53,
-   "miss": [],
    "errs": [],
    "X": {
     "ideal": 3,
-    "eff": 0.75,
-    "lost": 0.5,
-    "klm": 10.6,
-    "inp": 112,
+    "eff": 1,
+    "lost": 0.33,
+    "klm": 7.9,
+    "inp": 136,
     "cls": 0.003,
-    "lcp": 288,
+    "lcp": 316,
     "ax": {},
     "dz": {
      "D2": [
-      "übereinander: Geleit für „Aschenweg“ stellen Vorschau: | Astropathenchor bauen 60.000 Psikristall 6.0 px",
-      "übereinander: Astropathenchor bauen 60.000 Psikristall | Relais bauen 40.000 Adamant · 1:39 von 5 6.0 px",
-      "übereinander: Relais bauen 40.000 Adamant · 1:39 von 5 | Navigatorhaus bauen 30.000 Adamant und 2 6.0 px",
-      "übereinander: Navigatorhaus bauen 30.000 Adamant und 2 | Einfluss und Korridore öffnen Alle Syste 6.0 px",
-      "übereinander: Einfluss und Korridore öffnen Alle Syste | System ansehen Alle Positionen von 1:39 6.0 px",
-      "übereinander: System ansehen Alle Positionen von 1:39 | Im Lexikon nachlesen Stichwort: Einfluss 6.0 px"
+      "übereinander: Zusagen Du schickst, was erbeten ist. Go | Absagenpasst zu dir · Stress −6 Das bric 6.0 px"
      ],
      "D12": [
-      "11 px: „WAS KANN ICH HIER TUN?“"
+      "11 px: „passt zu dir · Stress −6“",
+      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
      ]
     },
     "perr": 0
@@ -1567,9 +1466,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 96,
+    "inp": 88,
     "cls": 0.003,
-    "lcp": 300,
+    "lcp": 324,
     "ax": {},
     "dz": {
      "D1": [
@@ -1613,9 +1512,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 64,
+    "inp": 80,
     "cls": 0.003,
-    "lcp": 316,
+    "lcp": 324,
     "ax": {},
     "dz": {
      "D2": [
@@ -1624,38 +1523,6 @@
      ],
      "D12": [
       "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "menue-finden",
-   "req": [
-    "S41"
-   ],
-   "cov": [],
-   "t": "Im Menü die Sprungtore finden",
-   "score": 85,
-   "F": 100,
-   "A": 0.5,
-   "clicks": 1,
-   "words": 270,
-   "ratio": 1,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0,
-    "klm": 2.6,
-    "inp": 56,
-    "cls": 0.003,
-    "lcp": 280,
-    "ax": {},
-    "dz": {
-     "D12": [
-      "11 px: „SPIELEN“"
      ]
     },
     "perr": 0
@@ -1682,9 +1549,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 128,
     "cls": 0.003,
-    "lcp": 332,
+    "lcp": 344,
     "ax": {},
     "dz": {
      "D3": [
@@ -1721,7 +1588,7 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.011,
-    "lcp": 308,
+    "lcp": 840,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1752,7 +1619,7 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.002,
-    "lcp": 1700,
+    "lcp": 1780,
     "ax": {},
     "dz": {
      "D12": [
@@ -1782,11 +1649,128 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 176,
     "cls": 0.003,
-    "lcp": 284,
+    "lcp": 396,
     "ax": {},
     "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "gesetzesflut",
+   "req": [
+    "S87"
+   ],
+   "cov": [],
+   "t": "Ein Gesetz erlassen und sehen, wie Rat, Hof und Ständerat es aufnehmen",
+   "score": 87,
+   "F": 100,
+   "A": 1,
+   "clicks": 3,
+   "words": 211,
+   "ratio": 1.93,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.33,
+    "klm": 7.9,
+    "inp": 120,
+    "cls": 0.003,
+    "lcp": 324,
+    "ax": {},
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "menue-finden",
+   "req": [
+    "S41"
+   ],
+   "cov": [],
+   "t": "Im Menü die Sprungtore finden",
+   "score": 87,
+   "F": 100,
+   "A": 1,
+   "clicks": 1,
+   "words": 376,
+   "ratio": 1.92,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0,
+    "klm": 2.6,
+    "inp": 88,
+    "cls": 0.003,
+    "lcp": 324,
+    "ax": {},
+    "dz": {
+     "D2": [
+      "Offen | Folgen 4.0 px",
+      "übereinander: Offen | Abgeschlossen 4.0 px",
+      "Gegenstände | Baupläne 4.0 px",
+      "übereinander: Lobby | Verbände durchstöbern 4.0 px",
+      "übereinander: Bodenkrieg | Truppen-Baukasten 4.0 px",
+      "übereinander: Truppen-Baukasten | Regeln 4.0 px",
+      "Welten | Rohstoffe 4.0 px",
+      "Flotten | Häuser 4.0 px",
+      "übereinander: Welten | Flotten 4.0 px",
+      "übereinander: Flotten | Forschung 4.0 px",
+      "Lage | Gesetze 4.0 px",
+      "Gesetze | Welten 4.0 px",
+      "Thronfolge | Völker 4.0 px",
+      "Haus | Berater 4.0 px",
+      "Berater | Intrigen 4.0 px",
+      "Lehen | Sektoren 4.0 px",
+      "übereinander: Lage | Thronfolge 4.0 px",
+      "übereinander: Thronfolge | Haus 4.0 px",
+      "übereinander: Haus | Lehen 4.0 px",
+      "übereinander: Lehen | Häuser 4.0 px",
+      "Überblick | Meldungen 4.0 px",
+      "übereinander: Überblick | Sektoren 4.0 px",
+      "Routen | Märkte 4.0 px",
+      "Warenketten | Werkstätten 4.0 px",
+      "übereinander: Einwohner und Stände | Warenketten 4.0 px",
+      "übereinander: Warenketten | Konvois und Geleit 4.0 px",
+      "Übersicht | Politik 4.0 px",
+      "Missionen | Mitglieder 4.0 px",
+      "Bewerbungen | Chat 4.0 px",
+      "Protokoll | Alle Gilden 4.0 px",
+      "übereinander: Übersicht | Missionen 4.0 px",
+      "übereinander: Missionen | Ränge und Rechte 4.0 px",
+      "übereinander: Ränge und Rechte | Bewerbungen 4.0 px",
+      "übereinander: Bewerbungen | Protokoll 4.0 px",
+      "Freunde | Gilde 4.0 px",
+      "übereinander: Freunde | Nachrichten 4.0 px",
+      "Ton | Anzeige und Karte 4.0 px",
+      "Anmeldung | Meldungen 4.0 px",
+      "Spiel | Aktivität 4.0 px",
+      "übereinander: Ton | Anmeldung 4.0 px",
+      "übereinander: Anmeldung | Spiel 4.0 px",
+      "übereinander: Spiel | Hilfe und Konto 4.0 px",
+      "Universum | Spieler 4.0 px",
+      "Ereignisprotokoll | Aufträge 4.0 px",
+      "übereinander: Universum | Ereignisprotokoll 4.0 px",
+      "übereinander: Ereignisprotokoll | Fehler 4.0 px",
+      "übereinander: Fehler | Gemeldete Nachrichten 4.0 px",
+      "übereinander: Gemeldete Nachrichten | Einladungen 4.0 px",
+      "übereinander: Einladungen | Automatisierung 4.0 px",
+      "übereinander: Automatisierung | Mehrfachkonten 4.0 px",
+      "übereinander: Mehrfachkonten | Servernachricht 4.0 px"
+     ],
+     "D11": [
+      "Lobby 53 | Verbände durchstöbern 137",
+      "Bodenkrieg 77 | Truppen-Baukasten 119 | Regeln 55"
+     ],
+     "D12": [
+      "11 px: „MEIN MENÜ“"
+     ]
+    },
     "perr": 0
    }
   },
@@ -1812,7 +1796,7 @@
     "klm": 7.9,
     "inp": 128,
     "cls": 0.003,
-    "lcp": 320,
+    "lcp": 340,
     "ax": {},
     "dz": {
      "D1": [
@@ -1858,9 +1842,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 128,
+    "inp": 152,
     "cls": 0.003,
-    "lcp": 288,
+    "lcp": 372,
     "ax": {},
     "dz": {
      "D1": [
@@ -1913,9 +1897,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 128,
+    "inp": 160,
     "cls": 0.003,
-    "lcp": 288,
+    "lcp": 352,
     "ax": {},
     "dz": {
      "D2": [
@@ -1955,9 +1939,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 144,
+    "inp": 152,
     "cls": 0.003,
-    "lcp": 276,
+    "lcp": 316,
     "ax": {},
     "dz": {
      "D2": [
@@ -1987,6 +1971,79 @@
    }
   },
   {
+   "id": "einfluss-umstritten",
+   "req": [
+    "S83"
+   ],
+   "cov": [],
+   "t": "Umstrittenes System entscheiden",
+   "score": 89,
+   "F": 100,
+   "A": 1,
+   "clicks": 2,
+   "words": 344,
+   "ratio": 1.75,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 120,
+    "cls": 0.003,
+    "lcp": 372,
+    "ax": {},
+    "dz": {
+     "D2": [
+      "übereinander: Geleit für „Aschenweg“ stellen Vorschau: | Astropathenchor in 1:39 bauen 60.000 Psi 6.0 px",
+      "übereinander: Astropathenchor in 1:39 bauen 60.000 Psi | Verrat durchspielen Was reißt, wenn Sera 6.0 px"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "leuchtfeuer",
+   "req": [
+    "S83"
+   ],
+   "cov": [],
+   "t": "Leuchtfeuer bauen",
+   "score": 89,
+   "F": 100,
+   "A": 1,
+   "clicks": 3,
+   "words": 235,
+   "ratio": 1.53,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.33,
+    "klm": 7.9,
+    "inp": 128,
+    "cls": 0.003,
+    "lcp": 352,
+    "ax": {},
+    "dz": {
+     "D2": [
+      "übereinander: Geleit für „Aschenweg“ stellen Vorschau: | Astropathenchor bauen 60.000 Psikristall 6.0 px",
+      "übereinander: Astropathenchor bauen 60.000 Psikristall | Relais bauen 40.000 Adamant · 1:39 von 5 6.0 px",
+      "übereinander: Relais bauen 40.000 Adamant · 1:39 von 5 | Navigatorhaus bauen 30.000 Adamant und 2 6.0 px",
+      "übereinander: Navigatorhaus bauen 30.000 Adamant und 2 | Einfluss und Korridore öffnen Alle Syste 6.0 px",
+      "übereinander: Einfluss und Korridore öffnen Alle Syste | System ansehen Alle Positionen von 1:39 6.0 px",
+      "übereinander: System ansehen Alle Positionen von 1:39 | Im Lexikon nachlesen Stichwort: Einfluss 6.0 px"
+     ],
+     "D12": [
+      "11 px: „WAS KANN ICH HIER TUN?“"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
    "id": "schieber-handy",
    "req": [
     "S60"
@@ -2006,9 +2063,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 32,
+    "inp": 48,
     "cls": 0.011,
-    "lcp": 256,
+    "lcp": 396,
     "ax": {},
     "dz": {
      "D5": [
@@ -2044,9 +2101,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 96,
+    "inp": 112,
     "cls": 0.003,
-    "lcp": 276,
+    "lcp": 376,
     "ax": {},
     "dz": {
      "D2": [
@@ -2097,9 +2154,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 128,
+    "inp": 136,
     "cls": 0.003,
-    "lcp": 328,
+    "lcp": 384,
     "ax": {},
     "dz": {
      "D2": [
@@ -2134,9 +2191,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 136,
+    "inp": 112,
     "cls": 0.003,
-    "lcp": 308,
+    "lcp": 376,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2164,9 +2221,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 72,
+    "inp": 96,
     "cls": 0.003,
-    "lcp": 292,
+    "lcp": 352,
     "ax": {},
     "dz": {
      "D1": [
@@ -2199,9 +2256,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 128,
+    "inp": 136,
     "cls": 0.003,
-    "lcp": 276,
+    "lcp": 332,
     "ax": {},
     "dz": {
      "D12": [
@@ -2232,9 +2289,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 168,
+    "inp": 176,
     "cls": 0.003,
-    "lcp": 320,
+    "lcp": 460,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2260,9 +2317,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 128,
+    "inp": 136,
     "cls": 0.003,
-    "lcp": 288,
+    "lcp": 348,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2291,9 +2348,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 96,
+    "inp": 112,
     "cls": 0.003,
-    "lcp": 308,
+    "lcp": 356,
     "ax": {},
     "dz": {
      "D2": [
@@ -2328,9 +2385,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
+    "inp": 120,
     "cls": 0.003,
-    "lcp": 300,
+    "lcp": 336,
     "ax": {},
     "dz": {
      "D2": [
@@ -2368,9 +2425,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 56,
+    "inp": 64,
     "cls": 0.004,
-    "lcp": 276,
+    "lcp": 300,
     "ax": {},
     "dz": {
      "D2": [
@@ -2406,9 +2463,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 184,
     "cls": 0.003,
-    "lcp": 280,
+    "lcp": 396,
     "ax": {},
     "dz": {
      "D2": [
@@ -2438,9 +2495,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 56,
+    "inp": 104,
     "cls": 0.003,
-    "lcp": 272,
+    "lcp": 312,
     "ax": {},
     "dz": {
      "D2": [
@@ -2481,7 +2538,7 @@
     "klm": 2.6,
     "inp": 88,
     "cls": 0.003,
-    "lcp": 272,
+    "lcp": 368,
     "ax": {},
     "dz": {
      "D1": [
@@ -2522,9 +2579,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 72,
-    "cls": 0.005,
-    "lcp": 280,
+    "inp": 88,
+    "cls": 0.004,
+    "lcp": 344,
     "ax": {},
     "dz": {
      "D2": [
@@ -2564,9 +2621,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 136,
+    "inp": 152,
     "cls": 0.003,
-    "lcp": 280,
+    "lcp": 312,
     "ax": {},
     "dz": {
      "D2": [
@@ -2599,9 +2656,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 88,
+    "inp": 120,
     "cls": 0.003,
-    "lcp": 288,
+    "lcp": 324,
     "ax": {},
     "dz": {
      "D2": [
@@ -2634,9 +2691,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 112,
+    "inp": 184,
     "cls": 0.005,
-    "lcp": 296,
+    "lcp": 320,
     "ax": {},
     "dz": {
      "D2": [
@@ -2670,9 +2727,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 152,
+    "inp": 136,
     "cls": 0.003,
-    "lcp": 300,
+    "lcp": 384,
     "ax": {},
     "dz": {
      "D2": [
@@ -2704,9 +2761,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 136,
+    "inp": 184,
     "cls": 0.003,
-    "lcp": 288,
+    "lcp": 352,
     "ax": {},
     "dz": {
      "D2": [
@@ -2787,9 +2844,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 136,
+    "inp": 176,
     "cls": 0.003,
-    "lcp": 264,
+    "lcp": 432,
     "ax": {},
     "dz": {
      "D2": [
@@ -2870,9 +2927,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 64,
+    "inp": 80,
     "cls": 0.003,
-    "lcp": 284,
+    "lcp": 336,
     "ax": {},
     "dz": {
      "D2": [
@@ -2907,9 +2964,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 136,
+    "inp": 168,
     "cls": 0.003,
-    "lcp": 284,
+    "lcp": 316,
     "ax": {},
     "dz": {
      "D2": [
@@ -2941,9 +2998,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 168,
-    "cls": 0.002,
-    "lcp": 224,
+    "inp": 176,
+    "cls": 0.003,
+    "lcp": 360,
     "ax": {},
     "dz": {
      "D1": [
@@ -2994,7 +3051,7 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.003,
-    "lcp": 248,
+    "lcp": 340,
     "ax": {},
     "dz": {
      "D1": [
@@ -3027,9 +3084,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 112,
+    "inp": 120,
     "cls": 0.003,
-    "lcp": 272,
+    "lcp": 388,
     "ax": {},
     "dz": {
      "D1": [
@@ -3080,9 +3137,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 184,
+    "inp": 168,
     "cls": 0.003,
-    "lcp": 284,
+    "lcp": 356,
     "ax": {},
     "dz": {
      "D2": [
@@ -3117,9 +3174,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 64,
+    "inp": 72,
     "cls": 0.003,
-    "lcp": 280,
+    "lcp": 380,
     "ax": {},
     "dz": {
      "D1": [
@@ -3152,9 +3209,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 80,
+    "inp": 96,
     "cls": 0.004,
-    "lcp": 292,
+    "lcp": 332,
     "ax": {},
     "dz": {
      "D2": [
@@ -3190,7 +3247,7 @@
     "klm": 5.3,
     "inp": 80,
     "cls": 0.003,
-    "lcp": 280,
+    "lcp": 336,
     "ax": {},
     "dz": {
      "D2": [

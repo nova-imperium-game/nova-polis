@@ -1,0 +1,154 @@
+/* ====== jsPfadmenu: Klickgrenze, höchstens 4 Klicks je Aktion (Peter, 2026-12-10)
+   Menü, Übersicht, Detailansicht, Aktion. Dafür:
+   1. Das Menü zeigt die Reiter jedes Fensters, als Reiter markiert, und springt direkt hinein (Peter).
+   2. Einzelne Reiter lassen sich ins Menü heften, unter „Mein Menü“ (Peter).
+   3. Die erste Seite von Gilde und Hof zeigt die Zeilen der Reiter direkt: Rufe der Gilde, Gesetze (Peter: Übersicht zeigt Detailzeilen).
+   4. Neue Übersicht „Ziele“: bekannte fremde Welten mit Angreifen, Belagern, Ausspähen (Peter).
+   5. Eine Zeile unter „Berichte“ im Band öffnet sofort das Berichtsfenster (Peter: Berichte im eigenen Fenster). */
+
+/* --- 1. Reiter je Fenster, wie sie die Fenster selbst zeigen [V] --- */
+const MTABS = {
+  missionen: [["offen", "Offen"], ["folgen", "Folgen"], ["fertig", "Abgeschlossen"]],
+  inventar: [["dinge", "Gegenstände"], ["plan", "Baupläne"]],
+  verband: [["lobby", "Lobby"], ["browse", "Verbände durchstöbern"]],
+  landkrieg: [["feldzug", "Bodenkrieg"], ["truppen", "Truppen-Baukasten"], ["regeln", "Regeln"]],
+  tabellen: [["welten", "Welten"], ["rohstoffe", "Rohstoffe"], ["flotten", "Flotten"], ["haeuser", "Häuser"], ["forschung", "Forschung"]],
+  politik: [["lage", "Lage"], ["gesetz", "Gesetze"], ["welten", "Welten"], ["thron", "Thronfolge"], ["volk", "Völker"], ["haus", "Haus"], ["rat", "Berater"], ["intr", "Intrigen"], ["lehen", "Lehen"], ["sektor", "Sektoren"], ["haeuser", "Häuser"]],
+  reich: [["lage", "Überblick"], ["meld", "Meldungen"], ["sekt", "Sektoren"]],
+  handel: [["routen", "Routen"], ["markt", "Märkte"]],
+  waren: [["bedarf", "Einwohner und Stände"], ["ketten", "Warenketten"], ["werk", "Werkstätten"], ["linien", "Konvois und Geleit"]],
+  gilde: [["ueber", "Übersicht"], ["pol", "Politik"], ["gmis", "Missionen"], ["mit", "Mitglieder"], ["raenge", "Ränge und Rechte"], ["bew", "Bewerbungen"], ["chat", "Chat"], ["log", "Protokoll"], ["alle", "Alle Gilden"]],
+  soziales: [["freunde", "Freunde"], ["gilde", "Gilde"], ["nachrichten", "Nachrichten"]],
+  konto: [["ton", "Ton"], ["anzeige", "Anzeige und Karte"], ["login", "Anmeldung"], ["push", "Meldungen"], ["spiel", "Spiel"], ["akt", "Aktivität"], ["hilfe", "Hilfe und Konto"]],
+  admin: [["uni", "Universum"], ["players", "Spieler"], ["events", "Ereignisprotokoll"], ["orders", "Aufträge"], ["errors", "Fehler"], ["reports", "Gemeldete Nachrichten"], ["inv", "Einladungen"], ["auto", "Automatisierung"], ["multi", "Mehrfachkonten"], ["ann", "Servernachricht"]],
+};
+const mtName = (k, t) => { const L = MTABS[k] || [], x = L.find((y) => y[0] === t); return x ? x[1] : t };
+const mwName = (k) => { const m = typeof MENU === "undefined" ? null : MENU.find((x) => x[0] === k); return m ? m[2].replace(/ \(.*\)/, "") : k };
+NV.mpin = (() => { try { return JSON.parse(localStorage.getItem("np-mpin") || "[]") } catch (e) { return [] } })();
+NV.mpinEdit = false;
+const mpinSave = () => { try { localStorage.setItem("np-mpin", JSON.stringify(NV.mpin)) } catch (e) {} };
+const mtBtn = (k, t, own) => {
+  const on = NV.mpin.includes(k + ":" + t), ed = NV.mpinEdit;
+  return `<button class="mtab ${on ? "pin" : ""}" data-mtab="${k}:${t}" ${ed ? `aria-pressed="${on}"` : ""} ${tip((own ? mwName(k) + ": " : "Reiter ") + mtName(k, t), ed ? (on ? "Aus „Mein Menü“ nehmen" : "In „Mein Menü“ heften") : "Öffnet " + mwName(k) + " gleich in diesem Reiter")}>${own ? `<span class="mtw">${esc(mwName(k))}</span> ` : ""}${esc(mtName(k, t))}${ed ? ic(on ? "check" : "pin") : ""}</button>`;
+};
+const mtRow = (k) => (MTABS[k] && MTABS[k].length > 1 ? `<div class="mtabs" role="group" aria-label="Reiter von ${esc(mwName(k))}">${MTABS[k].map(([t]) => mtBtn(k, t)).join("")}</div>` : "");
+const mpinCol = () => `<div class="mcol mpin"><h4>MEIN MENÜ</h4>${NV.mpin.length ? `<div class="mtabs own">${NV.mpin.map((x) => { const [k, t] = x.split(":"); return mtBtn(k, t, 1) }).join("")}</div>` : `<p class="note">Heft dir Reiter hierher, die du oft brauchst.</p>`}<button class="btn small" data-mpedit aria-pressed="${NV.mpinEdit}">${ic(NV.mpinEdit ? "check" : "pin")}${NV.mpinEdit ? "Fertig" : "Menü anpassen"}</button>${NV.mpinEdit ? `<p class="note">Tippe einen Reiter an, um ihn anzuheften oder abzunehmen.</p>` : ""}</div>`;
+function mtDecor(root) {
+  if (!root) return;
+  root.querySelectorAll("[data-menu]").forEach((b) => {
+    const k = b.dataset.menu, n = b.nextElementSibling;
+    if (n && n.classList && n.classList.contains("mtabs")) n.remove();
+    const h = mtRow(k);
+    if (h) b.insertAdjacentHTML("afterend", h);
+  });
+}
+{
+  const _rm = renderMenu;
+  renderMenu = function () {
+    _rm();
+    const d = $("#menu-d");
+    if (!d) return;
+    mtDecor(d);
+    const old = d.querySelector(".mpin");
+    if (old) old.remove();
+    d.insertAdjacentHTML("afterbegin", mpinCol());
+  };
+}
+{
+  const _p = renderPview;
+  renderPview = function () {
+    _p();
+    const el = $("#pview");
+    if (!el || !mobile() || !el.querySelector(".mrow[data-menu]")) return;
+    mtDecor(el);
+    if (!el.querySelector(".mpin")) el.insertAdjacentHTML("afterbegin", mpinCol().replace('class="mcol mpin"', 'class="mgrp mpin"').replace("<h4>MEIN MENÜ</h4>", '<h3 class="sec">MEIN MENÜ</h3>'));
+  };
+}
+function mtGo(k, t) {
+  const d = $("#menu-d");
+  if (d) d.classList.remove("on");
+  const mb = $("#menu-b");
+  if (mb) mb.setAttribute("aria-expanded", "false");
+  if (k === "soziales" && typeof socOpen === "function") { if (mobile()) { S.ptab = "karte"; renderPview(); renderTabbar() } socOpen(t); return }
+  if (typeof menuGo === "function") menuGo(k);
+  const w = S.wins.filter((x) => x.type === k).pop();
+  if (w) { w.tab = t; w.min = false; fillWin(w); focusWin(w); renderWins() }
+}
+const mpinRedraw = () => { renderMenu(); if (mobile() && S.ptab && S.ptab !== "karte") renderPview() };
+document.addEventListener("click", (ev) => {
+  const e = ev.target.closest && ev.target.closest("[data-mtab],[data-mpedit]");
+  if (!e) return;
+  ev.stopPropagation(); ev.preventDefault();
+  if (e.hasAttribute("data-mpedit")) { NV.mpinEdit = !NV.mpinEdit; mpinRedraw(); const n = document.querySelector("[data-mpedit]"); if (n) n.focus(); return }
+  const [k, t] = e.dataset.mtab.split(":");
+  if (NV.mpinEdit) {
+    const id = k + ":" + t, i = NV.mpin.indexOf(id);
+    if (i >= 0) NV.mpin.splice(i, 1); else NV.mpin.push(id);
+    mpinSave(); mpinRedraw();
+    const n = document.querySelector(`[data-mtab="${id}"]`); if (n) n.focus();
+    toast(i >= 0 ? mtName(k, t) + " aus „Mein Menü“ genommen." : mtName(k, t) + " in „Mein Menü“ geheftet.");
+    return;
+  }
+  mtGo(k, t);
+}, true);
+{
+  const st = document.createElement("style");
+  st.textContent = `.mtabs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px 34px}.mtabs.own{margin:4px 0 8px}
+.mtabs button.mtab,.drop .mtabs button.mtab{display:inline-flex;width:auto;min-height:24px;padding:2px 8px;font-size:13px;line-height:18px;border:1px solid rgba(212,165,55,.35);border-left:3px solid rgba(212,165,55,.7);border-radius:4px;background:rgba(0,0,0,.25);color:inherit;cursor:pointer;align-items:center;gap:4px;text-align:left}
+.mtab:hover,.mtab:focus-visible{border-color:var(--gold-hi,#f3d36b);outline:none}.mtab.pin{border-left-color:var(--gold-hi,#f3d36b)}.mtab .ic{width:12px;height:12px}.mtab .mtw{opacity:.75}
+.mpin .note{margin:4px 0 8px}#pview .mtabs{margin-left:12px}
+@media (max-width:760px){.mtabs button.mtab{min-height:44px;padding:4px 12px}}`;
+  document.head.appendChild(st);
+}
+
+/* --- 3. Übersicht zeigt Detailzeilen direkt --- */
+{
+  const _wb = winBody;
+  winBody = function (w) {
+    if (w.type === "ziele") return zlBody(w);
+    let h = _wb(w);
+    if (typeof h !== "string") return h;
+    if (w.type === "politik" && (!w.tab || w.tab === "lage") && typeof LAWS !== "undefined") {
+      const rows = Object.keys(LAWS).map((k, i) => `<div class="drow"><span><b>${esc(LAWS[k].n)}</b> <span class="note">${esc(LAWS[k].o[PO.law[k]] || "")}</span></span><button class="btn small ${i ? "" : "primary"}" data-n="dtopen" data-a="gz:${k}" ${tip("Gesetz " + LAWS[k].n, "Öffnet das Gesetz: was es bringt, wie jede Welt, der Rat und die Berater es aufnehmen.")}>Öffnen</button></div>`).join("");
+      const sec = `<h3 class="sec">GESETZE</h3>${rows}`;
+      const i = h.indexOf('<h3 class="sec">DEIN REICH');
+      h = i >= 0 ? h.slice(0, i) + sec + h.slice(i) : h + sec;
+    }
+    if (w.type === "gilde" && (!w.tab || w.tab === "ueber") && typeof gpCalls === "function" && !(typeof GI !== "undefined" && GI.out)) {
+      const C = gpCalls(), A = NV.gp && NV.gp.ans ? NV.gp.ans : {};
+      const open = C.filter((c) => !A[c.id]);
+      const sec = `<h3 class="sec">RUFE AN DICH</h3>` + (C.length ? C.map((c, i) => `<div class="drow"><span><b>${ic("flag")} ${c.t}</b> <span class="note">Gerufen von ${esc(gpN(c.by))}. ${A[c.id] ? (A[c.id] === "nein" ? "Abgesagt." : "Zugesagt.") : "Erbeten: " + c.ask}</span></span><button class="btn small ${c === open[0] ? "primary" : ""}" data-n="dtopen" data-a="ruf:${c.id}">Öffnen</button></div>`).join("") : `<p class="note">Gerade ruft niemand.</p>`);
+      const m = /<div class="tabsw ntabs">[\s\S]*?<\/div>/.exec(h);
+      if (m) { const j = m.index + m[0].length; h = h.slice(0, j) + sec + h.slice(j) } else h = sec + h;
+    }
+    return h;
+  };
+}
+
+/* --- 4. Übersicht „Ziele“: bekannte fremde Welten --- */
+WT.ziele = { ic: "target", w: 760, h: 560, title: () => "Ziele" };
+/* MENU entsteht erst im letzten Teil (jsD): Eintrag nach dem Aufbau anhängen */
+setTimeout(() => { if (!MENU.some((m) => m[0] === "ziele")) MENU.push(["ziele", "target", "Ziele"]); renderMenu() }, 0);
+if (typeof MDESC !== "undefined") MDESC.ziele = "Bekannte fremde Welten: angreifen, belagern, ausspähen";
+{ const g = MGRP.find((x) => x[0] === "FLOTTE UND WEGE"); if (g && !g[1].includes("ziele")) g[1].unshift("ziele") }
+/* Einfluss und Korridore unter Reich (Peter, 2026-12-10) */
+{ const g = MGRP.find((x) => x[0] === "REICH"); if (g && !g[1].includes("einfluss")) g[1].push("einfluss") }
+if (typeof MDESC !== "undefined") MDESC.einfluss = MDESC.einfluss || "Anteile je System, Schwellen und Vorteile, Korridore";
+const zlList = () => Object.values(PLID).filter((p) => p.grp === "enemy" || (p.grp === "other" && REPORT_AGE(p) !== null));
+function zlBody(w) {
+  const A = act(), fr = refOf(A.ref), L = zlList().map((p) => { const to = { g: p.g, s: p.s, p: p.p }, tm = (600 + dist(fr, to) * 0.9) * (typeof efF === "function" ? efF(to) : 1), ag = REPORT_AGE(p); return { p, tm, ag } }).sort((a, b) => (a.p.grp === "enemy" ? 0 : 1) - (b.p.grp === "enemy" ? 0 : 1) || a.tm - b.tm);
+  if (!L.length) return `<p class="note">Du kennst noch keine fremde Welt. Späh eine Welt auf der Karte aus, dann steht sie hier.</p>`;
+  return `<p class="note" style="margin-top:0">Fremde Welten, die du kennst: Feinde zuerst, dann Welten mit Bericht. Flugzeit ab ${esc(A.name)}.</p><table class="ntab zl"><thead><tr><th>Welt</th><th>Besitzer</th><th>Bericht</th><th>Flug</th><th></th></tr></thead><tbody>${L.map(({ p, tm, ag }, i) => `<tr><td><b>${esc(p.name)}</b> <span class="note">[${p.id}]</span></td><td>${esc(p.ownerName || "")}</td><td>${ag === null ? "keiner" : "vor " + ag + " h"}</td><td>${fmt(tm)}</td><td class="zla"><button class="btn small ${i ? "" : "primary"}" data-n="z45att" data-a="${p.id}">Angreifen</button><button class="btn small" data-n="zlbel" data-a="${p.id}">Belagern</button><button class="btn small" data-n="z45spy" data-a="${p.id}">Ausspähen</button></td></tr>`).join("")}</tbody></table>`;
+}
+NACT.zlbel = (id) => { if (typeof sgPrep === "function") { sgPrep(id); openWin("siege", {}) } };
+if (typeof NTIP !== "undefined") Object.assign(NTIP, { zlbel: ["Belagern", "Bereitet die Belagerung dieser Welt vor: Landeinheiten, Transport, Nachschub."] });
+{ const st = document.createElement("style"); st.textContent = ".zl td{vertical-align:middle}.zla{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}"; document.head.appendChild(st) }
+
+/* --- 5. Bericht aus dem Band: Zeile öffnet sofort das Fenster --- */
+window.addEventListener("click", (ev) => {
+  const t = ev.target.closest && ev.target.closest("#lage .te[data-ev]");
+  if (!t || !t.dataset.ev || t.dataset.ev.indexOf("report:") !== 0) return;
+  ev.stopPropagation(); ev.preventDefault();
+  doOpen(t.dataset.ev);
+  if (mobile()) { S.sheetUp = false; renderLage() }
+}, true);
