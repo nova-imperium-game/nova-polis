@@ -116,7 +116,7 @@ renderTabbar=function(){const tb=$('#tabbar');if(!tb)return;const D=S.wins.filte
 setTimeout(()=>{{const b=$("#brand");if(b){b.onclick=null;b.onkeydown=null}}let s=null;try{s=JSON.parse(localStorage.getItem('nova-v3m-dock')||'null')}catch(e){}
  if(s&&s.l){P6.l=Object.assign(P6.l,s.l);P6.r=Object.assign(P6.r,s.r||{})}const o={l:s&&s.l?s.l.open!==false:false,r:s&&s.r?s.r.open!==false:true};
  const L=s&&Array.isArray(s.wins)?s.wins:mobile()?[]:[{type:'welten',d:{},side:'l'}];L.forEach(k=>{try{const w=openWin(k.type,k.d||{});if(w){w.dh=k.dh||1;p6dock(w,k.side,true)}}catch(e){}});
- P6.l.open=o.l;P6.r.open=o.r;if(p6tab()&&o.l&&o.r)P6.r.open=false;p6render();if(mobile())renderTabbar()},0);
+ P6.l.open=o.l;P6.r.open=o.r;if(p6tab()&&o.l&&o.r)P6.r.open=false;p6save();p6render();if(mobile())renderTabbar()},0);
 matchMedia('(max-width:760px)').addEventListener('change',()=>{p6render();renderWins()});
 {const st=document.createElement('style');st.textContent=`
 #strip,#lex,#minrow{display:none!important}

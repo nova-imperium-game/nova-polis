@@ -1,0 +1,31 @@
+/* ====== jsP6welt: Welten im Menü (Peter, 2026-12-10)
+   Klickwege zählen über das Menü, Docks und Weltenliste sind nur Abkürzungen. Damit Bauen auf einer Welt in zwei Klicks erreichbar ist,
+   hat das Menü (Rechner und Handy gleich) oben eine Spalte „Welten“: die aktive Welt und Welten mit Meldung, höchstens vier, je mit
+   „Bauen“ und „Schiffsbau“; hat die Welt eine Meldung (Energie fehlt, Lager läuft voll), steht sie als dritter Knopf in der Zeile.
+   Alle übrigen Welten liegen unter „Alle Welten“ (Weltenliste). Werte [V]. */
+const P6WMAX=4;
+function p6wAlert(w){try{if(typeof z45En==='function'){const E=z45En(w);if(E.en>0&&E.en<E.use)return{t:'Energie fehlt',s:'Energie '+nf(E.en)+' von '+nf(E.use)+': die Förderer fördern weniger.',tab:'ueber'}}}catch(e){}
+ const full=RES.filter(r=>w.cap&&w.cap[r.k]&&w.res[r.k]/w.cap[r.k]>=.9);if(full.length)return{t:'Lager voll',s:'Lager läuft voll: '+full.map(r=>r.n).join(', ')+' über 90 %.',tab:'ueber'};
+ if(w.id==='nox'&&typeof ATT!=='undefined'&&ATT.on)return{t:'Angriff',s:'Eine Feindflotte ist im Anflug.',tab:'abwehr'};return null}
+function p6wList(){const A=WORLDS.filter(w=>w.id===S.active),R=WORLDS.filter(w=>w.id!==S.active&&p6wAlert(w));return A.concat(R).slice(0,P6WMAX)}
+function p6wHtml(phone){const L=p6wList();if(!L.length)return'';
+ const row=w=>{const a=p6wAlert(w);return `<div class="p6wr"><span class="p6wn"><span class="p6pl">${planetHtml(w.pl.type,22)}</span><b>${esc(w.name)}</b>${w.id===S.active?'<small>aktiv</small>':''}</span><button class="btn small" data-n="p6wgo" data-a="${w.id}:bauen" aria-label="${esc(w.name)}: Bauen">${ic('hammer')}Bauen</button><button class="btn small" data-n="p6wgo" data-a="${w.id}:werft" aria-label="${esc(w.name)}: Schiffsbau">${ic('fleet')}Schiffsbau</button>${a?`<button class="btn small p6wa" data-n="p6wgo" data-a="${w.id}:${a.tab}" aria-label="${esc(w.name)}: ${a.t}" ${tip(a.t,a.s)}>${ic('warn')}${a.t}</button>`:''}</div>`};
+ const more=WORLDS.length>L.length?`<button class="mrow" data-menu="welten">${ic('planet')}<span>Alle Welten (${WORLDS.length})</span>${ic('chev-r')}</button>`:'';
+ return phone?`<div class="mgrp p6wm"><h3 class="sec">WELTEN</h3>${L.map(row).join('')}${more}</div>`:`<div class="mcol p6wm"><h4>WELTEN</h4>${L.map(row).join('')}${more}</div>`}
+NACT.p6wgo=a=>{const [id,tab]=String(a).split(':');const d=$('#menu-d');if(d)d.classList.remove('on');const mb=$('#menu-b');if(mb)mb.setAttribute('aria-expanded','false');doOpen('world:'+id+':'+tab)};
+{const _rm=renderMenu;renderMenu=function(){_rm.apply(this,arguments);const d=$('#menu-d');if(!d)return;const o=d.querySelector('.p6wm');if(o)o.remove();const h=p6wHtml(false);if(!h)return;const p=d.querySelector('.mpin');if(p)p.insertAdjacentHTML('afterend',h);else d.insertAdjacentHTML('afterbegin',h)}}
+{const _p=renderPview;renderPview=function(){const r=_p.apply(this,arguments);const el=$('#pview');if(!el||!mobile()||S.ptab!=='menue'||el.querySelector('.p6wm'))return r;const h=p6wHtml(true);if(!h)return r;const p=el.querySelector('.mpin');if(p)p.insertAdjacentHTML('afterend',h);else{const m=el.querySelector('.p6minp');if(m)m.insertAdjacentHTML('afterend',h);else el.insertAdjacentHTML('afterbegin',h)}return r}}
+/* Die Spalte frisch halten, wenn das Menü aufgeht (Welt gewechselt, Lager gefüllt) */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#menu-b'))renderMenu()},true);
+ARTS.push(['Welten im Menü','Oben im Menü stehen die aktive Welt und Welten mit Meldung, je mit „Bauen“ und „Schiffsbau“, bei einer Meldung auch ihr Knopf (etwa „Energie fehlt“). So bist du in zwei Klicks am Bauplatz. Alle übrigen Welten findest du unter „Alle Welten“.']);
+{const st=document.createElement('style');st.textContent=`
+.p6wm .p6wr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center;margin-bottom:12px}
+.mcol.p6wm{grid-column:span 2}
+.p6wm .p6wr .btn{width:100%;min-width:0;min-height:34px;justify-content:center;gap:6px;padding:4px 6px;font-size:12px;letter-spacing:.04em;border:1px solid rgba(212,165,55,.7)!important;background:linear-gradient(#2a1d13,#150f0b)!important;color:#e8dcc0;display:inline-flex;align-items:center;white-space:nowrap}
+.p6wm .p6wr .btn .ic{width:14px;height:14px;flex:none}
+.p6wm .p6wn{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:flex-start;min-width:0}
+.p6wm .p6pl{flex:none;width:22px;height:22px;display:grid;place-items:center;overflow:visible}
+.p6wm .p6wn b{font-family:var(--head);letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.p6wm .p6wn small{color:var(--gold);font-size:12px}
+.p6wm .p6wr .p6wa{color:#ffb4a4;border-color:#c0422f!important}
+@media(max-width:760px){.p6wm .p6wr{grid-template-columns:1fr 1fr}.p6wm .p6wr .btn{min-height:44px}}
+`;document.head.appendChild(st)}
