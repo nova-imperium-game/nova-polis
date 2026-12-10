@@ -55,12 +55,12 @@ Everything below this line is a report of the study thread **[V]**.
 
 | Measure | Value | Run |
 |---|---|---|
-| Scenario measure | 85.7 of 100 over 74 scenarios, 0 under 60 (with `ordal` and the measure moving the pointer off a tooltip before each click) | 2026-12-10, Ordal |
+| Scenario measure | 85.9 of 100 over 75 scenarios, 0 under 60 (with `ordal`, `ordal-preis` and the measure moving the pointer off a tooltip before each click) | 2026-12-10, Ordal |
 | Success, efficiency, lostness | 100 %, 0.90, 0.37; 0 dead ends; clicks and ideal clicks per scenario in `studie-v3/metrik/stand-szenarien.json` | same run |
 | Time by keystroke model | 6.2 s per scenario | same run |
 | Loading and reaction | LCP p95 3940 ms, INP p95 208 ms, CLS 0.013 | same run |
 | Overview questions | 88.7 over 11 questions, 1.5 places on average | 2026-12-10 |
-| Requirement coverage | 71 of 89 sections covered, 18 exempt with a reason, 0 open; 85 scenarios and questions, none without a requirement; `abdeckung.js --streng` passes | 2026-12-10 |
+| Requirement coverage | 71 of 89 sections covered, 18 exempt with a reason, 0 open; 86 scenarios and questions, none without a requirement; `abdeckung.js --streng` passes | 2026-12-10 |
 | Design rules | 43 views, places per rule in the design system page | current |
 | Opacity over zoom | 6 of 6 layers pass | current |
 | Interplay | 42 of 42 couplings hold; 1 gap left (L11, council loyalty on output); L01 to L10 closed or found (#39) | 2026-12-10 |

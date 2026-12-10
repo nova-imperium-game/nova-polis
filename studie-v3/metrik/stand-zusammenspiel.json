@@ -637,7 +637,7 @@
   "art": "soll",
   "t": "Im Aufstand fließt kein Richtquarz, die Brücke zwischen den Galaxien verliert ihre Ausrichtung",
   "ok": true,
-  "wert": "Lage 2, Ausrichtung 100 auf 75"
+  "wert": "Lage 2, Ausrichtung 75 auf 50"
  },
  {
   "id": "Z55",
@@ -681,13 +681,23 @@
  },
  {
   "id": "Z59",
-  "von": "Richtquarz",
+  "von": "Preis (Ordal)",
   "nach": "Sprungtore",
   "req": "S89",
   "art": "soll",
-  "t": "Ein Tor zwischen Galaxien lässt sich nur mit Richtquarz in Auftrag geben",
+  "t": "Ohne Vertrag mit der Gilde fließt kein Richtquarz; ein angenommener Preis bringt Adamant und hält die Brücke",
   "ok": true,
-  "wert": "ohne: Phase -1, mit: Phase 0"
+  "wert": "ohne Vertrag 55, mit Vertrag 80, Adamant +120000"
+ },
+ {
+  "id": "Z60",
+  "von": "Handel (Ordal)",
+  "nach": "Beziehungen",
+  "req": "S89",
+  "art": "soll",
+  "t": "Wer Richtquarz an Kaltmark verkauft, damit es ihn hortet, verliert Ansehen bei der Raumfahrergilde",
+  "ok": true,
+  "wert": "Gilde 61 auf 57"
  },
  {
   "id": "L11",

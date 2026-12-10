@@ -155,5 +155,7 @@ module.exports=[
 {id:'herrschersitz',req:['S85'],ideal:3,t:'Herrschersitz auf eine andere Welt verlegen',st:12,steps:[{win:'politik'},{c:'^WELTEN$',in:W,w:900}],surf:W,
  fx:[['Bonus heute',/Herrschersitz: \+\d+ Stimmung/],['Kosten',/Kostet [\d.]+ Adamant und [\d.]+ Psikristall/],['Folge für beide Welten',/\+\d+ Stimmung, Aurelia −\d+/],['Sperrfrist',/\d+ Wochen gesperrt/],['Bezahlbar',/reicht|zu wenig|hast du|vorhanden/i],['Unter Besatzung',/Besatz|besetzt/i]],act:/^HERRSCHERSITZ HIERHER VERLEGEN$/},
 {id:'ordal',req:['S89'],ideal:2,t:'Ordal besetzen: wer die einzige Quelle von Richtquarz hält und was daraus folgt',st:12,steps:[{win:'ord'}],surf:W,
- fx:[['Herr der Welt',/Herr der Welt/],['Unruhe',/\d+ von 100 · [+−-]?\d+ je Woche/],['Folge der Besetzung',/Unruhe \+15/],['Tore zwischen Galaxien',/Ausrichtung \d+ von 100/],['Dunkle Materie',/Dunkle-Materie-Strom|Am Strom liegen/]],act:/^Besetzen$/i},
+ fx:[['Herr der Welt',/Herr der Welt/],['Unruhe',/\d+ von 100 · [+−-]?\d+ je Woche/],['Folge der Besetzung',/Unruhe \+15/],['Wer ihn verwenden kann',/Nur Raumfahrer/],['Preis',/Adamant je Einheit/]],act:/^Besetzen$/i},
+{id:'ordal-preis',req:['S89'],ideal:2,t:'Den Preis für Richtquarz mit der Raumfahrergilde aushandeln',st:12,steps:[{prep:"window.__sys.ordS().own='du'",w:300},{win:'ord'}],surf:W,
+ fx:[['Gerechter Preis der Gilde',/hält [\d.]+ Adamant je Einheit für gerecht/],['Stand des Vertrags',/kein Vertrag|Vertrag:|Gegenangebot/],['Folge ohne Vertrag',/verdienst du nichts/],['Andere Käufer',/Freien Lotsen/],['Folge für das Ansehen',/Raumfahrergilde −\d/],['Lager',/Dein Lager/]],act:/^32\.000$/},
 ];

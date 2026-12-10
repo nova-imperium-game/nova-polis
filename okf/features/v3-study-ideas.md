@@ -2651,10 +2651,27 @@ well-known novel, but original: no names, terms or look taken from it.
   themselves where and how galaxies are connected.
 * **[E]** (owner, 2026-12-10) Names: the world is Ordal, a glass world of
   miners (no desert, no natives); the resource is Richtquarz.
+* **[E]** (owner, 2026-12-10) The window of Ordal showed too much. Ordal
+  delivers a resource that is traded. If Ordal does not belong to a member
+  of the guild of navigators, they must buy it like everyone else, but
+  only they have a use for it; owner and guild must find a fair price.
+  All players have an interest that the guild gets it, because it places
+  the jump gates. Houses that act against the guild can keep the price
+  high artificially or found a guild of navigators themselves, but must
+  first raise the means.
+* **[E]** (owner, 2026-12-10, choosing the assistant's recommendations)
+  The price is negotiated: the owner names a price, the guild accepts or
+  counters; without a deal nothing flows. Others may buy, hoard and
+  resell Richtquarz but cannot use it. Any player commissions a gate
+  between galaxies; the guild obtains the Richtquarz itself and prices it
+  in. Player realms and the houses led by the game buy on the same market.
+  Several guilds of navigators can exist and compete.
 * **[V]** Built in the study (`studie-v3/quellen/jsP7ordal.txt`): Ordal
   on the map of galaxy 3, known from Astronomie 5, clickable, with a
   window „Ordal und Richtquarz“ under „Flotte und Wege“ next to
-  „Sprungtore“. Who holds it sets mining to gentle, usual or hard
+  „Sprungtore“. The window holds the world, mining, trade and the
+  uprising only; the bridge between galaxies and the dark matter stand in
+  „Sprungtore“, the course of events in the chronicle and the reports. Who holds it sets mining to gentle, usual or hard
   (4, 10, 18 units a week; 20,000 Adamant a unit times 1, 1.6, 2.8;
   every week of hard mining adds 5 % „Raubbau“ to the price, gentle
   mining takes it back). Unrest of the miners changes by −4, +1, +6 a
@@ -2674,13 +2691,22 @@ well-known novel, but original: no names, terms or look taken from it.
   sixth house led by the game; every own world under mood 50 gets −10
   („Aufstandswelle von Ordal“); the bund sells Richtquarz only to a
   realm it likes (standing 50 or more).
+* **[V]** Trade: the guild names what it holds fair (25,000 Adamant a
+  unit, more when its bridge already loses alignment). The owner picks a
+  price (20,000, 25,000, 32,000 or 40,000): at or under the fair price the
+  guild accepts and a contract delivers 6 a week; up to 1.6 times it
+  counters at 1.1 times fair; above it refuses. Other buyers for 10 units:
+  the „Freie Lotsen“, a second guild of navigators (95 % of fair, guild
+  −2), and Kaltmark, which hoards to keep the price high (40,000, guild
+  −4, Kaltmark +4). A free colony sells to the guild at the fair price.
 * **[V]** The guild's bridge to the second galaxy needs 6 Richtquarz a
   week. Without supply it loses 25 points of alignment a week; at 0 it
-  is out of alignment and fleets cruise again. Ordering a new gate
-  between galaxies (target 2:11 in „Sprungtore“) needs 40 Richtquarz.
+  is out of alignment and fleets cruise again. Any player orders a new
+  gate between galaxies (target 2:11 in „Sprungtore“); the guild brings
+  the Richtquarz and prices it in.
   The dark matter stream loses 3 units a week; at 0 it collapses, carries
   no route and leaves 1 a week.
 * **[V]** Unrest and uprising stand in the band („Was dich braucht“); a
-  decision and the victory are facts in the chronicle. Tests Z53 to Z59
+  decision and the victory are facts in the chronicle. Tests Z53 to Z60
   in `metrik/zusammenspiel.js`, scenario `ordal`.
 * **[U]** Open, for the owner: see open point O49.
