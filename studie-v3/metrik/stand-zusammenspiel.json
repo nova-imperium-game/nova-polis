@@ -97,7 +97,7 @@
   "art": "soll",
   "t": "Ein Leuchtfeuer kostet Rohstoffe der aktiven Welt und hebt den Einfluss dahinter",
   "ok": true,
-  "wert": "Psikristall 96401.3 auf 36401.3, 1:22 10 auf 46 %"
+  "wert": "Psikristall 96402.21 auf 36402.21000000001, 1:22 10 auf 46 %"
  },
  {
   "id": "Z11",
@@ -277,7 +277,7 @@
   "art": "soll",
   "t": "Die ersten zwei Gesetze nimmt der Rat hin, ab dem dritten sinkt die Treue jedes Ratssitzes",
   "ok": true,
-  "wert": "62/78/46/71/66 · 62/78/46/71/66 · 59/76/41/68/63"
+  "wert": "62/78/46/71/66 · 62/78/46/71/66 · 58/76/41/68/62"
  },
  {
   "id": "Z29",
@@ -318,6 +318,66 @@
   "t": "Was die Entscheidung vorher zeigt, tritt genau so ein (Haltung, Treue, Ständerat)",
   "ok": true,
   "wert": "vorhergesagt 34/21, eingetreten 34/21"
+ },
+ {
+  "id": "Z33",
+  "von": "Wesen",
+  "nach": "Rat",
+  "req": "S87",
+  "art": "soll",
+  "t": "Das Wesen wirkt mit: der gründliche Kämmerer verliert mehr Treue als der loyale Marschall",
+  "ok": true,
+  "wert": "Kämmerer −4, Marschall −2"
+ },
+ {
+  "id": "Z34",
+  "von": "Verwaltungsgesetze",
+  "nach": "Gesetzesflut",
+  "req": "S87",
+  "art": "soll",
+  "t": "Ein Verwaltungsgesetz zählt wie jedes Gesetz: das dritte kostet Haltung",
+  "ok": true,
+  "wert": "Gesetze 3, Haltung 36/18 auf 34/13"
+ },
+ {
+  "id": "Z35",
+  "von": "Rat (Treue)",
+  "nach": "Gesetze",
+  "req": "S87",
+  "art": "soll",
+  "t": "Unter 30 Treue blockiert ein Sitz die Gesetze seines Bereichs: der Kämmerer lässt keine Steuern durch",
+  "ok": true,
+  "wert": "Steuern 1 auf 1, Wehrpflicht 0 auf 1"
+ },
+ {
+  "id": "Z36",
+  "von": "Rat (Treue)",
+  "nach": "Förderung",
+  "req": "S87",
+  "art": "soll",
+  "t": "Unter 15 Treue fällt ein Sitz ab: der Kämmerer geht, die Förderung sinkt um 20 %, neu besetzen hebt das auf",
+  "ok": true,
+  "wert": "Sitz weg, Rate 1.68 auf 1.34, neu besetzt 1.68"
+ },
+ {
+  "id": "Z37",
+  "von": "Rat (Treue)",
+  "nach": "Stimmung",
+  "req": "S87",
+  "art": "soll",
+  "t": "Eine ehrgeizige Ratsherrin rebelliert statt zu gehen: jede Welt verliert Stimmung",
+  "ok": true,
+  "wert": "Sitz aufstand, Stimmung 80/81/64/75/38 auf 79/51/32/52/17"
+ },
+ {
+  "id": "Z38",
+  "von": "Zeit",
+  "nach": "Rat (Treue)",
+  "req": "S87",
+  "art": "soll",
+  "t": "Jede Woche gewinnt ein Sitz 2 Treue zurück, höchstens bis zum Anfangswert",
+  "ok": true,
+  "wert": "Treue 59 auf 61 auf 62"
  },
  {
   "id": "L01",
@@ -424,9 +484,9 @@
   "von": "Rat (Treue)",
   "nach": "Förderung",
   "req": "S87",
-  "art": "luecke",
-  "t": "Ein Ratssitz mit wenig Treue führt seine Systeme schlechter (die Treue hat sonst keine Folge)",
-  "ok": false,
-  "wert": "Treue wird nur gezeigt"
+  "art": "soll",
+  "t": "Fällt die Treue des Kämmerers unter 50, sinkt die Förderung jeder Welt um 10 %",
+  "ok": true,
+  "wert": "Rate 1.68 auf 1.51"
  }
 ]
