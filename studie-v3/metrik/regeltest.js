@@ -31,6 +31,7 @@ const REGELN = {
   D19: 'Bewegung',
   D23: 'Name, Rolle, Wert',
   D24: 'Abgeschnittener Text',
+  D26: 'Kartenfeld',
 };
 
 // Messwerte (px, Verhältnisse, Prozente, Spielzahlen) schwanken mit kleinen Layoutänderungen;
