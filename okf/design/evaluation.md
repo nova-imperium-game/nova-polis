@@ -175,3 +175,19 @@ Open **[U]**, not fixed in this pass:
   slider or the model.
 * **W12** Not checked by a person: D7 in context, D22 states one by one,
   focus order against reading order, screen reader use.
+
+Found by the owner after the walk-through (2026-12-10) and fixed:
+
+* **W13** World window, „Vorräte“: the rate „+…/h“ wrapped to its own
+  line when the column was narrow, so the bars stood at different
+  heights. Now name and stock on top, bar with the rate beside it below.
+* **W14** Section headings stuck to the button above them („Flotte
+  senden“ in the world window, the study buttons in „Reichsverwaltung“).
+  New rule D30; every `.sec` after other content gets 16 pixels above.
+* **W15** A maximised window lay under the rail of the left dock; it now
+  starts right of the docks.
+
+Why the walk-through missed W13 and W14: the measured rules looked at
+buttons only, not at text rows and headings, and on contact sheets a
+gap of a few pixels is not visible.
+
