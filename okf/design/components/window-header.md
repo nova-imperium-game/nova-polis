@@ -17,7 +17,7 @@ Title of a window and its window buttons.
 
 ## In the study today (2026-12-09)
 
-`.ph` with icon, `h2` and `.wbtns`: help (?), full screen, pin, minimise, close, all unclassed 30 × 30 buttons with a 2 px gap; on the phone 44 × 44. Since 2026-12-10 on the phone (up to 760 pixels): the title wraps to at most two lines, and pin and minimise sit in a menu „Weitere Fensteraktionen“ (⋯, `role=menu`, Escape closes) next to help and close (`studie-v3/quellen/jsP5kopf.txt`); proposal of 2026-12-10 **[V]**, decision of the owner open **[U]**.
+`.ph` with icon, `h2` and `.wbtns`: help (?), full screen, pin, minimise, close, all unclassed 30 × 30 buttons with a 2 px gap; on the phone 44 × 44. Since 2026-12-10 on the phone (up to 760 pixels): the title wraps to at most two lines, and pin and minimise sit in a menu „Weitere Fensteraktionen“ (⋯, `role=menu`, Escape closes) next to help and close (`studie-v3/quellen/jsP5kopf.txt`); proposal of 2026-12-10, chosen by the owner on 2026-12-10 **[E]**.
 
 ## Anatomy
 
