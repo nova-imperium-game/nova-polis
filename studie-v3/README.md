@@ -30,6 +30,12 @@ Die Entscheidungen und offenen Punkte stehen im OKF dieses Repos:
   `axe-core` (auflösbar über `require` oder per `AXE=<pfad zu axe.min.js>`).
 - `metrik/bewertung.js` mit `proben.js` und `ansicht.js`: bewertet jede Ansicht der Bildschirmfotos
   nach den Regeln D1 bis D24 (axe-core, eigene Proben), Ergebnis in `stand-bewertung-{d,t,m}.json`.
+  Feste Uhr und fester Zufall wie bei den Bildschirmfotos; mit `TEIL=k/n` in parallelen Teilen.
+- `metrik/regeltest.js`: Tests je Regel über alle Ansichten. Jede Fundstelle ist ein Fall; offene Fälle
+  stehen in `regeln-offen-{d,t,m}.json` und dürfen nur weniger werden. Beispiel Desktop in vier Teilen:
+  `for k in 0 1 2 3; do TEIL=$k/4 node metrik/bewertung.js d build/bw/d$k.json & done; wait`, dann
+  `node metrik/regeltest.js d build/bw/d?.json` (rot bei neuen oder behobenen, nicht gestrichenen Fällen),
+  `--streng [D1,D4]` (rot bei jeder Fundstelle), `--stand` (Liste neu schreiben).
 - `screenshots/`: Bildschirmfotos aller Ansichten für Desktop, Tablet und Handy (WebP) mit
   Klickpfaden; erzeugt von `metrik/screenshots.js` und `metrik/screenshots_webp.py`, siehe
   `screenshots/README.md`.
