@@ -838,3 +838,5 @@ td .pln{display:inline-block;min-height:24px;line-height:24px}
 .wc[data-n=gpdoc]{align-content:start;align-items:start}.wc[data-n=gpdoc]>div{display:block!important}.wc[data-n=gpdoc]>div>*{display:block!important;width:auto!important}
 :where(input[type=checkbox],input[type=radio]){accent-color:var(--gold)}
 #tip.on{pointer-events:auto}
+.vrow{flex-wrap:nowrap!important}
+.sec:not(:first-child){margin-top:16px!important}
