@@ -810,3 +810,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .ubq .chip2{margin:0!important}
 :is([style*="gap:4px"],[style*="gap:5px"],[style*="gap:6px"]):has(>button,>select,>[role=button]){gap:8px!important}
 .wch{gap:8px!important;grid-template-columns:1fr 16px 1fr 16px 1fr!important}td>.btn+.btn,.m3>.btn+.btn,div:not([class]):not([style*="flex"]):not([style*="grid"])>.btn.small+.btn.small{margin-left:5px}#act.gsw{gap:0!important}
+/* D9, WCAG 2.4.3 (Phase 5): Das geschlossene Lexikon lag nur rechts außerhalb des Bildes und war für Tastatur und Vorleser erreichbar; jetzt ist sein Inhalt verborgen, bis es offen ist (nach dem Ausgleiten). */
+#lex:not(.open)>:not(#lex-tab){visibility:hidden;transition:visibility 0s .35s}
+/* D12 (Phase 5): <small> ohne eigene Größe war 0,83 der Umgebung (11,7 Pixel in 14er Text); jetzt 12 oder 14 Pixel, auf der Schriftskala. */
+small{font-size:max(12px,min(14px,.83em))}
+/* D2, D11, D16, D17 (Phase 5): Reiter-Chips im Menü in einem Raster gleicher Breite mit 8 Pixel Abstand, Rahmen deckend genug (3:1), sichtbarer Tastaturfokus. */
+.mtabs{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px!important}.mtabs button.mtab,.drop .mtabs button.mtab{border-color:rgba(212,165,55,.7)!important;border-left-color:rgba(212,165,55,.9)!important}.mtabs button.mtab.pin{border-left-color:var(--gold-hi,#f3d36b)!important}.mtab:focus-visible{outline:2px solid var(--gold-hi,#f3d36b)!important;outline-offset:1px}

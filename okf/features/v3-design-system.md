@@ -106,7 +106,7 @@ stage of the study.
 | D6 | Number of actions | an action list has at most 7 rows; a view shows at most 24 buttons | Hick's law, limit **[V]** | count |
 | D7 | Place of the main button | in a row the main button stands at an end, never in the middle; in an action list it is the first row | Carbon, NN/g | index in the row |
 | D8 | Label | a button names the action; no bare „OK“, „Ja“, „Weiter“; at most 4 words | NN/g | text of the button |
-| D9 | No duplicated information | no sequence of 4 or more words stands twice in one view (buttons, table heads and rows of the same list exempt) | owner | 4-word shingles over the visible text |
+| D9 | No duplicated information | no sequence of 4 or more words stands twice in one view (buttons, table heads and rows of the same list exempt; a list row is any repeated row component, such as rows of a table, a card list, a choice list or a lock list)  | owner | 4-word shingles over the visible text |
 | D10 | Dangerous action | a destroying button is never the main button and stands at least 16 pixels from the next button | NN/g, Carbon | label list and distance |
 | D11 | Same width in a stack | stacked buttons of one group share the left edge and the width | Carbon | boxes of the stack |
 | D12 | Type | no text under 12 pixels; at most 6 type sizes in a view | own scale **[V]** | computed font size of every visible text |

@@ -18,4 +18,24 @@ for a,b in R:
     n=s.count(a); print(a[:30],n); s=s.replace(a,b)
 open(p,'w').write(s)
 EFP
+# D12 (Phase 5): Schriftskala als Token. Jede feste Schriftgröße der Quellen wird beim Bauen auf die Skala 12, 14, 17, 20, 26, 34 Pixel gelegt [V];
+# Größen über 34 (Startbild) bleiben. So hat jede Ansicht höchstens sechs Größen und keine unter 12 Pixel.
+OUT="$OUT" python3 - <<'SKALA'
+import os,re
+p=os.environ['OUT']+'/full.html';s=open(p).read()
+def stufe(v):
+    v=float(v)
+    if v>34: return v
+    for g,z in ((12.5,12),(15,14),(18,17),(22,20),(30,26)):
+        if v<=g: return z
+    return 34
+fmt=lambda z:('%g'%z)
+n=[0]
+def r1(m): n[0]+=1; return m.group(1)+fmt(stufe(m.group(2)))+'px'
+s=re.sub(r'(font-size:\s*)(\d+(?:\.\d+)?)px',r1,s)
+s=re.sub(r'(font:(?:italic |normal )?(?:\d00 |bold )?)(\d+(?:\.\d+)?)px',r1,s)
+def r2(m): n[0]+=1; return 'font-size="'+fmt(stufe(m.group(1)))+'"'
+s=re.sub(r'font-size="(\d+(?:\.\d+)?)"',r2,s)
+open(p,'w').write(s);print('Schriftskala',n[0])
+SKALA
 cp ../medien/* "$OUT/"
