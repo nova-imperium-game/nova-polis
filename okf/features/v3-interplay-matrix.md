@@ -55,10 +55,12 @@ The row acts, the column is affected.
 | **Laws (flood of laws)** | | | | | W Z27, Z28, Z29, Z31 (court, council, worlds by form), Z39–Z46 (form of government, standing fit), Z47–Z52 (other advisors) | | | | W Z32 (preview at the decision) | | |
 | **Council (loyalty)** | | | | | W Z37 (revolt) | | W L11, Z36 | | | | |
 | **Administrative laws** | | | | | W Z34 | | | | | | |
+| **Ordal (mining, uprising)** | | | | W Z56 (sixth house) | W Z53, Z55 (wave) | W Z54 (Richtquarz) | | W Z54 (gates between galaxies) | W Z57 (guild mission) | W | W |
+| **Dark matter** | | | | | | | | W Z58 (stream collapses), Z59 (gate needs Richtquarz) | | | |
 
-63 couplings are tested and hold (study of 2026-12-10): Z01 to Z52
+70 couplings are tested and hold (study of 2026-12-10): Z01 to Z59
 (Z24 to Z26 for the empire overview, Z27 to Z52 for the flood of
-laws, section 87 of the ideas) and the former gaps L01 to L11, which
+laws, section 87 of the ideas, Z53 to Z59 for Ordal, section 89) and the former gaps L01 to L11, which
 are now tests of kind „soll“ under their old IDs: L07 turned out to
 exist, nine were closed on 2026-12-10 (#39), and L11 (council loyalty on
 output) with the grading of loyalty. No gap is left.
@@ -116,6 +118,13 @@ output) with the grading of loyalty. No gap is left.
 | Z50 | council (herald) → mood | loyalty under 50: feasts and tax gifts weaker | 14 to 13 |
 | Z51 | council (loyalty) → espionage | under 15 an advisor defects to Kaltmark with knowledge, −25 % until re-staffed | 0.75 to 1 |
 | Z52 | form of government → council (loyalty) | under tyranny no advisor sabotages: under 30 it stays at −10 % | 0.75 to 0.9 |
+| Z53 | Ordal mining → unrest | hard mining raises the unrest of the miners and the price of each unit | unrest and price rise |
+| Z54 | Ordal uprising → jump gates | during the uprising no Richtquarz flows; the bridge between galaxies loses alignment | 100 to 75 |
+| Z55 | Ordal uprising → mood | a victory hits every own world under mood 50 („Aufstandswelle von Ordal“) | memory added |
+| Z56 | Ordal uprising → houses | a victory brings forth a sixth house | 5 to 6 houses |
+| Z57 | guild mission → Ordal uprising | calling the guild ends the uprising and costs 100,000 Adamant | phase 2 to 0 |
+| Z58 | dark matter → anomalies | the stream collapses when it is mined out | collapsed |
+| Z59 | Richtquarz → jump gates | a gate between galaxies can be ordered only with 40 Richtquarz | refused, then phase 0 |
 | L01 | supply → mood | hunger lowers the mood of the world, a bit more every week; a fed world forgets it quickly | Golgatha 38 to 30 to 29 |
 | L02 | mood → output | under mood 40 the output falls by 2 % per point, at most 40 % (the band threatened 40 % less) | 6.45 to 4.03 at mood 10, back to 7.49 at 90 |
 | L03 | pirates → goods | clearing a nest lowers the situation on the goods lanes by one step; with both nests cleared „Piraten plündern deine Konvois“ is gone | concern true to false, situation 0 |
