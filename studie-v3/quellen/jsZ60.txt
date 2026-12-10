@@ -1,0 +1,15 @@
+
+/* ====== jsZ60: Leistung der übrigen Berater im Rat (Eigner, 2026-12-10): Marschall, Späherin, Astronomin und Sprecher des Herolds. Stufe 1 (unter 50 Treue) −10 % im eigenen Bereich, Sabotage (unter 30) und Überlaufen −25 %. Werte [V] ====== */
+const gzPerf=k=>{const s=SEATS[k];if(!s)return 1;if(s.gone)return .75;const g=gzStage(s.l);return g>=2&&!gzF().flucht?.75:g>=1?.9:1};
+/* Zeit: 10 % bzw. 25 % länger (Faktor 1,1 / 1,25) */
+const gzSlow=k=>2-gzPerf(k);
+/* Marschall: Flüge dauern länger */
+{const _sf=sendFleet;sendFleet=function(w){const n0=S.fleets.length,last=S.fleets[n0-1];_sf.apply(this,arguments);const f=S.fleets[S.fleets.length-1],p=gzPerf('mar');if(f&&f!==last&&S.fleets.length>n0&&p<1){f.dur=f.dur*(2-p);if(f.dur2)f.dur2=f.dur2*(2-p);f.mar=1}}}
+{const _b=bTarget;bTarget=function(w){const h=_b(w),p=gzPerf('mar');if(p>=1)return h;const to=w.d.to,from=WO[w.d.from];if(!to||!from)return h;const fr=refOf(from.ref),R=ROUTE[w.d.route||'std']||{f:1},wd=windOf(fr,to),tm=(600+dist(fr,to)*.9)*(inInfl(to)?.9:1)*R.f*wd.f*(2-p);return h.replace(/(<dt>Flugzeit<\/dt><dd>)[^<]*/,(m,a)=>a+fmt(tm)+` <span class="late">+${Math.round((1-p)*100)} % ${SEATS.mar.gone?'ohne Marschall':'Marschall, Treue '+Math.round(SEATS.mar.l)}</span> `)}}
+/* Späherin: Berichte altern schneller */
+{const _r=z55RepSlow;z55RepSlow=function(pl){return _r(pl)/gzSlow('spae')}}
+/* Astronomin: Forschung dauert länger */
+{const _s=rsStart;rsStart=function(id){const r=_s.apply(this,arguments);if(r){const q=S.queue[S.queue.length-1],f=gzSlow('astr');if(q&&q.kind==='rs'&&f>1){q.total=Math.round(q.total*f);q.left=Math.round(q.left*f)}}return r}}
+/* Sprecher des Herolds: Feste und Steuergeschenke wirken schwächer */
+['pofest','pogift'].forEach(n=>{const f=NACT[n];NACT[n]=function(id){const P=PW[id],m0=P&&P.mem[0];const r=f.apply(this,arguments);const p=gzPerf('her');if(P&&P.mem[0]&&P.mem[0]!==m0&&p<1&&P.mem[0].v>0)P.mem[0].v=Math.round(P.mem[0].v*p);return r}});
+Object.assign(window.__sys,{gzPerf,gzSlow,GZ4,sendFleet:w=>sendFleet(w),bTarget:w=>bTarget(w),rsStart:id=>rsStart(id),RN,REPORT_AGE:pl=>REPORT_AGE(pl)});

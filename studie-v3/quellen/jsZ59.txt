@@ -1,0 +1,17 @@
+
+/* ====== jsZ59: Passt die Herrschaftsform? (Eigner, 2026-12-10: dauerhaft). Eine Welt, deren Form zur Form der Herrscherwelt passt, ist dauerhaft zufriedener, eine unpassende dauerhaft unzufriedener, auch ohne Gesetzesflut. Die Startwerte der Studie gelten als Stand unter dem Statthalter auf Aurelia; gezählt wird die Änderung dagegen. Werte [V] ====== */
+/* Zeile: Form der Welt, Spalte: Form der Herrscherwelt */
+const GZFIT={demo:{demo:8,rat:3,statt:-3,tyr:-10},rat:{demo:2,rat:6,statt:0,tyr:-8},statt:{demo:0,rat:0,statt:3,tyr:0},tyr:{demo:-3,rat:0,statt:0,tyr:5}};
+const gzFitV=(i,sf,sid)=>i===sid?0:((GZFIT[PO.w[i].f]||{})[sf]||0);
+const GZFIT0={};poIds().forEach(i=>{GZFIT0[i]=gzFitV(i,gzFK(),gzSitz())});
+const gzFitT=i=>gzFitV(i,gzFK(),gzSitz())-(GZFIT0[i]||0);
+Object.keys(PW).forEach(id=>{const P=PW[id];Object.defineProperty(PO.w[id],'m',{get(){return clamp(Math.round(P.b+poHome(id)+gzFitT(id)+P.mem.reduce((a,m)=>a+poWV(P,m),0)),0,100)},set(v){P.b+=v-this.m},configurable:true})});
+/* Was ein Umzug des Sitzes an der Passung ändert: je Welt der Unterschied */
+const gzFitMove=to=>poIds().map(i=>[i,gzFitV(i,PO.w[to].f,to)-gzFitV(i,gzFK(),gzSitz())]).filter(x=>x[1]);
+{const _t=poHomeTxt;poHomeTxt=function(id){const h=_t(id);if(id===PHOME.id||!PO.w[id])return h;const D=gzFitMove(id);const f=PO.w[id].f;const t=`Herrschaftsform am Sitz wird ${POF[f][0]}${f===gzFK()?' (wie bisher)':''}${D.length?': '+D.map(x=>WO[x[0]].name+' '+gzSign(x[1])).join(', '):''} [V].`;return h.replace(/(Danach \d+ Wochen gesperrt\.)/,'$1 '+esc(t))}}
+/* Im Fenster Gesetzesflut: wie gut jede Welt zur Herrscherwelt passt */
+{const _b=WT.detail.body;WT.detail.body=function(w){const h=_b(w);if(w.d.k!=='gz:flut')return h;const sf=gzFK(),rows=poIds().map(i=>`<tr><td>${esc(WO[i].name)}${i===gzSitz()?' (Sitz)':''}</td><td>${esc(POF[PO.w[i].f][0])}</td><td class="${gzFitV(i,sf,gzSitz())<0?'dn':gzFitV(i,sf,gzSitz())>0?'up':''}">${i===gzSitz()?'–':gzSign(gzFitV(i,sf,gzSitz()))}</td></tr>`).join('');
+ const sec=dtSec('PASST DIE FORM ZUR HERRSCHERWELT?')+`<p class="note" style="margin-top:0">Dauerhaft, auch ohne neue Gesetze [V]: Demokratien mögen eine Volksherrschaft am Sitz, Ständeräte einen Ständerat, unter einem Tyrannen leiden freie Welten.</p><table class="dtt"><thead><tr><th>Welt</th><th>eigene Form</th><th>Stimmung durch die Form am Sitz</th></tr></thead><tbody>${rows}</tbody></table>`;
+ const i=h.indexOf(dtSec('MEHR DAZU'));return i>=0?h.slice(0,i)+sec+h.slice(i):h+sec}}
+{const a=ARTS.find(x=>x[0]==='Gesetzesflut');if(a)a[1]+=' Dazu wirkt die Form der Herrscherwelt dauerhaft auf jede Welt: Eine Demokratie ist unter einer Volksherrschaft am Sitz zufriedener und unter einem Tyrannen unzufriedener, ein Ständerat mag einen Ständerat am Sitz.'}
+Object.assign(window.__sys,{GZFIT,gzFitT,gzFitV,gzFitMove});

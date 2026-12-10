@@ -40,10 +40,14 @@ const GZDOM={steuer:'kaem',zoll:'kaem',pr:'kaem',build:'kaem',wehr:'mar',wake:'m
 const gzLawName=k=>LAWS[k]?LAWS[k].n:typeof VGZ!=='undefined'&&VGZ.find(x=>x[0]===k)?VGZ.find(x=>x[0]===k)[1]:k;
 const gzDomN=s=>{const id=Object.keys(SEATS).find(k=>SEATS[k]===s);return Object.keys(GZDOM).filter(k=>GZDOM[k]===id).map(gzLawName).join(', ')||'seinem Bereich'};
 const gzRebel=s=>/ehrgeizig|stolz|eitel/.test(s.tr);
+/* Die übrigen Berater im Rat (Eigner, 2026-12-10): gestaffelt wie der Rat. Erst sinkt die Leistung im eigenen Bereich, dann sabotiert er, zuletzt läuft er über. [0]: Stufe 1 (−10 %), [1]: Sabotage (−25 %). Werte [V] */
+const GZ4={mar:['Flüge dauern 10 % länger','Befehle kommen verspätet an, Flüge 25 % länger'],spae:['Berichte altern 10 % schneller','Berichte altern 25 % schneller, Quellen werden verraten'],astr:['Forschung dauert 10 % länger','Forschung dauert 25 % länger'],her:['Feste und Steuergeschenke wirken 10 % schwächer','Feste und Steuergeschenke wirken 25 % schwächer']};
+const gzKey=s=>typeof SEATS==='undefined'?null:Object.keys(SEATS).find(k=>SEATS[k]===s);
+const gzFate=s=>gzF().flucht?'flieht und nimmt mit: '+s.leak:gzRebel(s)?'rebelliert':GZ4[gzKey(s)]?'läuft zu Kaltmark über und nimmt mit: '+s.leak:'fällt ab und nimmt mit: '+s.leak;
 /* Plan für das nächste Gesetz: wer wie viel verliert und was daraus folgen kann. Nichts wird verändert. */
 function gzPlan(){const n=gzN()+1,cost=gzCost(n),P={n,cost,court:[],seats:[],worlds:[]};
  poCourt().forEach(c=>{const d=-Math.round(cost*gzFac(c.tr.join(' '))),o0=poOp(c);let o1=o0;if(d){c.mem.unshift({k:'gesetz',t:'',v:d,age:0});o1=poOp(c);c.mem.shift()}P.court.push({c,d,o0,o1,warn:d?gzWarn(c,o0,o1):''})});
- gzSeats().forEach(s=>{if(s.gone)return;const d=-Math.round(cost*gzFac(s.tr)),l1=clamp(s.l+d,0,100),a=gzStage(s.l),b=gzStage(l1);P.seats.push({s,d,l0:s.l,l1,warn:b>a?(b===3?(gzRebel(s)?'rebelliert':'fällt ab und nimmt mit: '+s.leak):b===2?'blockiert Gesetze zu '+gzDomN(s):'führt seine Bereiche mit −10 % Ertrag'):''})});
+ gzSeats().forEach(s=>{if(s.gone)return;const d=-Math.round(cost*gzFac(s.tr)),l1=clamp(s.l+d,0,100),a=gzStage(s.l),b=gzStage(l1);P.seats.push({s,d,l0:s.l,l1,warn:b>a?(b===3?gzFate(s):b===2?(gzF().flucht?'blockiert aus Angst nicht':'blockiert Gesetze zu '+gzDomN(s))+(GZ4[gzKey(s)]?' und sabotiert: '+GZ4[gzKey(s)][1]:''):GZ4[gzKey(s)]?'Leistung sinkt: '+GZ4[gzKey(s)][0]:'führt seine Bereiche mit −10 % Ertrag'):''})});
  poIds().filter(i=>gzAff(i)>0).forEach(i=>{const d=-Math.round(cost*gzAff(i)*gzFac(PW[i].tr.join(' '))),m0=PO.w[i].m;let m1=m0;if(d){PW[i].mem.unshift({k:'gesetz',t:'',v:d,age:0});m1=PO.w[i].m;PW[i].mem.shift()}P.worlds.push({i,d,m0,m1,who:GZAFT[PO.w[i].f],warn:d&&m0>=40&&m1<40?'Stimmung unter 40: die Welt meldet ein Anliegen':''})});
  return P}
 /* Ein Satz für die Stelle der Entscheidung und die Rückfrage */

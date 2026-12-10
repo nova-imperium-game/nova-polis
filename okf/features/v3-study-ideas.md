@@ -2539,9 +2539,35 @@ away or rebels.
   2 loyalty per week up to its starting value.
 * **[V]** Enacting or repealing one of the four administrative laws
   counts like any law.
-* **[U]** Whether a matching form also gives a standing bonus on the
-  mood outside the flood of laws; the output of the other seats (fleets,
-  knowledge, research, herald) has no number in the study yet.
+**[E]** (owner, 2026-12-10) A form that matches the form of the seat
+world gives a standing bonus on the mood, a form that does not match a
+standing malus: "Ja, dauerhaft".
+
+**[E]** (owner, 2026-12-10) The other advisors in the council are graded
+like the council: first the output in their own area falls, then the
+advisor sabotages, at last he defects.
+
+* **[V]** Standing fit of the form (row: form of the world, column: form
+  of the seat world), counted as the change against the study's start
+  (governor on Aurelia); the seat world itself gets none:
+
+  | World \ seat | People | Estates | Governor | Tyranny |
+  |---|---|---|---|---|
+  | Rule of the people | +8 | +3 | −3 | −10 |
+  | Council of estates | +2 | +6 | 0 | −8 |
+  | Governor | 0 | 0 | +3 | 0 |
+  | Tyranny | −3 | 0 | 0 | +5 |
+
+  Moving the seat names the change per world before the decision; the
+  detail window „Gesetzesflut“ shows the fit of every world.
+* **[V]** Grading of the other advisors: under 50 loyalty −10 % in the
+  own area (marshal: flights 10 % longer; spymaster: reports age 10 %
+  faster; astronomer: research 10 % longer; speaker of the herald:
+  feasts and tax gifts 10 % weaker); under 30 sabotage, −25 % (not under
+  tyranny, where seats flee instead); under 15 the advisor defects to
+  Kaltmark with his knowledge, his area stays at −25 % until the seat is
+  re-staffed with loyalty 50. The flight order names the marshal's
+  delay.
 
 ## 88. Laws, not rules: one place for what holds in the whole realm
 
