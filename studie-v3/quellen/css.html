@@ -1023,6 +1023,12 @@ body.bt-on #toasts{z-index:960}body.bt-on #tip{z-index:970}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold-hi)!important;outline-offset:1px}.sw:focus-visible{outline:3px solid var(--gold-hi)!important;outline-offset:2px}
 /* D26 (Phase 5): Auf Touchgeräten liegt eine Karte in einem Rahmen, der sich mit dem Finger verschieben lässt; Zoomknöpfe darüber (jsP5karte.txt). */
 .p5zoom{display:flex;gap:8px;justify-content:flex-end;margin:0 0 8px}.p5karte{max-width:100%;max-height:70vh;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;border:1px solid #3a2c1c}
+/* D2, D3 (Phase 5): Knöpfe stehen aneinander (0, Reiter) oder 8, 12, 16 Pixel auseinander, auf dem 4er-Raster; vorher 2, 4, 5, 6 und 10 Pixel. */
+.tabsw{gap:0!important}.dzq{gap:8px!important}.dzq b{min-width:24px!important}#strip{gap:8px!important}.actions,.socrow{gap:12px!important}.arow{margin-top:8px!important}.chip2{margin:0 8px 8px 0!important}.hq{margin-left:8px!important}
+.wsl,.ubq,.ubl,.pflooks,.hofps,.cmdrnd,.grank .grh,.socin,.strip-h,.hofurg{gap:8px!important}.wslist .wc,.hofl,.pc>.wc{margin-bottom:8px!important}.lkopt{margin-top:8px!important}.mrow{margin-bottom:8px!important}
+.ubq .chip2{margin:0!important}
+:is([style*="gap:4px"],[style*="gap:5px"],[style*="gap:6px"]):has(>button,>select,>[role=button]){gap:8px!important}
+.wch{gap:8px!important;grid-template-columns:1fr 16px 1fr 16px 1fr!important}td>.btn+.btn,.m3>.btn+.btn,div:not([class]):not([style*="flex"]):not([style*="grid"])>.btn.small+.btn.small{margin-left:5px}#act.gsw{gap:0!important}
 
 </style>
 </head>

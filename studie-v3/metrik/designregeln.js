@@ -3,7 +3,7 @@
 const REGELN={
  D1:['Zielgröße','Jeder Knopf ist mindestens 24 × 24 CSS-Pixel groß, am Handy 44 hoch','WCAG 2.2, 2.5.8 (AA) und 2.5.5 (AAA)'],
  D2:['Abstand','Benachbarte Knöpfe liegen aneinander (0) oder haben mindestens 8 Pixel Abstand, nie 1 bis 7','WCAG 2.2, 2.5.8 Abstandsregel; eigenes Raster'],
- D3:['Raster','Abstände zwischen Knöpfen einer Reihe sind Vielfache von 4 Pixel','eigenes 4er-Raster [V]'],
+ D3:['Raster','Abstände bis 48 Pixel zwischen Knöpfen einer Reihe sind Vielfache von 4 Pixel; größere Lücken kommen aus der Ausrichtung, nicht aus dem Abstand','eigenes 4er-Raster [V]'],
  D4:['Ein Hauptknopf','Je Ansicht höchstens ein hervorgehobener Hauptknopf','Carbon: Each page should have only one primary button'],
  D5:['Anzahl in der Gruppe','Eine Knopfreihe hat höchstens 3 Knöpfe, darüber ein Menü oder Reiter','Carbon: Gruppen für zwei oder drei Aktionen'],
  D6:['Anzahl der Aktionen','Eine Aktionsliste hat höchstens 7 Zeilen, eine Ansicht höchstens 24 Knöpfe','Hick, eigener Grenzwert [V]'],
@@ -26,7 +26,7 @@ function pruefe(sel,mobil,ohneKopf){
  // Reihen: gleiche Eltern, senkrechte Überlappung
  const groups=new Map();B.forEach(e=>{const p=e.parentElement;if(!groups.has(p))groups.set(p,[]);groups.get(p).push(e)});
  groups.forEach(G=>{if(G.length<2)return;const rows=[];G.slice().sort((a,b)=>R(a).top-R(b).top||R(a).left-R(b).left).forEach(e=>{const r=R(e),row=rows.find(w=>Math.abs(R(w[0]).top-r.top)<Math.min(r.height,R(w[0]).height)*.5);row?row.push(e):rows.push([e])});
-  rows.forEach(w=>{w.sort((a,b)=>R(a).left-R(b).left);for(let i=1;i<w.length;i++){const g=R(w[i]).left-R(w[i-1]).right;if(g>.5&&g<7.5)add('D2',lab(w[i-1])+' | '+lab(w[i])+' '+g.toFixed(1)+' px');else if(g>=7.5&&Math.abs(g/4-Math.round(g/4))>.13)add('D3',lab(w[i-1])+' | '+lab(w[i])+' '+g.toFixed(1)+' px')}
+  rows.forEach(w=>{w.sort((a,b)=>R(a).left-R(b).left);for(let i=1;i<w.length;i++){const g=R(w[i]).left-R(w[i-1]).right;if(g>.5&&g<7.5)add('D2',lab(w[i-1])+' | '+lab(w[i])+' '+g.toFixed(1)+' px');else if(g>=7.5&&g<=48&&Math.abs(g/4-Math.round(g/4))>.13)add('D3',lab(w[i-1])+' | '+lab(w[i])+' '+g.toFixed(1)+' px')}
    const tabs=w[0].closest('[role=tablist],.tabsw,.ltabs,.ubq,.pre')||w.every(e=>e.matches('[data-wtab],[data-tab],[data-ltab],.chip2,[aria-pressed]'));if(w.length>3&&!tabs)add('D5',w.length+' Knöpfe: '+w.slice(0,4).map(lab).join(' | '));
    const pi=w.findIndex(prim);if(w.length>2&&pi>0&&pi<w.length-1)add('D7','Hauptknopf in der Mitte: '+w.map(lab).join(' | '))});
   if(rows.length>1&&rows.every(w=>w.length===1)){const L=rows.map(w=>R(w[0]));if(L.some(r=>Math.abs(r.left-L[0].left)>1.5||Math.abs(r.width-L[0].width)>1.5))add('D11',rows.slice(0,3).map(w=>lab(w[0])+' '+Math.round(R(w[0]).width)).join(' | '))}

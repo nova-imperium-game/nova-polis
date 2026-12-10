@@ -100,7 +100,7 @@ stage of the study.
 |---|---|---|---|---|
 | D1 | Target size | every button at least 24 × 24 CSS pixels; on the phone at least 44 high; links inside a sentence exempt | WCAG 2.5.8, 2.5.5 | bounding box of every visible button |
 | D2 | Spacing | neighbouring buttons touch (0, a segmented control) or stand at least 8 pixels apart, never 1 to 7 | WCAG 2.5.8 spacing; own grid **[V]** | gap between neighbours in a row and in a stack |
-| D3 | Grid | gaps between buttons of a row are multiples of 4 pixels | own grid **[V]** | gap modulo 4 |
+| D3 | Grid | gaps up to 48 pixels between buttons of a row are multiples of 4 pixels; larger gaps come from alignment, not from spacing | own grid **[V]** | gap modulo 4 |
 | D4 | One main button | at most one highlighted main button in a view | Carbon | count of highlighted buttons in view |
 | D5 | Number in a group | a row of buttons has at most 3; above that tabs, a segmented control or a menu | Carbon | buttons with the same parent on one line; tabs exempt |
 | D6 | Number of actions | an action list has at most 7 rows; a view shows at most 24 buttons | Hick's law, limit **[V]** | count |
@@ -123,7 +123,7 @@ stage of the study.
 | D23 | Name, role, value | every control has an accessible name; tabs use `tablist`/`tab`/`aria-selected`, toggles `aria-pressed`, dialogs `dialog` with a name | WCAG 4.1.2, APG | accessibility tree of every view; axe rules of 4.1.2 **[V]** |
 | D24 | Reflow and spacing | at 320 CSS pixels width and with the text spacing of 1.4.12 no content is cut off and nothing scrolls sideways except the map | WCAG 1.4.10, 1.4.12 | viewport 320 × 640 and injected text spacing, look for `scrollWidth > clientWidth` and clipped text **[V]** |
 | D25 | Hover content | a tooltip can be dismissed with Escape, stays while the pointer is on it and until it is dismissed | WCAG 1.4.13 | hover, move onto the tooltip, press Escape **[V]** |
-| D26 | Map field | a field of a map (hex grid, `data-karte`) is at least 24 CSS pixels on its shorter side, 44 on touch devices; D1 to D7 and D11 do not apply to map fields, because the geometry of the map places them, not a button layout | owner, 2026-12-10 **[E]**; values as D1 **[V]** | bounding box of every field inside `[data-karte]` |
+| D26 | Map field | a field of a map (hex grid, research tree, trail map; `data-karte`) is at least 24 CSS pixels on its shorter side, 44 on touch devices; D1 to D7 and D11 do not apply to map fields, because the geometry of the map places them, not a button layout | owner, 2026-12-10 **[E]**; values as D1 **[V]** | bounding box of every field inside `[data-karte]` |
 
 Scale **[V]**: spacing 4, 8, 12, 16, 24, 32; button heights 44 (main,
 phone), 34 (small, desktop), 30 to 40 (icon buttons); type 12, 13, 14,

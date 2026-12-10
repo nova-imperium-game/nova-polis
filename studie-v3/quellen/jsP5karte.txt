@@ -10,7 +10,7 @@
  function zoom(box,svg,d){const n=Math.max(0,Math.min(STUFEN.length-1,stufe+d));if(n===stufe)return;
   const f=STUFEN[n]/STUFEN[stufe],cx=box.scrollLeft+box.clientWidth/2,cy=box.scrollTop+box.clientHeight/2;stufe=n;setze(box,svg);
   box.scrollLeft=cx*f-box.clientWidth/2;box.scrollTop=cy*f-box.clientHeight/2}
- function karten(){if(!TOUCH.matches)return;document.querySelectorAll('svg[data-karte]').forEach(svg=>{
+ function karten(){if(!TOUCH.matches)return;document.querySelectorAll('svg[data-karte=hex]').forEach(svg=>{
   let box=svg.parentElement;if(!box.matches('.p5karte')){
    const z=document.createElement('div');z.className='p5zoom';z.setAttribute('role','group');z.setAttribute('aria-label','Kartenzoom');
    z.innerHTML='<button class="btn small" type="button" aria-label="Karte verkleinern">−</button><button class="btn small" type="button" aria-label="Karte vergrößern">+</button>';

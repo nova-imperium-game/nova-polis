@@ -69,7 +69,7 @@ function anc(id,set=new Set()){const n=RN.find(x=>x.id===id);set.add(id);(n.req|
 function bResearchTree(){const path=anc(S.goal||'pl'),pos=Object.fromEntries(RN.map(n=>[n.id,n]));let lines='',boxes='';
  RN.forEach(n=>(n.req||[]).forEach(r=>{const a=pos[r],on=path.has(n.id)&&path.has(r);lines+=`<path d="M${a.x+170} ${a.y+22}C${a.x+200} ${a.y+22} ${n.x-30} ${n.y+22} ${n.x} ${n.y+22}" fill="none" stroke="${on?'#f1d27a':'#4a3a26'}" stroke-width="${on?3:1.5}" ${on?'':'stroke-dasharray="4 4"'}/>`}));
  RN.forEach(n=>{const on=path.has(n.id),goal=(S.goal||'pl')===n.id;boxes+=`<g data-goal="${n.id}" tabindex="0" role="button" aria-label="${n.n} als Ziel"><rect x="${n.x}" y="${n.y}" width="170" height="44" fill="${on?'#3a2a1b':'#140e0a'}" stroke="${goal?'#fff':on?'#f1d27a':'#4a3a26'}" stroke-width="${goal?2.5:1.2}"/><text x="${n.x+10}" y="${n.y+27}" fill="${n.done?'#9ccb76':on?'#f1d27a':'#a8997f'}" font-family="Cinzel,serif" font-size="12.5">${n.done?'✓ ':''}${n.n}</text>${n.kind?`<text x="${n.x+10}" y="${n.y+13}" fill="#8aa6c8" font-size="8" letter-spacing="1.5" font-family="Cinzel,serif">${RKIND[n.kind]}</text>`:''}</g>`});
- return `<div style="overflow:auto"><svg viewBox="0 0 1010 365" width="1010" height="365" style="max-width:none">${lines}${boxes}</svg></div>`}
+ return `<div style="overflow:auto"><svg viewBox="0 0 1010 365" width="1010" height="365" style="max-width:none" data-karte="baum" role="group" aria-label="Forschungsbaum">${lines}${boxes}</svg></div>`}
 /* ---- Profil ---- */
 function bProfil(){const e=ME.emb;return xpPanel()+`<div class="grid g-prof" style="margin-top:12px"><div>
  <div class="field"><label for="pname-in">Name</label><input id="pname-in" type="text" maxlength="20" value="${esc(ME.name)}"></div>
