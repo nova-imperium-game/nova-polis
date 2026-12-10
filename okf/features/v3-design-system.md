@@ -124,6 +124,7 @@ stage of the study.
 | D24 | Reflow and spacing | at 320 CSS pixels width and with the text spacing of 1.4.12 no content is cut off and nothing scrolls sideways except the map | WCAG 1.4.10, 1.4.12 | viewport 320 × 640 and injected text spacing, look for `scrollWidth > clientWidth` and clipped text **[V]** |
 | D25 | Hover content | a tooltip can be dismissed with Escape, stays while the pointer is on it and until it is dismissed | WCAG 1.4.13 | hover, move onto the tooltip, press Escape **[V]** |
 | D26 | Map field | a field of a map (hex grid, research tree, trail map; `data-karte`) is at least 24 CSS pixels on its shorter side, 44 on touch devices; D1 to D7 and D11 do not apply to map fields, because the geometry of the map places them, not a button layout | owner, 2026-12-10 **[E]**; values as D1 **[V]** | bounding box of every field inside `[data-karte]` |
+| D27 | Frame | the fixed frame of the app (header, bottom bar, situation band, world strip, map tools, lexicon tab) has at most a limit of buttons per device; it does not count for D5 and D6, an open menu does | owner, 2026-12-10 (own limit for the frame); value open until the side docks are decided **[U]**, until then a ratchet on the count of 2026-12-10: desktop 30, tablet 23, phone 20 | count of visible buttons in `[data-ausnahme~=D6]` outside menus |
 
 Scale **[V]**: spacing 4, 8, 12, 16, 24, 32; button heights 44 (main,
 phone), 34 (small, desktop), 30 to 40 (icon buttons); type 12, 13, 14,
