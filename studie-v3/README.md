@@ -1,7 +1,7 @@
 # V3-Studie: Quellen, Messung und Tests
 
 Stand 9. Dezember 2026. Live-Fassung der Studie: https://claude.ai/artifact/L2eeFyY4bNcBcwfYVjmHwE
-(Artifact `9a189385-4483-4e91-a86d-3a33700b6449`, Version `1796863153-78c6`, Gesetzesflut, Abschnitt 87). Sie ersetzt
+(Artifact `9a189385-4483-4e91-a86d-3a33700b6449`, Version `1796863620-50cc`, Gesetzesflut und geschlossene Kopplungen L01 bis L10). Sie ersetzt
 das Artifact `16e76852-…` des früheren Kontos, das sich nicht mehr aktualisieren lässt.
 Die alte klickbare Studie (Artifact `30427833-…`) wird nicht mehr neu veröffentlicht.
 
