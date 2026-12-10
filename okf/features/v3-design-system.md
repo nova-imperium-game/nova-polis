@@ -102,8 +102,8 @@ stage of the study.
 | D2 | Spacing | neighbouring buttons touch (0, a segmented control) or stand at least 8 pixels apart, never 1 to 7 | WCAG 2.5.8 spacing; own grid **[V]** | gap between neighbours in a row and in a stack |
 | D3 | Grid | gaps up to 48 pixels between buttons of a row are multiples of 4 pixels; larger gaps come from alignment, not from spacing | own grid **[V]** | gap modulo 4 |
 | D4 | One main button | at most one highlighted main button in a view | Carbon | count of highlighted buttons in view |
-| D5 | Number in a group | a row of buttons has at most 3; above that tabs, a segmented control or a menu | Carbon | buttons with the same parent on one line; tabs exempt |
-| D6 | Number of actions | an action list has at most 7 rows; a view shows at most 24 buttons | Hick's law, limit **[V]** | count |
+| D5 | Number in a group | a row of buttons has at most 3; above that tabs, a segmented control or a menu | Carbon | buttons with the same parent on one line; tabs and segmented controls exempt; [exceptions](/design/exceptions.md) |
+| D6 | Number of actions | an action list has at most 7 rows; a view shows at most 24 buttons | Hick's law, limit **[V]** | count of buttons outside the app and window frame; [exceptions](/design/exceptions.md) |
 | D7 | Place of the main button | in a row the main button stands at an end, never in the middle; in an action list it is the first row | Carbon, NN/g | index in the row |
 | D8 | Label | a button names the action; no bare „OK“, „Ja“, „Weiter“; at most 4 words | NN/g | text of the button |
 | D9 | No duplicated information | no sequence of 4 or more words stands twice in one view (buttons, table heads and rows of the same list exempt; a list row is any repeated row component, such as rows of a table, a card list, a choice list or a lock list)  | owner | 4-word shingles over the visible text |

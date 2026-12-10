@@ -12,7 +12,8 @@ function proben(rootSel){
  const V={D16:[],D17:[],D18:[],D19:[],D24:[]};
  // D16: Hat ein Bedienelement einen Rahmen oder eine eigene Fläche, hebt sich eins davon mit mindestens 3:1 ab.
  // Elemente mit Verlauf als Fläche oder auf einem Verlauf werden noch nicht geprüft [U].
- for(const e of ctrls){if(e.matches('.pln,.lnk,a'))continue;const cs=getComputedStyle(e);const around=bgOf(e.parentElement);if(!around)continue;const own=(cs.backgroundImage==='none')?rgb(cs.backgroundColor):null;
+ for(const e of ctrls){if(e.matches('.pln,.lnk,a,:disabled,[aria-disabled=true]'))continue; // gesperrte Elemente nimmt WCAG 1.4.11 aus
+  const cs=getComputedStyle(e);const around=bgOf(e.parentElement);if(!around)continue;const own=(cs.backgroundImage==='none')?rgb(cs.backgroundColor):null;
   const bw=parseFloat(cs.borderTopWidth)||0,bc=rgb(cs.borderTopColor);if(bw===0&&(!own||own.a<0.05))continue; // nur Text: WCAG 1.4.11 verlangt keine Grenze
   const okBorder=bw>0&&bc&&bc.a>0.5&&cr(bc,around)>=3;const okFill=own&&own.a>0.95&&cr(own,around)>=3;
   if(!okBorder&&!okFill&&cs.backgroundImage==='none')V.D16.push(lab(e)+' · Rahmen '+(bw&&bc?cr(bc,around).toFixed(1):'–')+':1')}
@@ -23,6 +24,8 @@ function proben(rootSel){
  // D19: Animationen, die bei reduzierter Bewegung länger als 0,2 s oder endlos laufen.
  for(const an of document.getAnimations()){const t=an.effect&&an.effect.getTiming&&an.effect.getTiming();const el=an.effect&&an.effect.target;if(!t||!el||!vis(el))continue;if(!roots.some(r=>r.contains(el)))continue;if(t.iterations===Infinity||(t.duration||0)>200)V.D19.push((an.animationName||'Animation')+' an '+lab(el))}
  // D24: abgeschnittener Text (Auslassungspunkte oder versteckter Überlauf).
- for(const e of roots.flatMap(r=>[...r.querySelectorAll('*')]).filter(vis)){const cs=getComputedStyle(e);if(e.children.length||!e.textContent.trim())continue;if((cs.textOverflow==='ellipsis'||cs.overflow==='hidden'||cs.overflowX==='hidden')&&e.scrollWidth>e.clientWidth+1)V.D24.push(lab(e))}
+ for(const e of roots.flatMap(r=>[...r.querySelectorAll('*')]).filter(vis)){const cs=getComputedStyle(e);if(e.children.length||!e.textContent.trim())continue;if(e.closest('.sr,.sr-only,.visually-hidden'))continue;if(e.closest('[data-ausnahme~="D24"]'))continue; // begründete Ausnahme, okf/design/exceptions.md
+   // nur für Vorleseprogramme, absichtlich unsichtbar
+  if((cs.textOverflow==='ellipsis'||cs.overflow==='hidden'||cs.overflowX==='hidden')&&e.scrollWidth>e.clientWidth+1)V.D24.push(lab(e))}
  for(const k in V)V[k]=[...new Set(V[k])];return V}
 module.exports={proben};
