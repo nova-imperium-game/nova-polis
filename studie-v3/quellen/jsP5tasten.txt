@@ -1,0 +1,16 @@
+/* ====== jsP5tasten: Aktionen ohne Tastatur (Regel D18, WCAG 2.1.1; Phase 5)
+   Elemente mit Aktion (data-n), die kein Knopf sind (etwa die Felder im Bodenkrieg, SVG-Gruppen), werden
+   Knöpfe für Tastatur und Vorleser: role=button, Name aus dem Tooltip, Enter und Leertaste lösen aus.
+   Gleichartige Nachbarn (gleiche Aktion, gleiche Eltern, etwa ein Feldraster) sind ein Halt in der
+   Tab-Reihenfolge; die Pfeiltasten wandern darin weiter. */
+{const NAT='button,a[href],input,select,textarea,summary,[contenteditable]';
+ const grp=e=>[...e.parentNode.children].filter(x=>x.dataset&&x.dataset.n===e.dataset.n&&!x.matches(NAT));
+ function tasten(){document.querySelectorAll('[data-n]').forEach(e=>{if(e.matches(NAT)||e.closest('button,a[href]')||e.querySelector(NAT+',[data-n]')||e.tagName==='OPTION')return;
+  if(!e.hasAttribute('role'))e.setAttribute('role','button');if(!e.hasAttribute('aria-label')&&!e.textContent.trim()){const t=(e.dataset.tip||'').split('|')[0].trim();if(t)e.setAttribute('aria-label',t)}
+  if(!e.hasAttribute('tabindex')){const g=grp(e);e.setAttribute('tabindex',g[0]===e?'0':'-1')}})}
+ document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.n===undefined||t.matches(NAT)||t.getAttribute('role')!=='button')return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
+  const d=e.key==='ArrowRight'||e.key==='ArrowDown'?1:e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:0;if(!d)return;const g=grp(t);if(g.length<2)return;e.preventDefault();
+  const n=g[(g.indexOf(t)+d+g.length)%g.length];g.forEach(x=>x.setAttribute('tabindex',x===n?'0':'-1'));n.focus()},true);
+ let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;tasten()})};
+ new MutationObserver(ms=>{for(const m of ms)if(m.addedNodes.length){plan();return}}).observe(document.body,{childList:true,subtree:true});tasten()}
