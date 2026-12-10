@@ -1,6 +1,29 @@
 {
- "mean": 85.7,
+ "mean": 84.3,
  "out": [
+  {
+   "id": "sturm-von-aussen",
+   "req": [
+    "S43"
+   ],
+   "cov": [],
+   "t": "Die Macht von außen auf der Karte",
+   "score": 0,
+   "fail": "Stelle nicht gefunden",
+   "clicks": 1,
+   "X": {
+    "ideal": 1,
+    "eff": 1,
+    "lost": 0,
+    "klm": 2.6,
+    "inp": 96,
+    "cls": 0.047,
+    "lcp": 640,
+    "ax": {},
+    "dz": null,
+    "perr": 0
+   }
+  },
   {
    "id": "astrophagen",
    "req": [
@@ -14,7 +37,7 @@
    "A": 0.5,
    "clicks": 3,
    "words": 313,
-   "ratio": 2.45,
+   "ratio": 2.51,
    "miss": [
     "Folge als Zahl"
    ],
@@ -24,15 +47,11 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 200,
-    "cls": 0.003,
-    "lcp": 332,
+    "inp": 328,
+    "cls": 0.047,
+    "lcp": 520,
     "ax": {},
-    "dz": {
-     "D12": [
-      "11 px: „Krieg“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -50,7 +69,7 @@
    "F": 100,
    "A": 0.5,
    "clicks": 3,
-   "words": 612,
+   "words": 610,
    "ratio": 3.19,
    "miss": [],
    "errs": [],
@@ -59,53 +78,11 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 232,
-    "cls": 0.003,
-    "lcp": 404,
-    "ax": {
-     "serious": 6,
-     "ids": [
-      "target-size:serious:6"
-     ]
-    },
-    "dz": {
-     "D2": [
-      "Abfangjäger Standard | Fregatte Standard 4.0 px",
-      "Fregatte Standard | Jagdkreuzer Standard 4.0 px",
-      "Kathedralschiff Standard | Mutterschiff Standard 4.0 px",
-      "übereinander: Abfangjäger Standard | Kathedralschiff Standard 6.0 px",
-      "übereinander: Kathedralschiff Standard | Stachelschwein 6.0 px"
-     ],
-     "D5": [
-      "5 Knöpfe: ABFANGJÄGER | FREGATTE | JAGDKREUZER | KATHEDRALSCHIFF"
-     ],
-     "D3": [
-      "Flügel entfernen | Flügel anbauen 34.0 px",
-      "Blaster entfernen | Blaster anbauen 34.0 px",
-      "Lichtlanze entfernen | Lichtlanze anbauen 34.0 px",
-      "Raketenwerfer entfernen | Raketenwerfer anbauen 34.0 px",
-      "Flak entfernen | Flak anbauen 34.0 px",
-      "Reaktor entfernen | Reaktor anbauen 34.0 px",
-      "Triebwerk entfernen | Triebwerk anbauen 34.0 px",
-      "Schildgenerator entfernen | Schildgenerator anbauen 34.0 px",
-      "Panzerplatten entfernen | Panzerplatten anbauen 34.0 px",
-      "Auspex-Mast entfernen | Auspex-Mast anbauen 34.0 px",
-      "Frachtraum entfernen | Frachtraum anbauen 34.0 px",
-      "Hangar entfernen | Hangar anbauen 34.0 px",
-      "EINSETZEN | IN DER SCHLACHT ANSEHEN 10.0 px",
-      "ZURÜCK ZUM GRUNDMUSTER | LÖSCHEN 10.0 px"
-     ],
-     "D8": [
-      "zu lang: ALS VORLAGE FÜR NEUE SCHIFFE"
-     ],
-     "D10": [
-      "LÖSCHEN direkt neben ZURÜCK ZUM GRUNDMUSTER"
-     ],
-     "D12": [
-      "11.5 px: „+208 %“",
-      "7 Schriftgrößen: 11.5, 12, 12.5, 13, 14, 15, 17"
-     ]
-    },
+    "inp": 288,
+    "cls": 0.047,
+    "lcp": 512,
+    "ax": {},
+    "dz": {},
     "perr": 0
    }
   },
@@ -122,7 +99,7 @@
    "A": 0.5,
    "clicks": 3,
    "words": 328,
-   "ratio": 1.56,
+   "ratio": 1.59,
    "miss": [
     "Flugzeit"
    ],
@@ -132,19 +109,11 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 136,
-    "cls": 0.003,
-    "lcp": 388,
+    "inp": 192,
+    "cls": 0.047,
+    "lcp": 544,
     "ax": {},
     "dz": {
-     "D1": [
-      " 13×13",
-      "? 18×18"
-     ],
-     "D2": [
-      "BODENKRIEG | TRUPPEN-BAUKASTEN 2.0 px",
-      "TRUPPEN-BAUKASTEN | REGELN 2.0 px"
-     ],
      "D3": [
       "− | + 38.0 px",
       "− | + 38.0 px",
@@ -154,10 +123,6 @@
       "− | + 38.0 px",
       "− | + 38.0 px",
       "− | + 38.0 px"
-     ],
-     "D12": [
-      "11 px: „?“",
-      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
      ]
     },
     "perr": 0
@@ -185,28 +150,86 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 104,
-    "cls": 0.003,
-    "lcp": 388,
+    "inp": 200,
+    "cls": 0.047,
+    "lcp": 544,
+    "ax": {},
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "schlacht-befehl",
+   "req": [
+    "S14",
+    "S18"
+   ],
+   "cov": [],
+   "t": "Befehl für die nächste Runde der Schlacht",
+   "score": 70,
+   "F": 100,
+   "A": 0.5,
+   "clicks": 3,
+   "words": 316,
+   "ratio": 2.6,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.67,
+    "klm": 7.9,
+    "inp": 192,
+    "cls": 0.049,
+    "lcp": 524,
     "ax": {},
     "dz": {
-     "D2": [
-      "ÜBERBLICK | MELDUNGEN 2.0 px",
-      "MELDUNGEN | SEKTOREN 2.0 px",
-      "FRAGT DICH | AUF DER KARTE 6.0 px",
-      "FRAGT DICH | AUF DER KARTE 6.0 px",
-      "FRAGT DICH | AUF DER KARTE 6.0 px",
-      "FREIE HAND | AUF DER KARTE 6.0 px",
-      "FREIE HAND | AUF DER KARTE 6.0 px",
-      "FREIE HAND | AUF DER KARTE 6.0 px",
-      "FREIE HAND | AUF DER KARTE 6.0 px",
-      "FREIE HAND | AUF DER KARTE 6.0 px",
-      "FREIE HAND | AUF DER KARTE 6.0 px",
-      "FREIE HAND | AUF DER KARTE 6.0 px",
-      "FREIE HAND | AUF DER KARTE 6.0 px"
+     "D1": [
+      "Zeitpunkt der Schlacht 750×16"
      ],
-     "D6": [
-      "29 Knöpfe sichtbar"
+     "D2": [
+      "REGIE | FREI 4.0 px",
+      "FREI | LAGE 4.0 px",
+      "LAGE | HANDKAMERA 4.0 px",
+      "HANDKAMERA | TON 4.0 px",
+      "SCHIFFE | VERLAUF 4.0 px",
+      "VERLAUF | BEFEHL 4.0 px",
+      "RÜCKZUG BEI 50 % | HALTEN 4.0 px",
+      "IN DER LINIE | VORGESCHOBEN 4.0 px",
+      "ZURÜCKGENOMMEN | ZANGE 4.0 px",
+      "übereinander: IN DER LINIE | ZURÜCKGENOMMEN 4.0 px",
+      "übereinander: FREIE WAHL | GROSSKAMPFSCHIFFE ZUERST 4.0 px",
+      "übereinander: GROSSKAMPFSCHIFFE ZUERST | FREGATTEN ZUERST 4.0 px",
+      "VERTEILT | GEBÜNDELT 4.0 px",
+      "AUSGEGLICHEN | AUF DIE WAFFEN 4.0 px",
+      "AUF DIE SCHILDE | ÜBERLADEN 4.0 px",
+      "übereinander: AUSGEGLICHEN | AUF DIE SCHILDE 4.0 px",
+      "RUNDUM | NACH VORN 4.0 px",
+      "NACH VORN | NACH OBEN 4.0 px",
+      "NACH UNTEN | NACH HINTEN 4.0 px",
+      "übereinander: RUNDUM | NACH UNTEN 4.0 px",
+      "KURS HALTEN | BREITSEITE 4.0 px",
+      "übereinander: KURS HALTEN | RAMMEN 4.0 px",
+      "übereinander: NICHT EINSETZEN | LADEN UND SCHNEIDEN 4.0 px",
+      "FRONTAL | IMMER VON OBEN 4.0 px",
+      "IMMER VON UNTEN | FLANKIEREN 4.0 px",
+      "übereinander: FRONTAL | IMMER VON UNTEN 4.0 px",
+      "übereinander: BEFEHL GEBEN | RÜCKZUG BLASEN 6.0 px",
+      "ECHTZEIT | 1 MIN/S 4.0 px",
+      "1 MIN/S | 10 MIN/S 4.0 px",
+      "10 MIN/S | 1 RUNDE/S 4.0 px"
+     ],
+     "D5": [
+      "5 Knöpfe: REGIE | FREI | LAGE | HANDKAMERA",
+      "4 Knöpfe: ECHTZEIT | 1 MIN/S | 10 MIN/S | 1 RUNDE/S"
+     ],
+     "D3": [
+      "Seitenleiste ein oder aus | Schlacht schließen 10.0 px"
+     ],
+     "D11": [
+      "FREIE WAHL 107 | GROSSKAMPFSCHIFFE ZUERST 237 | FREGATTEN ZUERST 164",
+      "NICHT EINSETZEN 153 | LADEN UND SCHNEIDEN 196",
+      "BEFEHL GEBEN 190 | RÜCKZUG BLASEN 220"
      ]
     },
     "perr": 0
@@ -236,19 +259,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 64,
-    "cls": 0.002,
-    "lcp": 328,
+    "inp": 104,
+    "cls": 0.047,
+    "lcp": 508,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Astronomie öffnen Horizont erweitern, Mo | Forschung öffnen Der Baum mit allen Ziel 6.0 px",
-      "übereinander: Forschung öffnen Der Baum mit allen Ziel | Im Lexikon nachlesen Stichwort: Monument 6.0 px"
-     ],
-     "D12": [
-      "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -264,8 +279,8 @@
    "F": 100,
    "A": 0.5,
    "clicks": 2,
-   "words": 429,
-   "ratio": 2.8,
+   "words": 412,
+   "ratio": 2.83,
    "miss": [],
    "errs": [],
    "X": {
@@ -273,31 +288,11 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
-    "cls": 0.003,
-    "lcp": 324,
+    "inp": 168,
+    "cls": 0.047,
+    "lcp": 444,
     "ax": {},
-    "dz": {
-     "D1": [
-      "? 18×18"
-     ],
-     "D2": [
-      "FREIER DURCHFLUG | DURCHGANGSZOLL 6.0 px",
-      "DURCHGANGSZOLL | ZOLL MIT KONTROLLEN 6.0 px",
-      "übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
-      "übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
-      "übereinander: Fremder Konvoi Herkunft unbekannt · Frac | Fremder Konvoi Herkunft unbekannt · Frac 6.0 px",
-      "ROUTEN | MÄRKTE 2.0 px"
-     ],
-     "D9": [
-      "„erst papiere, auspex oder“",
-      "„auspex oder kontrolle zeigen,“",
-      "„kontrolle zeigen, wer es“"
-     ],
-     "D12": [
-      "11 px: „?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -313,7 +308,7 @@
    "A": 0.5,
    "clicks": 3,
    "words": 361,
-   "ratio": 2.2,
+   "ratio": 2.21,
    "miss": [],
    "errs": [],
    "X": {
@@ -321,118 +316,78 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 128,
-    "cls": 0.003,
-    "lcp": 312,
+    "inp": 264,
+    "cls": 0.047,
+    "lcp": 596,
+    "ax": {},
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "tor-sprung",
+   "req": [
+    "S39",
+    "S35"
+   ],
+   "cov": [
+    "^Tor nach 1:40"
+   ],
+   "t": "Flotte durch ein Tor schicken oder im Marschflug fliegen",
+   "score": 71,
+   "F": 80,
+   "A": 0.5,
+   "clicks": 3,
+   "words": 172,
+   "ratio": 1.83,
+   "miss": [
+    "Zeit ohne und mit Tor"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.33,
+    "klm": 7.9,
+    "inp": 216,
+    "cls": 0.047,
+    "lcp": 564,
     "ax": {},
     "dz": {
-     "D1": [
-      "? 18×18",
-      "? 18×18"
-     ],
-     "D2": [
-      "LAGE | GESETZE 2.0 px",
-      "GESETZE | WELTEN 2.0 px",
-      "WELTEN | THRONFOLGE 2.0 px",
-      "THRONFOLGE | VÖLKER 2.0 px",
-      "VÖLKER | HAUS 2.0 px",
-      "HAUS | BERATER 2.0 px",
-      "BERATER | INTRIGEN 2.0 px",
-      "LEHEN | SEKTOREN 2.0 px",
-      "SEKTOREN | HÄUSER 2.0 px",
-      "übereinander: LAGE | LEHEN 2.0 px"
-     ],
-     "D3": [
-      "EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
-     ],
-     "D12": [
-      "11 px: „?“"
+     "D6": [
+      "Aktionsliste mit 11 Zeilen"
      ]
     },
     "perr": 0
    }
   },
   {
-   "id": "schlacht-befehl",
+   "id": "herrschersitz",
    "req": [
-    "S14",
-    "S18"
+    "S85"
    ],
    "cov": [],
-   "t": "Befehl für die nächste Runde der Schlacht",
+   "t": "Herrschersitz auf eine andere Welt verlegen",
    "score": 71,
-   "F": 100,
-   "A": 0.5,
+   "F": 83,
+   "A": 1,
    "clicks": 3,
-   "words": 316,
-   "ratio": 2.44,
-   "miss": [],
+   "words": 394,
+   "ratio": 2.62,
+   "miss": [
+    "Bezahlbar"
+   ],
    "errs": [],
    "X": {
     "ideal": 3,
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 104,
-    "cls": 0.004,
-    "lcp": 328,
+    "inp": 216,
+    "cls": 0.047,
+    "lcp": 488,
     "ax": {},
-    "dz": {
-     "D1": [
-      "Zeitpunkt der Schlacht 780×16"
-     ],
-     "D2": [
-      "REGIE | FREI 4.0 px",
-      "FREI | LAGE 4.0 px",
-      "LAGE | HANDKAMERA 4.0 px",
-      "HANDKAMERA | TON 4.0 px",
-      "SCHIFFE | VERLAUF 4.0 px",
-      "VERLAUF | BEFEHL 4.0 px",
-      "RÜCKZUG BEI 50 % | HALTEN 4.0 px",
-      "IN DER LINIE | VORGESCHOBEN 4.0 px",
-      "ZURÜCKGENOMMEN | ZANGE 4.0 px",
-      "übereinander: IN DER LINIE | ZURÜCKGENOMMEN 4.0 px",
-      "übereinander: FREIE WAHL | GROSSKAMPFSCHIFFE ZUERST 4.0 px",
-      "übereinander: GROSSKAMPFSCHIFFE ZUERST | FREGATTEN ZUERST 4.0 px",
-      "VERTEILT | GEBÜNDELT 4.0 px",
-      "AUSGEGLICHEN | AUF DIE WAFFEN 4.0 px",
-      "AUF DIE SCHILDE | ÜBERLADEN 4.0 px",
-      "übereinander: AUSGEGLICHEN | AUF DIE SCHILDE 4.0 px",
-      "RUNDUM | NACH VORN 4.0 px",
-      "NACH VORN | NACH OBEN 4.0 px",
-      "NACH UNTEN | NACH HINTEN 4.0 px",
-      "übereinander: RUNDUM | NACH UNTEN 4.0 px",
-      "KURS HALTEN | BREITSEITE 4.0 px",
-      "BREITSEITE | RAMMEN 4.0 px",
-      "übereinander: NICHT EINSETZEN | LADEN UND SCHNEIDEN 4.0 px",
-      "FRONTAL | IMMER VON OBEN 4.0 px",
-      "IMMER VON UNTEN | FLANKIEREN 4.0 px",
-      "übereinander: FRONTAL | IMMER VON UNTEN 4.0 px",
-      "übereinander: BEFEHL GEBEN | RÜCKZUG BLASEN 6.0 px",
-      "ECHTZEIT | 1 MIN/S 4.0 px",
-      "1 MIN/S | 10 MIN/S 4.0 px",
-      "10 MIN/S | 1 RUNDE/S 4.0 px"
-     ],
-     "D5": [
-      "5 Knöpfe: REGIE | FREI | LAGE | HANDKAMERA",
-      "4 Knöpfe: ECHTZEIT | 1 MIN/S | 10 MIN/S | 1 RUNDE/S"
-     ],
-     "D3": [
-      "Seitenleiste ein oder aus | Schlacht schließen 10.0 px",
-      "II | JETZT 1269.3 px"
-     ],
-     "D11": [
-      "FREIE WAHL 100 | GROSSKAMPFSCHIFFE ZUERST 219 | FREGATTEN ZUERST 152",
-      "NICHT EINSETZEN 142 | LADEN UND SCHNEIDEN 182",
-      "BEFEHL GEBEN 180 | RÜCKZUG BLASEN 207"
-     ],
-     "D6": [
-      "32 Knöpfe sichtbar"
-     ],
-     "D12": [
-      "11 px: „Regie“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -448,7 +403,7 @@
    "A": 0.5,
    "clicks": 1,
    "words": 458,
-   "ratio": 2.65,
+   "ratio": 2.68,
    "miss": [],
    "errs": [],
    "X": {
@@ -456,20 +411,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 96,
-    "cls": 0.003,
-    "lcp": 332,
+    "inp": 128,
+    "cls": 0.047,
+    "lcp": 496,
     "ax": {},
     "dz": {
-     "D1": [
-      "? 18×18",
-      "? 18×18",
-      "? 18×18"
-     ],
-     "D2": [
-      "übereinander: STUFE BAUEN | ZEIGEN 6.0 px",
-      "GILDE BELIEFERN | FREUNDE BELIEFERN 6.0 px"
-     ],
      "D9": [
       "„eine ferne galaxie, deren“",
       "„galaxie, deren sterne nicht“",
@@ -477,9 +423,6 @@
       "„mehr leuchten. jede expedition“",
       "„jede expedition schiebt die“",
       "„schiebt die grenze weiter“"
-     ],
-     "D12": [
-      "11 px: „?“"
      ]
     },
     "perr": 0
@@ -497,7 +440,7 @@
    "A": 0.5,
    "clicks": 1,
    "words": 458,
-   "ratio": 2.65,
+   "ratio": 2.68,
    "miss": [],
    "errs": [],
    "X": {
@@ -505,20 +448,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 80,
-    "cls": 0.003,
-    "lcp": 316,
+    "inp": 144,
+    "cls": 0.047,
+    "lcp": 484,
     "ax": {},
     "dz": {
-     "D1": [
-      "? 18×18",
-      "? 18×18",
-      "? 18×18"
-     ],
-     "D2": [
-      "übereinander: STUFE BAUEN | ZEIGEN 6.0 px",
-      "GILDE BELIEFERN | FREUNDE BELIEFERN 6.0 px"
-     ],
      "D9": [
       "„eine ferne galaxie, deren“",
       "„galaxie, deren sterne nicht“",
@@ -526,61 +460,6 @@
       "„mehr leuchten. jede expedition“",
       "„jede expedition schiebt die“",
       "„schiebt die grenze weiter“"
-     ],
-     "D12": [
-      "11 px: „?“"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "tor-sprung",
-   "req": [
-    "S39",
-    "S35"
-   ],
-   "cov": [
-    "^Tor nach 1:40"
-   ],
-   "t": "Flotte durch ein Tor schicken oder im Marschflug fliegen",
-   "score": 72,
-   "F": 80,
-   "A": 0.5,
-   "clicks": 3,
-   "words": 172,
-   "ratio": 1.69,
-   "miss": [
-    "Zeit ohne und mit Tor"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 3,
-    "eff": 1,
-    "lost": 0.33,
-    "klm": 7.9,
-    "inp": 152,
-    "cls": 0.003,
-    "lcp": 328,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Durch das Tor schauen Zeigt das System a | Aus der Nähe ansehen 3D-Ansicht: frei dr 6.0 px",
-      "übereinander: Aus der Nähe ansehen 3D-Ansicht: frei dr | Wartung bezahlen 108.000 Adamant · das T 6.0 px",
-      "übereinander: Wartung bezahlen 108.000 Adamant · das T | Wartung übernehmen Der Weg der Raumfahre 6.0 px",
-      "übereinander: Wartung übernehmen Der Weg der Raumfahre | Zeitraffer: eine Woche ohne Wartung Zeig 6.0 px",
-      "übereinander: Zeitraffer: eine Woche ohne Wartung Zeig | Flotte hindurchschicken Ziel am Gegentor 6.0 px",
-      "übereinander: Flotte hindurchschicken Ziel am Gegentor | So funktioniert ein Sprung Beispiel mit  6.0 px",
-      "übereinander: So funktioniert ein Sprung Beispiel mit  | Neues Tor in Auftrag geben Die Raumfahre 6.0 px",
-      "übereinander: Neues Tor in Auftrag geben Die Raumfahre | Tor sperren Niemand springt mehr hindurc 6.0 px",
-      "übereinander: Tor sperren Niemand springt mehr hindurc | Im Lexikon nachlesen Stichwort: Sprungto 6.0 px",
-      "übereinander: Im Lexikon nachlesen Stichwort: Sprungto | Merken Setzt eine Fahne. Gemerkte Orte f 6.0 px"
-     ],
-     "D6": [
-      "Aktionsliste mit 11 Zeilen"
-     ],
-     "D12": [
-      "11 px: „WAS KANN ICH HIER TUN?“"
      ]
     },
     "perr": 0
@@ -597,8 +476,8 @@
    "F": 75,
    "A": 1,
    "clicks": 2,
-   "words": 344,
-   "ratio": 3.46,
+   "words": 338,
+   "ratio": 3.52,
    "miss": [
     "Mein Bestand"
    ],
@@ -608,93 +487,11 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 104,
-    "cls": 0.003,
-    "lcp": 332,
+    "inp": 168,
+    "cls": 0.047,
+    "lcp": 532,
     "ax": {},
-    "dz": {
-     "D2": [
-      "Menge die ich gebe | Adamant Psikristall Promethium 6.0 px",
-      "Menge die ich will | Adamant Psikristall Promethium 6.0 px",
-      "übereinander: Menge die ich gebe | Menge die ich will 6.0 px",
-      "übereinander: TAUSCHEN | Auf der Karte zeigen 4.0 px",
-      "übereinander: TAUSCHEN | Auf der Karte zeigen 4.0 px",
-      "übereinander: TAUSCHEN | Auf der Karte zeigen 4.0 px",
-      "VERKAUFEN: 180.000 | LIZENZ: 21.600 JE WOCHE 6.0 px",
-      "VERKAUFEN: 420.000 | LIZENZ: 50.400 JE WOCHE 6.0 px",
-      "VERKAUFEN: 650.000 | LIZENZ: 78.000 JE WOCHE 6.0 px",
-      "VERKAUFEN: 900.000 | LIZENZ: 108.000 JE WOCHE 6.0 px"
-     ],
-     "D11": [
-      "1 Tag 3 Tage 7 Tage 464 | ANGEBOT EINSTELLEN 242"
-     ],
-     "D8": [
-      "zu lang: ABGEBEN AB KURS 120 %",
-      "zu lang: ZUKAUFEN BIS KURS 90 %",
-      "zu lang: ABGEBEN AB KURS 120 %",
-      "zu lang: ZUKAUFEN BIS KURS 90 %",
-      "zu lang: ABGEBEN AB KURS 120 %",
-      "zu lang: ZUKAUFEN BIS KURS 90 %"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "herrschersitz",
-   "req": [
-    "S85"
-   ],
-   "cov": [],
-   "t": "Herrschersitz auf eine andere Welt verlegen",
-   "score": 73,
-   "F": 83,
-   "A": 1,
-   "clicks": 3,
-   "words": 346,
-   "ratio": 2.62,
-   "miss": [
-    "Bezahlbar"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 3,
-    "eff": 1,
-    "lost": 0.67,
-    "klm": 7.9,
-    "inp": 160,
-    "cls": 0.003,
-    "lcp": 320,
-    "ax": {},
-    "dz": {
-     "D1": [
-      "? 18×18"
-     ],
-     "D2": [
-      "LAGE | GESETZE 2.0 px",
-      "GESETZE | WELTEN 2.0 px",
-      "WELTEN | THRONFOLGE 2.0 px",
-      "THRONFOLGE | VÖLKER 2.0 px",
-      "VÖLKER | HAUS 2.0 px",
-      "HAUS | BERATER 2.0 px",
-      "BERATER | INTRIGEN 2.0 px",
-      "LEHEN | SEKTOREN 2.0 px",
-      "SEKTOREN | HÄUSER 2.0 px",
-      "übereinander: LAGE | LEHEN 2.0 px"
-     ],
-     "D3": [
-      "EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
-     ],
-     "D6": [
-      "26 Knöpfe sichtbar"
-     ],
-     "D8": [
-      "zu lang: DURCHSPIELEN: KALTMARK BESETZT DIESE WELT"
-     ],
-     "D12": [
-      "11 px: „?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -720,21 +517,14 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 160,
-    "cls": 0.003,
-    "lcp": 344,
+    "inp": 256,
+    "cls": 0.047,
+    "lcp": 440,
     "ax": {},
     "dz": {
-     "D3": [
-      "OBERFLÄCHE ANSEHEN | AUF DER KARTE 10.0 px",
-      "ANGREIFEN | NEU AUSSPÄHEN 10.0 px"
-     ],
      "D9": [
       "„123.000 adamant, 62.000 psikristall,“",
       "„62.000 psikristall, 30.000 promethium“"
-     ],
-     "D12": [
-      "11 px: „WAS DICH DORT ERWARTET ·“"
      ]
     },
     "perr": 0
@@ -753,7 +543,7 @@
    "A": 0.5,
    "clicks": 2,
    "words": 451,
-   "ratio": 1.86,
+   "ratio": 1.87,
    "miss": [],
    "errs": [],
    "X": {
@@ -761,18 +551,39 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
-    "cls": 0.003,
-    "lcp": 360,
+    "inp": 160,
+    "cls": 0.047,
+    "lcp": 456,
     "ax": {},
-    "dz": {
-     "D3": [
-      "STROM ZEIGEN | SCHLUND ZEIGEN 10.0 px"
-     ],
-     "D2": [
-      "übereinander: Tor nach 1:40 · gewartet (88) Wartung: R | Tor nach 1:39 · verschlissen (31) Wartun 6.0 px"
-     ]
-    },
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "gilde-regeln",
+   "req": [
+    "S68"
+   ],
+   "cov": [],
+   "t": "Gildenleitung: Regeln und Folgen setzen",
+   "score": 76,
+   "F": 100,
+   "A": 0.5,
+   "clicks": 3,
+   "words": 262,
+   "ratio": 1.79,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.67,
+    "klm": 7.9,
+    "inp": 192,
+    "cls": 0.047,
+    "lcp": 568,
+    "ax": {},
+    "dz": {},
     "perr": 0
    }
   },
@@ -787,8 +598,8 @@
    "F": 75,
    "A": 1,
    "clicks": 2,
-   "words": 298,
-   "ratio": 2.18,
+   "words": 283,
+   "ratio": 2.23,
    "miss": [
     "Frist"
    ],
@@ -798,35 +609,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 176,
-    "cls": 0.003,
-    "lcp": 400,
+    "inp": 208,
+    "cls": 0.047,
+    "lcp": 548,
     "ax": {},
-    "dz": {
-     "D1": [
-      "Golgatha 53×20"
-     ],
-     "D2": [
-      "übereinander: Zustimmengegen dein Wesen · Stress +14 D | Ablehnenpasst zu dir · Stress −6 Du schi 6.0 px",
-      "übereinander: Ablehnenpasst zu dir · Stress −6 Du schi | Einen Sitz im Rat gebengegen dein Wesen  6.0 px",
-      "übereinander: Einen Sitz im Rat gebengegen dein Wesen  | Die Abgabe erhöhenpasst zu dir · Stress  6.0 px",
-      "übereinander: Die Abgabe erhöhenpasst zu dir · Stress  | Aus dem Eid entlassengegen dein Wesen ·  6.0 px",
-      "übereinander: Aus dem Eid entlassengegen dein Wesen ·  | Huldigung forderndein Wesen Nur mit „sto 6.0 px",
-      "übereinander: Huldigung forderndein Wesen Nur mit „sto | Erst Kundschafter schickendein Wesen Nur 6.0 px"
-     ],
-     "D9": [
-      "„geborene mit eigenem stollenreich.“",
-      "„eigenem stollenreich. sie haben“",
-      "„sie haben dir den“",
-      "„dir den eid geleistet“",
-      "„eid geleistet und in“",
-      "„und in dein haus“"
-     ],
-     "D12": [
-      "11 px: „gegen dein Wesen · Stres“",
-      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -843,7 +630,7 @@
    "A": 1,
    "clicks": 3,
    "words": 188,
-   "ratio": 1.97,
+   "ratio": 1.99,
    "miss": [
     "Wahlen"
    ],
@@ -853,15 +640,11 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 144,
-    "cls": 0.003,
-    "lcp": 332,
+    "inp": 192,
+    "cls": 0.047,
+    "lcp": 552,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Der Gilde antragen Im Schwurbund folgt j | Allein versuchen Deine Truppen reichen n 6.0 px"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -885,23 +668,11 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 128,
-    "cls": 0.003,
-    "lcp": 356,
+    "inp": 184,
+    "cls": 0.047,
+    "lcp": 464,
     "ax": {},
-    "dz": {
-     "D2": [
-      "LOBBY | VERBÄNDE DURCHSTÖBERN 2.0 px"
-     ],
-     "D3": [
-      "VERLASSEN | BEREIT 10.0 px",
-      "BEREIT | VERBAND STARTEN 10.0 px"
-     ],
-     "D12": [
-      "11 px: „WAS DICH DORT ERWARTET ·“",
-      "11 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 34"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -929,23 +700,11 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 160,
-    "cls": 0.004,
-    "lcp": 348,
+    "inp": 224,
+    "cls": 0.049,
+    "lcp": 500,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Welt öffnen Übersicht, Bauen, Flotte | Bauansicht Hineinzoomen und Felder bebau 6.0 px",
-      "übereinander: Bauansicht Hineinzoomen und Felder bebau | Schiffe hierher verlegen Von Aurelia · F 6.0 px",
-      "übereinander: Schiffe hierher verlegen Von Aurelia · F | System ansehen Alle Welten von 1:27 6.0 px",
-      "übereinander: System ansehen Alle Welten von 1:27 | Schiffe entwerfen Flottenbaukasten: Rump 6.0 px",
-      "übereinander: Schiffe entwerfen Flottenbaukasten: Rump | Merken Setzt eine Fahne. Gemerkte Orte f 6.0 px"
-     ],
-     "D12": [
-      "10 px: „HIER“",
-      "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -960,8 +719,8 @@
    "F": 100,
    "A": 1,
    "clicks": 2,
-   "words": 1195,
-   "ratio": 5.36,
+   "words": 1189,
+   "ratio": 5.26,
    "miss": [],
    "errs": [],
    "X": {
@@ -969,28 +728,11 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 104,
-    "cls": 0.003,
-    "lcp": 320,
+    "inp": 184,
+    "cls": 0.037,
+    "lcp": 620,
     "ax": {},
-    "dz": {
-     "D1": [
-      "? 18×18"
-     ],
-     "D8": [
-      "zu lang: STUDIE: EINEN KONVOI ABFANGEN LASSEN"
-     ],
-     "D9": [
-      "„bezahlt wird aus dem“",
-      "„stehen in einer liste.“",
-      "„(so ist es heute“",
-      "„es heute im spiel.)“"
-     ],
-     "D12": [
-      "11 px: „?“",
-      "8 Schriftgrößen: 11, 12, 13, 14, 14.5, 15.5, 16, 17"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1006,7 +748,7 @@
    "A": 1,
    "clicks": 2,
    "words": 388,
-   "ratio": 3.66,
+   "ratio": 3.84,
    "miss": [],
    "errs": [],
    "X": {
@@ -1014,37 +756,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 160,
-    "cls": 0.003,
-    "lcp": 360,
+    "inp": 232,
+    "cls": 0.047,
+    "lcp": 476,
     "ax": {},
-    "dz": {
-     "D2": [
-      "ÜBERBLICK | MELDUNGEN 2.0 px",
-      "MELDUNGEN | SEKTOREN 2.0 px",
-      "übereinander: Truppen aus dem Nachbarn Schnell, kostet | Abgaben senken −10 % Ertrag des Sektors  6.0 px",
-      "übereinander: Abgaben senken −10 % Ertrag des Sektors  | Statthalter machen lassen Er entscheidet 6.0 px",
-      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
-      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
-      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
-      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
-      "übereinander: Sektorflotte schicken Die Werftgalaxien  | Aufgeben und räumen Welten verloren, Flo 6.0 px",
-      "übereinander: Aufgeben und räumen Welten verloren, Flo | Selbst ansehen Du fliegst hin und führst 6.0 px",
-      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
-      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px",
-      "übereinander: Bergen und behalten Wissen für dich alle | Mit der Gilde teilen Ansehen, alle forsc 6.0 px",
-      "übereinander: Mit der Gilde teilen Ansehen, alle forsc | Liegen lassen Nichts geschieht, vorerst 6.0 px",
-      "übereinander: Truppen aus dem Nachbarn Schnell, kostet | Abgaben senken −10 % Ertrag des Sektors  6.0 px",
-      "übereinander: Abgaben senken −10 % Ertrag des Sektors  | Statthalter machen lassen Er entscheidet 6.0 px",
-      "übereinander: Bergen und behalten Wissen für dich alle | Mit der Gilde teilen Ansehen, alle forsc 6.0 px",
-      "übereinander: Mit der Gilde teilen Ansehen, alle forsc | Liegen lassen Nichts geschieht, vorerst 6.0 px",
-      "übereinander: Aus dem Kernsektor liefern Kostet dort 5 | An der Börse kaufen Teuer, aber sofort 6.0 px",
-      "übereinander: An der Börse kaufen Teuer, aber sofort | Werften drosseln Der Sektor baut eine Wo 6.0 px"
-     ],
-     "D9": [
-      "„sektor vehnsche kette ·“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1061,7 +777,7 @@
    "A": 1,
    "clicks": 3,
    "words": 269,
-   "ratio": 2.79,
+   "ratio": 2.86,
    "miss": [],
    "errs": [],
    "X": {
@@ -1069,28 +785,22 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 128,
-    "cls": 0.003,
-    "lcp": 368,
+    "inp": 184,
+    "cls": 0.047,
+    "lcp": 476,
     "ax": {},
     "dz": {
-     "D1": [
-      "? 18×18",
-      "? 18×18",
-      "? 18×18",
-      "? 18×18"
+     "D5": [
+      "4 Knöpfe: Aurelia | Nox | Kestrel | Vesper",
+      "4 Knöpfe: 0 | − | + | MAX",
+      "4 Knöpfe: 0 | − | + | MAX",
+      "4 Knöpfe: 0 | − | + | MAX",
+      "4 Knöpfe: 0 | − | + | MAX",
+      "4 Knöpfe: 0 | − | + | MAX",
+      "4 Knöpfe: 0 | − | + | MAX",
+      "4 Knöpfe: 0 | − | + | MAX"
      ],
      "D2": [
-      "Aurelia | Nox 6.0 px",
-      "Nox | Kestrel 6.0 px",
-      "Kestrel | Vesper 6.0 px",
-      "übereinander: Aurelia | Golgatha 6.0 px",
-      "Alles | Nur Kampfschiffe 4.0 px",
-      "Nur Kampfschiffe | Nur Fracht 4.0 px",
-      "Nur Fracht | Hälfte 4.0 px",
-      "Hälfte | Raubzug 4.0 px",
-      "Raubzug | Spähschädel 4.0 px",
-      "übereinander: Alles | Auswahl als Vorlage 6.0 px",
       "ALLE | LEEREN 6.0 px",
       "0 | − 6.0 px",
       "− | Frachtläufer, Anzahl 6.0 px",
@@ -1121,25 +831,11 @@
       "Jagdkreuzer, Anzahl | + 6.0 px",
       "+ | MAX 6.0 px"
      ],
-     "D5": [
-      "4 Knöpfe: Aurelia | Nox | Kestrel | Vesper",
-      "5 Knöpfe: 0 | − | Frachtläufer, Anzahl | +",
-      "5 Knöpfe: 0 | − | Lastbarke, Anzahl | +",
-      "5 Knöpfe: 0 | − | Abfangjäger, Anzahl | +",
-      "5 Knöpfe: 0 | − | Sturmjäger, Anzahl | +",
-      "5 Knöpfe: 0 | − | Fregatte, Anzahl | +",
-      "5 Knöpfe: 0 | − | Kathedralschiff, Anzahl | +",
-      "5 Knöpfe: 0 | − | Jagdkreuzer, Anzahl | +"
-     ],
      "D8": [
       "nichtssagend: SENDEN"
      ],
      "D9": [
       "„angriff 5 · fracht“"
-     ],
-     "D12": [
-      "11 px: „WAS DICH DORT ERWARTET ·“",
-      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
      ]
     },
     "perr": 0
@@ -1158,7 +854,7 @@
    "A": 1,
    "clicks": 3,
    "words": 145,
-   "ratio": 1.42,
+   "ratio": 1.44,
    "miss": [
     "Wer plündert"
    ],
@@ -1168,16 +864,11 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 184,
-    "cls": 0.003,
-    "lcp": 336,
+    "inp": 256,
+    "cls": 0.047,
+    "lcp": 516,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Geleit stellen Die Fracht kommt wieder g | Route umlegen Kein Überfall mehr, dafür  6.0 px",
-      "übereinander: Route umlegen Kein Überfall mehr, dafür  | Dem Rat überlassen Kämmerer Ilmar Voss n 6.0 px"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1204,25 +895,11 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
-    "cls": 0.003,
-    "lcp": 348,
+    "inp": 160,
+    "cls": 0.047,
+    "lcp": 596,
     "ax": {},
-    "dz": {
-     "D1": [
-      "? 18×18"
-     ],
-     "D2": [
-      "GEGENSTÄNDE | BAUPLÄNE 2.0 px"
-     ],
-     "D10": [
-      "ZERLEGEN direkt neben LAGER",
-      "ZERLEGEN direkt neben LAGER"
-     ],
-     "D12": [
-      "11 px: „?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1238,7 +915,7 @@
    "A": 1,
    "clicks": 3,
    "words": 128,
-   "ratio": 1.27,
+   "ratio": 1.32,
    "miss": [
     "Wo die Flotte steht"
    ],
@@ -1248,17 +925,11 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 160,
-    "cls": 0.003,
-    "lcp": 380,
+    "inp": 192,
+    "cls": 0.047,
+    "lcp": 648,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Versorgungsroute legen Frachter pendeln  | Mutterschiff schicken Es versorgt die Fl 6.0 px",
-      "übereinander: Mutterschiff schicken Es versorgt die Fl | Flotte verlegen Öffnet Flotten und Komma 6.0 px",
-      "übereinander: Flotte verlegen Öffnet Flotten und Komma | Dem Rat überlassen Marschall Odrik Thane 6.0 px"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1274,7 +945,7 @@
    "A": 1,
    "clicks": 2,
    "words": 171,
-   "ratio": 2.04,
+   "ratio": 2.03,
    "miss": [
     "Bestand"
    ],
@@ -1284,21 +955,11 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 192,
-    "cls": 0.003,
-    "lcp": 372,
+    "inp": 312,
+    "cls": 0.047,
+    "lcp": 540,
     "ax": {},
     "dz": {
-     "D2": [
-      "ÜBERSICHT | BAUEN 2.0 px",
-      "BAUEN | VERTEIDIGUNG 2.0 px",
-      "VERTEIDIGUNG | SCHIFFSBAU 2.0 px",
-      "SCHIFFSBAU | ORBIT & FLOTTE 2.0 px",
-      "ORBIT & FLOTTE | ROHSTOFFE 2.0 px"
-     ],
-     "D3": [
-      "VORLAGEN IM FLOTTENBAUKASTEN | ZENTRAL IN AUFTRAG GEBEN 10.0 px"
-     ],
      "D9": [
       "„angriff 5 · hülle“",
       "„hülle 400 · fracht“",
@@ -1320,8 +981,8 @@
    "F": 100,
    "A": 1,
    "clicks": 2,
-   "words": 369,
-   "ratio": 2.73,
+   "words": 374,
+   "ratio": 2.72,
    "miss": [],
    "errs": [],
    "X": {
@@ -1329,30 +990,11 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 96,
-    "cls": 0.003,
-    "lcp": 332,
+    "inp": 128,
+    "cls": 0.047,
+    "lcp": 520,
     "ax": {},
-    "dz": {
-     "D1": [
-      "? 18×18"
-     ],
-     "D3": [
-      "WARUM? | AUSZEICHNEN 10.0 px",
-      "AUSZEICHNEN | GEFECHT IM ZEITRAFFER 10.0 px",
-      "WARUM? | AUSZEICHNEN 10.0 px",
-      "AUSZEICHNEN | GEFECHT IM ZEITRAFFER 10.0 px",
-      "WARUM? | AUSZEICHNEN 10.0 px",
-      "AUSZEICHNEN | GEFECHT IM ZEITRAFFER 10.0 px",
-      "VERSORGUNGSROUTE LEGEN | MUTTERSCHIFF SCHICKEN 10.0 px"
-     ],
-     "D9": [
-      "„treibstoff +60 %, keine“"
-     ],
-     "D12": [
-      "11 px: „?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1367,8 +1009,8 @@
    "F": 75,
    "A": 1,
    "clicks": 2,
-   "words": 188,
-   "ratio": 1.84,
+   "words": 186,
+   "ratio": 1.85,
    "miss": [
     "Was das Ziel bringt"
    ],
@@ -1378,31 +1020,11 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 120,
-    "cls": 0.003,
-    "lcp": 380,
+    "inp": 184,
+    "cls": 0.047,
+    "lcp": 512,
     "ax": {},
-    "dz": {
-     "D1": [
-      " 13×13",
-      " 13×13"
-     ],
-     "D3": [
-      "Plasma-Lehre 4 als Ziel | Vernichter als Ziel 30.0 px",
-      "Lichtlanzen-Lehre 5 als Ziel | Ionen-Lehre 4 als Ziel 30.0 px",
-      "Machina-Energetik 4 als Ziel | Warp-Theorie 3 als Ziel 30.0 px",
-      "Warp-Theorie 3 als Ziel | Warp-Antrieb 6 als Ziel 30.0 px",
-      "Warp-Antrieb 6 als Ziel | Raketensilo als Ziel 30.0 px",
-      "Machina-Energetik 8 als Ziel | Schildkuppel als Ziel 30.0 px",
-      "Schildkuppel als Ziel | Weltenschmiede (Gebirge ebnen) als Ziel 230.0 px"
-     ],
-     "D5": [
-      "4 Knöpfe: Machina-Energetik 4 als Ziel | Warp-Theorie 3 als Ziel | Warp-Antrieb 6 als Ziel | Raketensilo als Ziel"
-     ],
-     "D12": [
-      "7 Schriftgrößen: 12, 13, 14, 14.5, 15, 16, 17"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1418,7 +1040,7 @@
    "A": 1,
    "clicks": 3,
    "words": 137,
-   "ratio": 1.41,
+   "ratio": 1.45,
    "miss": [
     "Frist"
    ],
@@ -1428,19 +1050,11 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 136,
-    "cls": 0.003,
-    "lcp": 316,
+    "inp": 240,
+    "cls": 0.047,
+    "lcp": 488,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Zusagen Du schickst, was erbeten ist. Go | Absagenpasst zu dir · Stress −6 Das bric 6.0 px"
-     ],
-     "D12": [
-      "11 px: „passt zu dir · Stress −6“",
-      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1466,65 +1080,11 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 88,
-    "cls": 0.003,
-    "lcp": 324,
+    "inp": 256,
+    "cls": 0.047,
+    "lcp": 464,
     "ax": {},
-    "dz": {
-     "D1": [
-      "? 18×18"
-     ],
-     "D2": [
-      "übereinander:  |  1.0 px",
-      "übereinander:  |  1.0 px",
-      "übereinander:  |  1.0 px",
-      "übereinander:  |  1.0 px",
-      "übereinander:  |  1.0 px",
-      "übereinander:  |  1.0 px"
-     ],
-     "D12": [
-      "11 px: „?“"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "sturm-von-aussen",
-   "req": [
-    "S43"
-   ],
-   "cov": [],
-   "t": "Die Macht von außen auf der Karte",
-   "score": 84,
-   "F": 60,
-   "A": 1,
-   "clicks": 1,
-   "words": 61,
-   "ratio": 1,
-   "miss": [
-    "Wie stark",
-    "Wann sie mich erreicht"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 1,
-    "eff": 1,
-    "lost": 0,
-    "klm": 2.6,
-    "inp": 80,
-    "cls": 0.003,
-    "lcp": 324,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Aus der Nähe ansehen 3D-Ansicht: frei dr | Missionen öffnen Das zugehörige Fenster 6.0 px",
-      "übereinander: Missionen öffnen Das zugehörige Fenster | Im Lexikon nachlesen Stichwort: Der Stur 6.0 px"
-     ],
-     "D12": [
-      "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1541,7 +1101,7 @@
    "A": 1,
    "clicks": 2,
    "words": 451,
-   "ratio": 1.86,
+   "ratio": 1.87,
    "miss": [],
    "errs": [],
    "X": {
@@ -1549,18 +1109,11 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 128,
-    "cls": 0.003,
-    "lcp": 344,
+    "inp": 200,
+    "cls": 0.047,
+    "lcp": 520,
     "ax": {},
-    "dz": {
-     "D3": [
-      "STROM ZEIGEN | SCHLUND ZEIGEN 10.0 px"
-     ],
-     "D2": [
-      "übereinander: Tor nach 1:40 · gewartet (88) Wartung: R | Tor nach 1:39 · verschlissen (31) Wartun 6.0 px"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1588,7 +1141,7 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.011,
-    "lcp": 840,
+    "lcp": 1488,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1618,14 +1171,10 @@
     "lost": 0,
     "klm": 0,
     "inp": 0,
-    "cls": 0.002,
-    "lcp": 1780,
+    "cls": 0.046,
+    "lcp": 576,
     "ax": {},
-    "dz": {
-     "D12": [
-      "11 px: „INFO“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1641,7 +1190,7 @@
    "A": 1,
    "clicks": 2,
    "words": 216,
-   "ratio": 3.09,
+   "ratio": 3.17,
    "miss": [],
    "errs": [],
    "X": {
@@ -1649,9 +1198,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 176,
-    "cls": 0.003,
-    "lcp": 396,
+    "inp": 192,
+    "cls": 0.047,
+    "lcp": 548,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -1677,146 +1226,47 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 120,
-    "cls": 0.003,
-    "lcp": 324,
+    "inp": 192,
+    "cls": 0.047,
+    "lcp": 488,
     "ax": {},
     "dz": {},
     "perr": 0
    }
   },
   {
-   "id": "menue-finden",
+   "id": "tor-wartung",
    "req": [
-    "S41"
+    "S40",
+    "S37"
    ],
-   "cov": [],
-   "t": "Im Menü die Sprungtore finden",
-   "score": 87,
-   "F": 100,
-   "A": 1,
-   "clicks": 1,
-   "words": 376,
-   "ratio": 1.92,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0,
-    "klm": 2.6,
-    "inp": 88,
-    "cls": 0.003,
-    "lcp": 324,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "Offen | Folgen 4.0 px",
-      "übereinander: Offen | Abgeschlossen 4.0 px",
-      "Gegenstände | Baupläne 4.0 px",
-      "übereinander: Lobby | Verbände durchstöbern 4.0 px",
-      "übereinander: Bodenkrieg | Truppen-Baukasten 4.0 px",
-      "übereinander: Truppen-Baukasten | Regeln 4.0 px",
-      "Welten | Rohstoffe 4.0 px",
-      "Flotten | Häuser 4.0 px",
-      "übereinander: Welten | Flotten 4.0 px",
-      "übereinander: Flotten | Forschung 4.0 px",
-      "Lage | Gesetze 4.0 px",
-      "Gesetze | Welten 4.0 px",
-      "Thronfolge | Völker 4.0 px",
-      "Haus | Berater 4.0 px",
-      "Berater | Intrigen 4.0 px",
-      "Lehen | Sektoren 4.0 px",
-      "übereinander: Lage | Thronfolge 4.0 px",
-      "übereinander: Thronfolge | Haus 4.0 px",
-      "übereinander: Haus | Lehen 4.0 px",
-      "übereinander: Lehen | Häuser 4.0 px",
-      "Überblick | Meldungen 4.0 px",
-      "übereinander: Überblick | Sektoren 4.0 px",
-      "Routen | Märkte 4.0 px",
-      "Warenketten | Werkstätten 4.0 px",
-      "übereinander: Einwohner und Stände | Warenketten 4.0 px",
-      "übereinander: Warenketten | Konvois und Geleit 4.0 px",
-      "Übersicht | Politik 4.0 px",
-      "Missionen | Mitglieder 4.0 px",
-      "Bewerbungen | Chat 4.0 px",
-      "Protokoll | Alle Gilden 4.0 px",
-      "übereinander: Übersicht | Missionen 4.0 px",
-      "übereinander: Missionen | Ränge und Rechte 4.0 px",
-      "übereinander: Ränge und Rechte | Bewerbungen 4.0 px",
-      "übereinander: Bewerbungen | Protokoll 4.0 px",
-      "Freunde | Gilde 4.0 px",
-      "übereinander: Freunde | Nachrichten 4.0 px",
-      "Ton | Anzeige und Karte 4.0 px",
-      "Anmeldung | Meldungen 4.0 px",
-      "Spiel | Aktivität 4.0 px",
-      "übereinander: Ton | Anmeldung 4.0 px",
-      "übereinander: Anmeldung | Spiel 4.0 px",
-      "übereinander: Spiel | Hilfe und Konto 4.0 px",
-      "Universum | Spieler 4.0 px",
-      "Ereignisprotokoll | Aufträge 4.0 px",
-      "übereinander: Universum | Ereignisprotokoll 4.0 px",
-      "übereinander: Ereignisprotokoll | Fehler 4.0 px",
-      "übereinander: Fehler | Gemeldete Nachrichten 4.0 px",
-      "übereinander: Gemeldete Nachrichten | Einladungen 4.0 px",
-      "übereinander: Einladungen | Automatisierung 4.0 px",
-      "übereinander: Automatisierung | Mehrfachkonten 4.0 px",
-      "übereinander: Mehrfachkonten | Servernachricht 4.0 px"
-     ],
-     "D11": [
-      "Lobby 53 | Verbände durchstöbern 137",
-      "Bodenkrieg 77 | Truppen-Baukasten 119 | Regeln 55"
-     ],
-     "D12": [
-      "11 px: „MEIN MENÜ“"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "gilde-regeln",
-   "req": [
-    "S68"
+   "cov": [
+    "^Tor nach 1:39"
    ],
-   "cov": [],
-   "t": "Gildenleitung: Regeln und Folgen setzen",
+   "t": "Wartung eines Tors übernehmen und Raumfahrer werden",
    "score": 87,
    "F": 100,
    "A": 1,
    "clicks": 3,
-   "words": 262,
-   "ratio": 1.72,
+   "words": 195,
+   "ratio": 2.04,
    "miss": [],
    "errs": [],
    "X": {
     "ideal": 3,
     "eff": 1,
-    "lost": 0.67,
+    "lost": 0.33,
     "klm": 7.9,
-    "inp": 128,
-    "cls": 0.003,
-    "lcp": 340,
+    "inp": 224,
+    "cls": 0.037,
+    "lcp": 520,
     "ax": {},
     "dz": {
-     "D1": [
-      "Hilferufen folgen gilt 13×13",
-      "Gildenabgabe zahlen gilt 13×13",
-      "Keine Mitglieder unterbieten gilt 13×13",
-      "Angriffe melden gilt 13×13"
+     "D4": [
+      "2 Hauptknöpfe: Durch das Tor schauen Zeigt das System a | Wartung bezahlen 621.000 Adamant · das T"
      ],
-     "D2": [
-      "ÜBERSICHT | POLITIK 2.0 px",
-      "POLITIK | MISSIONEN (2) 2.0 px",
-      "MISSIONEN (2) | MITGLIEDER 2.0 px",
-      "MITGLIEDER | RÄNGE & RECHTE 2.0 px",
-      "BEWERBUNGEN (2) | CHAT 2.0 px",
-      "CHAT | PROTOKOLL 2.0 px",
-      "PROTOKOLL | ALLE GILDEN 2.0 px",
-      "übereinander: ÜBERSICHT | BEWERBUNGEN (2) 2.0 px"
-     ],
-     "D12": [
-      "11 px: „Regel“"
+     "D6": [
+      "Aktionsliste mit 12 Zeilen"
      ]
     },
     "perr": 0
@@ -1842,37 +1292,11 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 152,
-    "cls": 0.003,
-    "lcp": 372,
+    "inp": 160,
+    "cls": 0.047,
+    "lcp": 480,
     "ax": {},
-    "dz": {
-     "D1": [
-      "? 18×18"
-     ],
-     "D2": [
-      "LAGE | GESETZE 2.0 px",
-      "GESETZE | WELTEN 2.0 px",
-      "WELTEN | THRONFOLGE 2.0 px",
-      "THRONFOLGE | VÖLKER 2.0 px",
-      "VÖLKER | HAUS 2.0 px",
-      "HAUS | BERATER 2.0 px",
-      "BERATER | INTRIGEN 2.0 px",
-      "LEHEN | SEKTOREN 2.0 px",
-      "SEKTOREN | HÄUSER 2.0 px",
-      "übereinander: LAGE | LEHEN 2.0 px"
-     ],
-     "D3": [
-      "EINE WOCHE VERGEHEN LASSEN | ? 14.0 px"
-     ],
-     "D5": [
-      "4 Knöpfe: ZUM ERBEN BESTIMMEN | LOBEN | BELOHNEN | DURCHLEUCHTEN",
-      "4 Knöpfe: ZUM ERBEN BESTIMMEN | LOBEN | BELOHNEN | DURCHLEUCHTEN"
-     ],
-     "D12": [
-      "11 px: „?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -1888,8 +1312,8 @@
    "F": 100,
    "A": 1,
    "clicks": 3,
-   "words": 197,
-   "ratio": 1.9,
+   "words": 195,
+   "ratio": 1.95,
    "miss": [],
    "errs": [],
    "X": {
@@ -1897,41 +1321,27 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 160,
-    "cls": 0.003,
-    "lcp": 352,
+    "inp": 336,
+    "cls": 0.047,
+    "lcp": 588,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Geleit stellen Die zwei Fregatten, die o | Späterpasst zu dir · Stress −6 Nichts ge 6.0 px",
-      "übereinander: Späterpasst zu dir · Stress −6 Nichts ge | Nie wiederpasst zu dir · Stress −6 Nicht 6.0 px"
-     ],
-     "D9": [
-      "„geleit für den aschenweg“"
-     ],
-     "D12": [
-      "11 px: „passt zu dir · Stress −6“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
   {
-   "id": "tor-wartung",
+   "id": "leuchtfeuer",
    "req": [
-    "S40",
-    "S37"
+    "S83"
    ],
-   "cov": [
-    "^Tor nach 1:39"
-   ],
-   "t": "Wartung eines Tors übernehmen und Raumfahrer werden",
+   "cov": [],
+   "t": "Leuchtfeuer bauen",
    "score": 88,
    "F": 100,
    "A": 1,
    "clicks": 3,
-   "words": 195,
-   "ratio": 1.89,
+   "words": 235,
+   "ratio": 1.69,
    "miss": [],
    "errs": [],
    "X": {
@@ -1939,34 +1349,39 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 152,
-    "cls": 0.003,
-    "lcp": 316,
+    "inp": 240,
+    "cls": 0.048,
+    "lcp": 524,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Durch das Tor schauen Zeigt das System a | Aus der Nähe ansehen 3D-Ansicht: frei dr 6.0 px",
-      "übereinander: Aus der Nähe ansehen 3D-Ansicht: frei dr | Wartung bezahlen 621.000 Adamant · das T 6.0 px",
-      "übereinander: Wartung bezahlen 621.000 Adamant · das T | Wartung übernehmen Der Weg der Raumfahre 6.0 px",
-      "übereinander: Wartung übernehmen Der Weg der Raumfahre | Den Raumfahrer anmahnen Raumfahrer Brann 6.0 px",
-      "übereinander: Den Raumfahrer anmahnen Raumfahrer Brann | Zeitraffer: eine Woche ohne Wartung Zeig 6.0 px",
-      "übereinander: Zeitraffer: eine Woche ohne Wartung Zeig | Flotte hindurchschicken Ziel am Gegentor 6.0 px",
-      "übereinander: Flotte hindurchschicken Ziel am Gegentor | So funktioniert ein Sprung Beispiel mit  6.0 px",
-      "übereinander: So funktioniert ein Sprung Beispiel mit  | Neues Tor in Auftrag geben Die Raumfahre 6.0 px",
-      "übereinander: Neues Tor in Auftrag geben Die Raumfahre | Tor sperren Niemand springt mehr hindurc 6.0 px",
-      "übereinander: Tor sperren Niemand springt mehr hindurc | Im Lexikon nachlesen Stichwort: Sprungto 6.0 px",
-      "übereinander: Im Lexikon nachlesen Stichwort: Sprungto | Merken Setzt eine Fahne. Gemerkte Orte f 6.0 px"
-     ],
-     "D4": [
-      "2 Hauptknöpfe: Durch das Tor schauen Zeigt das System a | Wartung bezahlen 621.000 Adamant · das T"
-     ],
-     "D6": [
-      "Aktionsliste mit 12 Zeilen"
-     ],
-     "D12": [
-      "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "runde-und-zeit",
+   "req": [
+    "S59"
+   ],
+   "cov": [],
+   "t": "Welche Runde läuft, und wo ist der Rundgang",
+   "score": 88,
+   "F": 100,
+   "A": 1,
+   "clicks": 2,
+   "words": 292,
+   "ratio": 2.2,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 256,
+    "cls": 0.047,
+    "lcp": 500,
+    "ax": {},
+    "dz": {},
     "perr": 0
    }
   },
@@ -1982,7 +1397,7 @@
    "A": 1,
    "clicks": 2,
    "words": 344,
-   "ratio": 1.75,
+   "ratio": 1.78,
    "miss": [],
    "errs": [],
    "X": {
@@ -1990,56 +1405,39 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 120,
-    "cls": 0.003,
-    "lcp": 372,
+    "inp": 128,
+    "cls": 0.047,
+    "lcp": 576,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Geleit für „Aschenweg“ stellen Vorschau: | Astropathenchor in 1:39 bauen 60.000 Psi 6.0 px",
-      "übereinander: Astropathenchor in 1:39 bauen 60.000 Psi | Verrat durchspielen Was reißt, wenn Sera 6.0 px"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
   {
-   "id": "leuchtfeuer",
+   "id": "schieber-universum",
    "req": [
-    "S83"
+    "S51"
    ],
    "cov": [],
-   "t": "Leuchtfeuer bauen",
+   "t": "Schieber: was im Universum geschieht und was es für mich heißt",
    "score": 89,
    "F": 100,
    "A": 1,
-   "clicks": 3,
-   "words": 235,
-   "ratio": 1.53,
+   "clicks": 2,
+   "words": 275,
+   "ratio": 2.11,
    "miss": [],
    "errs": [],
    "X": {
-    "ideal": 3,
+    "ideal": 2,
     "eff": 1,
-    "lost": 0.33,
-    "klm": 7.9,
-    "inp": 128,
-    "cls": 0.003,
-    "lcp": 352,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 160,
+    "cls": 0.047,
+    "lcp": 492,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Geleit für „Aschenweg“ stellen Vorschau: | Astropathenchor bauen 60.000 Psikristall 6.0 px",
-      "übereinander: Astropathenchor bauen 60.000 Psikristall | Relais bauen 40.000 Adamant · 1:39 von 5 6.0 px",
-      "übereinander: Relais bauen 40.000 Adamant · 1:39 von 5 | Navigatorhaus bauen 30.000 Adamant und 2 6.0 px",
-      "übereinander: Navigatorhaus bauen 30.000 Adamant und 2 | Einfluss und Korridore öffnen Alle Syste 6.0 px",
-      "übereinander: Einfluss und Korridore öffnen Alle Syste | System ansehen Alle Positionen von 1:39 6.0 px",
-      "übereinander: System ansehen Alle Positionen von 1:39 | Im Lexikon nachlesen Stichwort: Einfluss 6.0 px"
-     ],
-     "D12": [
-      "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2061,75 +1459,13 @@
    "X": {
     "ideal": 2,
     "eff": 1,
-    "lost": 0.5,
+    "lost": 0,
     "klm": 5.3,
-    "inp": 48,
+    "inp": 64,
     "cls": 0.011,
-    "lcp": 396,
+    "lcp": 1512,
     "ax": {},
-    "dz": {
-     "D5": [
-      "4 Knöpfe: Achtung: Feindflotte greift Nox an 12:36 | ÖFFNEN | Später | Lage ablösen"
-     ],
-     "D9": [
-      "„der preis am ziel“"
-     ],
-     "D12": [
-      "11 px: „Braucht dich“"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "runde-und-zeit",
-   "req": [
-    "S59"
-   ],
-   "cov": [],
-   "t": "Welche Runde läuft, und wo ist der Rundgang",
-   "score": 89,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 292,
-   "ratio": 2.11,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 112,
-    "cls": 0.003,
-    "lcp": 376,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "Runde 8 · Regelsatz Modern | Sternzeit 998.412,7 · Zeitalter der letz 6.0 px",
-      "Sternzeit 998.412,7 · Zeitalter der letz | ▶ Rundgang durch eine Runde 6.0 px",
-      "Brücke Sektor-Atlas Operationsdeck Chron | BEARBEITEN 6.0 px",
-      "BEARBEITEN | DUPLIZIEREN 6.0 px",
-      "DUPLIZIEREN | LÖSCHEN 6.0 px",
-      "übereinander: Aurelia [1:27:4] · aktiv | Nox [1:27:9] 6.0 px",
-      "übereinander: Nox [1:27:9] | Kestrel [1:27:12] 6.0 px",
-      "übereinander: Kestrel [1:27:12] | Vesper [1:27:6] 6.0 px",
-      "übereinander: Vesper [1:27:6] | Golgatha [1:27:2] 6.0 px",
-      "übereinander: NOX VERTEIDIGEN | PLASMA-LEHRE 6.0 px",
-      "übereinander: PLASMA-LEHRE | BÖRSE 6.0 px"
-     ],
-     "D5": [
-      "4 Knöpfe: Brücke Sektor-Atlas Operationsdeck Chron | BEARBEITEN | DUPLIZIEREN | LÖSCHEN"
-     ],
-     "D10": [
-      "LÖSCHEN direkt neben DUPLIZIEREN"
-     ],
-     "D12": [
-      "11 px: „NÄCHSTER GUTER SCHRITT ·“",
-      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2146,7 +1482,7 @@
    "A": 1,
    "clicks": 2,
    "words": 257,
-   "ratio": 1.99,
+   "ratio": 2.13,
    "miss": [],
    "errs": [],
    "X": {
@@ -2154,20 +1490,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 136,
-    "cls": 0.003,
-    "lcp": 384,
+    "inp": 168,
+    "cls": 0.047,
+    "lcp": 508,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Volksherrschaft zulassengegen dein Wesen | Einen Ständerat einsetzenpasst zu dir ·  6.0 px",
-      "übereinander: Einen Ständerat einsetzenpasst zu dir ·  | Mit Truppen niederschlagenpasst zu dir · 6.0 px"
-     ],
-     "D12": [
-      "11 px: „gegen dein Wesen · Stres“",
-      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2183,7 +1510,7 @@
    "A": 1,
    "clicks": 2,
    "words": 180,
-   "ratio": 2.57,
+   "ratio": 2.67,
    "miss": [],
    "errs": [],
    "X": {
@@ -2191,9 +1518,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
-    "cls": 0.003,
-    "lcp": 376,
+    "inp": 232,
+    "cls": 0.047,
+    "lcp": 560,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2221,50 +1548,11 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 96,
-    "cls": 0.003,
-    "lcp": 352,
+    "inp": 184,
+    "cls": 0.047,
+    "lcp": 508,
     "ax": {},
-    "dz": {
-     "D1": [
-      "? 18×18"
-     ],
-     "D12": [
-      "11 px: „?“"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "schieber-universum",
-   "req": [
-    "S51"
-   ],
-   "cov": [],
-   "t": "Schieber: was im Universum geschieht und was es für mich heißt",
-   "score": 90,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 275,
-   "ratio": 2.03,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 136,
-    "cls": 0.003,
-    "lcp": 332,
-    "ax": {},
-    "dz": {
-     "D12": [
-      "11 px: „Krieg“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2281,7 +1569,7 @@
    "A": 1,
    "clicks": 3,
    "words": 136,
-   "ratio": 1.67,
+   "ratio": 1.71,
    "miss": [],
    "errs": [],
    "X": {
@@ -2289,9 +1577,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 176,
-    "cls": 0.003,
-    "lcp": 460,
+    "inp": 280,
+    "cls": 0.047,
+    "lcp": 464,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2309,7 +1597,7 @@
    "A": 1,
    "clicks": 2,
    "words": 188,
-   "ratio": 2.27,
+   "ratio": 2.36,
    "miss": [],
    "errs": [],
    "X": {
@@ -2317,9 +1605,38 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 136,
-    "cls": 0.003,
-    "lcp": 348,
+    "inp": 288,
+    "cls": 0.047,
+    "lcp": 472,
+    "ax": {},
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "kartenfilter",
+   "req": [
+    "S63",
+    "S84"
+   ],
+   "cov": [],
+   "t": "Karte auf Handel umstellen",
+   "score": 91,
+   "F": 100,
+   "A": 1,
+   "clicks": 2,
+   "words": 218,
+   "ratio": 2.15,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 168,
+    "cls": 0.037,
+    "lcp": 484,
     "ax": {},
     "dz": {},
     "perr": 0
@@ -2348,58 +1665,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 112,
-    "cls": 0.003,
-    "lcp": 356,
+    "inp": 144,
+    "cls": 0.047,
+    "lcp": 560,
     "ax": {},
-    "dz": {
-     "D2": [
-      "ÜBERSICHT | BAUEN 2.0 px",
-      "BAUEN | VERTEIDIGUNG 2.0 px",
-      "VERTEIDIGUNG | SCHIFFSBAU 2.0 px",
-      "SCHIFFSBAU | ORBIT & FLOTTE 2.0 px",
-      "ORBIT & FLOTTE | ROHSTOFFE 2.0 px"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "kartenfilter",
-   "req": [
-    "S63",
-    "S84"
-   ],
-   "cov": [],
-   "t": "Karte auf Handel umstellen",
-   "score": 92,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 218,
-   "ratio": 1.95,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 120,
-    "cls": 0.003,
-    "lcp": 336,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "Alles | Mein Reich 4.0 px",
-      "Mein Reich | Krieg 4.0 px",
-      "Krieg | Handel 4.0 px",
-      "übereinander: Alles | Nur Sterne 4.0 px"
-     ],
-     "D12": [
-      "11 px: „REICH“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2425,20 +1695,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 64,
-    "cls": 0.004,
-    "lcp": 300,
+    "inp": 160,
+    "cls": 0.049,
+    "lcp": 488,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Schlacht ansehen Räumliche Ansicht mit Z | Verstärkung schicken Wache stellen von A 6.0 px",
-      "übereinander: Verstärkung schicken Wache stellen von A | Hinfliegen System 1:31 6.0 px",
-      "übereinander: Hinfliegen System 1:31 | Im Lexikon nachlesen Stichwort: Raumschl 6.0 px"
-     ],
-     "D12": [
-      "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2455,7 +1716,7 @@
    "A": 1,
    "clicks": 2,
    "words": 188,
-   "ratio": 1.97,
+   "ratio": 1.99,
    "miss": [],
    "errs": [],
    "X": {
@@ -2463,15 +1724,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 184,
-    "cls": 0.003,
-    "lcp": 396,
+    "inp": 208,
+    "cls": 0.047,
+    "lcp": 468,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Der Gilde antragen Im Schwurbund folgt j | Allein versuchen Deine Truppen reichen n 6.0 px"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2482,12 +1739,12 @@
    ],
    "cov": [],
    "t": "Einfluss eines Systems von der Karte aus",
-   "score": 94,
+   "score": 93,
    "F": 100,
    "A": 1,
    "clicks": 2,
    "words": 235,
-   "ratio": 1.53,
+   "ratio": 1.69,
    "miss": [],
    "errs": [],
    "X": {
@@ -2495,23 +1752,39 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 104,
-    "cls": 0.003,
-    "lcp": 312,
+    "inp": 112,
+    "cls": 0.048,
+    "lcp": 492,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Geleit für „Aschenweg“ stellen Vorschau: | Astropathenchor bauen 60.000 Psikristall 6.0 px",
-      "übereinander: Astropathenchor bauen 60.000 Psikristall | Relais bauen 40.000 Adamant · 1:39 von 5 6.0 px",
-      "übereinander: Relais bauen 40.000 Adamant · 1:39 von 5 | Navigatorhaus bauen 30.000 Adamant und 2 6.0 px",
-      "übereinander: Navigatorhaus bauen 30.000 Adamant und 2 | Einfluss und Korridore öffnen Alle Syste 6.0 px",
-      "übereinander: Einfluss und Korridore öffnen Alle Syste | System ansehen Alle Positionen von 1:39 6.0 px",
-      "übereinander: System ansehen Alle Positionen von 1:39 | Im Lexikon nachlesen Stichwort: Einfluss 6.0 px"
-     ],
-     "D12": [
-      "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "menue-finden",
+   "req": [
+    "S41"
+   ],
+   "cov": [],
+   "t": "Im Menü die Sprungtore finden",
+   "score": 93,
+   "F": 100,
+   "A": 1,
+   "clicks": 1,
+   "words": 299,
+   "ratio": 1.12,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0,
+    "klm": 2.6,
+    "inp": 144,
+    "cls": 0.047,
+    "lcp": 492,
+    "ax": {},
+    "dz": {},
     "perr": 0
    }
   },
@@ -2536,23 +1809,41 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 88,
-    "cls": 0.003,
-    "lcp": 368,
+    "inp": 104,
+    "cls": 0.047,
+    "lcp": 500,
+    "ax": {},
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "gildenabgabe",
+   "req": [
+    "S69"
+   ],
+   "cov": [],
+   "t": "Gildenabgabe ist fällig: wie viel abführen",
+   "score": 94,
+   "F": 100,
+   "A": 1,
+   "clicks": 3,
+   "words": 112,
+   "ratio": 1.12,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 0.6666666666666666,
+    "lost": 0.33,
+    "klm": 7.9,
+    "inp": 216,
+    "cls": 0.049,
+    "lcp": 748,
     "ax": {},
     "dz": {
-     "D1": [
-      "6 weitere · 6 Infos 87×18"
-     ],
-     "D5": [
-      "4 Knöpfe: DRINGEND Achtung: Feindflotte greift Nox | ÖFFNEN | SPÄTER | Lage ablösen"
-     ],
-     "D9": [
-      "„der preis am ziel“"
-     ],
-     "D12": [
-      "11 px: „DRINGEND“",
-      "7 Schriftgrößen: 11, 12, 13, 14, 15, 16, 17"
+     "D11": [
+      "STUDIE: ZEIT VERGEHEN LASSEN 268 | REGELN DER GILDE ANSEHEN 245"
      ]
     },
     "perr": 0
@@ -2571,7 +1862,7 @@
    "A": 1,
    "clicks": 3,
    "words": 95,
-   "ratio": 1,
+   "ratio": 1.09,
    "miss": [],
    "errs": [],
    "X": {
@@ -2579,25 +1870,11 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 88,
-    "cls": 0.004,
-    "lcp": 344,
+    "inp": 136,
+    "cls": 0.049,
+    "lcp": 476,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Ausspähen 1 Spähschädel von Aurelia · 32 | Angreifen Allein, mit deiner Flotte von  6.0 px",
-      "übereinander: Angreifen Allein, mit deiner Flotte von  | Im Verband angreifen Gemeinsam mit Freun 6.0 px",
-      "übereinander: Im Verband angreifen Gemeinsam mit Freun | Belagern Landeinheiten absetzen und die  6.0 px",
-      "übereinander: Belagern Landeinheiten absetzen und die  | Rohstoffe schicken Versorgungsflug · Flu 6.0 px",
-      "übereinander: Rohstoffe schicken Versorgungsflug · Flu | System ansehen Alle Welten von 1:29 6.0 px",
-      "übereinander: System ansehen Alle Welten von 1:29 | Merken Setzt eine Fahne. Gemerkte Orte f 6.0 px"
-     ],
-     "D12": [
-      "10 px: „HIER“",
-      "11 px: „WAS KANN ICH HIER TUN?“",
-      "7 Schriftgrößen: 10, 11, 12, 13, 14, 16, 17"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2621,18 +1898,11 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 152,
-    "cls": 0.003,
-    "lcp": 312,
+    "inp": 264,
+    "cls": 0.047,
+    "lcp": 524,
     "ax": {},
-    "dz": {
-     "D2": [
-      "Alle | Kampf 4.0 px",
-      "Kampf | Auspex 4.0 px",
-      "Auspex | Flotte 4.0 px",
-      "Flotte | Lieferung 4.0 px"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2656,54 +1926,11 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 120,
-    "cls": 0.003,
-    "lcp": 324,
+    "inp": 176,
+    "cls": 0.047,
+    "lcp": 456,
     "ax": {},
-    "dz": {
-     "D2": [
-      "WELTEN | ROHSTOFFE 2.0 px",
-      "ROHSTOFFE | FLOTTEN 2.0 px",
-      "FLOTTEN | HÄUSER 2.0 px",
-      "HÄUSER | FORSCHUNG 2.0 px"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "gildenabgabe",
-   "req": [
-    "S69"
-   ],
-   "cov": [],
-   "t": "Gildenabgabe ist fällig: wie viel abführen",
-   "score": 95,
-   "F": 100,
-   "A": 1,
-   "clicks": 3,
-   "words": 112,
-   "ratio": 1.04,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 0.6666666666666666,
-    "lost": 0.33,
-    "klm": 7.9,
-    "inp": 184,
-    "cls": 0.005,
-    "lcp": 320,
-    "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Alles abführen 19.000 Adamant gehen von  | Die Hälfte abführen Du behältst 9.500 Ad 6.0 px",
-      "übereinander: Die Hälfte abführen Du behältst 9.500 Ad | Nichts abführen Du behältst alles. Das f 6.0 px"
-     ],
-     "D11": [
-      "STUDIE: ZEIT VERGEHEN LASSEN 268 | REGELN DER GILDE ANSEHEN 245"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2719,7 +1946,7 @@
    "A": 1,
    "clicks": 2,
    "words": 169,
-   "ratio": 1.44,
+   "ratio": 1.47,
    "miss": [],
    "errs": [],
    "X": {
@@ -2727,16 +1954,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 136,
-    "cls": 0.003,
-    "lcp": 384,
+    "inp": 264,
+    "cls": 0.047,
+    "lcp": 500,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Die Thronfolge regeln Ein anerkannter Er | Auf die Bürger eingehen Welten mit Stimm 6.0 px",
-      "übereinander: Auf die Bürger eingehen Welten mit Stimm | Mit Dynastie Nekh-Amun reden Ein Bündnis 6.0 px"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2753,7 +1975,7 @@
    "A": 1,
    "clicks": 2,
    "words": 195,
-   "ratio": 1.31,
+   "ratio": 1.39,
    "miss": [],
    "errs": [],
    "X": {
@@ -2761,64 +1983,14 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 184,
-    "cls": 0.003,
-    "lcp": 352,
+    "inp": 280,
+    "cls": 0.047,
+    "lcp": 464,
     "ax": {},
     "dz": {
-     "D2": [
-      "ÜBERSICHT | BAUEN 2.0 px",
-      "BAUEN | VERTEIDIGUNG 2.0 px",
-      "VERTEIDIGUNG | SCHIFFSBAU 2.0 px",
-      "SCHIFFSBAU | ORBIT & FLOTTE 2.0 px",
-      "ORBIT & FLOTTE | ROHSTOFFE 2.0 px",
-      "übereinander: Nahrung | Stahlplatten 6.0 px",
-      "übereinander: Stahlplatten | Linsen 6.0 px",
-      "übereinander: Linsen | Werkzeug 6.0 px",
-      "übereinander: Werkzeug | Kogitatoren 6.0 px",
-      "übereinander: Kogitatoren | Arznei 6.0 px",
-      "übereinander: Arznei | Reliquien 6.0 px",
-      "übereinander: Werkzeug fehlt | Arznei fehlt 6.0 px"
-     ],
      "D11": [
-      "Nahrung 80 | Stahlplatten 94 | Linsen 68",
-      "Werkzeug fehlt 108 | Arznei fehlt 93"
-     ],
-     "D3": [
-      "AUF DER OBERFLÄCHE BAUEN | WAREN ALLER WELTEN 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " |  10.0 px",
-      " |  10.0 px",
-      " |  10.0 px",
-      " |  10.0 px",
-      " |  10.0 px",
-      " |  10.0 px"
-     ],
-     "D6": [
-      "25 Knöpfe sichtbar"
-     ],
-     "D9": [
-      "„· 7 felder (verbund)“",
-      "„felder (verbund) · erzader“",
-      "„· 5 felder (verbund)“",
-      "„3 felder · ödland“"
-     ],
-     "D12": [
-      "11 px: „1 · FÖRDERN UND BAUEN“",
-      "7 Schriftgrößen: 11, 12, 12.5, 13, 14, 15, 17"
+      "Nahrung 83 | Stahlplatten 99 | Linsen 70",
+      "Werkzeug fehlt 114 | Arznei fehlt 97"
      ]
     },
     "perr": 0
@@ -2836,7 +2008,7 @@
    "A": 1,
    "clicks": 2,
    "words": 195,
-   "ratio": 1.31,
+   "ratio": 1.39,
    "miss": [],
    "errs": [],
    "X": {
@@ -2844,64 +2016,14 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 176,
-    "cls": 0.003,
-    "lcp": 432,
+    "inp": 288,
+    "cls": 0.047,
+    "lcp": 456,
     "ax": {},
     "dz": {
-     "D2": [
-      "ÜBERSICHT | BAUEN 2.0 px",
-      "BAUEN | VERTEIDIGUNG 2.0 px",
-      "VERTEIDIGUNG | SCHIFFSBAU 2.0 px",
-      "SCHIFFSBAU | ORBIT & FLOTTE 2.0 px",
-      "ORBIT & FLOTTE | ROHSTOFFE 2.0 px",
-      "übereinander: Nahrung | Stahlplatten 6.0 px",
-      "übereinander: Stahlplatten | Linsen 6.0 px",
-      "übereinander: Linsen | Werkzeug 6.0 px",
-      "übereinander: Werkzeug | Kogitatoren 6.0 px",
-      "übereinander: Kogitatoren | Arznei 6.0 px",
-      "übereinander: Arznei | Reliquien 6.0 px",
-      "übereinander: Werkzeug fehlt | Arznei fehlt 6.0 px"
-     ],
      "D11": [
-      "Nahrung 80 | Stahlplatten 94 | Linsen 68",
-      "Werkzeug fehlt 108 | Arznei fehlt 93"
-     ],
-     "D3": [
-      "AUF DER OBERFLÄCHE BAUEN | WAREN ALLER WELTEN 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " | Gebäudefenster 10.0 px",
-      " |  10.0 px",
-      " |  10.0 px",
-      " |  10.0 px",
-      " |  10.0 px",
-      " |  10.0 px",
-      " |  10.0 px"
-     ],
-     "D6": [
-      "25 Knöpfe sichtbar"
-     ],
-     "D9": [
-      "„· 7 felder (verbund)“",
-      "„felder (verbund) · erzader“",
-      "„· 5 felder (verbund)“",
-      "„3 felder · ödland“"
-     ],
-     "D12": [
-      "11 px: „1 · FÖRDERN UND BAUEN“",
-      "7 Schriftgrößen: 11, 12, 12.5, 13, 14, 15, 17"
+      "Nahrung 83 | Stahlplatten 99 | Linsen 70",
+      "Werkzeug fehlt 114 | Arznei fehlt 97"
      ]
     },
     "perr": 0
@@ -2919,7 +2041,7 @@
    "A": 1,
    "clicks": 1,
    "words": 145,
-   "ratio": 1,
+   "ratio": 1.07,
    "miss": [],
    "errs": [],
    "X": {
@@ -2927,20 +2049,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 80,
-    "cls": 0.003,
-    "lcp": 336,
+    "inp": 168,
+    "cls": 0.048,
+    "lcp": 516,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Geleit für „Aschenweg“ stellen Verlust s | Nest ausheben 12 Jäger von Aurelia · das 6.0 px",
-      "übereinander: Nest ausheben 12 Jäger von Aurelia · das | Route „Aschenweg“ ansehen 1:27 → 1:39 →  6.0 px",
-      "übereinander: Route „Aschenweg“ ansehen 1:27 → 1:39 →  | Im Lexikon nachlesen Stichwort: Pirateng 6.0 px"
-     ],
-     "D12": [
-      "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2964,16 +2077,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 168,
-    "cls": 0.003,
-    "lcp": 316,
+    "inp": 280,
+    "cls": 0.047,
+    "lcp": 536,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Eigenes Geleit geben Ein Geschwader dein | Geleit der Gilde erbitten Ein Mitspieler 6.0 px",
-      "übereinander: Geleit der Gilde erbitten Ein Mitspieler | Werkzeug ansehen Wo es entsteht, wer es  6.0 px"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -2998,33 +2106,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 176,
-    "cls": 0.003,
-    "lcp": 360,
+    "inp": 264,
+    "cls": 0.047,
+    "lcp": 472,
     "ax": {},
-    "dz": {
-     "D1": [
-      "Hilfe: Systemtypen 18×18",
-      "Hilfe: Verschmutzung 18×18",
-      "Hilfe: Kolonie aufgeben 18×18"
-     ],
-     "D2": [
-      "ÜBERSICHT | BAUEN 2.0 px",
-      "BAUEN | VERTEIDIGUNG 2.0 px",
-      "VERTEIDIGUNG | SCHIFFSBAU 2.0 px",
-      "SCHIFFSBAU | ORBIT & FLOTTE 2.0 px",
-      "ORBIT & FLOTTE | ROHSTOFFE 2.0 px",
-      "Name der Welt |  6.0 px"
-     ],
-     "D3": [
-      "ALS AKTIVE WELT WÄHLEN | DIREKT ZUR WELT 10.0 px"
-     ],
-     "D12": [
-      "10 px: „HIER“",
-      "11 px: „?“",
-      "8 Schriftgrößen: 10, 11, 12, 13, 14, 14.5, 15, 17"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -3050,17 +2136,10 @@
     "lost": 0,
     "klm": 0,
     "inp": 0,
-    "cls": 0.003,
-    "lcp": 340,
+    "cls": 0.047,
+    "lcp": 572,
     "ax": {},
-    "dz": {
-     "D1": [
-      "6 weitere · 6 Infos 87×18"
-     ],
-     "D12": [
-      "11 px: „DRINGEND“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -3084,35 +2163,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 120,
-    "cls": 0.003,
-    "lcp": 388,
+    "inp": 160,
+    "cls": 0.047,
+    "lcp": 588,
     "ax": {},
-    "dz": {
-     "D1": [
-      "Hilfe: Systemtypen 18×18",
-      "Hilfe: Verschmutzung 18×18",
-      "Hilfe: Kolonie aufgeben 18×18"
-     ],
-     "D2": [
-      "ÜBERSICHT | BAUEN 2.0 px",
-      "BAUEN | VERTEIDIGUNG 2.0 px",
-      "VERTEIDIGUNG | SCHIFFSBAU 2.0 px",
-      "SCHIFFSBAU | ORBIT & FLOTTE 2.0 px",
-      "ORBIT & FLOTTE | ROHSTOFFE 2.0 px",
-      "Name der Welt |  6.0 px"
-     ],
-     "D3": [
-      "ALS AKTIVE WELT WÄHLEN | DIREKT ZUR WELT 10.0 px",
-      "VERSCHICKEN | GEWÖLBE AUSBAUEN 10.0 px",
-      " |  10.0 px"
-     ],
-     "D12": [
-      "10 px: „HIER“",
-      "11 px: „?“",
-      "8 Schriftgrößen: 10, 11, 12, 13, 14, 14.5, 15, 17"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -3138,19 +2193,10 @@
     "lost": 0.5,
     "klm": 5.3,
     "inp": 168,
-    "cls": 0.003,
-    "lcp": 356,
+    "cls": 0.049,
+    "lcp": 476,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Verteidigung ausbauen Lichtlanzen, Schil | Aus der Nähe ansehen 3D-Ansicht: frei dr 6.0 px",
-      "übereinander: Aus der Nähe ansehen 3D-Ansicht: frei dr | Probealarm Die Türme fahren zur bedrohte 6.0 px",
-      "übereinander: Probealarm Die Türme fahren zur bedrohte | Im Lexikon nachlesen Stichwort: Verteidi 6.0 px"
-     ],
-     "D12": [
-      "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -3174,18 +2220,11 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 72,
-    "cls": 0.003,
-    "lcp": 380,
+    "inp": 136,
+    "cls": 0.047,
+    "lcp": 488,
     "ax": {},
-    "dz": {
-     "D1": [
-      "5 weitere · 6 Infos 87×18"
-     ],
-     "D12": [
-      "11 px: „BRAUCHT DICH“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -3209,19 +2248,11 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 96,
-    "cls": 0.004,
-    "lcp": 332,
+    "inp": 152,
+    "cls": 0.049,
+    "lcp": 488,
     "ax": {},
-    "dz": {
-     "D2": [
-      "übereinander: Erkunden 1 Spähschädel von Aurelia · Flu | Hineinzoomen Das System aus der Nähe 6.0 px",
-      "übereinander: Hineinzoomen Das System aus der Nähe | Merken Setzt eine Fahne. Gemerkte Orte f 6.0 px"
-     ],
-     "D12": [
-      "11 px: „WAS KANN ICH HIER TUN?“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
@@ -3245,20 +2276,11 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 80,
-    "cls": 0.003,
-    "lcp": 336,
+    "inp": 168,
+    "cls": 0.047,
+    "lcp": 464,
     "ax": {},
-    "dz": {
-     "D2": [
-      "TON | ANZEIGE UND KARTE 2.0 px",
-      "ANZEIGE UND KARTE | ANMELDUNG 2.0 px",
-      "ANMELDUNG | MELDUNGEN 2.0 px",
-      "MELDUNGEN | SPIEL 2.0 px",
-      "AKTIVITÄT | HILFE & KONTO 2.0 px",
-      "übereinander: TON | AKTIVITÄT 2.0 px"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   }

@@ -44,7 +44,7 @@ function wsBody(){const by={};WORLDS.forEach(w=>{const k=w.pl.g+':'+w.pl.s;(by[k
 WT.welten={ic:'planet',w:290,h:600,title:()=>'Welten',body:()=>wsBody()};WLEX.welten='Weltenliste';
 NACT.wssys=k=>{NV.wsCl=NV.wsCl||{};NV.wsCl[k]=!NV.wsCl[k];refreshWin('welten')};
 NACT.wsdet=()=>{const w=openWin('welten',{});if(w&&!mobile()){w.x=8;w.y=64;renderWins()}toast('Weltenliste als Fenster. Schließen legt sie zurück an den Rand.')};
-{const _rw=renderWins;renderWins=function(){const w=wsWin();if(w&&w.min){closeWin(w);return}_rw();const on=!!wsWin();document.body.classList.toggle('wsoff',on);if(on){const el=wEls[wsWin().id];if(el)el.classList.add('weltenw')}}}
+{const _rw=renderWins;renderWins=function(){const w=wsWin();if(w&&w.min&&!w.dock){closeWin(w);return}_rw();const on=!!wsWin();document.body.classList.toggle('wsoff',on);if(on){const el=wEls[wsWin().id];if(el)el.classList.add('weltenw')}}}
 Object.assign(NTIP,{wsmin:['Ein- oder ausklappen','Macht Platz für die Karte.'],wsdet:['Als Fenster lösen','Die Weltenliste wird ein Fenster, das du verschieben kannst.'],wssys:['System auf- oder zuklappen','Zugeklappt zeigt das System nur seine Summe.']});
 ARTS.push(['Weltenliste','Die Weltenliste links kannst du einklappen: Dann bleibt eine schmale Leiste mit deinen Welten, und die Karte bekommt den Platz. Oder du löst sie als Fenster. Dort sind die Welten nach Galaxie und System geordnet, und ein zugeklapptes System zeigt nur seine Summe. Schließen legt die Liste zurück an den Rand.']);
 {const g=MGRP.find(x=>x[0]==='HANDEL UND GILDE');if(g&&!g[1].includes('waren'))g[1].splice(1,0,'waren')}
