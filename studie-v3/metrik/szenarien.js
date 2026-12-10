@@ -118,4 +118,6 @@ module.exports=[
  fx:[['Stimmung je Welt',/STIMMUNG/i],['Einwohner',/EINWOHNER/i],['Ertrag',/ADAMANT\/H/i],['Summe und Mittel',/Ø \d+/],['Sortierung',/▲|▼/]],act:/^Golgatha$/i},
 {id:'gesetzesflut',req:['S87'],ideal:3,t:'Ein Gesetz erlassen und sehen, wie Rat, Hof und Ständerat es aufnehmen',st:12,steps:[{win:'politik'},{c:'^GESETZE$',w:800},{q:'[data-n="dtopen"][data-a="gz:steuer"]',w:800}],surf:W,
  fx:[['Was das Gesetz bringt',/Bringt:/],['Stimmung je Welt',/ändert die Stimmung/],['Zahl der Gesetze',/Gesetze in \d+ Wochen: \d/],['Rat und Berater danach',/RAT, HOF UND STÄNDERAT/i],['Folge',/hält sich daran|nimmt es hin|fordert|verlassen/]],act:/^ERLASSEN/i},
+{id:'gesetz-verwaltung',req:['S88'],ideal:2,t:'Verwaltungsgesetz erlassen: Funde still bergen',st:12,steps:[{win:'politik'},{c:'^GESETZE$',in:W}],surf:W,
+ fx:[['Gesetz',/Funde werden still geborgen/],['Wirkung',/Niemand erfährt davon/],['Stand',/GILT|AUS/],['Gesetze des Reiches',/Steuern/]],act:/^GILT$/i},
 ];
