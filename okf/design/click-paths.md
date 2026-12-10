@@ -119,6 +119,9 @@ dyson-freigabe) show that `ideal` is set too high there **[V]**.
   so a player builds a menu of his own. **[V]** Column „Mein Menü“,
   „Menü anpassen“ switches pin mode; kept in the browser
   (`localStorage`).
+* **[E]** (owner, 2026-12-10) On the phone the menu shows neither the
+  tabs nor „Mein Menü“; the limit of 4 clicks holds there as well,
+  through menu, overview, detail.
 * **[E]** (owner, 2026-12-10) A player reaches a foreign system through
   an overview „Ziele“ in the menu: known foreign worlds (enemies first,
   then worlds with a report), owner, report age, flight time and
