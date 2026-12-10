@@ -2475,6 +2475,51 @@ consequences for decisions.
   the laws of „Hof und Politik“; the count already reads every change
   that goes through the law action.
 
+### Answers of the owner (2026-12-10)
+
+**[E]** (owner, 2026-12-10) Threshold, curve, window and whether a
+repeal counts depend on the form of government. The owner gives a
+guideline per form, and the values are derived from it. For the
+governor („Statthalter“): sober, as before (two laws free, then a steady
+rise, fading after about eight weeks).
+
+**[E]** (owner, 2026-12-10) For the council of estates („Ständerat“):
+it wants to be asked; already the second law costs attitude, the
+displeasure rises steadily and lasts long, because the houses were
+passed over. The houses of a council of estates also block a law when
+it touches their rights.
+
+**[E]** (owner, 2026-12-10) More traits take part, for example pious or
+pragmatic, in addition to loyal and ambitious.
+
+**[E]** (owner, 2026-12-10) The loyalty of a council seat is graded:
+first the output falls, then the council blocks laws, at last it falls
+away or rebels.
+
+**[E]** (owner, 2026-12-10) The four administrative laws count in full.
+
+* **[V]** Trait factors, multiplied, visible traits only: loyal and
+  fearful ×0.5; pragmatic, pious and mercantile ×0.75; thorough, proud,
+  vain and defiant ×1.25; ambitious and freedom-loving ×1.5. They apply
+  to advisors, council seats and worlds with a council of estates.
+* **[V]** Grading of loyalty: under 50 the seat runs its areas with
+  −10 % output (in the study only the treasurer has an output: −10 % on
+  every world); under 30 it blocks the laws of its area (treasurer: taxes,
+  trade, promethium surplus, building plan; marshal: conscription,
+  waking; spymaster: quiet salvage; speaker: law of peoples), the buttons
+  are locked with the reason; under 15 it leaves and takes its knowledge
+  along (seat empty, −20 % output, re-staff with loyalty 50), or, if
+  ambitious, proud or vain, it rebels (blocks its area, every world −6
+  mood, reconcile for 50,000 adamant to loyalty 35). Every seat regains
+  2 loyalty per week up to its starting value.
+* **[V]** Enacting or repealing one of the four administrative laws
+  counts like any law.
+* **[U]** The guidelines for rule of the people and tyranny; which laws
+  touch the rights of the houses; which form decides for court and council (proposal: the form
+  of the world with the seat of the ruler, each world reacts by its own
+  form); the output of the other seats (fleets, knowledge, research,
+  herald) has no number in the study yet.
+
 ## 88. Laws, not rules: one place for what holds in the whole realm
 
 **[E]** (owner, 2026-12-10) What holds for the whole realm is called a

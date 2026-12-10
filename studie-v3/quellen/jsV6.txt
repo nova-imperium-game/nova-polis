@@ -4,8 +4,15 @@
 const GZ={frei:2,je:3,fenster:8,acts:[]};
 const gzN=()=>GZ.acts.filter(a=>PO.week-a.wk<GZ.fenster).length;
 const gzCost=n=>n>GZ.frei?GZ.je*(n-GZ.frei):0;
-/* Wesen dämpfen oder verstärken den Unmut: Treue nehmen es halb so schwer, Ehrgeizige anderthalbmal, weil ihnen jedes Gesetz Spielraum nimmt. Nur sichtbare Wesenszüge zählen. */
-const gzFac=t=>/treu|loyal/.test(t)?.5:/ehrgeizig/.test(t)?1.5:1;
+/* Wesen dämpfen oder verstärken den Unmut (Eigner, 2026-12-10: mehr Merkmale wirken mit). Die Faktoren werden multipliziert. Nur sichtbare Wesenszüge zählen. Werte [V] */
+const GZTR=[['treu',.5,'hält zu dir'],['loyal',.5,'hält zu dir'],['furchtsam',.5,'wagt kein Murren'],['pragmatisch',.75,'misst ein Gesetz an seinem Nutzen'],['fromm',.75,'schätzt Ordnung'],['kaufmännisch',.75,'will Ruhe für den Handel'],['gründlich',1.25,'jedes Gesetz macht Arbeit'],['stolz',1.25,'will gefragt werden'],['eitel',1.25,'will gefragt werden'],['trotzig',1.25,'vergisst kein Gebot'],['ehrgeizig',1.5,'jedes Gesetz nimmt Spielraum'],['freiheitsliebend',1.5,'jedes Gesetz ist eine Fessel']];
+const gzFac=t=>GZTR.reduce((f,x)=>new RegExp('(^|[ ,])'+x[0]+'($|[ ,])').test(t)?f*x[1]:f,1);
+const gzWhyF=t=>GZTR.filter(x=>new RegExp('(^|[ ,])'+x[0]+'($|[ ,])').test(t)).map(x=>x[0]+' ×'+String(x[1]).replace('.',',')).join(', ');
+Object.assign(POTR,{pragmatisch:'Misst ein Gesetz an seinem Nutzen, nicht an seiner Zahl.'});
+/* Staffel der Ratstreue (Eigner, 2026-12-10): erst sinkt der Ertrag, dann blockiert der Sitz Gesetze seines Bereichs, zuletzt fällt er ab oder rebelliert. Schwellen [V] */
+const GZST={ertrag:50,block:30,abfall:15};
+const gzStage=l=>l<GZST.abfall?3:l<GZST.block?2:l<GZST.ertrag?1:0;
+const GZSTT=['folgt','Ertrag −10 %','blockiert Gesetze','fällt ab'];
 const gzSeats=()=>typeof SEATS==='undefined'?[]:Object.keys(SEATS).map(k=>SEATS[k]);
 /* Was ein Berater als Nächstes tut, wenn seine Haltung eine Schwelle der Wochenregeln unterschreitet (jsV2, poTick). */
 function gzWarn(c,o0,o1){const T=x=>c.tr.includes(x)||(c.seen&&c.hid.includes(x));
@@ -13,21 +20,26 @@ function gzWarn(c,o0,o1){const T=x=>c.tr.includes(x)||(c.seen&&c.hid.includes(x)
  if(T('gierig')&&!c.bribed&&o0>=28&&o1<28)return'wird anfällig für Geld von außen';
  if(T('ehrgeizig')&&!c.asked&&!c.prop&&o0>=50&&o1<50)return'fordert in der nächsten Woche mehr Einfluss';
  return''}
+/* Welcher Ratssitz für welches Gesetz zuständig ist. Fällt seine Treue unter die Schwelle, blockiert er diese Gesetze [V] */
+const GZDOM={steuer:'kaem',zoll:'kaem',pr:'kaem',build:'kaem',wehr:'mar',wake:'mar',quiet:'spae',recht:'her'};
+const gzLawName=k=>LAWS[k]?LAWS[k].n:typeof VGZ!=='undefined'&&VGZ.find(x=>x[0]===k)?VGZ.find(x=>x[0]===k)[1]:k;
+const gzDomN=s=>{const id=Object.keys(SEATS).find(k=>SEATS[k]===s);return Object.keys(GZDOM).filter(k=>GZDOM[k]===id).map(gzLawName).join(', ')||'seinem Bereich'};
+const gzRebel=s=>/ehrgeizig|stolz|eitel/.test(s.tr);
 /* Plan für das nächste Gesetz: wer wie viel verliert und was daraus folgen kann. Nichts wird verändert. */
 function gzPlan(){const n=gzN()+1,cost=gzCost(n),P={n,cost,court:[],seats:[],worlds:[]};
  poCourt().forEach(c=>{const d=-Math.round(cost*gzFac(c.tr.join(' '))),o0=poOp(c);let o1=o0;if(d){c.mem.unshift({k:'gesetz',t:'',v:d,age:0});o1=poOp(c);c.mem.shift()}P.court.push({c,d,o0,o1,warn:d?gzWarn(c,o0,o1):''})});
- gzSeats().forEach(s=>{const d=-Math.round(cost*gzFac(s.tr));P.seats.push({s,d,l0:s.l,l1:clamp(s.l+d,0,100)})});
- poIds().filter(i=>PO.w[i].f==='rat').forEach(i=>{const d=-cost,m0=PO.w[i].m;let m1=m0;if(d){PW[i].mem.unshift({k:'gesetz',t:'',v:d,age:0});m1=PO.w[i].m;PW[i].mem.shift()}P.worlds.push({i,d,m0,m1,warn:d&&m0>=40&&m1<40?'Stimmung unter 40: die Welt meldet ein Anliegen':''})});
+ gzSeats().forEach(s=>{if(s.gone)return;const d=-Math.round(cost*gzFac(s.tr)),l1=clamp(s.l+d,0,100),a=gzStage(s.l),b=gzStage(l1);P.seats.push({s,d,l0:s.l,l1,warn:b>a?(b===3?(gzRebel(s)?'rebelliert':'fällt ab und nimmt mit: '+s.leak):b===2?'blockiert Gesetze zu '+gzDomN(s):'führt seine Bereiche mit −10 % Ertrag'):''})});
+ poIds().filter(i=>PO.w[i].f==='rat').forEach(i=>{const d=-Math.round(cost*gzFac(PW[i].tr.join(' '))),m0=PO.w[i].m;let m1=m0;if(d){PW[i].mem.unshift({k:'gesetz',t:'',v:d,age:0});m1=PO.w[i].m;PW[i].mem.shift()}P.worlds.push({i,d,m0,m1,warn:d&&m0>=40&&m1<40?'Stimmung unter 40: die Welt meldet ein Anliegen':''})});
  return P}
 /* Ein Satz für die Stelle der Entscheidung und die Rückfrage */
 function gzLine(){const P=gzPlan();if(!P.cost)return'Rat und Berater nehmen es hin: '+P.n+'. Gesetz in '+GZ.fenster+' Wochen, '+GZ.frei+' gehen ohne Unmut.';
- const w=P.court.filter(x=>x.warn).map(x=>x.c.n.split(' ').pop()+' '+x.warn);
- return'Das '+P.n+'. Gesetz in '+GZ.fenster+' Wochen: Rat und Berater verlieren '+P.cost+' Haltung, Treue halb, Ehrgeizige mehr'+(P.worlds.length?', Ständerat '+P.worlds.map(x=>WO[x.i].name+' '+String(x.d).replace('-','−')).join(', '):'')+(w.length?'. Folge: '+w.join('; '):'')+'.'}
+ const w=P.court.filter(x=>x.warn).map(x=>x.c.n.split(' ').pop()+' '+x.warn).concat(P.seats.filter(x=>x.warn).map(x=>x.s.p.split(' ').pop()+' '+x.warn));
+ return'Das '+P.n+'. Gesetz in '+GZ.fenster+' Wochen: Rat und Berater verlieren '+P.cost+' Haltung, je nach Wesen weniger oder mehr'+(P.worlds.length?', Ständerat '+P.worlds.map(x=>WO[x.i].name+' '+String(x.d).replace('-','−')).join(', '):'')+(w.length?'. Folge: '+w.join('; '):'')+'.'}
 /* Ausführen: Das Gesetz gilt schon, wenn das hier läuft. Rat und Berater halten sich daran, merken es sich aber. */
-function gzApply(k,v){const L=LAWS[k],P=gzPlan(),what=L.n+' '+L.o[v];GZ.acts.unshift({k,v,wk:PO.week,n:P.n,cost:P.cost});if(!P.cost)return;
+function gzApply(k,v,lab){const P=gzPlan(),what=lab||LAWS[k].n+' '+LAWS[k].o[v];GZ.acts.unshift({k,v,wk:PO.week,n:P.n,cost:P.cost,lab:what});if(!P.cost)return;
  const why='das '+P.n+'. Gesetz in '+GZ.fenster+' Wochen: '+what;
  P.court.forEach(x=>{if(x.d)poMem(x.c,'gesetz',why,x.d)});P.seats.forEach(x=>{x.s.l=x.l1});P.worlds.forEach(x=>{if(x.d)poWMem(x.i,x.d,'der Ständerat wurde nicht gefragt: '+what,'gesetz')});
- const w=P.court.filter(x=>x.warn).map(x=>x.c.n+' '+x.warn);
+ const w=P.court.filter(x=>x.warn).map(x=>x.c.n+' '+x.warn).concat(P.seats.filter(x=>x.warn).map(x=>x.s.n+' '+x.s.p+' '+x.warn));
  poLog('Rat und Berater murren über '+what,'Das Gesetz gilt, und alle halten sich daran. Aber es ist das '+P.n+'. Gesetz in '+GZ.fenster+' Wochen: Haltung am Hof '+P.court.map(x=>x.c.n.split(' ').pop()+' '+String(x.d).replace('-','−')).join(', ')+', Treue im Rat '+P.seats.map(x=>x.s.p.split(' ').pop()+' '+String(x.d).replace('-','−')).join(', ')+(P.worlds.length?', Ständerat '+P.worlds.map(x=>WO[x.i].name+' '+String(x.d).replace('-','−')).join(', '):'')+'.'+(w.length?' '+w.join('. ')+'.':''));
  refreshWin('rat');refreshWin('politik')}
 {const _f=NACT.polaw;NACT.polaw=function(a){const[k]=String(a).split(':'),ov=PO.law[k];const r=_f.apply(this,arguments);if(PO.law[k]!==ov)gzApply(k,PO.law[k]);return r}}

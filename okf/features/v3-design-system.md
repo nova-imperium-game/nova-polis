@@ -1,7 +1,7 @@
 ---
 type: Specification
 title: Design system of v3 - rules with a deterministic test each
-description: Entry page of the v3 design system - structure (tokens, components, catalogue), sources, the rules D1 to D25 with their deterministic tests, and the result of the tests on the v3 study.
+description: Entry page of the v3 design system - structure (tokens, components, catalogue), sources, the rules D1 to D26 with their deterministic tests, and the result of the tests on the v3 study.
 tags: [v3, design, interface, testing]
 status: draft
 ---
@@ -41,7 +41,7 @@ Design, and the study gets a clickable catalogue page of its components.
   Design level, one page each, and the measured inventory of the study.
 * Catalogue: the window „Bauteilkatalog“ in the study shows every
   component in its variants and states (menu, all stages) **[V]**.
-* Rules D1 to D25 below, each with its test.
+* Rules D1 to D26 below, each with its test.
 * [Evaluation](/design/evaluation.md) of the study against the rules on
   2026-12-09, with the tooling.
 
@@ -123,6 +123,7 @@ stage of the study.
 | D23 | Name, role, value | every control has an accessible name; tabs use `tablist`/`tab`/`aria-selected`, toggles `aria-pressed`, dialogs `dialog` with a name | WCAG 4.1.2, APG | accessibility tree of every view; axe rules of 4.1.2 **[V]** |
 | D24 | Reflow and spacing | at 320 CSS pixels width and with the text spacing of 1.4.12 no content is cut off and nothing scrolls sideways except the map | WCAG 1.4.10, 1.4.12 | viewport 320 × 640 and injected text spacing, look for `scrollWidth > clientWidth` and clipped text **[V]** |
 | D25 | Hover content | a tooltip can be dismissed with Escape, stays while the pointer is on it and until it is dismissed | WCAG 1.4.13 | hover, move onto the tooltip, press Escape **[V]** |
+| D26 | Map field | a field of a map (hex grid, `data-karte`) is at least 24 CSS pixels on its shorter side, 44 on touch devices; D1 to D7 and D11 do not apply to map fields, because the geometry of the map places them, not a button layout | owner, 2026-12-10 **[E]**; values as D1 **[V]** | bounding box of every field inside `[data-karte]` |
 
 Scale **[V]**: spacing 4, 8, 12, 16, 24, 32; button heights 44 (main,
 phone), 34 (small, desktop), 30 to 40 (icon buttons); type 12, 13, 14,

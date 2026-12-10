@@ -12,12 +12,15 @@ const REGELN={
  D9:['Keine doppelte Information','Keine Folge von 4 oder mehr Wörtern steht zweimal in derselben Ansicht','Eigner 2026-12-09'],
  D10:['Gefährliche Aktion','Ein zerstörender Knopf ist nicht der Hauptknopf und hat mindestens 16 Pixel Abstand zum nächsten Knopf','NN/g: gefährliche Aktion nie als Standard'],
  D11:['Gleiche Breite im Stapel','Übereinander stehende Knöpfe einer Gruppe haben dieselbe linke Kante und Breite','Carbon: same width'],
+ D26:['Kartenfeld','Ein Feld einer Karte ist an der kürzeren Seite mindestens 24 Pixel groß, auf Touchgeräten 44; Abstand, Anzahl und Raster der Knopfregeln gelten für Kartenfelder nicht','Eigner 2026-12-10; Werte wie D1 [V]'],
  D12:['Schrift','Keine Schrift unter 12 Pixel, höchstens 6 Schriftgrößen je Ansicht','eigene Skala [V]']};
 function pruefe(sel,mobil,ohneKopf){
  const root=[...document.querySelectorAll(sel)].filter(e=>e.getClientRects().length).pop();if(!root)return null;
  const vis=e=>{const r=e.getBoundingClientRect();if(r.width<1||r.height<1)return false;const s=getComputedStyle(e);return s.visibility!=='hidden'&&+s.opacity>.05};
  const rr=root.getBoundingClientRect(),inView=e=>{const r=e.getBoundingClientRect();return r.bottom>rr.top&&r.top<rr.bottom&&r.right>rr.left&&r.left<rr.right};
- const B=[...root.querySelectorAll('button,[role=button],a[href],select,input:not([type=hidden])')].filter(vis).filter(e=>ohneKopf?!e.closest('.ph')&&!/^(Vollbild|Anheften|Minimieren|Schließen|Wiederherstellen|Lösen)$/.test(e.getAttribute('aria-label')||''):true).filter(e=>{if(!e.matches('.lnk,.pln,a'))return true;const d=getComputedStyle(e).display;return!(d==='inline'||d==='inline-block')}),lab=e=>(e.innerText||e.getAttribute('aria-label')||e.title||'').replace(/\s+/g,' ').trim().slice(0,40),R=e=>e.getBoundingClientRect(),V={};const add=(k,t)=>{(V[k]=V[k]||[]).push(t)};
+ const B=[...root.querySelectorAll('button,[role=button],a[href],select,input:not([type=hidden])')].filter(vis).filter(e=>!e.closest('[data-karte]')).filter(e=>ohneKopf?!e.closest('.ph')&&!/^(Vollbild|Anheften|Minimieren|Schließen|Wiederherstellen|Lösen)$/.test(e.getAttribute('aria-label')||''):true).filter(e=>{if(!e.matches('.lnk,.pln,a'))return true;const d=getComputedStyle(e).display;return!(d==='inline'||d==='inline-block')}),lab=e=>(e.innerText||e.getAttribute('aria-label')||e.title||'').replace(/\s+/g,' ').trim().slice(0,40),R=e=>e.getBoundingClientRect(),V={};const add=(k,t)=>{(V[k]=V[k]||[]).push(t)};
+ // D26: Felder einer Karte ([data-karte]) stehen nach der Geometrie der Karte, nicht als Knöpfe; für sie gelten D1 bis D7 und D11 nicht, sondern eine Mindestgröße (kürzere Seite des Felds).
+ for(const e of [...root.querySelectorAll('[data-karte] [role=button],[data-karte] button')].filter(vis)){const r=e.getBoundingClientRect(),m=Math.min(r.width,r.height),lim=mobil?44:24;if(m<lim-.5)add('D26',lab(e)+' '+Math.round(r.width)+'×'+Math.round(r.height))}
  const prim=e=>e.matches('.btn.primary,.arow.pri');
  B.forEach(e=>{const r=R(e),minH=mobil?44:24;if(r.width<24-.5||r.height<minH-.5)add('D1',lab(e)+' '+Math.round(r.width)+'×'+Math.round(r.height))});
  // Reihen: gleiche Eltern, senkrechte Überlappung

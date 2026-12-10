@@ -53,14 +53,15 @@ The row acts, the column is affected.
 | **Missions and talks** | | | | W (houses) | W | | | | | W | |
 | **Chronicle** | | W Z08 | | | W | | | | | | |
 | **Laws (flood of laws)** | | | | | W Z27, Z28, Z29, Z31 (court, council, council of estates) | | | | W Z32 (preview at the decision) | | |
-| **Council (loyalty)** | | | | | | | L L11 | | | | |
+| **Council (loyalty)** | | | | | W Z37 (revolt) | | W L11, Z36 | | | | |
+| **Administrative laws** | | | | | W Z34 | | | | | | |
 
-42 couplings are tested and hold (study of 2026-12-10): Z01 to Z32
-(Z24 to Z26 for the empire overview, Z27 to Z32 for the flood of
-laws, section 87 of the ideas) and the former gaps L01 to L10, which
+49 couplings are tested and hold (study of 2026-12-10): Z01 to Z38
+(Z24 to Z26 for the empire overview, Z27 to Z38 for the flood of
+laws, section 87 of the ideas) and the former gaps L01 to L11, which
 are now tests of kind „soll“ under their old IDs: L07 turned out to
-exist, the other nine were closed on 2026-12-10 (#39). One gap is left:
-L11 (council loyalty on output).
+exist, nine were closed on 2026-12-10 (#39), and L11 (council loyalty on
+output) with the grading of loyalty. No gap is left.
 
 ## 2. The tests
 
@@ -95,6 +96,12 @@ L11 (council loyalty on output).
 | Z30 | time → laws | after eight weeks a law no longer counts; the next costs nothing | 6 to 0 |
 | Z31 | laws → picture of the council | the picture murmurs only once more laws count than accepted | calm to murmuring |
 | Z32 | laws → decision | what the decision shows beforehand happens exactly | predicted equals result |
+| Z33 | traits → council | the thorough treasurer loses more loyalty than the loyal marshal | −4 against −2 |
+| Z34 | administrative laws → flood of laws | an administrative law counts like any law | third costs attitude |
+| Z35 | council loyalty → laws | under 30 a seat blocks the laws of its area | taxes stay, conscription passes |
+| Z36 | council loyalty → output | under 15 the treasurer leaves, output −20 %, re-staffing lifts it | 1.68 to 1.34 to 1.68 |
+| Z37 | council loyalty → mood | an ambitious seat rebels instead of leaving; every world loses mood | all worlds remember |
+| Z38 | time → council loyalty | a seat regains 2 loyalty per week up to its start | 59 to 61 to 62 |
 | L01 | supply → mood | hunger lowers the mood of the world, a bit more every week; a fed world forgets it quickly | Golgatha 38 to 30 to 29 |
 | L02 | mood → output | under mood 40 the output falls by 2 % per point, at most 40 % (the band threatened 40 % less) | 6.45 to 4.03 at mood 10, back to 7.49 at 90 |
 | L03 | pirates → goods | clearing a nest lowers the situation on the goods lanes by one step; with both nests cleared „Piraten plündern deine Konvois“ is gone | concern true to false, situation 0 |
@@ -105,7 +112,7 @@ L11 (council loyalty on output).
 | L08 | influence → mood | a contested system with own share raises a concern in the band and costs mercantile worlds 2 mood per week; an escort ends it | concern true, Kestrel 64 to 60 |
 | L09 | influence → reports | own influence in a system lets reports age more slowly (factor 1 + influence) | a report of 60 h counts 54 h, after a beacon 41 h |
 | L10 | energy → output | throttled energy lowers the output in the same ratio; the rates of the study hold for today's energy | 6.45 to 0.00 with all cathedrals off |
-| L11 | council loyalty → output | a seat with low loyalty runs its systems worse | **missing**: loyalty is shown only |
+| L11 | council loyalty → output | the treasurer under 50 loyalty lowers the output of every world by 10 % | closed 2026-12-10: 1.68 to 1.51 |
 
 ## 3. Conclusions
 
