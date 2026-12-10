@@ -2,6 +2,12 @@
    Knöpfe nur mit Symbol (etwa „Zum Planeten“, „Nachricht schreiben“ in Soziales) hatten einen Tooltip (data-tip),
    aber keinen zugänglichen Namen. Hat ein Knopf weder Text noch aria-label, wird der Titel des Tooltips sein Name.
    Knöpfe mit sichtbarem Text bleiben unberührt, sonst wiche der Name vom sichtbaren Text ab (WCAG 2.5.3). */
+{/* WCAG 2.5.3 (D23): Steht ein aria-label neben sichtbarem Text, beginnt der Name mit dem sichtbaren Text, damit Sprachsteuerung das Sichtbare trifft. */
+ const norm=t=>t.replace(/\s+/g,' ').trim().toLowerCase();
+ const fuge=b=>{for(const e of [b,...b.querySelectorAll('*')]){const fg=e.closest('svg')||/flex|grid/.test(getComputedStyle(e).display);for(const c of [...e.children])if(c.previousSibling&&c.previousSibling.nodeType===1&&(fg||!/^inline/.test(getComputedStyle(c).display)))e.insertBefore(document.createTextNode(' '),c)}};
+ function passt(){document.querySelectorAll('.lmain').forEach(fuge);document.querySelectorAll('button[aria-label],[role=button][aria-label]').forEach(b=>{fuge(b);if(b.closest('svg'))return;const v=(b.innerText||'').replace(/\s+/g,' ').trim();if(b.dataset.al0===undefined)b.dataset.al0=b.getAttribute('aria-label');const l=b.dataset.al0;if(!v||v.length<2||norm(l).includes(norm(v))){if(b.getAttribute('aria-label')!==l)b.setAttribute('aria-label',l);return}const n=v+' – '+l;if(l!==n)b.setAttribute('aria-label',n)})}
+ let q2=false;const plan2=()=>{if(q2)return;q2=true;queueMicrotask(()=>{q2=false;passt()})};
+ new MutationObserver(ms=>{for(const m of ms)if(m.addedNodes.length||m.type==='characterData'){plan2();return}}).observe(document.body,{childList:true,subtree:true,characterData:true});passt()}
 {function namen(){document.querySelectorAll('button[data-tip]:not([aria-label]):not([aria-labelledby])').forEach(b=>{if(b.textContent.trim()||b.title)return;const t=(b.dataset.tip||'').split('|')[0].trim();if(t)b.setAttribute('aria-label',t)})}
  let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;namen()})};
  new MutationObserver(ms=>{for(const m of ms)if(m.addedNodes.length){plan();return}}).observe(document.body,{childList:true,subtree:true});namen()}
