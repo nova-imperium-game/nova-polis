@@ -41,7 +41,9 @@ file is `design/tokens.tokens.json` in this repository.
 The 19 colours of the `:root` custom properties of the study, the two
 font families and the two font settings are taken over unchanged. The
 scales are proposals **[V]**: spacing 0, 4, 8, 12, 16, 24, 32; type 12,
-13, 14, 16, 18, 22; targets 24 (minimum), 34 (small on the desktop), 44
+14, 17 (body), 20, 26, 34 (changed on 2026-12-10 from 12, 13, 14, 16, 18,
+22, so that the body text keeps its 17 pixels; the build of the study maps
+every fixed size onto this scale); targets 24 (minimum), 34 (small on the desktop), 44
 (touch).
 
 Contrast on `color.surface.base` (#0d0a08), computed with the WCAG
@@ -69,6 +71,8 @@ is a token value.
 
 ## Open
 
-* **[U]** Whether the [V] scales hold; the study uses 13 font sizes.
+* **[U]** Whether the [V] scales hold. Since 2026-12-10 the study uses
+  the six type sizes of the scale; spacing between buttons follows 0, 8,
+  12, 16.
 * **[U]** Round marks use 50 %, which is not a dimension token.
 * **[U]** A light theme is not planned; the study has one dark theme.
