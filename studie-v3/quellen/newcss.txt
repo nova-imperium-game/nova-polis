@@ -832,3 +832,5 @@ input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea,.
 td>.pof{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}:has(>[data-boffer])>:is(select,.btn){flex:1 1 100%}
 @media (max-width:760px){[style*="flex-wrap"]>.note{flex-basis:100%}}@media (max-width:1180px){.h-meta{flex-wrap:nowrap!important}}
 @media (max-width:760px){[style*="flex-wrap"]>span[style*="flex:1"]:empty{display:none}[style*="flex-wrap"]:not(:has(>.hq))>.btn:not(.hq){flex:1 1 100%;max-width:none}}
+.zla{display:flex!important;flex-wrap:wrap;gap:8px!important}.zla>.btn+.btn{margin-left:0!important}
+td .pln{display:inline-block;min-height:24px;line-height:24px}
