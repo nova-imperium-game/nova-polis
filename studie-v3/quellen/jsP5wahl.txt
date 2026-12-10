@@ -1,0 +1,13 @@
+/* ====== jsP5wahl: Knopfgruppen .pof als Bauteile (Regeln D21, D23; Inventar: 76 Knöpfe ohne Bauteil; Phase 5)
+   .pof steht an 40 Stellen für zwei verschiedene Dinge. Ohne die Stellen einzeln zu ändern:
+   - Auswahl (ein Knopf trägt .on, etwa Gesetzesstufen, Staatsform): Bauteil Segmentschalter. Die Gruppe wird
+     role=group, jeder Knopf sagt mit aria-pressed, ob er gewählt ist; bisher sah man die Wahl nur an der Farbe.
+   - Handlungen (kein Knopf trägt .on, etwa Loben, Belohnen, Krieg erklären): Bauteil kleiner Knopf (.btn.small).
+   Abstand der Gruppe 8 statt 5 Pixel (D2, newcss.txt). */
+{function pofBauteile(){document.querySelectorAll('.pof').forEach(g=>{const bs=[...g.querySelectorAll(':scope > button')];if(!bs.length)return;
+  if(bs.some(b=>b.classList.contains('on'))){if(!g.hasAttribute('role'))g.setAttribute('role','group');if(!g.classList.contains('p5wahl'))g.classList.add('p5wahl');bs.forEach(b=>{const v=String(b.classList.contains('on'));if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)})}
+  else if(!g.classList.contains('p5wahl'))bs.forEach(b=>{if(!b.classList.contains('btn'))b.classList.add('btn','small')})})}
+ let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;pofBauteile()})};
+ new MutationObserver(ms=>{for(const m of ms)if(m.addedNodes.length||m.target.closest&&m.target.closest('.pof')){plan();return}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+/* Nur echte Änderungen schreiben, sonst weckt jede eigene Änderung den Beobachter erneut. */
+ pofBauteile()}
