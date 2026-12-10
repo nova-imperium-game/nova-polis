@@ -11,9 +11,13 @@
   bs.forEach(b=>{if(b.getAttribute('role')!=='tab')b.setAttribute('role','tab');if(b.hasAttribute('aria-pressed')){b.setAttribute('aria-selected',b.getAttribute('aria-pressed'));b.removeAttribute('aria-pressed')}
    const on=b.getAttribute('aria-current')==='true'||b.getAttribute('aria-selected')==='true';if(b.getAttribute('aria-selected')!==String(on))b.setAttribute('aria-selected',String(on));any=any||on});
   bs.forEach((b,i)=>{const ti=(b.getAttribute('aria-selected')==='true'||(!any&&i===0))?'0':'-1';if(b.getAttribute('tabindex')!==ti)b.setAttribute('tabindex',ti)})})}
- let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;tabsAria()})};
+/* S1 (Handy): Läuft eine Leiste über den Rand, zeigt ein Verlauf an der Kante, dass es weitergeht (data-mehr l, r), und der gewählte Reiter wird sichtbar gescrollt. */
+ function mehr(tl){const l=tl.scrollLeft>2,r=tl.scrollLeft+tl.clientWidth<tl.scrollWidth-2,v=(l?'l':'')+(r?'r':'');if((tl.dataset.mehr||'')!==v){if(v)tl.dataset.mehr=v;else delete tl.dataset.mehr}}
+ function sichtbar(){document.querySelectorAll('[role=tablist]').forEach(tl=>{if(tl.scrollWidth<=tl.clientWidth+2){mehr(tl);return}const t=tl.querySelector('[aria-selected=true]');if(t&&!tl.dataset.p5s){tl.dataset.p5s='1';const a=t.offsetLeft-tl.offsetLeft,b=a+t.offsetWidth;if(a<tl.scrollLeft||b>tl.scrollLeft+tl.clientWidth)tl.scrollLeft=Math.max(0,a-24)}mehr(tl)})}
+ document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.getAttribute&&t.getAttribute('role')==='tablist')mehr(t)},true);
+ let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;tabsAria();sichtbar()})};
  new MutationObserver(ms=>{for(const m of ms)if(m.type==='childList'&&m.addedNodes.length||m.type==='attributes'){plan();return}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current','aria-pressed']});
- tabsAria();
+ tabsAria();sichtbar();addEventListener('resize',()=>document.querySelectorAll('[role=tablist]').forEach(mehr));
  document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('[role=tab]'),tl=b&&b.closest('[role=tablist]');if(!tl||e.altKey||e.ctrlKey||e.metaKey)return;
   const bs=[...tl.querySelectorAll(':scope > [role=tab]')].filter(x=>x.getClientRects().length),i=bs.indexOf(b);if(i<0)return;
   const j=e.key==='ArrowRight'||e.key==='ArrowDown'?(i+1)%bs.length:e.key==='ArrowLeft'||e.key==='ArrowUp'?(i-1+bs.length)%bs.length:e.key==='Home'?0:e.key==='End'?bs.length-1:-1;if(j<0)return;

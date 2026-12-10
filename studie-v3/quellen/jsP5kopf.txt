@@ -1,0 +1,19 @@
+/* ====== jsP5kopf: Fensterkopf am Handy (Befund S2, Regel D24; Phase 5)
+   Vier Knöpfe zu 44 Pixel ließen dem Titel etwa 140 Pixel. Am Handy bleiben Hilfe und Schließen im Kopf;
+   Anheften und Minimieren stehen in einem Menü „Weitere Fensteraktionen“ (⋯). Die Menüpunkte lösen die
+   ursprünglichen Knöpfe aus, deren Verhalten bleibt gleich. Escape oder ein Tipp daneben schließt das Menü. */
+{const MQ=matchMedia('(max-width:760px)'),SEL='[data-wpin],[data-wmin]';
+ function zu(){const m=document.getElementById('p5-wmenu');if(!m)return;const b=document.querySelector('[data-p5mehr][aria-expanded=true]');if(b)b.setAttribute('aria-expanded','false');m.remove()}
+ function kopf(){if(!MQ.matches)return;document.querySelectorAll('.win .wbtns').forEach(w=>{if(w.querySelector('[data-p5mehr]'))return;const hid=[...w.querySelectorAll(SEL)].filter(b=>getComputedStyle(b).display!=='none');if(!hid.length)return;
+  const b=document.createElement('button');b.type='button';b.dataset.p5mehr='';b.textContent='⋯';b.setAttribute('aria-label','Weitere Fensteraktionen');b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');
+  const x=w.querySelector('[data-wx],[aria-label="Schließen"]');w.insertBefore(b,x||null);w.classList.add('p5kopf')})}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-p5mehr]');const inMenu=e.target.closest&&e.target.closest('#p5-wmenu');if(inMenu)return;
+  if(!b){zu();return}e.stopPropagation();const offen=b.getAttribute('aria-expanded')==='true';zu();if(offen)return;
+  const w=b.closest('.wbtns'),m=document.createElement('div');m.id='p5-wmenu';m.setAttribute('role','menu');m.setAttribute('aria-label','Weitere Fensteraktionen');
+  [...w.querySelectorAll(SEL)].forEach(o=>{const i=document.createElement('button');i.type='button';i.setAttribute('role','menuitem');const p=o.getAttribute('aria-pressed');i.textContent=(o.getAttribute('aria-label')||o.textContent.trim())+(p==='true'?' (an)':'');i.onclick=ev=>{ev.stopPropagation();zu();o.click()};m.appendChild(i)});
+  document.body.appendChild(m);const r=b.getBoundingClientRect();m.style.top=Math.round(r.bottom+4)+'px';m.style.right=Math.round(innerWidth-r.right)+'px';b.setAttribute('aria-expanded','true');const f=m.querySelector('[role=menuitem]');f&&f.focus()},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('p5-wmenu')){const b=document.querySelector('[data-p5mehr][aria-expanded=true]');zu();b&&b.focus();e.stopPropagation()}},true);
+ let q=false;const plan=()=>{if(q)return;q=true;queueMicrotask(()=>{q=false;kopf()})};
+ new MutationObserver(ms=>{for(const m of ms)if(m.addedNodes.length){plan();return}}).observe(document.body,{childList:true,subtree:true});
+ MQ.addEventListener('change',plan);kopf();
+ const st=document.createElement('style');st.textContent='@media(max-width:760px){.wbtns.p5kopf [data-wpin],.wbtns.p5kopf [data-wmin]{display:none!important}}@media(min-width:761px){[data-p5mehr]{display:none!important}}[data-p5mehr]{line-height:1}#p5-wmenu{position:fixed;z-index:9999;display:flex;flex-direction:column;min-width:180px;background:#1a120c;border:1px solid var(--gold-lo);box-shadow:0 8px 24px rgba(0,0,0,.6)}#p5-wmenu button{min-height:44px;padding:0 16px;text-align:left;background:none;border:0;color:#e8dcc0;font:500 13px var(--head);letter-spacing:.08em;text-transform:uppercase}#p5-wmenu button+button{border-top:1px solid rgba(212,165,55,.2)}#p5-wmenu button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:-2px}';document.head.appendChild(st)}

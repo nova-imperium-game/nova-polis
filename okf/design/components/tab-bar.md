@@ -37,7 +37,7 @@ default, hover, focus-visible, current.
 
 ## Accessibility
 
-Pattern „Tabs“ of the ARIA Authoring Practices. Since 2026-12-10 `studie-v3/quellen/jsP5reiter.txt` gives every tab bar (`.tabsw`, `.ltabs`, `.ubq`) the roles `tablist` and `tab` with `aria-selected`, keeps only the selected tab in the tab order and switches with the arrow keys, Home and End, keeping the focus when the window redraws. `aria-current` stays for the styling; `aria-pressed` becomes `aria-selected`. Open: `tabpanel` with `aria-controls`, the window body has no single panel element yet **[U]**.
+Pattern „Tabs“ of the ARIA Authoring Practices. Since 2026-12-10 `studie-v3/quellen/jsP5reiter.txt` gives every tab bar (`.tabsw`, `.ltabs`, `.ubq`) the roles `tablist` and `tab` with `aria-selected`, keeps only the selected tab in the tab order and switches with the arrow keys, Home and End, keeping the focus when the window redraws. `aria-current` stays for the styling; `aria-pressed` becomes `aria-selected`. When a tab bar runs over the edge (phone), a fade at the edge shows that there is more (`data-mehr`), and the selected tab is scrolled into view (finding S1). Open: `tabpanel` with `aria-controls`, the window body has no single panel element yet **[U]**.
 
 ## Rules and tests
 
