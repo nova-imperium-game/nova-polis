@@ -40,9 +40,9 @@ the 73 scenarios in `studie-v3/metrik/szenarien.js`, counted by
   dich“, the time line, the own flight, building a mine and a workshop,
   energy, a full store, building ships, research, the own world on the
   map, a battle on the map. **[U]** to be confirmed by the owner.
-* Above the limit on 2026-12-10, listed under `offen` until fixed:
-  angreifen, belagern, bericht-lesen, gilde-mission, gesetzesflut,
-  leuchtfeuer (each 5 clicks with the action).
+* Above the limit on 2026-12-10: angreifen, belagern, bericht-lesen,
+  gilde-mission, gesetzesflut, leuchtfeuer (5 clicks each). All six
+  hold the limit since the changes of section 6; `offen` is empty.
 
 ## 1. How clicks are counted
 
@@ -100,14 +100,37 @@ dyson-freigabe) show that `ideal` is set too high there **[V]**.
 
 ## 4. Questions to the owner
 
-1. Answered on 2026-12-10 by the click limit (section 0). **[U]** How
-   tabs inside a window fit menu, overview, detail, action.
-2. **[U]** Should a click on a band row of a certain kind open the band
-   on the matching tab, or should the band remember the last tab?
-3. **[U]** Map navigation: count flying to a foreign system as 2 clicks
-   (zoom out, click) as now, or add a search field for systems?
-4. **[U]** Should „Einfluss und Korridore“ get a menu entry (group
-   „Reich“)? Today it opens only from a system card.
+1. Answered on 2026-12-10 by the click limit (section 0) and section 6.
+2. Answered: reports open in a window of their own (section 6).
+3. Answered: an overview „Ziele“ in the menu (section 6). Flying to a
+   system on the map is still counted as a model where a scenario starts
+   on the map.
+4. Answered: yes, under „Reich“.
+
+## 6. Changes for the limit (2026-12-10)
+
+* **[E]** (owner, 2026-12-10) Tabs: the overview of a window shows the
+  detail rows directly; the tabs stay for browsing. Built for „Hof und
+  Politik“ (laws on „Lage“) and „Gilde“ (calls on „Übersicht“).
+* **[E]** (owner, 2026-12-10) The menu shows the tabs of each window,
+  marked as tabs, and jumps straight into them. **[V]** Marked as small
+  chips with a gold left edge under the entry; 13 windows have tabs.
+* **[E]** (owner, 2026-12-10) Single tabs can be pinned into the menu,
+  so a player builds a menu of his own. **[V]** Column „Mein Menü“,
+  „Menü anpassen“ switches pin mode; kept in the browser
+  (`localStorage`).
+* **[E]** (owner, 2026-12-10) A player reaches a foreign system through
+  an overview „Ziele“ in the menu: known foreign worlds (enemies first,
+  then worlds with a report), owner, report age, flight time and
+  „Angreifen“, „Belagern“, „Ausspähen“ per row.
+* **[E]** (owner, 2026-12-10) Detail reports open in a window of their
+  own, so the list is not overloaded. **[V]** A row under „Berichte“
+  in the band opens the report window at once instead of folding out a
+  summary first.
+* **[E]** (owner, 2026-12-10) „Einfluss und Korridore“ is a menu entry
+  under „Reich“.
+* Code: `studie-v3/quellen/jsPfadmenu.txt`. Full run: 85.7, no scenario
+  above 4 clicks.
 
 ## 5. Not measured
 

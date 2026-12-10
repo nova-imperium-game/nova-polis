@@ -30,5 +30,5 @@
       "schlacht-karte"
     ]
   },
-  "offen": ["angreifen", "belagern", "bericht-lesen", "gilde-mission", "gesetzesflut", "leuchtfeuer"]
+  "offen": []
 }
