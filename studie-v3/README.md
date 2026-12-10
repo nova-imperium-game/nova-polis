@@ -1,12 +1,12 @@
 # V3-Studie: Quellen, Messung und Tests
 
 Stand 9. Dezember 2026. Live-Fassung der Studie: https://claude.ai/artifact/L2eeFyY4bNcBcwfYVjmHwE
-(Artifact `9a189385-4483-4e91-a86d-3a33700b6449`, Version `1796862672-902b`, vollständiges Handy-Menü). Sie ersetzt
+(Artifact `9a189385-4483-4e91-a86d-3a33700b6449`, Version `1796863153-78c6`, Gesetzesflut, Abschnitt 87). Sie ersetzt
 das Artifact `16e76852-…` des früheren Kontos, das sich nicht mehr aktualisieren lässt.
 Die alte klickbare Studie (Artifact `30427833-…`) wird nicht mehr neu veröffentlicht.
 
 Die Entscheidungen und offenen Punkte stehen im OKF dieses Repos:
-`okf/features/v3-study-ideas.md` (Abschnitte 1 bis 85), `okf/features/v3-design-system.md`,
+`okf/features/v3-study-ideas.md` (Abschnitte 1 bis 87), `okf/features/v3-design-system.md`,
 `okf/features/v3-interplay-matrix.md`, `okf/features/v3-study-status.md`, `okf/open-points.md`.
 
 ## Inhalt

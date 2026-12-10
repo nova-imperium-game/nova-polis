@@ -52,9 +52,13 @@ The row acts, the column is affected.
 | **Fleets** | W (escort) | W (clearing) | | | W Z13 (garrison) | | | | | | W |
 | **Missions and talks** | | | | W (houses) | W | | | | | W | |
 | **Chronicle** | | W Z08 | | | W | | | | | | |
+| **Laws (flood of laws)** | | | | | W Z27, Z28, Z29, Z31 (court, council, council of estates) | | | | W Z32 (preview at the decision) | | |
+| **Council (loyalty)** | | | | | | | L L11 | | | | |
 
-23 couplings are tested and hold. 10 expected couplings were tested as
-gaps: 9 are missing, 1 turned out to exist (missions do read and change
+32 couplings are tested and hold in the run of 2026-12-10 (Z24 to Z26
+for the empire overview, Z27 to Z32 for the flood of laws, section 87 of
+the ideas). 11 expected couplings were tested as
+gaps: 10 are missing, 1 turned out to exist (missions do read and change
 the mood of a world).
 
 ## 2. The tests
@@ -84,6 +88,12 @@ the mood of a world).
 | Z21 | occupation → mood | under occupation the bonus of the seat is negative | Aurelia 80 to 64 |
 | Z22 | occupation → politics | under occupation the seat does not move without consent | seat stays |
 | Z23 | relations → politics | the consent of the occupier depends on the standing | refused at 22, granted from 50 |
+| Z27 | laws → court | from the third law in eight weeks every advisor at court loses attitude, and the law takes effect | 36/26 to 34/21 |
+| Z28 | laws → council | two laws are taken, from the third every seat loses loyalty | 62/78/46/71/66 to 59/76/41/68/63 |
+| Z29 | laws → mood | only worlds with a council of estates remember the flood of laws | Vesper only |
+| Z30 | time → laws | after eight weeks a law no longer counts; the next costs nothing | 6 to 0 |
+| Z31 | laws → picture of the council | the picture murmurs only once more laws count than accepted | calm to murmuring |
+| Z32 | laws → decision | what the decision shows beforehand happens exactly | predicted equals result |
 | L01 | supply → mood | hunger lowers the mood of the world | **missing** |
 | L02 | mood → output | low mood lowers the output (the band threatens 40 % less) | **missing** |
 | L03 | pirates → goods | clearing the nests also ends „Piraten plündern deine Konvois“ of the goods lanes | **missing**: two pirate systems side by side |
@@ -94,6 +104,7 @@ the mood of a world).
 | L08 | influence → mood | a contested system raises unrest or an event | **missing**: only a red note |
 | L09 | influence → reports | more influence lets reports age more slowly | **missing**: number only |
 | L10 | energy → output | too little energy lowers the output rate | **missing**: shown in 3D and as a notice only |
+| L11 | council loyalty → output | a seat with low loyalty runs its systems worse | **missing**: loyalty is shown only |
 
 ## 3. Conclusions
 
