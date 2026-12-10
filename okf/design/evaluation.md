@@ -128,3 +128,50 @@ Seen by looking at the images, not by a script:
   of the scenarios (`metrik/szenarien.js`, clicks counted by
   `messen.js`), and that check should start from them. Done on 2026-12-10, see
   [click paths](/design/click-paths.md).
+
+## 6. Walk-through on the slim frame (2026-12-10)
+
+After the slim frame with side docks: new screenshots of every view
+(desktop 168, tablet 162, phone 169), each looked at on contact sheets,
+places that stood out looked at in full size. Measured: all rules 0 open
+cases on all devices; `zoomtest.js` (D13) green. Hover content (D25)
+checked by a script on the header and map tools.
+
+Fixed in this pass:
+
+* **W1** Desktop, tablet: the open main menu ran under the situation
+  band; its height now ends above the band.
+* **W2** Tablet: the rail of the left dock lay over „Mein Menü“ while
+  the menu was open; a header with an open menu now lies above the
+  docks.
+* **W3** „Imperialer Herold“: „Durchstechen“ lay over the report text
+  (tablet, desktop); it now stands below the text.
+* **W4** „Handel und Routen“: the transit toll box stood above the depth
+  bar and the tabs, in both tabs; it now stands under the tabs, only in
+  „Routen“.
+* **W5** „Admin“: the block „Rasse ansehen“ stood in every tab above the
+  tab's own content; it now shows only in „Universum“.
+* **W6** „Gilde“, tab „Politik“: the doctrine cards put the title beside
+  the text (narrow column of text, subtitle hidden); now stacked.
+  Checkboxes and radio buttons without an own colour showed the browser
+  blue; they now use the gold accent.
+* **W7** „Highscore“: points showed `NaN` and the note `undefined`. Cause:
+  the highscore and the houses both used the state `NV.hs`. The
+  highscore state is now `NV.hsc`. New rule D28 finds such values.
+* **W8** D25: the tooltip vanished when the pointer moved onto it, and
+  Escape did not always close it (an open menu showed it again). It now
+  stays while the pointer is on it and Escape closes it until the
+  pointer leaves the control.
+
+Open **[U]**, not fixed in this pass:
+
+* **W9** Tablet: windows use about 630 of 1,180 pixels height; below
+  them the map is empty while the content of the window scrolls. Option
+  **[V]**: on the tablet a window takes the free height.
+* **W10** Phone, map: the map tools cover the top labels of the map in
+  the first view (the map can be moved).
+* **W11** S9 is still open and holds on all devices: the screenshots of
+  the sliders in „Flottenbaukasten“ show the top of the window, not the
+  slider or the model.
+* **W12** Not checked by a person: D7 in context, D22 states one by one,
+  focus order against reading order, screen reader use.
