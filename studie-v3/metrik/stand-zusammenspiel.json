@@ -264,99 +264,99 @@
   "von": "Versorgung",
   "nach": "Stimmung",
   "req": "S80",
-  "art": "luecke",
-  "t": "Hunger senkt die Stimmung der Welt",
-  "ok": false,
-  "wert": "Stimmung 38 auf 36"
+  "art": "soll",
+  "t": "Hunger senkt die Stimmung der Welt, jede Woche etwas mehr",
+  "ok": true,
+  "wert": "Stimmung 38 auf 30 auf 29"
  },
  {
   "id": "L02",
   "von": "Stimmung",
   "nach": "Förderung",
   "req": "S55",
-  "art": "luecke",
-  "t": "Niedrige Stimmung senkt die Förderung (der Schieber droht mit 40 % weniger Adamant)",
-  "ok": false,
-  "wert": "Rate 6.72 auf 6.72"
+  "art": "soll",
+  "t": "Niedrige Stimmung senkt die Förderung (bei Stimmung 10 um 40 %, wie der Schieber droht)",
+  "ok": true,
+  "wert": "Rate 6.45 auf 4.03, bei guter Stimmung wieder 7.49"
  },
  {
   "id": "L03",
   "von": "Piraten",
   "nach": "Waren",
   "req": "S80",
-  "art": "luecke",
+  "art": "soll",
   "t": "Nest ausheben beendet auch „Piraten plündern deine Konvois“ bei den Warenlinien",
-  "ok": false,
-  "wert": "Anliegen vorher true, nachher true"
+  "ok": true,
+  "wert": "Anliegen vorher true, nachher false, Lage 0"
  },
  {
   "id": "L04",
   "von": "Beziehungen",
   "nach": "Krieg",
   "req": "S76",
-  "art": "luecke",
-  "t": "Sinkt das Ansehen bei Kaltmark, reagiert Kaltmark (Angriff, Forderung oder Gespräch)",
-  "ok": false,
-  "wert": "keine Reaktion"
+  "art": "soll",
+  "t": "Fällt das Ansehen bei Kaltmark unter 10, stellt Kaltmark eine Forderung; Abweisen bringt die Plünderer zurück",
+  "ok": true,
+  "wert": "Forderung false auf true, Aschenweg ok auf raub"
  },
  {
   "id": "L05",
   "von": "Beziehungen",
   "nach": "Missionen",
   "req": "S55",
-  "art": "luecke",
-  "t": "Missionen fragen Ansehen oder Stand eines Hauses ab (Bedingung einer Wahl)",
-  "ok": false,
-  "wert": "0 von 41 Wahlen"
+  "art": "soll",
+  "t": "Eine Wahl in einer Mission hängt am Ansehen bei der Gilde: ab 60 offen, darunter gesperrt",
+  "ok": true,
+  "wert": "3 von 44 Wahlen, offen bei 61 true, gesperrt bei 40 true"
  },
  {
   "id": "L06",
   "von": "Versorgung",
   "nach": "Missionen",
   "req": "S55",
-  "art": "luecke",
-  "t": "Missionen greifen Mangel an Nahrung oder Waren auf",
-  "ok": false,
-  "wert": "0 von 41 Wahlen"
+  "art": "soll",
+  "t": "Missionen greifen Mangel an Nahrung auf: der Lotse bietet Nahrung an, die Glutgeborenen nicht mehr",
+  "ok": true,
+  "wert": "2 von 44 Wahlen, Lotse false auf true, Glut true auf false"
  },
  {
   "id": "L07",
   "von": "Stimmung",
   "nach": "Missionen",
   "req": "S55",
-  "art": "luecke",
+  "art": "soll",
   "t": "Missionen fragen die Stimmung einer Welt ab oder ändern sie",
   "ok": true,
-  "wert": "4 von 41 Wahlen"
+  "wert": "6 von 44 Wahlen"
  },
  {
   "id": "L08",
   "von": "Einfluss",
   "nach": "Stimmung",
   "req": "S83",
-  "art": "luecke",
-  "t": "Ein umstrittenes System erzeugt mehr Unruhe oder ein Ereignis",
-  "ok": false,
-  "wert": "kein Anliegen nennt „umstritten“"
+  "art": "soll",
+  "t": "Ein umstrittenes System erzeugt ein Anliegen und kostet kaufmännische Welten jede Woche Stimmung; Geleit beendet den Streit",
+  "ok": true,
+  "wert": "Anliegen true, Kestrel 64 auf 60"
  },
  {
   "id": "L09",
   "von": "Einfluss",
   "nach": "Berichte",
   "req": "S83",
-  "art": "luecke",
+  "art": "soll",
   "t": "Mehr Einfluss lässt Berichte langsamer altern",
-  "ok": false,
-  "wert": "nur als Zahl gezeigt"
+  "ok": true,
+  "wert": "Bericht 60 h alt zählt 54 h, nach dem Leuchtfeuer 41 h"
  },
  {
   "id": "L10",
   "von": "Energie",
   "nach": "Förderung",
   "req": "S82",
-  "art": "luecke",
+  "art": "soll",
   "t": "Zu wenig Energie senkt die Förderrate der Welt",
-  "ok": false,
-  "wert": "Rate 6.72 auf 6.72"
+  "ok": true,
+  "wert": "Rate 6.45 auf 0.00"
  }
 ]

@@ -43,19 +43,20 @@ The row acts, the column is affected.
 | acts \ affected | Trade | Pirates | Influence | Relations | Mood, politics | Supply, goods | Energy, output | Fleets | Missions, talks | Band | Map, 3D |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **Trade and routes** | | W Z01 | W Z02 | W Z03 (none, by intent) | | | | | | W Z04 | W |
-| **Pirates** | W Z06 | | W Z07 | W Z05 | | L L03 | | | | | W |
-| **Influence** | A (toll, fewer raids) | A | | | L L08 | | | W Z09 | | L L08 | W |
-| **Relations (houses, powers, guild)** | | | W Z11 | | | | | L L04 | L L05 | L L04 | W |
-| **Mood and politics** | | | | | | | L L02 | | W L07 (4 of 41 choices) | W Z16 | W Z12, Z14 |
-| **Supply, food, goods** | | | | | L L01 | | | | L L06 | W | W Z15 |
-| **Energy** | | | | | | | L L10 | | | W | W |
+| **Pirates** | W Z06 | | W Z07 | W Z05 | | W L03 | | | | | W |
+| **Influence** | A (toll, fewer raids) | A | | | W L08 | | | W Z09 | W L09 (reports) | W L08 | W |
+| **Relations (houses, powers, guild)** | | W L04 | W Z11 | | | | | W L04 | W L05 | W L04 | W |
+| **Mood and politics** | | | | | | | W L02 | | W L07 (6 of 44 choices) | W Z16 | W Z12, Z14 |
+| **Supply, food, goods** | | | | | W L01 | | W L02 (via mood) | | W L06 | W | W Z15 |
+| **Energy** | | | | | | | W L10 | | | W | W |
 | **Fleets** | W (escort) | W (clearing) | | | W Z13 (garrison) | | | | | | W |
 | **Missions and talks** | | | | W (houses) | W | | | | | W | |
 | **Chronicle** | | W Z08 | | | W | | | | | | |
 
-23 couplings are tested and hold. 10 expected couplings were tested as
-gaps: 9 are missing, 1 turned out to exist (missions do read and change
-the mood of a world).
+All 36 couplings are tested and hold (study of 2026-12-10): Z01 to
+Z26, and the former gaps L01 to L10, which are now tests of kind „soll“
+under their old IDs. L07 turned out to exist; the other nine were
+closed on 2026-12-10 (#39).
 
 ## 2. The tests
 
@@ -84,20 +85,21 @@ the mood of a world).
 | Z21 | occupation → mood | under occupation the bonus of the seat is negative | Aurelia 80 to 64 |
 | Z22 | occupation → politics | under occupation the seat does not move without consent | seat stays |
 | Z23 | relations → politics | the consent of the occupier depends on the standing | refused at 22, granted from 50 |
-| L01 | supply → mood | hunger lowers the mood of the world | **missing** |
-| L02 | mood → output | low mood lowers the output (the band threatens 40 % less) | **missing** |
-| L03 | pirates → goods | clearing the nests also ends „Piraten plündern deine Konvois“ of the goods lanes | **missing**: two pirate systems side by side |
-| L04 | relations → war | Kaltmark reacts when standing falls (attack, demand or talk) | **missing** |
-| L05 | relations → missions | a mission choice depends on the standing with a house | **missing**: 0 of 41 choices |
-| L06 | supply → missions | missions take up a lack of food or goods | **missing**: 0 of 41 choices |
-| L07 | mood → missions | missions read or change the mood of a world | exists: 4 of 41 choices |
-| L08 | influence → mood | a contested system raises unrest or an event | **missing**: only a red note |
-| L09 | influence → reports | more influence lets reports age more slowly | **missing**: number only |
-| L10 | energy → output | too little energy lowers the output rate | **missing**: shown in 3D and as a notice only |
+| L01 | supply → mood | hunger lowers the mood of the world, a bit more every week; a fed world forgets it quickly | Golgatha 38 to 30 to 29 |
+| L02 | mood → output | under mood 40 the output falls by 2 % per point, at most 40 % (the band threatened 40 % less) | 6.45 to 4.03 at mood 10, back to 7.49 at 90 |
+| L03 | pirates → goods | clearing a nest lowers the situation on the goods lanes by one step; with both nests cleared „Piraten plündern deine Konvois“ is gone | concern true to false, situation 0 |
+| L04 | relations → war | under standing 10 Kaltmark makes a demand (pay, send an envoy, refuse); refusing brings the plunderers back to the Aschenweg | demand false to true, route ok to plundered |
+| L05 | relations → missions | a mission choice is open from standing 60 with the guild and locked below; two choices change the standing | open at 61, locked at 40 |
+| L06 | supply → missions | when a world lacks food, the pilot offers to fly food; the Glutgeborenen choice „food instead of troops“ locks | pilot false to true, Glut true to false |
+| L07 | mood → missions | missions read or change the mood of a world | 6 of 44 choices |
+| L08 | influence → mood | a contested system with own share raises a concern in the band and costs mercantile worlds 2 mood per week; an escort ends it | concern true, Kestrel 64 to 60 |
+| L09 | influence → reports | own influence in a system lets reports age more slowly (factor 1 + influence) | a report of 60 h counts 54 h, after a beacon 41 h |
+| L10 | energy → output | throttled energy lowers the output in the same ratio; the rates of the study hold for today's energy | 6.45 to 0.00 with all cathedrals off |
 
 ## 3. Conclusions
 
-Answers to the owner's questions, from the study as it stands:
+Answers to the owner's questions, from the study of 2026-12-09, before
+the gaps were closed (section 4 says what changed):
 
 * **How does food influence a worsening relation?** Not at all so far.
   Food decides how many inhabitants a world carries and what the 3D
@@ -137,10 +139,59 @@ What follows **[V]**:
 4. Each closed gap moves from „Lücke“ to „soll“ in the test file, so
    the matrix and the tests stay one list.
 
-## 4. Open
+## 4. Closing the gaps (2026-12-10)
 
-* **[U]** Which of the gaps are wanted, in which order, and with which
-  values.
+**[E]** (owner, 2026-12-09) Close the missing couplings L01 to L06 and
+L08 to L10: first hunger on mood and mood on output, then consequences
+for standing and contested systems, then choices in missions and talks
+by standing or shortage; each closed gap moves from „luecke“ to „soll“
+in `zusammenspiel.js` (#39).
+
+What the study does now **[V]** (all values are examples, in one part
+`studie-v3/quellen/jsZ55.txt`):
+
+* **Hunger (L01).** A world with less than 90 % of its housing fed gets
+  a memory „Hunger“ that deepens by 3 per week (6 under 50 %), down to
+  −20. A fed world halves it every week. The concern „Auf … fehlt
+  Nahrung“ names the consequence for mood and output.
+* **Mood and energy on output (L02, L10).** Under mood 40 the output
+  falls by 2 % per point, at most 40 %. The output follows the energy:
+  the rates of the study hold for the energy each world has today,
+  throttled cathedrals or extractors lower them in the same ratio. The
+  world window names both reductions beside the administration line.
+* **Pirates and goods lanes (L03).** Clearing a nest lowers the
+  situation on the goods lanes by one step; the nest card says so. The
+  two pirate systems still keep separate numbers (the ledger of
+  conclusion 1 would merge them).
+* **Kaltmark's demand (L04).** Under standing 10 Kaltmark demands
+  80,000 Adamant. The detail window offers three answers, each with its
+  consequences: pay (standing +20, guild −2), send an envoy (20,000
+  Psikristall, standing +12), refuse (the nest on the Aschenweg returns,
+  the route and the goods lanes are plundered again, influence at 1:22
+  falls; the demand returns after 4 weeks). The nest card warns when a
+  clearing would push the standing under 10.
+* **Contested systems (L08).** A contested system in which the player
+  holds at least 10 % raises a concern in the band; mercantile worlds
+  lose 2 mood per week (at most three such memories). Influence
+  previews name the dispute and the fresher reports.
+* **Reports (L09).** A report ages by the factor 1 + own influence in
+  its system: at 50 % a third more slowly. The lexicon entry „Wissen
+  altert“ says so.
+* **Missions (L05, L06).** „Der Lotse ohne Gilde“ offers „Die
+  Raumfahrergilde vorher fragen“ from standing 60 with the guild and
+  „Ihn Nahrung fliegen lassen“ while a world lacks food; handing him
+  over raises, arresting the envoy lowers the standing with the guild.
+  „Was unter Golgatha wohnt“ offers „Nahrung statt Truppen schicken“
+  only while no world lacks food. Each choice names its consequence.
+* **[U]** Talks with houses and the court still offer fixed choices;
+  only missions read standing and shortage so far.
+* **[U]** The thresholds (90 % food, mood 40, standing 10, 60 with the
+  guild) and the factors are examples; balancing them belongs to the
+  game code.
+
+## 5. Open
+
+* **[U]** With which values the closed gaps work in the game.
 * **[U]** A standing with the other players (Kaltmark, Nyx-Bund) is new
   in the study and an example value; whether the game keeps such a
   number for players or only for houses led by the game.

@@ -58,7 +58,7 @@ Everything below this line is a report of the study thread **[V]**.
 | Requirement coverage | 47 of 84 sections covered, 11 exempt with a reason, 26 open; 65 scenarios and questions, none without a requirement | current |
 | Design rules | 43 views, places per rule in the design system page | current |
 | Opacity over zoom | 6 of 6 layers pass | current |
-| Interplay | 16 of 16 couplings hold; 9 of 10 gap tests missing | current |
+| Interplay | 36 of 36 couplings hold, no gap left (L01 to L10 closed or found, 2026-12-10) | current |
 | Regression tests | 19 of 19 pass without script errors; the coverage test of clickable kinds reports none missing (112 kinds) | 2026-12-09, after the last change |
 
 ## 3. Open findings
@@ -95,11 +95,10 @@ Everything below this line is a report of the study thread **[V]**.
    rules (window header, tabs, help mark of 18 by 18, small buttons on
    the phone, one main button in lists), then the windows with the most
    places; rerun `designtest.js` after each step.
-2. Close the loop of supply, mood and output (L01, L02), then give
-   relations and contested systems a consequence (L04, L08), then let
-   missions and talks offer or lock a choice by standing or shortage
-   (L05, L06); each closed gap moves from „Lücke“ to „soll“ in
-   `zusammenspiel.js`.
+2. Done 2026-12-10 (#39): the gaps L01 to L06 and L08 to L10 are
+   closed and tested as „soll“ in `zusammenspiel.js`. Still open: talks
+   with houses and the court offer no choice by standing or shortage
+   yet.
 3. Write scenarios for the 26 uncovered sections or exempt them with a
    reason; fix the weak scenarios of finding 5.
 4. Fix `aria-required-children` and lower the LCP.
