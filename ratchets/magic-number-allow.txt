@@ -1,0 +1,11 @@
+# Constants fixed from outside, not game numbers (scripts/ratchet.ts):
+# `<path> <literal as written>`; a new line needs the label owner-review.
+crates/polis-core/src/rng.rs 0x9E37_79B9_7F4A_7C15
+crates/polis-core/src/rng.rs 0xBF58_476D_1CE4_E5B9
+crates/polis-core/src/rng.rs 0x94D0_49BB_1331_11EB
+crates/polis-core/src/rng.rs 30
+crates/polis-core/src/rng.rs 27
+crates/polis-core/src/rng.rs 31
+crates/polis-sim/src/round.rs 86_400_000
+crates/polis-sim/src/kpi.rs 1000
+server/src/routes/web.rs 404  # HTTP status

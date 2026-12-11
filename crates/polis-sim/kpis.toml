@@ -1,0 +1,53 @@
+# The KPIs of the simulation (okf/architecture/testing.md, all [V] of Claude,
+# 2026-12-11, delegated by the owner). A KPI that cannot be measured yet
+# fails: it stays on tests/red-list.txt until the systems behind it exist.
+# Ratios are per mille (‰).
+
+[run]
+rounds = 100
+players = 20
+steps_per_day = 24
+seed = 20261211
+
+[kpi.determinism]
+title = "Gleicher Seed, gleiche Ereignisse"
+
+[kpi.systems-built]
+title = "Jedes System nimmt Befehle der Bots an"
+
+[kpi.no-runaway]
+title = "Kein Durchmarsch: Erster höchstens 1,5 × Punkte des Zweiten"
+leader_ratio_max = 1500
+rounds_min = 800
+
+[kpi.catch-up]
+title = "Aufholbar: letztes Viertel an Tag 7 erreicht die obere Hälfte"
+day = 7
+bottom_share = 250
+top_share = 500
+rounds_min = 200
+
+[kpi.uprisings]
+title = "Aufstände: 1 bis 3 je Runde, nie keiner in mehr als 10 % der Runden"
+per_round_min = 1
+per_round_max = 3
+zero_rounds_max = 100
+
+[kpi.richtquarz-concentration]
+title = "Richtquarz: niemand hält über 40 % länger als 3 Spieltage"
+share_max = 400
+days_max = 3
+
+[kpi.no-dead-strategy]
+title = "Keine tote Strategie: jede gewinnt mindestens 5 % der Runden"
+wins_min = 50
+
+[kpi.load-tick]
+title = "Last: Takt unter 100 ms bei 2.000 Spielern (über die API)"
+players = 2000
+tick_ms_max = 100
+
+[kpi.load-actions]
+title = "Last: p95 der Aktionen unter 200 ms bei 2.000 Spielern (über die API)"
+players = 2000
+p95_ms_max = 200

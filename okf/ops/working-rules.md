@@ -37,7 +37,16 @@ Taken over from the hand-over of the V3 interface study (owner, 2026-12-09).
 npx prettier --write .
 node scripts/okf-log.ts check
 node scripts/source-check.ts okf origin/main
+cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace            # the server tests need Postgres (DATABASE_URL)
+node scripts/ratchet.ts check origin/main
+node --test scripts/*.test.ts
+(cd server && npm run types:check && npm run check)
 ```
+
+After a system turns tests green: run the e2e tests (`npm run e2e`) and the
+simulation (`cargo run --release -p polis-sim`), then
+`node scripts/red-list.ts write reports/e2e.json reports/sim.json`.
 
 # Pull requests
 

@@ -1,0 +1,81 @@
+//! The systems of the game, from the interplay matrix of the study
+//! (okf/features/v3-interplay-matrix.md) and the later sections. A system
+//! that is not built refuses every command, so a red test names it.
+
+/// One system of the game.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum System {
+    /// Markets, routes, convoys, tolls (v3-economy-hansa.md).
+    Trade,
+    /// Pirates on risky routes.
+    Pirates,
+    /// Influence as a currency of politics.
+    Influence,
+    /// Relations between realms and houses.
+    Relations,
+    /// Mood of worlds, demands, uprisings, laws.
+    MoodPolitics,
+    /// Supply of worlds and fleets.
+    Supply,
+    /// Energy.
+    Energy,
+    /// Fleets, squadrons, commanders, battles (v3-fleets-commanders.md).
+    Fleets,
+    /// Missions and talks.
+    Missions,
+    /// The council of advisors and the court (v3-advisors-court.md).
+    Court,
+    /// Succession and heirs.
+    Succession,
+    /// Ordal, the one world of Richtquarz, and its uprising.
+    Ordal,
+    /// Jump gates, wear, intergalactic bridges.
+    Gates,
+    /// Research and the stages of the first hours (v3-first-hours.md).
+    Research,
+}
+
+impl System {
+    /// Every system, in a fixed order.
+    pub const ALL: &[System] = &[
+        System::Trade,
+        System::Pirates,
+        System::Influence,
+        System::Relations,
+        System::MoodPolitics,
+        System::Supply,
+        System::Energy,
+        System::Fleets,
+        System::Missions,
+        System::Court,
+        System::Succession,
+        System::Ordal,
+        System::Gates,
+        System::Research,
+    ];
+
+    /// Whether the rules of the system exist yet.
+    #[must_use]
+    pub fn built(self) -> bool {
+        false
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn no_system_is_built_yet() {
+        assert!(System::ALL.iter().all(|system| !system.built()));
+    }
+
+    #[test]
+    fn every_system_is_listed_once() {
+        let mut sorted = System::ALL.to_vec();
+        sorted.sort();
+        sorted.dedup();
+        assert_eq!(sorted.len(), System::ALL.len());
+    }
+}

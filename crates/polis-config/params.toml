@@ -1,0 +1,50 @@
+# Every number of the game lives here, never as a literal in the code
+# (ratchets/magic-numbers.txt, okf/architecture/config.md).
+# All values are whole numbers: fractions are per mille (‰), times are ms of
+# game time. `live = true` may change during a running round; a change applies
+# from the game time it is made at, never backwards.
+
+[clock.tick_ms]
+label = "Takt der Spieluhr (ms Spielzeit)"
+system = "clock"
+unit = "ms"
+min = 100
+max = 60000
+default = 1000
+live = true
+
+[clock.advance_max_ms]
+label = "Längster Sprung von „Vorspulen“ (ms)"
+system = "clock"
+unit = "ms"
+min = 1000
+max = 31536000000
+default = 31536000000
+live = true
+
+[round.length_days]
+label = "Geplante Länge einer Runde (Tage)"
+system = "round"
+unit = "d"
+min = 1
+max = 365
+default = 30
+live = true
+
+[round.max_players]
+label = "Höchstzahl Spieler einer Runde"
+system = "round"
+unit = "count"
+min = 1
+max = 2000
+default = 2000
+live = true
+
+[ordal.worlds]
+label = "Zahl der Ordal-Welten im Universum"
+system = "ordal"
+unit = "count"
+min = 1
+max = 1
+default = 1
+live = false

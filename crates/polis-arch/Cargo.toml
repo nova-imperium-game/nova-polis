@@ -1,0 +1,14 @@
+[package]
+name = "polis-arch"
+version = "0.1.0"
+description = "Architecture tests of Nova Polis: crate boundaries and the determinism of the rules."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

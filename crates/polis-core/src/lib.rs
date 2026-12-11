@@ -1,0 +1,15 @@
+//! The rules of Nova Polis.
+//!
+//! Pure and deterministic: no clock, no randomness, no IO of its own. The
+//! server and the simulation hand in the game time, the settings and the seed;
+//! the same commands in the same order give the same events on every machine
+//! (okf/architecture/system.md, „Determinism“).
+
+pub mod clock;
+pub mod rng;
+pub mod system;
+pub mod world;
+
+pub use polis_config::{GameMs, Param, Settings};
+pub use system::System;
+pub use world::{Act, Command, Event, EventKind, PlayerId, Refusal, World};

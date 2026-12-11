@@ -7,6 +7,14 @@ okf_version: "0.2"
 * [Overview and legend](/overview.md) - what nova-polis is, where it came from, legend of the markers (E/V/U)
 * [Open points](/open-points.md) - what the owner still decides or checks
 
+# The game Nova Polis
+
+* [System architecture](/architecture/system.md) - the crates, determinism, Laravel for Rust as the shell, Postgres, realtime, HA from 10 to 2,000 players, hosting
+* [Every number in the admin panel](/architecture/config.md) - the registry of all numbers, live changes from now on, audit with before and after, no magic numbers
+* [Round end, Runden-Rewind and game time](/architecture/round-and-clock.md) - what is taken over from nova-imperium
+* [Tests first](/architecture/testing.md) - e2e tests and simulation written red, the red list, the study scenarios as acceptance tests, the KPIs
+* [Code checks of the game](/ops/code-checks.md) - clippy, mutation tests, coverage floor, cargo-deny, ratchets, architecture tests
+
 # Concept and study of V3
 
 * [The first hours](/features/v3-first-hours.md) - the owner's ideas on leading a player in: research opens coordinates, space flight, messages and the guild in turn, the interface grows; stages of the study [V]
