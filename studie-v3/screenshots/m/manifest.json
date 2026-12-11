@@ -13,7 +13,7 @@
    "n": 1,
    "title": "Karte",
    "file": "001-karte.webp",
-   "hash": "4ab817d1ba26ff31",
+   "hash": "aab9f0a94de3bbfd",
    "steps": [
     {
      "do": "stage",
@@ -28,7 +28,7 @@
    "n": 2,
    "title": "Leiste Karte",
    "file": "002-leiste-karte.webp",
-   "hash": "ed462ba5af992484",
+   "hash": "026d1229c4c03dbe",
    "steps": [
     {
      "do": "stage",
@@ -48,7 +48,7 @@
    "n": 3,
    "title": "Leiste Kommando",
    "file": "003-leiste-kommando.webp",
-   "hash": "426a8b299674a907",
+   "hash": "8071dc112925e395",
    "steps": [
     {
      "do": "stage",
@@ -68,7 +68,7 @@
    "n": 4,
    "title": "Leiste Berichte",
    "file": "004-leiste-berichte.webp",
-   "hash": "d36e5371c76ee776",
+   "hash": "b64828f543b504fa",
    "steps": [
     {
      "do": "stage",
@@ -88,7 +88,7 @@
    "n": 5,
    "title": "Leiste Mehr",
    "file": "005-leiste-mehr.webp",
-   "hash": "a8f9725b51cef9c9",
+   "hash": "f1166956658fd9a1",
    "steps": [
     {
      "do": "stage",
@@ -108,7 +108,7 @@
    "n": 6,
    "title": "Leiste Vorherige Welt",
    "file": "006-leiste-vorherige-welt.webp",
-   "hash": "71b35d38756a2111",
+   "hash": "49cb390108e0b46d",
    "steps": [
     {
      "do": "stage",
@@ -128,7 +128,7 @@
    "n": 7,
    "title": "Leiste AURELIA",
    "file": "007-leiste-aurelia.webp",
-   "hash": "78768e3efe947727",
+   "hash": "6b22040c74e68aab",
    "steps": [
     {
      "do": "stage",
@@ -148,7 +148,7 @@
    "n": 8,
    "title": "Leiste Nächste Welt",
    "file": "008-leiste-naechste-welt.webp",
-   "hash": "34e270a44742b109",
+   "hash": "17a43cfed351c8cf",
    "steps": [
     {
      "do": "stage",
@@ -168,7 +168,7 @@
    "n": 9,
    "title": "Leiste Profil öffnen",
    "file": "009-leiste-profil-oeffnen.webp",
-   "hash": "f8b3722801eb5231",
+   "hash": "9ab8af5cff4225f6",
    "steps": [
     {
      "do": "stage",
@@ -188,7 +188,7 @@
    "n": 10,
    "title": "Fenster Kommandozentrale",
    "file": "010-fenster-kommandozentrale.webp",
-   "hash": "b930af77da791aec",
+   "hash": "2a94f1e9e9df624a",
    "steps": [
     {
      "do": "stage",
@@ -207,7 +207,7 @@
    "n": 11,
    "title": "Fenster Weltenliste",
    "file": "011-fenster-weltenliste.webp",
-   "hash": "46835cd624af93a6",
+   "hash": "87a2c56a83437f9f",
    "steps": [
     {
      "do": "stage",
@@ -226,7 +226,7 @@
    "n": 12,
    "title": "Fenster Rundgang durch eine Runde",
    "file": "012-fenster-rundgang-durch-eine-runde.webp",
-   "hash": "0ba617f961a6c947",
+   "hash": "53c4d247b7d239ee",
    "steps": [
     {
      "do": "stage",
@@ -245,7 +245,7 @@
    "n": 13,
    "title": "Fenster Hof und Lagen",
    "file": "013-fenster-hof-und-lagen.webp",
-   "hash": "d58c91daf6ee9c05",
+   "hash": "a5bf891fe0582740",
    "steps": [
     {
      "do": "stage",
@@ -264,7 +264,7 @@
    "n": 14,
    "title": "Fenster Reichsverwaltung",
    "file": "014-fenster-reichsverwaltung.webp",
-   "hash": "3361eb2cb1ba4381",
+   "hash": "ac168bc9f1cb9fe5",
    "steps": [
     {
      "do": "stage",
@@ -283,7 +283,7 @@
    "n": 15,
    "title": "Fenster Was dich braucht",
    "file": "015-fenster-was-dich-braucht.webp",
-   "hash": "d0cb937f29e3c6ed",
+   "hash": "e1fc15239cd53260",
    "steps": [
     {
      "do": "stage",
@@ -302,7 +302,7 @@
    "n": 16,
    "title": "Fenster Überblick nach Frage",
    "file": "016-fenster-ueberblick-nach-frage.webp",
-   "hash": "6d26b5ef4db6afa2",
+   "hash": "55c7b68a35c224a5",
    "steps": [
     {
      "do": "stage",
@@ -321,7 +321,7 @@
    "n": 17,
    "title": "Fenster Überblick nach Frage - Wo droht Hunger, wo fehlen Waren?",
    "file": "017-fenster-ueberblick-nach-frage-wo-droht-hunger-wo-fehlen-ware.webp",
-   "hash": "05acc6c59e47c6dc",
+   "hash": "ddc7e3b1a761c00d",
    "steps": [
     {
      "do": "stage",
@@ -344,7 +344,7 @@
    "n": 18,
    "title": "Fenster Überblick nach Frage - Wie steht meine Wirtschaft?",
    "file": "018-fenster-ueberblick-nach-frage-wie-steht-meine-wirtschaft.webp",
-   "hash": "8641c1d4a9612a98",
+   "hash": "e4c244d1abb4263e",
    "steps": [
     {
      "do": "stage",
@@ -367,7 +367,7 @@
    "n": 19,
    "title": "Fenster Überblick nach Frage - Was ist mir gefährlich?",
    "file": "019-fenster-ueberblick-nach-frage-was-ist-mir-gefaehrlich.webp",
-   "hash": "8a49aae215842c01",
+   "hash": "8e965f4f7efcc56d",
    "steps": [
     {
      "do": "stage",
@@ -390,7 +390,7 @@
    "n": 20,
    "title": "Fenster Überblick nach Frage - Wie zufrieden sind meine Welten?",
    "file": "020-fenster-ueberblick-nach-frage-wie-zufrieden-sind-meine-welte.webp",
-   "hash": "6525d8192f913b5a",
+   "hash": "33b910d6c8bc147a",
    "steps": [
     {
      "do": "stage",
@@ -413,7 +413,7 @@
    "n": 21,
    "title": "Fenster Überblick nach Frage - Was kann ich mir leisten?",
    "file": "021-fenster-ueberblick-nach-frage-was-kann-ich-mir-leisten.webp",
-   "hash": "b850898e275ae291",
+   "hash": "da1dfd6f390b8e6f",
    "steps": [
     {
      "do": "stage",
@@ -436,7 +436,7 @@
    "n": 22,
    "title": "Fenster Einfluss und Korridore",
    "file": "022-fenster-einfluss-und-korridore.webp",
-   "hash": "99b068d972577e17",
+   "hash": "f138f593cd8af1a0",
    "steps": [
     {
      "do": "stage",
@@ -455,7 +455,7 @@
    "n": 23,
    "title": "Fenster Flotten und Kommandeure",
    "file": "023-fenster-flotten-und-kommandeure.webp",
-   "hash": "3cae848a9eb179de",
+   "hash": "067159b7a7e0fe2a",
    "steps": [
     {
      "do": "stage",
@@ -474,7 +474,7 @@
    "n": 24,
    "title": "Fenster Flottenbaukasten",
    "file": "024-fenster-flottenbaukasten.webp",
-   "hash": "dd351e9e18f651b2",
+   "hash": "fca7df33d9d8478f",
    "steps": [
     {
      "do": "stage",
@@ -493,7 +493,7 @@
    "n": 25,
    "title": "Fenster Flottenbaukasten - Länge Minimum",
    "file": "025-fenster-flottenbaukasten-laenge-minimum.webp",
-   "hash": "c01e521179286d89",
+   "hash": "bbf4e352ca076eeb",
    "steps": [
     {
      "do": "stage",
@@ -517,7 +517,7 @@
    "n": 26,
    "title": "Fenster Flottenbaukasten - Länge Maximum",
    "file": "026-fenster-flottenbaukasten-laenge-maximum.webp",
-   "hash": "f418e64455a2d660",
+   "hash": "49801aeeafeb4035",
    "steps": [
     {
      "do": "stage",
@@ -541,7 +541,7 @@
    "n": 27,
    "title": "Fenster Flottenbaukasten - Breite Minimum",
    "file": "027-fenster-flottenbaukasten-breite-minimum.webp",
-   "hash": "f34a55664519b452",
+   "hash": "8ce14905626520cc",
    "steps": [
     {
      "do": "stage",
@@ -565,7 +565,7 @@
    "n": 28,
    "title": "Fenster Flottenbaukasten - Breite Maximum",
    "file": "028-fenster-flottenbaukasten-breite-maximum.webp",
-   "hash": "9858f328071d19a1",
+   "hash": "476d71026145d00f",
    "steps": [
     {
      "do": "stage",
@@ -589,7 +589,7 @@
    "n": 29,
    "title": "Fenster Flottenbaukasten - Höhe Minimum",
    "file": "029-fenster-flottenbaukasten-hoehe-minimum.webp",
-   "hash": "94b347841ebf3f95",
+   "hash": "e064785ab5815867",
    "steps": [
     {
      "do": "stage",
@@ -613,7 +613,7 @@
    "n": 30,
    "title": "Fenster Flottenbaukasten - Höhe Maximum",
    "file": "030-fenster-flottenbaukasten-hoehe-maximum.webp",
-   "hash": "cbe65195a8e97c64",
+   "hash": "4388ff716caf6539",
    "steps": [
     {
      "do": "stage",
@@ -637,7 +637,7 @@
    "n": 31,
    "title": "Fenster Flottenbaukasten - Bug: spitz bis stumpf Minimum",
    "file": "031-fenster-flottenbaukasten-bug-spitz-bis-stumpf-minimum.webp",
-   "hash": "d3f9c2e96d33f78c",
+   "hash": "c5850b2b11ef6d18",
    "steps": [
     {
      "do": "stage",
@@ -661,7 +661,7 @@
    "n": 32,
    "title": "Fenster Flottenbaukasten - Bug: spitz bis stumpf Maximum",
    "file": "032-fenster-flottenbaukasten-bug-spitz-bis-stumpf-maximum.webp",
-   "hash": "71223e40a50694be",
+   "hash": "ee4930895d20da48",
    "steps": [
     {
      "do": "stage",
@@ -685,7 +685,7 @@
    "n": 33,
    "title": "Fenster Flottenbaukasten - Heck: schmal bis breit Minimum",
    "file": "033-fenster-flottenbaukasten-heck-schmal-bis-breit-minimum.webp",
-   "hash": "a222cf7558ee08c5",
+   "hash": "e70e074954035a15",
    "steps": [
     {
      "do": "stage",
@@ -709,7 +709,7 @@
    "n": 34,
    "title": "Fenster Flottenbaukasten - Heck: schmal bis breit Maximum",
    "file": "034-fenster-flottenbaukasten-heck-schmal-bis-breit-maximum.webp",
-   "hash": "e947570bcb039f0e",
+   "hash": "ffbde9163b7465a1",
    "steps": [
     {
      "do": "stage",
@@ -733,7 +733,7 @@
    "n": 35,
    "title": "Fenster Bodenkrieg",
    "file": "035-fenster-bodenkrieg.webp",
-   "hash": "9762ddc0c981c574",
+   "hash": "84fc0bb0f0a3fb7f",
    "steps": [
     {
      "do": "stage",
@@ -752,7 +752,7 @@
    "n": 36,
    "title": "Fenster Bodenkrieg - TRUPPEN-BAUKASTEN",
    "file": "036-fenster-bodenkrieg-truppen-baukasten.webp",
-   "hash": "185b006756e827af",
+   "hash": "314a8a3d3af5676a",
    "steps": [
     {
      "do": "stage",
@@ -775,7 +775,7 @@
    "n": 37,
    "title": "Fenster Bodenkrieg - REGELN",
    "file": "037-fenster-bodenkrieg-regeln.webp",
-   "hash": "1f9c33987d0ab3e5",
+   "hash": "391d641381c2ee31",
    "steps": [
     {
      "do": "stage",
@@ -798,7 +798,7 @@
    "n": 38,
    "title": "Fenster Sprungtore",
    "file": "038-fenster-sprungtore.webp",
-   "hash": "c8917b3c32cf25c2",
+   "hash": "486a2926f413f319",
    "steps": [
     {
      "do": "stage",
@@ -817,7 +817,7 @@
    "n": 39,
    "title": "Fenster Ordal und Richtquarz",
    "file": "039-fenster-ordal-und-richtquarz.webp",
-   "hash": "9dbff139761632fa",
+   "hash": "c53613528a46456a",
    "steps": [
     {
      "do": "stage",
@@ -836,7 +836,7 @@
    "n": 40,
    "title": "Fenster Forschung",
    "file": "040-fenster-forschung.webp",
-   "hash": "fd7c8d3c1ccccfce",
+   "hash": "a10db62a2760025a",
    "steps": [
     {
      "do": "stage",
@@ -855,7 +855,7 @@
    "n": 41,
    "title": "Fenster Verbandsangriff",
    "file": "041-fenster-verbandsangriff.webp",
-   "hash": "0e33d68027791ca8",
+   "hash": "d47bc15ecf7af1bd",
    "steps": [
     {
      "do": "stage",
@@ -874,7 +874,7 @@
    "n": 42,
    "title": "Fenster Verbandsangriff - VERBÄNDE DURCHSTÖBERN",
    "file": "042-fenster-verbandsangriff-verbaende-durchstoebern.webp",
-   "hash": "f46eb804b47bb580",
+   "hash": "acd6bb1d6ef50e9c",
    "steps": [
     {
      "do": "stage",
@@ -897,7 +897,7 @@
    "n": 43,
    "title": "Fenster Börse",
    "file": "043-fenster-boerse.webp",
-   "hash": "b1441c8d8cdc44dd",
+   "hash": "8ff31ba0e91482cd",
    "steps": [
     {
      "do": "stage",
@@ -916,7 +916,7 @@
    "n": 44,
    "title": "Fenster Imperialer Herold",
    "file": "044-fenster-imperialer-herold.webp",
-   "hash": "4aac4eeb41c2adc8",
+   "hash": "434c8fdb5b1d163b",
    "steps": [
     {
      "do": "stage",
@@ -935,7 +935,7 @@
    "n": 45,
    "title": "Fenster Missionen",
    "file": "045-fenster-missionen.webp",
-   "hash": "d73c14584feb38a0",
+   "hash": "376a3f2da61b11b0",
    "steps": [
     {
      "do": "stage",
@@ -954,7 +954,7 @@
    "n": 46,
    "title": "Fenster Missionen - FOLGEN",
    "file": "046-fenster-missionen-folgen.webp",
-   "hash": "534a6ccfbefcd880",
+   "hash": "830fdc8f149ef63e",
    "steps": [
     {
      "do": "stage",
@@ -977,7 +977,7 @@
    "n": 47,
    "title": "Fenster Missionen - ABGESCHLOSSEN",
    "file": "047-fenster-missionen-abgeschlossen.webp",
-   "hash": "6c5cfee0ccd6bc0e",
+   "hash": "8685b0cab3fe81ec",
    "steps": [
     {
      "do": "stage",
@@ -1000,7 +1000,7 @@
    "n": 48,
    "title": "Fenster Spurenkarte",
    "file": "048-fenster-spurenkarte.webp",
-   "hash": "0a7b82cd73b3f775",
+   "hash": "e0897963fe11f780",
    "steps": [
     {
      "do": "stage",
@@ -1019,7 +1019,7 @@
    "n": 49,
    "title": "Fenster Inventar und Ausrüstung",
    "file": "049-fenster-inventar-und-ausruestung.webp",
-   "hash": "a5b5196b81227714",
+   "hash": "7b2cbcb2ec05e099",
    "steps": [
     {
      "do": "stage",
@@ -1038,7 +1038,7 @@
    "n": 50,
    "title": "Fenster Inventar und Ausrüstung - BAUPLÄNE",
    "file": "050-fenster-inventar-und-ausruestung-bauplaene.webp",
-   "hash": "9ec6d2fa3d7eafed",
+   "hash": "192c7d90a72988fc",
    "steps": [
     {
      "do": "stage",
@@ -1061,7 +1061,7 @@
    "n": 51,
    "title": "Fenster Mutterschiffe",
    "file": "051-fenster-mutterschiffe.webp",
-   "hash": "17d4038861c0e4b1",
+   "hash": "4005691120d517ca",
    "steps": [
     {
      "do": "stage",
@@ -1080,7 +1080,7 @@
    "n": 52,
    "title": "Fenster Handel und Routen",
    "file": "052-fenster-handel-und-routen.webp",
-   "hash": "8480b105727a075e",
+   "hash": "6a1db7d1b98ec89d",
    "steps": [
     {
      "do": "stage",
@@ -1099,7 +1099,7 @@
    "n": 53,
    "title": "Fenster Handel und Routen - MÄRKTE",
    "file": "053-fenster-handel-und-routen-maerkte.webp",
-   "hash": "cfc302f9f6eb4d93",
+   "hash": "04ecc371043be10a",
    "steps": [
     {
      "do": "stage",
@@ -1122,7 +1122,7 @@
    "n": 54,
    "title": "Fenster Waren und Bedarf",
    "file": "054-fenster-waren-und-bedarf.webp",
-   "hash": "0fa7cd14174ca7d5",
+   "hash": "c877b5bbf0cebe76",
    "steps": [
     {
      "do": "stage",
@@ -1141,7 +1141,7 @@
    "n": 55,
    "title": "Fenster Waren und Bedarf - WARENKETTEN",
    "file": "055-fenster-waren-und-bedarf-warenketten.webp",
-   "hash": "fd40136771bce64b",
+   "hash": "9c96df5ff3cfbdf2",
    "steps": [
     {
      "do": "stage",
@@ -1164,7 +1164,7 @@
    "n": 56,
    "title": "Fenster Waren und Bedarf - WERKSTÄTTEN",
    "file": "056-fenster-waren-und-bedarf-werkstaetten.webp",
-   "hash": "e661771c06902e16",
+   "hash": "a45904e37218c4a7",
    "steps": [
     {
      "do": "stage",
@@ -1187,7 +1187,7 @@
    "n": 57,
    "title": "Fenster Waren und Bedarf - KONVOIS UND GELEIT",
    "file": "057-fenster-waren-und-bedarf-konvois-und-geleit.webp",
-   "hash": "5abe8f729abe55e9",
+   "hash": "7c9202476ab1d859",
    "steps": [
     {
      "do": "stage",
@@ -1210,7 +1210,7 @@
    "n": 58,
    "title": "Fenster Soziales (Freunde, Nachrichten)",
    "file": "058-fenster-soziales-freunde-nachrichten.webp",
-   "hash": "1980714766464f55",
+   "hash": "03529d0fdbbfc1d7",
    "steps": [
     {
      "do": "stage",
@@ -1229,7 +1229,7 @@
    "n": 59,
    "title": "Fenster Soziales (Freunde, Nachrichten) - GILDE",
    "file": "059-fenster-soziales-freunde-nachrichten-gilde.webp",
-   "hash": "01fe9f8295894056",
+   "hash": "53e7f7dd3cf6e266",
    "steps": [
     {
      "do": "stage",
@@ -1252,7 +1252,7 @@
    "n": 60,
    "title": "Fenster Soziales (Freunde, Nachrichten) - NACHRICHTEN",
    "file": "060-fenster-soziales-freunde-nachrichten-nachrichten.webp",
-   "hash": "c5de79860ca6412b",
+   "hash": "c06e9833ba6a98f2",
    "steps": [
     {
      "do": "stage",
@@ -1275,7 +1275,7 @@
    "n": 61,
    "title": "Fenster Gilde",
    "file": "061-fenster-gilde.webp",
-   "hash": "ca4f7a0ffb2586dc",
+   "hash": "be2741fe795fe4b8",
    "steps": [
     {
      "do": "stage",
@@ -1294,7 +1294,7 @@
    "n": 62,
    "title": "Fenster Gilde - POLITIK",
    "file": "062-fenster-gilde-politik.webp",
-   "hash": "4a9dc6c945463d49",
+   "hash": "d6adb2b0456baf4a",
    "steps": [
     {
      "do": "stage",
@@ -1317,7 +1317,7 @@
    "n": 63,
    "title": "Fenster Gilde - MISSIONEN (2)",
    "file": "063-fenster-gilde-missionen-2.webp",
-   "hash": "168d42e8278ac044",
+   "hash": "67c2ac844e3e1465",
    "steps": [
     {
      "do": "stage",
@@ -1340,7 +1340,7 @@
    "n": 64,
    "title": "Fenster Gilde - MITGLIEDER",
    "file": "064-fenster-gilde-mitglieder.webp",
-   "hash": "e272bb1174babdf6",
+   "hash": "6894fc94cd1c3712",
    "steps": [
     {
      "do": "stage",
@@ -1363,7 +1363,7 @@
    "n": 65,
    "title": "Fenster Gilde - RÄNGE & RECHTE",
    "file": "065-fenster-gilde-raenge-rechte.webp",
-   "hash": "51716729bff83ff6",
+   "hash": "c7e925662b56929e",
    "steps": [
     {
      "do": "stage",
@@ -1386,7 +1386,7 @@
    "n": 66,
    "title": "Fenster Gilde - BEWERBUNGEN (2)",
    "file": "066-fenster-gilde-bewerbungen-2.webp",
-   "hash": "69a2f109a7c365ff",
+   "hash": "6bd99204c957c38d",
    "steps": [
     {
      "do": "stage",
@@ -1409,7 +1409,7 @@
    "n": 67,
    "title": "Fenster Gilde - CHAT",
    "file": "067-fenster-gilde-chat.webp",
-   "hash": "c553ab61c651f460",
+   "hash": "7d25797b1989bbe4",
    "steps": [
     {
      "do": "stage",
@@ -1432,7 +1432,7 @@
    "n": 68,
    "title": "Fenster Gilde - PROTOKOLL",
    "file": "068-fenster-gilde-protokoll.webp",
-   "hash": "c027e0f546f5de89",
+   "hash": "e8842d7bac6411ab",
    "steps": [
     {
      "do": "stage",
@@ -1455,7 +1455,7 @@
    "n": 69,
    "title": "Fenster Gilde - ALLE GILDEN",
    "file": "069-fenster-gilde-alle-gilden.webp",
-   "hash": "a69f10380f8953e8",
+   "hash": "8a222a95dbd081d0",
    "steps": [
     {
      "do": "stage",
@@ -1478,7 +1478,7 @@
    "n": 70,
    "title": "Fenster Hof und Politik",
    "file": "070-fenster-hof-und-politik.webp",
-   "hash": "70208ad09f69e860",
+   "hash": "d8c3d1075b92b058",
    "steps": [
     {
      "do": "stage",
@@ -1497,7 +1497,7 @@
    "n": 71,
    "title": "Fenster Hof und Politik - GESETZE",
    "file": "071-fenster-hof-und-politik-gesetze.webp",
-   "hash": "3ec7554d33f32da2",
+   "hash": "b8abc9136e07d5de",
    "steps": [
     {
      "do": "stage",
@@ -1520,7 +1520,7 @@
    "n": 72,
    "title": "Fenster Hof und Politik - WELTEN",
    "file": "072-fenster-hof-und-politik-welten.webp",
-   "hash": "e1999783d98c3d82",
+   "hash": "3f0c4ef6be849df7",
    "steps": [
     {
      "do": "stage",
@@ -1543,7 +1543,7 @@
    "n": 73,
    "title": "Fenster Hof und Politik - THRONFOLGE",
    "file": "073-fenster-hof-und-politik-thronfolge.webp",
-   "hash": "e34346e389483453",
+   "hash": "a4fd4356f98cc8d9",
    "steps": [
     {
      "do": "stage",
@@ -1566,7 +1566,7 @@
    "n": 74,
    "title": "Fenster Hof und Politik - VÖLKER",
    "file": "074-fenster-hof-und-politik-voelker.webp",
-   "hash": "fa873577b4589b9c",
+   "hash": "feec41cf0ca15c1b",
    "steps": [
     {
      "do": "stage",
@@ -1589,7 +1589,7 @@
    "n": 75,
    "title": "Fenster Hof und Politik - HAUS",
    "file": "075-fenster-hof-und-politik-haus.webp",
-   "hash": "eebcceadfa40ac91",
+   "hash": "5a1a779d46d7e01e",
    "steps": [
     {
      "do": "stage",
@@ -1612,7 +1612,7 @@
    "n": 76,
    "title": "Fenster Hof und Politik - BERATER",
    "file": "076-fenster-hof-und-politik-berater.webp",
-   "hash": "a35e3af891863897",
+   "hash": "a0470f2654d4eac4",
    "steps": [
     {
      "do": "stage",
@@ -1635,7 +1635,7 @@
    "n": 77,
    "title": "Fenster Hof und Politik - INTRIGEN",
    "file": "077-fenster-hof-und-politik-intrigen.webp",
-   "hash": "8e721acaf573c159",
+   "hash": "ec4707dc87ac6835",
    "steps": [
     {
      "do": "stage",
@@ -1658,7 +1658,7 @@
    "n": 78,
    "title": "Fenster Hof und Politik - LEHEN",
    "file": "078-fenster-hof-und-politik-lehen.webp",
-   "hash": "d4db371f8af0f835",
+   "hash": "9fdc0125bdcef019",
    "steps": [
     {
      "do": "stage",
@@ -1681,7 +1681,7 @@
    "n": 79,
    "title": "Fenster Hof und Politik - SEKTOREN",
    "file": "079-fenster-hof-und-politik-sektoren.webp",
-   "hash": "ab5d83b874c0f6d3",
+   "hash": "3d4518758132b5d6",
    "steps": [
     {
      "do": "stage",
@@ -1704,7 +1704,7 @@
    "n": 80,
    "title": "Fenster Hof und Politik - HÄUSER",
    "file": "080-fenster-hof-und-politik-haeuser.webp",
-   "hash": "d50f4fe26b6d8f78",
+   "hash": "728de954d1cff630",
    "steps": [
     {
      "do": "stage",
@@ -1727,7 +1727,7 @@
    "n": 81,
    "title": "Fenster Der Rat",
    "file": "081-fenster-der-rat.webp",
-   "hash": "1fdd5b472938002a",
+   "hash": "3f8b6cf0ebab9b1f",
    "steps": [
     {
      "do": "stage",
@@ -1746,7 +1746,7 @@
    "n": 82,
    "title": "Fenster Chronik",
    "file": "082-fenster-chronik.webp",
-   "hash": "8385268c90d262c1",
+   "hash": "319e8bd9e101a594",
    "steps": [
     {
      "do": "stage",
@@ -1765,7 +1765,7 @@
    "n": 83,
    "title": "Fenster Das Reich",
    "file": "083-fenster-das-reich.webp",
-   "hash": "acf42c493fd34483",
+   "hash": "261f3eb9d0598e78",
    "steps": [
     {
      "do": "stage",
@@ -1784,7 +1784,7 @@
    "n": 84,
    "title": "Fenster Das Reich - MELDUNGEN",
    "file": "084-fenster-das-reich-meldungen.webp",
-   "hash": "1936fa1d3b672aa4",
+   "hash": "049d1f476cd203f8",
    "steps": [
     {
      "do": "stage",
@@ -1807,7 +1807,7 @@
    "n": 85,
    "title": "Fenster Das Reich - SEKTOREN",
    "file": "085-fenster-das-reich-sektoren.webp",
-   "hash": "c46b959b6acf6170",
+   "hash": "1a6a0cc30b933742",
    "steps": [
     {
      "do": "stage",
@@ -1830,7 +1830,7 @@
    "n": 86,
    "title": "Fenster Reichsübersicht",
    "file": "086-fenster-reichsuebersicht.webp",
-   "hash": "6982367b7ef848bf",
+   "hash": "59e6e5da9249545b",
    "steps": [
     {
      "do": "stage",
@@ -1849,7 +1849,7 @@
    "n": 87,
    "title": "Fenster Reichsübersicht - ROHSTOFFE",
    "file": "087-fenster-reichsuebersicht-rohstoffe.webp",
-   "hash": "77b1e4a2432d97f2",
+   "hash": "299faa0a2098776b",
    "steps": [
     {
      "do": "stage",
@@ -1872,7 +1872,7 @@
    "n": 88,
    "title": "Fenster Reichsübersicht - FLOTTEN",
    "file": "088-fenster-reichsuebersicht-flotten.webp",
-   "hash": "64f6f7fc1ef6f676",
+   "hash": "4331d7d37e5f5b8d",
    "steps": [
     {
      "do": "stage",
@@ -1895,7 +1895,7 @@
    "n": 89,
    "title": "Fenster Reichsübersicht - HÄUSER",
    "file": "089-fenster-reichsuebersicht-haeuser.webp",
-   "hash": "3df454af5e682216",
+   "hash": "db4371856ef8c802",
    "steps": [
     {
      "do": "stage",
@@ -1918,7 +1918,7 @@
    "n": 90,
    "title": "Fenster Reichsübersicht - FORSCHUNG",
    "file": "090-fenster-reichsuebersicht-forschung.webp",
-   "hash": "ba971c5bccd238b4",
+   "hash": "5908b0f1079445cd",
    "steps": [
     {
      "do": "stage",
@@ -1941,7 +1941,7 @@
    "n": 91,
    "title": "Fenster Highscore",
    "file": "091-fenster-highscore.webp",
-   "hash": "372a44d9b618262f",
+   "hash": "8a303b58a03cf06d",
    "steps": [
     {
      "do": "stage",
@@ -1960,7 +1960,7 @@
    "n": 92,
    "title": "Fenster Erfolge",
    "file": "092-fenster-erfolge.webp",
-   "hash": "db97348b58b765c3",
+   "hash": "eb837387b4500707",
    "steps": [
     {
      "do": "stage",
@@ -1979,7 +1979,7 @@
    "n": 93,
    "title": "Fenster Neuigkeiten",
    "file": "093-fenster-neuigkeiten.webp",
-   "hash": "95f5bc20a0e8763c",
+   "hash": "c6d4e66ec3a56a1f",
    "steps": [
     {
      "do": "stage",
@@ -1998,7 +1998,7 @@
    "n": 94,
    "title": "Fenster Über diese Studie",
    "file": "094-fenster-ueber-diese-studie.webp",
-   "hash": "db885495650fb8dc",
+   "hash": "6071872931360366",
    "steps": [
     {
      "do": "stage",
@@ -2017,7 +2017,7 @@
    "n": 95,
    "title": "Fenster Profil und Logo",
    "file": "095-fenster-profil-und-logo.webp",
-   "hash": "5922446ff3baae0e",
+   "hash": "9ab8af5cff4225f6",
    "steps": [
     {
      "do": "stage",
@@ -2036,7 +2036,7 @@
    "n": 96,
    "title": "Fenster Einstellungen und Konto",
    "file": "096-fenster-einstellungen-und-konto.webp",
-   "hash": "a82630d6656d15e1",
+   "hash": "78ca09cc1fac1288",
    "steps": [
     {
      "do": "stage",
@@ -2055,7 +2055,7 @@
    "n": 97,
    "title": "Fenster Einstellungen und Konto - ANZEIGE UND KARTE",
    "file": "097-fenster-einstellungen-und-konto-anzeige-und-karte.webp",
-   "hash": "0bafde3b6078506b",
+   "hash": "60472264a4682f43",
    "steps": [
     {
      "do": "stage",
@@ -2078,7 +2078,7 @@
    "n": 98,
    "title": "Fenster Einstellungen und Konto - ANMELDUNG",
    "file": "098-fenster-einstellungen-und-konto-anmeldung.webp",
-   "hash": "952d4e20d5fb8b58",
+   "hash": "9a26a686112cbd70",
    "steps": [
     {
      "do": "stage",
@@ -2101,7 +2101,7 @@
    "n": 99,
    "title": "Fenster Einstellungen und Konto - MELDUNGEN",
    "file": "099-fenster-einstellungen-und-konto-meldungen.webp",
-   "hash": "9830eb5da1ee71bd",
+   "hash": "cd8effc406ae213d",
    "steps": [
     {
      "do": "stage",
@@ -2124,7 +2124,7 @@
    "n": 100,
    "title": "Fenster Einstellungen und Konto - SPIEL",
    "file": "100-fenster-einstellungen-und-konto-spiel.webp",
-   "hash": "7165048492ea4c9b",
+   "hash": "863d4480e1e57220",
    "steps": [
     {
      "do": "stage",
@@ -2147,7 +2147,7 @@
    "n": 101,
    "title": "Fenster Einstellungen und Konto - AKTIVITÄT",
    "file": "101-fenster-einstellungen-und-konto-aktivitaet.webp",
-   "hash": "26e469eb47351614",
+   "hash": "874c695807b9c2ce",
    "steps": [
     {
      "do": "stage",
@@ -2170,7 +2170,7 @@
    "n": 102,
    "title": "Fenster Einstellungen und Konto - HILFE & KONTO",
    "file": "102-fenster-einstellungen-und-konto-hilfe-konto.webp",
-   "hash": "f800bf8c73a529e5",
+   "hash": "e35279fce4c85557",
    "steps": [
     {
      "do": "stage",
@@ -2193,7 +2193,7 @@
    "n": 103,
    "title": "Fenster Rundenarchiv",
    "file": "103-fenster-rundenarchiv.webp",
-   "hash": "1d70c6cedeeae319",
+   "hash": "c79407ff2461a533",
    "steps": [
     {
      "do": "stage",
@@ -2212,7 +2212,7 @@
    "n": 104,
    "title": "Fenster Bauteilkatalog",
    "file": "104-fenster-bauteilkatalog.webp",
-   "hash": "e442b32de8a4d26e",
+   "hash": "283da18c78e3e305",
    "steps": [
     {
      "do": "stage",
@@ -2231,7 +2231,7 @@
    "n": 105,
    "title": "Fenster Bauteilkatalog - Beispielwert Minimum",
    "file": "105-fenster-bauteilkatalog-beispielwert-minimum.webp",
-   "hash": "8e7c5a917668dcb9",
+   "hash": "0ee9dc7205c1418c",
    "steps": [
     {
      "do": "stage",
@@ -2255,7 +2255,7 @@
    "n": 106,
    "title": "Fenster Bauteilkatalog - Beispielwert Maximum",
    "file": "106-fenster-bauteilkatalog-beispielwert-maximum.webp",
-   "hash": "979a7257cb8dbc17",
+   "hash": "1bbec50ecc12454d",
    "steps": [
     {
      "do": "stage",
@@ -2279,7 +2279,7 @@
    "n": 107,
    "title": "Fenster Bauteilkatalog - MOLEKÜLE",
    "file": "107-fenster-bauteilkatalog-molekuele.webp",
-   "hash": "8db5fc2d858269b2",
+   "hash": "a40963aad544b732",
    "steps": [
     {
      "do": "stage",
@@ -2302,7 +2302,7 @@
    "n": 108,
    "title": "Fenster Bauteilkatalog - ORGANISMEN",
    "file": "108-fenster-bauteilkatalog-organismen.webp",
-   "hash": "1e70ceef8cefe4de",
+   "hash": "87086c60f8e0abcd",
    "steps": [
     {
      "do": "stage",
@@ -2325,7 +2325,7 @@
    "n": 109,
    "title": "Fenster Bauteilkatalog - TOKENS",
    "file": "109-fenster-bauteilkatalog-tokens.webp",
-   "hash": "b91dad8a2e86331e",
+   "hash": "8556cdf0df5bdec1",
    "steps": [
     {
      "do": "stage",
@@ -2348,7 +2348,7 @@
    "n": 110,
    "title": "Fenster Admin",
    "file": "110-fenster-admin.webp",
-   "hash": "aae347ab0c084878",
+   "hash": "850bfcb7ce4f6c3e",
    "steps": [
     {
      "do": "stage",
@@ -2367,7 +2367,7 @@
    "n": 111,
    "title": "Fenster Admin - SPIELER",
    "file": "111-fenster-admin-spieler.webp",
-   "hash": "544e304aab3ff31a",
+   "hash": "dff2814d9f5c9b1f",
    "steps": [
     {
      "do": "stage",
@@ -2390,7 +2390,7 @@
    "n": 112,
    "title": "Fenster Admin - EREIGNISPROTOKOLL",
    "file": "112-fenster-admin-ereignisprotokoll.webp",
-   "hash": "00cb3bfe133c63e1",
+   "hash": "0ad27e1fe95d28a3",
    "steps": [
     {
      "do": "stage",
@@ -2413,7 +2413,7 @@
    "n": 113,
    "title": "Fenster Admin - AUFTRÄGE",
    "file": "113-fenster-admin-auftraege.webp",
-   "hash": "15c73ac114274851",
+   "hash": "877fbf67cffb6df2",
    "steps": [
     {
      "do": "stage",
@@ -2436,7 +2436,7 @@
    "n": 114,
    "title": "Fenster Admin - FEHLER",
    "file": "114-fenster-admin-fehler.webp",
-   "hash": "a2beeb1f03f6936f",
+   "hash": "8255ff4309acd643",
    "steps": [
     {
      "do": "stage",
@@ -2459,7 +2459,7 @@
    "n": 115,
    "title": "Fenster Admin - GEMELDETE NACHRICHTEN",
    "file": "115-fenster-admin-gemeldete-nachrichten.webp",
-   "hash": "8aab3acad3704967",
+   "hash": "1f4164d321a30a1c",
    "steps": [
     {
      "do": "stage",
@@ -2482,7 +2482,7 @@
    "n": 116,
    "title": "Fenster Admin - EINLADUNGEN",
    "file": "116-fenster-admin-einladungen.webp",
-   "hash": "8d8fc9f0469f9742",
+   "hash": "7273eaa2a0e8d9ca",
    "steps": [
     {
      "do": "stage",
@@ -2505,7 +2505,7 @@
    "n": 117,
    "title": "Fenster Admin - AUTOMATISIERUNG",
    "file": "117-fenster-admin-automatisierung.webp",
-   "hash": "041ae1086b61a873",
+   "hash": "e54c0056e4b200d8",
    "steps": [
     {
      "do": "stage",
@@ -2528,7 +2528,7 @@
    "n": 118,
    "title": "Fenster Admin - MEHRFACHKONTEN",
    "file": "118-fenster-admin-mehrfachkonten.webp",
-   "hash": "67a3fa3740ec6f20",
+   "hash": "6d52cf01af94a4b6",
    "steps": [
     {
      "do": "stage",
@@ -2551,7 +2551,7 @@
    "n": 119,
    "title": "Fenster Admin - SERVERNACHRICHT",
    "file": "119-fenster-admin-servernachricht.webp",
-   "hash": "02bb333e339994cf",
+   "hash": "a3269fbf247d2ef5",
    "steps": [
     {
      "do": "stage",
@@ -2574,7 +2574,7 @@
    "n": 120,
    "title": "Fenster Ziele",
    "file": "120-fenster-ziele.webp",
-   "hash": "7dc528d089efda0e",
+   "hash": "ffcd23ff2ca2c3fc",
    "steps": [
     {
      "do": "stage",
@@ -2593,7 +2593,7 @@
    "n": 121,
    "title": "Detail Summe des Reiches",
    "file": "121-detail-summe-des-reiches.webp",
-   "hash": "30e64ab4d6d87af5",
+   "hash": "3a9f8ba69853438e",
    "steps": [
     {
      "do": "stage",
@@ -2612,7 +2612,7 @@
    "n": 122,
    "title": "Detail Aufstand auf Golgatha",
    "file": "122-detail-aufstand-auf-golgatha.webp",
-   "hash": "3ad43c3a272bc936",
+   "hash": "b943866e451df1c6",
    "steps": [
     {
      "do": "stage",
@@ -2631,7 +2631,7 @@
    "n": 123,
    "title": "Detail Das Signal im Eis",
    "file": "123-detail-das-signal-im-eis.webp",
-   "hash": "279e96ee235d9210",
+   "hash": "49af3d9d58be83d8",
    "steps": [
     {
      "do": "stage",
@@ -2650,7 +2650,7 @@
    "n": 124,
    "title": "Detail Was unter Golgatha wohnt",
    "file": "124-detail-was-unter-golgatha-wohnt.webp",
-   "hash": "cce8fdd66322c30c",
+   "hash": "f8dfeab4aac81ab7",
    "steps": [
     {
      "do": "stage",
@@ -2669,7 +2669,7 @@
    "n": 125,
    "title": "Detail Der Lotse ohne Gilde",
    "file": "125-detail-der-lotse-ohne-gilde.webp",
-   "hash": "9a9bc72419e29193",
+   "hash": "9472ad4c7086a65b",
    "steps": [
     {
      "do": "stage",
@@ -2688,7 +2688,7 @@
    "n": 126,
    "title": "Detail Der Krieg gegen die Macht von außen",
    "file": "126-detail-der-krieg-gegen-die-macht-von-aussen.webp",
-   "hash": "9ace7187c5ddaa54",
+   "hash": "c087419c9a58ca85",
    "steps": [
     {
      "do": "stage",
@@ -2707,7 +2707,7 @@
    "n": 127,
    "title": "Detail Das Auge des Universums",
    "file": "127-detail-das-auge-des-universums.webp",
-   "hash": "63a1e16726d38300",
+   "hash": "38a8c515268eb7b1",
    "steps": [
     {
      "do": "stage",
@@ -2726,7 +2726,7 @@
    "n": 128,
    "title": "Detail Einwohner von Aurelia",
    "file": "128-detail-einwohner-von-aurelia.webp",
-   "hash": "2286b3fb2f22bd77",
+   "hash": "9f13a4e739d3bdaf",
    "steps": [
     {
      "do": "stage",
@@ -2745,7 +2745,7 @@
    "n": 129,
    "title": "Detail Einwohner von Nox",
    "file": "129-detail-einwohner-von-nox.webp",
-   "hash": "ccbab02a45445210",
+   "hash": "448e8e8fe5ce4f77",
    "steps": [
     {
      "do": "stage",
@@ -2764,7 +2764,7 @@
    "n": 130,
    "title": "Detail Einwohner von Kestrel",
    "file": "130-detail-einwohner-von-kestrel.webp",
-   "hash": "42da73278528c256",
+   "hash": "cb5556451558f556",
    "steps": [
     {
      "do": "stage",
@@ -2783,7 +2783,7 @@
    "n": 131,
    "title": "Detail Einwohner von Vesper",
    "file": "131-detail-einwohner-von-vesper.webp",
-   "hash": "6548a42365e670a8",
+   "hash": "331c6caef334c85f",
    "steps": [
     {
      "do": "stage",
@@ -2802,7 +2802,7 @@
    "n": 132,
    "title": "Detail Einwohner von Golgatha",
    "file": "132-detail-einwohner-von-golgatha.webp",
-   "hash": "07e2d6075d41e1c8",
+   "hash": "61720dd473bd68c0",
    "steps": [
     {
      "do": "stage",
@@ -2821,7 +2821,7 @@
    "n": 133,
    "title": "Detail Nahrung",
    "file": "133-detail-nahrung.webp",
-   "hash": "8e6823547252efd4",
+   "hash": "365bba5defa73da4",
    "steps": [
     {
      "do": "stage",
@@ -2840,7 +2840,7 @@
    "n": 134,
    "title": "Detail Stahlplatten",
    "file": "134-detail-stahlplatten.webp",
-   "hash": "eca84f148414f76c",
+   "hash": "da6a1e0cdad6f9c0",
    "steps": [
     {
      "do": "stage",
@@ -2859,7 +2859,7 @@
    "n": 135,
    "title": "Detail Linsen",
    "file": "135-detail-linsen.webp",
-   "hash": "91ab1d250d83d6b9",
+   "hash": "7cd45dc1803b5786",
    "steps": [
     {
      "do": "stage",
@@ -2878,7 +2878,7 @@
    "n": 136,
    "title": "Detail Treibstoffzellen",
    "file": "136-detail-treibstoffzellen.webp",
-   "hash": "4560a302a2b73668",
+   "hash": "7181b1abec93828c",
    "steps": [
     {
      "do": "stage",
@@ -2897,7 +2897,7 @@
    "n": 137,
    "title": "Detail Werkzeug",
    "file": "137-detail-werkzeug.webp",
-   "hash": "e8239051597011fa",
+   "hash": "23ea94804dfbedda",
    "steps": [
     {
      "do": "stage",
@@ -2916,7 +2916,7 @@
    "n": 138,
    "title": "Detail Kogitatoren",
    "file": "138-detail-kogitatoren.webp",
-   "hash": "1e9831d37c713796",
+   "hash": "e6133985753e69bd",
    "steps": [
     {
      "do": "stage",
@@ -2935,7 +2935,7 @@
    "n": 139,
    "title": "Detail Arznei",
    "file": "139-detail-arznei.webp",
-   "hash": "4c9e1011fd14160e",
+   "hash": "749c7aee65f83d7d",
    "steps": [
     {
      "do": "stage",
@@ -2954,7 +2954,7 @@
    "n": 140,
    "title": "Detail Sternenwein",
    "file": "140-detail-sternenwein.webp",
-   "hash": "39b271db83353199",
+   "hash": "cfb6fa9d8dca7e0c",
    "steps": [
     {
      "do": "stage",
@@ -2973,7 +2973,7 @@
    "n": 141,
    "title": "Detail Reliquien",
    "file": "141-detail-reliquien.webp",
-   "hash": "04853056f0578241",
+   "hash": "de7bf87b83df7c8b",
    "steps": [
     {
      "do": "stage",
@@ -2992,7 +2992,7 @@
    "n": 142,
    "title": "Detail Der Kaltmark-Konvoi",
    "file": "142-detail-der-kaltmark-konvoi.webp",
-   "hash": "2044b983ead5aaed",
+   "hash": "574c5e5936e06ce4",
    "steps": [
     {
      "do": "stage",
@@ -3011,7 +3011,7 @@
    "n": 143,
    "title": "Detail Das Wrack am Tor 1:31",
    "file": "143-detail-das-wrack-am-tor-1-31.webp",
-   "hash": "7643ad88c517ddc4",
+   "hash": "02612eb862551523",
    "steps": [
     {
      "do": "stage",
@@ -3030,7 +3030,7 @@
    "n": 144,
    "title": "Detail Ausschreitungen auf Golgatha",
    "file": "144-detail-ausschreitungen-auf-golgatha.webp",
-   "hash": "2e16d4fb1a677e97",
+   "hash": "0282a93d1554cc8e",
    "steps": [
     {
      "do": "stage",
@@ -3049,7 +3049,7 @@
    "n": 145,
    "title": "Detail Gesetz: Steuern",
    "file": "145-detail-gesetz-steuern.webp",
-   "hash": "c56d86b8de1a25fc",
+   "hash": "61c648985352830f",
    "steps": [
     {
      "do": "stage",
@@ -3068,7 +3068,7 @@
    "n": 146,
    "title": "Detail Gesetz: Wehrpflicht",
    "file": "146-detail-gesetz-wehrpflicht.webp",
-   "hash": "165726181acb6ad0",
+   "hash": "30a826e8261fe061",
    "steps": [
     {
      "do": "stage",
@@ -3087,7 +3087,7 @@
    "n": 147,
    "title": "Detail Gesetz: Handel",
    "file": "147-detail-gesetz-handel.webp",
-   "hash": "43461266ee7afd63",
+   "hash": "a5e2f69410eac9a2",
    "steps": [
     {
      "do": "stage",
@@ -3106,7 +3106,7 @@
    "n": 148,
    "title": "Detail Gesetz: Recht der Völker",
    "file": "148-detail-gesetz-recht-der-voelker.webp",
-   "hash": "e3b2c51bd515de14",
+   "hash": "3f034805da1ccf16",
    "steps": [
     {
      "do": "stage",
@@ -3125,7 +3125,7 @@
    "n": 149,
    "title": "Detail Gesetzesflut",
    "file": "149-detail-gesetzesflut.webp",
-   "hash": "977ace8b6aaa7205",
+   "hash": "9bd33e506899a35e",
    "steps": [
     {
      "do": "stage",
@@ -3144,7 +3144,7 @@
    "n": 150,
    "title": "Detail Dein Kommandant",
    "file": "150-detail-dein-kommandant.webp",
-   "hash": "099c5d8feb0917fa",
+   "hash": "ffb1457218043e28",
    "steps": [
     {
      "do": "stage",
@@ -3163,7 +3163,7 @@
    "n": 151,
    "title": "Detail Erbstreit",
    "file": "151-detail-erbstreit.webp",
-   "hash": "7fd86f770d4f418c",
+   "hash": "3eb28877ca1efdc0",
    "steps": [
     {
      "do": "stage",
@@ -3182,7 +3182,7 @@
    "n": 152,
    "title": "Detail Haus Veyr",
    "file": "152-detail-haus-veyr.webp",
-   "hash": "8ebd1dd5c61ca25a",
+   "hash": "73b46512399796ba",
    "steps": [
     {
      "do": "stage",
@@ -3201,7 +3201,7 @@
    "n": 153,
    "title": "Detail Glutsippe Askar",
    "file": "153-detail-glutsippe-askar.webp",
-   "hash": "dee45e4d0a18ad73",
+   "hash": "6203054f5a53a4b5",
    "steps": [
     {
      "do": "stage",
@@ -3220,7 +3220,7 @@
    "n": 154,
    "title": "Detail Hain von Thal",
    "file": "154-detail-hain-von-thal.webp",
-   "hash": "d09f1594b3027adc",
+   "hash": "f1dd565575e5cff8",
    "steps": [
     {
      "do": "stage",
@@ -3239,7 +3239,7 @@
    "n": 155,
    "title": "Detail Dynastie Nekh-Amun",
    "file": "155-detail-dynastie-nekh-amun.webp",
-   "hash": "75aefa7dfe345010",
+   "hash": "4cf2367bd2591c24",
    "steps": [
     {
      "do": "stage",
@@ -3258,7 +3258,7 @@
    "n": 156,
    "title": "Detail Brutmutter Skarr",
    "file": "156-detail-brutmutter-skarr.webp",
-   "hash": "20e6ca003eeb5469",
+   "hash": "d14462515c1cb733",
    "steps": [
     {
      "do": "stage",
@@ -3277,7 +3277,7 @@
    "n": 157,
    "title": "Detail Vorlage: Geleit für den Aschenweg stellen",
    "file": "157-detail-vorlage-geleit-fuer-den-aschenweg-stellen.webp",
-   "hash": "143547658ba58fb5",
+   "hash": "7782924e1e4bc50a",
    "steps": [
     {
      "do": "stage",
@@ -3296,7 +3296,7 @@
    "n": 158,
    "title": "Detail Vorlage: Wachflotte für Kestrel",
    "file": "158-detail-vorlage-wachflotte-fuer-kestrel.webp",
-   "hash": "08fe99a615d3eb73",
+   "hash": "403a951528b7c8cc",
    "steps": [
     {
      "do": "stage",
@@ -3315,7 +3315,7 @@
    "n": 159,
    "title": "Detail Vorlage: Spähposten bei 1:29",
    "file": "159-detail-vorlage-spaehposten-bei-1-29.webp",
-   "hash": "0228aa37ef06ca73",
+   "hash": "38ddd36ebf80accb",
    "steps": [
     {
      "do": "stage",
@@ -3334,7 +3334,7 @@
    "n": 160,
    "title": "Detail Vorlage: Plasma-Lehre 4 vorziehen",
    "file": "160-detail-vorlage-plasma-lehre-4-vorziehen.webp",
-   "hash": "b56c1a4f862c9818",
+   "hash": "3fd75086ccf53995",
    "steps": [
     {
      "do": "stage",
@@ -3353,7 +3353,7 @@
    "n": 161,
    "title": "Detail Vorlage: Golgatha einen Ständerat anbieten",
    "file": "161-detail-vorlage-golgatha-einen-staenderat-anbieten.webp",
-   "hash": "2a3fee85459d56f7",
+   "hash": "e36f22855a4284ea",
    "steps": [
     {
      "do": "stage",
@@ -3372,7 +3372,7 @@
    "n": 162,
    "title": "Schieber zu",
    "file": "162-schieber-zu.webp",
-   "hash": "ed462ba5af992484",
+   "hash": "026d1229c4c03dbe",
    "steps": [
     {
      "do": "stage",
@@ -3387,7 +3387,7 @@
    "n": 163,
    "title": "Schieber offen",
    "file": "163-schieber-offen.webp",
-   "hash": "d392cc0ec9168b56",
+   "hash": "6724780e2e0cd8b1",
    "steps": [
     {
      "do": "stage",
@@ -3406,7 +3406,7 @@
    "n": 164,
    "title": "Schieber - BRAUCHT DICH7",
    "file": "164-schieber-braucht-dich7.webp",
-   "hash": "a8bf9f5968181f8c",
+   "hash": "6519e92af8856999",
    "steps": [
     {
      "do": "stage",
@@ -3429,7 +3429,7 @@
    "n": 165,
    "title": "Schieber - ZEITLEISTE",
    "file": "165-schieber-zeitleiste.webp",
-   "hash": "b0ac43acb04f6cde",
+   "hash": "38f37d4906c531e7",
    "steps": [
     {
      "do": "stage",
@@ -3452,7 +3452,7 @@
    "n": 166,
    "title": "Schieber - FUNK",
    "file": "166-schieber-funk.webp",
-   "hash": "fa802b90fd753bf8",
+   "hash": "af232f6d7c9f398b",
    "steps": [
     {
      "do": "stage",
@@ -3475,7 +3475,7 @@
    "n": 167,
    "title": "Schieber - BERICHTE",
    "file": "167-schieber-berichte.webp",
-   "hash": "bff4279f8aa06d23",
+   "hash": "7cddd494e223eaba",
    "steps": [
     {
      "do": "stage",
@@ -3498,7 +3498,7 @@
    "n": 168,
    "title": "Schieber - HEROLD",
    "file": "168-schieber-herold.webp",
-   "hash": "68bf9a4b6281b739",
+   "hash": "332e70c48ebf6d07",
    "steps": [
     {
      "do": "stage",
@@ -3521,7 +3521,7 @@
    "n": 169,
    "title": "Schieber - UNIVERSUM",
    "file": "169-schieber-universum.webp",
-   "hash": "7235b1a22895dd26",
+   "hash": "0808f3e4e2f58171",
    "steps": [
     {
      "do": "stage",
@@ -3544,7 +3544,7 @@
    "n": 170,
    "title": "Auswahl Einfluss",
    "file": "170-auswahl-einfluss.webp",
-   "hash": "959acfa37af89594",
+   "hash": "faca9eeee74335f6",
    "steps": [
     {
      "do": "stage",
@@ -3564,7 +3564,7 @@
    "n": 171,
    "title": "Bauansicht Aurelia",
    "file": "171-bauansicht-aurelia.webp",
-   "hash": "a4799c6329bb3218",
+   "hash": "2233652d3aa0f341",
    "steps": [
     {
      "do": "stage",
@@ -3583,7 +3583,7 @@
    "n": 172,
    "title": "Bauansicht Fenster Aurelia",
    "file": "172-bauansicht-fenster-aurelia.webp",
-   "hash": "3f357b813ad1cf91",
+   "hash": "d56aaf1645c160c8",
    "steps": [
     {
      "do": "stage",
@@ -3609,7 +3609,7 @@
    "n": 173,
    "title": "Bauansicht Kommandozentrale",
    "file": "173-bauansicht-kommandozentrale.webp",
-   "hash": "7a76aa66369ab58f",
+   "hash": "692c7d7b189de68b",
    "steps": [
     {
      "do": "stage",
