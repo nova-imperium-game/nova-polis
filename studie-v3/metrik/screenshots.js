@@ -38,5 +38,9 @@ const slug=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/�
  for(const t of await p.evaluate(()=>[...document.querySelectorAll('#lage [data-ltab]')].map(e=>[e.dataset.ltab,e.innerText.trim().split('\n')[0]]))){await p.evaluate(t=>document.querySelector('#lage [data-ltab="'+t+'"]').click(),t[0]);await p.clock.runFor(400);await shot('Schieber - '+t[1],[...base,{do:'click',sel:'#lage .lline .lmain'},{do:'click',sel:'#lage [data-ltab="'+t[0]+'"]'}])}
  await p.evaluate(()=>{const e=document.querySelector('#lage .lline .lmain');e&&e.click()});await p.clock.runFor(300);
  await p.evaluate(()=>window.__d.NACT.efsel&&window.__d.NACT.efsel('1:39'));await p.clock.runFor(600);await shot('Auswahl Einfluss',[...base,{do:'nact',f:'efsel',a:'1:39'}]);
+ // Bauansicht (Oberfläche einer Welt) allein und mit offenem Fenster der Welt: hier liegen Leisten der Ansicht über der Karte (D31).
+ {const sf=[...base,{do:'surf',a:'aur'}];await load();await p.evaluate(a=>{const b=document.createElement('button');b.dataset.showsurf=a;document.body.appendChild(b);b.click();b.remove()},'aur');await p.clock.runFor(2500);await shot('Bauansicht Aurelia',sf);
+  await p.evaluate(()=>window.__d.openWin('world',{id:'aur'}));await p.clock.runFor(500);await shot('Bauansicht Fenster Aurelia',[...sf,{do:'openWin',a:'world',d:{id:'aur'}}]);
+  await p.evaluate(()=>window.__d.openWin('cmd',{}));await p.clock.runFor(500);await shot('Bauansicht Kommandozentrale',[...sf,{do:'openWin',a:'world',d:{id:'aur'}},{do:'openWin',a:'cmd'}])}
  fs.writeFileSync(path.join(OUT,'manifest.json'),JSON.stringify({device:dev,viewport:VP,stage:12,reducedMotion:true,count:M.length,errors:errs.slice(0,20),shots:M},null,1));
  console.log(dev,M.length,'Bilder,',dts.length,'Detailfenster, Fehler',errs.length);await b.close()})();

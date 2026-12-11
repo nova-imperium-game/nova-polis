@@ -35,6 +35,7 @@ const REGELN = {
   D27: 'Rahmen',
   D28: 'Kaputter Wert',
   D30: 'Abstand vor Abschnitt',
+  D31: 'Verdeckter Text',
 };
 
 // Messwerte (px, Verhältnisse, Prozente, Spielzahlen) schwanken mit kleinen Layoutänderungen;

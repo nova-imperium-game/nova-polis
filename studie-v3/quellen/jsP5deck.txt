@@ -1,0 +1,13 @@
+/* D31 (Eigner 2026-12-11: Fenster überlappen am Handy): Die Rohstoffleiste der Bauansicht (#respin) liegt fest unten über allem.
+   Überdeckt sie ein offenes Fenster, bleibt sie aus; der Inhalt des Fensters geht vor. */
+{const _rp=resPin;resPin=function(...a){const r=_rp.apply(this,a);const e=document.getElementById('respin');if(e&&e.classList.contains('on')){const q=e.getBoundingClientRect();const hit=[...document.querySelectorAll('#wins > .win')].some(w=>{if(!w.getClientRects().length)return false;const s=getComputedStyle(w);if(s.visibility==='hidden'||+s.opacity<.05)return false;const b=w.getBoundingClientRect();return b.left<q.right&&b.right>q.left&&b.top<q.bottom&&b.bottom>q.top});if(hit)e.classList.remove('on')}return r}}
+/* D31: Ein Fenster endet über dem Lage-Band. Hohe Fenster (Flottenbaukasten, Bodenkrieg, Sprungtore) reichten am Computer unter das Band;
+   ihr unteres Ende war verdeckt. Nach jedem Zeichnen wird die Höhe gekappt; der Inhalt scrollt im Fenster. */
+function p5deckFit(){const L=document.getElementById('lage');if(!L||!L.getClientRects().length)return;const lt=L.getBoundingClientRect().top;
+ const sl=document.getElementById('sel');if(sl&&sl.getClientRects().length){sl.style.maxHeight='';const r=sl.getBoundingClientRect();if(r.bottom>lt-4&&r.top<lt-120){sl.style.maxHeight=Math.floor(lt-4-r.top)+'px';sl.style.overflowY='auto'}}
+ document.querySelectorAll('#wins > .win').forEach(el=>{if(!el.getClientRects().length||el.classList.contains('p6d'))return;const r=el.getBoundingClientRect();if(r.bottom>lt-4&&r.top<lt-120){el.style.height=Math.floor(lt-4-r.top)+'px';el.style.maxHeight=Math.floor(lt-4-r.top)+'px'}})}
+{const _rw=renderWins;renderWins=function(...a){const r=_rw.apply(this,a);p5deckFit();return r}}
+addEventListener('resize',()=>p5deckFit());
+{const _rs=renderSel;renderSel=function(...a){const r=_rs.apply(this,a);p5deckFit();return r}}
+/* D5 und D27: Die Brotkrumen zeigen höchstens die letzten zwei Ebenen. Zurück ganz nach oben führen ⌂ und das Herauszoomen. */
+{const _rc=renderCrumbs;renderCrumbs=function(...a){const r=_rc.apply(this,a);const c=document.getElementById('crumbs');if(c){const bs=[...c.querySelectorAll(':scope > button')];if(bs.length>2){const first=bs[bs.length-2];for(const n of [...c.childNodes]){if(n===first)break;n.remove()}}}return r}}
