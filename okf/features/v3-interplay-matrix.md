@@ -57,11 +57,11 @@ The row acts, the column is affected.
 | **Administrative laws** | | | | | W Z34 | | | | | | |
 | **Ordal (mining, uprising)** | | | | W Z56 (sixth house), Z60 (hoarding) | W Z53, Z55 (wave) | W Z54 (Richtquarz) | | W Z54 (gates between galaxies) | W Z57 (guild mission) | W | W |
 | **Dark matter** | | | | | | | | W Z58 (stream collapses), Z59 (price and contract), Z64 (flight order) | | | |
-| **Gate wear (freight)** | | | | W Z70 (hacking a lock) | | W Z68 (Richtquarz by wear), Z69 (help with Adamant) | | W Z65 (wear by direction), Z66 (slower, risky), Z67 (collapse) | | | |
+| **Gate wear (freight)** | | | | W Z70 (hacking a lock) | | W Z68 (Richtquarz by wear), Z69 (help with Adamant) | | W Z65 (wear by direction), Z66 (slower, risky), Z67 (collapse), Z71 (corridor exit) | | | |
 
-81 couplings are tested and hold (study of 2026-12-11): Z01 to Z70
+82 couplings are tested and hold (study of 2026-12-11): Z01 to Z71
 (Z24 to Z26 for the empire overview, Z27 to Z52 for the flood of
-laws, section 87 of the ideas, Z53 to Z70 for Ordal and gate wear, section 89) and the former gaps L01 to L11, which
+laws, section 87 of the ideas, Z53 to Z71 for Ordal and gate wear, section 89) and the former gaps L01 to L11, which
 are now tests of kind „soll“ under their old IDs: L07 turned out to
 exist, nine were closed on 2026-12-10 (#39), and L11 (council loyalty on
 output) with the grading of loyalty. No gap is left.
@@ -137,6 +137,7 @@ output) with the grading of loyalty. No gap is left.
 | Z68 | Richtquarz → gates | the guild uses Richtquarz by wear: more freight, more quartz | 1 to 6 a week |
 | Z69 | resources → gates | others help with Adamant, +10 at most a week; price doubles every two weeks without quartz | 50,000, then 200,000 |
 | Z70 | guild lock → relations | hacking the lock costs 10 standing and the passage is slower | guild −10 |
+| Z71 | map → gates | the corridor exit limit is a fifth of the mean galaxy distance; the small galaxy lies within it | 170 of 237 |
 | L01 | supply → mood | hunger lowers the mood of the world, a bit more every week; a fed world forgets it quickly | Golgatha 38 to 30 to 29 |
 | L02 | mood → output | under mood 40 the output falls by 2 % per point, at most 40 % (the band threatened 40 % less) | 6.45 to 4.03 at mood 10, back to 7.49 at 90 |
 | L03 | pirates → goods | clearing a nest lowers the situation on the goods lanes by one step; with both nests cleared „Piraten plündern deine Konvois“ is gone | concern true to false, situation 0 |
