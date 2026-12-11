@@ -2756,7 +2756,11 @@ well-known novel, but original: no names, terms or look taken from it.
   far galaxies with an „exit“ to a third galaxy, like on a motorway; the
   exit ring costs half and wears twice as fast, allowed only if the angle
   is not too sharp; corrected on 2026-12-11 (owner): not the angle but the
-  distance of the third galaxy to the nearest point of the bridge decides. Gates inside one galaxy follow the same system with
+  distance of the third galaxy to the nearest point of the bridge decides.
+  The limit is a fifth of the mean distance between neighbouring galaxies,
+  so it grows with the map (about 240 today); the demo gets a small fourth
+  galaxy near the bridge 1:27–2:11 so the exit can be seen (owner, „Ja“ to
+  the coordinator's proposal, 2026-12-11). Gates inside one galaxy follow the same system with
   dark matter, maintained only by the guild, at half cost for the guild.
 * **[V]** Calibration and numbers: wear per side and week = 5 idle +
   freight in t ÷ 700, so 35,000 t a week (5,000 t a day) take a side from
@@ -2766,8 +2770,11 @@ well-known novel, but original: no names, terms or look taken from it.
   2^(weeks without Richtquarz ÷ 2). The guild tops up a side below 80 with
   as many Richtquarz as it takes back to 100; an owner with a contract
   sells exactly that. Rebuilding a collapsed bridge costs 10 Richtquarz.
-  Corridor exit: the third galaxy lies at most a quarter of the bridge's
-  length from its nearest point on the bridge (assistant's proposal, asked).
+  Corridor exit: limit = mean nearest-neighbour distance of the galaxies ÷ 5
+  = 237 map units today; the exit detour stays about one hour of cruise.
+  The small galaxy „Kleiner Reif“ (name a proposal) lies 170 units beside
+  the bridge, drawn on the map with the bridge and its exit ring; its card
+  and the „Sprungtore“ window show distance and limit. Test Z71.
 * **[V]** Built: two sides with traffic controls in „Sprungtore“, the
   bridge as route „Torbrücke“ in the flight order (slower, risky, gone
   when collapsed or locked, back but slower after a hack), help buttons,

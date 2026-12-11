@@ -247,7 +247,7 @@
   "art": "soll",
   "t": "Eine Ausgabe senkt den Bestand in der offenen Tabelle der Rohstoffe",
   "ok": true,
-  "wert": "Adamant 184202 auf 64202"
+  "wert": "Adamant 184204 auf 64204"
  },
  {
   "id": "Z26",
@@ -798,6 +798,16 @@
   "t": "Wer die Sperre der Gilde hackt, verliert 10 Ansehen und fliegt langsamer",
   "ok": true,
   "wert": "Route false auf true, Gilde 61 auf 51"
+ },
+ {
+  "id": "Z71",
+  "von": "Karte",
+  "nach": "Sprungtore",
+  "req": "S89",
+  "art": "soll",
+  "t": "Die Grenze der Abfahrt ist ein Fünftel des mittleren Galaxienabstands; der Kleine Reif liegt darunter",
+  "ok": true,
+  "wert": "Abstand 170, Grenze 237"
  },
  {
   "id": "L11",
