@@ -700,6 +700,46 @@
   "wert": "Gilde 61 auf 57"
  },
  {
+  "id": "Z61",
+  "von": "Lager (Ordal)",
+  "nach": "Handel",
+  "req": "S89",
+  "art": "soll",
+  "t": "Gehorteter Richtquarz verliert 5 % je Woche, solange er in keinem Tor steckt",
+  "ok": true,
+  "wert": "100 auf 95"
+ },
+ {
+  "id": "Z62",
+  "von": "Gewalt (Ordal)",
+  "nach": "Häuser",
+  "req": "S89",
+  "art": "soll",
+  "t": "Wer Ordal dem Schürferbund wieder abnimmt, verliert bei jedem Haus Ansehen und beginnt mit 60 Unruhe",
+  "ok": true,
+  "wert": "Unruhe 60, Ansehen 38,56,55,22,12,30 auf 34,52,51,18,8,26"
+ },
+ {
+  "id": "Z63",
+  "von": "Herrschaftsform",
+  "nach": "Aufstand (Ordal)",
+  "req": "S89",
+  "art": "soll",
+  "t": "Unter der Tyrannei gibt es auf Ordal keinen Ältestenrat; unter der Volksherrschaft kostet die Garnison das Doppelte",
+  "ok": true,
+  "wert": "Tyrannei: Unter der Tyrannei gibt es keine Mitsprache. · Garnison 120000"
+ },
+ {
+  "id": "Z64",
+  "von": "Dunkle Materie",
+  "nach": "Flugauftrag",
+  "req": "S89",
+  "art": "soll",
+  "t": "Ein zusammengebrochener Strom fehlt im Flugauftrag zwischen den Galaxien",
+  "ok": true,
+  "wert": "std,schlund,strom auf std,schlund"
+ },
+ {
   "id": "L11",
   "von": "Rat (Treue)",
   "nach": "Förderung",
