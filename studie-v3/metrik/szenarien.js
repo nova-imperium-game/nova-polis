@@ -134,6 +134,8 @@ module.exports=[
  fx:[['Was als Nächstes kommt',/Astronomie \d+ zeigt|Nachbargalaxie|Galaxienhaufen/],['Was es kostet',/kostet|\d+\.\d{3}/],['Wie lange',/Std|Tage|\d+ h\b/],['Wo ich es mache',/Astronomie öffnen/]],act:/^Astronomie öffnen|^Forschung öffnen/},
 {id:'weg-zwischen-galaxien',req:['S38','S16','S89'],ideal:2,t:'Weg in eine andere Galaxie finden',st:12,steps:[{win:'tore'}],surf:W,
  fx:[['Tore sind selten',/\d+ Tore auf \d+ Systeme/],['Tore zwischen Galaxien brauchen Richtquarz',/Zwischen den Galaxien braucht ein Tor Richtquarz/],['Was stattdessen trägt',/Dunkle-Materie-Strom/],['Wer lotst',/Lotsen/],['Was es kostet',/Maut|Passage|Gebühr/]],act:/^STROM ZEIGEN$|^SCHLUND ZEIGEN$/},
+{id:'tor-verschleiss',req:['S89','S37'],ideal:2,t:'Verschleiß der Brücke zwischen den Galaxien sehen und bei der Wartung helfen',st:12,steps:[{win:'tore'}],surf:W,
+ fx:[['Zustand je Seite',/Seite 1:27 \(Richtung/],['Verschleiß nach Fracht',/Fracht [\d.]+ t je Woche, −\d+ je Woche/],['Stufen',/Unter 60 sind Sprünge langsamer/],['Richtquarz bringt 20',/um 20 zurück/],['Hilfe bis zur Hälfte',/höchstens um 10/]],act:/^Bei 1:27 helfen/i},
 {id:'tor-sprung',req:['S39','S35'],ideal:3,t:'Flotte durch ein Tor schicken oder im Marschflug fliegen',st:12,steps:[{win:'tore'},{c:'^Tor nach 1:40',in:W,w:900}],surf:'#sel',
  fx:[['Maut',/Maut \d+ %/],['Zustand des Tors',/gewartet|verschlissen/],['Tempo im System und zwischen Toren',/im System langsam/],['Aufladen',/lädt|Aufladen|\d+ min/],['Zeit ohne und mit Tor',/Ohne Tor|mit Tor \d/]],act:/^Flotte hindurchschicken/},
 {id:'tor-wartung',req:['S40','S37'],ideal:3,t:'Wartung eines Tors übernehmen und Raumfahrer werden',st:12,steps:[{win:'tore'},{c:'^Tor nach 1:39',in:W,w:900}],surf:'#sel',

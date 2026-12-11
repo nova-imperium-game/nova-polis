@@ -1107,8 +1107,9 @@ modules that were still missing in the study.
   that agreed to keep them up; without it they break, stand broken in
   space, and their resources may be salvaged.
 * **[V]** Built: every gate has a condition and a keeper. Worn (below 60):
-  it flickers and jumps take twice as long. Dilapidated (below 30): the
-  guild lets nobody through. Zero: the ring breaks and stays as a wreck;
+  it flickers and jumps take twice as long. Risky (below 30; until
+  2026-12-11 „dilapidated“, the guild let nobody through): jumps risk
+  losses, see section 89 for the wear of 2026-12-11. Zero: the ring breaks and stays as a wreck;
   fleets must cruise or take another way. The player can pay the
   maintenance, take it over (weekly cost, the gate fee is his), remind the
   guild that promised it, salvage a wreck with a mother ship, or have a
@@ -2694,14 +2695,15 @@ well-known novel, but original: no names, terms or look taken from it.
 * **[V]** Trade: the guild names what it holds fair (25,000 Adamant a
   unit, more when its bridge already loses alignment). The owner picks a
   price (20,000, 25,000, 32,000 or 40,000): at or under the fair price the
-  guild accepts and a contract delivers 6 a week; up to 1.6 times it
+  guild accepts and a contract delivers what the gates need (since
+  2026-12-11; before, 6 a week); up to 1.6 times it
   counters at 1.1 times fair; above it refuses. Other buyers for 10 units:
   the „Freie Lotsen“, a second guild of navigators (95 % of fair, guild
   −2), and Kaltmark, which hoards to keep the price high (40,000, guild
   −4, Kaltmark +4). A free colony sells to the guild at the fair price.
-* **[V]** The guild's bridge to the second galaxy needs 6 Richtquarz a
-  week. Without supply it loses 25 points of alignment a week; at 0 it
-  is out of alignment and fleets cruise again. Any player orders a new
+* **[V]** (replaced on 2026-12-11 by the wear below) The guild's bridge
+  to the second galaxy needed 6 Richtquarz a week; without supply it lost
+  25 points of alignment a week. Any player orders a new
   gate between galaxies (target 2:11 in „Sprungtore“); the guild brings
   the Richtquarz and prices it in.
   The dark matter stream loses 3 units a week; at 0 it collapses, carries
@@ -2738,4 +2740,38 @@ well-known novel, but original: no names, terms or look taken from it.
   the locks by form, the stream leaving the flight order and the Herold's
   messages are in the study; the siege of 48 hours, the head start and
   the toll stand as text. Tests Z61 to Z64.
+* **[E]** (owner, 2026-12-11, issue #83) Gate wear scales with use.
+  Each side of a bridge wears by the freight sent from it, so the two
+  sides wear separately; the side used most gives up first and then the
+  whole bridge collapses. Stages: first jumps get slower, then the wear
+  is visible, then it is risky (a chance of losses, 10 % below 30), then
+  collapse; this changes section 37 (no lock below 30). One Richtquarz
+  restores 20 points. Other players help with Adamant or Psikristall, up
+  to half of the maintenance; this help costs double for every two weeks
+  without Richtquarz and gets cheaper again once Richtquarz is used. No
+  build crews: only Richtquarz limits the guild. The guild can lock a
+  gate; other players can hack the lock (standing with the guild −10, an
+  entry in the chronicle, slower passage; a guild fleet posted at the gate
+  means a fight); no spy ship needed. A corridor is a bridge between two
+  far galaxies with an „exit“ to a third galaxy, like on a motorway; the
+  exit ring costs half and wears twice as fast, allowed only if the angle
+  is not too sharp. Gates inside one galaxy follow the same system with
+  dark matter, maintained only by the guild, at half cost for the guild.
+* **[V]** Calibration and numbers: wear per side and week = 5 idle +
+  freight in t ÷ 700, so 35,000 t a week (5,000 t a day) take a side from
+  100 to 0 in two weeks. Slower below 60 (bridge flight factor 0.25 →
+  0.5), visible below 45, risky below 30, collapse at 0. Help: +10 per
+  side and week for 50,000 Adamant (or 20,000 Psikristall) times
+  2^(weeks without Richtquarz ÷ 2). The guild tops up a side below 80 with
+  as many Richtquarz as it takes back to 100; an owner with a contract
+  sells exactly that. Rebuilding a collapsed bridge costs 10 Richtquarz.
+  Corridor exit angle at most 30° (assistant's reading, asked).
+* **[V]** Built: two sides with traffic controls in „Sprungtore“, the
+  bridge as route „Torbrücke“ in the flight order (slower, risky, gone
+  when collapsed or locked, back but slower after a hack), help buttons,
+  the lock as a probe, collapse and rebuild, Herold messages for visible
+  wear, risk and collapse. Inside a galaxy: stage names as above, no lock
+  below 30, other players help (+10 a week, price doubling every two
+  weeks overdue), the keeper (a navigator) pays half. The corridor exit
+  is text only. Tests Z65 to Z70.
 * **[U]** Open, for the owner: see open point O49.

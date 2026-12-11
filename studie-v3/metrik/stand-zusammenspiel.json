@@ -247,7 +247,7 @@
   "art": "soll",
   "t": "Eine Ausgabe senkt den Bestand in der offenen Tabelle der Rohstoffe",
   "ok": true,
-  "wert": "Adamant 184204 auf 64204"
+  "wert": "Adamant 184202 auf 64202"
  },
  {
   "id": "Z26",
@@ -637,7 +637,7 @@
   "art": "soll",
   "t": "Im Aufstand fließt kein Richtquarz, die Brücke zwischen den Galaxien verliert ihre Ausrichtung",
   "ok": true,
-  "wert": "Lage 2, Ausrichtung 75 auf 50"
+  "wert": "Lage 2, Ausrichtung 65 auf 30"
  },
  {
   "id": "Z55",
@@ -687,7 +687,7 @@
   "art": "soll",
   "t": "Ohne Vertrag mit der Gilde fließt kein Richtquarz; ein angenommener Preis bringt Adamant und hält die Brücke",
   "ok": true,
-  "wert": "ohne Vertrag 55, mit Vertrag 80, Adamant +120000"
+  "wert": "ohne Vertrag 45, mit Vertrag 100, Adamant +160000"
  },
  {
   "id": "Z60",
@@ -737,7 +737,67 @@
   "art": "soll",
   "t": "Ein zusammengebrochener Strom fehlt im Flugauftrag zwischen den Galaxien",
   "ok": true,
-  "wert": "std,schlund,strom auf std,schlund"
+  "wert": "std,schlund,strom,bruecke auf std,schlund,bruecke"
+ },
+ {
+  "id": "Z65",
+  "von": "Fracht",
+  "nach": "Sprungtore",
+  "req": "S89",
+  "art": "soll",
+  "t": "Jede Seite einer Brücke verschleißt nach der Fracht, die von ihr abfliegt",
+  "ok": true,
+  "wert": "1:27 auf 45, 2:11 auf 95"
+ },
+ {
+  "id": "Z66",
+  "von": "Verschleiß",
+  "nach": "Flotten",
+  "req": "S89",
+  "art": "soll",
+  "t": "Unter 60 springen Flotten langsamer durch die Brücke, unter 30 droht Verlust",
+  "ok": true,
+  "wert": "Faktor 0.25 auf 0.5, Risiko 0.1"
+ },
+ {
+  "id": "Z67",
+  "von": "Verschleiß",
+  "nach": "Sprungtore",
+  "req": "S89",
+  "art": "soll",
+  "t": "Erreicht eine Seite 0, bricht die ganze Brücke zusammen und fehlt im Flugauftrag",
+  "ok": true,
+  "wert": "eingestürzt 1, Routen std,schlund,strom"
+ },
+ {
+  "id": "Z68",
+  "von": "Richtquarz",
+  "nach": "Sprungtore",
+  "req": "S89",
+  "art": "soll",
+  "t": "Die Gilde wartet mit Richtquarz nach Verschleiß: mehr Fracht, mehr Quarz",
+  "ok": true,
+  "wert": "Quarz 0 auf 6"
+ },
+ {
+  "id": "Z69",
+  "von": "Rohstoffe",
+  "nach": "Sprungtore",
+  "req": "S89",
+  "art": "soll",
+  "t": "Andere helfen mit Adamant um höchstens 10 je Woche; ohne Quarz verdoppelt sich der Preis alle zwei Wochen",
+  "ok": true,
+  "wert": "Zustand 60, Preis 50000 dann 200000"
+ },
+ {
+  "id": "Z70",
+  "von": "Gildensperre",
+  "nach": "Beziehungen",
+  "req": "S89",
+  "art": "soll",
+  "t": "Wer die Sperre der Gilde hackt, verliert 10 Ansehen und fliegt langsamer",
+  "ok": true,
+  "wert": "Route false auf true, Gilde 61 auf 51"
  },
  {
   "id": "L11",

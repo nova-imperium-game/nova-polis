@@ -1,5 +1,5 @@
 {
- "mean": 85.8,
+ "mean": 83.5,
  "out": [
   {
    "id": "astrophagen",
@@ -24,40 +24,40 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 120,
-    "cls": 0.022,
-    "lcp": 460,
+    "inp": 144,
+    "cls": 0.025,
+    "lcp": 264,
     "ax": null,
     "dz": {},
     "perr": 0
    }
   },
   {
-   "id": "schiff-entwerfen",
+   "id": "route-gepluendert",
    "req": [
-    "S44",
-    "S50"
+    "S20",
+    "S80"
    ],
-   "cov": [
-    "^Stachelschwein$"
-   ],
-   "t": "Geänderten Entwurf entwickeln",
-   "score": 65,
-   "F": 100,
+   "cov": [],
+   "t": "Aschenweg wird geplündert",
+   "score": 64,
+   "F": 75,
    "A": 0.5,
    "clicks": 3,
-   "words": 610,
-   "ratio": 3.19,
-   "miss": [],
+   "words": 145,
+   "ratio": 5.65,
+   "miss": [
+    "Wer plündert"
+   ],
    "errs": [],
    "X": {
-    "ideal": 3,
-    "eff": 1,
-    "lost": 0.67,
+    "ideal": 2,
+    "eff": 0.6666666666666666,
+    "lost": 0.33,
     "klm": 7.9,
-    "inp": 192,
+    "inp": 136,
     "cls": 0.025,
-    "lcp": 424,
+    "lcp": 344,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -71,12 +71,12 @@
    ],
    "cov": [],
    "t": "Welt belagern",
-   "score": 65,
+   "score": 64,
    "F": 75,
    "A": 0.5,
    "clicks": 3,
    "words": 328,
-   "ratio": 1.62,
+   "ratio": 1.81,
    "miss": [
     "Flugzeit"
    ],
@@ -86,9 +86,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 112,
+    "inp": 96,
     "cls": 0.025,
-    "lcp": 300,
+    "lcp": 264,
     "ax": null,
     "dz": {
      "D3": [
@@ -100,6 +100,130 @@
       "− | + 38.0 px",
       "− | + 38.0 px",
       "− | + 38.0 px"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "nachschub",
+   "req": [
+    "S28"
+   ],
+   "cov": [],
+   "t": "Raubgeschwader ohne Nachschub",
+   "score": 65,
+   "F": 75,
+   "A": 0.5,
+   "clicks": 3,
+   "words": 128,
+   "ratio": 5.37,
+   "miss": [
+    "Wo die Flotte steht"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 0.6666666666666666,
+    "lost": 0.33,
+    "klm": 7.9,
+    "inp": 136,
+    "cls": 0.025,
+    "lcp": 236,
+    "ax": null,
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "haus-bittet",
+   "req": [
+    "S76"
+   ],
+   "cov": [],
+   "t": "Glutsippe Askar bittet etwas",
+   "score": 65,
+   "F": 75,
+   "A": 0.5,
+   "clicks": 2,
+   "words": 283,
+   "ratio": 8.45,
+   "miss": [
+    "Frist"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0,
+    "klm": 5.3,
+    "inp": 104,
+    "cls": 0.025,
+    "lcp": 264,
+    "ax": null,
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "schiff-entwerfen",
+   "req": [
+    "S44",
+    "S50"
+   ],
+   "cov": [],
+   "t": "Geänderten Entwurf entwickeln",
+   "score": 65,
+   "F": 100,
+   "A": 0.5,
+   "clicks": 3,
+   "words": 610,
+   "ratio": 3.58,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.67,
+    "klm": 7.9,
+    "inp": 120,
+    "cls": 0.025,
+    "lcp": 340,
+    "ax": null,
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "bericht-lesen",
+   "req": [
+    "S13"
+   ],
+   "cov": [],
+   "t": "Auspex-Bericht lesen",
+   "score": 67,
+   "F": 80,
+   "A": 0.5,
+   "clicks": 3,
+   "words": 100,
+   "ratio": 3.49,
+   "miss": [
+    "Alter"
+   ],
+   "errs": [],
+   "X": {
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.33,
+    "klm": 7.9,
+    "inp": 120,
+    "cls": 0.025,
+    "lcp": 240,
+    "ax": null,
+    "dz": {
+     "D9": [
+      "„123.000 adamant, 62.000 psikristall,“",
+      "„62.000 psikristall, 30.000 promethium“"
      ]
     },
     "perr": 0
@@ -129,9 +253,43 @@
     "klm": 7.9,
     "inp": 96,
     "cls": 0.025,
-    "lcp": 284,
+    "lcp": 232,
     "ax": null,
     "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "tor-auftrag",
+   "req": [
+    "S30",
+    "S37"
+   ],
+   "cov": [],
+   "t": "Sprungtor: nutzen, warten oder in Auftrag geben",
+   "score": 70,
+   "F": 100,
+   "A": 0.5,
+   "clicks": 2,
+   "words": 746,
+   "ratio": 3.19,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 72,
+    "cls": 0.025,
+    "lcp": 248,
+    "ax": null,
+    "dz": {
+     "D9": [
+      "„von 100 · gewartet“",
+      "„· gewartet · fracht“"
+     ]
+    },
     "perr": 0
    }
   },
@@ -147,7 +305,7 @@
    "F": 100,
    "A": 0.5,
    "clicks": 3,
-   "words": 316,
+   "words": 319,
    "ratio": 2.6,
    "miss": [],
    "errs": [],
@@ -156,8 +314,8 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 120,
-    "cls": 0.026,
+    "inp": 128,
+    "cls": 0.025,
     "lcp": 276,
     "ax": null,
     "dz": {
@@ -238,7 +396,69 @@
     "klm": 2.6,
     "inp": 64,
     "cls": 0.024,
-    "lcp": 268,
+    "lcp": 236,
+    "ax": null,
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "tor-verschleiss",
+   "req": [
+    "S89",
+    "S37"
+   ],
+   "cov": [],
+   "t": "Verschleiß der Brücke zwischen den Galaxien sehen und bei der Wartung helfen",
+   "score": 70,
+   "F": 100,
+   "A": 0.5,
+   "clicks": 2,
+   "words": 746,
+   "ratio": 3.19,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 120,
+    "cls": 0.025,
+    "lcp": 288,
+    "ax": null,
+    "dz": {
+     "D9": [
+      "„von 100 · gewartet“",
+      "„· gewartet · fracht“"
+     ]
+    },
+    "perr": 0
+   }
+  },
+  {
+   "id": "meldungen",
+   "req": [
+    "S48"
+   ],
+   "cov": [],
+   "t": "Meldungen der Statthalter",
+   "score": 71,
+   "F": 100,
+   "A": 0.5,
+   "clicks": 2,
+   "words": 388,
+   "ratio": 16.02,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0,
+    "klm": 5.3,
+    "inp": 112,
+    "cls": 0.025,
+    "lcp": 272,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -265,9 +485,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 332,
+    "lcp": 248,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -293,9 +513,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 96,
+    "inp": 64,
     "cls": 0.025,
-    "lcp": 268,
+    "lcp": 244,
     "ax": null,
     "dz": {
      "D9": [
@@ -305,6 +525,9 @@
       "„mehr leuchten. jede expedition“",
       "„jede expedition schiebt die“",
       "„schiebt die grenze weiter“"
+     ],
+     "D31": [
+      "„Ganz Galaxie 1 mit ihrem Kern.“ unter section.panel"
      ]
     },
     "perr": 0
@@ -330,9 +553,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 152,
+    "inp": 136,
     "cls": 0.025,
-    "lcp": 240,
+    "lcp": 288,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -358,9 +581,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 72,
+    "inp": 56,
     "cls": 0.025,
-    "lcp": 416,
+    "lcp": 344,
     "ax": null,
     "dz": {
      "D9": [
@@ -370,6 +593,9 @@
       "„mehr leuchten. jede expedition“",
       "„jede expedition schiebt die“",
       "„schiebt die grenze weiter“"
+     ],
+     "D31": [
+      "„Ganz Galaxie 1 mit ihrem Kern.“ unter section.panel"
      ]
     },
     "perr": 0
@@ -381,16 +607,14 @@
     "S39",
     "S35"
    ],
-   "cov": [
-    "^Tor nach 1:40"
-   ],
+   "cov": [],
    "t": "Flotte durch ein Tor schicken oder im Marschflug fliegen",
    "score": 71,
    "F": 80,
    "A": 0.5,
    "clicks": 3,
-   "words": 172,
-   "ratio": 1.83,
+   "words": 180,
+   "ratio": 1.86,
    "miss": [
     "Zeit ohne und mit Tor"
    ],
@@ -400,9 +624,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 136,
-    "cls": 0.025,
-    "lcp": 280,
+    "inp": 104,
+    "cls": 0.026,
+    "lcp": 264,
     "ax": null,
     "dz": {
      "D6": [
@@ -434,7 +658,7 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 144,
+    "inp": 104,
     "cls": 0.025,
     "lcp": 372,
     "ax": null,
@@ -466,75 +690,68 @@
     "klm": 5.3,
     "inp": 72,
     "cls": 0.025,
-    "lcp": 376,
+    "lcp": 256,
     "ax": null,
     "dz": {},
     "perr": 0
    }
   },
   {
-   "id": "tor-auftrag",
+   "id": "forderung",
    "req": [
-    "S30",
-    "S37"
+    "S55",
+    "S73"
    ],
    "cov": [],
-   "t": "Sprungtor: nutzen, warten oder in Auftrag geben",
-   "score": 73,
+   "t": "Forderung einer Welt",
+   "score": 75,
    "F": 100,
    "A": 0.5,
    "clicks": 2,
-   "words": 653,
-   "ratio": 2.4,
+   "words": 257,
+   "ratio": 8.24,
    "miss": [],
    "errs": [],
    "X": {
     "ideal": 2,
     "eff": 1,
-    "lost": 0.5,
+    "lost": 0,
     "klm": 5.3,
-    "inp": 88,
+    "inp": 120,
     "cls": 0.025,
-    "lcp": 280,
+    "lcp": 256,
     "ax": null,
-    "dz": {
-     "D9": [
-      "„weil die galaxien driften“"
-     ]
-    },
+    "dz": {},
     "perr": 0
    }
   },
   {
-   "id": "bericht-lesen",
+   "id": "gildenabgabe",
    "req": [
-    "S13"
+    "S69"
    ],
    "cov": [],
-   "t": "Auspex-Bericht lesen",
+   "t": "Gildenabgabe ist fällig: wie viel abführen",
    "score": 75,
-   "F": 80,
+   "F": 100,
    "A": 0.5,
    "clicks": 3,
-   "words": 100,
-   "ratio": 1.43,
-   "miss": [
-    "Alter"
-   ],
+   "words": 112,
+   "ratio": 3.14,
+   "miss": [],
    "errs": [],
    "X": {
-    "ideal": 3,
-    "eff": 1,
+    "ideal": 2,
+    "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 160,
-    "cls": 0.025,
-    "lcp": 280,
+    "inp": 136,
+    "cls": 0.027,
+    "lcp": 324,
     "ax": null,
     "dz": {
-     "D9": [
-      "„123.000 adamant, 62.000 psikristall,“",
-      "„62.000 psikristall, 30.000 promethium“"
+     "D11": [
+      "STUDIE: ZEIT VERGEHEN LASSEN 268 | REGELN DER GILDE ANSEHEN 245"
      ]
     },
     "perr": 0
@@ -563,39 +780,94 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 120,
+    "inp": 112,
     "cls": 0.025,
-    "lcp": 252,
+    "lcp": 244,
     "ax": null,
     "dz": {},
     "perr": 0
    }
   },
   {
-   "id": "haus-bittet",
+   "id": "aufstand",
    "req": [
-    "S76"
+    "S73",
+    "S55"
    ],
    "cov": [],
-   "t": "Glutsippe Askar bittet etwas",
+   "t": "Aufstand auf Golgatha",
    "score": 78,
-   "F": 75,
-   "A": 1,
+   "F": 100,
+   "A": 0.5,
    "clicks": 2,
-   "words": 283,
-   "ratio": 2.24,
-   "miss": [
-    "Frist"
-   ],
+   "words": 188,
+   "ratio": 7.75,
+   "miss": [],
    "errs": [],
    "X": {
     "ideal": 2,
     "eff": 1,
     "lost": 0,
     "klm": 5.3,
-    "inp": 224,
-    "cls": 0.025,
+    "inp": 152,
+    "cls": 0.022,
     "lcp": 308,
+    "ax": null,
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "erbstreit",
+   "req": [
+    "S76"
+   ],
+   "cov": [],
+   "t": "Erbstreit droht",
+   "score": 78,
+   "F": 100,
+   "A": 0.5,
+   "clicks": 2,
+   "words": 169,
+   "ratio": 5.74,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0,
+    "klm": 5.3,
+    "inp": 120,
+    "cls": 0.025,
+    "lcp": 236,
+    "ax": null,
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "piraten",
+   "req": [
+    "S80"
+   ],
+   "cov": [],
+   "t": "Piraten plündern Konvois",
+   "score": 80,
+   "F": 100,
+   "A": 0.5,
+   "clicks": 2,
+   "words": 82,
+   "ratio": 2.92,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0,
+    "klm": 5.3,
+    "inp": 104,
+    "cls": 0.025,
+    "lcp": 276,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -621,9 +893,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 80,
     "cls": 0.025,
-    "lcp": 344,
+    "lcp": 252,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -642,7 +914,7 @@
    "A": 1,
    "clicks": 2,
    "words": 72,
-   "ratio": 1,
+   "ratio": 1.03,
    "miss": [
     "Vorräte",
     "Was sie braucht"
@@ -653,11 +925,46 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 104,
-    "cls": 0.026,
-    "lcp": 280,
+    "inp": 120,
+    "cls": 0.025,
+    "lcp": 256,
     "ax": null,
     "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "weg-zwischen-galaxien",
+   "req": [
+    "S38",
+    "S16",
+    "S89"
+   ],
+   "cov": [],
+   "t": "Weg in eine andere Galaxie finden",
+   "score": 80,
+   "F": 100,
+   "A": 1,
+   "clicks": 2,
+   "words": 746,
+   "ratio": 3.19,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 1,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 88,
+    "cls": 0.025,
+    "lcp": 400,
+    "ax": null,
+    "dz": {
+     "D9": [
+      "„von 100 · gewartet“",
+      "„· gewartet · fracht“"
+     ]
+    },
     "perr": 0
    }
   },
@@ -681,37 +988,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 260,
-    "ax": null,
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "meldungen",
-   "req": [
-    "S48"
-   ],
-   "cov": [],
-   "t": "Meldungen der Statthalter",
-   "score": 81,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 388,
-   "ratio": 3.84,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0,
-    "klm": 5.3,
-    "inp": 192,
-    "cls": 0.025,
-    "lcp": 308,
+    "lcp": 228,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -738,9 +1017,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 112,
+    "inp": 88,
     "cls": 0.025,
-    "lcp": 320,
+    "lcp": 264,
     "ax": null,
     "dz": {
      "D5": [
@@ -789,39 +1068,14 @@
      ],
      "D9": [
       "„angriff 5 · fracht“"
+     ],
+     "D31": [
+      "„Sturmangriff“ unter div.actions",
+      "„Verbandsangriff“ unter div.actions",
+      "„Belagern“ unter div.actions",
+      "„Auspex-Erkundung“ unter div.actions"
      ]
     },
-    "perr": 0
-   }
-  },
-  {
-   "id": "route-gepluendert",
-   "req": [
-    "S20",
-    "S80"
-   ],
-   "cov": [],
-   "t": "Aschenweg wird geplündert",
-   "score": 82,
-   "F": 75,
-   "A": 1,
-   "clicks": 3,
-   "words": 145,
-   "ratio": 1.5,
-   "miss": [
-    "Wer plündert"
-   ],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 0.6666666666666666,
-    "lost": 0.33,
-    "klm": 7.9,
-    "inp": 144,
-    "cls": 0.022,
-    "lcp": 384,
-    "ax": null,
-    "dz": {},
     "perr": 0
    }
   },
@@ -850,37 +1104,36 @@
     "klm": 5.3,
     "inp": 80,
     "cls": 0.025,
-    "lcp": 300,
+    "lcp": 428,
     "ax": null,
     "dz": {},
     "perr": 0
    }
   },
   {
-   "id": "nachschub",
+   "id": "flotte-haltung",
    "req": [
-    "S28"
+    "S77",
+    "S17"
    ],
    "cov": [],
-   "t": "Raubgeschwader ohne Nachschub",
-   "score": 83,
-   "F": 75,
+   "t": "Flotte: Haltung und Zielvorrang",
+   "score": 82,
+   "F": 100,
    "A": 1,
-   "clicks": 3,
-   "words": 128,
-   "ratio": 1.37,
-   "miss": [
-    "Wo die Flotte steht"
-   ],
+   "clicks": 2,
+   "words": 374,
+   "ratio": 2.97,
+   "miss": [],
    "errs": [],
    "X": {
-    "ideal": 2,
-    "eff": 0.6666666666666666,
-    "lost": 0.33,
-    "klm": 7.9,
-    "inp": 120,
+    "ideal": 3,
+    "eff": 1,
+    "lost": 0.5,
+    "klm": 5.3,
+    "inp": 56,
     "cls": 0.025,
-    "lcp": 320,
+    "lcp": 312,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -908,9 +1161,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
+    "inp": 64,
     "cls": 0.025,
-    "lcp": 284,
+    "lcp": 264,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -938,78 +1191,15 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 80,
+    "inp": 88,
     "cls": 0.025,
-    "lcp": 280,
+    "lcp": 264,
     "ax": null,
     "dz": {
      "D9": [
       "„angriff 5 · hülle“",
       "„hülle 400 · fracht“",
       "„gesperrt: braucht forschung plasma-lehre“"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "flotte-haltung",
-   "req": [
-    "S77",
-    "S17"
-   ],
-   "cov": [],
-   "t": "Flotte: Haltung und Zielvorrang",
-   "score": 83,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 374,
-   "ratio": 2.72,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 3,
-    "eff": 1,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 112,
-    "cls": 0.025,
-    "lcp": 292,
-    "ax": null,
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "weg-zwischen-galaxien",
-   "req": [
-    "S38",
-    "S16",
-    "S89"
-   ],
-   "cov": [],
-   "t": "Weg in eine andere Galaxie finden",
-   "score": 83,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 653,
-   "ratio": 2.4,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0.5,
-    "klm": 5.3,
-    "inp": 104,
-    "cls": 0.025,
-    "lcp": 276,
-    "ax": null,
-    "dz": {
-     "D9": [
-      "„weil die galaxien driften“"
      ]
     },
     "perr": 0
@@ -1037,9 +1227,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 120,
+    "inp": 144,
     "cls": 0.025,
-    "lcp": 360,
+    "lcp": 308,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1067,9 +1257,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 112,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 288,
+    "lcp": 260,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1098,9 +1288,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 64,
+    "inp": 56,
     "cls": 0.025,
-    "lcp": 360,
+    "lcp": 276,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1130,7 +1320,7 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.011,
-    "lcp": 892,
+    "lcp": 788,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1161,7 +1351,7 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.024,
-    "lcp": 1788,
+    "lcp": 1700,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1187,9 +1377,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 168,
+    "inp": 88,
     "cls": 0.025,
-    "lcp": 248,
+    "lcp": 316,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1215,9 +1405,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 144,
-    "cls": 0.025,
-    "lcp": 420,
+    "inp": 112,
+    "cls": 0.022,
+    "lcp": 332,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1229,16 +1419,14 @@
     "S40",
     "S37"
    ],
-   "cov": [
-    "^Tor nach 1:39"
-   ],
+   "cov": [],
    "t": "Wartung eines Tors übernehmen und Raumfahrer werden",
    "score": 87,
    "F": 100,
    "A": 1,
    "clicks": 3,
-   "words": 195,
-   "ratio": 2.04,
+   "words": 204,
+   "ratio": 2.06,
    "miss": [],
    "errs": [],
    "X": {
@@ -1246,13 +1434,13 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 72,
+    "inp": 112,
     "cls": 0.026,
-    "lcp": 300,
+    "lcp": 276,
     "ax": null,
     "dz": {
      "D4": [
-      "2 Hauptknöpfe: Durch das Tor schauen Zeigt das System a | Wartung bezahlen 621.000 Adamant · das T"
+      "2 Hauptknöpfe: Durch das Tor schauen Zeigt das System a | Mit Adamant helfen 50.000 Adamant · +10,"
      ],
      "D6": [
       "Aktionsliste mit 12 Zeilen"
@@ -1281,9 +1469,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 120,
+    "inp": 88,
     "cls": 0.025,
-    "lcp": 272,
+    "lcp": 248,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1309,9 +1497,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 128,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 404,
+    "lcp": 228,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1338,9 +1526,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 176,
+    "inp": 104,
     "cls": 0.025,
-    "lcp": 280,
+    "lcp": 264,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1366,9 +1554,9 @@
     "eff": 1,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 112,
-    "cls": 0.026,
-    "lcp": 300,
+    "inp": 88,
+    "cls": 0.025,
+    "lcp": 252,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1396,7 +1584,7 @@
     "klm": 5.3,
     "inp": 88,
     "cls": 0.025,
-    "lcp": 288,
+    "lcp": 272,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1424,7 +1612,7 @@
     "klm": 5.3,
     "inp": 72,
     "cls": 0.025,
-    "lcp": 268,
+    "lcp": 264,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1450,9 +1638,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 184,
     "cls": 0.025,
-    "lcp": 284,
+    "lcp": 228,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1478,38 +1666,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 40,
+    "inp": 32,
     "cls": 0.011,
-    "lcp": 740,
-    "ax": null,
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "forderung",
-   "req": [
-    "S55",
-    "S73"
-   ],
-   "cov": [],
-   "t": "Forderung einer Welt",
-   "score": 90,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 257,
-   "ratio": 2.19,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0,
-    "klm": 5.3,
-    "inp": 136,
-    "cls": 0.025,
-    "lcp": 336,
+    "lcp": 820,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1535,9 +1694,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 128,
+    "inp": 136,
     "cls": 0.025,
-    "lcp": 256,
+    "lcp": 276,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1565,9 +1724,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 64,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 364,
+    "lcp": 260,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1594,9 +1753,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.33,
     "klm": 7.9,
-    "inp": 136,
-    "cls": 0.022,
-    "lcp": 396,
+    "inp": 96,
+    "cls": 0.025,
+    "lcp": 356,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1622,9 +1781,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 128,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 356,
+    "lcp": 304,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1651,9 +1810,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 64,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 252,
+    "lcp": 260,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1679,9 +1838,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 64,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 244,
+    "lcp": 356,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1710,38 +1869,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 136,
+    "inp": 104,
     "cls": 0.025,
-    "lcp": 556,
-    "ax": null,
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "aufstand",
-   "req": [
-    "S73",
-    "S55"
-   ],
-   "cov": [],
-   "t": "Aufstand auf Golgatha",
-   "score": 92,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 188,
-   "ratio": 2.06,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0,
-    "klm": 5.3,
-    "inp": 136,
-    "cls": 0.025,
-    "lcp": 344,
+    "lcp": 252,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1769,9 +1899,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 48,
-    "cls": 0.027,
-    "lcp": 340,
+    "inp": 72,
+    "cls": 0.025,
+    "lcp": 256,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1797,9 +1927,38 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
+    "inp": 80,
+    "cls": 0.026,
+    "lcp": 344,
+    "ax": null,
+    "dz": {},
+    "perr": 0
+   }
+  },
+  {
+   "id": "ausspaehen",
+   "req": [
+    "S27",
+    "S13"
+   ],
+   "cov": [],
+   "t": "Feindwelt ausspähen",
+   "score": 94,
+   "F": 100,
+   "A": 1,
+   "clicks": 3,
+   "words": 95,
+   "ratio": 1.12,
+   "miss": [],
+   "errs": [],
+   "X": {
+    "ideal": 2,
+    "eff": 0.6666666666666666,
+    "lost": 0.67,
+    "klm": 7.9,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 372,
+    "lcp": 276,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1828,68 +1987,7 @@
     "klm": 2.6,
     "inp": 80,
     "cls": 0.025,
-    "lcp": 236,
-    "ax": null,
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "gildenabgabe",
-   "req": [
-    "S69"
-   ],
-   "cov": [],
-   "t": "Gildenabgabe ist fällig: wie viel abführen",
-   "score": 94,
-   "F": 100,
-   "A": 1,
-   "clicks": 3,
-   "words": 112,
-   "ratio": 1.12,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 0.6666666666666666,
-    "lost": 0.33,
-    "klm": 7.9,
-    "inp": 152,
-    "cls": 0.027,
-    "lcp": 276,
-    "ax": null,
-    "dz": {
-     "D11": [
-      "STUDIE: ZEIT VERGEHEN LASSEN 268 | REGELN DER GILDE ANSEHEN 245"
-     ]
-    },
-    "perr": 0
-   }
-  },
-  {
-   "id": "ausspaehen",
-   "req": [
-    "S27",
-    "S13"
-   ],
-   "cov": [],
-   "t": "Feindwelt ausspähen",
-   "score": 95,
-   "F": 100,
-   "A": 1,
-   "clicks": 3,
-   "words": 95,
-   "ratio": 1.09,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 0.6666666666666666,
-    "lost": 0.67,
-    "klm": 7.9,
-    "inp": 72,
-    "cls": 0.027,
-    "lcp": 460,
+    "lcp": 224,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1915,9 +2013,9 @@
     "eff": 1,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 112,
+    "inp": 104,
     "cls": 0.025,
-    "lcp": 280,
+    "lcp": 284,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -1943,37 +2041,9 @@
     "eff": 0.6666666666666666,
     "lost": 0.67,
     "klm": 7.9,
-    "inp": 112,
+    "inp": 88,
     "cls": 0.025,
-    "lcp": 276,
-    "ax": null,
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "erbstreit",
-   "req": [
-    "S76"
-   ],
-   "cov": [],
-   "t": "Erbstreit droht",
-   "score": 96,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 169,
-   "ratio": 1.52,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0,
-    "klm": 5.3,
-    "inp": 144,
-    "cls": 0.025,
-    "lcp": 364,
+    "lcp": 256,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -2000,9 +2070,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 104,
+    "inp": 96,
     "cls": 0.025,
-    "lcp": 360,
+    "lcp": 384,
     "ax": null,
     "dz": {
      "D11": [
@@ -2033,9 +2103,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 112,
+    "inp": 104,
     "cls": 0.025,
-    "lcp": 288,
+    "lcp": 240,
     "ax": null,
     "dz": {
      "D11": [
@@ -2066,9 +2136,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
+    "inp": 64,
     "cls": 0.025,
-    "lcp": 272,
+    "lcp": 256,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -2086,7 +2156,7 @@
    "A": 1,
    "clicks": 1,
    "words": 145,
-   "ratio": 1.07,
+   "ratio": 1.05,
    "miss": [],
    "errs": [],
    "X": {
@@ -2094,37 +2164,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 80,
+    "inp": 64,
     "cls": 0.026,
-    "lcp": 240,
-    "ax": null,
-    "dz": {},
-    "perr": 0
-   }
-  },
-  {
-   "id": "piraten",
-   "req": [
-    "S80"
-   ],
-   "cov": [],
-   "t": "Piraten plündern Konvois",
-   "score": 100,
-   "F": 100,
-   "A": 1,
-   "clicks": 2,
-   "words": 82,
-   "ratio": 1,
-   "miss": [],
-   "errs": [],
-   "X": {
-    "ideal": 2,
-    "eff": 1,
-    "lost": 0,
-    "klm": 5.3,
-    "inp": 208,
-    "cls": 0.025,
-    "lcp": 352,
+    "lcp": 236,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -2153,7 +2195,7 @@
     "klm": 5.3,
     "inp": 152,
     "cls": 0.025,
-    "lcp": 392,
+    "lcp": 260,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -2182,7 +2224,7 @@
     "klm": 0,
     "inp": 0,
     "cls": 0.025,
-    "lcp": 284,
+    "lcp": 252,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -2208,9 +2250,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
-    "cls": 0.022,
-    "lcp": 384,
+    "inp": 104,
+    "cls": 0.025,
+    "lcp": 248,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -2237,9 +2279,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 144,
-    "cls": 0.026,
-    "lcp": 304,
+    "inp": 120,
+    "cls": 0.025,
+    "lcp": 268,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -2265,9 +2307,9 @@
     "eff": 1,
     "lost": 0,
     "klm": 2.6,
-    "inp": 72,
+    "inp": 40,
     "cls": 0.025,
-    "lcp": 328,
+    "lcp": 284,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -2293,9 +2335,9 @@
     "eff": 0.5,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 80,
+    "inp": 64,
     "cls": 0.026,
-    "lcp": 316,
+    "lcp": 268,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -2321,9 +2363,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 88,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 244,
+    "lcp": 344,
     "ax": null,
     "dz": {},
     "perr": 0
@@ -2349,9 +2391,9 @@
     "eff": 1,
     "lost": 0.5,
     "klm": 5.3,
-    "inp": 80,
+    "inp": 72,
     "cls": 0.025,
-    "lcp": 264,
+    "lcp": 236,
     "ax": null,
     "dz": {},
     "perr": 0
