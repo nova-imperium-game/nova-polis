@@ -85,7 +85,7 @@ status: draft
   Compose on one host, no HA. Large rounds: Kubernetes with a Helm chart,
   CloudNativePG for Postgres and Redis Sentinel. No image is built yet:
   that comes with the first playable system, and its release flow is decided
-  then (the [E] of 2026-12-09 holds until there is game code to ship).
+  then (owner, 2026-12-09: no image until there is game code to ship).
 
 # Realtime **[V]**
 
