@@ -2709,4 +2709,33 @@ well-known novel, but original: no names, terms or look taken from it.
 * **[V]** Unrest and uprising stand in the band („Was dich braucht“); a
   decision and the victory are facts in the chronicle. Tests Z53 to Z60
   in `metrik/zusammenspiel.js`, scenario `ordal`.
+* **[E]** (owner, 2026-12-10) A bridge between two galaxies is two gates.
+  The Richtquarz for building it comes from one week of mining (option
+  „one week to build, then ongoing“: 10 once, then 3 per gate and week).
+  Building takes time but is very lucrative. Gates do not make trade
+  between two galaxies possible, they speed it up: trade is possible as
+  soon as one sees or spies the other galaxy; before gates it is rather a
+  favour among friends; gates connect them safely and attractively.
+* **[E]** (owner, 2026-12-10, taking the assistant's proposals for O49)
+  Usual mining carries one or two bridges, hard mining three. The
+  monopoly cap of the Hansa does not apply to Ordal. Conquest needs a
+  48-hour siege with a warning to the holder. The Herold tells all players
+  when Ordal seethes and when it rises. Hoarded Richtquarz loses 5 % a
+  week while it is in no gate. Each guild of navigators may hold one bridge
+  per pair of galaxies; a gate belongs to the guild that keeps it; an
+  owner who is a navigator himself is allowed. After a victory Ordal can
+  be retaken (each house −4, unrest from 60); the bund mines gently (4 a
+  week) and sells at the fair price to realms with standing 50 or more. A
+  collapsed stream leaves the flight order, the Schlund runs out too,
+  wormholes wander instead. Toll 2 % of the cargo, a quarter to whoever
+  ordered the gate; a charging fleet at a gate that loses alignment aborts
+  and waits without losses. Ordal lies at the centre near the Schlund, all
+  see it at the same level of Astronomie, the first expedition gets 24
+  hours' head start. Tyranny has no council of elders, popular rule pays
+  double for a garrison after a vote, the Ständerat's council of elders
+  calms 10 more; every form keeps at least three ways.
+* **[V]** Built: Ordal moved next to the Schlund; stock decay, retaking,
+  the locks by form, the stream leaving the flight order and the Herold's
+  messages are in the study; the siege of 48 hours, the head start and
+  the toll stand as text. Tests Z61 to Z64.
 * **[U]** Open, for the owner: see open point O49.

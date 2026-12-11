@@ -55,7 +55,7 @@ Everything below this line is a report of the study thread **[V]**.
 
 | Measure | Value | Run |
 |---|---|---|
-| Scenario measure | 85.9 of 100 over 75 scenarios, 0 under 60 (with `ordal`, `ordal-preis` and the measure moving the pointer off a tooltip before each click) | 2026-12-10, Ordal |
+| Scenario measure | 85.8 of 100 over 75 scenarios, 0 under 60 (with `ordal`, `ordal-preis` and the measure moving the pointer off a tooltip before each click) | 2026-12-10, Ordal |
 | Success, efficiency, lostness | 100 %, 0.90, 0.37; 0 dead ends; clicks and ideal clicks per scenario in `studie-v3/metrik/stand-szenarien.json` | same run |
 | Time by keystroke model | 6.2 s per scenario | same run |
 | Loading and reaction | LCP p95 3940 ms, INP p95 208 ms, CLS 0.013 | same run |

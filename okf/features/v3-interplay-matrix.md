@@ -56,11 +56,11 @@ The row acts, the column is affected.
 | **Council (loyalty)** | | | | | W Z37 (revolt) | | W L11, Z36 | | | | |
 | **Administrative laws** | | | | | W Z34 | | | | | | |
 | **Ordal (mining, uprising)** | | | | W Z56 (sixth house), Z60 (hoarding) | W Z53, Z55 (wave) | W Z54 (Richtquarz) | | W Z54 (gates between galaxies) | W Z57 (guild mission) | W | W |
-| **Dark matter** | | | | | | | | W Z58 (stream collapses), Z59 (price and contract) | | | |
+| **Dark matter** | | | | | | | | W Z58 (stream collapses), Z59 (price and contract), Z64 (flight order) | | | |
 
-71 couplings are tested and hold (study of 2026-12-10): Z01 to Z60
+75 couplings are tested and hold (study of 2026-12-10): Z01 to Z64
 (Z24 to Z26 for the empire overview, Z27 to Z52 for the flood of
-laws, section 87 of the ideas, Z53 to Z60 for Ordal, section 89) and the former gaps L01 to L11, which
+laws, section 87 of the ideas, Z53 to Z64 for Ordal, section 89) and the former gaps L01 to L11, which
 are now tests of kind „soll“ under their old IDs: L07 turned out to
 exist, nine were closed on 2026-12-10 (#39), and L11 (council loyalty on
 output) with the grading of loyalty. No gap is left.
@@ -126,6 +126,10 @@ output) with the grading of loyalty. No gap is left.
 | Z58 | dark matter → anomalies | the stream collapses when it is mined out | collapsed |
 | Z59 | Ordal price → jump gates | without a contract no Richtquarz flows and the bridge loses alignment; an accepted price brings Adamant and holds it | 55 to 80 |
 | Z60 | Ordal trade → relations | selling Richtquarz to Kaltmark to hoard costs standing with the guild | 61 to 57 |
+| Z61 | Ordal stock → trade | hoarded Richtquarz loses 5 % a week while it is in no gate | 100 to 95 |
+| Z62 | force (Ordal) → houses | retaking Ordal from the bund costs standing with every house and starts at unrest 60 | each house −4 |
+| Z63 | form of rule → Ordal uprising | tyranny has no council of elders; popular rule pays double for a garrison | locked, 120,000 |
+| Z64 | dark matter → flight order | a collapsed stream leaves the routes between galaxies | strom removed |
 | L01 | supply → mood | hunger lowers the mood of the world, a bit more every week; a fed world forgets it quickly | Golgatha 38 to 30 to 29 |
 | L02 | mood → output | under mood 40 the output falls by 2 % per point, at most 40 % (the band threatened 40 % less) | 6.45 to 4.03 at mood 10, back to 7.49 at 90 |
 | L03 | pirates → goods | clearing a nest lowers the situation on the goods lanes by one step; with both nests cleared „Piraten plündern deine Konvois“ is gone | concern true to false, situation 0 |
