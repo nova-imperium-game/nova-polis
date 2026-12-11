@@ -191,3 +191,13 @@ Why the walk-through missed W13 and W14: the measured rules looked at
 buttons only, not at text rows and headings, and on contact sheets a
 gap of a few pixels is not visible.
 
+Found by the owner on the phone (2026-12-10, [#88](https://github.com/nova-imperium-game/nova-polis/issues/88)) and fixed:
+
+* **W16** The build view (surface of a world) was neither in the
+  screenshots nor in the measure. Its resource bar lies fixed at the
+  bottom over everything and covered an open window on the phone. It
+  now stays off while it would cover an open window. The build view is
+  now shot and measured three times per device: alone, with the world
+  window, with the command centre. The surface board is a map
+  (`data-karte`). New rule D31 finds covered text and covered windows.
+
