@@ -355,8 +355,8 @@ impl Realm {
     pub fn draw(&mut self, player: PlayerId) {
         let Some(founding) = self.undrawn.take() else { return };
         for (index, office) in Office::ALL.iter().enumerate() {
-            let salt = u64::try_from(index).unwrap_or(0);
-            let seed = orders::seed_of(player, salt, founding.moment);
+            let stream = u64::try_from(index).unwrap_or(0);
+            let seed = orders::seed_of(player, stream, founding.moment);
             self.council
                 .entry(*office)
                 .or_insert_with(|| Advisor::drawn(*office, seed, founding.loyalty, founding.moment));

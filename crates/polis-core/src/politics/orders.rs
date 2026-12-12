@@ -360,11 +360,11 @@ fn weeks(settings: &Settings, moment: GameMs, param: Param) -> i64 {
     settings.value(param, moment).saturating_mul(week(settings, moment))
 }
 
-pub(crate) fn seed_of(player: PlayerId, salt: u64, moment: GameMs) -> u64 {
+pub(crate) fn seed_of(player: PlayerId, stream: u64, moment: GameMs) -> u64 {
     u64::from(player.0)
-        .rotate_left(u32::try_from(salt).unwrap_or(0))
+        .rotate_left(u32::try_from(stream).unwrap_or(0))
         .wrapping_add(u64::try_from(moment.0).unwrap_or(0))
-        .wrapping_add(salt)
+        .wrapping_add(stream)
 }
 
 /// Sets up the politics of a new realm: its capital's people and a full
@@ -489,8 +489,8 @@ pub fn apply(
             if entry.council.contains_key(office) {
                 return Err(refuse(format!("Der Sitz {} ist besetzt", office.label())));
             }
-            let salt = u64::try_from(entry.enacted.len() + entry.sectors.len()).unwrap_or(0);
-            let advisor = Advisor::drawn(*office, seed_of(player, salt, moment), loyalty, moment);
+            let stream = u64::try_from(entry.enacted.len() + entry.sectors.len()).unwrap_or(0);
+            let advisor = Advisor::drawn(*office, seed_of(player, stream, moment), loyalty, moment);
             let name = advisor.name.clone();
             entry.council.insert(*office, advisor);
             vec![Deed::Appointed { office: *office, name }]
@@ -971,8 +971,8 @@ fn cut_sector(
     for sector in &mut entry.sectors {
         sector.worlds.retain(|place| !places.contains(place));
     }
-    let salt = u64::try_from(entry.sectors.len()).unwrap_or(0);
-    let governor = Advisor::governor(seed_of(player, salt, moment), loyalty, moment);
+    let stream = u64::try_from(entry.sectors.len()).unwrap_or(0);
+    let governor = Advisor::governor(seed_of(player, stream, moment), loyalty, moment);
     let governor_name = governor.name.clone();
     entry.sectors.push(Sector {
         name: name.to_owned(),
@@ -1808,8 +1808,8 @@ mod tests {
         let second = super::realm(&realm.world, PlayerId(2)).council;
         assert_ne!(first, second);
         for (index, office) in Office::ALL.iter().enumerate() {
-            let salt = u64::try_from(index).unwrap();
-            let expected = Advisor::drawn(*office, seed_of(LEA, salt, GameMs(0)), 60, GameMs(0));
+            let stream = u64::try_from(index).unwrap();
+            let expected = Advisor::drawn(*office, seed_of(LEA, stream, GameMs(0)), 60, GameMs(0));
             assert_eq!(first[office], expected);
         }
         assert_ne!(seed_of(LEA, 0, GameMs(0)), seed_of(PlayerId(2), 0, GameMs(0)));
@@ -1840,7 +1840,14 @@ mod tests {
         let week = week(&realm);
         order(&mut realm, week, Order::Appoint { office: Office::Herald }).unwrap();
         let restaff = value(&realm, Param::PoliticsLoyaltyRestaff);
-        let drawn = |salt| Advisor::drawn(Office::Herald, seed_of(LEA, salt, GameMs(week)), restaff, GameMs(week));
+        let drawn = |stream| {
+            Advisor::drawn(
+                Office::Herald,
+                seed_of(LEA, stream, GameMs(week)),
+                restaff,
+                GameMs(week),
+            )
+        };
         let appointed = super::realm(&realm.world, LEA).council[&Office::Herald].clone();
         assert_eq!(appointed, drawn(2));
         assert!(appointed != drawn(0) || appointed != drawn(1));
