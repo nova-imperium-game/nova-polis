@@ -13,6 +13,7 @@ okf_version: "0.2"
 * [Every number in the admin panel](/architecture/config.md) - the registry of all numbers, live changes from now on, audit with before and after, no magic numbers
 * [Round end, Runden-Rewind and game time](/architecture/round-and-clock.md) - what is taken over from nova-imperium
 * [The first vertical slice](/architecture/first-slice.md) - game clock, home world with ore per tick, building a mine, numbers live, the log, Postgres and the websocket push
+* [Trade, convoys, pirates and supply](/features/trade-convoys-pirates.md) - Börse, routes with tolls and price memory, flights, pirate areas, escort, detour, insurance, automatic supply, consumers
 * [Universe and worlds](/features/universe-worlds.md) - galaxies, systems and worlds with owners, fog of the unknown; goods, store, facilities, workshops and energy per world; ticks in stretches
 * [The map](/architecture/map.md) - React and WebGL2: seamless zoom, hand camera, hit test, rule D26, handles for the tests, fog, registers for marks and the window auswahl
 * [The shell of the game](/architecture/shell.md) - menu, windows, the band „Braucht dich“, the handles data-n/data-a and the registers every system adds one line to

@@ -731,6 +731,422 @@ max = 50
 default = 4
 live = true
 
+# ---- Trade, convoys, pirates and supply (B1, okf/features/trade-convoys-pirates.md) ----
+
+[trade.start_freighters]
+label = "Frachtläufer eines neuen Reichs"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 6
+live = true
+
+[trade.freighter_capacity]
+label = "Ladung je Frachtläufer"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000000
+default = 2000
+live = true
+
+[trade.freighter_cost_adamant]
+label = "Adamant für einen Frachtläufer"
+system = "trade"
+unit = "count"
+min = 0
+max = 10000000
+default = 3000
+live = true
+
+[trade.start_escorts]
+label = "Geleitschiffe eines neuen Reichs"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 2
+live = true
+
+[trade.escort_cut_permille]
+label = "Geleit senkt den Verlust um (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 700
+live = true
+
+[trade.detour_permille]
+label = "Länge eines umgelegten Wegs (‰ des geraden)"
+system = "trade"
+unit = "permille"
+min = 1000
+max = 5000
+default = 1300
+live = true
+
+[trade.travel_ms_per_unit]
+label = "Flugzeit je Karteneinheit (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 10000000
+default = 6000
+live = true
+
+[trade.travel_min_ms]
+label = "Kürzeste Flugzeit eines Konvois (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 86400000
+default = 1800000
+live = true
+
+[trade.value_adamant]
+label = "Wert von Adamant (‰ Adamant je Einheit)"
+system = "trade"
+unit = "permille"
+min = 1
+max = 1000000
+default = 1000
+live = true
+
+[trade.value_psikristall]
+label = "Wert von Psikristall (‰ Adamant je Einheit)"
+system = "trade"
+unit = "permille"
+min = 1
+max = 1000000
+default = 1500
+live = true
+
+[trade.value_promethium]
+label = "Wert von Promethium (‰ Adamant je Einheit)"
+system = "trade"
+unit = "permille"
+min = 1
+max = 1000000
+default = 1200
+live = true
+
+[trade.value_food]
+label = "Wert von Nahrung (‰ Adamant je Einheit)"
+system = "trade"
+unit = "permille"
+min = 1
+max = 1000000
+default = 800
+live = true
+
+[trade.made_markup_permille]
+label = "Wert einer Ware: Summe der Vorprodukte mal (‰)"
+system = "trade"
+unit = "permille"
+min = 1000
+max = 10000
+default = 1500
+live = true
+
+[trade.toll_default_percent]
+label = "Zoll eines Markts ohne eigene Festlegung (%)"
+system = "trade"
+unit = "percent"
+min = 0
+max = 100
+default = 10
+live = true
+
+[trade.toll_max_percent]
+label = "Höchster Zoll eines Markts (%)"
+system = "trade"
+unit = "percent"
+min = 0
+max = 100
+default = 50
+live = true
+
+[trade.route_fee_permille]
+label = "Gebühr der Hanse je Verkauf (‰, verschwindet)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 50
+live = true
+
+[trade.saturation_per_load]
+label = "Sättigung eines Markts je Frachtladung (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[trade.saturation_max_permille]
+label = "Höchste Sättigung eines Markts (‰ Preisabschlag)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 600
+live = true
+
+[trade.saturation_decay_per_hour]
+label = "Sättigung baut sich ab je Stunde (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[trade.exchange_fee_permille]
+label = "Gebühr der Börse (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 30
+live = true
+
+[trade.kurs_impact_per_load]
+label = "Kursänderung je getauschter Frachtladung (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[trade.kurs_min_permille]
+label = "Tiefster Kurs (‰ des Grundwerts)"
+system = "trade"
+unit = "permille"
+min = 1
+max = 1000
+default = 500
+live = true
+
+[trade.kurs_max_permille]
+label = "Höchster Kurs (‰ des Grundwerts)"
+system = "trade"
+unit = "permille"
+min = 1000
+max = 10000
+default = 2000
+live = true
+
+[trade.kurs_recovery_per_hour]
+label = "Kurs kehrt je Stunde zum Grundwert zurück (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[trade.exchange_trip_ms]
+label = "Flug zur Börse und zurück (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 604800000
+default = 3600000
+live = true
+
+[trade.offer_ms]
+label = "Laufzeit eines Angebots an der Börse (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 2592000000
+default = 259200000
+live = true
+
+[trade.pirate_areas_per_galaxy]
+label = "Piratengebiete je Galaxie"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 8
+live = true
+
+[trade.pirate_radius]
+label = "Halbmesser eines Piratengebiets (Karteneinheiten)"
+system = "trade"
+unit = "count"
+min = 1
+max = 100000
+default = 1500
+live = true
+
+[trade.pirate_pressure_min]
+label = "Kleinster Raub eines Piratengebiets (‰ der Fracht)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[trade.pirate_pressure_max]
+label = "Größter Raub eines Piratengebiets (‰ der Fracht)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 700
+live = true
+
+[trade.patron_share_permille]
+label = "Anteil der Beute für den Schutzherrn (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[trade.insurance_premium_permille]
+label = "Prämie der Versicherung (‰ des erwarteten Verlusts)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 10000
+default = 1200
+live = true
+
+[trade.insurance_payout_permille]
+label = "Versicherung zahlt vom Verlust (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 600
+live = true
+
+[trade.route_default_loads]
+label = "Frachtladungen einer neuen Route"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 2
+live = true
+
+[trade.auto_check_ms]
+label = "Der Nachschub prüft die Lager alle (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 86400000
+default = 3600000
+live = true
+
+[trade.auto_loss_permille]
+label = "Schwund des selbsttätigen Nachschubs (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 30
+live = true
+
+[trade.minimum_low]
+label = "Mindestbestand, kleine Stufe"
+system = "trade"
+unit = "count"
+min = 0
+max = 10000000
+default = 10000
+live = true
+
+[trade.minimum_mid]
+label = "Mindestbestand, mittlere Stufe"
+system = "trade"
+unit = "count"
+min = 0
+max = 10000000
+default = 20000
+live = true
+
+[trade.minimum_high]
+label = "Mindestbestand, große Stufe"
+system = "trade"
+unit = "count"
+min = 0
+max = 10000000
+default = 40000
+live = true
+
+[trade.supply_warn_ms]
+label = "Warnung, wenn der Vorrat eines Verbrauchers kürzer reicht als (ms)"
+system = "trade"
+unit = "ms"
+min = 0
+max = 2592000000
+default = 86400000
+live = true
+
+[trade.unsupplied_fuel_markup_percent]
+label = "Treibstoff ohne Nachschub kostet mehr (%)"
+system = "trade"
+unit = "percent"
+min = 0
+max = 1000
+default = 60
+live = true
+
+[trade.market_rows]
+label = "Märkte im Fenster „Handel und Routen“"
+system = "trade"
+unit = "count"
+min = 1
+max = 100
+default = 5
+live = true
+
+[trade.mark_radius]
+label = "Halbmesser eines Konvois, Rohstoffstroms oder Piratennests auf der Karte (Karteneinheiten)"
+system = "trade"
+unit = "units"
+min = 1
+max = 1000000
+default = 8
+live = true
+
+[trade.raid_fighters_low]
+label = "Jäger, um ein schwaches Piratennest auszuheben"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 6
+live = true
+
+[trade.raid_fighters_high]
+label = "Jäger, um ein starkes Piratennest auszuheben"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 12
+live = true
+
+[trade.raid_strong_permille]
+label = "Ab diesem Anteil der Fracht gilt ein Piratengebiet als stark (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
 # Sound of the device (okf/architecture/shell.md, „Sound“). Each device keeps
 # its own setting; these are the levels it chooses from.
 

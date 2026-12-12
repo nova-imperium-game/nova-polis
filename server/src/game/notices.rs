@@ -12,10 +12,11 @@ use serde::Serialize;
 use crate::game::Round;
 
 /// The tab of the sheet a notice belongs to.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Sheet {
     /// Decisions with a deadline („Braucht dich“).
+    #[default]
     Needs,
     /// What comes, by time („Zeitleiste“).
     Timeline,
@@ -27,8 +28,22 @@ pub enum Sheet {
     Universe,
 }
 
-/// One notice of a system.
+/// An action right in the row of a notice: a button with `data-n`/`data-a`
+/// that runs as if it sat in the window `window`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct NoticeAction {
+    /// The label.
+    pub label: String,
+    /// `data-n`.
+    pub name: String,
+    /// `data-a`.
+    pub argument: String,
+    /// The window whose system runs it.
+    pub window: String,
+}
+
+/// One notice of a system.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Notice {
     /// Stable key, unique in the round, e.g. `aufstand:golgatha`.
     pub key: String,
@@ -50,13 +65,23 @@ pub struct Notice {
     pub window: Option<String>,
     /// The kind inside its tab, e.g. „Kampf“ for reports.
     pub category: Option<String>,
+    /// Lines shown when the row is opened in the sheet; a row with lines
+    /// opens in place instead of opening its window.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub details: Vec<String>,
+    /// Buttons shown with the lines.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub actions: Vec<NoticeAction>,
 }
 
 /// The notices of one system for a player at the round's game time.
 pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 
 /// Every system that tells players something. A system adds one line.
-pub const SOURCES: &[SourceFn] = &[crate::game::windows::universe::notices];
+pub const SOURCES: &[SourceFn] = &[
+    crate::game::windows::universe::notices,
+    crate::game::windows::trade::notices,
+];
 
 /// A notice as the browser gets it: with the remaining time as text and
 /// whether the player put it off or took note.
@@ -136,6 +161,12 @@ fn largest_unit(millis: i64) -> String {
     }
 }
 
+/// A span of game time in its largest unit: „1 h“.
+#[must_use]
+pub fn span_label(millis: i64) -> String {
+    largest_unit(millis)
+}
+
 /// „noch 13 Min“.
 #[must_use]
 pub fn left_label(millis: i64) -> String {
@@ -200,6 +231,7 @@ mod tests {
             happened: None,
             window: None,
             category: None,
+            ..Notice::default()
         }
     }
 

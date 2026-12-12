@@ -77,11 +77,10 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
-                let command = strategy.decide(&mut random);
-                let Command::Act(act) = &command else { continue };
+                let (system, command) = strategy.decide(&mut random, &world, &settings, moment, player);
                 match world.apply(&settings, moment, &command) {
                     Ok(events) => {
-                        *record.accepted.entry(act.system).or_default() += 1;
+                        *record.accepted.entry(system).or_default() += 1;
                         record.events.extend(events);
                     }
                     Err(Refusal::NotBuilt(system)) => *record.not_built.entry(system).or_default() += 1,
@@ -125,10 +124,14 @@ mod tests {
     fn every_command_is_counted() {
         let log = play(&SPEC, 1);
         let total: u64 = log.accepted.values().chain(log.not_built.values()).sum();
-        assert_eq!(total, 10 * 2 * 30);
+        assert!(total <= 10 * 2 * 30, "a refusal of a built system is not counted");
+        let not_built: u64 = log.not_built.values().sum();
+        assert!(not_built > 0);
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
-        assert_eq!(log.accepted, BTreeMap::new());
+        let systems: Vec<System> = log.accepted.keys().copied().collect();
+        assert_eq!(systems, [System::Trade, System::Pirates, System::Supply]);
+        assert!(!log.not_built.contains_key(&System::Trade));
     }
 
     #[test]

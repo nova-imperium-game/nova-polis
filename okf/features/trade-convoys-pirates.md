@@ -1,0 +1,155 @@
+---
+type: Specification
+title: Trade, convoys, pirates and supply
+description: The Börse of the Hanse and the offers of players, fixed routes run by convoys, one-off flights, pirate areas with escort, detour and convoy insurance, tolls and the price memory of markets, the automatic supply by a minimum stock and the consumers of fuel cells (issue #116, build plan B1).
+tags: [game, trade, convoys, pirates, supply, boerse]
+status: draft
+---
+
+# Decision of the owner
+
+* **[E]** Build the whole V3 study and everything worked out in the OKF;
+  Claude decides the details and marks them [V] (owner, 2026-12-12, #116).
+* **[E]** Trade on fixed routes after „Silk & Silver“, with the guild of
+  navigators (owner, 2026-12-05, [Ideas](/features/v3-study-ideas.md) §20);
+  routes are clickable, the player does not know what moves on them (§36);
+  convoys become visible on the map and can be intercepted (§58); no fixed
+  number of convoy lines, what counts is how pirates rage and how lines are
+  defended (§80); pirate areas are shown on the map (§84); convoy insurance
+  and futures on Richtquarz (§90). See also
+  [Economy and trade in v3](/features/v3-economy-hansa.md).
+
+# How it is built **[V]**
+
+`polis_core::trade` (state `World.trade`), commands `Command::Trade`,
+events `EventKind::Trade`. Every number is in `params.toml`, section
+`trade.*`.
+
+* **Freighters and escorts.** A realm starts with
+  `trade.start_freighters` Frachtläufer and `trade.start_escorts`
+  Geleitschiffe; a freighter carries `trade.freighter_capacity` and costs
+  `trade.freighter_cost_adamant`. Freighters are bound while a route or a
+  flight uses them. Warships are build plan B2; escorts may later be backed
+  by real ships.
+* **Flight time** is the straight distance of the two stars times
+  `trade.travel_ms_per_unit`, at least `trade.travel_min_ms`. Convoys stay
+  in their galaxy; between galaxies only gates carry (B7).
+* **Trips are no events.** Like the ticks of a world, a trip follows from
+  the time: `World::advance` stops at every moment a convoy is due
+  (`trade::next_due`) and settles it at the stock of the last full tick.
+  A test holds many small steps equal to one jump.
+* **Börse of the Hanse.** The three raw resources trade at a Kurs (‰ of
+  their value `trade.value_*`); a trade moves the Kurs by
+  `trade.kurs_impact_per_load` per freighter load (between
+  `trade.kurs_min_permille` and `trade.kurs_max_permille`), and it drifts
+  back by `trade.kurs_recovery_per_hour`. The fee
+  `trade.exchange_fee_permille` vanishes. What is bought comes with the own
+  freighters after `trade.exchange_trip_ms`.
+* **Offers.** A player puts goods aside for a price in another good
+  (`trade.offer_ms`); who takes it pays at once through the Hanse and
+  fetches the goods with his freighters (there and back).
+* **Routes.** A route runs from an own world to a target again and again
+  until it is closed: load, fly, unload, fly home, load again. To an own
+  world it is supply (the goods arrive); to a foreign world it is trade
+  (the market buys them); to a consumer it feeds a fleet. A foreign market
+  pays the value of the good less its memory (`trade.saturation_*`: each
+  freighter load sates it, it recovers per hour), takes its toll (owner's
+  choice up to `trade.toll_max_percent`, else `trade.toll_default_percent`)
+  and the Hanse its fee `trade.route_fee_permille`; the proceeds fly home.
+  The value of a made good is the value of its inputs times
+  `trade.made_markup_permille`.
+* **Pirate areas.** Each galaxy gets `trade.pirate_areas_per_galaxy` areas
+  drawn from the seed of the universe, with a radius and a pressure (the
+  share of the cargo they take, ‰). A route whose straight way passes an
+  area loses the pressure of the worst one on each trip. A realm can hold
+  its hand over an area (a letter of marque, B2) and gets
+  `trade.patron_share_permille` of the loot. Choices: an escort cuts the
+  loss by `trade.escort_cut_permille`; a detour flies around every area at
+  `trade.detour_permille` of the length; the Hanse insures a route for a
+  premium of `trade.insurance_premium_permille` of the expected loss and
+  pays `trade.insurance_payout_permille` of the lost value, never more than
+  was lost.
+* **One-off flights** („Versorgungsflug“) carry goods between own worlds
+  and can be called back: the flight turns and needs as long as it has
+  flown. Pirates hit routes only, because they know them [V].
+* **Automatic supply.** A minimum stock per raw resource
+  (`trade.minimum_low/mid/high`); every `trade.auto_check_ms` a world below
+  it gets a flight from the own world with the largest surplus, and
+  `trade.auto_loss_permille` shrinks on the way. The stock of the realm
+  (§58, level 5 of Kogitator-Doktrin) is research, B8.
+* **Consumers.** A fleet registers as a consumer of fuel cells
+  (`trade::register`, place, need per tick); a route can feed it;
+  `trade::supplied` tells B2 whether it is supplied. Unsupplied, fuel costs
+  `trade.unsupplied_fuel_markup_percent` more (B2 applies it).
+* **Bots.** The trader opens a route to the nearest foreign market and
+  trades at the Börse, the warlord and trader escort or build freighters,
+  the builder sets a minimum stock (`polis-sim/src/trade_bot.rs`).
+
+# Windows and notices **[V]**
+
+* `boerse` (Kurs, exchange with the Hanse, offers of others, own offers,
+  stock and freighters), `handel` (own routes, new routes from the capital
+  to the nearest markets with toll, good, expected Adamant per day and
+  risk, tolls of own markets, freighters), `route:<n>` (from, to, last trip,
+  who plunders, escort, detour, insurance, close), `nachschub:<key>` (a
+  consumer and its supply route) and `verwalt` (what runs by itself, the
+  minimum stock). Texts are made on the server
+  (`server/src/game/windows/trade.rs`).
+* Notices: a plundered route („<Route> wird geplündert“ with a patron,
+  „Piraten plündern <Ware> nach <Ziel>“ without), a flight on its way (an
+  info that opens in place with from, to, arrival, cargo and „Zurückrufen“)
+  and a consumer that runs dry within `trade.supply_warn_ms`.
+* Shell: a notice has `details` and `actions` that open in place; a button
+  outside a window names its window with `data-w`; the title of a row opens
+  its window; while the sheet is open the band line shows only „Lage“.
+
+# On the map **[V]**
+
+* Trade adds three kinds of marks with one line in `polis_core::chart::MARKS`
+  (`polis_core::trade::marks`), each in the galaxy of its start, as deep as
+  the systems: `piraten:piraten-<n>` for every pirate area (seen by all, a
+  red glow over its radius; the nest to click sits half the radius east of
+  the centre, so it is no system's double; own when the viewer is its
+  patron), `konvoi:route-<n>` and `konvoi:flight-<n>` for the own convoys
+  where they fly now (out, home, or turned back after „Zurückrufen“; a
+  recalled flight keeps the destination it gave up in `abandoned`), and
+  `strom:strom-<n>` for the flow of goods of an own route, halfway along
+  it. Their size is `trade.mark_radius`.
+* The window `auswahl` gets one part from trade
+  (`server/src/game/windows/trade_map.rs`, one line in `SELECTION_PARTS`):
+  a pirate area names its patron and pressure, every own route it
+  threatens („Bedroht <Route>“ with the loss now), the escort with the loss
+  before and after, the detour, the fighters it takes to clear the nest
+  (`trade.raid_fighters_low`/`_high`, strong from
+  `trade.raid_strong_permille`) and that influence does not help here; a
+  convoy its cargo, way and time; a flow its load per trip and per day. The
+  actions (`geleit`, `umlegen`, `zurueckrufen`) are answered by the windows
+  of trade under the key `auswahl`; trade answers nothing else there.
+* Kartenfilter (scenario kartenfilter): „Handelsrouten und Konvois“,
+  „Rohstoffströme“ (off at first) and „Piratengebiete“, registered in
+  `server/resources/js/windows/Handel.tsx` (`tradeFilters`); the preset
+  „Handel“ shows all three, „Krieg“ and „Reich“ the pirate areas.
+
+# Couplings and their tests
+
+* Trade × worlds: routes and flights take from and put into the store of
+  a world, capped by its store (`polis-core` tests, `server/tests/trade.rs`).
+* Trade × fleets (B2): consumers and letters of marque (patron of an area).
+* Trade × gates (B7): futures on Richtquarz at the Börse use
+  `ordal::spot_price` and `ordal::transfer` (agreed with B7, not built yet).
+
+# Open **[U]**
+
+* Not built yet: letters of credit, the right of salvage, futures on
+  Richtquarz (wait for B7), customs and papers of §36, trading posts,
+  monopolies and leagues of §20.
+* Clearing a nest with fighters (needs the fleets of B2), the cut of the
+  raids by own influence nearby (needs the influence of B5) and the change
+  of standing with the patron; the window names the fighters needed and
+  says influence does not help yet.
+* Routes as lines on the map: the renderer draws only round marks; a route
+  shows as its convoy and its flow halfway.
+* Whether one-off flights may be intercepted too, and how pirate pressure
+  grows with traffic.
+* Every number is a first guess; the simulation sets them.
+* The scenario zeitleiste (Gildenabgabe) goes to B6.

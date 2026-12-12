@@ -132,11 +132,28 @@ status: draft
   the window `auswahl`, answered by the system's `WindowSystem` with that
   key.
 
+# Kartenfilter **[V]**
+
+* Below the map (the `#tr` of the study, `[data-kartenfilter]`): a button
+  „Kartenfilter“ opens the presets (Handel, Krieg, Reich) and one row per
+  filter with its name and one line on what it shows; a row switches it.
+  The choice stays on the device (localStorage `polis.kartenfilter`).
+* A system adds its filters with one line in
+  `server/resources/js/map/filters.ts` (`FILTERS`): a filter names the
+  kinds of marks it shows, whether it is on at first and its presets. A
+  preset shows its filters and hides all others. The map hides the marks of
+  every filter that is off (`Karte`'s `hidden`), without moving the camera.
+* The invisible target buttons list the marks of the systems first, then
+  galaxies, systems and worlds, so a mark keeps its button under
+  `map.targets_max` in a crowded galaxy (#116).
+* A mark whose `extent` is larger than its `radius` is an area: the map
+  draws a glow of the extent around its place and the target on its orbit.
+
 # Open **[U]**
 
 * Size: the whole chart goes to the browser with the page. At 2,000
   players a chart in tiles that the camera loads is likely needed; the load
   run (A4) measures it.
 * What the detail window `auswahl` shows per kind belongs to the systems.
-* The map has no filters yet (scenario `kartenfilter`) and no marks of
-  routes, fleets or battles; those come with the systems.
+* Marks of fleets and battles come with their systems; lines (routes) need
+  a shape of their own in the renderer.

@@ -27,6 +27,7 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 use laravel::db::{self, Transaction};
 use laravel::time::{SignedDuration, Span, SpanRelativeTo, SpanRound, Unit};
 use polis_core::clock::GameClock;
+use polis_core::trade::TradeEvent;
 use polis_core::{Command, Event, EventKind, GameMs, Param, PlayerId, Refusal, Settings, World};
 use serde::de::DeserializeOwned;
 
@@ -535,7 +536,62 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Trade(happened) => ("Handel", trade_sentence(round, happened)),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
+    }
+}
+
+/// The German sentence of an event of trade.
+fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
+    let who = round.name_of(happened.player());
+    match happened {
+        TradeEvent::RouteOpened { name, good, cargo, .. } => {
+            format!("{who} zieht die Route {name} mit {cargo} {} je Fahrt", good.label())
+        }
+        TradeEvent::RouteClosed { route, .. } => format!("{who} schließt die Route {route}"),
+        TradeEvent::RouteChanged {
+            route, what, active, ..
+        } => {
+            let what = match what.as_str() {
+                "escort" => "Geleit",
+                "detour" => "Umweg",
+                _ => "Versicherung",
+            };
+            format!(
+                "{who} schaltet {what} der Route {route} {}",
+                if *active { "ein" } else { "aus" }
+            )
+        }
+        TradeEvent::TollSet { world, percent, .. } => {
+            format!("{who} setzt den Zoll auf {} auf {percent} %", world_name(round, *world))
+        }
+        TradeEvent::Shipped { good, amount, .. } => format!("{who} verschickt {amount} {}", good.label()),
+        TradeEvent::Recalled { flight, .. } => format!("{who} ruft den Flug {flight} zurück"),
+        TradeEvent::Exchanged {
+            give,
+            gave,
+            take,
+            received,
+            ..
+        } => format!(
+            "{who} tauscht an der Börse {gave} {} gegen {received} {}",
+            give.label(),
+            take.label()
+        ),
+        TradeEvent::OfferPosted { offer, .. } => format!("{who} stellt das Angebot {offer} ein"),
+        TradeEvent::OfferTaken { offer, offerer, .. } => {
+            format!("{who} nimmt das Angebot {offer} von {} an", round.name_of(*offerer))
+        }
+        TradeEvent::OfferWithdrawn { offer, .. } => format!("{who} zieht das Angebot {offer} zurück"),
+        TradeEvent::FreighterBuilt { world, cost, .. } => {
+            format!(
+                "{who} baut auf {} einen Frachtläufer für {cost} Adamant",
+                world_name(round, *world)
+            )
+        }
+        TradeEvent::MinimumSet { good, amount, .. } => {
+            format!("{who} setzt den Mindestbestand von {} auf {amount}", good.label())
+        }
     }
 }
 
@@ -557,6 +613,7 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
+        EventKind::Trade(happened) => round.name_of(happened.player()),
         _ => String::new(),
     }
 }

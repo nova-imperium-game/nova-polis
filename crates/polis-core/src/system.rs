@@ -58,7 +58,7 @@ impl System {
     /// Whether the rules of the system exist yet.
     #[must_use]
     pub fn built(self) -> bool {
-        false
+        matches!(self, System::Trade | System::Pirates | System::Supply)
     }
 }
 
@@ -67,8 +67,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn no_system_is_built_yet() {
-        assert!(System::ALL.iter().all(|system| !system.built()));
+    fn trade_pirates_and_supply_are_built() {
+        let built: Vec<System> = System::ALL.iter().copied().filter(|system| system.built()).collect();
+        assert_eq!(built, [System::Trade, System::Pirates, System::Supply]);
     }
 
     #[test]

@@ -33,6 +33,8 @@ export function showOnMap(target: string, stufe?: Level): void {
 
 interface Props {
     chart: Chart;
+    /** The kinds of marks the kartenfilter hides. */
+    hidden?: Set<string>;
     selected: string | null;
     onSelect: (target: string | null, body: Body | null) => void;
 }
@@ -72,6 +74,14 @@ function marksOf(shown: Shown[], scale: number, selected: string | null, focused
             const tone = body.object.owned ? 'own' : 'planet';
             marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'body', tone });
         } else {
+            // an area (a pirate area) glows over its whole extent around its
+            // place; the target itself may sit off it on its orbit
+            if (body.object.extent > body.object.radius) {
+                const centreX = screenX - (body.posX - body.object.pos_x) * scale;
+                const centreY = screenY - (body.posY - body.object.pos_y) * scale;
+                const reach = body.object.extent * scale;
+                marks.push({ screenX: centreX, screenY: centreY, radius: reach, alpha, shape: 'glow', tone: 'mark' });
+            }
             marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'body', tone: 'mark' });
         }
     }
@@ -129,7 +139,11 @@ function drawLabels(
     context.globalAlpha = 1;
 }
 
-export default function Karte({ chart, selected, onSelect }: Props) {
+const NOTHING_HIDDEN = new Set<string>();
+/** The kinds of the universe itself; every other kind is a mark of a system. */
+const BASE_KINDS = new Set(['gal', 'sys', 'planet']);
+
+export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSelect }: Props) {
     const frameRef = useRef<HTMLDivElement>(null);
     const glRef = useRef<HTMLCanvasElement>(null);
     const labelRef = useRef<HTMLCanvasElement>(null);
@@ -140,6 +154,12 @@ export default function Karte({ chart, selected, onSelect }: Props) {
     const homeRef = useRef<() => void>(() => undefined);
     const wholeRef = useRef<() => void>(() => undefined);
     onSelectRef.current = onSelect;
+    const hiddenRef = useRef(hidden);
+
+    useEffect(() => {
+        hiddenRef.current = hidden;
+        wakeRef.current();
+    }, [hidden]);
 
     useEffect(() => {
         selectedRef.current = selected;
@@ -180,7 +200,12 @@ export default function Karte({ chart, selected, onSelect }: Props) {
 
         const syncTargets = () => {
             const bounds = frame.getBoundingClientRect();
-            const listed = shown.filter((entry) => entry.hit > 0).slice(0, numbers.get('targets_max'));
+            // the marks of the systems are few; they keep their buttons first
+            const targets = shown.filter((entry) => entry.hit > 0);
+            const listed = [
+                ...targets.filter((entry) => !BASE_KINDS.has(entry.body.object.kind)),
+                ...targets.filter((entry) => BASE_KINDS.has(entry.body.object.kind)),
+            ].slice(0, numbers.get('targets_max'));
             const keep = new Set<string>();
             for (const entry of listed) {
                 const target = entry.body.target;
@@ -222,7 +247,9 @@ export default function Karte({ chart, selected, onSelect }: Props) {
 
         const draw = () => {
             const ratio = window.devicePixelRatio || 1;
-            shown = collect(scene, camera.view(), numbers, touch);
+            shown = collect(scene, camera.view(), numbers, touch).filter(
+                (entry) => !hiddenRef.current.has(entry.body.object.kind),
+            );
             renderer?.draw(
                 marksOf(shown, camera.scale, selectedRef.current, focused),
                 camera.width,
