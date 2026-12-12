@@ -12,6 +12,7 @@
 pub mod accounts;
 pub mod audit;
 pub mod clock;
+pub mod fleets;
 pub mod leader;
 pub mod map;
 pub mod notices;
@@ -478,7 +479,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             format!(
                 "{} gründet ein Reich auf {}",
                 round.name_of(*player),
-                world_name(round, *world)
+                describe_world(round, *world)
             ),
         ),
         EventKind::Raised {
@@ -493,7 +494,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
                 "{} baut {} auf {} aus (Stufe {level}) für {} Adamant und {} Psikristall",
                 round.name_of(*player),
                 facility.label(),
-                world_name(round, *world),
+                describe_world(round, *world),
                 price.adamant,
                 price.psikristall
             ),
@@ -508,7 +509,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             format!(
                 "{} baut auf {} eine {} für {} ({cost} Adamant)",
                 round.name_of(*player),
-                world_name(round, *world),
+                describe_world(round, *world),
                 good.workshop().unwrap_or_default(),
                 good.label()
             ),
@@ -518,7 +519,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             format!(
                 "{} baut auf {} die {} für {} ab",
                 round.name_of(*player),
-                world_name(round, *world),
+                describe_world(round, *world),
                 good.workshop().unwrap_or_default(),
                 good.label()
             ),
@@ -534,11 +535,14 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Fleet(done) => fleets::describe(round, done),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
 
-fn world_name(round: &Round, place: polis_core::Place) -> String {
+/// The name of a world, or its place.
+#[must_use]
+pub fn describe_world(round: &Round, place: polis_core::Place) -> String {
     round
         .world
         .universe
@@ -556,6 +560,7 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
+        EventKind::Fleet(done) => round.name_of(done.player()),
         _ => String::new(),
     }
 }

@@ -77,11 +77,17 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
-                let command = strategy.decide(&mut random);
-                let Command::Act(act) = &command else { continue };
+                let mut command = strategy.decide(&mut random);
+                if command.system() == Some(System::Fleets) {
+                    match crate::fleets::decide(&world, &settings, moment, player, &mut random) {
+                        Some(fleet) => command = fleet,
+                        None => continue,
+                    }
+                }
+                let Some(system) = command.system() else { continue };
                 match world.apply(&settings, moment, &command) {
                     Ok(events) => {
-                        *record.accepted.entry(act.system).or_default() += 1;
+                        *record.accepted.entry(system).or_default() += 1;
                         record.events.extend(events);
                     }
                     Err(Refusal::NotBuilt(system)) => *record.not_built.entry(system).or_default() += 1,
@@ -125,10 +131,13 @@ mod tests {
     fn every_command_is_counted() {
         let log = play(&SPEC, 1);
         let total: u64 = log.accepted.values().chain(log.not_built.values()).sum();
-        assert_eq!(total, 10 * 2 * 30);
+        assert!(total <= 10 * 2 * 30, "a command the rules refuse is not counted");
+        assert!(total > 10 * 30);
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
-        assert_eq!(log.accepted, BTreeMap::new());
+        assert_eq!(log.accepted.keys().collect::<Vec<_>>(), vec![&System::Fleets]);
+        assert!(log.accepted[&System::Fleets] > 0);
+        assert!(!log.not_built.contains_key(&System::Fleets));
     }
 
     #[test]

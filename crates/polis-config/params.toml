@@ -820,3 +820,914 @@ min = 1
 max = 50
 default = 4
 live = true
+
+# ---- Fleets, battle and ship building (B2, okf/features/fleets-battle.md) ----
+
+[fleets.interceptor_size]
+label = "Abfangjäger: Größe (Faktor der Teile)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 1
+live = true
+
+[fleets.interceptor_structure]
+label = "Abfangjäger: Rumpf (Treffer bis zur Zerstörung)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 10000000
+default = 400
+live = true
+
+[fleets.interceptor_cost]
+label = "Abfangjäger: Preis des Rumpfs (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 900
+live = true
+
+[fleets.interceptor_slots]
+label = "Abfangjäger: Aufnahmen für Teile"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 4
+live = true
+
+[fleets.interceptor_speed]
+label = "Abfangjäger: Tempo des Rumpfs (Karteneinheiten je Stunde)"
+system = "fleets"
+unit = "map"
+min = 1
+max = 1000000
+default = 1500
+live = true
+
+[fleets.interceptor_build_ms]
+label = "Abfangjäger: Bauzeit je Schiff (ms)"
+system = "fleets"
+unit = "ms"
+min = 1000
+max = 2592000000
+default = 60000
+live = true
+
+[fleets.frigate_size]
+label = "Fregatte: Größe (Faktor der Teile)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 4
+live = true
+
+[fleets.frigate_structure]
+label = "Fregatte: Rumpf (Treffer bis zur Zerstörung)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 10000000
+default = 2700
+live = true
+
+[fleets.frigate_cost]
+label = "Fregatte: Preis des Rumpfs (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 9000
+live = true
+
+[fleets.frigate_slots]
+label = "Fregatte: Aufnahmen für Teile"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 6
+live = true
+
+[fleets.frigate_speed]
+label = "Fregatte: Tempo des Rumpfs (Karteneinheiten je Stunde)"
+system = "fleets"
+unit = "map"
+min = 1
+max = 1000000
+default = 1000
+live = true
+
+[fleets.frigate_build_ms]
+label = "Fregatte: Bauzeit je Schiff (ms)"
+system = "fleets"
+unit = "ms"
+min = 1000
+max = 2592000000
+default = 300000
+live = true
+
+[fleets.hunter_size]
+label = "Jagdkreuzer: Größe (Faktor der Teile)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 9
+live = true
+
+[fleets.hunter_structure]
+label = "Jagdkreuzer: Rumpf (Treffer bis zur Zerstörung)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 10000000
+default = 7000
+live = true
+
+[fleets.hunter_cost]
+label = "Jagdkreuzer: Preis des Rumpfs (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 26000
+live = true
+
+[fleets.hunter_slots]
+label = "Jagdkreuzer: Aufnahmen für Teile"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 8
+live = true
+
+[fleets.hunter_speed]
+label = "Jagdkreuzer: Tempo des Rumpfs (Karteneinheiten je Stunde)"
+system = "fleets"
+unit = "map"
+min = 1
+max = 1000000
+default = 1200
+live = true
+
+[fleets.hunter_build_ms]
+label = "Jagdkreuzer: Bauzeit je Schiff (ms)"
+system = "fleets"
+unit = "ms"
+min = 1000
+max = 2592000000
+default = 900000
+live = true
+
+[fleets.cathedral_size]
+label = "Kathedralschiff: Größe (Faktor der Teile)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 14
+live = true
+
+[fleets.cathedral_structure]
+label = "Kathedralschiff: Rumpf (Treffer bis zur Zerstörung)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 10000000
+default = 6000
+live = true
+
+[fleets.cathedral_cost]
+label = "Kathedralschiff: Preis des Rumpfs (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 60000
+live = true
+
+[fleets.cathedral_slots]
+label = "Kathedralschiff: Aufnahmen für Teile"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 10
+live = true
+
+[fleets.cathedral_speed]
+label = "Kathedralschiff: Tempo des Rumpfs (Karteneinheiten je Stunde)"
+system = "fleets"
+unit = "map"
+min = 1
+max = 1000000
+default = 600
+live = true
+
+[fleets.cathedral_build_ms]
+label = "Kathedralschiff: Bauzeit je Schiff (ms)"
+system = "fleets"
+unit = "ms"
+min = 1000
+max = 2592000000
+default = 1800000
+live = true
+
+[fleets.mothership_size]
+label = "Mutterschiff: Größe (Faktor der Teile)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 20
+live = true
+
+[fleets.mothership_structure]
+label = "Mutterschiff: Rumpf (Treffer bis zur Zerstörung)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 10000000
+default = 40000
+live = true
+
+[fleets.mothership_cost]
+label = "Mutterschiff: Preis des Rumpfs (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 240000
+live = true
+
+[fleets.mothership_slots]
+label = "Mutterschiff: Aufnahmen für Teile"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 12
+live = true
+
+[fleets.mothership_speed]
+label = "Mutterschiff: Tempo des Rumpfs (Karteneinheiten je Stunde)"
+system = "fleets"
+unit = "map"
+min = 1
+max = 1000000
+default = 200
+live = true
+
+[fleets.mothership_build_ms]
+label = "Mutterschiff: Bauzeit je Schiff (ms)"
+system = "fleets"
+unit = "ms"
+min = 1000
+max = 2592000000
+default = 14400000
+live = true
+
+[fleets.standard_interceptor_blaster]
+label = "Standardentwurf Abfangjäger: Blaster"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[fleets.standard_interceptor_drive]
+label = "Standardentwurf Abfangjäger: Triebwerke"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[fleets.standard_interceptor_wing]
+label = "Standardentwurf Abfangjäger: Flügel"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[fleets.standard_frigate_blaster]
+label = "Standardentwurf Fregatte: Blaster"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[fleets.standard_frigate_lance]
+label = "Standardentwurf Fregatte: Lichtlanzen"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[fleets.standard_frigate_drive]
+label = "Standardentwurf Fregatte: Triebwerke"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[fleets.standard_frigate_shield]
+label = "Standardentwurf Fregatte: Schildgeneratoren"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[fleets.standard_hunter_lance]
+label = "Standardentwurf Jagdkreuzer: Lichtlanzen"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[fleets.standard_hunter_blaster]
+label = "Standardentwurf Jagdkreuzer: Blaster"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[fleets.standard_hunter_drive]
+label = "Standardentwurf Jagdkreuzer: Triebwerke"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[fleets.standard_hunter_shield]
+label = "Standardentwurf Jagdkreuzer: Schildgeneratoren"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[fleets.standard_hunter_wing]
+label = "Standardentwurf Jagdkreuzer: Flügel"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[fleets.standard_cathedral_lance]
+label = "Standardentwurf Kathedralschiff: Lichtlanzen"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[fleets.standard_cathedral_rocket]
+label = "Standardentwurf Kathedralschiff: Raketenwerfer"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[fleets.standard_cathedral_flak]
+label = "Standardentwurf Kathedralschiff: Flak"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[fleets.standard_cathedral_drive]
+label = "Standardentwurf Kathedralschiff: Triebwerke"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[fleets.standard_cathedral_shield]
+label = "Standardentwurf Kathedralschiff: Schildgeneratoren"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[fleets.standard_mothership_drive]
+label = "Standardentwurf Mutterschiff: Triebwerke"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[fleets.standard_mothership_shield]
+label = "Standardentwurf Mutterschiff: Schildgeneratoren"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[fleets.standard_mothership_flak]
+label = "Standardentwurf Mutterschiff: Flak"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[fleets.blaster_damage]
+label = "Blaster: Schaden je Teil und Größe"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000
+default = 8
+live = true
+
+[fleets.lance_damage]
+label = "Lichtlanzen: Schaden je Teil und Größe"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000
+default = 40
+live = true
+
+[fleets.rocket_damage]
+label = "Raketenwerfer: Schaden je Teil und Größe"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000
+default = 22
+live = true
+
+[fleets.flak_damage]
+label = "Flak: Schaden je Teil und Größe"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000
+default = 3
+live = true
+
+[fleets.blaster_cost]
+label = "Blaster: Preis je Teil und Größe (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 10000000
+default = 300
+live = true
+
+[fleets.lance_cost]
+label = "Lichtlanzen: Preis je Teil und Größe (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 10000000
+default = 1800
+live = true
+
+[fleets.rocket_cost]
+label = "Raketenwerfer: Preis je Teil und Größe (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 10000000
+default = 900
+live = true
+
+[fleets.flak_cost]
+label = "Flak: Preis je Teil und Größe (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 10000000
+default = 500
+live = true
+
+[fleets.shield_cost]
+label = "Schildgeneratoren: Preis je Teil und Größe (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 10000000
+default = 1600
+live = true
+
+[fleets.armour_cost]
+label = "Panzerplatten: Preis je Teil und Größe (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 10000000
+default = 700
+live = true
+
+[fleets.drive_cost]
+label = "Triebwerke: Preis je Teil und Größe (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 10000000
+default = 1200
+live = true
+
+[fleets.wing_cost]
+label = "Flügel: Preis je Teil und Größe (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 10000000
+default = 500
+live = true
+
+[fleets.shield_value]
+label = "Schildgenerator: Schild je Teil und Größe"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000000
+default = 100
+live = true
+
+[fleets.armour_value]
+label = "Panzerplatte: Rumpf je Teil und Größe"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000000
+default = 120
+live = true
+
+[fleets.drive_boost]
+label = "Triebwerk: Tempo je Teil (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 10000
+default = 150
+live = true
+
+[fleets.wing_boost]
+label = "Flügel: Tempo je Teil (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 10000
+default = 80
+live = true
+
+[fleets.overload_drag]
+label = "Jedes Teil über den Aufnahmen kostet Tempo (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 60
+live = true
+
+[fleets.speed_floor]
+label = "Tempo sinkt nie unter diesen Anteil (‰)"
+system = "fleets"
+unit = "permille"
+min = 1
+max = 1000
+default = 200
+live = true
+
+[fleets.psikristall_share]
+label = "Psikristall eines Schiffs als Anteil des Adamants (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 10000
+default = 300
+live = true
+
+[fleets.design_cost]
+label = "Entwicklung eines Entwurfs: Grundpreis (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 2000
+live = true
+
+[fleets.design_cost_change]
+label = "Entwicklung: Adamant je geändertem Teil"
+system = "fleets"
+unit = "count"
+min = 0
+max = 10000000
+default = 150
+live = true
+
+[fleets.design_ms]
+label = "Entwicklung: Grunddauer (ms)"
+system = "fleets"
+unit = "ms"
+min = 0
+max = 2592000000
+default = 3600000
+live = true
+
+[fleets.design_ms_change]
+label = "Entwicklung: Dauer je geändertem Teil (ms)"
+system = "fleets"
+unit = "ms"
+min = 0
+max = 86400000
+default = 600000
+live = true
+
+[fleets.design_name_max_chars]
+label = "Längster Name eines Entwurfs (Zeichen)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 200
+default = 40
+live = true
+
+[fleets.design_parts_max]
+label = "Höchstzahl Teile eines Entwurfs"
+system = "fleets"
+unit = "count"
+min = 1
+max = 10000
+default = 60
+live = true
+
+[fleets.order_max_ships]
+label = "Höchstzahl Schiffe eines Bauauftrags"
+system = "fleets"
+unit = "count"
+min = 1
+max = 1000000
+default = 1000
+live = true
+
+[fleets.speed_span_ms]
+label = "Spanne, auf die sich das Tempo bezieht (ms, eine Stunde)"
+system = "fleets"
+unit = "ms"
+min = 1000
+max = 86400000
+default = 3600000
+live = true
+
+[fleets.fuel_rate]
+label = "Promethium je Größe eines Schiffs und 1.000 Karteneinheiten"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000
+default = 10
+live = true
+
+[fleets.flight_min_ms]
+label = "Kürzester Flug, auch im selben System (ms)"
+system = "fleets"
+unit = "ms"
+min = 0
+max = 86400000
+default = 600000
+live = true
+
+[fleets.supply_range]
+label = "Nachschub reicht so weit um eigene Welten (Karteneinheiten)"
+system = "fleets"
+unit = "map"
+min = 0
+max = 10000000
+default = 3000
+live = true
+
+[fleets.unsupplied_fuel]
+label = "Treibstoff ohne Nachschub (‰ des normalen)"
+system = "fleets"
+unit = "permille"
+min = 1000
+max = 10000
+default = 1500
+live = true
+
+[fleets.battle_round_ms]
+label = "Dauer einer Schlachtrunde (ms)"
+system = "fleets"
+unit = "ms"
+min = 1000
+max = 86400000
+default = 3600000
+live = true
+
+[fleets.battle_rounds]
+label = "Runden einer Schlacht, wenn der Angreifer nichts anderes wählt"
+system = "fleets"
+unit = "count"
+min = 1
+max = 1000
+default = 6
+live = true
+
+[fleets.battle_rounds_max]
+label = "Höchstzahl Runden „auf Gedeih und Verderb“"
+system = "fleets"
+unit = "count"
+min = 1
+max = 1000
+default = 50
+live = true
+
+[fleets.retreat_cautious]
+label = "Doktrin vorsichtig: Rückzug ab Verlusten (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 300
+live = true
+
+[fleets.retreat_balanced]
+label = "Doktrin ausgewogen: Rückzug ab Verlusten (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[fleets.focus_bonus]
+label = "Zielvorrang: Mehrschaden auf die gewählte Klasse (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 10000
+default = 200
+live = true
+
+[fleets.plunder]
+label = "Beute eines Siegs: Anteil des Rohstofflagers (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 300
+live = true
+
+[fleets.loyalty_max]
+label = "Höchste Treue eines Kommandeurs"
+system = "fleets"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[fleets.loyalty_base]
+label = "Treue eines Kommandeurs ohne Vorgeschichte"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[fleets.loyalty_weight]
+label = "Treue je Gewicht einer Tatsache"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[fleets.renown_battle]
+label = "Ruhm eines Kommandeurs je Schlacht"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000
+default = 45
+live = true
+
+[fleets.ring_lances]
+label = "Lichtlanzen je Stufe des Verteidigungsrings"
+system = "fleets"
+unit = "count"
+min = 1
+max = 1000
+default = 4
+live = true
+
+[fleets.ring_lance_damage]
+label = "Schaden einer Lichtlanze des Rings je Runde"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000000
+default = 400
+live = true
+
+[fleets.ring_lance_structure]
+label = "Rumpf einer Lichtlanze des Rings"
+system = "fleets"
+unit = "count"
+min = 1
+max = 10000000
+default = 3000
+live = true
+
+[fleets.ring_levels]
+label = "Höchste Stufe des Verteidigungsrings"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 10
+live = true
+
+[fleets.ring_cost]
+label = "Verteidigungsring: Adamant der ersten Stufe"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 8000
+live = true
+
+[fleets.ring_cost_growth]
+label = "Verteidigungsring: Preis je weiterer Stufe (‰ mehr)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 10000
+default = 500
+live = true
+
+[fleets.ring_build_ms]
+label = "Verteidigungsring: Bauzeit je Stufe (ms)"
+system = "fleets"
+unit = "ms"
+min = 0
+max = 2592000000
+default = 7200000
+live = true
+
+[fleets.targets_rows]
+label = "Zeilen im Fenster Ziele"
+system = "fleets"
+unit = "count"
+min = 1
+max = 10000
+default = 50
+live = true
+
+[fleets.reports_kept]
+label = "Kampfberichte, die ein Reich behält"
+system = "fleets"
+unit = "count"
+min = 1
+max = 1000
+default = 20
+live = true

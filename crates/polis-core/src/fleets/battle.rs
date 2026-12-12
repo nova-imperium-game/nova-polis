@@ -1,0 +1,265 @@
+//! One round of a battle (ideas sections 9, 14 and 17): both sides fire at
+//! once; the shields of a group take the first hits of the round, then the
+//! structure; damage that does not destroy a ship stays on its group as wear.
+//! The target priority of a side sends its fire to one class first, with a
+//! bonus when that class is on the field.
+
+use std::collections::BTreeMap;
+
+use crate::universe::PER_MILLE;
+
+/// The class of a target, for the priority of the fire.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Class {
+    /// Interceptors, frigates and hunters.
+    Small,
+    /// Capital ships.
+    Large,
+    /// The lances of a defence ring.
+    Tower,
+}
+
+/// What a side fires at first („Zielvorrang“).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Focus {
+    /// „Jäger zuerst“.
+    #[default]
+    Small,
+    /// „Große zuerst“.
+    Large,
+    /// „Türme zuerst“.
+    Towers,
+}
+
+impl Focus {
+    /// Every priority.
+    pub const ALL: &[Focus] = &[Focus::Small, Focus::Large, Focus::Towers];
+
+    /// The class it favours.
+    #[must_use]
+    pub fn class(self) -> Class {
+        match self {
+            Focus::Small => Class::Small,
+            Focus::Large => Class::Large,
+            Focus::Towers => Class::Tower,
+        }
+    }
+
+    /// The German name.
+    #[must_use]
+    pub fn label(self) -> &'static str {
+        match self {
+            Focus::Small => "Jäger zuerst",
+            Focus::Large => "Große zuerst",
+            Focus::Towers => "Türme zuerst",
+        }
+    }
+
+    /// What it does.
+    #[must_use]
+    pub fn meaning(self) -> &'static str {
+        match self {
+            Focus::Small => "nimmt dem Gegner die Abfangjäger",
+            Focus::Large => "Feuer auf die Großkampfschiffe",
+            Focus::Towers => "bricht den Verteidigungsring",
+        }
+    }
+
+    /// The code used in actions.
+    #[must_use]
+    pub fn code(self) -> &'static str {
+        match self {
+            Focus::Small => "jaeger",
+            Focus::Large => "gross",
+            Focus::Towers => "turm",
+        }
+    }
+
+    /// The priority of a code.
+    #[must_use]
+    pub fn from_code(code: &str) -> Option<Self> {
+        Focus::ALL.iter().copied().find(|focus| focus.code() == code)
+    }
+}
+
+/// A group of equal targets on the field.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Group {
+    /// A key that stays the same between rounds, for the wear.
+    pub key: String,
+    /// The class.
+    pub class: Class,
+    /// How many are left.
+    pub count: i64,
+    /// Damage of one per round.
+    pub attack: i64,
+    /// Shield of one, renewed every round.
+    pub shield: i64,
+    /// Structure of one.
+    pub structure: i64,
+}
+
+/// The damage `groups` fire in one round.
+#[must_use]
+pub fn firepower(groups: &[Group]) -> i64 {
+    groups
+        .iter()
+        .map(|group| group.count.saturating_mul(group.attack))
+        .fold(0, i64::saturating_add)
+}
+
+/// Fires `damage` at `targets` with the priority `focus` and the bonus
+/// `bonus` (‰) when the favoured class is there. Returns the losses per key;
+/// the wear of the groups is kept in `wear`.
+pub fn fire(
+    damage: i64,
+    focus: Focus,
+    bonus: i64,
+    targets: &mut [Group],
+    wear: &mut BTreeMap<String, i64>,
+) -> BTreeMap<String, i64> {
+    let favoured = focus.class();
+    let present = targets.iter().any(|group| group.class == favoured && group.count > 0);
+    let mut left = if present {
+        damage.saturating_mul(PER_MILLE + bonus) / PER_MILLE
+    } else {
+        damage
+    };
+    let mut order: Vec<usize> = (0..targets.len()).collect();
+    order.sort_by_key(|index| (targets[*index].class != favoured, targets[*index].class));
+    let mut losses = BTreeMap::new();
+    for index in order {
+        let group = &mut targets[index];
+        if left <= 0 {
+            break;
+        }
+        if group.count <= 0 {
+            continue;
+        }
+        let shields = group.count.saturating_mul(group.shield);
+        let through = left - shields;
+        left = 0;
+        if through <= 0 {
+            continue;
+        }
+        let structure = group.structure.max(1);
+        let worn = wear.get(&group.key).copied().unwrap_or_default();
+        let pool = worn.saturating_add(through);
+        let lost = (pool / structure).min(group.count);
+        let spent = lost.saturating_mul(structure);
+        group.count -= lost;
+        if group.count > 0 {
+            wear.insert(group.key.clone(), pool - spent);
+        } else {
+            wear.remove(&group.key);
+            left = pool - spent;
+        }
+        if lost > 0 {
+            losses.insert(group.key.clone(), lost);
+        }
+    }
+    losses
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn group(key: &str, class: Class, count: i64, shield: i64, structure: i64) -> Group {
+        Group {
+            key: key.to_owned(),
+            class,
+            count,
+            attack: 10,
+            shield,
+            structure,
+        }
+    }
+
+    #[test]
+    fn codes_and_texts() {
+        for focus in Focus::ALL {
+            assert_eq!(Focus::from_code(focus.code()), Some(*focus));
+            assert_ne!(focus.label(), "");
+            assert_ne!(focus.meaning(), "");
+        }
+        assert_eq!(Focus::from_code("x"), None);
+        assert_eq!(Focus::Towers.class(), Class::Tower);
+        assert_eq!(Focus::Large.class(), Class::Large);
+        assert_eq!(Focus::Small.class(), Class::Small);
+    }
+
+    #[test]
+    fn firepower_sums_every_group() {
+        let groups = [group("a", Class::Small, 3, 0, 1), group("b", Class::Large, 2, 0, 1)];
+        assert_eq!(firepower(&groups), 50);
+        assert_eq!(firepower(&[]), 0);
+    }
+
+    #[test]
+    fn shields_take_the_first_hits_then_structure_then_wear() {
+        let mut wear = BTreeMap::new();
+        let mut targets = [group("a", Class::Small, 3, 10, 100)];
+        // 30 shield, 250 through: 2 lost, 50 wear
+        let losses = fire(280, Focus::Large, 0, &mut targets, &mut wear);
+        assert_eq!(losses, BTreeMap::from([("a".to_owned(), 2)]));
+        assert_eq!(targets[0].count, 1);
+        assert_eq!(wear["a"], 50);
+        // next round: 10 shield, 50 through, 50 + 50 = 100: the last one goes
+        let losses = fire(60, Focus::Large, 0, &mut targets, &mut wear);
+        assert_eq!(losses["a"], 1);
+        assert_eq!(targets[0].count, 0);
+        assert_eq!(wear.len(), 0);
+        assert_eq!(fire(500, Focus::Small, 0, &mut targets, &mut wear).len(), 0);
+    }
+
+    #[test]
+    fn a_shield_alone_holds_a_weak_fire() {
+        let mut wear = BTreeMap::new();
+        let mut targets = [group("a", Class::Small, 2, 50, 100)];
+        assert_eq!(fire(100, Focus::Small, 0, &mut targets, &mut wear).len(), 0);
+        assert_eq!(targets[0].count, 2);
+        assert_eq!(wear.len(), 0);
+    }
+
+    #[test]
+    fn the_priority_goes_first_and_gets_its_bonus() {
+        let mut wear = BTreeMap::new();
+        let mut targets = [
+            group("small", Class::Small, 10, 0, 100),
+            group("tower", Class::Tower, 2, 0, 100),
+            group("large", Class::Large, 2, 0, 100),
+        ];
+        // 300 * 1.5 = 450: both large ones, then 250 on the small ones
+        let losses = fire(300, Focus::Large, 500, &mut targets, &mut wear);
+        assert_eq!(losses["large"], 2);
+        assert_eq!(losses["small"], 2);
+        assert!(!losses.contains_key("tower"));
+        assert_eq!(wear["small"], 50);
+        // no large one left: no bonus, small before tower
+        let losses = fire(1200, Focus::Large, 500, &mut targets, &mut wear);
+        assert_eq!(losses["small"], 8);
+        assert_eq!(losses["tower"], 2);
+        assert_eq!(targets.iter().map(|group| group.count).sum::<i64>(), 0);
+    }
+
+    #[test]
+    fn a_lost_group_hands_the_rest_on() {
+        let mut wear = BTreeMap::from([("a".to_owned(), 60)]);
+        let mut targets = [group("a", Class::Small, 1, 0, 100), group("b", Class::Small, 5, 0, 100)];
+        let losses = fire(240, Focus::Small, 0, &mut targets, &mut wear);
+        assert_eq!(losses["a"], 1);
+        assert_eq!(losses["b"], 2);
+        assert_eq!(wear["b"], 0);
+        assert!(!wear.contains_key("a"));
+    }
+
+    #[test]
+    fn a_target_without_structure_counts_as_one() {
+        let mut wear = BTreeMap::new();
+        let mut targets = [group("a", Class::Small, 3, 0, 0)];
+        assert_eq!(fire(2, Focus::Small, 0, &mut targets, &mut wear)["a"], 2);
+    }
+}
