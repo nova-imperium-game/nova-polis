@@ -1,6 +1,6 @@
 //! The first vertical slice over HTTP: seed, login link, joining, the home
-#![allow(clippy::expect_used, reason = "a test helper fails loudly")]
 //! world, the admin panel (numbers, log, players, clock) and its guards.
+#![allow(clippy::expect_used, reason = "a test helper fails loudly")]
 
 use app::models::User;
 use laravel::testing::prelude::*;
