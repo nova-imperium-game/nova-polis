@@ -820,3 +820,672 @@ min = 1
 max = 50
 default = 4
 live = true
+
+# Houses, succession and influence (B5, okf/features/houses-succession.md,
+# okf/features/influence.md). All [V] guesses until the simulation measures them.
+
+[houses.standing_veyr]
+label = "Ansehen von Haus Veyr bei der ersten Begegnung"
+system = "houses"
+unit = "count"
+min = 0
+max = 100
+default = 38
+live = true
+
+[houses.standing_askar]
+label = "Ansehen der Glutsippe Askar bei der ersten Begegnung"
+system = "houses"
+unit = "count"
+min = 0
+max = 100
+default = 56
+live = true
+
+[houses.standing_thal]
+label = "Ansehen des Hains von Thal bei der ersten Begegnung"
+system = "houses"
+unit = "count"
+min = 0
+max = 100
+default = 55
+live = true
+
+[houses.standing_nekh]
+label = "Ansehen der Dynastie Nekh-Amun bei der ersten Begegnung"
+system = "houses"
+unit = "count"
+min = 0
+max = 100
+default = 22
+live = true
+
+[houses.standing_skarr]
+label = "Ansehen der Brutmutter Skarr bei der ersten Begegnung"
+system = "houses"
+unit = "count"
+min = 0
+max = 100
+default = 12
+live = true
+
+[houses.standing_max]
+label = "Höchstes Ansehen bei einem Haus"
+system = "houses"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[houses.ruler_years_start]
+label = "Alter des ersten Herrschers eines Reiches (Jahre)"
+system = "houses"
+unit = "count"
+min = 1
+max = 200
+default = 52
+live = true
+
+[houses.daughter_years]
+label = "Alter der Tochter bei der Krönung des Herrschers (Jahre)"
+system = "houses"
+unit = "count"
+min = 0
+max = 200
+default = 14
+live = true
+
+[houses.nephew_years]
+label = "Alter des Neffen bei der Krönung des Herrschers (Jahre)"
+system = "houses"
+unit = "count"
+min = 0
+max = 200
+default = 31
+live = true
+
+[houses.year_ms]
+label = "Ein Lebensjahr in Spielzeit (ms)"
+system = "houses"
+unit = "ms"
+min = 60000
+max = 31536000000
+default = 86400000
+live = true
+
+[houses.lifespan_years]
+label = "Lebenserwartung eines Herrschers (Jahre)"
+system = "houses"
+unit = "count"
+min = 1
+max = 300
+default = 74
+live = true
+
+[houses.majority_years]
+label = "Volljährigkeit eines Erben (Jahre); jünger: Regentschaft"
+system = "houses"
+unit = "count"
+min = 0
+max = 200
+default = 16
+live = true
+
+[houses.regency_ms]
+label = "Dauer einer Regentschaft (ms)"
+system = "houses"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 604800000
+live = true
+
+[houses.mood_loyal]
+label = "Stimmung, ab der eine Welt im Erbstreit beim Reich bleibt"
+system = "houses"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[houses.mood_follow_claimant]
+label = "Stimmung, unter der eine Welt dem Haus mit Anspruch folgt"
+system = "houses"
+unit = "count"
+min = 0
+max = 100
+default = 40
+live = true
+
+[houses.danger_open]
+label = "Erbstreit-Gefahr durch eine offene Thronfolge"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 30
+live = true
+
+[houses.danger_low_world]
+label = "Erbstreit-Gefahr je murrender Welt"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 14
+live = true
+
+[houses.danger_claim]
+label = "Erbstreit-Gefahr je Haus mit Anspruch, das dich nicht mag"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[houses.danger_vassal]
+label = "Erbstreit-Gefahr je Vasall, der am Eid zweifelt"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[houses.danger_max]
+label = "Höchste Erbstreit-Gefahr"
+system = "houses"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[houses.danger_talk]
+label = "Erbstreit-Gefahr, ab der geredet wird"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 25
+live = true
+
+[houses.danger_split]
+label = "Erbstreit-Gefahr, ab der sich das Reich beim Tod spaltet"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 50
+live = true
+
+[houses.claim_below]
+label = "Ansehen, unter dem ein Haus seinen Anspruch erhebt"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 45
+live = true
+
+[houses.vassal_doubt_below]
+label = "Ansehen, unter dem ein Vasall am Eid zweifelt"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 35
+live = true
+
+[houses.meet_first_ms]
+label = "Erstes fremdes Haus zeigt sich nach (ms seit Gründung)"
+system = "houses"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 172800000
+live = true
+
+[houses.meet_every_ms]
+label = "Jedes weitere Haus zeigt sich nach (ms)"
+system = "houses"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 259200000
+live = true
+
+[houses.plea_every_ms]
+label = "Ein Haus schickt von sich aus Gesandte alle (ms)"
+system = "houses"
+unit = "ms"
+min = 60000
+max = 31536000000
+default = 172800000
+live = true
+
+[houses.plea_deadline_ms]
+label = "Gesandte warten auf Antwort (ms)"
+system = "houses"
+unit = "ms"
+min = 60000
+max = 31536000000
+default = 43200000
+live = true
+
+[houses.plea_lapse_loss]
+label = "Ansehen, das ein Haus verliert, wenn Gesandte unbeantwortet abziehen"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 14
+live = true
+
+[houses.plea_yes_gain]
+label = "Ansehen für eine Zusage an Gesandte"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 16
+live = true
+
+[houses.plea_no_loss]
+label = "Ansehen, das eine Absage an Gesandte kostet"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 12
+live = true
+
+[houses.tribute_every_ms]
+label = "Ein Vasall zahlt Abgabe alle (ms)"
+system = "houses"
+unit = "ms"
+min = 60000
+max = 31536000000
+default = 604800000
+live = true
+
+[houses.tribute_adamant]
+label = "Abgabe eines Vasallen (Adamant)"
+system = "houses"
+unit = "count"
+min = 0
+max = 100000000
+default = 9000
+live = true
+
+[houses.levy_permille]
+label = "Mehr Abgabe nach „Die Abgabe erhöhen“ (‰)"
+system = "houses"
+unit = "permille"
+min = 0
+max = 10000
+default = 500
+live = true
+
+[houses.greet_gain]
+label = "Ansehen für Gesandte empfangen"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 12
+live = true
+
+[houses.rebuff_loss]
+label = "Ansehen, das Gesandte vor dem Tor zu lassen kostet"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 18
+live = true
+
+[houses.rebuff_others_loss]
+label = "Ansehen bei allen anderen Häusern, wenn du Gesandte abweist"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 4
+live = true
+
+[houses.fief_min_standing]
+label = "Ansehen, ab dem ein Haus das Lehen annimmt"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 48
+live = true
+
+[houses.fief_gain]
+label = "Ansehen, wenn ein Haus das Lehen annimmt"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 6
+live = true
+
+[houses.fief_refused_loss]
+label = "Ansehen, das ein abgelehntes Lehen kostet"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 6
+live = true
+
+[houses.marriage_min_standing]
+label = "Ansehen, ab dem eine Ehe ein Bündnis wird"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 30
+live = true
+
+[houses.marriage_gain]
+label = "Ansehen durch eine Ehe"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 18
+live = true
+
+[houses.tribute_demand_adamant]
+label = "Einmaliger Tribut eines Gegenspielers (Adamant)"
+system = "houses"
+unit = "count"
+min = 0
+max = 100000000
+default = 40000
+live = true
+
+[houses.tribute_demand_loss]
+label = "Ansehen, das ein geforderter Tribut kostet"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 22
+live = true
+
+[houses.grant_gain]
+label = "Ansehen für einen gewährten Wunsch"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 24
+live = true
+
+[houses.seat_gain]
+label = "Ansehen für einen Sitz im Rat"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 18
+live = true
+
+[houses.levy_loss]
+label = "Ansehen, das eine erhöhte Abgabe kostet"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 24
+live = true
+
+[houses.release_gain]
+label = "Ansehen, wenn ein Vasall aus dem Eid entlassen wird"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[houses.pact_gain]
+label = "Ansehen durch einen Handelspakt"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 12
+live = true
+
+[houses.will_passed_loss]
+label = "Ansehen, das ein Testament bei Häusern mit Anspruch kostet"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 8
+live = true
+
+[houses.contract_gain]
+label = "Ansehen durch einen Erbvertrag"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 15
+live = true
+
+[houses.force_adamant]
+label = "Kosten, abgefallene Welten mit der Flotte zurückzuholen (Adamant)"
+system = "houses"
+unit = "count"
+min = 0
+max = 100000000
+default = 50000
+live = true
+
+[houses.force_loss]
+label = "Ansehen bei allen Häusern, wenn du Welten mit Gewalt zurückholst"
+system = "houses"
+unit = "count"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[houses.voice_weight]
+label = "Stimmung, die „Den Bürgern Mitsprache geben“ jeder zurückgekehrten Welt bringt"
+system = "houses"
+unit = "count"
+min = 0
+max = 100
+default = 12
+live = true
+
+[influence.source]
+label = "Einfluss im Heimatsystem (Punkte, zugleich 100 %)"
+system = "influence"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[influence.loss_jump]
+label = "Einflussverlust je Sprung"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 28
+live = true
+
+[influence.loss_plundered]
+label = "Einflussverlust über eine geplünderte Route ohne Geleit"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 45
+live = true
+
+[influence.loss_ally]
+label = "Einflussverlust über den Korridor eines Verbündeten"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 18
+live = true
+
+[influence.loss_stream]
+label = "Einflussverlust durch den Strom in eine andere Galaxie"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 60
+live = true
+
+[influence.loss_choir]
+label = "Einflussverlust auf dem Sprung zu einem Astropathenchor"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 8
+live = true
+
+[influence.loss_relay]
+label = "Einflussverlust auf dem Sprung zu einem Relais"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 16
+live = true
+
+[influence.loss_navigators]
+label = "Einflussverlust auf dem Sprung zu einem Navigatorhaus"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 16
+live = true
+
+[influence.choir_psikristall]
+label = "Astropathenchor: Psikristall"
+system = "influence"
+unit = "count"
+min = 0
+max = 100000000
+default = 60000
+live = true
+
+[influence.relay_adamant]
+label = "Relais: Adamant"
+system = "influence"
+unit = "count"
+min = 0
+max = 100000000
+default = 40000
+live = true
+
+[influence.navigators_adamant]
+label = "Navigatorhaus: Adamant"
+system = "influence"
+unit = "count"
+min = 0
+max = 100000000
+default = 30000
+live = true
+
+[influence.navigators_promethium]
+label = "Navigatorhaus: Promethium"
+system = "influence"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[influence.control]
+label = "Anteil für Kontrolle (Steuern, Bauen) in %"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 50
+live = true
+
+[influence.say]
+label = "Anteil für Mitsprache (Handelsrechte, Spione, Leuchtfeuer) in %"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 25
+live = true
+
+[influence.presence]
+label = "Anteil für Präsenz in %"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[influence.contested]
+label = "Anteil, ab dem zwei Mächte ein System umstritten machen, in %"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 40
+live = true
+
+[influence.speed_permille_of_share]
+label = "Flotten fliegen schneller um diesen Teil des eigenen Anteils (‰)"
+system = "influence"
+unit = "permille"
+min = 0
+max = 1000
+default = 150
+live = true
+
+[influence.navigators_speed_permille]
+label = "Zusätzlich schneller bei eigenem Navigatorhaus (‰)"
+system = "influence"
+unit = "permille"
+min = 0
+max = 1000
+default = 50
+live = true
+
+[influence.corridor_adamant]
+label = "Warp-Route vermessen: Adamant"
+system = "influence"
+unit = "count"
+min = 0
+max = 100000000
+default = 10000
+live = true
+
+[influence.contested_weight]
+label = "Stimmung, die ein umstrittenes System jeder eigenen Welt dort kostet"
+system = "influence"
+unit = "count"
+min = 0
+max = 100
+default = 6
+live = true

@@ -11,7 +11,6 @@ e2e:scenarios.spec.ts: Szenario boerse: An der Börse tauschen
 e2e:scenarios.spec.ts: Szenario dyson-freigabe: Energie des Dyson-Schwarms freigeben
 e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
 e2e:scenarios.spec.ts: Szenario einfluss-system: Einfluss eines Systems von der Karte aus
-e2e:scenarios.spec.ts: Szenario einfluss-umstritten: Umstrittenes System entscheiden
 e2e:scenarios.spec.ts: Szenario erbstreit: Erbstreit droht
 e2e:scenarios.spec.ts: Szenario erkunden: System im Nebel erkunden
 e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt
@@ -25,7 +24,6 @@ e2e:scenarios.spec.ts: Szenario gilde-mission: Gildenmission: beitragen oder nic
 e2e:scenarios.spec.ts: Szenario gilde-regeln: Gildenleitung: Regeln und Folgen setzen
 e2e:scenarios.spec.ts: Szenario gildenabgabe: Gildenabgabe ist fällig: wie viel abführen
 e2e:scenarios.spec.ts: Szenario grenze-des-bekannten: An der Grenze des Bekannten: weiter sehen
-e2e:scenarios.spec.ts: Szenario haus-bittet: Glutsippe Askar bittet etwas
 e2e:scenarios.spec.ts: Szenario herrschersitz: Herrschersitz auf eine andere Welt verlegen
 e2e:scenarios.spec.ts: Szenario kartenfilter: Karte auf Handel umstellen
 e2e:scenarios.spec.ts: Szenario konvoi: Eigenen Flug prüfen oder zurückrufen
