@@ -1,4 +1,4 @@
-import { useForm, usePage } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { MapSlot } from '../map/MapSlot';
 import type { Chart } from '../map/scene';
@@ -119,6 +119,13 @@ export default function Spiel({ systems, round, player, home, feed, clock, notic
     const header = (
         <>
             <h1 className="text-3xl">Nova Polis</h1>
+            {round && (
+                <nav aria-label="Spiel">
+                    <Link href="/archiv" className="underline">
+                        Rundenarchiv
+                    </Link>
+                </nav>
+            )}
             <p>
                 Gebaut: {built} von {systems.length} Systemen.
             </p>

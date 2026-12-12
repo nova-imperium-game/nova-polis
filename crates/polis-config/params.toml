@@ -121,6 +121,15 @@ max = 500
 default = 20
 live = true
 
+[round.archive_rows]
+label = "Runden in der Liste von Archiv und Verwaltung"
+system = "round"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
 [round.name_max_chars]
 label = "Längster Name im Spiel (Zeichen)"
 system = "round"
