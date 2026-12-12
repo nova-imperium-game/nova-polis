@@ -516,6 +516,28 @@ fn years_between(settings: &Settings, from: GameMs, until: GameMs) -> i64 {
 pub struct Houses {
     /// The dynasty of every player.
     pub realms: BTreeMap<PlayerId, Realm>,
+    /// Until when nothing is due, so [`settle`] need not walk every realm.
+    #[serde(default)]
+    pub quiet: Quiet,
+}
+
+/// The game time before which no realm has anything due, for the number of
+/// players and the version of the settings it was found with. Commands find
+/// it the same way on every node, so it is stored with the world. Whoever
+/// edits realms outside the rules calls [`Quiet::forget`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Quiet(Option<(GameMs, usize, u64)>);
+
+impl Quiet {
+    /// Drops what was found: the next [`settle`] walks every realm again.
+    pub fn forget(&mut self) {
+        self.0 = None;
+    }
+
+    fn holds(self, until: GameMs, seats: usize, version: u64) -> bool {
+        self.0
+            .is_some_and(|(next, known, seen)| until < next && known == seats && seen == version)
+    }
 }
 
 impl Houses {
@@ -931,23 +953,29 @@ pub fn world_name(world: &World, place: Place) -> String {
 /// envoys come and leave, vassals pay, rulers die and regencies end. Returns
 /// the events with the game time each one took effect, in order.
 pub fn settle(world: &mut World, settings: &Settings, until: GameMs) -> Vec<(GameMs, EventKind)> {
+    let count = world.players.len();
+    if world.houses.quiet.holds(until, count, settings.version()) {
+        return Vec::new();
+    }
     let seats: Vec<(PlayerId, GameMs)> = world
         .players
         .iter()
         .map(|(seat, player)| (*seat, player.joined))
         .collect();
     let mut happened = Vec::new();
+    let mut next = GameMs(i64::MAX);
     for (seat, joined) in seats {
         world
             .houses
             .realms
             .entry(seat)
             .or_insert_with(|| Realm::founded(settings, joined, seat));
-        meet(world, settings, seat, until, &mut happened);
-        envoys(world, settings, seat, until, &mut happened);
-        tribute(world, settings, seat, until, &mut happened);
-        reign(world, settings, seat, until, &mut happened);
+        meet(world, settings, seat, until, &mut happened, &mut next);
+        envoys(world, settings, seat, until, &mut happened, &mut next);
+        tribute(world, settings, seat, until, &mut happened, &mut next);
+        reign(world, settings, seat, until, &mut happened, &mut next);
     }
+    world.houses.quiet = Quiet(Some((next, count, settings.version())));
     happened.sort_by_key(|(moment, _)| *moment);
     happened
 }
@@ -962,11 +990,13 @@ fn meet(
     seat: PlayerId,
     until: GameMs,
     happened: &mut Vec<(GameMs, EventKind)>,
+    next: &mut GameMs,
 ) {
-    let newest = own_worlds(world, seat)
-        .into_iter()
-        .filter(|place| Some(*place) != capital(world, seat))
-        .max();
+    // Scanning the planets is costly with many players: only when a claiming
+    // house actually appears now.
+    let home = capital(world, seat);
+    let universe = &world.universe;
+    let mut newest: Option<Option<Place>> = None;
     let Some(realm) = world.houses.realms.get_mut(&seat) else {
         return;
     };
@@ -985,6 +1015,7 @@ fn meet(
                 .saturating_add(every.saturating_mul(order)),
         );
         if appears > until {
+            *next = (*next).min(appears);
             break;
         }
         realm.houses.insert(
@@ -994,7 +1025,17 @@ fn meet(
                 greeted: false,
                 stance: house.first_stance(),
                 standing: settings.value(house.start_standing(), appears),
-                claim: if house.claims() { newest } else { None },
+                claim: if house.claims() {
+                    *newest.get_or_insert_with(|| {
+                        universe
+                            .worlds_of(seat)
+                            .map(|(place, _)| *place)
+                            .filter(|place| Some(*place) != home)
+                            .max()
+                    })
+                } else {
+                    None
+                },
                 plea: None,
                 last_plea: appears,
                 last_tribute: appears,
@@ -1018,6 +1059,7 @@ fn envoys(
     seat: PlayerId,
     until: GameMs,
     happened: &mut Vec<(GameMs, EventKind)>,
+    next: &mut GameMs,
 ) {
     let Some(realm) = world.houses.realms.get_mut(&seat) else {
         return;
@@ -1029,6 +1071,7 @@ fn envoys(
         loop {
             if let Some(plea) = relation.plea {
                 if plea.deadline > until {
+                    *next = (*next).min(plea.deadline);
                     break;
                 }
                 relation.plea = None;
@@ -1054,6 +1097,7 @@ fn envoys(
                     .saturating_add(settings.value(Param::HousesPleaEveryMs, relation.last_plea)),
             );
             if asked > until {
+                *next = (*next).min(asked);
                 break;
             }
             let deadline = GameMs(
@@ -1084,6 +1128,7 @@ fn tribute(
     seat: PlayerId,
     until: GameMs,
     happened: &mut Vec<(GameMs, EventKind)>,
+    next: &mut GameMs,
 ) {
     let home = capital(world, seat);
     let Some(realm) = world.houses.realms.get_mut(&seat) else {
@@ -1099,6 +1144,7 @@ fn tribute(
                 .max(1);
             let payday = GameMs(relation.last_tribute.0.saturating_add(every));
             if payday > until {
+                *next = (*next).min(payday);
                 break;
             }
             relation.last_tribute = payday;
@@ -1131,6 +1177,7 @@ fn reign(
     seat: PlayerId,
     until: GameMs,
     happened: &mut Vec<(GameMs, EventKind)>,
+    next: &mut GameMs,
 ) {
     loop {
         let Some(realm) = world.houses.realms.get_mut(&seat) else {
@@ -1144,7 +1191,13 @@ fn reign(
             happened.push(house_event(end, HouseEvent::RegencyEnded { player: seat }));
         }
         let dies = realm.death(settings);
+        if let Some(end) = realm.regency_until
+            && end > until
+        {
+            *next = (*next).min(end);
+        }
         if dies > until {
+            *next = (*next).min(dies);
             return;
         }
         let event = succeed(world, settings, seat, dies);
@@ -1223,6 +1276,7 @@ pub fn apply(
     moment: GameMs,
     command: &HouseCommand,
 ) -> Result<Vec<HouseEvent>, HouseRefusal> {
+    world.houses.quiet.forget();
     match command {
         HouseCommand::Deal { player, house, deal } => make_deal(world, settings, moment, *player, *house, *deal),
         HouseCommand::Answer { player, house, agree } => answer(world, settings, moment, *player, *house, *agree),
@@ -1478,6 +1532,26 @@ mod tests {
             settle(&mut world, &settings, GameMs(first + every)).is_empty(),
             "settled once"
         );
+    }
+
+    #[test]
+    fn quiet_realms_are_skipped_until_something_is_due() {
+        let (mut world, mut settings) = founded();
+        let first = settings.value(Param::HousesMeetFirstMs, GameMs(0));
+        assert_eq!(settle(&mut world, &settings, GameMs(first - 1)).len(), 0);
+        assert!(world.houses.quiet.holds(GameMs(first - 1), 1, settings.version()));
+        assert!(!world.houses.quiet.holds(GameMs(first), 1, settings.version()));
+        let earlier = first / (1 + 1);
+        settings
+            .change(Param::HousesMeetFirstMs, earlier, GameMs(0), false)
+            .unwrap();
+        let met = settle(&mut world, &settings, GameMs(earlier));
+        assert!(
+            matches!(met[..], [(_, EventKind::Houses(HouseEvent::Appeared { .. }))]),
+            "a changed number walks the realms again: {met:?}"
+        );
+        world.houses.quiet.forget();
+        assert!(!world.houses.quiet.holds(GameMs(0), 1, settings.version()));
     }
 
     #[test]
@@ -1908,6 +1982,7 @@ mod tests {
         let realm = &world.houses.realms[&PlayerId(1)];
         assert!(realm.ruler.name.starts_with("Corvin"), "{}", realm.ruler.name);
         world.houses.realms.get_mut(&PlayerId(1)).unwrap().regency_until = Some(GameMs(dies.0 + HOUR));
+        world.houses.quiet.forget();
         let events = settle(&mut world, &settings, GameMs(dies.0 + HOUR));
         assert!(
             events

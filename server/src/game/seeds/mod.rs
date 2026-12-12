@@ -44,6 +44,7 @@ impl Seed {
             let moment = round.game_time();
             round.world.advance(&round.settings, moment);
             change(&mut round.world);
+            round.world.houses.quiet.forget();
             game::replace_world(transaction, &mut round).await
         })
         .await
@@ -64,6 +65,7 @@ impl Seed {
             let moment = round.game_time();
             round.world.advance(&round.settings, moment);
             change(&mut round.world, &round.settings, moment);
+            round.world.houses.quiet.forget();
             game::replace_world(transaction, &mut round).await
         })
         .await
