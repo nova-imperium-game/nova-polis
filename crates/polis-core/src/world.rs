@@ -10,6 +10,7 @@ use polis_config::{GameMs, Param, Settings};
 
 use crate::economy::{Building, HomeWorld, ticks_between};
 use crate::system::System;
+use crate::universe::{Facility, Good, Place, Price, Rates, Universe};
 
 /// The seat of a player in the round (1, 2, …).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
@@ -22,8 +23,11 @@ pub struct Player {
     pub name: String,
     /// When the player joined.
     pub joined: GameMs,
-    /// The home world.
+    /// The home world of the first slice (ore and mines).
     pub home: HomeWorld,
+    /// The seat of the realm in the universe.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub capital: Option<Place>,
 }
 
 /// A command of a system that is not modelled yet: the system and a verb.
@@ -51,6 +55,33 @@ pub enum Command {
         /// What.
         building: Building,
     },
+    /// Raise a facility of an own world by one level.
+    Raise {
+        /// Who builds.
+        player: PlayerId,
+        /// Where.
+        world: Place,
+        /// What.
+        facility: Facility,
+    },
+    /// Put a workshop for `good` on a free slot of an own world.
+    PlaceWorkshop {
+        /// Who builds.
+        player: PlayerId,
+        /// Where.
+        world: Place,
+        /// What it makes.
+        good: Good,
+    },
+    /// Take a workshop for `good` off an own world; the slot is free again.
+    ClearWorkshop {
+        /// Who.
+        player: PlayerId,
+        /// Where.
+        world: Place,
+        /// What it made.
+        good: Good,
+    },
     /// A command of a system.
     Act(Act),
 }
@@ -76,6 +107,46 @@ pub enum EventKind {
         level: i64,
         /// The ore it cost.
         cost: i64,
+    },
+    /// A realm was founded on a world of the universe.
+    Founded {
+        /// Whose realm.
+        player: PlayerId,
+        /// The home world.
+        world: Place,
+    },
+    /// A facility went up by one level.
+    Raised {
+        /// Who built.
+        player: PlayerId,
+        /// Where.
+        world: Place,
+        /// What.
+        facility: Facility,
+        /// The level after building.
+        level: i64,
+        /// What it cost.
+        price: Price,
+    },
+    /// A workshop took a slot.
+    WorkshopPlaced {
+        /// Who built.
+        player: PlayerId,
+        /// Where.
+        world: Place,
+        /// What it makes.
+        good: Good,
+        /// The Adamant it cost.
+        cost: i64,
+    },
+    /// A workshop gave its slot back.
+    WorkshopCleared {
+        /// Who.
+        player: PlayerId,
+        /// Where.
+        world: Place,
+        /// What it made.
+        good: Good,
     },
 }
 
@@ -110,6 +181,24 @@ pub enum Refusal {
     /// Every slot for the building is taken.
     #[error("Kein Bauplatz mehr frei")]
     NoSlot,
+    /// No world of the universe is free for a new realm.
+    #[error("Keine Welt mehr frei")]
+    NoFreeWorld,
+    /// The world does not exist.
+    #[error("Diese Welt gibt es nicht")]
+    UnknownWorld,
+    /// The world belongs to someone else.
+    #[error("Diese Welt gehört dir nicht")]
+    NotYours,
+    /// The good cannot be made on this kind of world, or is mined, not made.
+    #[error("{0} lässt sich auf dieser Welt nicht herstellen")]
+    WrongWorld(&'static str),
+    /// No workshop makes this good here.
+    #[error("Hier steht keine Werkstatt für {0}")]
+    NoWorkshop(&'static str),
+    /// The stock does not pay the price.
+    #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
+    CannotPay(Price),
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -129,6 +218,9 @@ pub struct World {
     pub seq: u64,
     /// The end of the last tick that yielded.
     pub settled: GameMs,
+    /// The galaxies, systems and worlds; drawn when the first realm is founded.
+    #[serde(default)]
+    pub universe: Universe,
 }
 
 impl World {
@@ -143,6 +235,17 @@ impl World {
         match command {
             Command::Join { name } => self.join(settings, moment, name),
             Command::Build { player, building } => self.build(settings, moment, *player, *building),
+            Command::Raise {
+                player,
+                world,
+                facility,
+            } => self.raise(settings, moment, *player, *world, *facility),
+            Command::PlaceWorkshop { player, world, good } => {
+                self.place_workshop(settings, moment, *player, *world, *good)
+            }
+            Command::ClearWorkshop { player, world, good } => {
+                self.clear_workshop(settings, moment, *player, *world, *good)
+            }
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }
     }
@@ -159,6 +262,15 @@ impl World {
             for player in self.players.values_mut() {
                 let gained = player.home.output(settings, self.settled).saturating_mul(ticks);
                 player.home.ore = player.home.ore.saturating_add(gained);
+            }
+            let rates = Rates::valid_at(settings, self.settled);
+            for planet in self
+                .universe
+                .planets
+                .values_mut()
+                .filter(|planet| planet.owner.is_some())
+            {
+                planet.pass(&rates, ticks);
             }
             self.settled = GameMs(self.settled.0 + ticks * tick);
         }
@@ -191,21 +303,130 @@ impl World {
         }
         let seat = self.players.keys().next_back().map_or(1, |last| last.0 + 1);
         let player = PlayerId(seat);
+        if self.universe.planets.is_empty() {
+            self.universe = Universe::generate(settings, moment);
+        }
+        let capital = self
+            .universe
+            .found_realm(settings, moment, player)
+            .ok_or(Refusal::NoFreeWorld)?;
         self.players.insert(
             player,
             Player {
                 name: name.to_owned(),
                 joined: moment,
                 home: HomeWorld::founded(settings, moment),
+                capital: Some(capital),
             },
         );
-        Ok(vec![self.event(
+        let joined = self.event(
             settings,
             moment,
             EventKind::Joined {
                 player,
                 name: name.to_owned(),
             },
+        );
+        let founded = self.event(settings, moment, EventKind::Founded { player, world: capital });
+        Ok(vec![joined, founded])
+    }
+
+    fn own_world(&mut self, player: PlayerId, world: Place) -> Result<&mut crate::universe::Planet, Refusal> {
+        if !self.players.contains_key(&player) {
+            return Err(Refusal::UnknownPlayer);
+        }
+        let planet = self.universe.planets.get_mut(&world).ok_or(Refusal::UnknownWorld)?;
+        if planet.owner != Some(player) {
+            return Err(Refusal::NotYours);
+        }
+        Ok(planet)
+    }
+
+    fn raise(
+        &mut self,
+        settings: &Settings,
+        moment: GameMs,
+        player: PlayerId,
+        world: Place,
+        facility: Facility,
+    ) -> Result<Vec<Event>, Refusal> {
+        let planet = self.own_world(player, world)?;
+        let price = planet.cost(facility, settings, moment);
+        if !planet.affords(price) {
+            return Err(Refusal::CannotPay(price));
+        }
+        planet.pay_price(price);
+        let level = planet.level(facility) + 1;
+        planet.facilities.insert(facility, level);
+        Ok(vec![self.event(
+            settings,
+            moment,
+            EventKind::Raised {
+                player,
+                world,
+                facility,
+                level,
+                price,
+            },
+        )])
+    }
+
+    fn place_workshop(
+        &mut self,
+        settings: &Settings,
+        moment: GameMs,
+        player: PlayerId,
+        world: Place,
+        good: Good,
+    ) -> Result<Vec<Event>, Refusal> {
+        let planet = self.own_world(player, world)?;
+        if !good.can_be_made_on(planet.kind) {
+            return Err(Refusal::WrongWorld(good.label()));
+        }
+        if planet.free_slots() <= 0 {
+            return Err(Refusal::NoSlot);
+        }
+        let cost = settings.value(Param::WorldsWorkshopCostAdamant, moment);
+        let price = Price {
+            adamant: cost,
+            psikristall: 0,
+        };
+        if !planet.affords(price) {
+            return Err(Refusal::CannotPay(price));
+        }
+        planet.pay_price(price);
+        planet.workshops.push(good);
+        Ok(vec![self.event(
+            settings,
+            moment,
+            EventKind::WorkshopPlaced {
+                player,
+                world,
+                good,
+                cost,
+            },
+        )])
+    }
+
+    fn clear_workshop(
+        &mut self,
+        settings: &Settings,
+        moment: GameMs,
+        player: PlayerId,
+        world: Place,
+        good: Good,
+    ) -> Result<Vec<Event>, Refusal> {
+        let planet = self.own_world(player, world)?;
+        let index = planet
+            .workshops
+            .iter()
+            .rposition(|made| *made == good)
+            .ok_or(Refusal::NoWorkshop(good.label()))?;
+        planet.workshops.remove(index);
+        Ok(vec![self.event(
+            settings,
+            moment,
+            EventKind::WorkshopCleared { player, world, good },
         )])
     }
 
@@ -265,20 +486,33 @@ mod tests {
         let mut world = World::default();
         let settings = Settings::defaults();
         let first = join(&mut world, &settings, " Lea ").unwrap();
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
         assert_eq!(
             first,
-            vec![Event {
-                seq: 1,
-                happened: GameMs(5),
-                settings_version: 0,
-                kind: EventKind::Joined {
-                    player: PlayerId(1),
-                    name: "Lea".to_owned()
+            vec![
+                Event {
+                    seq: 1,
+                    happened: GameMs(5),
+                    settings_version: 0,
+                    kind: EventKind::Joined {
+                        player: PlayerId(1),
+                        name: "Lea".to_owned()
+                    }
+                },
+                Event {
+                    seq: 2,
+                    happened: GameMs(5),
+                    settings_version: 0,
+                    kind: EventKind::Founded {
+                        player: PlayerId(1),
+                        world: capital
+                    }
                 }
-            }]
+            ]
         );
+        assert_eq!(world.universe.planets[&capital].owner, Some(PlayerId(1)));
         let second = join(&mut world, &settings, "Tom").unwrap();
-        assert_eq!(second[0].seq, 2);
+        assert_eq!(second[0].seq, 3);
         assert_eq!(
             second[0].kind,
             EventKind::Joined {
@@ -291,7 +525,8 @@ mod tests {
             Player {
                 name: "Lea".to_owned(),
                 joined: GameMs(5),
-                home: HomeWorld { ore: 200, mines: 0 }
+                home: HomeWorld { ore: 200, mines: 0 },
+                capital: Some(capital)
             }
         );
     }
@@ -303,7 +538,7 @@ mod tests {
         assert_eq!(join(&mut world, &settings, "  "), Err(Refusal::BadName));
         join(&mut world, &settings, "Lea").unwrap();
         assert_eq!(join(&mut world, &settings, "Lea"), Err(Refusal::BadName));
-        assert_eq!(world.seq, 1);
+        assert_eq!(world.seq, 2);
         let mut short = Settings::defaults();
         short.change(Param::RoundNameMaxChars, 3, GameMs(0), true).unwrap();
         assert!(join(&mut world, &short, "Töm").is_ok(), "letters, not bytes");
@@ -381,7 +616,7 @@ mod tests {
                 cost: 100
             }
         );
-        assert_eq!(events[0].seq, 2);
+        assert_eq!(events[0].seq, 3);
         assert_eq!(world.players[&PlayerId(1)].home, HomeWorld { ore: 100, mines: 1 });
         assert_eq!(
             build(&mut world, &settings, 5),
@@ -425,5 +660,228 @@ mod tests {
             Err(Refusal::NotBuilt(System::Trade))
         );
         assert_eq!(world.score(PlayerId(1)), None);
+    }
+
+    fn realm() -> (World, Settings, Place) {
+        let mut world = World::default();
+        let settings = Settings::defaults();
+        join(&mut world, &settings, "Lea").unwrap();
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        (world, settings, capital)
+    }
+
+    #[test]
+    fn a_facility_goes_up_for_its_price() {
+        let (mut world, settings, capital) = realm();
+        let raise = Command::Raise {
+            player: PlayerId(1),
+            world: capital,
+            facility: Facility::SunCathedral,
+        };
+        let events = world.apply(&settings, GameMs(5), &raise).unwrap();
+        let price = Price {
+            adamant: 1322,
+            psikristall: 661,
+        };
+        assert_eq!(
+            events[0].kind,
+            EventKind::Raised {
+                player: PlayerId(1),
+                world: capital,
+                facility: Facility::SunCathedral,
+                level: 3,
+                price
+            }
+        );
+        let planet = &world.universe.planets[&capital];
+        assert_eq!(planet.level(Facility::SunCathedral), 3);
+        assert_eq!(planet.stock_of(Good::Adamant), 20_000 - 1322);
+        assert_eq!(planet.stock_of(Good::Psikristall), 10_000 - 661);
+        let mut poor = settings.clone();
+        poor.change(Param::WorldsFacilityCostAdamant, 50_000_000, GameMs(5), true)
+            .unwrap();
+        assert!(matches!(
+            world.apply(&poor, GameMs(5), &raise),
+            Err(Refusal::CannotPay(_))
+        ));
+    }
+
+    #[test]
+    fn only_the_owner_builds_on_a_world() {
+        let (mut world, settings, capital) = realm();
+        let foreign = *world
+            .universe
+            .planets
+            .iter()
+            .find(|(_, planet)| planet.owner.is_none())
+            .unwrap()
+            .0;
+        let raise = |player, place| Command::Raise {
+            player,
+            world: place,
+            facility: Facility::Vault,
+        };
+        assert_eq!(
+            world.apply(&settings, GameMs(5), &raise(PlayerId(1), foreign)),
+            Err(Refusal::NotYours)
+        );
+        assert_eq!(
+            world.apply(&settings, GameMs(5), &raise(PlayerId(7), capital)),
+            Err(Refusal::UnknownPlayer)
+        );
+        let nowhere = Place {
+            galaxy: 99,
+            system: 1,
+            position: 1,
+        };
+        assert_eq!(
+            world.apply(&settings, GameMs(5), &raise(PlayerId(1), nowhere)),
+            Err(Refusal::UnknownWorld)
+        );
+    }
+
+    #[test]
+    fn a_workshop_takes_a_slot_and_gives_it_back() {
+        let (mut world, settings, capital) = realm();
+        world.universe.planets.get_mut(&capital).unwrap().kind = crate::universe::PlanetKind::Normal;
+        let place = |good| Command::PlaceWorkshop {
+            player: PlayerId(1),
+            world: capital,
+            good,
+        };
+        let events = world.apply(&settings, GameMs(5), &place(Good::Steel)).unwrap();
+        assert_eq!(
+            events[0].kind,
+            EventKind::WorkshopPlaced {
+                player: PlayerId(1),
+                world: capital,
+                good: Good::Steel,
+                cost: 2000
+            }
+        );
+        assert_eq!(world.universe.planets[&capital].stock_of(Good::Adamant), 18_000);
+        assert_eq!(
+            world.apply(&settings, GameMs(5), &place(Good::Wine)),
+            Err(Refusal::WrongWorld("Sternenwein"))
+        );
+        assert_eq!(
+            world.apply(&settings, GameMs(5), &place(Good::Adamant)),
+            Err(Refusal::WrongWorld("Adamant"))
+        );
+        for _ in 0..4 {
+            world.apply(&settings, GameMs(5), &place(Good::Tools)).unwrap();
+        }
+        assert_eq!(world.universe.planets[&capital].free_slots(), 0);
+        assert_eq!(
+            world.apply(&settings, GameMs(5), &place(Good::Tools)),
+            Err(Refusal::NoSlot)
+        );
+        let clear = |good| Command::ClearWorkshop {
+            player: PlayerId(1),
+            world: capital,
+            good,
+        };
+        let cleared = world.apply(&settings, GameMs(5), &clear(Good::Steel)).unwrap();
+        assert_eq!(
+            cleared[0].kind,
+            EventKind::WorkshopCleared {
+                player: PlayerId(1),
+                world: capital,
+                good: Good::Steel
+            }
+        );
+        assert_eq!(world.universe.planets[&capital].workshops, vec![Good::Tools; 4]);
+        assert_eq!(
+            world.apply(&settings, GameMs(5), &clear(Good::Lenses)),
+            Err(Refusal::NoWorkshop("Linsen"))
+        );
+        let mut poor = settings.clone();
+        poor.change(Param::WorldsWorkshopCostAdamant, 50_000_000, GameMs(5), true)
+            .unwrap();
+        assert_eq!(
+            world.apply(&poor, GameMs(5), &place(Good::Tools)),
+            Err(Refusal::CannotPay(Price {
+                adamant: 50_000_000,
+                psikristall: 0
+            }))
+        );
+    }
+
+    #[test]
+    fn owned_worlds_mine_with_the_clock() {
+        let (mut world, settings, capital) = realm();
+        let start = world.universe.planets[&capital].stock_of(Good::Adamant);
+        let free = *world
+            .universe
+            .planets
+            .iter()
+            .find(|(_, planet)| planet.owner.is_none())
+            .unwrap()
+            .0;
+        world
+            .universe
+            .planets
+            .get_mut(&free)
+            .unwrap()
+            .facilities
+            .insert(Facility::AdamantDrill, 3);
+        world.advance(&settings, GameMs(10_000));
+        assert_eq!(world.universe.planets[&capital].stock_of(Good::Adamant), start + 10 * 3);
+        assert_eq!(
+            world.universe.planets[&free].stock_of(Good::Adamant),
+            0,
+            "nobody's world rests"
+        );
+    }
+
+    #[test]
+    fn a_full_universe_takes_no_one() {
+        let mut settings = Settings::defaults();
+        settings.change(Param::UniverseGalaxies, 1, GameMs(0), false).unwrap();
+        settings
+            .change(Param::UniverseSystemsPerGalaxy, 1, GameMs(0), false)
+            .unwrap();
+        settings
+            .change(Param::UniversePlanetChance, 1000, GameMs(0), false)
+            .unwrap();
+        settings
+            .change(Param::UniversePlanetsPerSystem, 1, GameMs(0), false)
+            .unwrap();
+        let mut world = World::default();
+        join(&mut world, &settings, "Lea").unwrap();
+        assert_eq!(join(&mut world, &settings, "Tom"), Err(Refusal::NoFreeWorld));
+        assert_eq!(world.players.len(), 1);
+    }
+
+    #[test]
+    fn the_new_refusals_speak_german() {
+        assert_eq!(
+            Refusal::CannotPay(Price {
+                adamant: 3,
+                psikristall: 4
+            })
+            .to_string(),
+            "Zu teuer: 3 Adamant und 4 Psikristall nötig"
+        );
+        assert_eq!(
+            Refusal::WrongWorld("Wein").to_string(),
+            "Wein lässt sich auf dieser Welt nicht herstellen"
+        );
+        assert_eq!(
+            Refusal::NoWorkshop("Linsen").to_string(),
+            "Hier steht keine Werkstatt für Linsen"
+        );
+    }
+
+    #[test]
+    fn the_world_with_its_universe_is_stored_as_json() {
+        let (world, _, capital) = realm();
+        let text = serde_json::to_string(&world).unwrap();
+        assert!(text.contains(&format!("\"{capital}\"")), "places are keys as text");
+        let back: World = serde_json::from_str(&text).unwrap();
+        assert_eq!(back, world);
+        assert!(text.len() < 400_000, "{} bytes", text.len());
+        assert!(serde_json::from_str::<Place>("\"1:2\"").is_err());
+        assert!(serde_json::from_str::<crate::universe::SystemRef>("\"1:2:3\"").is_err());
     }
 }
