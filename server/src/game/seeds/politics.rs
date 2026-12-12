@@ -95,7 +95,7 @@ fn by_name(world: &World, player: PlayerId, name: &str) -> Option<Place> {
 /// Sets the mood of `place` to `target` through its base.
 fn tune(world: &mut World, settings: &Settings, moment: GameMs, place: Place, target: i64) {
     let current = politics::mood(world, settings, moment, place);
-    let entry = world.politics.worlds.entry(place).or_default();
+    let entry = world.politics.make_mut().worlds.entry(place).or_default();
     let base = entry
         .base
         .unwrap_or_else(|| settings.value(Param::PoliticsBaseMood, moment));
@@ -107,13 +107,14 @@ fn shape(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerI
     furnish(world, player, &data.realm);
     for (name, people) in &data.people {
         if let Some(place) = by_name(world, player, name) {
-            world.politics.worlds.entry(place).or_default().people = *people;
+            world.politics.make_mut().worlds.entry(place).or_default().people = *people;
         }
     }
     for (name, traits) in &data.traits {
         if let Some(place) = by_name(world, player, name) {
             world
                 .politics
+                .make_mut()
                 .worlds
                 .entry(place)
                 .or_default()
@@ -123,7 +124,7 @@ fn shape(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerI
     }
     for (code, option) in &scenario.laws {
         if let Some(statute) = Law::from_code(code) {
-            let entry = world.politics.realms.entry(player).or_default();
+            let entry = world.politics.make_mut().realms.entry(player).or_default();
             entry.laws.insert(statute, *option);
             entry.enacted.push(Enactment {
                 statute,
@@ -141,7 +142,7 @@ fn shape(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerI
         if let Some(planet) = world.universe.planets.get_mut(&place) {
             planet.facilities.extend(spec.facilities.clone());
         }
-        let entry = world.politics.worlds.entry(place).or_default();
+        let entry = world.politics.make_mut().worlds.entry(place).or_default();
         if let Some(form) = spec.form.as_deref().and_then(Form::from_code) {
             entry.form = form;
         }
@@ -167,13 +168,20 @@ fn shape(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerI
             .collect();
         let loyalty = settings.value(Param::PoliticsLoyaltyStart, moment);
         let seed = u64::try_from(world.politics.worlds.len()).unwrap_or(0);
-        world.politics.realms.entry(player).or_default().sectors.push(Sector {
-            name: spec.name.clone(),
-            worlds,
-            governor: Some(Advisor::governor(seed, loyalty, moment)),
-            focus: Focus::default(),
-            free_hand: false,
-        });
+        world
+            .politics
+            .make_mut()
+            .realms
+            .entry(player)
+            .or_default()
+            .sectors
+            .push(Sector {
+                name: spec.name.clone(),
+                worlds,
+                governor: Some(Advisor::governor(seed, loyalty, moment)),
+                focus: Focus::default(),
+                free_hand: false,
+            });
     }
     for (name, spec) in &scenario.worlds {
         if let (Some(place), Some(target)) = (by_name(world, player, name), spec.mood) {

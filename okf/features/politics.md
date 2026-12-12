@@ -104,6 +104,15 @@ status: active
   `overload_malus` ‰ and `overload_mood`. `load_scale` units are one shown
   point.
 
+# Load **[V]**
+
+* `World.politics` is shared between clones of a world (`politics::Shared`)
+  and copied only when a command changes it, and the first council of a
+  realm is drawn from its founding when first read (`Realm.undrawn`). The
+  world is cloned for every read and every command and written as a
+  snapshot under the round lock, so 2,000 idle realms must not cost time
+  there ([Load and high availability](/architecture/ha.md)).
+
 # Windows and seeds **[V]**
 
 * Windows `politik` (tabs Lage, Gesetze, Welten, Berater, Sektoren; the

@@ -335,9 +335,34 @@ pub struct Realm {
     /// The sectors.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sectors: Vec<Sector>,
+    /// A council not drawn yet: it is drawn from the founding when first
+    /// read, so an idle realm costs no room in the snapshot (load run).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub undrawn: Option<Undrawn>,
+}
+
+/// When a realm was founded and how loyal its first council is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Undrawn {
+    /// The founding.
+    pub moment: GameMs,
+    /// The loyalty of the first council.
+    pub loyalty: i64,
 }
 
 impl Realm {
+    /// Draws the first council of `player` if it is not drawn yet.
+    pub fn draw(&mut self, player: PlayerId) {
+        let Some(founding) = self.undrawn.take() else { return };
+        for (index, office) in Office::ALL.iter().enumerate() {
+            let salt = u64::try_from(index).unwrap_or(0);
+            let seed = orders::seed_of(player, salt, founding.moment);
+            self.council
+                .entry(*office)
+                .or_insert_with(|| Advisor::drawn(*office, seed, founding.loyalty, founding.moment));
+        }
+    }
+
     /// The option of `law` in force.
     #[must_use]
     pub fn option_of(&self, statute: Law) -> usize {
@@ -348,6 +373,39 @@ impl Realm {
     #[must_use]
     pub fn sector_of(&self, place: Place) -> Option<usize> {
         self.sectors.iter().position(|sector| sector.worlds.contains(&place))
+    }
+}
+
+/// A part of the world that clones by reference and copies itself only when
+/// it is changed while shared: a world is cloned for every read and every
+/// command, its politics change rarely (the load run of okf/architecture/ha.md).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Shared<T>(std::sync::Arc<T>);
+
+impl<T> std::ops::Deref for Shared<T> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+
+impl<T: Clone> Shared<T> {
+    /// The part to change; copied first if another world shares it.
+    pub fn make_mut(&mut self) -> &mut T {
+        std::sync::Arc::make_mut(&mut self.0)
+    }
+}
+
+impl<T: serde::Serialize> serde::Serialize for Shared<T> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.0.as_ref().serialize(serializer)
+    }
+}
+
+impl<'de, T: serde::Deserialize<'de>> serde::Deserialize<'de> for Shared<T> {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        T::deserialize(deserializer).map(|value| Self(std::sync::Arc::new(value)))
     }
 }
 
@@ -455,7 +513,16 @@ pub fn reasons(world: &World, settings: &Settings, moment: GameMs, place: Place)
 /// The realm of `player` as it stands (a default one if none is stored).
 #[must_use]
 pub fn realm(world: &World, player: PlayerId) -> Realm {
-    world.politics.realms.get(&player).cloned().unwrap_or_default()
+    let mut stored = world.politics.realms.get(&player).cloned().unwrap_or_default();
+    stored.draw(player);
+    stored
+}
+
+/// The realm of `player` to change, its council drawn.
+pub fn realm_mut(world: &mut World, player: PlayerId) -> &mut Realm {
+    let stored = world.politics.make_mut().realms.entry(player).or_default();
+    stored.draw(player);
+    stored
 }
 
 /// The form of rule of the seat world of `player`.
@@ -494,7 +561,8 @@ pub fn output_share(world: &World, settings: &Settings, moment: GameMs, place: P
     let Some(player) = world.universe.planets.get(&place).and_then(|planet| planet.owner) else {
         return PER_MILLE;
     };
-    let stored = world.politics.realms.get(&player);
+    let drawn = world.politics.realms.get(&player).map(|_| realm(world, player));
+    let stored = drawn.as_ref();
     let treasurer = stored.map_or(Some(Standing::Loyal), |realm| {
         realm
             .council
@@ -548,7 +616,7 @@ pub fn weight_now(settings: &Settings, moment: GameMs, traits: &[Trait], memory:
 /// Adds a memory to the world at `place`: the only way another system moves
 /// a mood. Memories that have faded are dropped on the way.
 pub fn remember(world: &mut World, settings: &Settings, place: Place, cause: Cause, weight: i64, moment: GameMs) {
-    let polity = world.politics.worlds.entry(place).or_default();
+    let polity = world.politics.make_mut().worlds.entry(place).or_default();
     let traits = polity.traits.clone();
     polity
         .memories
@@ -598,7 +666,7 @@ mod tests {
             72 + 3,
             "governor under governor"
         );
-        world.politics.realms.entry(PlayerId(1)).or_default().seat = Some(nox);
+        world.politics.make_mut().realms.entry(PlayerId(1)).or_default().seat = Some(nox);
         assert_eq!(mood(&world, &settings, GameMs(0), nox), 80);
         assert_eq!(mood(&world, &settings, GameMs(0), capital), 75);
     }
@@ -607,14 +675,14 @@ mod tests {
     fn the_form_fits_the_form_of_the_seat() {
         let (mut world, settings, capital) = realm();
         let nox = other_world(&mut world, capital);
-        world.politics.worlds.entry(nox).or_default().form = Form::People;
-        world.politics.worlds.entry(capital).or_default().form = Form::Tyranny;
+        world.politics.make_mut().worlds.entry(nox).or_default().form = Form::People;
+        world.politics.make_mut().worlds.entry(capital).or_default().form = Form::Tyranny;
         assert_eq!(
             mood(&world, &settings, GameMs(0), nox),
             72 - 10,
             "democracies hate tyranny"
         );
-        world.politics.worlds.entry(capital).or_default().form = Form::People;
+        world.politics.make_mut().worlds.entry(capital).or_default().form = Form::People;
         assert_eq!(mood(&world, &settings, GameMs(0), nox), 72 + 8, "and love democracy");
         let lines = reasons(&world, &settings, GameMs(0), nox);
         assert_eq!(lines[1].label, "Volksherrschaft unter Volksherrschaft");
@@ -628,7 +696,7 @@ mod tests {
         assert_eq!(mood(&world, &settings, GameMs(0), capital), 60);
         assert_eq!(mood(&world, &settings, GameMs(6 * week), capital), 70, "half faded");
         assert_eq!(mood(&world, &settings, GameMs(12 * week), capital), 80, "gone");
-        world.politics.worlds.get_mut(&capital).unwrap().traits = vec![Trait::FreedomLoving, Trait::Loyal];
+        world.politics.make_mut().worlds.get_mut(&capital).unwrap().traits = vec![Trait::FreedomLoving, Trait::Loyal];
         assert_eq!(mood(&world, &settings, GameMs(0), capital), 80 - 15, "1.5 × 0.5 of 20");
         remember(&mut world, &settings, capital, Cause::Feast, 5, GameMs(13 * week));
         assert_eq!(
@@ -732,7 +800,7 @@ mod tests {
     fn a_quiet_world_is_not_unruly() {
         let (mut world, _settings, capital) = realm();
         assert!(!unruly(&world, capital));
-        world.politics.worlds.entry(capital).or_default().situation = Some(Situation::Demand {
+        world.politics.make_mut().worlds.entry(capital).or_default().situation = Some(Situation::Demand {
             since: GameMs(0),
             deadline: GameMs(1),
         });

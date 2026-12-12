@@ -256,7 +256,7 @@ pub struct World {
     /// The forms of rule, traits and memories of the worlds, the seats of
     /// the rulers (okf/features/politics.md).
     #[serde(default)]
-    pub politics: crate::politics::Politics,
+    pub politics: crate::politics::Shared<crate::politics::Politics>,
 }
 
 impl World {

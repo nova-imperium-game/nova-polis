@@ -118,7 +118,7 @@ mod tests {
     fn an_uprising_is_answered_first() {
         let (mut world, settings, player) = joined();
         let place = orders::worlds_of(&world, player)[0];
-        world.politics.worlds.entry(place).or_default().situation = Some(Situation::Uprising {
+        world.politics.make_mut().worlds.entry(place).or_default().situation = Some(Situation::Uprising {
             since: GameMs(0),
             deadline: GameMs(10),
             strength: 100,
