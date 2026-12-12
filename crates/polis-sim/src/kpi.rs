@@ -3,7 +3,8 @@
 
 use std::collections::BTreeMap;
 
-use polis_core::{PlayerId, System};
+use polis_core::ground::{GroundEvent, Tactic};
+use polis_core::{EventKind, PlayerId, System};
 
 use crate::bots::Strategy;
 use crate::round::{RoundLog, RunSpec, play};
@@ -100,6 +101,8 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "no-runaway" => no_runaway(spec, logs),
         "catch-up" => catch_up(spec, logs),
         "no-dead-strategy" => no_dead_strategy(spec, logs),
+        "ground-conquests" => ground_conquests(spec, logs),
+        "ground-tactics" => ground_tactics(spec, logs),
         "uprisings" => Err(KpiError::NotMeasurable(
             "die Rundenereignisse kennen noch keinen Aufstand",
         )),
@@ -228,6 +231,46 @@ fn no_dead_strategy(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String),
     })
 }
 
+fn ground_conquests(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let rounds_min = spec.limit("rounds_min")?;
+    let taken = logs
+        .iter()
+        .filter(|round| {
+            round
+                .events
+                .iter()
+                .any(|event| matches!(event.kind, EventKind::Ground(GroundEvent::WorldTaken { .. })))
+        })
+        .count();
+    let measured = share(taken, logs.len());
+    Ok((measured >= rounds_min, format!("{measured} ‰ der Runden mit Eroberung")))
+}
+
+fn ground_tactics(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let (wins_min, wins_max) = (spec.limit("wins_min")?, spec.limit("wins_max")?);
+    let battles_min = usize::try_from(spec.limit("battles_min")?).unwrap_or(usize::MAX);
+    let mut tally: BTreeMap<Tactic, (usize, usize)> = BTreeMap::new();
+    for event in logs.iter().flat_map(|round| &round.events) {
+        if let EventKind::Ground(GroundEvent::BattleFought {
+            tactic, attacker_won, ..
+        }) = &event.kind
+        {
+            let entry = tally.entry(*tactic).or_default();
+            entry.0 += 1;
+            entry.1 += usize::from(*attacker_won);
+        }
+    }
+    let mut parts = Vec::new();
+    let mut passed = true;
+    for tactic in Tactic::ALL {
+        let (battles, wins) = tally.get(tactic).copied().unwrap_or_default();
+        let measured = share(wins, battles);
+        passed &= battles >= battles_min && (wins_min..=wins_max).contains(&measured);
+        parts.push(format!("{}: {measured} ‰ von {battles}", tactic.label()));
+    }
+    Ok((passed, parts.join(", ")))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -291,6 +334,12 @@ mod tests {
         let expected = [
             ("sim:catch-up", false, points),
             ("sim:determinism", true, "zwei Läufe gleich"),
+            ("sim:ground-conquests", false, "0 ‰ der Runden mit Eroberung"),
+            (
+                "sim:ground-tactics",
+                false,
+                "Sturmangriff: 0 ‰ von 0, Flankieren: 0 ‰ von 0, Defensiv halten: 0 ‰ von 0, Auf Reichweite: 0 ‰ von 0",
+            ),
             ("sim:no-dead-strategy", false, points),
             ("sim:no-runaway", false, points),
             (
@@ -397,6 +446,96 @@ mod tests {
         let stuck = log_with(vec![scores(&[4, 3, 2, 1]), scores(&[4, 3, 2, 1])]);
         assert!(catch_up(&limits, &[climber]).unwrap().0);
         assert!(!catch_up(&limits, &[stuck]).unwrap().0);
+    }
+
+    fn battle(tactic: Tactic, attacker_won: bool) -> polis_core::Event {
+        polis_core::Event {
+            seq: 1,
+            happened: polis_config::GameMs(0),
+            settings_version: 0,
+            kind: EventKind::Ground(GroundEvent::BattleFought {
+                world: "1:1:1".parse().unwrap(),
+                attacker: polis_core::ground::ArmyId(1),
+                defender: polis_core::ground::ArmyId(2),
+                tactic,
+                answer: Tactic::Hold,
+                support: None,
+                attacker_won,
+                rounds: 1,
+                attacker_lost: 0,
+                defender_lost: 0,
+            }),
+        }
+    }
+
+    #[test]
+    fn every_tactic_must_win_sometimes_and_lose_sometimes() {
+        let limits = spec(&[("wins_min", 400), ("wins_max", 600), ("battles_min", 2)]);
+        let mut events = Vec::new();
+        for tactic in Tactic::ALL {
+            events.push(battle(*tactic, true));
+            events.push(battle(*tactic, false));
+        }
+        let even = RoundLog {
+            events: events.clone(),
+            ..RoundLog::default()
+        };
+        let (passed, detail) = ground_tactics(&limits, std::slice::from_ref(&even)).unwrap();
+        assert!(passed, "{detail}");
+        assert!(detail.starts_with("Sturmangriff: 500 ‰ von 2, "));
+        events.push(battle(Tactic::Range, true));
+        let lopsided = RoundLog {
+            events,
+            ..RoundLog::default()
+        };
+        assert!(!ground_tactics(&limits, &[lopsided]).unwrap().0, "range wins 667 ‰");
+        let few = spec(&[("wins_min", 400), ("wins_max", 600), ("battles_min", 3)]);
+        assert!(!ground_tactics(&few, &[even]).unwrap().0, "too few battles say nothing");
+        let low = spec(&[("wins_min", 501), ("wins_max", 600), ("battles_min", 1)]);
+        let mut events = Vec::new();
+        for tactic in Tactic::ALL {
+            events.push(battle(*tactic, true));
+            events.push(battle(*tactic, false));
+        }
+        assert!(
+            !ground_tactics(
+                &low,
+                &[RoundLog {
+                    events,
+                    ..RoundLog::default()
+                }]
+            )
+            .unwrap()
+            .0
+        );
+    }
+
+    #[test]
+    fn a_round_with_a_conquest_counts() {
+        let limits = spec(&[("rounds_min", 500)]);
+        let taken = polis_core::Event {
+            seq: 1,
+            happened: polis_config::GameMs(0),
+            settings_version: 0,
+            kind: EventKind::Ground(GroundEvent::WorldTaken {
+                player: PlayerId(1),
+                world: "1:1:1".parse().unwrap(),
+                from: None,
+            }),
+        };
+        let war = RoundLog {
+            events: vec![battle(Tactic::Hold, true), taken],
+            ..RoundLog::default()
+        };
+        let peace = RoundLog {
+            events: vec![battle(Tactic::Hold, true)],
+            ..RoundLog::default()
+        };
+        assert_eq!(
+            ground_conquests(&limits, &[war.clone(), peace.clone()]).unwrap(),
+            (true, "500 ‰ der Runden mit Eroberung".to_owned())
+        );
+        assert!(!ground_conquests(&limits, &[war, peace.clone(), peace]).unwrap().0);
     }
 
     #[test]

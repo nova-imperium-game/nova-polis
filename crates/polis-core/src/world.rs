@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use polis_config::{GameMs, Param, Settings};
 
 use crate::economy::{Building, HomeWorld, ticks_between};
+use crate::ground::{Ground, GroundEvent, GroundOrder};
 use crate::system::System;
 use crate::universe::{Facility, Good, Place, Price, Rates, Universe};
 
@@ -82,8 +83,23 @@ pub enum Command {
         /// What it made.
         good: Good,
     },
+    /// An order of the ground war.
+    Ground(GroundOrder),
     /// A command of a system.
     Act(Act),
+}
+
+impl Command {
+    /// The system the command belongs to; `None` for the commands of the
+    /// first slice and the worlds.
+    #[must_use]
+    pub fn system(&self) -> Option<System> {
+        match self {
+            Command::Ground(_) => Some(System::GroundWar),
+            Command::Act(act) => Some(act.system),
+            _ => None,
+        }
+    }
 }
 
 /// What happened.
@@ -163,6 +179,8 @@ pub enum EventKind {
         /// The players with a seat at the cutoff.
         participants: u32,
     },
+    /// Something of the ground war.
+    Ground(GroundEvent),
 }
 
 /// An event with its place in the history.
@@ -214,6 +232,64 @@ pub enum Refusal {
     /// The stock does not pay the price.
     #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
     CannotPay(Price),
+    /// The army does not exist.
+    #[error("Diese Armee gibt es nicht")]
+    UnknownArmy,
+    /// The army belongs to someone else.
+    #[error("Diese Armee gehört dir nicht")]
+    NotYourArmy,
+    /// The design does not exist or is not the player's.
+    #[error("Diesen Entwurf gibt es nicht")]
+    UnknownDesign,
+    /// The army stands on another world.
+    #[error("Die Armee steht auf einer anderen Welt")]
+    ElsewhereArmy,
+    /// The army has as many regiments as allowed.
+    #[error("Die Armee hat keinen Platz für ein weiteres Regiment")]
+    ArmyFull,
+    /// The army is in garrison, not on a battlefield.
+    #[error("Die Armee steht auf keinem Schlachtfeld")]
+    NotInField,
+    /// The army is on a battlefield already.
+    #[error("Die Armee steht schon im Feld")]
+    InField,
+    /// The player owns the world.
+    #[error("Das ist deine eigene Welt")]
+    OwnWorld,
+    /// The player does not know the system of the world.
+    #[error("Diese Welt kennst du nicht")]
+    UnknownTarget,
+    /// A capital cannot be attacked.
+    #[error("Eine Hauptwelt lässt sich nicht erobern")]
+    Capital,
+    /// No hex of the battlefield is free.
+    #[error("Auf dem Schlachtfeld ist kein Feld mehr frei")]
+    NoRoom,
+    /// The Promethium of the transport does not reach.
+    #[error("Zu wenig Promethium für die Landung: {needed} nötig, {stock} da")]
+    NoFuel {
+        /// What it costs.
+        needed: i64,
+        /// What is in store.
+        stock: i64,
+    },
+    /// The steps do not reach.
+    #[error("Dorthin reichen die Schritte nicht")]
+    OutOfReach,
+    /// The stance changes only before the first step.
+    #[error("Die Haltung wechselst du vor dem ersten Schritt")]
+    StanceLocked,
+    /// The command points do not reach.
+    #[error("Zu wenig Befehlspunkte: {needed} nötig, {left} da")]
+    NoPoints {
+        /// What it costs.
+        needed: i64,
+        /// What is left.
+        left: i64,
+    },
+    /// The target is the player's own.
+    #[error("Eigene Truppen greifst du nicht an")]
+    OwnTroops,
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -236,6 +312,9 @@ pub struct World {
     /// The galaxies, systems and worlds; drawn when the first realm is founded.
     #[serde(default)]
     pub universe: Universe,
+    /// Designs, armies and battlefields of the ground war.
+    #[serde(default, skip_serializing_if = "Ground::is_empty")]
+    pub ground: Ground,
 }
 
 impl World {
@@ -261,6 +340,7 @@ impl World {
             Command::ClearWorkshop { player, world, good } => {
                 self.clear_workshop(settings, moment, *player, *world, *good)
             }
+            Command::Ground(order) => self.ground_order(settings, moment, order),
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }
     }
@@ -268,6 +348,15 @@ impl World {
     /// Lets every tick that ends by `until` yield. A tick takes the numbers
     /// valid at its start; production is no event, it follows from the time.
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
+        if !self.ground.fronts.is_empty() {
+            let lords = self
+                .ground
+                .fronts
+                .keys()
+                .map(|place| (*place, self.universe.planets.get(place).and_then(|planet| planet.owner)))
+                .collect();
+            self.ground.advance(settings, until, &lords);
+        }
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
             let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
@@ -497,7 +586,7 @@ impl World {
         )])
     }
 
-    fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
+    pub(crate) fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
         self.seq += 1;
         Event {
             seq: self.seq,

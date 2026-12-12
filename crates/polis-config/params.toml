@@ -820,3 +820,860 @@ min = 1
 max = 50
 default = 4
 live = true
+
+# ---- Ground war (B9, okf/features/ground-war.md); all values [V] guesses ----
+
+[ground.turn_ms]
+label = "Länge eines Zugs im Feldzug (Spielzeit)"
+system = "ground"
+unit = "ms"
+min = 60000
+max = 604800000
+default = 3600000
+live = true
+
+[ground.points_per_turn]
+label = "Befehlspunkte je Spieler und Schlachtfeld in jedem Zug"
+system = "ground"
+unit = "count"
+min = 0
+max = 20
+default = 2
+live = true
+
+[ground.orbital_points]
+label = "Befehlspunkte für einen Orbitalschlag vor der Schlacht"
+system = "ground"
+unit = "count"
+min = 0
+max = 20
+default = 2
+live = true
+
+[ground.orbital_permille]
+label = "Ein Orbitalschlag nimmt dem stärksten Regiment des Gegners so viel (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 350
+live = true
+
+[ground.smoke_points]
+label = "Befehlspunkte für eine Rauchwand vor der Schlacht"
+system = "ground"
+unit = "count"
+min = 0
+max = 20
+default = 1
+live = true
+
+[ground.smoke_permille]
+label = "Eine Rauchwand senkt den Beschuss der eigenen Seite um (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[ground.march_steps]
+label = "Schritte je Zug im Marsch"
+system = "ground"
+unit = "count"
+min = 0
+max = 20
+default = 3
+live = true
+
+[ground.forced_steps]
+label = "Schritte je Zug im Eilmarsch"
+system = "ground"
+unit = "count"
+min = 0
+max = 20
+default = 5
+live = true
+
+[ground.forced_attack_permille]
+label = "Eilmarsch: Angriff in der Schlacht dieses Zugs weniger (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 150
+live = true
+
+[ground.forced_morale]
+label = "Eilmarsch: Moral weniger in der Schlacht dieses Zugs"
+system = "ground"
+unit = "count"
+min = 0
+max = 100
+default = 10
+live = true
+
+[ground.entrench_defence_permille]
+label = "Verschanzt: Schutz mehr, wenn die Armee angegriffen wird (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[ground.entrench_refill_permille]
+label = "Verschanzt: Auffüllen je Zug (‰ der vollen Stärke)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 80
+live = true
+
+[ground.landing_refill_permille]
+label = "Landezone: Auffüllen je Zug für Angreifer (‰ der vollen Stärke)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[ground.landing_promethium]
+label = "Promethium für den Transport eines Regiments bei der Landung"
+system = "ground"
+unit = "count"
+min = 0
+max = 1000000
+default = 500
+live = true
+
+[ground.field_width]
+label = "Breite des Schlachtfelds (Hexfelder)"
+system = "ground"
+unit = "count"
+min = 4
+max = 30
+default = 9
+live = true
+
+[ground.field_height]
+label = "Höhe des Schlachtfelds (Hexfelder)"
+system = "ground"
+unit = "count"
+min = 3
+max = 30
+default = 7
+live = true
+
+[ground.ruins_permille]
+label = "Anteil Ruinenfelder auf dem Schlachtfeld (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 150
+live = true
+
+[ground.height_permille]
+label = "Anteil Höhen auf dem Schlachtfeld (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 120
+live = true
+
+[ground.crater_permille]
+label = "Anteil Krater (unpassierbar) auf dem Schlachtfeld (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 60
+live = true
+
+[ground.rough_steps]
+label = "Schritte für ein Ruinenfeld oder eine Höhe"
+system = "ground"
+unit = "count"
+min = 1
+max = 20
+default = 2
+live = true
+
+[ground.ruins_cover_permille]
+label = "Ruinenfeld: Verteidiger erleidet weniger Schaden durch Beschuss (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 300
+live = true
+
+[ground.height_fire_permille]
+label = "Höhe: Fernkämpfer des Verteidigers treffen stärker (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[ground.suburb_defence_permille]
+label = "Vorstadt: Schutz des Verteidigers mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 150
+live = true
+
+[ground.fortress_defence_permille]
+label = "Festung: Schutz des Verteidigers mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 600
+live = true
+
+[ground.tactic_edge_permille]
+label = "Taktik schlägt die des Gegners: Schaden mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[ground.tactic_edge_morale]
+label = "Taktik schlägt die des Gegners: Moral mehr"
+system = "ground"
+unit = "count"
+min = 0
+max = 100
+default = 10
+live = true
+
+[ground.assault_melee_permille]
+label = "Sturmangriff: Nahkampf mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 150
+live = true
+
+[ground.hold_defence_permille]
+label = "Defensiv halten: Schutz mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[ground.hold_morale]
+label = "Defensiv halten: Moral mehr"
+system = "ground"
+unit = "count"
+min = 0
+max = 100
+default = 10
+live = true
+
+[ground.range_fire_permille]
+label = "Auf Reichweite: Beschuss mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[ground.flank_morale]
+label = "Flankieren: Moralverlust des Gegners je Runde, wenn er keine Reiter hat"
+system = "ground"
+unit = "count"
+min = 0
+max = 100
+default = 15
+live = true
+
+[ground.counter_permille]
+label = "Klasse gegen die Klasse, die sie schlägt: Schaden mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 2000
+default = 300
+live = true
+
+[ground.melee_round]
+label = "Ab dieser Runde der Schlacht ist die Linie im Nahkampf"
+system = "ground"
+unit = "count"
+min = 1
+max = 20
+default = 2
+live = true
+
+[ground.reinforce_round]
+label = "Ab dieser Runde greifen Nachbararmeen in die Schlacht ein"
+system = "ground"
+unit = "count"
+min = 1
+max = 20
+default = 2
+live = true
+
+[ground.battle_rounds]
+label = "Höchstzahl der Runden einer Schlacht"
+system = "ground"
+unit = "count"
+min = 1
+max = 50
+default = 8
+live = true
+
+[ground.morale_per_loss]
+label = "Moralverlust, wenn ein Regiment in einer Runde alles verlöre (anteilig)"
+system = "ground"
+unit = "count"
+min = 0
+max = 1000
+default = 150
+live = true
+
+[ground.rout_return_permille]
+label = "Fliehende Regimenter: so viel kehrt nach der Schlacht zurück (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[ground.break_permille]
+label = "Unter diesem Rest (‰ der Stärke vor der Schlacht) wird eine geschlagene Armee aufgerieben"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[ground.retreat_distance]
+label = "Mindestabstand des Rückzugs zum Sieger (Hexfelder)"
+system = "ground"
+unit = "count"
+min = 1
+max = 20
+default = 2
+live = true
+
+[ground.mitigation_max_permille]
+label = "Höchster Schutz, den ein Regiment erreichen kann (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 800
+live = true
+
+[ground.army_regiments_max]
+label = "Höchstzahl Regimenter je Armee"
+system = "ground"
+unit = "count"
+min = 1
+max = 50
+default = 8
+live = true
+
+[ground.militia_regiments]
+label = "Regimenter der Miliz einer herrenlosen Welt"
+system = "ground"
+unit = "count"
+min = 0
+max = 20
+default = 4
+live = true
+
+[ground.name_max_chars]
+label = "Höchstlänge des Namens eines Entwurfs (Zeichen)"
+system = "ground"
+unit = "count"
+min = 1
+max = 200
+default = 40
+live = true
+
+[ground.reports_kept]
+label = "Feldberichte, die ein Schlachtfeld aufhebt"
+system = "ground"
+unit = "count"
+min = 1
+max = 500
+default = 20
+live = true
+
+[ground.heavy_weapon_attack_permille]
+label = "Schwere Waffe: Angriff mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 2000
+default = 250
+live = true
+
+[ground.heavy_weapon_cost_permille]
+label = "Schwere Waffe: Kosten mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 2000
+default = 200
+live = true
+
+[ground.precise_weapon_first_permille]
+label = "Präzisionswaffe: Schaden in der ersten eigenen Kampfrunde mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 2000
+default = 250
+live = true
+
+[ground.precise_weapon_cost_permille]
+label = "Präzisionswaffe: Kosten mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 2000
+default = 150
+live = true
+
+[ground.light_armour_defence_permille]
+label = "Leichte Panzerung: Schutz weniger (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[ground.light_armour_saving_permille]
+label = "Leichte Panzerung: Kosten weniger (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 100
+live = true
+
+[ground.heavy_armour_defence_permille]
+label = "Schwere Panzerung: Schutz mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 2000
+default = 300
+live = true
+
+[ground.heavy_armour_cost_permille]
+label = "Schwere Panzerung: Kosten mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 2000
+default = 250
+live = true
+
+[ground.banner_morale]
+label = "Feldzeichen: Moral mehr"
+system = "ground"
+unit = "count"
+min = 0
+max = 100
+default = 15
+live = true
+
+[ground.banner_cost_permille]
+label = "Feldzeichen: Kosten mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 2000
+default = 50
+live = true
+
+[ground.smoke_gear_cover_permille]
+label = "Rauchwerfer: Schaden durch Beschuss weniger (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[ground.smoke_gear_cost_permille]
+label = "Rauchwerfer: Kosten mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 2000
+default = 100
+live = true
+
+[ground.medic_return_permille]
+label = "Feldsanitäter: so viel der Verluste kehrt nach der Schlacht zurück (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[ground.medic_cost_permille]
+label = "Feldsanitäter: Kosten mehr (‰)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 2000
+default = 100
+live = true
+
+[ground.infantry_men]
+label = "Sturminfanterie: Mann je Regiment"
+system = "ground"
+unit = "count"
+min = 1
+max = 100000
+default = 120
+live = true
+
+[ground.infantry_toughness]
+label = "Sturminfanterie: Lebenspunkte je Mann"
+system = "ground"
+unit = "count"
+min = 1
+max = 1000
+default = 1
+live = true
+
+[ground.infantry_attack]
+label = "Sturminfanterie: Schaden je Mann und Runde (‰ Lebenspunkte)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000000
+default = 300
+live = true
+
+[ground.infantry_defence]
+label = "Sturminfanterie: Schutz (‰ weniger Schaden)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 300
+live = true
+
+[ground.infantry_morale]
+label = "Sturminfanterie: Moral"
+system = "ground"
+unit = "count"
+min = 1
+max = 1000
+default = 60
+live = true
+
+[ground.infantry_adamant]
+label = "Sturminfanterie: Kosten Adamant"
+system = "ground"
+unit = "count"
+min = 0
+max = 10000000
+default = 900
+live = true
+
+[ground.infantry_psikristall]
+label = "Sturminfanterie: Kosten Psikristall"
+system = "ground"
+unit = "count"
+min = 0
+max = 10000000
+default = 200
+live = true
+
+[ground.marksmen_men]
+label = "Schützen: Mann je Regiment"
+system = "ground"
+unit = "count"
+min = 1
+max = 100000
+default = 90
+live = true
+
+[ground.marksmen_toughness]
+label = "Schützen: Lebenspunkte je Mann"
+system = "ground"
+unit = "count"
+min = 1
+max = 1000
+default = 1
+live = true
+
+[ground.marksmen_attack]
+label = "Schützen: Schaden je Mann und Runde (‰ Lebenspunkte)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000000
+default = 350
+live = true
+
+[ground.marksmen_defence]
+label = "Schützen: Schutz (‰ weniger Schaden)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 150
+live = true
+
+[ground.marksmen_morale]
+label = "Schützen: Moral"
+system = "ground"
+unit = "count"
+min = 1
+max = 1000
+default = 50
+live = true
+
+[ground.marksmen_adamant]
+label = "Schützen: Kosten Adamant"
+system = "ground"
+unit = "count"
+min = 0
+max = 10000000
+default = 700
+live = true
+
+[ground.marksmen_psikristall]
+label = "Schützen: Kosten Psikristall"
+system = "ground"
+unit = "count"
+min = 0
+max = 10000000
+default = 500
+live = true
+
+[ground.walker_men]
+label = "Servitor-Läufer: Mann je Regiment"
+system = "ground"
+unit = "count"
+min = 1
+max = 100000
+default = 10
+live = true
+
+[ground.walker_toughness]
+label = "Servitor-Läufer: Lebenspunkte je Mann"
+system = "ground"
+unit = "count"
+min = 1
+max = 1000
+default = 14
+live = true
+
+[ground.walker_attack]
+label = "Servitor-Läufer: Schaden je Mann und Runde (‰ Lebenspunkte)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000000
+default = 4000
+live = true
+
+[ground.walker_defence]
+label = "Servitor-Läufer: Schutz (‰ weniger Schaden)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[ground.walker_morale]
+label = "Servitor-Läufer: Moral"
+system = "ground"
+unit = "count"
+min = 1
+max = 1000
+default = 85
+live = true
+
+[ground.walker_adamant]
+label = "Servitor-Läufer: Kosten Adamant"
+system = "ground"
+unit = "count"
+min = 0
+max = 10000000
+default = 2600
+live = true
+
+[ground.walker_psikristall]
+label = "Servitor-Läufer: Kosten Psikristall"
+system = "ground"
+unit = "count"
+min = 0
+max = 10000000
+default = 900
+live = true
+
+[ground.riders_men]
+label = "Schwebereiter: Mann je Regiment"
+system = "ground"
+unit = "count"
+min = 1
+max = 100000
+default = 36
+live = true
+
+[ground.riders_toughness]
+label = "Schwebereiter: Lebenspunkte je Mann"
+system = "ground"
+unit = "count"
+min = 1
+max = 1000
+default = 2
+live = true
+
+[ground.riders_attack]
+label = "Schwebereiter: Schaden je Mann und Runde (‰ Lebenspunkte)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000000
+default = 900
+live = true
+
+[ground.riders_defence]
+label = "Schwebereiter: Schutz (‰ weniger Schaden)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[ground.riders_morale]
+label = "Schwebereiter: Moral"
+system = "ground"
+unit = "count"
+min = 1
+max = 1000
+default = 55
+live = true
+
+[ground.riders_adamant]
+label = "Schwebereiter: Kosten Adamant"
+system = "ground"
+unit = "count"
+min = 0
+max = 10000000
+default = 1500
+live = true
+
+[ground.riders_psikristall]
+label = "Schwebereiter: Kosten Psikristall"
+system = "ground"
+unit = "count"
+min = 0
+max = 10000000
+default = 1200
+live = true
+
+[ground.battery_men]
+label = "Geschützbatterie: Mann je Regiment"
+system = "ground"
+unit = "count"
+min = 1
+max = 100000
+default = 6
+live = true
+
+[ground.battery_toughness]
+label = "Geschützbatterie: Lebenspunkte je Mann"
+system = "ground"
+unit = "count"
+min = 1
+max = 1000
+default = 6
+live = true
+
+[ground.battery_attack]
+label = "Geschützbatterie: Schaden je Mann und Runde (‰ Lebenspunkte)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000000
+default = 9000
+live = true
+
+[ground.battery_defence]
+label = "Geschützbatterie: Schutz (‰ weniger Schaden)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 1000
+default = 100
+live = true
+
+[ground.battery_morale]
+label = "Geschützbatterie: Moral"
+system = "ground"
+unit = "count"
+min = 1
+max = 1000
+default = 45
+live = true
+
+[ground.battery_adamant]
+label = "Geschützbatterie: Kosten Adamant"
+system = "ground"
+unit = "count"
+min = 0
+max = 10000000
+default = 2200
+live = true
+
+[ground.battery_psikristall]
+label = "Geschützbatterie: Kosten Psikristall"
+system = "ground"
+unit = "count"
+min = 0
+max = 10000000
+default = 1600
+live = true
+
+[ground.targets_shown]
+label = "Fenster Bodenkrieg: so viele nächste Welten bietet es zur Landung an"
+system = "ground"
+unit = "count"
+min = 1
+max = 100
+default = 5
+live = true
+
+[ground.fortress_from_edge]
+label = "Die Festung steht so viele Felder vom Ostrand des Schlachtfelds"
+system = "ground"
+unit = "count"
+min = 1
+max = 30
+default = 2
+live = true

@@ -21,6 +21,14 @@ e2e:karte.spec.ts: Ein Klick ins Leere wählt nichts
 e2e:karte.spec.ts: Handkamera: Ziehen verschiebt die Karte und wählt nichts
 e2e:karte.spec.ts: Tastatur: ein Ziel der Karte lässt sich ohne Maus wählen
 e2e:karte.spec.ts: „Heimat“ fliegt zur eigenen Welt
+e2e:landkrieg.spec.ts: Die Schlacht trägt sich nach offenen Regeln aus und steht im Feldbericht
+e2e:landkrieg.spec.ts: Eine Landung auf einer eigenen Welt braucht dich
+e2e:landkrieg.spec.ts: Feldzug: Armee wählen, auf ein markiertes Feld ziehen, Schritte werden verbraucht
+e2e:landkrieg.spec.ts: Jede Zahl des Bodenkriegs steht im Admin-Panel, jeder Befehl im Protokoll
+e2e:landkrieg.spec.ts: Landung: eine Armee landet auf einer fremden Welt, das Schlachtfeld öffnet sich
+e2e:landkrieg.spec.ts: Truppen-Baukasten: ein Regiment entwerfen und auf einer Welt ausheben
+e2e:landkrieg.spec.ts: Vor der Schlacht: Kräfte, Gelände, Taktik des Gegners und vier Taktiken mit ihrem Ausgang
+e2e:landkrieg.spec.ts: Wer die Festung nimmt, hat die Welt
 e2e:realtime.spec.ts: Ein Beitritt erscheint beim anderen Spieler ohne Neuladen
 e2e:realtime.spec.ts: Eine Zahl, die der Admin ändert, erreicht den Spieler ohne Neuladen
 e2e:round.spec.ts: Die laufende Runde hat keinen Rewind
@@ -108,6 +116,8 @@ load:failover
 load:tick
 sim:catch-up
 sim:determinism
+sim:ground-conquests
+sim:ground-tactics
 sim:no-dead-strategy
 sim:no-runaway
 sim:richtquarz-concentration

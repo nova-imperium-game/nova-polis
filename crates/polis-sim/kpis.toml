@@ -42,3 +42,13 @@ days_max = 3
 [kpi.no-dead-strategy]
 title = "Keine tote Strategie: jede gewinnt mindestens 5 % der Runden"
 wins_min = 50
+
+[kpi.ground-conquests]
+title = "Bodenkrieg: in mindestens der Hälfte der Runden fällt eine Welt durch Eroberung"
+rounds_min = 500
+
+[kpi.ground-tactics]
+title = "Keine tote Taktik: jede Taktik gewinnt 15 % bis 85 % der Schlachten, in denen der Angreifer sie wählt"
+wins_min = 150
+wins_max = 850
+battles_min = 20
