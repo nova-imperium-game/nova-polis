@@ -50,11 +50,14 @@ pub struct WindowSystem {
 }
 
 /// Every system with windows. A system adds one line.
-pub const SYSTEMS: &[WindowSystem] = &[WindowSystem {
-    keys: universe::KEYS,
-    view: universe::view,
-    action: universe::action,
-}];
+pub const SYSTEMS: &[WindowSystem] = &[
+    crate::game::map::WINDOWS,
+    WindowSystem {
+        keys: universe::KEYS,
+        view: universe::view,
+        action: universe::action,
+    },
+];
 
 fn owns(system: &WindowSystem, window_key: &str) -> bool {
     system

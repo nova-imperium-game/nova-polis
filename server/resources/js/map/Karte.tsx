@@ -1,0 +1,478 @@
+// The map of the game (A2, okf/architecture/map.md): WebGL for the bodies, a
+// 2D layer for the names, a hit test of its own and stable handles: the
+// container `[data-karte]` (data-zoom, data-ruht, data-auswahl,
+// data-renderer), one invisible button per target `[data-ziel]` whose box is
+// the hit area (rule D26) and whose data-x/data-y is its centre on the page,
+// and the event `polis:karte-flug` ({ ziel, stufe }) that flies the camera.
+import { useEffect, useRef } from 'react';
+import { Camera } from './camera';
+import { Renderer, type Mark } from './renderer';
+import {
+    buildScene,
+    collect,
+    fitAll,
+    HALF,
+    hitTest,
+    Numbers,
+    PAIR,
+    viewFor,
+    type Body,
+    type Chart,
+    type Level,
+    type Shown,
+} from './scene';
+
+export const FLIGHT_EVENT = 'polis:karte-flug';
+
+/** Asks the map to fly to a target, e.g. from „auf der Karte zeigen“. */
+export function showOnMap(target: string, stufe?: Level): void {
+    document
+        .querySelector('[data-karte]')
+        ?.dispatchEvent(new CustomEvent(FLIGHT_EVENT, { detail: { ziel: target, stufe } }));
+}
+
+interface Props {
+    chart: Chart;
+    selected: string | null;
+    onSelect: (target: string | null, body: Body | null) => void;
+}
+
+interface Press {
+    startX: number;
+    startY: number;
+    lastX: number;
+    lastY: number;
+    moved: boolean;
+    samples: { time: number; screenX: number; screenY: number }[];
+}
+
+function marksOf(shown: Shown[], scale: number, selected: string | null, focused: string | null): Mark[] {
+    const marks: Mark[] = [];
+    for (const entry of shown) {
+        const { body, screenX, screenY, drawn, alpha, opened } = entry;
+        if (body.object.kind === 'gal') {
+            marks.push({
+                screenX,
+                screenY,
+                radius: drawn,
+                alpha: alpha * (1 - opened * HALF),
+                shape: 'glow',
+                tone: 'galaxy',
+            });
+        } else if (body.object.kind === 'sys') {
+            if (opened > 0) {
+                for (const child of body.children) {
+                    const radius = child.object.orbit * scale;
+                    marks.push({ screenX, screenY, radius, alpha: alpha * opened, shape: 'ring', tone: 'orbit' });
+                }
+            }
+            marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'star', tone: 'star' });
+        } else {
+            const tone = body.object.owned ? 'own' : 'planet';
+            marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'body', tone });
+        }
+    }
+    for (const entry of shown) {
+        if (entry.hit <= 0) continue;
+        const ring = entry.hit;
+        const { screenX, screenY } = entry;
+        if (entry.body.target === selected)
+            marks.push({ screenX, screenY, radius: ring, alpha: 1, shape: 'ring', tone: 'selected' });
+        if (entry.body.target === focused)
+            marks.push({ screenX, screenY, radius: ring + PAIR, alpha: 1, shape: 'ring', tone: 'focus' });
+    }
+    return marks;
+}
+
+function drawLabels(
+    context: CanvasRenderingContext2D,
+    shown: Shown[],
+    numbers: Numbers,
+    ratio: number,
+    size: [number, number],
+): void {
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.clearRect(0, 0, size[0], size[1]);
+    const fontPx = numbers.get('label_px');
+    context.font = `${fontPx}px system-ui, sans-serif`;
+    context.textBaseline = 'middle';
+    const taken: [number, number, number, number][] = [];
+    const order = shown
+        .filter((entry) => entry.hit > 0)
+        .sort((one, other) => other.body.depth - one.body.depth || other.drawn - one.drawn);
+    let count = 0;
+    for (const entry of order) {
+        if (count >= numbers.get('labels_max')) break;
+        const text = entry.body.object.name;
+        const width = context.measureText(text).width;
+        const region = entry.body.object.kind === 'gal';
+        const left = region ? entry.screenX - width * HALF : entry.screenX + entry.drawn + fontPx * HALF;
+        const upper = region ? entry.screenY - fontPx * HALF : entry.screenY - fontPx * HALF;
+        const rect: [number, number, number, number] = [left, upper, left + width, upper + fontPx];
+        const overlaps = taken.some(
+            (other) =>
+                rect[0] < other[PAIR] &&
+                rect[PAIR] > other[0] &&
+                rect[1] < other[PAIR + 1] &&
+                rect[PAIR + 1] > other[1],
+        );
+        if (overlaps) continue;
+        taken.push(rect);
+        context.globalAlpha = entry.alpha;
+        context.fillStyle = entry.body.object.owned ? '#c9a227' : '#e8e4d8';
+        context.fillText(text, left, upper + fontPx * HALF);
+        count += 1;
+    }
+    context.globalAlpha = 1;
+}
+
+export default function Karte({ chart, selected, onSelect }: Props) {
+    const frameRef = useRef<HTMLDivElement>(null);
+    const glRef = useRef<HTMLCanvasElement>(null);
+    const labelRef = useRef<HTMLCanvasElement>(null);
+    const targetsRef = useRef<HTMLDivElement>(null);
+    const selectedRef = useRef(selected);
+    const onSelectRef = useRef(onSelect);
+    const wakeRef = useRef<() => void>(() => undefined);
+    const homeRef = useRef<() => void>(() => undefined);
+    const wholeRef = useRef<() => void>(() => undefined);
+    onSelectRef.current = onSelect;
+
+    useEffect(() => {
+        selectedRef.current = selected;
+        frameRef.current?.setAttribute('data-auswahl', selected ?? '');
+        wakeRef.current();
+    }, [selected]);
+
+    useEffect(() => {
+        const frame = frameRef.current!;
+        const glCanvas = glRef.current!;
+        const labelCanvas = labelRef.current!;
+        const layer = targetsRef.current!;
+        const numbers = new Numbers(chart.numbers);
+        const scene = buildScene(chart);
+        const camera = new Camera();
+        const context = glCanvas.getContext('webgl2', { antialias: true, premultipliedAlpha: true });
+        let renderer: Renderer | null = null;
+        try {
+            renderer = context ? new Renderer(context) : null;
+        } catch (error) {
+            console.error('Karte: WebGL', error);
+        }
+        frame.setAttribute('data-renderer', renderer ? 'webgl2' : 'keiner');
+        const labels = labelCanvas.getContext('2d')!;
+        const buttons = new Map<string, HTMLButtonElement>();
+        const coarse = window.matchMedia('(pointer: coarse)');
+        let touch = coarse.matches;
+        let shown: Shown[] = [];
+        let focused: string | null = null;
+        let handle = 0;
+        let last = 0;
+        let placed = false;
+        const pointers = new Map<number, { screenX: number; screenY: number }>();
+        let press: Press | null = null;
+
+        const select = (target: string | null) =>
+            onSelectRef.current(target, target ? (scene.byTarget.get(target) ?? null) : null);
+
+        const syncTargets = () => {
+            const bounds = frame.getBoundingClientRect();
+            const listed = shown.filter((entry) => entry.hit > 0).slice(0, numbers.get('targets_max'));
+            const keep = new Set<string>();
+            for (const entry of listed) {
+                const target = entry.body.target;
+                keep.add(target);
+                let button = buttons.get(target);
+                if (!button) {
+                    button = document.createElement('button');
+                    button.type = 'button';
+                    button.dataset.ziel = target;
+                    button.className = 'absolute rounded-full opacity-0 pointer-events-none';
+                    button.textContent = entry.body.object.name;
+                    button.addEventListener('click', () => select(target));
+                    button.addEventListener('focus', () => {
+                        focused = target;
+                        wake();
+                    });
+                    button.addEventListener('blur', () => {
+                        if (focused === target) focused = null;
+                        wake();
+                    });
+                    layer.appendChild(button);
+                    buttons.set(target, button);
+                }
+                const side = entry.hit * PAIR;
+                button.style.left = `${entry.screenX - entry.hit}px`;
+                button.style.top = `${entry.screenY - entry.hit}px`;
+                button.style.width = `${side}px`;
+                button.style.height = `${side}px`;
+                button.dataset.x = String(Math.round(bounds.left + entry.screenX));
+                button.dataset.y = String(Math.round(bounds.top + entry.screenY));
+                button.dataset.eigen = String(entry.body.object.owned);
+            }
+            for (const [target, button] of buttons) {
+                if (keep.has(target) || document.activeElement === button) continue;
+                button.remove();
+                buttons.delete(target);
+            }
+        };
+
+        const draw = () => {
+            const ratio = window.devicePixelRatio || 1;
+            shown = collect(scene, camera.view(), numbers, touch);
+            renderer?.draw(
+                marksOf(shown, camera.scale, selectedRef.current, focused),
+                camera.width,
+                camera.height,
+                ratio,
+            );
+            drawLabels(labels, shown, numbers, ratio, [camera.width, camera.height]);
+            syncTargets();
+            frame.setAttribute('data-zoom', String(camera.scale));
+        };
+
+        const tick = (time: number) => {
+            handle = 0;
+            const elapsed = last ? Math.min(time - last, numbers.get('fly_ms')) : 0;
+            last = time;
+            const moving = camera.step(time, elapsed, numbers) || pointers.size > 0;
+            draw();
+            if (moving) {
+                frame.setAttribute('data-ruht', 'false');
+                handle = requestAnimationFrame(tick);
+            } else {
+                last = 0;
+                frame.setAttribute('data-ruht', 'true');
+            }
+        };
+
+        const wake = () => {
+            if (!handle) handle = requestAnimationFrame(tick);
+        };
+        wakeRef.current = wake;
+
+        const resize = () => {
+            const bounds = frame.getBoundingClientRect();
+            const ratio = window.devicePixelRatio || 1;
+            camera.resize(bounds.width, bounds.height);
+            for (const canvas of [glCanvas, labelCanvas]) {
+                canvas.width = Math.round(camera.width * ratio);
+                canvas.height = Math.round(camera.height * ratio);
+            }
+            if (!placed) {
+                const whole = fitAll(scene, camera.view(), numbers);
+                camera.place(whole.centerX, whole.centerY, whole.scale);
+                placed = true;
+            }
+            wake();
+        };
+        const observer = new ResizeObserver(resize);
+        observer.observe(frame);
+        resize();
+
+        const flyToTarget = (target: string, level?: Level) => {
+            const body = scene.byTarget.get(target);
+            if (!body) return;
+            const goal = viewFor(scene, body, level, camera.view(), numbers, touch);
+            camera.flyTo(goal.centerX, goal.centerY, goal.scale, performance.now(), numbers);
+            frame.setAttribute('data-ruht', 'false');
+            wake();
+        };
+        homeRef.current = () => {
+            if (chart.home) flyToTarget(`planet:${chart.home}`, 'system');
+        };
+        wholeRef.current = () => {
+            const whole = fitAll(scene, camera.view(), numbers);
+            camera.flyTo(whole.centerX, whole.centerY, whole.scale, performance.now(), numbers);
+            frame.setAttribute('data-ruht', 'false');
+            wake();
+        };
+
+        const local = (event: PointerEvent | WheelEvent) => {
+            const bounds = frame.getBoundingClientRect();
+            return { screenX: event.clientX - bounds.left, screenY: event.clientY - bounds.top };
+        };
+
+        const onFlight = (event: Event) => {
+            const detail = (event as CustomEvent<{ ziel: string; stufe?: Level }>).detail;
+            flyToTarget(detail.ziel, detail.stufe);
+        };
+
+        const onWheel = (event: WheelEvent) => {
+            event.preventDefault();
+            const notch = numbers.get('wheel_notch_px');
+            const delta = event.deltaMode ? Math.sign(event.deltaY) * notch : event.deltaY;
+            const point = local(event);
+            camera.zoomAt(
+                point.screenX,
+                point.screenY,
+                PAIR ** (-delta / notch / numbers.get('wheel_notches_double')),
+                numbers,
+            );
+            wake();
+        };
+
+        const onDown = (event: PointerEvent) => {
+            if (event.button !== 0) return;
+            touch = event.pointerType === 'touch' || coarse.matches;
+            frame.setPointerCapture(event.pointerId);
+            const point = local(event);
+            pointers.set(event.pointerId, point);
+            camera.stopGlide();
+            press =
+                pointers.size === 1
+                    ? {
+                          startX: point.screenX,
+                          startY: point.screenY,
+                          lastX: point.screenX,
+                          lastY: point.screenY,
+                          moved: false,
+                          samples: [{ time: event.timeStamp, ...point }],
+                      }
+                    : null;
+            wake();
+        };
+
+        const onMove = (event: PointerEvent) => {
+            const before = pointers.get(event.pointerId);
+            if (!before) return;
+            const point = local(event);
+            if (pointers.size === 1 && press) {
+                const distance = Math.hypot(point.screenX - press.startX, point.screenY - press.startY);
+                if (!press.moved && distance > numbers.get('click_slop_px')) press.moved = true;
+                if (press.moved) camera.panBy(point.screenX - press.lastX, point.screenY - press.lastY);
+                press.lastX = point.screenX;
+                press.lastY = point.screenY;
+                press.samples.push({ time: event.timeStamp, ...point });
+            } else if (pointers.size === PAIR) {
+                const other = [...pointers].find(([pointer]) => pointer !== event.pointerId)![1];
+                const spanBefore = Math.hypot(before.screenX - other.screenX, before.screenY - other.screenY);
+                const spanAfter = Math.hypot(point.screenX - other.screenX, point.screenY - other.screenY);
+                camera.panBy((point.screenX - before.screenX) * HALF, (point.screenY - before.screenY) * HALF);
+                if (spanBefore > 0) {
+                    camera.zoomAt(
+                        (point.screenX + other.screenX) * HALF,
+                        (point.screenY + other.screenY) * HALF,
+                        spanAfter / spanBefore,
+                        numbers,
+                    );
+                }
+            }
+            pointers.set(event.pointerId, point);
+            wake();
+        };
+
+        const onUp = (event: PointerEvent) => {
+            if (!pointers.delete(event.pointerId)) return;
+            const point = local(event);
+            if (press && pointers.size === 0) {
+                if (!press.moved) {
+                    const found = hitTest(collect(scene, camera.view(), numbers, touch), point.screenX, point.screenY);
+                    select(found ? found.body.target : null);
+                } else {
+                    const glideWindow = numbers.get('glide_window_ms');
+                    const recent = press.samples.filter((sample) => event.timeStamp - sample.time <= glideWindow);
+                    const first = recent[0];
+                    const final = recent[recent.length - 1];
+                    if (first && final && final.time > first.time) {
+                        const span = final.time - first.time;
+                        camera.glide((final.screenX - first.screenX) / span, (final.screenY - first.screenY) / span);
+                    }
+                }
+            }
+            if (pointers.size === 0) press = null;
+            wake();
+        };
+
+        const onKey = (event: KeyboardEvent) => {
+            if (event.target !== frame) return;
+            const step = numbers.get('key_pan_px');
+            const zoom = PAIR ** (1 / numbers.get('key_presses_double'));
+            const moves: Record<string, [number, number]> = {
+                ArrowLeft: [step, 0],
+                ArrowRight: [-step, 0],
+                ArrowUp: [0, step],
+                ArrowDown: [0, -step],
+            };
+            const move = moves[event.key];
+            if (move) camera.panBy(move[0], move[1]);
+            else if (event.key === '+' || event.key === '=')
+                camera.zoomAt(camera.width * HALF, camera.height * HALF, zoom, numbers);
+            else if (event.key === '-') camera.zoomAt(camera.width * HALF, camera.height * HALF, 1 / zoom, numbers);
+            else if (event.key === 'Escape') select(null);
+            else return;
+            event.preventDefault();
+            wake();
+        };
+
+        const onScroll = () => syncTargets();
+
+        frame.addEventListener(FLIGHT_EVENT, onFlight);
+        frame.addEventListener('wheel', onWheel, { passive: false });
+        frame.addEventListener('pointerdown', onDown);
+        frame.addEventListener('pointermove', onMove);
+        frame.addEventListener('pointerup', onUp);
+        frame.addEventListener('pointercancel', onUp);
+        frame.addEventListener('keydown', onKey);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            observer.disconnect();
+            if (handle) cancelAnimationFrame(handle);
+            frame.removeEventListener(FLIGHT_EVENT, onFlight);
+            frame.removeEventListener('wheel', onWheel);
+            frame.removeEventListener('pointerdown', onDown);
+            frame.removeEventListener('pointermove', onMove);
+            frame.removeEventListener('pointerup', onUp);
+            frame.removeEventListener('pointercancel', onUp);
+            frame.removeEventListener('keydown', onKey);
+            window.removeEventListener('scroll', onScroll);
+            for (const button of buttons.values()) button.remove();
+        };
+    }, [chart]);
+
+    return (
+        <section aria-label="Karte" className="flex h-full flex-col">
+            <div
+                ref={frameRef}
+                data-karte=""
+                data-ruht="false"
+                data-auswahl={selected ?? ''}
+                tabIndex={0}
+                aria-roledescription="Karte"
+                aria-label="Karte des Universums: ziehen verschiebt, Mausrad zoomt, Pfeiltasten und + − ebenso"
+                className="relative min-h-0 flex-1 touch-none overflow-hidden bg-[#05060a] outline-none select-none focus-visible:ring-2 focus-visible:ring-[#c9a227]"
+            >
+                <canvas ref={glRef} className="absolute inset-0 h-full w-full" />
+                <canvas
+                    ref={labelRef}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full"
+                />
+                <div
+                    ref={targetsRef}
+                    aria-label="Ziele auf der Karte"
+                    className="pointer-events-none absolute inset-0"
+                />
+            </div>
+            <div className="flex gap-2 py-2">
+                <button
+                    type="button"
+                    data-karte-heim=""
+                    disabled={!chart.home}
+                    className="min-h-11 rounded border border-[#c9a227]/40 px-3 disabled:opacity-50"
+                    onClick={() => homeRef.current()}
+                >
+                    Heimat
+                </button>
+                <button
+                    type="button"
+                    data-karte-universum=""
+                    className="min-h-11 rounded border border-[#c9a227]/40 px-3"
+                    onClick={() => wholeRef.current()}
+                >
+                    Universum
+                </button>
+            </div>
+        </section>
+    );
+}

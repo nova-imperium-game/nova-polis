@@ -121,6 +121,15 @@ max = 500
 default = 20
 live = true
 
+[round.archive_rows]
+label = "Runden in der Liste von Archiv und Verwaltung"
+system = "round"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
 [round.name_max_chars]
 label = "Längster Name im Spiel (Zeichen)"
 system = "round"
@@ -128,6 +137,335 @@ unit = "count"
 min = 1
 max = 200
 default = 40
+live = true
+
+# The test universe of the map until the universe of the rules exists
+# (okf/architecture/map.md). Lengths are map units.
+
+[chart.galaxies]
+label = "Galaxien im Test-Universum"
+system = "chart"
+unit = "count"
+min = 1
+max = 64
+default = 3
+live = false
+
+[chart.systems]
+label = "Systeme je Galaxie im Test-Universum"
+system = "chart"
+unit = "count"
+min = 1
+max = 2000
+default = 40
+live = false
+
+[chart.planets_min]
+label = "Kleinste Zahl der Welten eines Systems"
+system = "chart"
+unit = "count"
+min = 0
+max = 30
+default = 2
+live = false
+
+[chart.planets_max]
+label = "Größte Zahl der Welten eines Systems"
+system = "chart"
+unit = "count"
+min = 0
+max = 30
+default = 9
+live = false
+
+[chart.galaxy_radius]
+label = "Halbmesser einer Galaxie (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 1000
+max = 100000000
+default = 120000
+live = false
+
+[chart.galaxy_gap]
+label = "Abstand der Galaxien (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 1000
+max = 1000000000
+default = 400000
+live = false
+
+[chart.galaxy_drift]
+label = "Größte Abweichung einer Galaxie von der Reihe (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 0
+max = 1000000000
+default = 120000
+live = false
+
+[chart.system_gap]
+label = "Kleinster Abstand zweier Systeme (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 0
+max = 10000000
+default = 15000
+live = false
+
+[chart.placement_tries]
+label = "Versuche, ein System mit Abstand zu setzen"
+system = "chart"
+unit = "count"
+min = 1
+max = 1000
+default = 60
+live = false
+
+[chart.star_radius]
+label = "Halbmesser eines Sterns (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 1
+max = 1000000
+default = 600
+live = false
+
+[chart.planet_radius]
+label = "Halbmesser einer Welt (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 1
+max = 1000000
+default = 160
+live = false
+
+[chart.orbit_first]
+label = "Bahn der innersten Welt (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 1
+max = 10000000
+default = 1500
+live = false
+
+[chart.orbit_step]
+label = "Abstand der Bahnen (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 1
+max = 10000000
+default = 550
+live = false
+
+[chart.angle_steps]
+label = "Stellungen einer Welt auf ihrer Bahn (je Umlauf)"
+system = "chart"
+unit = "count"
+min = 1
+max = 100000
+default = 360
+live = false
+
+# The map in the browser (okf/architecture/map.md).
+
+[map.hit_min_px]
+label = "Kleinstes Kartenfeld mit Maus (px, Regel D26)"
+system = "map"
+unit = "px"
+min = 8
+max = 200
+default = 24
+live = true
+
+[map.hit_min_touch_px]
+label = "Kleinstes Kartenfeld mit dem Finger (px, Regel D26)"
+system = "map"
+unit = "px"
+min = 8
+max = 200
+default = 44
+live = true
+
+[map.click_slop_px]
+label = "Bewegung, bis aus einem Klick ein Ziehen wird (px)"
+system = "map"
+unit = "px"
+min = 0
+max = 100
+default = 6
+live = true
+
+[map.wheel_notch_px]
+label = "Mausrad: Weg einer Raste (px)"
+system = "map"
+unit = "px"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[map.wheel_notches_double]
+label = "Mausrad: Rasten, bis sich der Zoom verdoppelt"
+system = "map"
+unit = "count"
+min = 1
+max = 100
+default = 3
+live = true
+
+[map.key_presses_double]
+label = "Tasten + und −: Drücke, bis sich der Zoom verdoppelt"
+system = "map"
+unit = "count"
+min = 1
+max = 100
+default = 2
+live = true
+
+[map.key_pan_px]
+label = "Pfeiltasten: Verschiebung je Druck (px)"
+system = "map"
+unit = "px"
+min = 1
+max = 2000
+default = 80
+live = true
+
+[map.ease_ms]
+label = "Zeitkonstante des weichen Zooms (ms)"
+system = "map"
+unit = "ms"
+min = 1
+max = 5000
+default = 140
+live = true
+
+[map.inertia_ms]
+label = "Zeitkonstante des Ausgleitens nach dem Ziehen (ms)"
+system = "map"
+unit = "ms"
+min = 1
+max = 5000
+default = 220
+live = true
+
+[map.glide_window_ms]
+label = "Nur eine Bewegung der letzten ms lässt die Karte ausgleiten"
+system = "map"
+unit = "ms"
+min = 1
+max = 1000
+default = 80
+live = true
+
+[map.fly_ms]
+label = "Dauer eines Kameraflugs (ms)"
+system = "map"
+unit = "ms"
+min = 1
+max = 20000
+default = 900
+live = true
+
+[map.reveal_px]
+label = "Größe eines Objekts auf dem Schirm, ab der sein Inneres erscheint (px)"
+system = "map"
+unit = "px"
+min = 1
+max = 10000
+default = 160
+live = true
+
+[map.reveal_full_px]
+label = "Größe eines Objekts auf dem Schirm, ab der sein Inneres ganz da ist (px)"
+system = "map"
+unit = "px"
+min = 1
+max = 20000
+default = 320
+live = true
+
+[map.hide_px]
+label = "Größe, ab der ein Objekt kein Ziel mehr ist (px)"
+system = "map"
+unit = "px"
+min = 1
+max = 1000000
+default = 6000
+live = true
+
+[map.dot_px]
+label = "Kleinste gezeichnete Größe eines Sterns oder einer Welt (px)"
+system = "map"
+unit = "px"
+min = 1
+max = 100
+default = 3
+live = true
+
+[map.margin_px]
+label = "Rand um ein angeflogenes Objekt (px)"
+system = "map"
+unit = "px"
+min = 0
+max = 1000
+default = 24
+live = true
+
+[map.view_widest_units_per_px]
+label = "Weitester Zoom (Karteneinheiten je px)"
+system = "map"
+unit = "units"
+min = 1
+max = 1000000000
+default = 20000
+live = true
+
+[map.view_closest_px_per_unit]
+label = "Nächster Zoom (px je Karteneinheit)"
+system = "map"
+unit = "px"
+min = 1
+max = 10000
+default = 4
+live = true
+
+[map.labels_max]
+label = "Höchstzahl der Namen auf der Karte"
+system = "map"
+unit = "count"
+min = 0
+max = 2000
+default = 60
+live = true
+
+[map.label_px]
+label = "Schriftgröße der Namen auf der Karte (px)"
+system = "map"
+unit = "px"
+min = 6
+max = 64
+default = 12
+live = true
+
+[map.targets_max]
+label = "Höchstzahl der Ziele, die die Karte für Tastatur und Vorlesen nennt"
+system = "map"
+unit = "count"
+min = 1
+max = 5000
+default = 400
+live = true
+
+[map.rest_steps_per_px]
+label = "Die Kamera ruht, wenn sie sich weniger als 1/n px bewegt"
+system = "map"
+unit = "count"
+min = 1
+max = 10000
+default = 10
 live = true
 
 # ---- Universe and worlds (A1, okf/features/universe-worlds.md) ----

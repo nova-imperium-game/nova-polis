@@ -148,6 +148,21 @@ pub enum EventKind {
         /// What it made.
         good: Good,
     },
+    /// The standing of a player when the admin closed the round, so that the
+    /// archive and the Runden-Rewind read facts, not a later state.
+    Standing {
+        /// The seat.
+        player: PlayerId,
+        /// The ore in store at the cutoff.
+        stock: i64,
+        /// The mines at the cutoff.
+        mines: i64,
+    },
+    /// The admin closed the round; the game goes on until the next round.
+    Closed {
+        /// The players with a seat at the cutoff.
+        participants: u32,
+    },
 }
 
 /// An event with its place in the history.
@@ -282,6 +297,28 @@ impl World {
         let mut later = self.clone();
         later.advance(settings, moment);
         later
+    }
+
+    /// Closes the round at `moment`: one `Standing` per player, then
+    /// `Closed`. The world itself goes on; the events are the cutoff.
+    pub fn close(&mut self, settings: &Settings, moment: GameMs) -> Vec<Event> {
+        self.advance(settings, moment);
+        let standings: Vec<EventKind> = self
+            .players
+            .iter()
+            .map(|(seat, player)| EventKind::Standing {
+                player: *seat,
+                stock: player.home.ore,
+                mines: player.home.mines,
+            })
+            .collect();
+        let participants = u32::try_from(standings.len()).unwrap_or(u32::MAX);
+        let mut events: Vec<Event> = standings
+            .into_iter()
+            .map(|kind| self.event(settings, moment, kind))
+            .collect();
+        events.push(self.event(settings, moment, EventKind::Closed { participants }));
+        events
     }
 
     /// The score of a player, once the systems that make it exist.
@@ -637,6 +674,48 @@ mod tests {
         assert_eq!(
             world.apply(&settings, GameMs(10_005), &stranger),
             Err(Refusal::UnknownPlayer)
+        );
+    }
+
+    #[test]
+    fn the_close_records_every_standing_and_the_world_goes_on() {
+        let mut world = World::default();
+        let settings = Settings::defaults();
+        join(&mut world, &settings, "Lea").unwrap();
+        join(&mut world, &settings, "Tom").unwrap();
+        build(&mut world, &settings, 5).unwrap();
+        let events = world.close(&settings, GameMs(2000));
+        let kinds: Vec<EventKind> = events.iter().map(|event| event.kind.clone()).collect();
+        assert_eq!(
+            kinds,
+            vec![
+                EventKind::Standing {
+                    player: PlayerId(1),
+                    stock: 100 + 2 * 5,
+                    mines: 1
+                },
+                EventKind::Standing {
+                    player: PlayerId(2),
+                    stock: 200 + 2 * 2,
+                    mines: 0
+                },
+                EventKind::Closed { participants: 2 },
+            ]
+        );
+        assert_eq!(
+            events.iter().map(|event| event.seq).collect::<Vec<_>>(),
+            vec![6, 7, 8],
+            "join founds a realm: two events each"
+        );
+        assert!(events.iter().all(|event| event.happened == GameMs(2000)));
+        let tom = Command::Build {
+            player: PlayerId(2),
+            building: Building::Mine,
+        };
+        assert!(world.apply(&settings, GameMs(2000), &tom).is_ok(), "the game goes on");
+        assert_eq!(
+            World::default().close(&settings, GameMs(0))[0].kind,
+            EventKind::Closed { participants: 0 }
         );
     }
 

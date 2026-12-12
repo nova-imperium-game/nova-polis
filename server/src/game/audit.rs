@@ -86,14 +86,14 @@ pub async fn lines(round: i64, rows: i64) -> laravel::Result<Vec<Line>> {
         let created: Timestamp = record.try_get("created_at")?;
         let sort = (record.try_get::<String>("instant")?, number);
         let seat: Option<String> = record.try_get("seat")?;
-        let seat = seat.unwrap_or_default();
+        let subject = seat.map_or_else(|| "Runde".to_owned(), |seat| format!("Spieler {seat}"));
         lines.push(Line {
             key: format!("e{number}"),
             when: label(created),
             role: ROLE_PLAYER.to_owned(),
             actor: record.try_get("actor")?,
             action: record.try_get("action")?,
-            subject: format!("Spieler {seat}"),
+            subject,
             detail: record.try_get("detail")?,
             sort,
         });
