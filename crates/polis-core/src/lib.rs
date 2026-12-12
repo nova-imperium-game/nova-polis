@@ -6,10 +6,12 @@
 //! (okf/architecture/system.md, „Determinism“).
 
 pub mod clock;
+pub mod economy;
 pub mod rng;
 pub mod system;
 pub mod world;
 
+pub use economy::{Building, HomeWorld};
 pub use polis_config::{GameMs, Param, Settings};
 pub use system::System;
 pub use world::{Act, Command, Event, EventKind, PlayerId, Refusal, World};

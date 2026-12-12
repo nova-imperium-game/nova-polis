@@ -1,3 +1,3 @@
 mod user;
 
-pub use user::{User, UserFactory};
+pub use user::{ROLE_ADMIN, ROLE_PLAYER, User, UserFactory};

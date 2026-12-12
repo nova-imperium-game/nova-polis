@@ -8,9 +8,11 @@ e2e:admin.spec.ts: Eine feste Zahl wartet auf die nächste Runde
 e2e:admin.spec.ts: Jeder Lesezugriff des Admins steht im Protokoll
 e2e:clock.spec.ts: Die Spieluhr steht still und läuft weiter
 e2e:clock.spec.ts: Vorspulen bewegt die Spielzeit auf einer Testinstanz
+e2e:game.spec.ts: Die Heimatwelt fördert Erz je Takt, eine Mine kostet Erz und fördert mehr
 e2e:game.spec.ts: Die Spielseite nennt ehrlich, wie viele Systeme gebaut sind
 e2e:game.spec.ts: Ein neuer Spieler tritt der Runde bei
 e2e:realtime.spec.ts: Ein Beitritt erscheint beim anderen Spieler ohne Neuladen
+e2e:realtime.spec.ts: Eine Zahl, die der Admin ändert, erreicht den Spieler ohne Neuladen
 e2e:round.spec.ts: Die laufende Runde hat keinen Rewind
 e2e:round.spec.ts: Ein Spieler sieht den Runden-Rewind einer beendeten Runde
 e2e:round.spec.ts: „Neue Runde“ schließt die alte automatisch ab

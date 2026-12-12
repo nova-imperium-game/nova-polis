@@ -30,7 +30,8 @@ nova-imperium (commit `9e1e1d2`).
 * **Runden-Rewind:** the personal story cards of a finished round, derived
   from the events on read, only for players who took part, never for the
   running round.
-* Red until built: `e2e/round.spec.ts`, `e2e/clock.spec.ts`.
+* The clock is built into the admin panel (`/admin/uhr`, #100); green:
+  `e2e/clock.spec.ts`. Red until built: `e2e/round.spec.ts`.
 
 # Rewind
 

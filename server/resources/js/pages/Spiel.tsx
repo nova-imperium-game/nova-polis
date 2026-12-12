@@ -1,20 +1,143 @@
+import { useForm, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import { useRound } from '../realtime';
+
 interface System {
     key: string;
     built: boolean;
 }
 
-interface Props {
-    systems: System[];
+interface Home {
+    ore: number;
+    mines: number;
+    per_tick: number;
+    tick_ms: number;
+    next_tick_ms: number;
+    mine_cost: number;
+    mine_slot_free: boolean;
 }
 
-export default function Spiel({ systems }: Props) {
+interface Props {
+    systems: System[];
+    round?: number;
+    player?: { seat: number; name: string } | null;
+    home?: Home | null;
+    feed?: { key: number; text: string }[];
+    clock?: { running: boolean; time: string };
+}
+
+/** The ore of the home world, counted on by tick between two reloads. */
+function useOre(home: Home | null | undefined, running: boolean): number {
+    const [amount, setOre] = useState(home?.ore ?? 0);
+    useEffect(() => {
+        if (!home) return;
+        setOre(home.ore);
+        if (!running) return;
+        let interval: ReturnType<typeof setInterval> | undefined;
+        const grow = () => setOre((stock) => stock + home.per_tick);
+        const first = setTimeout(
+            () => {
+                grow();
+                interval = setInterval(grow, home.tick_ms);
+            },
+            Math.max(home.next_tick_ms, 0),
+        );
+        return () => {
+            clearTimeout(first);
+            if (interval) clearInterval(interval);
+        };
+    }, [home, running]);
+    return amount;
+}
+
+function JoinForm() {
+    const form = useForm({ name: '' });
+    return (
+        <form
+            className="mt-6 flex gap-2"
+            onSubmit={(event) => {
+                event.preventDefault();
+                form.post('/beitritt');
+            }}
+        >
+            <label className="flex items-center gap-2">
+                Name im Spiel
+                <input
+                    className="rounded border border-[#c9a227]/40 bg-transparent px-2 py-1"
+                    value={form.data.name}
+                    onChange={(event) => form.setData('name', event.target.value)}
+                />
+            </label>
+            <button type="submit" className="rounded bg-[#c9a227] px-3 py-1 text-[#0b0d12]" disabled={form.processing}>
+                Beitreten
+            </button>
+        </form>
+    );
+}
+
+function HomeWorld({ home, running }: { home: Home; running: boolean }) {
+    const stock = useOre(home, running);
+    const form = useForm({ building: 'mine' });
+    return (
+        <section className="mt-6" aria-label="Heimatwelt">
+            <h2 className="text-xl">Heimatwelt</h2>
+            <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-4">
+                <dt>Erz</dt>
+                <dd data-testid="erz">{stock}</dd>
+                <dt>Minen</dt>
+                <dd data-testid="minen">{home.mines}</dd>
+                <dt>Förderung</dt>
+                <dd>
+                    {home.per_tick} Erz je Takt ({home.tick_ms} ms Spielzeit)
+                </dd>
+            </dl>
+            <button
+                type="button"
+                className="mt-3 rounded bg-[#c9a227] px-3 py-1 text-[#0b0d12] disabled:opacity-50"
+                disabled={form.processing || !home.mine_slot_free}
+                onClick={() => form.post('/bauten')}
+            >
+                Mine bauen ({home.mine_cost} Erz)
+            </button>
+            {!home.mine_slot_free && <p>Kein Bauplatz mehr frei.</p>}
+        </section>
+    );
+}
+
+export default function Spiel({ systems, round, player, home, feed, clock }: Props) {
     const built = systems.filter((system) => system.built).length;
+    const refusal = usePage().flash.refusal;
+    useRound(round, ['player', 'home', 'feed', 'clock']);
     return (
         <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
             <h1 className="text-3xl">Nova Polis</h1>
             <p className="mt-4">
                 Gebaut: {built} von {systems.length} Systemen.
             </p>
+            {clock && (
+                <p className="mt-2">
+                    Spielzeit {clock.time}
+                    {clock.running ? '' : ' (die Spieluhr steht)'}
+                </p>
+            )}
+            {typeof refusal === 'string' && (
+                <p role="alert" className="mt-4 text-[#e07a5f]">
+                    {refusal}
+                </p>
+            )}
+            {round && !player && <JoinForm />}
+            {player && <p className="mt-6 text-xl">Willkommen, {player.name}</p>}
+            {home && <HomeWorld home={home} running={clock?.running ?? false} />}
+            {feed && feed.length > 0 && (
+                <section className="mt-6" aria-label="Meldungen">
+                    <h2 className="text-xl">Meldungen</h2>
+                    <ul className="mt-2">
+                        {feed.map((line) => (
+                            <li key={line.key}>{line.text}</li>
+                        ))}
+                    </ul>
+                </section>
+            )}
         </main>
     );
 }

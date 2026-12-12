@@ -8,8 +8,14 @@ async fn the_game_page_renders(app: Application) {
 }
 
 #[laravel::test]
-async fn the_admin_panel_waits_for_the_accounts(app: Application) {
-    app.get("/admin").await.assert_not_found();
+async fn the_admin_panel_is_closed_to_guests(app: Application) {
+    app.get("/admin/zahlen").await.assert_forbidden();
+    app.get("/admin").await.assert_redirect_to("/admin/zahlen");
+}
+
+#[laravel::test]
+async fn unknown_pages_are_not_found(app: Application) {
+    app.get("/nirgends").await.assert_not_found();
 }
 
 #[laravel::test]

@@ -121,6 +121,16 @@ impl Settings {
         self.changes.last().map_or(0, |change| change.version)
     }
 
+    /// The earliest game time after `moment` at which any number changes.
+    #[must_use]
+    pub fn next_change_after(&self, moment: GameMs) -> Option<GameMs> {
+        self.changes
+            .iter()
+            .map(|change| change.from)
+            .filter(|from| *from > moment)
+            .min()
+    }
+
     /// Every change so far, oldest first.
     #[must_use]
     pub fn changes(&self) -> &[Change] {
@@ -261,6 +271,20 @@ mod tests {
         );
         assert!(settings.change(Param::RoundMaxPlayers, 10, GameMs(49), true).is_ok());
         assert_eq!(settings.value(Param::RoundLengthDays, GameMs(50)), 20);
+    }
+
+    #[test]
+    fn the_next_change_is_the_earliest_one_later() {
+        let mut settings = Settings::defaults();
+        assert_eq!(settings.next_change_after(GameMs(0)), None);
+        settings.change(Param::ClockTickMs, 500, GameMs(30), true).unwrap();
+        settings.change(Param::EconomyMineCost, 10, GameMs(20), true).unwrap();
+        settings.change(Param::EconomyMineCost, 20, GameMs(40), true).unwrap();
+        assert_eq!(settings.next_change_after(GameMs(0)), Some(GameMs(20)));
+        assert_eq!(settings.next_change_after(GameMs(20)), Some(GameMs(30)));
+        assert_eq!(settings.next_change_after(GameMs(29)), Some(GameMs(30)));
+        assert_eq!(settings.next_change_after(GameMs(30)), Some(GameMs(40)));
+        assert_eq!(settings.next_change_after(GameMs(40)), None);
     }
 
     #[test]

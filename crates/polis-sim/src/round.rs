@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use polis_config::{GameMs, Param, Settings};
 use polis_core::rng::Rng;
-use polis_core::{Command, Event, PlayerId, Refusal, System, World};
+use polis_core::{Building, Command, Event, PlayerId, Refusal, System, World};
 
 use crate::bots::Strategy;
 
@@ -36,6 +36,8 @@ pub struct RoundLog {
     pub last_moment: GameMs,
     /// The commands each system refused as not built.
     pub not_built: BTreeMap<System, u64>,
+    /// The mines the bots built.
+    pub mines_built: u64,
 }
 
 const DAY_MS: i64 = 86_400_000;
@@ -66,7 +68,15 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
         for step in 0..i64::from(spec.steps_per_day) {
             let moment = GameMs(day_index * DAY_MS + step * step_ms);
             record.last_moment = moment;
-            for (_, strategy) in record.strategies.clone() {
+            for (player, strategy) in record.strategies.clone() {
+                let mine = Command::Build {
+                    player,
+                    building: Building::Mine,
+                };
+                if let Ok(events) = world.apply(&settings, moment, &mine) {
+                    record.mines_built += 1;
+                    record.events.extend(events);
+                }
                 let command = strategy.decide(&mut random);
                 let Command::Act(act) = &command else { continue };
                 match world.apply(&settings, moment, &command) {
@@ -119,6 +129,19 @@ mod tests {
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
         assert_eq!(log.accepted, BTreeMap::new());
+    }
+
+    #[test]
+    fn the_bots_build_mines_from_their_ore() {
+        let log = play(&SPEC, 1);
+        // every slot of every bot fills up within the round
+        assert_eq!(log.mines_built, 10 * 10);
+        let built = log
+            .events
+            .iter()
+            .filter(|event| matches!(event.kind, polis_core::EventKind::Built { .. }))
+            .count();
+        assert_eq!(built, 100);
     }
 
     #[test]
