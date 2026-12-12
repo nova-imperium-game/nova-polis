@@ -4,8 +4,10 @@
 //! and name what the player needs for the decision; the frontend draws them.
 
 use laravel::time::{RoundMode, SignedDuration, Span as TimeSpan, SpanRelativeTo, SpanRound, Unit};
+use polis_core::chart::{ChartObject, Kind};
 use polis_core::gates::chronicle::What;
 use polis_core::gates::guild::MAIN;
+use polis_core::gates::marks::{GATE_MARK, ORDAL_MARK, STREAM_MARK};
 use polis_core::gates::orders::{self, Happening, Order};
 use polis_core::gates::{Gate, GateId, Span, Stage, drift, milli, share_of, travel};
 use polis_core::ordal::{self, Answer, Buyer, Holder, Means, Pace};
@@ -999,6 +1001,61 @@ fn look(viewer: Viewer<'_>) -> Look<'_> {
     }
 }
 
+/// The sections of a window as one part of the map's window `auswahl`: each
+/// line with its note, the buttons that can be pressed as its actions.
+fn as_part(title: &str, view: &Value) -> Value {
+    let mut lines = Vec::new();
+    let mut actions = Vec::new();
+    for section in view["sections"].as_array().into_iter().flatten() {
+        for line in section["lines"].as_array().into_iter().flatten() {
+            let text = line["text"].as_str().unwrap_or_default();
+            lines.push(match line["note"].as_str() {
+                Some(note) => format!("{text} · {note}"),
+                None => text.to_owned(),
+            });
+            for button in line["buttons"].as_array().into_iter().flatten() {
+                if button["enabled"].as_bool() == Some(true) {
+                    actions.push(json!({
+                        "n": button["name"],
+                        "a": button["argument"],
+                        "label": button["label"],
+                    }));
+                }
+            }
+        }
+    }
+    json!({ "title": title, "lines": lines, "actions": actions })
+}
+
+/// What the gates say about a mark picked on the map: a gate's end or Ordal.
+#[must_use]
+pub fn selection_part(viewer: Viewer<'_>, object: &ChartObject) -> Option<Value> {
+    let Kind::Mark(art) = &object.kind else {
+        return None;
+    };
+    let shown = look(viewer);
+    if art == ORDAL_MARK {
+        return Some(as_part("Ordal", &shown.ordal_window()));
+    }
+    if art == STREAM_MARK {
+        let wanted = format!("{STREAM_MARK}:{}", object.path);
+        let lines: Vec<Line> = shown
+            .streams_section()
+            .lines
+            .into_iter()
+            .filter(|line| line.buttons.iter().any(|pressed| pressed.argument == wanted))
+            .collect();
+        return (!lines.is_empty())
+            .then(|| as_part("Dunkle-Materie-Strom", &json!({ "sections": [{ "lines": lines }] })));
+    }
+    if art != GATE_MARK {
+        return None;
+    }
+    let (id, from) = object.path.split_once(':')?;
+    let view = shown.gate_pick(GateId(id.parse().ok()?), from.parse().ok()?)?;
+    Some(as_part("Sprungtor", &view))
+}
+
 /// Parses `tor:<id>:<g>:<s>` into the gate and the side it is seen from.
 fn parse_pick(argument: &str) -> Option<(GateId, SystemRef)> {
     let rest = argument.strip_prefix(PICK)?.strip_prefix(':')?;
@@ -1620,6 +1677,74 @@ mod tests {
         assert!(text.contains("zusammengebrochen"), "{text}");
         let pressed = buttons(&view(viewer(&round), GATES, None).unwrap());
         assert!(pressed.iter().any(|button| button.1 == "neubau"));
+    }
+
+    fn object(art: &str, path: &str) -> ChartObject {
+        ChartObject {
+            kind: Kind::Mark(art.to_owned()),
+            path: path.to_owned(),
+            parent: None,
+            pos_x: 0,
+            pos_y: 0,
+            radius: 0,
+            extent: 0,
+            orbit: 0,
+            angle_step: 0,
+            name: String::new(),
+            owned: false,
+            known: true,
+        }
+    }
+
+    #[test]
+    fn a_gate_or_ordal_picked_on_the_map_gets_a_part() {
+        let round = round("tor-sprung");
+        let home = home(&round);
+        let id = round.world.gates.between(home, "1:40".parse().unwrap()).unwrap();
+        let part = selection_part(viewer(&round), &object(GATE_MARK, &format!("{}:{home}", id.0))).unwrap();
+        assert_eq!(part["title"], "Sprungtor");
+        let lines: Vec<&str> = part["lines"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        assert!(lines.iter().any(|line| line.starts_with("Maut 2 %")), "{lines:?}");
+        assert!(lines.iter().any(|line| line.contains(" · ")), "notes follow their line");
+        let actions = part["actions"].as_array().unwrap();
+        assert!(
+            actions.iter().any(|action| action["n"] == "springen"
+                && action["label"] == "Flotte hindurchschicken (600 t)"
+                && action["a"] == format!("{}>{home}>600", id.0)),
+            "{actions:?}"
+        );
+        let ordal = selection_part(viewer(&round), &object(ORDAL_MARK, "ordal")).unwrap();
+        assert_eq!(ordal["title"], "Ordal");
+        assert!(
+            ordal["actions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|action| action["n"] == "besetzen")
+        );
+        let stream = selection_part(viewer(&round), &object(STREAM_MARK, "1-2")).unwrap();
+        assert_eq!(stream["title"], "Dunkle-Materie-Strom");
+        let lines = stream["lines"].as_array().unwrap();
+        assert_eq!(lines.len(), 1);
+        assert!(
+            lines[0]
+                .as_str()
+                .unwrap()
+                .starts_with("Dunkle-Materie-Strom Galaxie 1–2"),
+            "{lines:?}"
+        );
+        assert_eq!(selection_part(viewer(&round), &object(STREAM_MARK, "1-9")), None);
+        assert_eq!(selection_part(viewer(&round), &object("battle", "1:1")), None);
+        assert_eq!(selection_part(viewer(&round), &object(GATE_MARK, "x")), None);
+        assert_eq!(selection_part(viewer(&round), &object(GATE_MARK, "999:1:1")), None);
+        let mut system = object(GATE_MARK, "1:1");
+        system.kind = Kind::System;
+        assert_eq!(selection_part(viewer(&round), &system), None);
     }
 
     #[test]

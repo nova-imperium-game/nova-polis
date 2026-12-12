@@ -12,6 +12,7 @@
 pub mod chronicle;
 pub mod drift;
 pub mod guild;
+pub mod marks;
 pub mod orders;
 pub mod purse;
 pub mod travel;

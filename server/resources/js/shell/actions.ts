@@ -4,6 +4,7 @@
 // sits in, whose system turns it into a command on the server.
 import { showOnMap } from '../map/Karte';
 import type { Shell } from './ShellContext';
+import { soundAction } from './sound';
 
 type Handler = (argument: string, shell: Shell) => void;
 
@@ -21,6 +22,8 @@ export const HANDLERS: Record<string, Handler> = {
     sel: (argument, shell) => shell.open('auswahl', argument),
     // A thing of a window on the map, e.g. `strom:1-2`.
     zeigen: (argument) => showOnMap(argument),
+    // The sound of this device (the study's `ton`); it stays on the device.
+    ton: (argument) => soundAction(argument),
 };
 
 /** Runs the action of a clicked element with `data-n`; true when handled. */

@@ -1,12 +1,13 @@
 // Every window of the game. A system adds its windows with one line: the
 // array exported by its own file in this folder (okf/architecture/shell.md).
 import { mapWindows } from './Karte';
+import { accountWindows } from './Konto';
 import { coreWindows } from './Kern';
 import { gateWindows } from './Tore';
 import type { WindowDef } from './types';
 import { worldWindows } from './Welt';
 
-export const WINDOWS: WindowDef[] = [...coreWindows, ...mapWindows, ...worldWindows, ...gateWindows];
+export const WINDOWS: WindowDef[] = [...coreWindows, ...mapWindows, ...worldWindows, ...accountWindows, ...gateWindows];
 
 /** The window registered for a key: exact, else the longest prefix. */
 export function findWindow(key: string): WindowDef | undefined {

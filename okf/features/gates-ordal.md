@@ -34,6 +34,13 @@ status: draft
   and the selection `auswahl` with `tor:<id>:<side>`), notices in the same
   file, seeds `server/src/game/seeds/gates.rs` with
   `server/seeds/gates.json`. Frontend `resources/js/windows/Tore.tsx`.
+* Map: marks `sprungtor` (path `<gate>:<g>:<s>`, one per end in a known
+  system) and `ordal` (once its system is known) from
+  `polis_core::gates::marks` in `chart::MARKS`, and `strom` (path `<g>-<g>`)
+  halfway between two galaxies; their part of the window
+  `auswahl` is `windows::gates::selection_part` in `map::SELECTION_PARTS`
+  (the lines with their notes, the buttons that can be pressed). The
+  window of the gates opens its own richer selection `tor:<gate>:<g>:<s>`.
 * Simulation: bots `polis-sim/src/gate_bots.rs`; KPIs
   `richtquarz-concentration` and `uprisings`.
 
