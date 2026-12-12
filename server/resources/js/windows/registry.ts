@@ -8,11 +8,11 @@ import type { WindowDef } from './types';
 import { worldWindows } from './Welt';
 
 export const WINDOWS: WindowDef[] = [
-  ...coreWindows,
-  ...mapWindows,
-  ...worldWindows,
-  ...accountWindows,
-  ...fleetWindows,
+    ...coreWindows,
+    ...mapWindows,
+    ...worldWindows,
+    ...accountWindows,
+    ...fleetWindows,
 ];
 
 /** The window registered for a key: exact, else the longest prefix. */
