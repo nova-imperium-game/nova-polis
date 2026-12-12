@@ -56,7 +56,7 @@ pub struct Notice {
 pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 
 /// Every system that tells players something. A system adds one line.
-pub const SOURCES: &[SourceFn] = &[];
+pub const SOURCES: &[SourceFn] = &[crate::game::windows::universe::notices];
 
 /// A notice as the browser gets it: with the remaining time as text and
 /// whether the player put it off or took note.

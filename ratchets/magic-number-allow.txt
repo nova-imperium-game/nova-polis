@@ -9,3 +9,6 @@ crates/polis-core/src/rng.rs 31
 crates/polis-sim/src/round.rs 86_400_000
 crates/polis-sim/src/kpi.rs 1000
 server/src/routes/web.rs 404  # HTTP status
+crates/polis-core/src/universe/mod.rs 1000  # ‰, a unit
+crates/polis-core/src/universe/mod.rs 3  # letters of a world handle, fixed by the study's keys (aur, kes, nox)
+server/src/game/windows/universe.rs 3  # digits per group in German numbers (1.960)

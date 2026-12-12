@@ -69,7 +69,10 @@ async fn a_login_link_opens_the_game_of_the_player(app: Application) {
         .equals("home.mines", 0)
         .equals("home.mine_cost", 100)
         .equals("home.tick_ms", 1000)
-        .equals("feed.0.text", "Lea ist der Runde beigetreten")
+        .satisfies("feed.0.text", |text: String| {
+            text.starts_with("Lea gründet ein Reich auf ")
+        })
+        .equals("feed.1.text", "Lea ist der Runde beigetreten")
         .equals("clock.running", true);
 }
 

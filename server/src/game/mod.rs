@@ -115,10 +115,10 @@ impl Round {
         laravel::now().timestamp().as_millisecond() - self.started_ms
     }
 
-    /// The game time now.
+    /// The game time now; a paused clock needs no wall time.
     #[must_use]
     pub fn game_time(&self) -> GameMs {
-        self.clock.game_time(self.wall())
+        self.clock.frozen.unwrap_or_else(|| self.clock.game_time(self.wall()))
     }
 
     /// The world as it stands now.
@@ -473,6 +473,56 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
                 building.label()
             ),
         ),
+        EventKind::Founded { player, world } => (
+            "Gründung",
+            format!(
+                "{} gründet ein Reich auf {}",
+                round.name_of(*player),
+                world_name(round, *world)
+            ),
+        ),
+        EventKind::Raised {
+            player,
+            world,
+            facility,
+            level,
+            price,
+        } => (
+            "Bau",
+            format!(
+                "{} baut {} auf {} aus (Stufe {level}) für {} Adamant und {} Psikristall",
+                round.name_of(*player),
+                facility.label(),
+                world_name(round, *world),
+                price.adamant,
+                price.psikristall
+            ),
+        ),
+        EventKind::WorkshopPlaced {
+            player,
+            world,
+            good,
+            cost,
+        } => (
+            "Werkstatt",
+            format!(
+                "{} baut auf {} eine {} für {} ({cost} Adamant)",
+                round.name_of(*player),
+                world_name(round, *world),
+                good.workshop().unwrap_or_default(),
+                good.label()
+            ),
+        ),
+        EventKind::WorkshopCleared { player, world, good } => (
+            "Werkstatt",
+            format!(
+                "{} baut auf {} die {} für {} ab",
+                round.name_of(*player),
+                world_name(round, *world),
+                good.workshop().unwrap_or_default(),
+                good.label()
+            ),
+        ),
         EventKind::Standing { player, stock, mines } => (
             "Endstand",
             format!(
@@ -488,10 +538,24 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
     }
 }
 
+fn world_name(round: &Round, place: polis_core::Place) -> String {
+    round
+        .world
+        .universe
+        .planets
+        .get(&place)
+        .map_or_else(|| place.to_string(), |planet| planet.name.clone())
+}
+
 fn actor_of(round: &Round, event: &Event) -> String {
     match &event.kind {
         EventKind::Joined { name, .. } => name.clone(),
-        EventKind::Built { player, .. } | EventKind::Standing { player, .. } => round.name_of(*player),
+        EventKind::Built { player, .. }
+        | EventKind::Standing { player, .. }
+        | EventKind::Founded { player, .. }
+        | EventKind::Raised { player, .. }
+        | EventKind::WorkshopPlaced { player, .. }
+        | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
         _ => String::new(),
     }
 }

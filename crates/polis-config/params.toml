@@ -494,3 +494,329 @@ min = 1
 max = 10000
 default = 10
 live = true
+
+# ---- Universe and worlds (A1, okf/features/universe-worlds.md) ----
+
+[universe.seed]
+label = "Startwert des Universums (gleicher Wert, gleiches Universum)"
+system = "universe"
+unit = "count"
+min = 0
+max = 2147483647
+default = 27
+live = false
+
+[universe.galaxies]
+label = "Zahl der Galaxien"
+system = "universe"
+unit = "count"
+min = 1
+max = 20
+default = 3
+live = false
+
+[universe.systems_per_galaxy]
+label = "Sternsysteme je Galaxie"
+system = "universe"
+unit = "count"
+min = 1
+max = 5000
+default = 400
+live = false
+
+[universe.orbits]
+label = "Bahnen je Sternsystem"
+system = "universe"
+unit = "count"
+min = 1
+max = 30
+default = 15
+live = false
+
+[universe.planet_chance]
+label = "Chance, dass ein System Welten hat (‰)"
+system = "universe"
+unit = "permille"
+min = 1
+max = 1000
+default = 800
+live = false
+
+[universe.planets_per_system]
+label = "Höchstzahl Welten je Sternsystem"
+system = "universe"
+unit = "count"
+min = 1
+max = 30
+default = 4
+live = false
+
+[universe.galaxy_spacing]
+label = "Abstand der Galaxien (Karteneinheiten)"
+system = "universe"
+unit = "map"
+min = 100
+max = 1000000
+default = 20000
+live = false
+
+[universe.system_spacing]
+label = "Abstand der Sternsysteme im Gitter (Karteneinheiten)"
+system = "universe"
+unit = "map"
+min = 10
+max = 100000
+default = 600
+live = false
+
+[universe.system_jitter]
+label = "Höchste Verschiebung eines Systems im Gitter (Karteneinheiten)"
+system = "universe"
+unit = "map"
+min = 0
+max = 100000
+default = 200
+live = false
+
+[fog.start_radius]
+label = "Sicht eines neuen Reiches um seine Heimat (Karteneinheiten)"
+system = "fog"
+unit = "map"
+min = 0
+max = 1000000
+default = 1300
+live = true
+
+[worlds.start_adamant]
+label = "Adamant einer neuen Heimatwelt"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[worlds.start_psikristall]
+label = "Psikristall einer neuen Heimatwelt"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000000
+default = 10000
+live = true
+
+[worlds.start_promethium]
+label = "Promethium einer neuen Heimatwelt"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000000
+default = 5000
+live = true
+
+[worlds.start_extractor_level]
+label = "Stufe der drei Förderer einer neuen Heimatwelt"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[worlds.start_cathedral_level]
+label = "Stufe der Sonnenkathedrale einer neuen Heimatwelt"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[worlds.capital_slots]
+label = "Werkplätze der Heimatwelt"
+system = "worlds"
+unit = "count"
+min = 0
+max = 50
+default = 5
+live = true
+
+[worlds.slots_min]
+label = "Wenigste Werkplätze einer anderen Welt"
+system = "worlds"
+unit = "count"
+min = 0
+max = 50
+default = 1
+live = false
+
+[worlds.slots_max]
+label = "Meiste Werkplätze einer anderen Welt"
+system = "worlds"
+unit = "count"
+min = 0
+max = 50
+default = 4
+live = false
+
+[worlds.adamant_output]
+label = "Adamant je Stufe der Tiefbohrung (pro Takt)"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000
+default = 3
+live = true
+
+[worlds.psikristall_output]
+label = "Psikristall je Stufe des Steinbruchs (pro Takt)"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000
+default = 2
+live = true
+
+[worlds.promethium_output]
+label = "Promethium je Stufe der Raffinerie (pro Takt)"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000
+default = 1
+live = true
+
+[worlds.cathedral_energy]
+label = "Energie je Stufe der Sonnenkathedrale"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000
+default = 40
+live = true
+
+[worlds.extractor_energy]
+label = "Energiebedarf je Stufe eines Förderers"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000
+default = 14
+live = true
+
+[worlds.store_base]
+label = "Lager je Rohstoff ohne Gewölbe"
+system = "worlds"
+unit = "count"
+min = 0
+max = 1000000000
+default = 60000
+live = true
+
+[worlds.vault_store]
+label = "Mehr Lager je Rohstoff und Stufe des Gewölbes"
+system = "worlds"
+unit = "count"
+min = 0
+max = 1000000000
+default = 40000
+live = true
+
+[worlds.goods_store]
+label = "Lager je Ware einer Welt"
+system = "worlds"
+unit = "count"
+min = 0
+max = 1000000000
+default = 20000
+live = true
+
+[worlds.facility_cost_adamant]
+label = "Adamant für die erste Stufe eines Baus"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000000
+default = 1000
+live = true
+
+[worlds.facility_cost_psikristall]
+label = "Psikristall für die erste Stufe eines Baus"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000000
+default = 500
+live = true
+
+[worlds.facility_cost_growth]
+label = "Mehrkosten je weiterer Stufe eines Baus (‰)"
+system = "worlds"
+unit = "permille"
+min = 0
+max = 10000
+default = 150
+live = true
+
+[worlds.workshop_cost_adamant]
+label = "Adamant für eine Werkstatt"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000000
+default = 2000
+live = true
+
+[worlds.workshop_output]
+label = "Ausstoß einer Werkstatt (Waren pro Takt)"
+system = "worlds"
+unit = "count"
+min = 0
+max = 10000
+default = 1
+live = true
+
+[worlds.workshop_input]
+label = "Verbrauch je Eingang und hergestellter Ware"
+system = "worlds"
+unit = "count"
+min = 0
+max = 10000
+default = 1
+live = true
+
+[worlds.full_warning]
+label = "Lager gilt als fast voll ab (‰)"
+system = "worlds"
+unit = "permille"
+min = 1
+max = 1000
+default = 900
+live = true
+
+[worlds.short_ticks]
+label = "Ware gilt als knapp, wenn ihr Lager weniger Takte reicht als"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000000
+default = 3600
+live = true
+
+[worlds.full_notice_ms]
+label = "Meldung „Lager läuft voll“, wenn voll in weniger als (ms Spielzeit)"
+system = "worlds"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 7200000
+live = true
+
+[worlds.menu_rows]
+label = "Welten oben im Menü (aktive Welt und Welten mit Meldung)"
+system = "worlds"
+unit = "count"
+min = 1
+max = 50
+default = 4
+live = true

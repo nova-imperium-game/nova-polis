@@ -63,16 +63,20 @@ async fn stored(round: i64) -> (i64, i64, i64, i64) {
 async fn the_leader_writes_a_snapshot_every_n_events(app: Application) {
     let round = round(&app, 3, 5_000).await;
     let (_, joined, _, at_start) = stored(round).await;
-    assert_eq!((joined, at_start), (1, 0), "the join is logged, not snapshotted");
+    assert_eq!(
+        (joined, at_start),
+        (2, 0),
+        "the join (seat and realm) is logged, not snapshotted"
+    );
     build(round, 2).await;
     let lead = leader::step(round, "knoten-a", 0).await.expect("the store");
     assert!(lead.leader);
-    assert_eq!(lead.snapshot, Some(3), "three events since the start");
+    assert_eq!(lead.snapshot, Some(4), "four events since the start");
     build(round, 2).await;
     let lead = leader::step(round, "knoten-a", 1).await.expect("the store");
     assert_eq!(lead.snapshot, None, "two events are fewer than three");
     let (version, seq, snapshot_version, snapshot_seq) = stored(round).await;
-    assert_eq!((version, seq, snapshot_version, snapshot_seq), (5, 5, 3, 3));
+    assert_eq!((version, seq, snapshot_version, snapshot_seq), (5, 6, 3, 4));
 }
 
 #[laravel::test(app = test_instance)]
@@ -169,7 +173,7 @@ async fn a_node_steps_through_every_running_round(app: Application) {
         "{lines:?}"
     );
     assert!(
-        lines.contains(&format!("Runde {round}: Schnappschuss bis Ereignis 1")),
+        lines.contains(&format!("Runde {round}: Schnappschuss bis Ereignis 2")),
         "{lines:?}"
     );
     assert_eq!(pause, Param::HaStepMs.spec().default);
