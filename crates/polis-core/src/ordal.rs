@@ -401,16 +401,15 @@ pub fn weekly_unrest(ordal: &Ordal, settings: &Settings, moment: GameMs) -> i64 
 /// fair price, as far as the guild's purse reaches.
 pub fn restock(world: &mut World, settings: &Settings, moment: GameMs, buyer: GuildId, wanted: i64) {
     let fair = spot_price(world, settings, moment);
-    let mut left = wanted;
     if let (Holder::Realm(seller), Some(price)) = (world.ordal.holder, world.ordal.contract) {
         let held = world.ordal.stock.get(&seller).copied().unwrap_or(0);
-        let bought = purchase(world, buyer, left.min(held), price);
+        let bought = purchase(world, buyer, wanted.min(held), price);
         *world.ordal.stock.entry(seller).or_default() -= bought;
         purse::credit(world, seller, Good::Adamant, bought.saturating_mul(price) / PER_MILLE);
-        left -= bought;
+        return;
     }
     if world.ordal.holder == Holder::Bund {
-        let bought = purchase(world, buyer, left.min(world.ordal.bund), fair);
+        let bought = purchase(world, buyer, wanted.min(world.ordal.bund), fair);
         world.ordal.bund -= bought;
     }
 }
@@ -973,6 +972,9 @@ mod tests {
         assert_eq!(weekly(&world.ordal), 8);
         world.ordal.pace = Pace::Gentle;
         assert_eq!(weekly(&world.ordal), -2);
+        let mut bitter = settings.clone();
+        bitter.change(Param::OrdalUnrestGrudge, 3, moment, false).unwrap();
+        assert_eq!(weekly_unrest(&world.ordal, &bitter, moment), -4 + 6);
         world.ordal.holder = Holder::Bund;
         world.ordal.pace = Pace::Hard;
         world.ordal.grudges = 0;
@@ -1019,6 +1021,56 @@ mod tests {
         assert_eq!(world.ordal.uprisings, 1);
         world.advance(&settings, GameMs(3 * DAY + 3 * WEEK));
         assert_eq!(world.ordal.bund, 571);
+    }
+
+    #[test]
+    fn lines_count_only_when_crossed_and_gentle_mining_heals() {
+        let (mut world, settings) = held_by_lea();
+        world.ordal.pace = Pace::Usual;
+        world.ordal.unrest = 60_000;
+        world.advance(&settings, GameMs(DAY));
+        assert_eq!(world.ordal.unrest, 60_142);
+        assert_eq!(told(&world), Vec::new(), "already seething");
+        let (mut world, settings) = held_by_lea();
+        world.ordal.pace = Pace::Gentle;
+        world.ordal.raubbau = 200;
+        world.ordal.rising = Some(GameMs(0));
+        world.ordal.unrest = 50_571;
+        world.advance(&settings, GameMs(DAY));
+        assert_eq!(world.ordal.unrest, 50_000);
+        assert_eq!(world.ordal.rising, Some(GameMs(0)), "fifty is not below fifty");
+        assert_eq!(world.ordal.raubbau, 193);
+    }
+
+    #[test]
+    fn the_ringleaders_fail_by_a_seeded_draw() {
+        let (mut world, mut settings) = held_by_lea();
+        let seed = u64::try_from(settings.value(Param::UniverseSeed, GameMs(0))).unwrap() ^ world.seq;
+        let draw = i64::try_from(crate::rng::Rng::new(seed).below(1000)).unwrap();
+        settings
+            .change(Param::OrdalRingleadersFail, draw, GameMs(0), false)
+            .unwrap();
+        world.ordal.unrest = 70_000;
+        calm(&mut world, &settings, GameMs(0), LEA, Means::Ringleaders).unwrap();
+        assert_eq!(world.ordal.grudges, 0, "a draw equal to the chance holds");
+        let mut failing = settings.clone();
+        failing
+            .change(Param::OrdalRingleadersFail, draw + 1, GameMs(0), false)
+            .unwrap();
+        let (mut world, _) = held_by_lea();
+        world.ordal.unrest = 70_000;
+        calm(&mut world, &failing, GameMs(0), LEA, Means::Ringleaders).unwrap();
+        assert_eq!(world.ordal.grudges, 1, "a draw below the chance fails");
+        for seq in 1..40_u64 {
+            let (mut world, settings) = held_by_lea();
+            world.seq = seq;
+            world.ordal.unrest = 70_000;
+            let seed = u64::try_from(settings.value(Param::UniverseSeed, GameMs(0))).unwrap() ^ seq;
+            let fails = i64::try_from(crate::rng::Rng::new(seed).below(1000)).unwrap()
+                < settings.value(Param::OrdalRingleadersFail, GameMs(0));
+            calm(&mut world, &settings, GameMs(0), LEA, Means::Ringleaders).unwrap();
+            assert_eq!(world.ordal.grudges == 1, fails, "seq {seq}");
+        }
     }
 
     #[test]
@@ -1283,6 +1335,19 @@ mod tests {
     }
 
     #[test]
+    fn the_guild_buys_no_more_than_its_purse_pays() {
+        let (mut world, settings) = held_by_lea();
+        world.ordal.contract = Some(20_000);
+        world.ordal.stock.insert(LEA, 5000);
+        world.gates.guilds.get_mut(&MAIN).unwrap().purse = 20_000;
+        world.gates.guilds.get_mut(&MAIN).unwrap().quartz = 0;
+        restock(&mut world, &settings, GameMs(0), MAIN, 3000);
+        assert_eq!(world.gates.guilds[&MAIN].quartz, 1000);
+        assert_eq!(world.gates.guilds[&MAIN].purse, 0);
+        assert_eq!(world.ordal.stock[&LEA], 4000);
+    }
+
+    #[test]
     fn richtquarz_moves_between_realms_and_decays_in_store() {
         let (mut world, settings) = fixture();
         world.ordal.stock.insert(LEA, 20_000);
@@ -1294,6 +1359,7 @@ mod tests {
         assert_eq!(transfer(&mut world, PlayerId(9), LEA, 1), Err(Refusal::UnknownPlayer));
         transfer(&mut world, LEA, TOM, 5).unwrap();
         assert_eq!(world.ordal.stock[&LEA], 0);
+        transfer(&mut world, LEA, TOM, 0).unwrap();
         world.advance(&settings, GameMs(WEEK));
         assert_eq!(
             world.ordal.stock[&TOM],

@@ -314,10 +314,8 @@ impl Gates {
     pub fn tell(&mut self, settings: &Settings, entry: Entry) {
         self.chronicle.push(entry);
         let keep = usize::try_from(settings.value(Param::GatesChronicleRows, entry.happened)).unwrap_or(usize::MAX);
-        if self.chronicle.len() > keep {
-            let drop = self.chronicle.len() - keep;
-            self.chronicle.drain(..drop);
-        }
+        let surplus = self.chronicle.len().saturating_sub(keep);
+        self.chronicle.drain(..surplus);
     }
 }
 
@@ -645,9 +643,7 @@ fn feed_quartz(
         return taken;
     }
     let held = world.gates.guilds.get(&keeper).map_or(0, |kept| kept.quartz);
-    if held < wanted {
-        crate::ordal::restock(world, settings, moment, keeper, wanted - held);
-    }
+    crate::ordal::restock(world, settings, moment, keeper, (wanted - held).max(0));
     let Some(kept) = world.gates.guilds.get_mut(&keeper) else {
         return 0;
     };
@@ -1097,6 +1093,67 @@ pub(crate) mod tests {
         assert_eq!(purse::held(&world, TOM, Good::Adamant), 3071 * 20);
         assert_eq!(world.gates.guilds[&MAIN].purse, 1_000_000 - 3071 * 20);
         assert_eq!(world.gates.guilds[&MAIN].quartz, 0);
+    }
+
+    #[test]
+    fn the_guild_buys_only_what_its_own_quartz_lacks() {
+        let (mut world, settings) = fixture();
+        world.gates.guilds.get_mut(&MAIN).unwrap().quartz = 1000;
+        world.ordal.holder = Holder::Realm(TOM);
+        world.ordal.contract = Some(20_000);
+        world.ordal.stock.insert(TOM, 5000);
+        set_adamant(&mut world, TOM, 0);
+        set_condition(&mut world, 2, 70_000);
+        world.advance(&settings, GameMs(DAY));
+        assert_eq!(world.gates.guilds[&MAIN].quartz, 0);
+        assert_eq!(world.ordal.stock[&TOM], 5000 - 35 - 2071);
+    }
+
+    #[test]
+    fn the_help_of_a_week_resets_only_when_the_week_turns() {
+        let (mut world, settings) = fixture();
+        for side in &mut world.gates.gates.get_mut(&GateId(1)).unwrap().sides {
+            side.helped = 7;
+        }
+        world.advance(&settings, GameMs(DAY));
+        assert_eq!(side(&world, 1, sys(1, 1)).helped, 7, "day 1");
+        world.advance(&settings, GameMs(2 * DAY));
+        assert_eq!(side(&world, 1, sys(1, 1)).helped, 7, "day 2");
+        world.advance(&settings, GameMs(WEEK));
+        assert_eq!(side(&world, 1, sys(1, 1)).helped, 0, "a new week");
+    }
+
+    #[test]
+    fn wear_tells_a_line_only_when_a_side_falls_below_it_and_stands() {
+        let (mut world, settings) = fixture();
+        world.gates.gates.get_mut(&GateId(1)).unwrap().sides[0].condition = 45_714;
+        world.gates.gates.get_mut(&GateId(1)).unwrap().sides[1].condition = 90_000;
+        world.advance(&settings, GameMs(DAY));
+        assert_eq!(condition(&world, 1, sys(1, 1)), 100_000, "fed after the wear");
+        assert_eq!(told(&world), Vec::new(), "exactly on the line is not below");
+        let (mut world, settings) = fixture();
+        let gate = world.gates.gates.get_mut(&GateId(1)).unwrap();
+        gate.sides[0].condition = 50_000;
+        gate.sides[0].freight = 1_000_000;
+        world.advance(&settings, GameMs(DAY));
+        assert!(
+            told(&world)
+                .iter()
+                .all(|what| !matches!(what, What::Visible { .. } | What::Risky { .. })),
+            "{:?}",
+            told(&world)
+        );
+    }
+
+    #[test]
+    fn upkeep_leaves_a_side_exactly_at_the_line() {
+        let (mut world, settings) = fixture();
+        let gate = world.gates.gates.get_mut(&GateId(1)).unwrap();
+        gate.sides[0].condition = 80_714;
+        gate.sides[1].condition = 50_714;
+        world.advance(&settings, GameMs(DAY));
+        assert_eq!(condition(&world, 1, sys(1, 1)), 80_000);
+        assert!(condition(&world, 1, sys(1, 2)) > 50_000);
     }
 
     #[test]
@@ -1763,6 +1820,53 @@ pub(crate) mod tests {
             told(&world),
             vec![What::Opened { gate: GateId(2) }, What::Opened { gate: GateId(3) }]
         );
+        settings.change(Param::GatesChronicleRows, 5, GameMs(1), true).unwrap();
+        for gate in 4..=6 {
+            world.gates.tell(
+                &settings,
+                Entry {
+                    happened: GameMs(1),
+                    what: What::Opened { gate: GateId(gate) },
+                },
+            );
+        }
+        settings.change(Param::GatesChronicleRows, 1, GameMs(2), true).unwrap();
+        world.gates.tell(
+            &settings,
+            Entry {
+                happened: GameMs(2),
+                what: What::Opened { gate: GateId(7) },
+            },
+        );
+        assert_eq!(told(&world), vec![What::Opened { gate: GateId(7) }]);
+    }
+
+    #[test]
+    fn the_founding_draws_no_loop_and_no_twin_gate() {
+        let mut settings = Settings::defaults();
+        settings
+            .change(Param::UniverseSystemsPerGalaxy, 3, GameMs(0), false)
+            .unwrap();
+        settings.change(Param::GatesInnerLinks, 30, GameMs(0), false).unwrap();
+        let mut world = World::default();
+        world
+            .apply(&settings, GameMs(0), &Command::Join { name: "Lea".to_owned() })
+            .unwrap();
+        let inner: Vec<&Gate> = world
+            .gates
+            .gates
+            .values()
+            .filter(|gate| gate.span == Span::Inner)
+            .collect();
+        assert!(!inner.is_empty());
+        let mut pairs = Vec::new();
+        for gate in inner {
+            let (first, second) = (gate.sides[0].from, gate.sides[1].from);
+            assert_ne!(first, second, "a loop");
+            let pair = (first.min(second), first.max(second));
+            assert!(!pairs.contains(&pair), "a twin {pair:?}");
+            pairs.push(pair);
+        }
     }
 
     #[test]
@@ -1800,6 +1904,14 @@ pub(crate) mod tests {
         let mean = mean_neighbour_distance(&world.universe);
         assert!((19_500..=20_500).contains(&mean), "{mean}");
         assert_eq!(mean_neighbour_distance(&Universe::default()), 0);
+        let mut moved = world.universe.clone();
+        for (system, star) in &mut moved.systems {
+            if system.galaxy == 2 {
+                star.south += 10_000;
+            }
+        }
+        let farther = mean_neighbour_distance(&moved);
+        assert!(farther > mean + 2_000, "{mean} → {farther}");
     }
 
     #[test]

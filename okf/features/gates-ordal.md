@@ -126,4 +126,4 @@ status: draft
 
 # Open [U]
 
-See O53 in [Open points](/open-points.md).
+See O67 in [Open points](/open-points.md).
