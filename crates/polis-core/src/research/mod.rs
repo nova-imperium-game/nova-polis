@@ -15,7 +15,7 @@ pub mod astronomy;
 pub mod sky;
 pub mod tree;
 
-pub use ages::{Era, Stage, guide, stage, stardate_tenths};
+pub use ages::{Era, STAGES, Stage, Step, guide, stage, stardate_tenths};
 pub use astronomy::{AstroStage, astronomy_stage, deepest};
 pub use sky::{Blight, Group, Swarm};
 pub use tree::{Kind, Node, TREE, Tech};

@@ -1,9 +1,684 @@
 //! The windows of research and Astronomie, the Kommandozentrale, the tour
-//! and the notices of the universe (okf/features/research-astronomy.md).
+//! through the stages and the notices of the universe
+//! (okf/features/research-astronomy.md). The texts are German and carry what
+//! the player needs for the decision; the frontend only draws them.
 
-use polis_core::research::Happened;
+use polis_core::research::{
+    self, Group, Happened, Order, Project, STAGES, Studies, Swarm, TREE, Tech, astronomy_stage, deepest,
+};
+use polis_core::universe::{Price, SystemRef};
+use polis_core::{Command, GameMs, Param, PlayerId, Settings, World};
+use serde_json::{Value, json};
 
+use super::universe::{Button, Line, Section, grouped};
+use super::{Action, Viewer};
 use crate::game::Round;
+use crate::game::notices::{Notice, Sheet, largest_unit, left_label};
+
+/// The window keys of research.
+pub const KEYS: &[&str] = &["research", "astro", "cmd", "rundgang"];
+
+/// Start a research of the tree (`data-a` = its code).
+pub const RESEARCH: &str = "erforschen";
+/// Make a research the goal (`data-a` = its code).
+pub const GOAL: &str = "ziel";
+/// Start the next level of Astronomie (`data-a` = the level).
+pub const ASTRONOMY: &str = "astro-erforschen";
+/// Build the next level of the swarm.
+pub const SWARM: &str = "dyson-bauen";
+/// Release the swarm to a group or take it back (`data-a` = `gilde`, `freunde`).
+pub const SHARE: &str = "beliefern";
+/// The shell's action that opens a window.
+const OPEN: &str = "open";
+
+/// ‰ in one per cent: a unit, not a number of the game.
+const PERMILLE_PER_PERCENT: i64 = 10;
+
+fn percent(permille: i64) -> i64 {
+    permille / PERMILLE_PER_PERCENT
+}
+
+fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
+    Button {
+        label: label.into(),
+        name: name.to_owned(),
+        argument: argument.into(),
+        enabled,
+    }
+}
+
+fn line(text: impl Into<String>) -> Line {
+    Line {
+        text: text.into(),
+        ..Line::default()
+    }
+}
+
+fn noted(text: impl Into<String>, note: impl Into<String>) -> Line {
+    Line {
+        text: text.into(),
+        note: Some(note.into()),
+        ..Line::default()
+    }
+}
+
+fn section(heading: &str, lines: Vec<Line>) -> Section {
+    Section {
+        heading: heading.to_owned(),
+        lines,
+    }
+}
+
+fn price_text(price: Price) -> String {
+    format!(
+        "{} Adamant · {} Psikristall",
+        grouped(price.adamant),
+        grouped(price.psikristall)
+    )
+}
+
+/// What a viewer reads: the world now, its numbers and the realm.
+struct Desk {
+    world: World,
+    settings: Settings,
+    moment: GameMs,
+    seat: PlayerId,
+    studies: Studies,
+    round_number: i64,
+}
+
+impl Desk {
+    fn open(round: &Round, seat: PlayerId) -> Self {
+        let world = round.world_now();
+        let studies = world.research.studies_of(seat);
+        Self {
+            studies,
+            world,
+            settings: round.settings.clone(),
+            moment: round.game_time(),
+            seat,
+            round_number: round.number,
+        }
+    }
+
+    fn capital_pays(&self, price: Price) -> bool {
+        self.world
+            .players
+            .get(&self.seat)
+            .and_then(|player| player.capital)
+            .and_then(|capital| self.world.universe.planets.get(&capital))
+            .is_some_and(|planet| planet.affords(price))
+    }
+
+    fn capital_name(&self) -> String {
+        self.world
+            .players
+            .get(&self.seat)
+            .and_then(|player| player.capital)
+            .and_then(|capital| self.world.universe.planets.get(&capital))
+            .map_or_else(|| "deiner Hauptwelt".to_owned(), |planet| planet.name.clone())
+    }
+
+    fn running_line(&self) -> Option<Line> {
+        self.studies.running.map(|running| {
+            noted(
+                format!("Läuft gerade: {}", running.project.label()),
+                format!("fertig {}", left_label(running.finishes.0 - self.moment.0)),
+            )
+        })
+    }
+
+    fn cost_note(&self, price: Price, duration: i64) -> String {
+        format!(
+            "Kosten: {} aus {} · Dauer {}",
+            price_text(price),
+            self.capital_name(),
+            largest_unit(duration)
+        )
+    }
+
+    fn can_start(&self, price: Price) -> bool {
+        self.studies.running.is_none() && self.capital_pays(price)
+    }
+
+    /// The window „Forschung“: the bar with the goal and its next step, then
+    /// the tree (section 67).
+    fn research(&self) -> Vec<Section> {
+        let research = &self.world.research;
+        let mut head_lines = Vec::new();
+        head_lines.extend(self.running_line());
+        match self.studies.goal.filter(|goal| !self.studies.knows(*goal)) {
+            Some(goal) => {
+                let path = research.path(self.seat, goal);
+                head_lines.push(noted(
+                    format!("Ziel: {} · noch {} Schritte", goal.name(), path.len()),
+                    goal.node().opens,
+                ));
+                let next = path
+                    .iter()
+                    .copied()
+                    .find(|tech| research.ready(&self.world.universe, self.seat, *tech).is_ok());
+                if let Some(next) = next {
+                    let price = next.price(&self.settings, self.moment);
+                    head_lines.push(Line {
+                        text: format!("Nächster Schritt: {}", next.name()),
+                        note: Some(self.cost_note(price, next.duration(&self.settings, self.moment))),
+                        warn: !self.capital_pays(price),
+                        buttons: vec![button(
+                            "Nächsten Schritt erforschen",
+                            RESEARCH,
+                            next.code(),
+                            self.can_start(price),
+                        )],
+                    });
+                } else {
+                    head_lines.push(line("Nächster Schritt: wartet, bis die laufende Forschung fertig ist."));
+                }
+            }
+            None => head_lines.push(line(
+                "Kein Ziel. Klicke eine Forschung an: was bereit ist, startet; alles andere wird dein Ziel.",
+            )),
+        }
+        let tree = TREE
+            .iter()
+            .map(|node| {
+                let tech = node.tech;
+                let price = tech.price(&self.settings, self.moment);
+                let ready = research.ready(&self.world.universe, self.seat, tech);
+                let running = self
+                    .studies
+                    .running
+                    .is_some_and(|running| running.project == Project::Tech(tech));
+                let (state, buttons) = if self.studies.knows(tech) {
+                    ("erforscht".to_owned(), Vec::new())
+                } else if running {
+                    ("läuft".to_owned(), Vec::new())
+                } else if ready.is_ok() {
+                    (
+                        "bereit".to_owned(),
+                        vec![button("Erforschen", RESEARCH, tech.code(), self.can_start(price))],
+                    )
+                } else {
+                    (
+                        ready.err().map_or_else(String::new, |reason| reason.to_string()),
+                        vec![button("Als Ziel", GOAL, tech.code(), true)],
+                    )
+                };
+                Line {
+                    text: format!("{} ({}) · {state}", node.name, node.kind.label()),
+                    note: Some(format!(
+                        "{} {}",
+                        node.opens,
+                        self.cost_note(price, tech.duration(&self.settings, self.moment))
+                    )),
+                    warn: false,
+                    buttons,
+                }
+            })
+            .collect();
+        vec![section("FORSCHUNG", head_lines), section("BAUM", tree)]
+    }
+
+    /// The window „Astronomie“: the horizon, the ladder, the swarm and the
+    /// astrophages.
+    fn astro(&self) -> Vec<Section> {
+        let level = self.studies.astronomy;
+        let here = astronomy_stage(&self.settings, self.moment, level);
+        let mut head = vec![noted(
+            format!("Astronomie Stufe {level}: {}", here.map_or("", |stage| stage.name)),
+            format!("Du siehst: {}", here.map_or("", |stage| stage.reveals)),
+        )];
+        head.extend(self.running_line());
+        let ladder = (1..=deepest())
+            .filter_map(|step| astronomy_stage(&self.settings, self.moment, step))
+            .map(|stage| {
+                let next = stage.level == level + 1;
+                let state = if stage.level <= level {
+                    "erforscht"
+                } else if next {
+                    "als Nächstes"
+                } else {
+                    "später"
+                };
+                let mut note = format!("{} {}", stage.reveals, stage.brings);
+                if next {
+                    note = format!("{note} {}", self.cost_note(stage.price, stage.duration_ms));
+                }
+                Line {
+                    text: format!("{}. {} · {state}", stage.level, stage.name),
+                    note: Some(note),
+                    warn: false,
+                    buttons: if next {
+                        vec![button(
+                            "Erforschen",
+                            ASTRONOMY,
+                            stage.level.to_string(),
+                            self.can_start(stage.price),
+                        )]
+                    } else {
+                        Vec::new()
+                    },
+                }
+            })
+            .collect();
+        vec![
+            section("HORIZONT", head),
+            section("STUFEN", ladder),
+            section("DYSON-SPHÄRE", self.swarm()),
+            section("EREIGNIS", self.blight()),
+        ]
+    }
+
+    fn swarm(&self) -> Vec<Line> {
+        if self.studies.astronomy < deepest() {
+            return vec![noted(
+                "Noch unbekannt",
+                format!(
+                    "Im Tiefen Raum (Astronomie {}) gibt es Sterne, die nicht mehr leuchten. Wer sie gesehen hat, kann sie nachbauen.",
+                    deepest()
+                ),
+            )];
+        }
+        if !self.studies.knows(Tech::DysonSwarm) {
+            return vec![Line {
+                text: "Du hast sie gesehen".to_owned(),
+                note: Some("Im Tiefen Raum sind Sterne von Schalen umschlossen. Erforsche den Dyson-Schwarm, dann baust du ihn um deine eigene Sonne.".to_owned()),
+                warn: false,
+                buttons: vec![button("Forschung öffnen", OPEN, "research", true)],
+            }];
+        }
+        let Some(capital) = self.world.players.get(&self.seat).and_then(|player| player.capital) else {
+            return Vec::new();
+        };
+        let system = capital.system_ref();
+        let swarm = self
+            .world
+            .research
+            .swarms
+            .get(&system)
+            .copied()
+            .unwrap_or_else(|| Swarm::new(self.seat));
+        if swarm.owner != self.seat {
+            return vec![line(format!(
+                "Um deine Sonne steht schon das Monument von {}. Es kann nur ein Monument geben.",
+                self.name_of(swarm.owner)
+            ))];
+        }
+        let levels = self.settings.value(Param::DysonLevels, self.moment);
+        let gain = percent(self.settings.value(Param::DysonEnergyPermille, self.moment));
+        let shadow = percent(self.settings.value(Param::DysonShadowPermille, self.moment));
+        let mut lines = vec![noted(
+            format!("Dyson-Schwarm um deine Sonne: Stufe {} von {levels}", swarm.level),
+            format!(
+                "Jede Stufe: +{gain} % Energie auf allen deinen Welten im System. Dafür wird die Sonne für alle anderen im System dunkler: Mitspieler im selben System verlieren Solarenergie ({shadow} % je Stufe), außer du gibst ihnen Anteile am Schwarm."
+            ),
+        )];
+        let next = swarm.level + 1;
+        if let Some(finishes) = swarm.building {
+            lines.push(line(format!(
+                "Stufe {next} im Bau, fertig {}",
+                left_label(finishes.0 - self.moment.0)
+            )));
+        } else if next <= levels {
+            let price = Swarm::price(&self.settings, self.moment, next);
+            lines.push(Line {
+                text: format!("Stufe {next} bauen"),
+                note: Some(self.cost_note(price, Swarm::duration(&self.settings, self.moment, next))),
+                warn: !self.capital_pays(price),
+                buttons: vec![button("Stufe bauen", SWARM, "", self.capital_pays(price))],
+            });
+        } else {
+            lines.push(line("Die Sphäre ist geschlossen."));
+        }
+        if swarm.level > 0 {
+            lines.extend(self.flows(system, swarm));
+        }
+        lines
+    }
+
+    fn flows(&self, system: SystemRef, swarm: Swarm) -> Vec<Line> {
+        let (fed, dark): (Vec<_>, Vec<_>) = self
+            .world
+            .universe
+            .planets
+            .iter()
+            .filter(|(place, planet)| place.system_ref() == system && planet.owner.is_some())
+            .partition(|(_, planet)| planet.owner.is_some_and(|owner| swarm.feeds(owner)));
+        let label = |planet: &polis_core::Planet| match planet.owner {
+            Some(owner) if owner == self.seat => format!("{} (du)", planet.name),
+            Some(owner) => format!("{} ({})", planet.name, self.name_of(owner)),
+            None => planet.name.clone(),
+        };
+        let shadow = percent(
+            self.settings
+                .value(Param::DysonShadowPermille, self.moment)
+                .saturating_mul(swarm.level),
+        );
+        let mut receivers = format!(
+            "Empfänger: {}.",
+            fed.iter()
+                .map(|(_, planet)| label(planet))
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+        if !dark.is_empty() {
+            receivers = format!(
+                "{receivers} Im Schatten, −{shadow} % Solarenergie: {}.",
+                dark.iter()
+                    .map(|(_, planet)| label(planet))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            );
+        }
+        let state = |group: Group| {
+            if swarm.shares(group) {
+                "beliefert"
+            } else {
+                "im Schatten"
+            }
+        };
+        vec![
+            Line {
+                text: "Wohin fließt die Energie?".to_owned(),
+                note: Some(format!(
+                    "Deine Welten im System bekommen sie immer. Gilde: {}, Freunde: {}. Wer sie nicht bekommt, steht im Schatten des Schwarms und verliert Solarenergie.",
+                    state(Group::Guild),
+                    state(Group::Friends)
+                )),
+                warn: false,
+                buttons: vec![
+                    button("Gilde beliefern", SHARE, Group::Guild.code(), true),
+                    button("Freunde beliefern", SHARE, Group::Friends.code(), true),
+                ],
+            },
+            line(receivers),
+            line("Einzigartig: Um diese Sonne kann es nur ein Monument geben. Wer das System erobert, erobert es mit."),
+        ]
+    }
+
+    fn blight(&self) -> Vec<Line> {
+        let eaten = self.world.research.eaten_worlds(&self.world.universe, self.seat);
+        let loss = percent(self.settings.value(Param::AstrophageEnergyLossPermille, self.moment));
+        if eaten.is_empty() {
+            return vec![noted(
+                "Astrophagen",
+                "Mikroben, die Sternenlicht fressen, befallen in der späten Runde eine Sonne. Sie wird dunkler, betroffen sind alle Welten des Systems.",
+            )];
+        }
+        vec![Line {
+            text: "Deine Sonne ist befallen".to_owned(),
+            note: Some(format!(
+                "Solarenergie im System −{loss} %. Das Gegenmittel endet den Befall: erforschen oder per Mission suchen."
+            )),
+            warn: true,
+            buttons: vec![
+                button("Forschung öffnen", OPEN, "research", true),
+                button("Missionen öffnen", OPEN, "missionen", true),
+            ],
+        }]
+    }
+
+    fn name_of(&self, seat: PlayerId) -> String {
+        self.world
+            .players
+            .get(&seat)
+            .map_or_else(|| format!("Spieler {}", seat.0), |player| player.name.clone())
+    }
+
+    fn stage_index(&self) -> usize {
+        research::stage(&self.world, self.seat, &self.settings, self.moment)
+    }
+
+    /// The Kommandozentrale: where the round stands and the next good step.
+    fn command(&self) -> Vec<Section> {
+        let ruleset = if self.settings.value(Param::RoundRuleset, self.moment) == 0 {
+            "Klassisch"
+        } else {
+            "Modern"
+        };
+        let index = self.stage_index();
+        let stage = STAGES[index];
+        let round = vec![
+            line(format!("Runde {} · Regelsatz {ruleset}", self.round_number)),
+            Line {
+                text: format!("{} · {}", stardate(&self.settings, self.moment), stage.epoch.label()),
+                note: Some(format!(
+                    "Stadium {} von {}: {}. {}",
+                    index + 1,
+                    STAGES.len(),
+                    stage.name,
+                    stage.new
+                )),
+                warn: false,
+                buttons: vec![button("Rundgang", OPEN, "rundgang", true)],
+            },
+        ];
+        let step = research::guide(&self.world, self.seat, &self.settings, self.moment).map_or_else(
+            || line("Dein Reich steht auf eigenen Füßen. Was dich braucht, zeigt das Band."),
+            |step| Line {
+                text: step.what,
+                note: Some(step.reason.to_owned()),
+                warn: false,
+                buttons: vec![button("Öffnen", OPEN, step.window, true)],
+            },
+        );
+        let mut study = Vec::new();
+        study.extend(self.running_line());
+        if let Some(goal) = self.studies.goal {
+            study.push(line(format!("Ziel: {}", goal.name())));
+        }
+        study.push(Line {
+            text: format!("Astronomie Stufe {}", self.studies.astronomy),
+            buttons: vec![
+                button("Forschung öffnen", OPEN, "research", true),
+                button("Astronomie öffnen", OPEN, "astro", true),
+            ],
+            ..Line::default()
+        });
+        vec![
+            section("RUNDE", round),
+            section("NÄCHSTER GUTER SCHRITT", vec![step]),
+            section("FORSCHUNG", study),
+        ]
+    }
+
+    /// The tour: the twelve stages of a round, and where the realm stands.
+    fn tour(&self) -> Vec<Section> {
+        let here = self.stage_index();
+        let lines = STAGES
+            .iter()
+            .enumerate()
+            .map(|(index, stage)| {
+                let mark = if index == here { " · du bist hier" } else { "" };
+                noted(
+                    format!("{}. {} · {}{mark}", index + 1, stage.name, stage.epoch.label()),
+                    stage.new,
+                )
+            })
+            .collect();
+        vec![section("ZWÖLF STADIEN EINER RUNDE", lines)]
+    }
+}
+
+/// „Sternzeit 1.000,0“.
+#[must_use]
+pub fn stardate(settings: &Settings, moment: GameMs) -> String {
+    let tenths = research::stardate_tenths(settings, moment);
+    format!(
+        "Sternzeit {},{}",
+        grouped(tenths / PERMILLE_PER_PERCENT),
+        tenths % PERMILLE_PER_PERCENT
+    )
+}
+
+/// What a window of research shows.
+#[must_use]
+pub fn view(viewer: Viewer<'_>, window_key: &str, _argument: Option<&str>) -> Option<Value> {
+    let desk = Desk::open(viewer.round, viewer.seat);
+    let (title, sections) = match window_key {
+        "research" => ("Forschung", desk.research()),
+        "astro" => ("Astronomie", desk.astro()),
+        "cmd" => ("Kommandozentrale", desk.command()),
+        "rundgang" => ("Rundgang durch eine Runde", desk.tour()),
+        _ => return None,
+    };
+    Some(json!({ "title": title, "sections": sections }))
+}
+
+/// The command of an action in a window of research.
+#[must_use]
+pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, String>> {
+    let player = viewer.seat;
+    let tech = || Tech::from_code(action.argument).ok_or_else(|| format!("Unbekannte Forschung: {}", action.argument));
+    let order = match action.name {
+        RESEARCH => tech().map(|tech| Order::Start {
+            player,
+            project: Project::Tech(tech),
+        }),
+        GOAL => tech().map(|tech| Order::Goal {
+            player,
+            tech: Some(tech),
+        }),
+        ASTRONOMY => action
+            .argument
+            .parse()
+            .map(|level| Order::Start {
+                player,
+                project: Project::Astronomy(level),
+            })
+            .map_err(|_| format!("Unbekannte Stufe: {}", action.argument)),
+        SWARM => Ok(Order::RaiseSwarm { player }),
+        SHARE => Group::from_code(action.argument)
+            .map(|group| {
+                let world = viewer.round.world_now();
+                let released = !world
+                    .research
+                    .swarms
+                    .values()
+                    .any(|swarm| swarm.owner == player && swarm.shares(group));
+                Order::Share {
+                    player,
+                    group,
+                    released,
+                }
+            })
+            .ok_or_else(|| format!("Unbekannte Gruppe: {}", action.argument)),
+        _ => return None,
+    };
+    Some(order.map(Command::Research))
+}
+
+/// The name of a star as a player knows it: after an own world there
+/// („Aurelias Stern“), else after any world there, else its place.
+fn star_name(world: &World, seat: PlayerId, system: SystemRef) -> String {
+    let mut there = world
+        .universe
+        .planets
+        .iter()
+        .filter(|(place, planet)| place.system_ref() == system && planet.owner.is_some());
+    let capital = world.players.get(&seat).and_then(|player| player.capital);
+    let home = there.clone().find(|(place, _)| Some(**place) == capital);
+    let owned = there.clone().find(|(_, planet)| planet.owner == Some(seat));
+    home.or(owned).or_else(|| there.next()).map_or_else(
+        || format!("der Stern bei {system}"),
+        |(_, planet)| format!("{}s Stern", planet.name),
+    )
+}
+
+/// The notices of research: the next good step of a new realm, and in the
+/// sheet „Universum“ the astrophages and the swarms the player knows.
+#[must_use]
+pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
+    let desk = Desk::open(round, seat);
+    let world = &desk.world;
+    let mut found = Vec::new();
+    if let Some(step) = research::guide(world, seat, &desk.settings, desk.moment) {
+        found.push(Notice {
+            key: format!("schritt:{}", step.window),
+            title: format!("Erster Schritt: {}", step.what),
+            stake: step.reason.to_owned(),
+            window: Some(step.window),
+            category: Some("Erste Schritte".to_owned()),
+            ..Notice::default()
+        });
+    }
+    let loss = percent(desk.settings.value(Param::AstrophageEnergyLossPermille, desk.moment));
+    for (system, blight) in &world.research.blights {
+        if !world.universe.knows(seat, *system) {
+            continue;
+        }
+        let star = star_name(world, seat, *system);
+        let mine: Vec<String> = world
+            .universe
+            .worlds_of(seat)
+            .filter(|(place, _)| place.system_ref() == *system)
+            .map(|(_, planet)| planet.name.clone())
+            .collect();
+        let stake = if mine.is_empty() {
+            "Die Welten dort verlieren Ertrag; der Befall kann überspringen.".to_owned()
+        } else {
+            format!("Deine Welten dort verlieren Ertrag: {}.", mine.join(", "))
+        };
+        found.push(Notice {
+            key: format!("astrophagen:{system}"),
+            sheet: Sheet::Universe,
+            title: format!("Astrophagen verdunkeln {star}"),
+            stake,
+            happened: Some(blight.since),
+            window: Some("missionen".to_owned()),
+            category: Some("Sterne".to_owned()),
+            details: vec![
+                format!(
+                    "Ursache: ein Befall von Mikroben frisst das Licht der Sonne, seit {}.",
+                    largest_unit(desk.moment.0 - blight.since.0)
+                ),
+                format!("Energie: −{loss} % Solarenergie für jede Welt im System."),
+                "Was du tun kannst: das Gegenmittel erforschen oder per Mission suchen, gemeinsam mit den anderen im System.".to_owned(),
+            ],
+            button: Some("Missionen öffnen".to_owned()),
+            ..Notice::default()
+        });
+    }
+    let gain = desk.settings.value(Param::DysonEnergyPermille, desk.moment);
+    let shadow = desk.settings.value(Param::DysonShadowPermille, desk.moment);
+    for (system, swarm) in &world.research.swarms {
+        if swarm.level == 0 || !world.universe.knows(seat, *system) {
+            continue;
+        }
+        let mine = world
+            .universe
+            .worlds_of(seat)
+            .any(|(place, _)| place.system_ref() == *system);
+        let meaning = if swarm.feeds(seat) && mine {
+            format!(
+                "Deine Welten dort bekommen +{} % Energie.",
+                percent(gain.saturating_mul(swarm.level))
+            )
+        } else if mine {
+            format!(
+                "Deine Welten dort stehen im Schatten: −{} % Solarenergie.",
+                percent(shadow.saturating_mul(swarm.level))
+            )
+        } else {
+            "Ein Monument: um diese Sonne kann kein zweites stehen.".to_owned()
+        };
+        found.push(Notice {
+            key: format!("dyson:{system}"),
+            sheet: Sheet::Universe,
+            title: format!(
+                "Dyson-Schwarm um {} von {}: Stufe {}",
+                star_name(world, seat, *system),
+                desk.name_of(swarm.owner),
+                swarm.level
+            ),
+            stake: meaning,
+            window: Some("astro".to_owned()),
+            category: Some("Monumente".to_owned()),
+            ..Notice::default()
+        });
+    }
+    found
+}
 
 /// The log line of an event of research.
 #[must_use]
@@ -12,12 +687,7 @@ pub fn describe(round: &Round, happened: &Happened) -> (&'static str, String) {
     match happened {
         Happened::Started { project, price, .. } => (
             "Forschung",
-            format!(
-                "{actor} beginnt {} für {} Adamant und {} Psikristall",
-                project.label(),
-                price.adamant,
-                price.psikristall
-            ),
+            format!("{actor} beginnt {} für {}", project.label(), price_text(*price)),
         ),
         Happened::GoalSet { tech, .. } => (
             "Forschung",
@@ -31,8 +701,8 @@ pub fn describe(round: &Round, happened: &Happened) -> (&'static str, String) {
         } => (
             "Monument",
             format!(
-                "{actor} baut den Dyson-Schwarm bei {system} auf Stufe {level} für {} Adamant und {} Psikristall",
-                price.adamant, price.psikristall
+                "{actor} baut den Dyson-Schwarm bei {system} auf Stufe {level} für {}",
+                price_text(*price)
             ),
         ),
         Happened::Shared { group, released, .. } => (
@@ -41,10 +711,26 @@ pub fn describe(round: &Round, happened: &Happened) -> (&'static str, String) {
                 "{actor} {} die Energie des Dyson-Schwarms für {}",
                 if *released { "gibt" } else { "sperrt" },
                 match group {
-                    polis_core::research::Group::Guild => "die Gilde",
-                    polis_core::research::Group::Friends => "die Freunde",
+                    Group::Guild => "die Gilde",
+                    Group::Friends => "die Freunde",
                 }
             ),
         ),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use polis_core::universe::PER_MILLE;
+
+    use super::*;
+
+    #[test]
+    fn the_star_date_reads_with_one_decimal() {
+        let settings = Settings::defaults();
+        let tenth = settings.value(Param::StardateMsPerTenth, GameMs(0));
+        assert_eq!(stardate(&settings, GameMs(tenth * 10_004)), "Sternzeit 1.000,4");
+        assert_eq!(stardate(&settings, GameMs(0)), "Sternzeit 0,0");
+        assert_eq!(percent(PER_MILLE / 5), 20);
     }
 }

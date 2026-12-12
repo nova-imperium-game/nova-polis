@@ -98,6 +98,29 @@ status: draft
   Flug“: raise the Adamant-Tiefbohrung once, then Astronomie 1, then
   Kommunikation 1, each with why and the window that does it.
 
+# Windows, notices and seeds **[V]**
+
+* Windows of the shell (`server/src/game/windows/research.rs`, drawn by
+  `server/resources/js/windows/Forschung.tsx`): `research` (the bar with
+  goal, „Nächster Schritt“ with cost and time, „Nächsten Schritt
+  erforschen“; the tree with „Erforschen“ or „Als Ziel“ per research),
+  `astro` (the horizon, the ladder with „Erforschen“ for the next level,
+  the Dyson-Sphäre with „Stufe bauen“, where the energy flows, receivers
+  and those in the shadow, „Gilde beliefern“ and „Freunde beliefern“; the
+  astrophages), `cmd` (Kommandozentrale: round, rule set from
+  `round.ruleset`, star date, era, stage, the next good step, the button
+  „Rundgang“) and `rundgang` (the twelve stages, „du bist hier“).
+* The header of the game has the button „Horizont“ (`data-n="open"
+  data-a="astro"`, the study's `#hz`).
+* Notices: the next good step of a new realm as an info in the band; in the
+  sheet „Universum“ the astrophages and the Dyson swarms of the systems the
+  player knows, with what they mean for the player's worlds. A row with
+  details unfolds them on a click (section 51), and its button can carry
+  its own label („Missionen öffnen“).
+* Seeds of the scenarios forschung, astronomie, dyson-freigabe, astrophagen,
+  schieber-universum, erster-schritt and runde-und-zeit from
+  `server/seeds/research.json` (test data) on the realm of the study.
+
 # Open **[U]**
 
 * All numbers are first guesses; the simulation sets them.

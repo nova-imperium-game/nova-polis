@@ -12,10 +12,11 @@ use serde::Serialize;
 use crate::game::Round;
 
 /// The tab of the sheet a notice belongs to.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Sheet {
     /// Decisions with a deadline („Braucht dich“).
+    #[default]
     Needs,
     /// What comes, by time („Zeitleiste“).
     Timeline,
@@ -27,8 +28,9 @@ pub enum Sheet {
     Universe,
 }
 
-/// One notice of a system.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+/// One notice of a system. Build it with `..Notice::default()`, so that a
+/// later field does not break the systems.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Notice {
     /// Stable key, unique in the round, e.g. `aufstand:golgatha`.
     pub key: String,
@@ -50,13 +52,21 @@ pub struct Notice {
     pub window: Option<String>,
     /// The kind inside its tab, e.g. „Kampf“ for reports.
     pub category: Option<String>,
+    /// What a click on the row unfolds: what happened and its consequences
+    /// (ideas section 51).
+    pub details: Vec<String>,
+    /// The label of the button that opens `window`; „Öffnen“ when `None`.
+    pub button: Option<String>,
 }
 
 /// The notices of one system for a player at the round's game time.
 pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 
 /// Every system that tells players something. A system adds one line.
-pub const SOURCES: &[SourceFn] = &[crate::game::windows::universe::notices];
+pub const SOURCES: &[SourceFn] = &[
+    crate::game::windows::universe::notices,
+    crate::game::windows::research::notices,
+];
 
 /// A notice as the browser gets it: with the remaining time as text and
 /// whether the player put it off or took note.
@@ -118,7 +128,8 @@ fn due_order(deadline: Option<GameMs>) -> i64 {
 }
 
 /// The largest whole unit of a span of game time: „13 Min“, „5 h“, „2 T“.
-fn largest_unit(millis: i64) -> String {
+#[must_use]
+pub fn largest_unit(millis: i64) -> String {
     let length = SignedDuration::from_millis(millis.max(0));
     let rounding = SpanRound::new()
         .largest(Unit::Day)
@@ -200,6 +211,7 @@ mod tests {
             happened: None,
             window: None,
             category: None,
+            ..Notice::default()
         }
     }
 
