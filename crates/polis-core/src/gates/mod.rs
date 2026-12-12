@@ -1858,7 +1858,7 @@ pub(crate) mod tests {
             .values()
             .filter(|gate| gate.span == Span::Inner)
             .collect();
-        assert!(!inner.is_empty());
+        assert!(inner.len() >= 3, "{}", inner.len());
         let mut pairs = Vec::new();
         for gate in inner {
             let (first, second) = (gate.sides[0].from, gate.sides[1].from);
