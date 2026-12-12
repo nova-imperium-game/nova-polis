@@ -100,12 +100,59 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "no-runaway" => no_runaway(spec, logs),
         "catch-up" => catch_up(spec, logs),
         "no-dead-strategy" => no_dead_strategy(spec, logs),
-        "uprisings" => Err(KpiError::NotMeasurable(
-            "die Rundenereignisse kennen noch keinen Aufstand",
-        )),
-        "richtquarz-concentration" => Err(KpiError::NotMeasurable("Richtquarz gibt es in den Regeln noch nicht")),
+        "uprisings" => uprisings(spec, logs),
+        "richtquarz-concentration" => richtquarz_concentration(spec, logs),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
     }
+}
+
+/// The uprisings of each round (today Ordal's; the politics add theirs).
+fn uprisings(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let per_round_min = spec.limit("per_round_min")?;
+    let per_round_max = spec.limit("per_round_max")?;
+    let zero_rounds_max = spec.limit("zero_rounds_max")?;
+    let counts: Vec<i64> = logs.iter().map(|round| i64::from(round.uprisings)).collect();
+    let zero = share(counts.iter().filter(|count| **count == 0).count(), counts.len());
+    let total: i64 = counts.iter().sum();
+    let rounds = i64::try_from(counts.len()).unwrap_or(i64::MAX).max(1);
+    let mean = total * PER_MILLE / rounds;
+    let passed = mean >= per_round_min * PER_MILLE && mean <= per_round_max * PER_MILLE && zero <= zero_rounds_max;
+    Ok((
+        passed,
+        format!("{mean} ‰ Aufstände je Runde, {zero} ‰ der Runden ohne Aufstand"),
+    ))
+}
+
+/// The longest run of days on which one holder had more than `share_max` of
+/// all Richtquarz, over every round.
+fn richtquarz_concentration(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let share_max = spec.limit("share_max")?;
+    let days_max = spec.limit("days_max")?;
+    let mut longest: (i64, String) = (0, String::new());
+    let mut measured = false;
+    for round in logs {
+        let mut runs: BTreeMap<&str, i64> = BTreeMap::new();
+        for shares in &round.daily_quartz {
+            measured |= !shares.is_empty();
+            runs.retain(|holder, _| shares.get(*holder).is_some_and(|held| *held > share_max));
+            for (holder, held) in shares {
+                if *held > share_max {
+                    let length = runs.entry(holder.as_str()).or_default();
+                    *length += 1;
+                    if *length > longest.0 {
+                        longest = (*length, holder.clone());
+                    }
+                }
+            }
+        }
+    }
+    if !measured {
+        return Err(KpiError::NotMeasurable("in keiner Runde gab es Richtquarz"));
+    }
+    Ok((
+        longest.0 <= days_max,
+        format!("längste Vorherrschaft {} Tage ({})", longest.0, longest.1),
+    ))
 }
 
 fn determinism(plan: &RunSpec) -> (bool, String) {
@@ -296,17 +343,17 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "nicht messbar: Richtquarz gibt es in den Regeln noch nicht",
+                "längste Vorherrschaft 24 Tage (Reich 5)",
             ),
             (
                 "sim:systems-built",
                 false,
-                "ohne angenommenen Befehl: [Trade, Pirates, Influence, Relations, MoodPolitics, Supply, Energy, Fleets, Missions, Court, Succession, Ordal, Gates, Research]",
+                "ohne angenommenen Befehl: [Trade, Pirates, Influence, Relations, MoodPolitics, Supply, Energy, Fleets, Missions, Court, Succession, Research]",
             ),
             (
                 "sim:uprisings",
                 false,
-                "nicht messbar: die Rundenereignisse kennen noch keinen Aufstand",
+                "0 ‰ Aufstände je Runde, 1000 ‰ der Runden ohne Aufstand",
             ),
         ];
         let expected: Vec<(String, bool, String)> = expected
@@ -406,5 +453,94 @@ mod tests {
         let (passed, detail) = no_dead_strategy(&limits, &rounds).unwrap();
         assert!(!passed);
         assert_eq!(detail, "schwächste: Trader mit 0 ‰");
+    }
+
+    fn quartz_round(days: &[&[(&str, i64)]]) -> RoundLog {
+        RoundLog {
+            daily_quartz: days
+                .iter()
+                .map(|day| day.iter().map(|(holder, held)| ((*holder).to_owned(), *held)).collect())
+                .collect(),
+            ..RoundLog::default()
+        }
+    }
+
+    #[test]
+    fn richtquarz_concentration_counts_the_longest_run_above_the_share() {
+        let limits = spec(&[("share_max", 400), ("days_max", 2)]);
+        let round = quartz_round(&[
+            &[("A", 500), ("B", 500)],
+            &[("A", 401), ("B", 599)],
+            &[("A", 400), ("B", 600)],
+            &[("A", 900)],
+            &[("A", 900)],
+        ]);
+        assert_eq!(
+            richtquarz_concentration(&limits, std::slice::from_ref(&round)),
+            Ok((false, "längste Vorherrschaft 3 Tage (B)".to_owned()))
+        );
+        let tie = quartz_round(&[&[("A", 500)], &[("A", 500)], &[("B", 500)], &[("B", 500)]]);
+        assert_eq!(
+            richtquarz_concentration(&limits, &[tie]),
+            Ok((true, "längste Vorherrschaft 2 Tage (A)".to_owned())),
+            "the first of equal runs is named"
+        );
+        let level = quartz_round(&[&[("A", 400)], &[("A", 400)], &[("A", 400)], &[("A", 401)]]);
+        assert_eq!(
+            richtquarz_concentration(&limits, &[level]),
+            Ok((true, "längste Vorherrschaft 1 Tage (A)".to_owned())),
+            "exactly the share is not above it"
+        );
+        let short = quartz_round(&[&[("A", 900)], &[("A", 900)], &[("B", 900)]]);
+        assert_eq!(
+            richtquarz_concentration(&limits, &[short]),
+            Ok((true, "längste Vorherrschaft 2 Tage (A)".to_owned()))
+        );
+        assert_eq!(
+            richtquarz_concentration(&limits, &[quartz_round(&[&[]])]),
+            Err(KpiError::NotMeasurable("in keiner Runde gab es Richtquarz"))
+        );
+        assert_eq!(
+            richtquarz_concentration(&spec(&[("share_max", 400)]), &[round]),
+            Err(KpiError::MissingLimit("days_max".to_owned()))
+        );
+    }
+
+    #[test]
+    fn uprisings_need_one_to_three_per_round_and_few_quiet_rounds() {
+        let limits = spec(&[("per_round_min", 1), ("per_round_max", 3), ("zero_rounds_max", 100)]);
+        let rounds = |counts: &[u32]| -> Vec<RoundLog> {
+            counts
+                .iter()
+                .map(|count| RoundLog {
+                    uprisings: *count,
+                    ..RoundLog::default()
+                })
+                .collect()
+        };
+        let quiet_share = "1000 ‰ Aufstände je Runde, 0 ‰ der Runden ohne Aufstand";
+        assert_eq!(uprisings(&limits, &rounds(&[1, 1])), Ok((true, quiet_share.to_owned())));
+        assert_eq!(
+            uprisings(&limits, &rounds(&[3, 3])),
+            Ok((
+                true,
+                "3000 ‰ Aufstände je Runde, 0 ‰ der Runden ohne Aufstand".to_owned()
+            ))
+        );
+        assert_eq!(uprisings(&limits, &rounds(&[4, 4])).map(|outcome| outcome.0), Ok(false));
+        assert_eq!(
+            uprisings(&limits, &rounds(&[2, 0])),
+            Ok((
+                false,
+                "1000 ‰ Aufstände je Runde, 500 ‰ der Runden ohne Aufstand".to_owned()
+            ))
+        );
+        assert_eq!(uprisings(&limits, &rounds(&[0, 0])).map(|outcome| outcome.0), Ok(false));
+        let two = spec(&[("per_round_min", 2), ("per_round_max", 3), ("zero_rounds_max", 100)]);
+        assert_eq!(uprisings(&two, &rounds(&[1, 1])).map(|outcome| outcome.0), Ok(false));
+        assert_eq!(
+            uprisings(&spec(&[]), &rounds(&[1])),
+            Err(KpiError::MissingLimit("per_round_min".to_owned()))
+        );
     }
 }

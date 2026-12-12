@@ -74,7 +74,11 @@ pub struct Chart {
 pub type MarkFn = fn(&World, &Settings, GameMs, Option<PlayerId>) -> Vec<ChartObject>;
 
 /// Every system that adds targets to the map: one line each.
-pub const MARKS: &[MarkFn] = &[];
+pub const MARKS: &[MarkFn] = &[
+    crate::gates::marks::gate_marks,
+    crate::gates::marks::ordal_mark,
+    crate::gates::marks::stream_marks,
+];
 
 fn orbit_of(settings: &Settings, moment: GameMs, position: u32) -> i64 {
     settings.value(Param::ChartOrbitFirst, moment)
@@ -341,9 +345,13 @@ mod tests {
             serde_json::from_str::<Kind>("\"astro\"").unwrap(),
             Kind::Mark("astro".to_owned())
         );
+        let registered: usize = MARKS
+            .iter()
+            .map(|mark| mark(&world, &settings, GameMs(0), Some(PlayerId(1))).len())
+            .sum();
         assert_eq!(
             chart(&world, &settings, GameMs(0), Some(PlayerId(1))).objects.len(),
-            map.objects.len() - 1
+            map.objects.len() - 1 + registered
         );
     }
 }

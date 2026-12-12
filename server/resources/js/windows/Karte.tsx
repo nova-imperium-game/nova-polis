@@ -3,6 +3,9 @@
 // server (server/src/game/map.rs); the systems fill it per kind later.
 import { showOnMap } from '../map/Karte';
 import type { WindowDef } from './types';
+import { Sections } from './Welt';
+
+type SectionList = Parameters<typeof Sections>[0]['sections'];
 
 /** A part a system adds to the window (server/src/game/map.rs). */
 interface Part {
@@ -44,6 +47,7 @@ export const mapWindows: WindowDef[] = [
                 <button type="button" className="btn-small mt-2" onClick={() => showOnMap(String(view.target))}>
                     Auf der Karte zeigen
                 </button>
+                {Array.isArray(view.sections) && <Sections sections={view.sections as SectionList} />}
             </div>
         ),
     },

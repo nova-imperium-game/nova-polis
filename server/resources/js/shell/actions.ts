@@ -2,6 +2,7 @@
 // `data-n` (what) and `data-a` (on what) is an action (okf/architecture/shell.md).
 // A handler here opens a window; every other name is sent to the window it
 // sits in, whose system turns it into a command on the server.
+import { showOnMap } from '../map/Karte';
 import type { Shell } from './ShellContext';
 import { soundAction } from './sound';
 
@@ -17,6 +18,10 @@ export const HANDLERS: Record<string, Handler> = {
     lgo: (argument, shell) => shell.open(argument),
     // The sheet of the band as a window of its own (the study's `ldet`).
     ldet: (_arg, shell) => shell.open('lage'),
+    // A thing of a window in the selection window of the map, e.g. `tor:3:1:12`.
+    sel: (argument, shell) => shell.open('auswahl', argument),
+    // A thing of a window on the map, e.g. `strom:1-2`.
+    zeigen: (argument) => showOnMap(argument),
     // The sound of this device (the study's `ton`); it stays on the device.
     ton: (argument) => soundAction(argument),
 };

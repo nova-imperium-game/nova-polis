@@ -535,6 +535,8 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Gates(happening) => windows::gates::describe_gates(round, happening),
+        EventKind::Ordal(happening) => windows::gates::describe_ordal(round, happening),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -557,6 +559,8 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
+        EventKind::Gates(happening) => round.name_of(windows::gates::actor(happening)),
+        EventKind::Ordal(happening) => round.name_of(windows::gates::ordal_actor(happening)),
         _ => String::new(),
     }
 }

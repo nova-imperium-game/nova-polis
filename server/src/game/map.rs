@@ -20,7 +20,7 @@ pub const SELECTION: &str = "auswahl";
 pub type PartFn = fn(Viewer<'_>, &ChartObject) -> Option<Value>;
 
 /// Every system with a part in the window `auswahl`: one line each.
-pub const SELECTION_PARTS: &[PartFn] = &[];
+pub const SELECTION_PARTS: &[PartFn] = &[crate::game::windows::gates::selection_part];
 
 /// The map of `seat`; a guest sees every system in the fog. The numbers of
 /// the drawing (`chart.*`) are read at the last settled tick.
