@@ -9,6 +9,7 @@
 //! leader writes a new snapshot every N events (`ha.snapshot_events`).
 //! After the commit the browsers of the round are told over the websocket.
 
+pub mod account;
 pub mod accounts;
 pub mod audit;
 pub mod clock;

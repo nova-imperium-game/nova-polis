@@ -2,11 +2,12 @@
 // array exported by its own file in this folder (okf/architecture/shell.md).
 import { groundWindows } from './Bodenkrieg';
 import { mapWindows } from './Karte';
+import { accountWindows } from './Konto';
 import { coreWindows } from './Kern';
 import type { WindowDef } from './types';
 import { worldWindows } from './Welt';
 
-export const WINDOWS: WindowDef[] = [...coreWindows, ...mapWindows, ...worldWindows, ...groundWindows];
+export const WINDOWS: WindowDef[] = [...coreWindows, ...mapWindows, ...worldWindows, ...accountWindows, ...groundWindows];
 
 /** The window registered for a key: exact, else the longest prefix. */
 export function findWindow(key: string): WindowDef | undefined {

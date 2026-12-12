@@ -32,8 +32,11 @@ test('Die Karte zoomt nahtlos vom Universum bis zu den Welten', async ({
   request,
 }) => {
   await spielen(page, request);
-  await fliege(page, 'sys:1:5', 'galaxie');
-  const centre = await punkt(page, 'sys:1:5');
+  // the own system: only a known system shows its worlds
+  const home = (await karte(page).getAttribute('data-heim'))!;
+  const system = home.split(':').slice(0, 2).join(':');
+  await fliege(page, `sys:${system}`, 'galaxie');
+  const centre = await punkt(page, `sys:${system}`);
   await page.mouse.move(centre.x, centre.y);
   const start = await zoom(page);
   // One notch of the wheel: the zoom grows frame by frame, never in a jump.
@@ -62,13 +65,14 @@ test('Die Karte zoomt nahtlos vom Universum bis zu den Welten', async ({
   );
   // Further in, the worlds of the system appear under the pointer.
   for (let notch = 0; notch < 60; notch++) {
-    if ((await page.locator('[data-ziel^="planet:1:5:"]').count()) > 0) break;
+    if ((await page.locator(`[data-ziel^="planet:${system}:"]`).count()) > 0)
+      break;
     await page.mouse.wheel(0, -100);
     await page.waitForTimeout(50);
   }
   await ruhe(page);
   await expect(
-    page.locator('[data-ziel^="planet:1:5:"]').first(),
+    page.locator(`[data-ziel^="planet:${system}:"]`).first(),
   ).toBeAttached();
   await expect(ziel(page, 'gal:1')).toHaveCount(0);
 });

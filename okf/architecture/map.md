@@ -1,7 +1,7 @@
 ---
 type: Architecture
 title: The map
-description: The map of the game in React and WebGL2 - seamless zoom, hand camera, flights, the hit test, rule D26, the stable handles for the tests and the test universe until the universe of the rules exists (issue #108).
+description: The map of the game in React and WebGL2 - seamless zoom, hand camera, flights, the hit test, rule D26, the stable handles for the tests the universe with fog and the registers of the systems (issue #108).
 tags: [architecture, map, webgl, frontend, tests]
 status: draft
 ---
@@ -20,14 +20,15 @@ status: draft
 | Part | Where |
 |---|---|
 | What the map shows (galaxies, systems, worlds; one list per player) | `polis_core::chart` (`Chart`, `ChartObject`) |
-| The test universe until the universe of the rules exists | `polis_core::chart::sample`, numbers `chart.*` |
+| The map from the universe of the rules, with fog; marks of the systems | `polis_core::chart::chart`, `MARKS`, numbers `chart.*` |
 | The prop `chart` of the game page with the numbers `map.*` | `server/src/http/handlers/game.rs` (`chart_view`) |
 | Scene, levels of detail, hit test | `server/resources/js/map/scene.ts` |
 | Camera: zoom, hand, glide, flight | `server/resources/js/map/camera.ts` |
 | WebGL2 renderer | `server/resources/js/map/renderer.ts` |
 | Component, input, names, handles | `server/resources/js/map/Karte.tsx` |
 | The map in the shell, the window `auswahl` | `server/resources/js/map/MapSlot.tsx`, `server/resources/js/windows/Karte.tsx`, `server/src/game/map.rs` |
-| Tests | `e2e/karte.spec.ts`, `e2e/karte.ts`, `server/tests/slice.rs`, unit tests in `chart.rs` |
+| Parts of the systems in the window `auswahl` | `server/src/game/map.rs`, `SELECTION_PARTS` |
+| Tests | `e2e/karte.spec.ts`, `e2e/karte.ts`, `server/tests/slice.rs`, unit tests in `chart.rs` and `map.rs` |
 
 * **Places in whole map units.** The rules know no floating point; the
   chart gives every place as an integer, a world as orbit and position
@@ -99,19 +100,40 @@ status: draft
   `eigene-welt-karte` the own world, `piratengebiet` a target of the kind
   `piraten` (B1 names it).
 
-# Test universe **[V]**
+# The universe on the map **[V]**
 
-`chart::sample` builds three galaxies in a row with forty systems each and
-two to nine worlds per system from the id of the round; the home world of
-seat n is the first world of system `1:n`. The numbers (`chart.*`) only
-apply between rounds. The universe of the rules (A1, `polis_core::universe`)
-replaces it: `chart` then reads the galaxies, systems and worlds of the
-world and the knowledge of the player.
+* Since #113 the map draws the universe of the rules (`World.universe`,
+  [Universe and worlds](/features/universe-worlds.md)): a galaxy is the
+  circle round its rectangle, a system sits at its place, a world on its
+  orbit (`chart.orbit_first` + (orbit − 1) · `chart.orbit_step`) at
+  `turn_permille` of a turn. The first test universe (`chart::sample`) is
+  gone.
+* **Fog.** Every galaxy and every system is on the map, so a player can
+  pick a system in the fog and explore it; a system the player does not
+  know (`Universe::knows`) is drawn grey and shows none of its worlds. The
+  window `auswahl` says „Im Nebel“ for it. Without a seat every system is in
+  the fog.
+* `[data-karte]` carries `data-heim`, the id of the player's capital.
+
+# Registers for the systems **[V]**
+
+* **Marks on the map.** A system adds its targets (a battle, the border of
+  the known, a pirate area, a defence ring) with one line in
+  `polis_core::chart::MARKS`: `fn(&World, &Settings, GameMs,
+  Option<PlayerId>) -> Vec<ChartObject>` with `kind: Kind::Mark("<art>")`.
+  Its `parent` decides the level it appears in (none: the universe, `g`: in
+  the galaxy, `g:s`: in the system); on the map it is
+  `[data-ziel="<art>:<path>"]`.
+* **Parts of the window `auswahl`.** A system adds what it says about a
+  picked object with one line in `server/src/game/map.rs` `SELECTION_PARTS`:
+  `fn(Viewer, &ChartObject) -> Option<Value>` giving `{ title, lines,
+  actions: [{ n, a, label }] }`. The window draws the parts in order, the
+  actions as buttons with `data-n`/`data-a`; they go to `POST /handeln` with
+  the window `auswahl`, answered by the system's `WindowSystem` with that
+  key.
 
 # Open **[U]**
 
-* Fog: the chart shows the whole test universe; with A1 it shows what the
-  player knows.
 * Size: the whole chart goes to the browser with the page. At 2,000
   players a chart in tiles that the camera loads is likely needed; the load
   run (A4) measures it.

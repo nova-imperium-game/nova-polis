@@ -66,10 +66,13 @@ function marksOf(shown: Shown[], scale: number, selected: string | null, focused
                     marks.push({ screenX, screenY, radius, alpha: alpha * opened, shape: 'ring', tone: 'orbit' });
                 }
             }
-            marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'star', tone: 'star' });
-        } else {
+            const tone = body.object.known ? 'star' : 'fog';
+            marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'star', tone });
+        } else if (body.object.kind === 'planet') {
             const tone = body.object.owned ? 'own' : 'planet';
             marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'body', tone });
+        } else {
+            marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'body', tone: 'mark' });
         }
     }
     for (const entry of shown) {
@@ -437,6 +440,7 @@ export default function Karte({ chart, selected, onSelect }: Props) {
                 data-karte=""
                 data-ruht="false"
                 data-auswahl={selected ?? ''}
+                data-heim={chart.home ?? ''}
                 tabIndex={0}
                 aria-roledescription="Karte"
                 aria-label="Karte des Universums: ziehen verschiebt, Mausrad zoomt, Pfeiltasten und + − ebenso"
