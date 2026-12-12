@@ -534,6 +534,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Ground(ground) => ("Bodenkrieg", windows::ground::describe(round, ground)),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -556,6 +557,9 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
+        EventKind::Ground(ground) => {
+            windows::ground::actor(ground).map_or_else(String::new, |player| round.name_of(player))
+        }
         _ => String::new(),
     }
 }

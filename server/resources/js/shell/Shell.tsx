@@ -41,7 +41,13 @@ export function Shell({ notices, header, map, children }: Props) {
                 router.post(
                     '/handeln',
                     { window: windowKey, name, argument: arg },
-                    { preserveState: true, preserveScroll: true },
+                    {
+                        preserveState: true,
+                        preserveScroll: true,
+                        // The windows show what the action changed, even when
+                        // no notice of the band changed with it.
+                        onFinish: () => setVersion((count) => count + 1),
+                    },
                 ),
             version,
             notices,
