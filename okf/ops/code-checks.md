@@ -25,7 +25,7 @@ All of them run in the CI and count for the CI Gate.
 | architecture tests | job Rust, `crates/polis-arch` | crate boundaries and determinism ([System](/architecture/system.md)) |
 | magic numbers | job Rust, `scripts/ratchet.ts` | [Numbers](/architecture/config.md) |
 | short names | job Rust, `scripts/ratchet.ts` | names of at least 4 characters (i, j, k, id fine), bindings, parameters, functions and fields, Rust and TypeScript; `ratchets/name-allow.txt` for names fixed from outside (`new`, `fmt`) |
-| mutation tests | job Mutation tests, `.cargo/mutants.toml` | cargo-mutants over `polis-config`, `polis-core`, `polis-sim`; missed mutants per file in `ratchets/mutants-missed.txt` may only shrink (2 at the start: the count of accepted commands, as no system is built) |
+| mutation tests | jobs Mutation tests (shard 0..3) and Mutation tests, `.cargo/mutants.toml` | cargo-mutants over `polis-config`, `polis-core`, `polis-sim` in four shards, so a run stays within the hour of the merge queue (one job took two hours once missions and guilds were built, 2026-12-12 [V]); the job Mutation tests joins the missed mutants; per file in `ratchets/mutants-missed.txt` they may only shrink |
 | frontend | job Frontend | `tsc`, `vp check` (lint and format of vite-plus), build, `npm audit` |
 | red list | jobs Simulation and E2E | [Tests first](/architecture/testing.md) |
 
