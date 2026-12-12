@@ -3,7 +3,7 @@ type: Specification
 title: Politics - mood, forms of rule, laws, council, sectors
 description: How the game models the mood of each world, its form of rule, traits and memories, the seat of the ruler, and (in later steps) laws and their flood, the council of advisors, demands, uprisings and sectors (issue #115, build plan B4).
 tags: [game, politics, mood, laws, council, sectors]
-status: draft
+status: active
 ---
 
 # Decisions of the owner
@@ -37,6 +37,94 @@ status: draft
   commands, so that it stays in the command log. Houses and influence (B5)
   use the causes `Heeded` and `Contested`.
 
+# Laws and their flood **[V]**
+
+* Eight laws (`politics::Law`): taxes, conscription, trade, rights of
+  peoples, and four administrative laws (promethium to shipyards, wake on
+  attack, build by focus, quiet salvage). Each has options; the first is
+  in force at the start. A law's mood effect is
+  `politics.law_<law>_mood` per step away from the start option, on every
+  world of the realm.
+* Every enactment counts, a repeal too (owner). The temper of the seat
+  form (`politics.flood_<form>_*`: free laws, cost step, rise, window in
+  weeks, repeal weight) gives the cost of the next law: the n-th law beyond
+  the free ones costs `step + rise × i` summed. The cost lowers the
+  loyalty of every advisor and, under an estates council, the mood of
+  every estates world. Estates block a law that touches their rights while
+  their mood is below `politics.estates_block_mood`.
+* Not modelled yet: the people's form turning sour only above five laws in
+  12 weeks, and a separate reaction of each world form to each law.
+
+# Seat and form of rule **[V]**
+
+* Moving the seat costs `politics.seat_cost_*` from the old seat world and
+  locks it for `politics.seat_lock_weeks`. An occupied seat world gets the
+  bonus negated.
+* Changing the form of a world leaves a memory `politics.form_change_mood`.
+
+# Council **[V]**
+
+* Five seats (treasurer, marshal, spymaster, astronomer, herald), drawn at
+  the founding with traits and `politics.loyalty_start`. Loyalty recovers
+  `politics.loyalty_recovery` per week; following a proposal adds
+  `loyalty_followed`, deferring takes `loyalty_ignored`, and after
+  `ignored_limit` deferrals the advisor is offended.
+* Loyalty below `loyalty_output` costs `output_malus` ‰ of the own area,
+  below `loyalty_block` it blocks its laws (`sabotage_malus` ‰), below
+  `loyalty_leave` the advisor leaves, or rebels when ambitious, proud or
+  vain. Under tyranny advisors do not sabotage but may still leave.
+* Proposals come from the state of the realm (cathedral, vault, feast,
+  garrison, estates). Following a building proposal raises the facility
+  through the economy (`Command::Raise`), the coupling to A1.
+* `output_share` is computed, but the economy does not apply it yet.
+
+# Demands and uprisings **[V]**
+
+* Below `politics.demand_mood` a world raises a demand with a deadline of
+  `demand_weeks`. Answers: allow a people's rule, set up estates, put down.
+  An unanswered demand becomes an uprising when the mood is below
+  `uprising_mood`, otherwise it is refused (memory) and the world calms
+  down for a while.
+* An uprising has a strength (`uprising_base` + `uprising_per_point` per
+  point below the limit). At each deadline it loots `uprising_loot` ‰ of
+  the stock, grows by `uprising_growth`, and its neighbour hears of it.
+  Answers: put down (garrison against strength), ask the guild
+  (`guild_fee`), alone.
+* Measures per world: feast, tax gift (envy of the others), garrison.
+* Deadlines are settled in `World::advance` (`orders::settle`), so a
+  replay gives the same result.
+
+# Sectors **[V]**
+
+* A sector bundles worlds under a governor with a focus (mining, shipyard,
+  research, trade, fortress) and an optional free hand: then the governor
+  settles demands and reports only the outcome. Load per world
+  (`load_world`, `load_people`, `load_tyranny`, `load_unruly`) against what
+  the governor carries (`carry_person`, `carry_talent`); an overload costs
+  `overload_malus` ‰ and `overload_mood`. `load_scale` units are one shown
+  point.
+
+# Windows and seeds **[V]**
+
+* Windows `politik` (tabs Lage, Gesetze, Welten, Berater, Sektoren; the
+  tabs Thronfolge and Häuser belong to B5), `gz:<law>`, `gz:flut`, `rat`,
+  `rat:<office>`, `reich`, `reich:meldungen`, `reich:sektoren`,
+  `forderung:<world>`, `aufstand:<world>`, the sortable table `tabellen`.
+* Seeds in `server/seeds/politics.json` for the twelve scenarios of B4.
+  `schieber-liste` and `schieber-handy` stay red: they need the fleet
+  warning of B2.
+
+# Simulation **[V]**
+
+* Builder bots pass laws and hold feasts, diplomat bots follow or appoint
+  the council; every bot answers a demand or uprising first.
+* `sim:uprisings` counts uprisings that break out; met when the mean per
+  round lies in `per_round_min..per_round_max` and at most
+  `zero_rounds_max` ‰ of the rounds have none.
+
 # Open **[U]**
 
 * All numbers are first guesses; the simulation sets them.
+* `sim:uprisings` stays red: bots hold only their seat world (seat bonus),
+  so no demand arises. It needs more worlds per realm (colonies, fleets)
+  and balance in phase C.

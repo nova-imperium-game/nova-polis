@@ -1,0 +1,1776 @@
+//! The windows of politics (okf/features/politics.md): „Hof und Politik“
+//! with its tabs Lage, Gesetze and Welten, the detail windows of each law and
+//! of the flood of laws (`gz:`), the council and each proposal (`rat`,
+//! `rat:<seat>`), the demand and the uprising of a world, „Das Reich“ with
+//! its reports and sectors, and the empire overview (`tabellen`). The texts
+//! are made here; the frontend only draws them
+//! (`server/resources/js/windows/Politik.tsx`).
+
+use laravel::time::SignedDuration;
+use polis_core::politics::orders::{self, Proposal, Proposed};
+use polis_core::politics::{
+    Answer, Cause, Deed, Focus, Form, Law, Measure, Office, Order, Situation, Standing, mood, polity, realm, reasons,
+    seat,
+};
+use polis_core::universe::{Facility, Good, Rates};
+use polis_core::{Command, GameMs, Param, Place, PlayerId, Settings, World};
+use serde::Serialize;
+use serde_json::{Value, json};
+
+use super::universe::{Button, Line, Section, grouped};
+use super::{Action, Viewer};
+use crate::game::Round;
+use crate::game::notices::{Notice, Sheet, left_label};
+
+/// The windows of politics.
+pub const KEYS: &[&str] = &[
+    "politik",
+    "politik:gesetze",
+    "politik:welten",
+    "gz:",
+    "rat",
+    "rat:",
+    "reich",
+    "reich:meldungen",
+    "reich:sektoren",
+    "tabellen",
+    "forderung:",
+    "aufstand:",
+];
+
+/// Set a law: `data-a` = `<law>:<option>`.
+const ENACT: &str = "gesetz";
+/// Move the seat here: `data-a` = the world's handle.
+const SEAT: &str = "sitz";
+/// Give a world a form: `<handle>:<form>`.
+const FORM: &str = "form";
+/// A measure: `<handle>:<measure>`.
+const MEASURE: &str = "massnahme";
+/// An answer: `<handle>:<answer>`.
+const ANSWER: &str = "antwort";
+/// Follow a proposal: the seat.
+const FOLLOW: &str = "folgen";
+/// Put a proposal off: the seat.
+const DEFER: &str = "spaeter";
+/// No more proposals: the seat.
+const SILENCE: &str = "nie";
+/// Fill an empty seat.
+const APPOINT: &str = "besetzen";
+/// Focus of a sector: `<index>:<focus>`.
+const FOCUS: &str = "fokus";
+/// Free hand of a sector: the index.
+const HAND: &str = "hand";
+/// Cut a sector from the worlds without one.
+const SECTOR: &str = "sektor";
+
+fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
+    Button {
+        label: label.into(),
+        name: name.to_owned(),
+        argument: argument.into(),
+        enabled,
+    }
+}
+
+fn open(label: impl Into<String>, window_key: impl Into<String>) -> Button {
+    button(label, "open", window_key, true)
+}
+
+fn detail(label: impl Into<String>, window_key: impl Into<String>) -> Button {
+    button(label, "dtopen", window_key, true)
+}
+
+fn line(text: impl Into<String>, note: Option<String>, buttons: Vec<Button>) -> Line {
+    Line {
+        text: text.into(),
+        note,
+        warn: false,
+        buttons,
+    }
+}
+
+fn warned(mut entry: Line, warn: bool) -> Line {
+    entry.warn = warn;
+    entry
+}
+
+fn section(heading: &str, lines: Vec<Line>) -> Section {
+    Section {
+        heading: heading.to_owned(),
+        lines,
+    }
+}
+
+fn signed(value: i64) -> String {
+    match value {
+        0 => "±0".to_owned(),
+        more if more > 0 => format!("+{more}"),
+        less => format!("−{}", less.unsigned_abs()),
+    }
+}
+
+/// A tab of a window: another window to open.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+struct Tab {
+    key: String,
+    label: String,
+    active: bool,
+}
+
+const POLITICS_TABS: &[(&str, &str)] = &[
+    ("politik", "Lage"),
+    ("politik:gesetze", "Gesetze"),
+    ("politik:welten", "Welten"),
+    ("politik:thron", "Thronfolge"),
+    ("politik:haeuser", "Häuser"),
+    ("rat", "Berater"),
+    ("reich:sektoren", "Sektoren"),
+];
+
+const REALM_TABS: &[(&str, &str)] = &[
+    ("reich", "Überblick"),
+    ("reich:meldungen", "Meldungen"),
+    ("reich:sektoren", "Sektoren"),
+];
+
+fn tabs(list: &[(&str, &str)], current: &str) -> Vec<Tab> {
+    list.iter()
+        .map(|(window_key, label)| Tab {
+            key: (*window_key).to_owned(),
+            label: (*label).to_owned(),
+            active: *window_key == current,
+        })
+        .collect()
+}
+
+/// The politics of one player at the round's time.
+struct Court<'view> {
+    world: World,
+    settings: &'view Settings,
+    moment: GameMs,
+    player: PlayerId,
+}
+
+impl Court<'_> {
+    fn name(&self, place: Place) -> String {
+        self.world
+            .universe
+            .planets
+            .get(&place)
+            .map_or_else(|| place.to_string(), |planet| planet.name.clone())
+    }
+
+    fn handle(&self, place: Place) -> String {
+        self.world.universe.handle(place)
+    }
+
+    fn place(&self, handle: &str) -> Option<Place> {
+        self.world.universe.by_handle(self.player, handle)
+    }
+
+    fn worlds(&self) -> Vec<Place> {
+        orders::worlds_of(&self.world, self.player)
+    }
+
+    fn mood(&self, place: Place) -> i64 {
+        mood(&self.world, self.settings, self.moment, place)
+    }
+
+    fn value(&self, param: Param) -> i64 {
+        self.settings.value(param, self.moment)
+    }
+
+    fn weeks(&self, millis: i64) -> i64 {
+        millis / self.value(Param::PoliticsWeekMs).max(1)
+    }
+
+    fn left(&self, deadline: GameMs) -> String {
+        left_label((deadline.0 - self.moment.0).max(0))
+    }
+
+    fn seat(&self) -> Option<Place> {
+        seat(&self.world, self.player)
+    }
+
+    fn per_hour(&self, per_tick: i64) -> i64 {
+        let tick = self.value(Param::ClockTickMs).max(1);
+        let hour = i64::try_from(SignedDuration::from_hours(1).as_millis()).unwrap_or(i64::MAX);
+        per_tick.saturating_mul(hour / tick)
+    }
+
+    fn reasons_text(&self, place: Place) -> String {
+        reasons(&self.world, self.settings, self.moment, place)
+            .iter()
+            .map(|reason| format!("{} {}", reason.label, signed(reason.value)))
+            .collect::<Vec<_>>()
+            .join(" · ")
+    }
+
+    fn council_picture(&self) -> String {
+        let council = realm(&self.world, self.player).council;
+        let count = i64::try_from(council.len()).unwrap_or(1).max(1);
+        let mean = council
+            .values()
+            .map(|advisor| advisor.loyalty_at(self.settings, self.moment))
+            .sum::<i64>()
+            / count;
+        let word = match orders_standing(mean, self) {
+            Standing::Loyal => "gut",
+            Standing::Grumbling => "kühl",
+            Standing::Blocking => "schlecht",
+            Standing::Leaving => "feindselig",
+        };
+        let (temper, laws, _) = orders::flood(&self.world, self.settings, self.moment, self.player);
+        let murmur = if laws > temper.free {
+            format!(" Er murrt über {laws} Gesetze in {} Wochen.", temper.window_weeks)
+        } else {
+            String::new()
+        };
+        format!("Haltung des Rates zu dir: {word} (Treue im Mittel {mean}).{murmur}")
+    }
+}
+
+fn orders_standing(loyalty: i64, court: &Court<'_>) -> Standing {
+    polis_core::politics::court::standing_of(loyalty, court.settings, court.moment)
+}
+
+fn court_of(viewer: Viewer<'_>) -> Court<'_> {
+    Court {
+        world: viewer.round.world_now(),
+        settings: &viewer.round.settings,
+        moment: viewer.round.game_time(),
+        player: viewer.seat,
+    }
+}
+
+fn window(title: &str, tab_list: &[Tab], sections: &[Section]) -> Value {
+    json!({ "title": title, "tabs": tab_list, "sections": sections })
+}
+
+/// What a window of politics shows.
+#[must_use]
+pub fn view(viewer: Viewer<'_>, window_key: &str, _argument: Option<&str>) -> Option<Value> {
+    let court = court_of(viewer);
+    court.world.players.get(&court.player)?;
+    match window_key {
+        "politik" => Some(window(
+            "Hof und Politik",
+            &tabs(POLITICS_TABS, window_key),
+            &situation_page(&court),
+        )),
+        "politik:gesetze" => Some(window(
+            "Hof und Politik: Gesetze",
+            &tabs(POLITICS_TABS, window_key),
+            &laws_page(&court),
+        )),
+        "politik:welten" => Some(window(
+            "Hof und Politik: Welten",
+            &tabs(POLITICS_TABS, window_key),
+            &worlds_page(&court),
+        )),
+        "rat" => Some(window(
+            "Der Rat",
+            &tabs(POLITICS_TABS, window_key),
+            &council_page(&court),
+        )),
+        "reich" => Some(window("Das Reich", &tabs(REALM_TABS, window_key), &realm_page(&court))),
+        "reich:meldungen" => Some(window(
+            "Das Reich: Meldungen",
+            &tabs(REALM_TABS, window_key),
+            &reports_page(&court),
+        )),
+        "reich:sektoren" => Some(window(
+            "Das Reich: Sektoren",
+            &tabs(REALM_TABS, window_key),
+            &sectors_page(&court),
+        )),
+        "tabellen" => Some(table(&court)),
+        _ => keyed(&court, window_key),
+    }
+}
+
+fn keyed(court: &Court<'_>, window_key: &str) -> Option<Value> {
+    let (kind, rest) = window_key.split_once(':')?;
+    match kind {
+        "gz" if rest == "flut" => Some(window("Gesetzesflut", &[], &flood_page(court))),
+        "gz" => {
+            let statute = Law::from_code(rest)?;
+            Some(window(
+                &format!("Gesetz: {}", short_label(statute)),
+                &[],
+                &law_page(court, statute),
+            ))
+        }
+        "rat" => {
+            let office = Office::from_code(rest)?;
+            Some(window(
+                &format!("Vorschlag: {}", office.label()),
+                &[],
+                &proposal_page(court, office),
+            ))
+        }
+        "forderung" => {
+            let place = court.place(rest)?;
+            Some(window(
+                &format!("Forderung von {}", court.name(place)),
+                &[],
+                &demand_page(court, place),
+            ))
+        }
+        "aufstand" => {
+            let place = court.place(rest)?;
+            Some(window(
+                &format!("Aufstand auf {}", court.name(place)),
+                &[],
+                &uprising_page(court, place),
+            ))
+        }
+        _ => None,
+    }
+}
+
+fn short_label(statute: Law) -> &'static str {
+    if statute.administrative() {
+        "Verwaltung"
+    } else {
+        statute.label()
+    }
+}
+
+fn situation_page(court: &Court<'_>) -> Vec<Section> {
+    let (temper, laws, next) = orders::flood(&court.world, court.settings, court.moment, court.player);
+    let mut lines = vec![line(court.council_picture(), None, vec![open("Der Rat", "rat")])];
+    if let Some(place) = court.seat() {
+        lines.push(line(
+            format!(
+                "Herrschersitz: {}, {}",
+                court.name(place),
+                polity(&court.world, place).form.label()
+            ),
+            Some(format!("Stimmung {}", court.mood(place))),
+            vec![open("Welten", "politik:welten")],
+        ));
+    }
+    lines.push(line(
+        format!("Gesetze in {} Wochen: {laws}", temper.window_weeks),
+        Some(flood_next(next)),
+        vec![detail("Gesetzesflut", "gz:flut")],
+    ));
+    let mut open_lines = Vec::new();
+    for place in court.worlds() {
+        match polity(&court.world, place).situation {
+            Some(Situation::Demand { deadline, .. }) => open_lines.push(warned(
+                line(
+                    format!("Forderung von {}", court.name(place)),
+                    Some(format!("Stimmung {} · {}", court.mood(place), court.left(deadline))),
+                    vec![open("Öffnen", format!("forderung:{}", court.handle(place)))],
+                ),
+                true,
+            )),
+            Some(Situation::Uprising { deadline, .. }) => open_lines.push(warned(
+                line(
+                    format!("Aufstand auf {}", court.name(place)),
+                    Some(court.left(deadline)),
+                    vec![open("Öffnen", format!("aufstand:{}", court.handle(place)))],
+                ),
+                true,
+            )),
+            None => {}
+        }
+    }
+    if open_lines.is_empty() {
+        open_lines.push(line("Keine Welt fordert gerade etwas.", None, Vec::new()));
+    }
+    let stored = realm(&court.world, court.player);
+    let laws = Law::ALL
+        .iter()
+        .filter(|statute| !statute.administrative())
+        .map(|statute| {
+            let option = stored.option_of(*statute);
+            line(
+                format!("{}: {}", statute.label(), statute.options()[option]),
+                Some(format!("Bringt: {}", statute.gains()[option])),
+                vec![detail("Folgen im Detail", format!("gz:{}", statute.code()))],
+            )
+        })
+        .collect();
+    vec![
+        section("LAGE", lines),
+        section("WAS DICH BRAUCHT", open_lines),
+        section("GESETZE", laws),
+    ]
+}
+
+fn flood_next(next: i64) -> String {
+    if next > 0 {
+        format!("Das nächste Gesetz kostet −{next} Haltung bei Rat und Hof.")
+    } else {
+        "Das nächste Gesetz bleibt ohne Unmut.".to_owned()
+    }
+}
+
+fn laws_page(court: &Court<'_>) -> Vec<Section> {
+    let stored = realm(&court.world, court.player);
+    let (temper, laws, next) = orders::flood(&court.world, court.settings, court.moment, court.player);
+    let head = line(
+        format!("Gesetze in {} Wochen: {laws}", temper.window_weeks),
+        Some(format!(
+            "{} Jedes Gesetz gilt sofort im ganzen Reich; Rat, Hof und Welten halten sich daran, aber je mehr in kurzer Zeit kommen, desto weniger mögen sie es.",
+            flood_next(next)
+        )),
+        vec![detail("Gesetzesflut", "gz:flut")],
+    );
+    let realm_laws = Law::ALL
+        .iter()
+        .filter(|statute| !statute.administrative())
+        .map(|statute| {
+            let option = stored.option_of(*statute);
+            line(
+                format!("{}: {}", statute.label(), statute.options()[option]),
+                Some(format!("Bringt: {}", statute.gains()[option])),
+                vec![detail("Folgen im Detail", format!("gz:{}", statute.code()))],
+            )
+        })
+        .collect();
+    let admin = Law::ALL
+        .iter()
+        .filter(|statute| statute.administrative())
+        .map(|statute| {
+            let holds = stored.option_of(*statute) == 1;
+            let blocked = orders::blocked(&court.world, court.settings, court.moment, court.player, *statute);
+            let state = if holds { "GILT" } else { "AUS" };
+            let note = match &blocked {
+                Some(reason) => format!("{} Stand: {state}. {reason}.", statute.gains()[0]),
+                None => format!("{} Stand: {state}.", statute.gains()[0]),
+            };
+            let code = statute.code();
+            line(
+                statute.label(),
+                Some(note),
+                vec![
+                    button("Gilt", ENACT, format!("{code}:1"), blocked.is_none()),
+                    button("Aus", ENACT, format!("{code}:0"), blocked.is_none()),
+                ],
+            )
+        })
+        .collect();
+    vec![
+        section("GESETZESFLUT", vec![head]),
+        section("GESETZE DES REICHES", realm_laws),
+        section("VERWALTUNG", admin),
+    ]
+}
+
+/// Who disapproves of the next law and what follows (§87).
+fn who_minds(court: &Court<'_>, cost: i64) -> Vec<Line> {
+    let stored = realm(&court.world, court.player);
+    let mut lines = Vec::new();
+    for (office, advisor) in &stored.council {
+        let today = advisor.loyalty_at(court.settings, court.moment);
+        let mut after_advisor = advisor.clone();
+        after_advisor.shift(court.settings, court.moment, -cost, true);
+        let after = after_advisor.loyalty_at(court.settings, court.moment);
+        lines.push(line(
+            format!("Rat: {} {}", office.label(), advisor.name),
+            Some(format!(
+                "Treue heute {today}, danach {after}: {}",
+                consequence(court, today, after)
+            )),
+            Vec::new(),
+        ));
+    }
+    for place in court.worlds() {
+        let entry = polity(&court.world, place);
+        if entry.form == Form::Estates {
+            let today = court.mood(place);
+            let factor = polis_core::politics::trait_factor(court.settings, court.moment, &entry.traits);
+            let after = today - cost * factor / polis_core::universe::PER_MILLE;
+            lines.push(line(
+                format!("{}: Ständerat", court.name(place)),
+                Some(format!(
+                    "Stimmung heute {today}, danach {after}: {}",
+                    if after < court.value(Param::PoliticsDemandMood) {
+                        "fordert dann Mitsprache"
+                    } else if after < today {
+                        "hält sich daran, mag es nicht"
+                    } else {
+                        "nimmt es hin"
+                    }
+                )),
+                Vec::new(),
+            ));
+        }
+    }
+    lines
+}
+
+fn consequence(court: &Court<'_>, today: i64, after: i64) -> &'static str {
+    match orders_standing(after, court) {
+        Standing::Leaving => "wird dich verlassen",
+        Standing::Blocking => "blockiert dann Gesetze seines Bereichs",
+        Standing::Grumbling if after < today => "hält sich daran, mag es nicht; sein Bereich leistet weniger",
+        _ if after < today => "hält sich daran, mag es nicht",
+        _ => "nimmt es hin",
+    }
+}
+
+fn law_page(court: &Court<'_>, statute: Law) -> Vec<Section> {
+    let stored = realm(&court.world, court.player);
+    let current = stored.option_of(statute);
+    let (temper, laws, next) = orders::flood(&court.world, court.settings, court.moment, court.player);
+    let blocked = orders::blocked(&court.world, court.settings, court.moment, court.player, statute);
+    let head = line(
+        format!(
+            "gilt: {} · Gesetze in {} Wochen: {laws}",
+            statute.options()[current],
+            temper.window_weeks
+        ),
+        Some(format!("Ein Gesetz gilt sofort im ganzen Reich. {}", flood_next(next))),
+        vec![detail("Gesetzesflut", "gz:flut")],
+    );
+    let mut options = Vec::new();
+    for (index, option) in statute.options().iter().enumerate() {
+        if index == current {
+            continue;
+        }
+        let effect = orders::law_effect(&court.world, court.settings, court.moment, court.player, statute, index);
+        let moods = court
+            .worlds()
+            .iter()
+            .filter_map(|place| {
+                let factor = polis_core::politics::trait_factor(
+                    court.settings,
+                    court.moment,
+                    &polity(&court.world, *place).traits,
+                );
+                let change = effect * factor / polis_core::universe::PER_MILLE;
+                (change != 0).then(|| format!("{} {}", court.name(*place), signed(change)))
+            })
+            .collect::<Vec<_>>();
+        let moods = if moods.is_empty() {
+            "niemand regt sich".to_owned()
+        } else {
+            moods.join(" · ")
+        };
+        let gain = statute
+            .gains()
+            .get(index)
+            .copied()
+            .unwrap_or_else(|| statute.gains()[0]);
+        let mut note = format!("Bringt: {gain}. Wechsel zu „{option}“ ändert die Stimmung: {moods}.");
+        if let Some(reason) = &blocked {
+            note = format!("{note} Gesperrt: {reason}.");
+        }
+        options.push(line(
+            format!("{}: {option}", short_label(statute)),
+            Some(note),
+            vec![button(
+                format!("Erlassen: {option}"),
+                ENACT,
+                format!("{}:{index}", statute.code()),
+                blocked.is_none(),
+            )],
+        ));
+    }
+    vec![
+        section("DAS GESETZ", vec![head]),
+        section("DEINE MÖGLICHKEITEN", options),
+        section("RAT, HOF UND WELTEN DANACH", who_minds(court, next)),
+    ]
+}
+
+fn flood_page(court: &Court<'_>) -> Vec<Section> {
+    let stored = realm(&court.world, court.player);
+    let (temper, laws, next) = orders::flood(&court.world, court.settings, court.moment, court.player);
+    let head = line(
+        format!(
+            "Gesetze in {} Wochen: {laws} · ohne Unmut: {} · nächstes: {}",
+            temper.window_weeks,
+            temper.free,
+            if next > 0 {
+                format!("−{next} Haltung")
+            } else {
+                "ohne Unmut".to_owned()
+            }
+        ),
+        Some(court.council_picture()),
+        Vec::new(),
+    );
+    let curve = (1..=i64::try_from(Law::ALL.len()).unwrap_or_default())
+        .map(|ordinal| {
+            line(
+                format!("{ordinal}. Gesetz"),
+                Some(format!(
+                    "{} Haltung je Berater und Treue je Ratssitz",
+                    signed(-temper.cost(ordinal))
+                )),
+                Vec::new(),
+            )
+        })
+        .collect();
+    let counting: Vec<Line> = stored
+        .enacted
+        .iter()
+        .filter(|done| court.moment.0 - done.moment.0 < temper.window_ms)
+        .map(|done| {
+            line(
+                format!("{}: {}", short_label(done.statute), done.statute.options()[done.option]),
+                Some(format!(
+                    "kostete {} · zählt noch {} Wochen",
+                    signed(-done.cost),
+                    court.weeks(temper.window_ms - (court.moment.0 - done.moment.0))
+                )),
+                Vec::new(),
+            )
+        })
+        .collect();
+    let fits = court
+        .worlds()
+        .iter()
+        .map(|place| {
+            line(
+                format!("{}: {}", court.name(*place), polity(&court.world, *place).form.label()),
+                Some(format!(
+                    "Stimmung {} · {}",
+                    court.mood(*place),
+                    court.reasons_text(*place)
+                )),
+                Vec::new(),
+            )
+        })
+        .collect();
+    vec![
+        section("GESETZESFLUT", vec![head]),
+        section("WIE DER UNMUT WÄCHST", curve),
+        section(
+            "GESETZE, DIE NOCH ZÄHLEN",
+            if counting.is_empty() {
+                vec![line(
+                    format!(
+                        "In den letzten {} Wochen hast du kein Gesetz erlassen.",
+                        temper.window_weeks
+                    ),
+                    None,
+                    Vec::new(),
+                )]
+            } else {
+                counting
+            },
+        ),
+        section("RAT UND BERATER BEIM NÄCHSTEN GESETZ", who_minds(court, next)),
+        section("WIE JEDE WELT ZUR FORM DES SITZES PASST", fits),
+    ]
+}
+
+fn worlds_page(court: &Court<'_>) -> Vec<Section> {
+    let Some(seat_place) = court.seat() else {
+        return Vec::new();
+    };
+    let seat_name = court.name(seat_place);
+    let price = orders::seat_price(court.settings, court.moment);
+    let bonus = court.value(Param::PoliticsSeatBonus);
+    let lock = court.value(Param::PoliticsSeatLockWeeks);
+    let locked = orders::seat_locked_until(&court.world, court.settings, court.moment, court.player);
+    let affords = court
+        .world
+        .universe
+        .planets
+        .get(&seat_place)
+        .is_some_and(|planet| planet.affords(price));
+    let occupied = polity(&court.world, seat_place).occupier.is_some();
+    let mut sections = Vec::new();
+    for place in court.worlds() {
+        let entry = polity(&court.world, place);
+        let name = court.name(place);
+        let handle = court.handle(place);
+        let mut lines = vec![line(
+            format!("Stimmung {}", court.mood(place)),
+            Some(court.reasons_text(place)),
+            Vec::new(),
+        )];
+        lines.push(line(
+            format!("Herrschaftsform: {}", entry.form.label()),
+            Some(form_note(court, entry.form)),
+            Form::ALL
+                .iter()
+                .filter(|form| **form != entry.form)
+                .map(|form| button(form.label(), FORM, format!("{handle}:{}", form.code()), true))
+                .collect(),
+        ));
+        if place == seat_place {
+            lines.push(line(
+                if occupied {
+                    format!("Herrschersitz unter Besatzung: −{bonus} Stimmung")
+                } else {
+                    format!("Herrschersitz: +{bonus} Stimmung")
+                },
+                Some(format!(
+                    "Hier sitzt der Herrscher. Besatzung: {}. Unter Besatzung wird der Bonus zu −{bonus}, und der Sitz zieht nur mit Zustimmung des Besatzers um.",
+                    if occupied { "ja, besetzt" } else { "keine" }
+                )),
+                Vec::new(),
+            ));
+        } else {
+            let pay_note = if affords {
+                format!("{seat_name} hat genug, das reicht.")
+            } else {
+                format!("{seat_name} hat zu wenig.")
+            };
+            let reason = if occupied {
+                Some(format!(
+                    "{seat_name} ist besetzt: ohne Zustimmung des Besatzers zieht der Sitz nicht um."
+                ))
+            } else {
+                locked.map(|until| format!("Noch gesperrt: {}.", court.left(until)))
+            };
+            let mut note = format!(
+                "Kostet {} Adamant und {} Psikristall aus {seat_name}. {pay_note} Folge: {name} +{bonus} Stimmung, {seat_name} −{bonus}. Danach {lock} Wochen gesperrt. Besatzung: keine.",
+                grouped(price.adamant),
+                grouped(price.psikristall)
+            );
+            if let Some(why) = &reason {
+                note.push(' ');
+                note.push_str(why);
+            }
+            lines.push(line(
+                "Herrschersitz hierher verlegen",
+                Some(note),
+                vec![button(
+                    "Herrschersitz hierher verlegen",
+                    SEAT,
+                    handle.clone(),
+                    affords && reason.is_none(),
+                )],
+            ));
+        }
+        lines.push(measures_line(court, &handle, seat_place));
+        sections.push(section(&name.to_uppercase(), lines));
+    }
+    sections
+}
+
+fn measures_line(court: &Court<'_>, handle: &str, seat_place: Place) -> Line {
+    let measures = Measure::ALL
+        .iter()
+        .map(|measure| {
+            let cost = measure.price(court.settings, court.moment);
+            let affordable = court
+                .world
+                .universe
+                .planets
+                .get(&seat_place)
+                .is_some_and(|planet| planet.affords(cost));
+            button(
+                measure.label(),
+                MEASURE,
+                format!("{handle}:{}", measure_code(*measure)),
+                affordable,
+            )
+        })
+        .collect();
+    line(
+        "Maßnahmen",
+        Some(format!(
+            "Fest: {} Stimmung für {} Psikristall. Steuergeschenk: {} Stimmung für {} Adamant, neidische Welten {}. Garnison: +{} Stärke für {} Adamant, {} Stimmung.",
+            signed(court.value(Param::PoliticsFeastMood)),
+            grouped(court.value(Param::PoliticsFeastCost)),
+            signed(court.value(Param::PoliticsTaxgiftMood)),
+            grouped(court.value(Param::PoliticsTaxgiftCost)),
+            signed(court.value(Param::PoliticsTaxgiftEnvy)),
+            grouped(court.value(Param::PoliticsGarrisonStrength)),
+            grouped(court.value(Param::PoliticsGarrisonCost)),
+            signed(court.value(Param::PoliticsGarrisonMood)),
+        )),
+        measures,
+    )
+}
+
+fn measure_code(measure: Measure) -> &'static str {
+    measure.code()
+}
+
+fn form_note(court: &Court<'_>, form: Form) -> String {
+    format!(
+        "{}. Ein Wechsel kostet {} Stimmung.",
+        match form {
+            Form::People => "Forschung und Stimmung; Krieg braucht Zustimmung",
+            Form::Estates => "Handel, treue Berater; die Häuser wollen gefragt werden",
+            Form::Governor => "schneller bauen; Tribut weckt Unruhe",
+            Form::Tyranny => "keine Unruhe aus Angst, Rüstung; freie Welten wenden sich ab",
+        },
+        signed(court.value(Param::PoliticsFormChangeMood))
+    )
+}
+
+fn council_page(court: &Court<'_>) -> Vec<Section> {
+    let stored = realm(&court.world, court.player);
+    let mut lines = vec![line(court.council_picture(), None, Vec::new())];
+    for office in Office::ALL {
+        let Some(advisor) = stored.council.get(office) else {
+            lines.push(warned(
+                line(
+                    format!("{}: Sitz leer", office.label()),
+                    Some(format!(
+                        "{}: −{} ‰ Ertrag, bis jemand den Sitz übernimmt (Treue {}).",
+                        office.domain(),
+                        court.value(Param::PoliticsSabotageMalus),
+                        court.value(Param::PoliticsLoyaltyRestaff)
+                    )),
+                    vec![button("Besetzen", APPOINT, office.code(), true)],
+                ),
+                true,
+            ));
+            continue;
+        };
+        let loyalty = advisor.loyalty_at(court.settings, court.moment);
+        let traits = advisor
+            .traits
+            .iter()
+            .map(|item| item.label())
+            .collect::<Vec<_>>()
+            .join(", ");
+        let proposal = orders::proposal(&court.world, court.settings, court.moment, court.player, *office);
+        let mut note = format!("{} · Treue {loyalty} · {traits}", office.domain());
+        let buttons = if let Some(found) = proposal {
+            note = format!("{note} · schlägt vor: {}", proposal_title(court, found));
+            vec![open("Öffnen", format!("rat:{}", office.code()))]
+        } else {
+            note.push_str(" · schlägt gerade nichts vor");
+            Vec::new()
+        };
+        lines.push(warned(
+            line(format!("{} {}", office.label(), advisor.name), Some(note), buttons),
+            orders_standing(loyalty, court) != Standing::Loyal,
+        ));
+    }
+    vec![section("DIE SITZE DES RATES", lines)]
+}
+
+fn proposal_title(court: &Court<'_>, proposal: Proposal) -> String {
+    let name = court.name(proposal.world);
+    match proposal.kind {
+        Proposed::Cathedral => format!("Sonnenkathedrale auf {name} ausbauen"),
+        Proposed::Vault => format!("Gewölbe auf {name} ausbauen"),
+        Proposed::Feast => format!("Ein Fest auf {name} geben"),
+        Proposed::Garrison => format!("Garnison auf {name} verstärken"),
+        Proposed::Estates => format!("Auf {name} einen Ständerat einsetzen"),
+    }
+}
+
+fn proposal_page(court: &Court<'_>, office: Office) -> Vec<Section> {
+    let stored = realm(&court.world, court.player);
+    let Some(advisor) = stored.council.get(&office) else {
+        return vec![section(
+            "VORSCHLAG",
+            vec![line(format!("Der Sitz {} ist leer.", office.label()), None, Vec::new())],
+        )];
+    };
+    let Some(proposal) = orders::proposal(&court.world, court.settings, court.moment, court.player, office) else {
+        return vec![section(
+            "VORSCHLAG",
+            vec![line(
+                format!("{} {} schlägt gerade nichts vor.", office.label(), advisor.name),
+                None,
+                Vec::new(),
+            )],
+        )];
+    };
+    let (occasion, decide, effect, cost, verb) = proposal_texts(court, proposal);
+    let loyalty = format!(
+        "Treue: befolgt +{}, nach {} Mal „Später“ −{}. Heute {}.",
+        court.value(Param::PoliticsLoyaltyFollowed),
+        court.value(Param::PoliticsIgnoredLimit),
+        court.value(Param::PoliticsLoyaltyIgnored),
+        advisor.loyalty_at(court.settings, court.moment)
+    );
+    let code = office.code();
+    vec![
+        section(
+            "VORSCHLAG",
+            vec![
+                line(
+                    format!(
+                        "{} {} schlägt vor: {}",
+                        office.label(),
+                        advisor.name,
+                        proposal_title(court, proposal)
+                    ),
+                    Some(occasion),
+                    Vec::new(),
+                ),
+                line(decide, Some(effect), Vec::new()),
+                line(cost, Some(loyalty), Vec::new()),
+            ],
+        ),
+        section(
+            "DEINE WAHL",
+            vec![line(
+                "Tun, später entscheiden oder diesen Sitz nichts mehr vorschlagen lassen.",
+                None,
+                vec![
+                    button(verb, FOLLOW, code, true),
+                    button("Später", DEFER, code, true),
+                    button("Nie wieder", SILENCE, code, true),
+                ],
+            )],
+        ),
+    ]
+}
+
+/// The occasion, the decision, the effect, the cost and the verb of a proposal (§47).
+fn proposal_texts(court: &Court<'_>, proposal: Proposal) -> (String, String, String, String, &'static str) {
+    let name = court.name(proposal.world);
+    let rates = Rates::valid_at(court.settings, court.moment);
+    let planet = court.world.universe.planets.get(&proposal.world);
+    match proposal.kind {
+        Proposed::Cathedral | Proposed::Vault => {
+            let facility = if proposal.kind == Proposed::Cathedral {
+                Facility::SunCathedral
+            } else {
+                Facility::Vault
+            };
+            let price = planet.map(|found_planet| found_planet.cost(facility, court.settings, court.moment));
+            let energy = planet.map(|found_planet| found_planet.energy(&rates));
+            let occasion = if proposal.kind == Proposed::Cathedral {
+                energy.map_or_else(String::new, |power| {
+                    format!(
+                        "Anlass: {name} fehlt Energie: {} von {}.",
+                        grouped(power.made),
+                        grouped(power.needed)
+                    )
+                })
+            } else {
+                format!("Anlass: ein Lager auf {name} läuft voll.")
+            };
+            let effect = if proposal.kind == Proposed::Cathedral {
+                format!(
+                    "Wirkung: +{} Energie, die Förderer laufen wieder voller.",
+                    grouped(court.value(Param::WorldsCathedralEnergy))
+                )
+            } else {
+                format!(
+                    "Wirkung: +{} Platz je Rohstoff, nichts geht mehr verloren.",
+                    grouped(court.value(Param::WorldsVaultStore))
+                )
+            };
+            let cost = price.map_or_else(String::new, |price| {
+                let enough = planet.is_some_and(|found_planet| found_planet.affords(price));
+                format!(
+                    "Kostet {} Adamant und {} Psikristall aus {name}{}",
+                    grouped(price.adamant),
+                    grouped(price.psikristall),
+                    if enough {
+                        "; das reicht."
+                    } else {
+                        "; dafür fehlen dir Rohstoffe."
+                    }
+                )
+            });
+            (
+                occasion,
+                format!(
+                    "Du entscheidest: ob der {} auf {name} ausgebaut wird.",
+                    facility.label()
+                ),
+                effect,
+                cost,
+                "Ausbauen",
+            )
+        }
+        Proposed::Feast => (
+            format!("Anlass: die Stimmung auf {name} ist {}.", court.mood(proposal.world)),
+            format!("Du entscheidest: ob {name} ein Fest zu deinen Ehren bekommt."),
+            format!(
+                "Wirkung: {} Stimmung, die schneller verfliegt als ein Recht.",
+                signed(court.value(Param::PoliticsFeastMood))
+            ),
+            format!("Kostet {} Psikristall.", grouped(court.value(Param::PoliticsFeastCost))),
+            "Fest geben",
+        ),
+        Proposed::Garrison => (
+            format!("Anlass: auf {name} erheben sich Aufständische."),
+            format!("Du entscheidest: ob die Garnison auf {name} verstärkt wird."),
+            format!(
+                "Wirkung: +{} Stärke der Garnison, {} Stimmung.",
+                grouped(court.value(Param::PoliticsGarrisonStrength)),
+                signed(court.value(Param::PoliticsGarrisonMood))
+            ),
+            format!("Kostet {} Adamant.", grouped(court.value(Param::PoliticsGarrisonCost))),
+            "Garnison verstärken",
+        ),
+        Proposed::Estates => (
+            format!("Anlass: {name} fordert Mitsprache."),
+            format!("Du entscheidest: ob {name} einen Ständerat bekommt."),
+            format!(
+                "Wirkung: {} Stimmung, die Forderung ist erfüllt.",
+                signed(court.value(Param::PoliticsGrantedMood))
+            ),
+            "Kostet nichts, aber die Häuser wollen künftig gefragt werden.".to_owned(),
+            "Ständerat einsetzen",
+        ),
+    }
+}
+
+fn demand_page(court: &Court<'_>, place: Place) -> Vec<Section> {
+    let name = court.name(place);
+    let handle = court.handle(place);
+    let Some(Situation::Demand { deadline, .. }) = polity(&court.world, place).situation else {
+        return vec![section(
+            "FORDERUNG",
+            vec![line(format!("{name} fordert gerade nichts."), None, Vec::new())],
+        )];
+    };
+    let line_up = court.value(Param::PoliticsUprisingMood);
+    let granted = signed(court.value(Param::PoliticsGrantedMood));
+    let head = vec![
+        line(
+            format!("{name} fordert Mitsprache"),
+            Some(format!(
+                "Stimmung {} · {}",
+                court.mood(place),
+                court.reasons_text(place)
+            )),
+            Vec::new(),
+        ),
+        line(
+            format!("Frist: {}", court.left(deadline)),
+            Some(format!(
+                "Ohne Antwort entscheidet die Welt selbst: bleibt die Stimmung unter {line_up}, wird daraus ein Aufstand."
+            )),
+            Vec::new(),
+        ),
+    ];
+    let choice = |label: &str, answer: Answer, happens: String| {
+        line(
+            label.to_owned(),
+            Some(format!("Das geschieht: {happens}")),
+            vec![button(label, ANSWER, format!("{handle}:{}", answer.code()), true)],
+        )
+    };
+    let choices = vec![
+        choice(
+            "Volksherrschaft zulassen",
+            Answer::AllowPeople,
+            format!(
+                "{name} wählt seine Führung selbst, Stimmung {granted}. Welten unter deinem Sitz messen das an ihrer eigenen Form."
+            ),
+        ),
+        choice(
+            "Ständerat einsetzen",
+            Answer::Estates,
+            format!(
+                "Die Häuser von {name} sitzen im Ständerat, Stimmung {granted}. Sie wollen künftig bei Gesetzen gefragt werden."
+            ),
+        ),
+        choice(
+            "Niederschlagen",
+            Answer::PutDown,
+            format!(
+                "{name} {} Stimmung, freiheitsliebende Welten {}. Du giltst als Tyrann.",
+                signed(court.value(Param::PoliticsPutdownMood)),
+                signed(court.value(Param::PoliticsPutdownHeard))
+            ),
+        ),
+    ];
+    vec![section("FORDERUNG", head), section("DEINE MÖGLICHKEITEN", choices)]
+}
+
+fn uprising_page(court: &Court<'_>, place: Place) -> Vec<Section> {
+    let name = court.name(place);
+    let handle = court.handle(place);
+    let entry = polity(&court.world, place);
+    let Some(Situation::Uprising { deadline, strength, .. }) = entry.situation else {
+        return vec![section(
+            "AUFSTAND",
+            vec![line(format!("Auf {name} ist es ruhig."), None, Vec::new())],
+        )];
+    };
+    let loot = court.value(Param::PoliticsUprisingLoot);
+    let next = court
+        .worlds()
+        .into_iter()
+        .filter(|other| *other != place)
+        .map(|other| court.name(other))
+        .next()
+        .unwrap_or_default();
+    let strong = entry.garrison >= strength;
+    let head = vec![
+        line(
+            format!(
+                "Stärke der Aufständischen: {} · deine Garnison: {}",
+                grouped(strength),
+                grouped(entry.garrison)
+            ),
+            Some(format!(
+                "Stimmung {} · {}",
+                court.mood(place),
+                court.reasons_text(place)
+            )),
+            Vec::new(),
+        ),
+        warned(
+            line(
+                format!("Frist: {}", court.left(deadline)),
+                Some(format!(
+                    "Dann plündern sie −{loot} ‰ des Lagers, und der Aufstand weitet sich aus{}.",
+                    if next.is_empty() {
+                        String::new()
+                    } else {
+                        format!(" bis nach {next}")
+                    }
+                )),
+                Vec::new(),
+            ),
+            true,
+        ),
+    ];
+    let guild_fee = court.value(Param::PoliticsGuildFee);
+    let seat_affords = court
+        .seat()
+        .and_then(|seat_place| court.world.universe.planets.get(&seat_place))
+        .is_some_and(|planet| planet.stock_of(Good::Psikristall) >= guild_fee);
+    let helpers = vec![
+        line(
+            "Die Gilde schlägt den Aufstand für dich nieder",
+            Some(format!(
+                "Das geschieht: Die Gilde nimmt {} Psikristall und hält Ordnung; {name} {} Stimmung, keiner nennt dich Tyrann.",
+                grouped(guild_fee),
+                signed(court.value(Param::PoliticsGuildMood))
+            )),
+            vec![button(
+                "Der Gilde antragen",
+                ANSWER,
+                format!("{handle}:{}", Answer::AskGuild.code()),
+                seat_affords,
+            )],
+        ),
+        line(
+            "Mit der eigenen Garnison",
+            Some(if strong {
+                format!(
+                    "Das geschieht: Deine Garnison ist stark genug; {name} {} Stimmung, freiheitsliebende Welten hören davon.",
+                    signed(court.value(Param::PoliticsPutdownMood))
+                )
+            } else {
+                format!(
+                    "Das geschieht: Deine Garnison ist zu schwach; der Aufstand wächst um {}, {name} {} Stimmung.",
+                    grouped(court.value(Param::PoliticsUprisingGrowth)),
+                    signed(court.value(Param::PoliticsSpreadMood))
+                )
+            }),
+            vec![
+                button(
+                    "Allein versuchen",
+                    ANSWER,
+                    format!("{handle}:{}", Answer::Alone.code()),
+                    true,
+                ),
+                button(
+                    "Garnison verstärken",
+                    MEASURE,
+                    format!("{handle}:{}", Measure::Garrison.code()),
+                    true,
+                ),
+            ],
+        ),
+    ];
+    vec![section("AUFSTAND", head), section("WER HELFEN KANN", helpers)]
+}
+
+fn realm_page(court: &Court<'_>) -> Vec<Section> {
+    let stored = realm(&court.world, court.player);
+    let worlds = court.worlds();
+    let in_sectors = worlds
+        .iter()
+        .filter(|place| stored.sector_of(**place).is_some())
+        .count();
+    let reports = reports_of(court).len();
+    vec![section(
+        "DEIN REICH",
+        vec![
+            line(
+                format!("{} Welten, {} Sektoren", worlds.len(), stored.sectors.len()),
+                Some(format!(
+                    "{in_sectors} Welten führen Statthalter. Zu dir kommen nur die Ausnahmen: Meldungen, die sie nicht allein entscheiden dürfen."
+                )),
+                vec![open("Sektoren", "reich:sektoren")],
+            ),
+            line(
+                format!("{reports} Meldungen brauchen dich"),
+                None,
+                vec![open("Meldungen", "reich:meldungen")],
+            ),
+            line(
+                "Alle Welten vergleichen",
+                None,
+                vec![open("Reichsübersicht", "tabellen")],
+            ),
+        ],
+    )]
+}
+
+/// A report of a sector for the ruler.
+struct Report {
+    place: Place,
+    sector: String,
+    kind: ReportKind,
+}
+
+enum ReportKind {
+    Unrest(GameMs),
+    Shortage(Good),
+}
+
+fn short_good(court: &Court<'_>, place: Place) -> Option<Good> {
+    let planet = court.world.universe.planets.get(&place)?;
+    let rates = Rates::valid_at(court.settings, court.moment);
+    let tick = planet.clone().step(&rates);
+    let ticks = court.value(Param::WorldsShortTicks);
+    planet
+        .wants
+        .iter()
+        .find(|(good, wanted)| {
+            let made = tick.made.get(*good).copied().unwrap_or(0);
+            made < **wanted && planet.stock_of(**good) < wanted.saturating_mul(ticks)
+        })
+        .map(|(good, _)| *good)
+}
+
+fn reports_of(court: &Court<'_>) -> Vec<Report> {
+    let stored = realm(&court.world, court.player);
+    let mut reports = Vec::new();
+    for sector in stored.sectors.iter().filter(|sector| !sector.free_hand) {
+        for place in &sector.worlds {
+            if let Some(Situation::Demand { deadline, .. }) = polity(&court.world, *place).situation {
+                reports.push(Report {
+                    place: *place,
+                    sector: sector.name.clone(),
+                    kind: ReportKind::Unrest(deadline),
+                });
+            }
+            if let Some(good) = short_good(court, *place) {
+                reports.push(Report {
+                    place: *place,
+                    sector: sector.name.clone(),
+                    kind: ReportKind::Shortage(good),
+                });
+            }
+        }
+    }
+    reports
+}
+
+fn reports_page(court: &Court<'_>) -> Vec<Section> {
+    let reports = reports_of(court);
+    let free = realm(&court.world, court.player)
+        .sectors
+        .iter()
+        .filter(|sector| sector.free_hand)
+        .count();
+    let mut lines = vec![line(
+        format!("Nur Ausnahmen kommen zu dir. {free} Sektoren führen Statthalter mit freier Hand."),
+        None,
+        Vec::new(),
+    )];
+    if reports.is_empty() {
+        lines.push(line("Nichts braucht dich gerade.", None, Vec::new()));
+    }
+    for report in reports {
+        let name = court.name(report.place);
+        let handle = court.handle(report.place);
+        let answer = |label: &str, answer: Answer, enabled: bool| {
+            button(label, ANSWER, format!("{handle}:{}", answer.code()), enabled)
+        };
+        lines.push(warned(
+            match report.kind {
+                ReportKind::Unrest(deadline) => line(
+                    format!("Unruhen auf {name}"),
+                    Some(format!(
+                        "Sektor {} · Stimmung {} · {}. Die Stimmung kippt; ohne Eingriff wird daraus ein Aufstand. Truppen aus dem Nachbarn: schnell, +{} Garnison. Abgaben senken: {} Stimmung, weniger Ertrag. Statthalter machen lassen: er entscheidet nach seinem Wesen, {} Stimmung.",
+                        report.sector,
+                        court.mood(report.place),
+                        court.left(deadline),
+                        grouped(court.value(Param::PoliticsGarrisonStrength)),
+                        signed(court.value(Param::PoliticsTaxgiftMood)),
+                        signed(court.value(Param::PoliticsGovernorSettleMood)),
+                    )),
+                    vec![
+                        answer("Truppen aus dem Nachbarn", Answer::Troops, true),
+                        answer("Abgaben senken", Answer::LowerDues, true),
+                        answer("Statthalter machen lassen", Answer::Delegate, true),
+                    ],
+                ),
+                ReportKind::Shortage(good) => line(
+                    format!("Mangel auf {name}: {} fehlt", good.label()),
+                    Some(format!(
+                        "Sektor {}. Aus dem Kernsektor liefern: {} {} vom Herrschersitz, dort weniger Ertrag. An der Börse kaufen: teuer, aber sofort, sobald die Börse offen ist.",
+                        report.sector,
+                        grouped(court.value(Param::PoliticsDelivery)),
+                        good.label()
+                    )),
+                    vec![
+                        answer("Aus dem Kernsektor liefern", Answer::Deliver, true),
+                        button("An der Börse kaufen", "open", "boerse", true),
+                    ],
+                ),
+            },
+            true,
+        ));
+    }
+    vec![section("MELDUNGEN AUS FERNEN SEKTOREN", lines)]
+}
+
+fn sectors_page(court: &Court<'_>) -> Vec<Section> {
+    let stored = realm(&court.world, court.player);
+    let mut sections = Vec::new();
+    for (index, sector) in stored.sectors.iter().enumerate() {
+        sections.push(sector_section(court, index, sector));
+    }
+    let seat_place = court.seat();
+    let loose: Vec<String> = court
+        .worlds()
+        .into_iter()
+        .filter(|place| stored.sector_of(*place).is_none() && Some(*place) != seat_place)
+        .map(|place| court.name(place))
+        .collect();
+    sections.push(section(
+        "WELTEN OHNE SEKTOR",
+        vec![line(
+            if loose.is_empty() {
+                "Jede Welt außer dem Herrschersitz liegt in einem Sektor.".to_owned()
+            } else {
+                loose.join(", ")
+            },
+            Some(format!(
+                "Ein Statthalter trägt {} Punkte Verwaltung; eine Welt unter Statthalter wiegt {}, unter Volksherrschaft {}, unter Tyrannei {}.",
+                halves(court, court.value(Param::PoliticsCarryPerson)),
+                halves(court, court.value(Param::PoliticsLoadWorld)),
+                halves(court, court.value(Param::PoliticsLoadPeople)),
+                halves(court, court.value(Param::PoliticsLoadTyranny)),
+            )),
+            vec![button("Neuer Sektor aus diesen Welten", SECTOR, "", !loose.is_empty())],
+        )],
+    ));
+    sections
+}
+
+fn sector_section(court: &Court<'_>, index: usize, sector: &polis_core::politics::Sector) -> Section {
+    let load = sector.load(
+        |spot| {
+            (
+                polity(&court.world, spot),
+                polis_core::politics::unruly(&court.world, spot),
+            )
+        },
+        court.settings,
+        court.moment,
+    );
+    let share = sector.output_share(load, court.settings, court.moment);
+    let worlds = sector
+        .worlds
+        .iter()
+        .map(|place| court.name(*place))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let governor = sector.governor.as_ref().map_or_else(
+        || "Statthalter: keiner. Der Sektor läuft nur zur Hälfte.".to_owned(),
+        |person| {
+            format!(
+                "Statthalter: {} · {} · Treue {}",
+                person.name,
+                person
+                    .traits
+                    .iter()
+                    .map(|item| item.label())
+                    .collect::<Vec<_>>()
+                    .join(", "),
+                person.loyalty_at(court.settings, court.moment)
+            )
+        },
+    );
+    let &[focus_name, meaning, gain, price] = sector.focus.texts() else {
+        return section(&sector.name.to_uppercase(), Vec::new());
+    };
+    let throttle = polis_core::universe::PER_MILLE - share;
+    let lines = vec![
+        line(governor, Some(format!("Welten: {worlds}")), Vec::new()),
+        line(
+            if sector.free_hand {
+                "Der Statthalter entscheidet selbst und meldet nur das Ergebnis."
+            } else {
+                "Jede Meldung des Sektors kommt zu dir."
+            },
+            None,
+            vec![button(
+                if sector.free_hand { "Freie Hand" } else { "Fragt dich" },
+                HAND,
+                index.to_string(),
+                true,
+            )],
+        ),
+        line(
+            format!("Schwerpunkt: {focus_name}"),
+            Some(format!("{meaning}: {gain}, aber: {price}.")),
+            Focus::ALL
+                .iter()
+                .map(|focus| {
+                    button(
+                        focus.texts()[0],
+                        FOCUS,
+                        format!("{index}:{}", focus.code()),
+                        *focus != sector.focus,
+                    )
+                })
+                .collect(),
+        ),
+        warned(
+            line(
+                format!(
+                    "Last {} · Verwaltung {}",
+                    halves(court, load.load),
+                    halves(court, load.carried)
+                ),
+                Some(if throttle > 0 {
+                    format!(
+                        "Ertrag gedrosselt um {} ‰; die Stimmung der Welten sinkt um {} je halben Punkt Überlast.",
+                        throttle,
+                        court.value(Param::PoliticsOverloadMood).unsigned_abs()
+                    )
+                } else {
+                    "Ertrag voll: der Statthalter trägt die Last.".to_owned()
+                }),
+                Vec::new(),
+            ),
+            throttle > 0,
+        ),
+    ];
+    section(&sector.name.to_uppercase(), lines)
+}
+
+/// Load units as shown points with a remainder: 3, 3 1/2.
+fn halves(court: &Court<'_>, value: i64) -> String {
+    let scale = court.value(Param::PoliticsLoadScale).max(1);
+    let whole = value / scale;
+    let rest = value % scale;
+    if rest == 0 {
+        whole.to_string()
+    } else {
+        format!("{whole} {rest}/{scale}")
+    }
+}
+
+fn table(court: &Court<'_>) -> Value {
+    let rates = Rates::valid_at(court.settings, court.moment);
+    let seat_place = court.seat();
+    let rows: Vec<Value> = court
+        .worlds()
+        .into_iter()
+        .filter_map(|place| {
+            let planet = court.world.universe.planets.get(&place)?;
+            let entry = polity(&court.world, place);
+            let tick = planet.clone().step(&rates);
+            let rate = |good: Good| court.per_hour(tick.made.get(&good).copied().unwrap_or(0));
+            Some(json!({
+                "name": planet.name,
+                "open": format!("{}:ueber", court.handle(place)),
+                "cells": {
+                    "einwohner": entry.people,
+                    "stimmung": court.mood(place),
+                    "form": entry.form.label(),
+                    "adamant": rate(Good::Adamant),
+                    "psikristall": rate(Good::Psikristall),
+                    "promethium": rate(Good::Promethium),
+                    "sitz": if Some(place) == seat_place { "Sitz" } else { "" },
+                },
+                "critical": court.mood(place) < court.value(Param::PoliticsDemandMood),
+            }))
+        })
+        .collect();
+    json!({
+        "title": "Reichsübersicht",
+        "table": {
+            "columns": [
+                { "key": "einwohner", "label": "Einwohner", "sum": "sum" },
+                { "key": "stimmung", "label": "Stimmung", "sum": "mean" },
+                { "key": "form", "label": "Form" },
+                { "key": "adamant", "label": "Adamant/h", "sum": "sum" },
+                { "key": "psikristall", "label": "Psikristall/h", "sum": "sum" },
+                { "key": "promethium", "label": "Promethium/h", "sum": "sum" },
+                { "key": "sitz", "label": "Sitz" },
+            ],
+            "rows": rows,
+        },
+    })
+}
+
+/// The command of an action in a window of politics.
+#[must_use]
+pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, String>> {
+    let court = court_of(viewer);
+    let player = viewer.seat;
+    let order = |order| Ok(Command::Politics { player, order });
+    let world_and = |argument: &str| -> Result<(Place, String), String> {
+        let (handle, rest) = argument.split_once(':').unwrap_or((argument, ""));
+        let place = court
+            .place(handle)
+            .ok_or_else(|| "Diese Welt gehört dir nicht".to_owned())?;
+        Ok((place, rest.to_owned()))
+    };
+    let office = || Office::from_code(action.argument).ok_or_else(|| format!("Unbekannter Sitz: {}", action.argument));
+    Some(match action.name {
+        ENACT => {
+            let (code, option) = action.argument.split_once(':').unwrap_or((action.argument, ""));
+            match (Law::from_code(code), option.parse::<usize>()) {
+                (Some(statute), Ok(option)) => order(Order::Enact { statute, option }),
+                _ => Err(format!("Unbekanntes Gesetz: {}", action.argument)),
+            }
+        }
+        SEAT => world_and(action.argument).and_then(|(target, _)| order(Order::MoveSeat { target })),
+        FORM => world_and(action.argument).and_then(|(place, code)| {
+            let form = Form::from_code(&code).ok_or_else(|| format!("Unbekannte Form: {code}"))?;
+            order(Order::ChangeForm { world: place, form })
+        }),
+        MEASURE => world_and(action.argument).and_then(|(place, code)| {
+            let measure = Measure::from_code(&code).ok_or_else(|| format!("Unbekannte Maßnahme: {code}"))?;
+            order(Order::Measure { world: place, measure })
+        }),
+        ANSWER => world_and(action.argument).and_then(|(place, code)| {
+            let answer = Answer::from_code(&code).ok_or_else(|| format!("Unbekannte Antwort: {code}"))?;
+            order(Order::Answer { world: place, answer })
+        }),
+        FOLLOW => office().and_then(|found| order(Order::Follow { office: found })),
+        DEFER => office().and_then(|found| order(Order::Defer { office: found })),
+        SILENCE => office().and_then(|found| order(Order::Silence { office: found })),
+        APPOINT => office().and_then(|found| order(Order::Appoint { office: found })),
+        FOCUS => {
+            let (index, code) = action.argument.split_once(':').unwrap_or((action.argument, ""));
+            match (index.parse::<usize>(), Focus::from_code(code)) {
+                (Ok(sector), Some(focus)) => order(Order::SetFocus { sector, focus }),
+                _ => Err(format!("Unbekannter Schwerpunkt: {}", action.argument)),
+            }
+        }
+        HAND => match action.argument.parse::<usize>() {
+            Ok(sector) => {
+                let free = realm(&court.world, player)
+                    .sectors
+                    .get(sector)
+                    .is_some_and(|found| !found.free_hand);
+                order(Order::FreeHand { sector, free })
+            }
+            Err(_) => Err(format!("Unbekannter Sektor: {}", action.argument)),
+        },
+        SECTOR => {
+            let stored = realm(&court.world, player);
+            let seat_place = court.seat();
+            let worlds: Vec<Place> = court
+                .worlds()
+                .into_iter()
+                .filter(|place| stored.sector_of(*place).is_none() && Some(*place) != seat_place)
+                .collect();
+            let name = worlds
+                .first()
+                .map_or_else(|| "Sektor".to_owned(), |first| format!("Sektor {}", court.name(*first)));
+            order(Order::CutSector { name, worlds })
+        }
+        _ => return None,
+    })
+}
+
+/// The notices of politics for the band.
+#[must_use]
+pub fn notices(round: &Round, seat_player: PlayerId) -> Vec<Notice> {
+    let court = Court {
+        world: round.world_now(),
+        settings: &round.settings,
+        moment: round.game_time(),
+        player: seat_player,
+    };
+    if !court.world.players.contains_key(&seat_player) {
+        return Vec::new();
+    }
+    let stored = realm(&court.world, seat_player);
+    let mut found = Vec::new();
+    for place in court.worlds() {
+        let name = court.name(place);
+        let handle = court.handle(place);
+        match polity(&court.world, place).situation {
+            Some(Situation::Uprising { deadline, .. }) => found.push(Notice {
+                key: format!("politik:aufstand:{handle}"),
+                sheet: Sheet::Needs,
+                decision: true,
+                urgent: true,
+                title: format!("Aufstand auf {name}"),
+                stake: "Sonst: −40 % Lager, der Aufstand weitet sich aus.".to_owned(),
+                deadline: Some(deadline),
+                happened: None,
+                window: Some(format!("aufstand:{handle}")),
+                category: Some("Politik".to_owned()),
+            }),
+            Some(Situation::Demand { deadline, .. }) if stored.sector_of(place).is_none() => found.push(Notice {
+                key: format!("politik:forderung:{handle}"),
+                sheet: Sheet::Needs,
+                decision: true,
+                urgent: false,
+                title: format!("Forderung von {name}"),
+                stake: format!(
+                    "Sonst: ein Aufstand, wenn die Stimmung unter {} bleibt.",
+                    court.value(Param::PoliticsUprisingMood)
+                ),
+                deadline: Some(deadline),
+                happened: None,
+                window: Some(format!("forderung:{handle}")),
+                category: Some("Politik".to_owned()),
+            }),
+            _ => {}
+        }
+    }
+    let reports = reports_of(&court);
+    if !reports.is_empty() {
+        let deadline = reports
+            .iter()
+            .filter_map(|report| match report.kind {
+                ReportKind::Unrest(deadline) => Some(deadline),
+                ReportKind::Shortage(_) => None,
+            })
+            .min();
+        found.push(Notice {
+            key: "politik:meldungen".to_owned(),
+            sheet: Sheet::Needs,
+            decision: true,
+            urgent: false,
+            title: format!("Meldungen aus fernen Sektoren ({})", reports.len()),
+            stake: "Sonst: Unruhen werden zum Aufstand, Mangel kostet Ertrag.".to_owned(),
+            deadline,
+            happened: None,
+            window: Some("reich:meldungen".to_owned()),
+            category: Some("Politik".to_owned()),
+        });
+    }
+    let proposals = Office::ALL
+        .iter()
+        .filter(|office| orders::proposal(&court.world, court.settings, court.moment, seat_player, **office).is_some())
+        .count();
+    if proposals > 0 {
+        found.push(Notice {
+            key: "politik:rat".to_owned(),
+            sheet: Sheet::Needs,
+            decision: false,
+            urgent: false,
+            title: format!("Was nicht eilt, führt der Rat: {proposals} Vorschläge"),
+            stake: "Du kannst jeden Vorschlag ansehen, tun oder auf später legen.".to_owned(),
+            deadline: None,
+            happened: None,
+            window: Some("rat".to_owned()),
+            category: Some("Politik".to_owned()),
+        });
+    }
+    found
+}
+
+/// The action and the German sentence of a deed of politics for the log.
+#[must_use]
+pub fn describe(round: &Round, player: PlayerId, deed: &Deed) -> (&'static str, String) {
+    let actor = round.name_of(player);
+    let name = |place: &Place| {
+        round
+            .world
+            .universe
+            .planets
+            .get(place)
+            .map_or_else(|| place.to_string(), |planet| planet.name.clone())
+    };
+    match deed {
+        Deed::Enacted { statute, option, cost } => (
+            "Gesetz",
+            format!(
+                "{actor} setzt {}: {} (Unmut {})",
+                statute.label(),
+                statute.options().get(*option).copied().unwrap_or_default(),
+                cost
+            ),
+        ),
+        Deed::SeatMoved { from, target } => (
+            "Herrschersitz",
+            format!(
+                "{actor} verlegt den Herrschersitz von {} nach {}",
+                name(from),
+                name(target)
+            ),
+        ),
+        Deed::FormChanged { world, form } => (
+            "Herrschaftsform",
+            format!("{actor} gibt {} die Form {}", name(world), form.label()),
+        ),
+        Deed::Answered { world, answer, settled } => (
+            "Antwort",
+            format!(
+                "{actor} antwortet {}: {} ({})",
+                name(world),
+                answer.code(),
+                if *settled { "erledigt" } else { "nicht erledigt" }
+            ),
+        ),
+        Deed::Measured { world, measure } => ("Maßnahme", format!("{actor}: {} auf {}", measure.label(), name(world))),
+        Deed::Followed { office } => ("Rat", format!("{actor} folgt dem Vorschlag: {}", office.label())),
+        Deed::Deferred { office, offended } => (
+            "Rat",
+            format!(
+                "{actor} legt den Vorschlag auf später: {}{}",
+                office.label(),
+                if *offended { ", gekränkt" } else { "" }
+            ),
+        ),
+        Deed::Silenced { office } => ("Rat", format!("{actor}: {} schlägt nichts mehr vor", office.label())),
+        Deed::Appointed { office, name: person } => {
+            ("Rat", format!("{actor} setzt {person} als {} ein", office.label()))
+        }
+        Deed::Left {
+            office,
+            name: person,
+            rebelled,
+        } => (
+            "Rat",
+            format!(
+                "{person} ({}) {} den Hof von {actor}",
+                office.label(),
+                if *rebelled {
+                    "rebelliert und verlässt"
+                } else {
+                    "verlässt"
+                }
+            ),
+        ),
+        Deed::SectorCut {
+            name: sector,
+            worlds,
+            governor,
+        } => (
+            "Sektor",
+            format!("{actor} bildet {sector} mit {worlds} Welten unter {governor}"),
+        ),
+        Deed::FocusSet { sector, focus } => (
+            "Sektor",
+            format!(
+                "{actor} setzt den Schwerpunkt von Sektor {} auf {}",
+                sector + 1,
+                focus.texts()[0]
+            ),
+        ),
+        Deed::FreeHandSet { sector, free } => (
+            "Sektor",
+            format!(
+                "{actor}: Sektor {} {}",
+                sector + 1,
+                if *free { "hat freie Hand" } else { "fragt wieder" }
+            ),
+        ),
+        Deed::DemandRaised { world } => ("Forderung", format!("{} fordert Mitsprache von {actor}", name(world))),
+    }
+}
+
+/// The cause label is part of the chronicle; kept here so the log and the
+/// windows name it alike.
+#[must_use]
+pub fn cause_label(cause: Cause) -> &'static str {
+    cause.label()
+}

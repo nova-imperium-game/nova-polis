@@ -8,9 +8,19 @@
 //! the mood with [`mood`] and add to it only with [`remember`], never by
 //! setting it.
 
+pub mod court;
+pub mod laws;
+pub mod orders;
+pub mod sectors;
+
 use std::collections::BTreeMap;
 
 use polis_config::{GameMs, Param, Settings};
+
+pub use court::{Advisor, Office, Standing};
+pub use laws::{Enactment, Law, Temper};
+pub use orders::{Answer, Deed, Measure, Order};
+pub use sectors::{Focus, Sector};
 
 use crate::universe::{PER_MILLE, Place};
 use crate::world::{PlayerId, World};
@@ -43,6 +53,23 @@ impl Form {
             Form::Governor => "Statthalter",
             Form::Tyranny => "Tyrannei",
         }
+    }
+
+    /// The stable code.
+    #[must_use]
+    pub fn code(self) -> &'static str {
+        match self {
+            Form::People => "volk",
+            Form::Estates => "stand",
+            Form::Governor => "statt",
+            Form::Tyranny => "tyr",
+        }
+    }
+
+    /// The form of a code.
+    #[must_use]
+    pub fn from_code(code: &str) -> Option<Self> {
+        Self::ALL.iter().copied().find(|form| form.code() == code)
     }
 
     /// The standing change of mood of a world under `self` while the seat
@@ -232,6 +259,56 @@ pub struct Polity {
     /// What it remembers, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub memories: Vec<Memory>,
+    /// The base of its mood, when it differs from `politics.base_mood`
+    /// (a world of its own history, §4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base: Option<i64>,
+    /// The inhabitants.
+    #[serde(default)]
+    pub people: i64,
+    /// The strength of the garrison raised by the ruler.
+    #[serde(default)]
+    pub garrison: i64,
+    /// A demand or an uprising that asks the ruler for a stance.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub situation: Option<Situation>,
+    /// Until when a settled world raises no new demand.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub calm_until: Option<GameMs>,
+    /// Who occupies the world, if anyone (§85).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub occupier: Option<PlayerId>,
+}
+
+/// What develops on a world and asks for a stance (§55).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum Situation {
+    /// The world demands a say; settled by itself at the deadline.
+    Demand {
+        /// Since when.
+        since: GameMs,
+        /// Until when the ruler may answer.
+        deadline: GameMs,
+    },
+    /// The world rises; at the deadline it loots and spreads.
+    Uprising {
+        /// Since when.
+        since: GameMs,
+        /// When it next loots and spreads.
+        deadline: GameMs,
+        /// The strength of the rebels.
+        strength: i64,
+    },
+}
+
+impl Situation {
+    /// The deadline.
+    #[must_use]
+    pub fn deadline(self) -> GameMs {
+        match self {
+            Situation::Demand { deadline, .. } | Situation::Uprising { deadline, .. } => deadline,
+        }
+    }
 }
 
 /// The politics of one realm.
@@ -240,6 +317,38 @@ pub struct Realm {
     /// The world with the seat of the ruler; the capital when not moved.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub seat: Option<Place>,
+    /// When the seat last moved.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seat_moved: Option<GameMs>,
+    /// The option of each law that differs from its start.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub laws: BTreeMap<Law, usize>,
+    /// Every law enacted or repealed, for the flood.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub enacted: Vec<Enactment>,
+    /// The seats of the council; an empty seat is missing.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub council: BTreeMap<Office, Advisor>,
+    /// Proposals the player said „Nie wieder“ to, by seat.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub silenced: Vec<Office>,
+    /// The sectors.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sectors: Vec<Sector>,
+}
+
+impl Realm {
+    /// The option of `law` in force.
+    #[must_use]
+    pub fn option_of(&self, statute: Law) -> usize {
+        self.laws.get(&statute).copied().unwrap_or_else(|| statute.start())
+    }
+
+    /// The sector a world belongs to.
+    #[must_use]
+    pub fn sector_of(&self, place: Place) -> Option<usize> {
+        self.sectors.iter().position(|sector| sector.worlds.contains(&place))
+    }
 }
 
 /// The politics of the round.
@@ -299,20 +408,36 @@ pub fn reasons(world: &World, settings: &Settings, moment: GameMs, place: Place)
     let polity = polity(world, place);
     let mut lines = vec![Reason {
         label: "Grundstimmung".to_owned(),
-        value: value(Param::PoliticsBaseMood),
+        value: polity.base.unwrap_or_else(|| value(Param::PoliticsBaseMood)),
     }];
     let owner = world.universe.planets.get(&place).and_then(|planet| planet.owner);
     let seat_place = owner.and_then(|player| seat(world, player));
     if seat_place == Some(place) {
-        lines.push(Reason {
-            label: "Herrschersitz".to_owned(),
-            value: value(Param::PoliticsSeatBonus),
+        let bonus = value(Param::PoliticsSeatBonus);
+        lines.push(if polity.occupier.is_some() {
+            Reason {
+                label: "Herrschersitz unter Besatzung".to_owned(),
+                value: -bonus,
+            }
+        } else {
+            Reason {
+                label: "Herrschersitz".to_owned(),
+                value: bonus,
+            }
         });
     } else if let Some(seat_place) = seat_place {
         let seat_form = polity_form(world, seat_place);
         lines.push(Reason {
             label: format!("{} unter {}", polity.form.label(), seat_form.label()),
             value: value(polity.form.fitness(seat_form)),
+        });
+    }
+    if let Some(over) = owner.and_then(|player| overload_of(world, settings, moment, player, place))
+        && over > 0
+    {
+        lines.push(Reason {
+            label: "Überlasteter Sektor".to_owned(),
+            value: over.saturating_mul(value(Param::PoliticsOverloadMood)),
         });
     }
     for memory in &polity.memories {
@@ -325,6 +450,65 @@ pub fn reasons(world: &World, settings: &Settings, moment: GameMs, place: Place)
         }
     }
     lines
+}
+
+/// The realm of `player` as it stands (a default one if none is stored).
+#[must_use]
+pub fn realm(world: &World, player: PlayerId) -> Realm {
+    world.politics.realms.get(&player).cloned().unwrap_or_default()
+}
+
+/// The form of rule of the seat world of `player`.
+#[must_use]
+pub fn seat_form(world: &World, player: PlayerId) -> Form {
+    seat(world, player).map_or_else(Form::default, |place| polity_form(world, place))
+}
+
+/// Whether the world at `place` is unruly: a demand or an uprising.
+#[must_use]
+pub fn unruly(world: &World, place: Place) -> bool {
+    world
+        .politics
+        .worlds
+        .get(&place)
+        .is_some_and(|polity| polity.situation.is_some())
+}
+
+/// The load of the sector of `place` beyond what its governor carries.
+#[must_use]
+pub fn overload_of(world: &World, settings: &Settings, moment: GameMs, player: PlayerId, place: Place) -> Option<i64> {
+    let realm = world.politics.realms.get(&player)?;
+    let sector = &realm.sectors[realm.sector_of(place)?];
+    sector.governor.as_ref()?;
+    Some(
+        sector
+            .load(|spot| (polity(world, spot), unruly(world, spot)), settings, moment)
+            .over(),
+    )
+}
+
+/// The share of its output the world at `place` keeps, in ‰: the sector
+/// and the treasurer (§48, §87). The economy multiplies by it.
+#[must_use]
+pub fn output_share(world: &World, settings: &Settings, moment: GameMs, place: Place) -> i64 {
+    let Some(player) = world.universe.planets.get(&place).and_then(|planet| planet.owner) else {
+        return PER_MILLE;
+    };
+    let stored = world.politics.realms.get(&player);
+    let treasurer = stored.map_or(Some(Standing::Loyal), |realm| {
+        realm
+            .council
+            .get(&Office::Treasurer)
+            .map(|advisor| advisor.standing(settings, moment))
+    });
+    let council = court::output_share(treasurer, seat_form(world, player), settings, moment);
+    let sector = stored
+        .and_then(|realm| realm.sector_of(place).map(|index| &realm.sectors[index]))
+        .map_or(PER_MILLE, |sector| {
+            let load = sector.load(|spot| (polity(world, spot), unruly(world, spot)), settings, moment);
+            sector.output_share(load, settings, moment)
+        });
+    council * sector / PER_MILLE
 }
 
 fn polity_form(world: &World, place: Place) -> Form {

@@ -1118,3 +1118,705 @@ min = 0
 max = 10000
 default = 1500
 live = true
+
+[politics.flood_people_free]
+label = "Gesetzesflut unter Volksherrschaft: Gesetze ohne Unmut"
+system = "politics"
+unit = "count"
+min = 0
+max = 50
+default = 3
+live = true
+
+[politics.flood_people_step]
+label = "Gesetzesflut unter Volksherrschaft: Unmut je weiteres Gesetz"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[politics.flood_people_rise]
+label = "Gesetzesflut unter Volksherrschaft: Unmut wächst je weiteres Gesetz zusätzlich um"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[politics.flood_people_window_weeks]
+label = "Gesetzesflut unter Volksherrschaft: ein Gesetz zählt (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 6
+live = true
+
+[politics.flood_people_repeal_weight]
+label = "Gesetzesflut unter Volksherrschaft: ein Aufheben zählt wie so viele Gesetze (−1 beruhigt)"
+system = "politics"
+unit = "count"
+min = -1
+max = 2
+default = -1
+live = true
+
+[politics.flood_estates_free]
+label = "Gesetzesflut unter Ständerat: Gesetze ohne Unmut"
+system = "politics"
+unit = "count"
+min = 0
+max = 50
+default = 1
+live = true
+
+[politics.flood_estates_step]
+label = "Gesetzesflut unter Ständerat: Unmut je weiteres Gesetz"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[politics.flood_estates_rise]
+label = "Gesetzesflut unter Ständerat: Unmut wächst je weiteres Gesetz zusätzlich um"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 0
+live = true
+
+[politics.flood_estates_window_weeks]
+label = "Gesetzesflut unter Ständerat: ein Gesetz zählt (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 12
+live = true
+
+[politics.flood_estates_repeal_weight]
+label = "Gesetzesflut unter Ständerat: ein Aufheben zählt wie so viele Gesetze (−1 beruhigt)"
+system = "politics"
+unit = "count"
+min = -1
+max = 2
+default = 1
+live = true
+
+[politics.flood_governor_free]
+label = "Gesetzesflut unter Statthalter: Gesetze ohne Unmut"
+system = "politics"
+unit = "count"
+min = 0
+max = 50
+default = 2
+live = true
+
+[politics.flood_governor_step]
+label = "Gesetzesflut unter Statthalter: Unmut je weiteres Gesetz"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[politics.flood_governor_rise]
+label = "Gesetzesflut unter Statthalter: Unmut wächst je weiteres Gesetz zusätzlich um"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 0
+live = true
+
+[politics.flood_governor_window_weeks]
+label = "Gesetzesflut unter Statthalter: ein Gesetz zählt (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 8
+live = true
+
+[politics.flood_governor_repeal_weight]
+label = "Gesetzesflut unter Statthalter: ein Aufheben zählt wie so viele Gesetze (−1 beruhigt)"
+system = "politics"
+unit = "count"
+min = -1
+max = 2
+default = 1
+live = true
+
+[politics.flood_tyranny_free]
+label = "Gesetzesflut unter Tyrannei: Gesetze ohne Unmut"
+system = "politics"
+unit = "count"
+min = 0
+max = 50
+default = 4
+live = true
+
+[politics.flood_tyranny_step]
+label = "Gesetzesflut unter Tyrannei: Unmut je weiteres Gesetz"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[politics.flood_tyranny_rise]
+label = "Gesetzesflut unter Tyrannei: Unmut wächst je weiteres Gesetz zusätzlich um"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 0
+live = true
+
+[politics.flood_tyranny_window_weeks]
+label = "Gesetzesflut unter Tyrannei: ein Gesetz zählt (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 16
+live = true
+
+[politics.flood_tyranny_repeal_weight]
+label = "Gesetzesflut unter Tyrannei: ein Aufheben zählt wie so viele Gesetze (−1 beruhigt)"
+system = "politics"
+unit = "count"
+min = -1
+max = 2
+default = 2
+live = true
+
+[politics.law_taxes_mood]
+label = "Stimmung je Stufe Verschärfung: Steuern"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -4
+live = true
+
+[politics.law_conscription_mood]
+label = "Stimmung je Stufe Verschärfung: Wehrpflicht"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -3
+live = true
+
+[politics.law_trade_mood]
+label = "Stimmung je Stufe Verschärfung: Handel"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -1
+live = true
+
+[politics.law_peoples_mood]
+label = "Stimmung je Stufe Verschärfung: Recht der Völker"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.estates_block_mood]
+label = "Ständerat blockiert Gesetze zu seinen Rechten unter Stimmung"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[politics.loyalty_start]
+label = "Treue eines neuen Beraters"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 60
+live = true
+
+[politics.loyalty_max]
+label = "Höchste Treue"
+system = "politics"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[politics.loyalty_output]
+label = "Unter dieser Treue −Ertrag im eigenen Bereich"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[politics.loyalty_block]
+label = "Unter dieser Treue blockiert ein Ratssitz seine Gesetze oder sabotiert"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 30
+live = true
+
+[politics.loyalty_leave]
+label = "Unter dieser Treue verlässt ein Berater den Hof"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 15
+live = true
+
+[politics.loyalty_restaff]
+label = "Treue eines Beraters, der einen leeren Sitz übernimmt"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[politics.loyalty_recovery]
+label = "Treue zurück je Woche bis zum Startwert"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[politics.loyalty_followed]
+label = "Treue für einen befolgten Vorschlag"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[politics.loyalty_ignored]
+label = "Treue weg nach zu vielen übergangenen Vorschlägen"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 5
+live = true
+
+[politics.ignored_limit]
+label = "Übergangene Vorschläge, bis der Berater gekränkt ist"
+system = "politics"
+unit = "count"
+min = 1
+max = 100
+default = 3
+live = true
+
+[politics.output_malus]
+label = "Weniger Ertrag eines unzufriedenen Beraters (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 100
+live = true
+
+[politics.sabotage_malus]
+label = "Weniger Ertrag eines sabotierenden Beraters (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[politics.seat_cost_adamant]
+label = "Herrschersitz verlegen: Adamant"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 120000
+live = true
+
+[politics.seat_cost_psikristall]
+label = "Herrschersitz verlegen: Psikristall"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 60000
+live = true
+
+[politics.seat_lock_weeks]
+label = "Herrschersitz gesperrt nach einem Umzug (Wochen)"
+system = "politics"
+unit = "count"
+min = 0
+max = 520
+default = 26
+live = true
+
+[politics.demand_mood]
+label = "Eine Welt fordert etwas unter Stimmung"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 40
+live = true
+
+[politics.demand_weeks]
+label = "Frist einer Forderung (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 52
+default = 2
+live = true
+
+[politics.uprising_mood]
+label = "Aus einer übergangenen Forderung wird ein Aufstand unter Stimmung"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 30
+live = true
+
+[politics.uprising_weeks]
+label = "Frist eines Aufstands, bis er sich ausweitet (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 52
+default = 2
+live = true
+
+[politics.uprising_base]
+label = "Stärke der Aufständischen zu Beginn"
+system = "politics"
+unit = "count"
+min = 0
+max = 10000000
+default = 1000
+live = true
+
+[politics.uprising_per_point]
+label = "Stärke der Aufständischen je Punkt Stimmung unter der Schwelle"
+system = "politics"
+unit = "count"
+min = 0
+max = 1000000
+default = 100
+live = true
+
+[politics.uprising_growth]
+label = "Stärke der Aufständischen wächst je Frist um"
+system = "politics"
+unit = "count"
+min = 0
+max = 10000000
+default = 500
+live = true
+
+[politics.uprising_loot]
+label = "Aufständische plündern je Frist vom Lager (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 400
+live = true
+
+[politics.spread_mood]
+label = "Stimmung einer Nachbarwelt, wenn sich ein Aufstand ausweitet"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -6
+live = true
+
+[politics.putdown_mood]
+label = "Stimmung einer niedergeschlagenen Welt"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -20
+live = true
+
+[politics.putdown_heard]
+label = "Stimmung freiheitsliebender Welten, die davon hören"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -4
+live = true
+
+[politics.granted_mood]
+label = "Stimmung einer Welt, deren Forderung erfüllt wurde"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 15
+live = true
+
+[politics.refused_mood]
+label = "Stimmung einer Welt, deren Forderung niemand beantwortet hat"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -10
+live = true
+
+[politics.guild_fee]
+label = "Der Gilde einen Aufstand antragen: Psikristall"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[politics.guild_mood]
+label = "Stimmung nach dem Eingreifen der Gilde"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -8
+live = true
+
+[politics.feast_mood]
+label = "Stimmung durch ein Fest"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 6
+live = true
+
+[politics.feast_cost]
+label = "Ein Fest kostet Psikristall"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[politics.taxgift_mood]
+label = "Stimmung durch ein Steuergeschenk"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 14
+live = true
+
+[politics.taxgift_envy]
+label = "Stimmung neidischer anderer Welten bei einem Steuergeschenk"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -8
+live = true
+
+[politics.taxgift_cost]
+label = "Ein Steuergeschenk kostet Adamant"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 10000
+live = true
+
+[politics.garrison_mood]
+label = "Stimmung einer Welt mit verstärkter Garnison"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -6
+live = true
+
+[politics.garrison_strength]
+label = "Stärke einer verstärkten Garnison"
+system = "politics"
+unit = "count"
+min = 0
+max = 10000000
+default = 1500
+live = true
+
+[politics.garrison_cost]
+label = "Eine Garnison verstärken kostet Adamant"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 30000
+live = true
+
+[politics.form_change_mood]
+label = "Stimmung einer Welt, deren Herrschaftsform du änderst"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -6
+live = true
+
+[politics.start_people]
+label = "Einwohner einer neuen Welt"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000000
+default = 1000000
+live = true
+
+[politics.load_world]
+label = "Verwaltungslast einer Welt unter Statthalter (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[politics.load_people]
+label = "Verwaltungslast einer Welt unter Volksherrschaft (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[politics.load_tyranny]
+label = "Verwaltungslast einer Welt unter Tyrannei (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[politics.load_unruly]
+label = "Mehr Verwaltungslast einer unruhigen Welt (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[politics.carry_person]
+label = "Verwaltung, die ein Statthalter trägt (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 4
+live = true
+
+[politics.load_scale]
+label = "Lastzählung: so viele Einheiten sind ein angezeigter Lastpunkt"
+system = "politics"
+unit = "count"
+min = 1
+max = 100
+default = 2
+live = true
+
+[politics.carry_talent]
+label = "Mehr Verwaltung eines gründlichen Statthalters (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[politics.overload_malus]
+label = "Weniger Ertrag je halbem Punkt Überlast (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 75
+live = true
+
+[politics.overload_mood]
+label = "Stimmung je halbem Punkt Überlast"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -2
+live = true
+
+[politics.no_governor_malus]
+label = "Weniger Ertrag eines Sektors ohne Statthalter (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[politics.governor_settle_mood]
+label = "Stimmung, wenn ein Statthalter eine Meldung erledigt"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 6
+live = true
+
+[politics.delivery]
+label = "Lieferung aus dem Kernsektor (Einheiten)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 10000
+live = true
+
+[politics.sector_max_worlds]
+label = "Höchstzahl Welten eines Sektors"
+system = "politics"
+unit = "count"
+min = 1
+max = 10000
+default = 50
+live = true

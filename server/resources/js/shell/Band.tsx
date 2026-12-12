@@ -18,7 +18,9 @@ function NoticeRow({ notice }: { notice: Notice }) {
             className="flex flex-wrap items-baseline gap-x-3 border-b border-[#c9a227]/20 py-1"
             data-notice={notice.key}
         >
-            <b>{notice.title}</b>
+            <b data-n={notice.window ? 'lgo' : undefined} data-a={notice.window ?? undefined}>
+                {notice.title}
+            </b>
             {notice.left && <span>{notice.left}</span>}
             {notice.since && <span>{notice.since}</span>}
             {notice.stake && <span className="text-sm opacity-80">{notice.stake}</span>}
@@ -110,7 +112,9 @@ export function Band({ notices }: { notices: Notice[] }) {
                     {head ? (
                         <>
                             <span className="text-xs">{bandTag}</span>
-                            <b>{head.title}</b>
+                            <b data-n={head.window ? 'lgo' : undefined} data-a={head.window ?? undefined}>
+                                {head.title}
+                            </b>
                             {head.stake && <span className="text-sm">{head.stake}</span>}
                             {head.left && <span>{head.left}</span>}
                         </>

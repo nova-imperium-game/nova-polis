@@ -534,6 +534,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Politics { player, deed } => windows::politics::describe(round, *player, deed),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -555,7 +556,8 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Founded { player, .. }
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
-        | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
+        | EventKind::WorkshopCleared { player, .. }
+        | EventKind::Politics { player, .. } => round.name_of(*player),
         _ => String::new(),
     }
 }

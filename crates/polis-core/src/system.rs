@@ -58,7 +58,7 @@ impl System {
     /// Whether the rules of the system exist yet.
     #[must_use]
     pub fn built(self) -> bool {
-        false
+        matches!(self, System::MoodPolitics | System::Court)
     }
 }
 
@@ -67,8 +67,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn no_system_is_built_yet() {
-        assert!(System::ALL.iter().all(|system| !system.built()));
+    fn politics_and_the_court_are_built() {
+        assert!(System::MoodPolitics.built());
+        assert!(System::Court.built());
+        assert!(!System::Trade.built());
     }
 
     #[test]

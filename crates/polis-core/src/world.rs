@@ -82,6 +82,13 @@ pub enum Command {
         /// What it made.
         good: Good,
     },
+    /// An order of politics (okf/features/politics.md).
+    Politics {
+        /// Who orders.
+        player: PlayerId,
+        /// What.
+        order: crate::politics::Order,
+    },
     /// A command of a system.
     Act(Act),
 }
@@ -158,6 +165,13 @@ pub enum EventKind {
         /// The mines at the cutoff.
         mines: i64,
     },
+    /// Something happened in politics.
+    Politics {
+        /// Whose realm.
+        player: PlayerId,
+        /// What.
+        deed: crate::politics::Deed,
+    },
     /// The admin closed the round; the game goes on until the next round.
     Closed {
         /// The players with a seat at the cutoff.
@@ -214,6 +228,9 @@ pub enum Refusal {
     /// The stock does not pay the price.
     #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
     CannotPay(Price),
+    /// The rules of politics do not allow it; the text says why.
+    #[error("{0}")]
+    Politics(String),
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -265,6 +282,9 @@ impl World {
             Command::ClearWorkshop { player, world, good } => {
                 self.clear_workshop(settings, moment, *player, *world, *good)
             }
+            Command::Politics { player, order } => {
+                crate::politics::orders::apply(self, settings, moment, *player, order)
+            }
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }
     }
@@ -276,7 +296,7 @@ impl World {
             let tick = settings.value(Param::ClockTickMs, self.settled);
             let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
             if ticks == 0 {
-                return;
+                break;
             }
             for player in self.players.values_mut() {
                 let gained = player.home.output(settings, self.settled).saturating_mul(ticks);
@@ -293,6 +313,7 @@ impl World {
             }
             self.settled = GameMs(self.settled.0 + ticks * tick);
         }
+        crate::politics::orders::settle(self, settings, until);
     }
 
     /// The world as it stands at `moment`, without changing this one.
@@ -368,6 +389,7 @@ impl World {
                 name: name.to_owned(),
             },
         );
+        crate::politics::orders::found(self, settings, moment, player);
         let founded = self.event(settings, moment, EventKind::Founded { player, world: capital });
         Ok(vec![joined, founded])
     }
@@ -501,7 +523,7 @@ impl World {
         )])
     }
 
-    fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
+    pub(crate) fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
         self.seq += 1;
         Event {
             seq: self.seq,
