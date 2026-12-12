@@ -2616,8 +2616,14 @@ or hard to survey.
   size; the scenario `gesetz-verwaltung` measures the way there.
 * **[U]** The effects of the four administrative laws in the study;
   whether more laws come and when the tab then needs a filter or
-  groups; whether the flood of laws (section 87) also counts the
-  administrative laws (today it does not).
+  groups.
+
+**[E]** (owner, 2026-12-12) Everything that is enacted counts for the
+flood of laws, the administrative laws included.
+
+* **[V]** This holds in the study since section 87: enacting or
+  repealing an administrative law counts like any law (interplay test
+  Z34).
 
 ## 89. Ordal and Richtquarz: one world, gates between galaxies, and its uprising
 
@@ -2784,3 +2790,111 @@ well-known novel, but original: no names, terms or look taken from it.
   weeks overdue), the keeper (a navigator) pays half. The corridor exit
   is text only. Tests Z65 to Z70.
 * **[U]** Open, for the owner: see open point O49.
+
+## 90. Further mechanics: money, war, knowledge and the guild
+
+The owner asked on 2026-12-11 for more mechanics that fit the study and
+took the assistant's list on 2026-12-12 (tracking issue #97). Nothing of
+this section is built, neither in the study nor in the game; every number
+waits for the headless simulation (G12). All names are own names; the
+reference games only show that a mechanic works.
+
+* **[E]** (owner, 2026-12-11) The owner liked these proposals: convoy
+  insurance by the Hanse, futures on Richtquarz, letters of marque at
+  bridges, the succession of the ruler, drift conjunctions and
+  counter-espionage. More mechanics that fit are welcome.
+* **[E]** (owner, 2026-12-12, choosing the assistant's recommendations)
+  Taken into the OKF, not yet into the code: letters of credit of the
+  Hanse, free captains, the right of salvage, star charts as goods and
+  the strike of the guild, together with the six proposals above;
+  succession and counter-espionage only as extensions of what exists.
+  Dropped: smuggling and a grey market of Richtquarz (it breaks the rule
+  of section 89 that only navigators use Richtquarz) and hostages at
+  court. Deferred until the simulation can measure their cost: migration
+  of inhabitants, epidemics with quarantine, and the delay of news along
+  the routes. The rest is discussed when the current state is done.
+
+### Money: letters of credit, convoy insurance, futures
+
+* **[V]** **Letters of credit of the Hanse.** A realm borrows Adamant
+  from the Hanse at an interest that follows its standing and the mood
+  of its worlds. A payment that is missed puts an embargo on the realm's
+  routes in the Hanse network and lets the Hanse seize the next convoy.
+  Reference: state debt in Victoria and Europa Universalis. Couplings:
+  section 20, section 58, [Economy and trade](/features/v3-economy-hansa.md)
+  section 3, the chronicle. Risk: accounts that lend to each other, and
+  offline players who miss payments; a credit pauses in the vacation
+  mode, and a seizure while the player is offline would break gap L3 (an
+  offline fact never removes an asset), so it waits until he is back.
+* **[V]** **Convoy insurance.** The Hanse insures a convoy on a known
+  route; the premium follows the pirate areas of section 84, the wear of
+  a bridge (section 89) and the escort of section 80. A lost convoy is
+  paid out at a share of its value. Risk: a player who raids his own
+  insured convoy with a second account; the payout must never exceed the
+  premium paid plus the value the attacker can carry away.
+* **[V]** **Futures on Richtquarz.** At the Börse a player buys or sells
+  Richtquarz for a week ahead at today's price. It couples to the price
+  negotiation of section 89, the uprising of Ordal and the Herold.
+  Reference: the share and price play of Offworld Trading Company. Risk:
+  a holder of Ordal who sets the price and trades the futures at once
+  (insider play); the Herold must name such a deal.
+
+### War: letters of marque, free captains, right of salvage
+
+* **[V]** **Letters of marque.** A realm or a guild issues a letter that
+  allows a captain to raid the traffic of one named opponent at one
+  bridge. A raid with a letter counts as an act of war of the issuer, not
+  of the captain. Couplings: section 84, the bridges and their lock of
+  section 89, standing with the guild. Risk: issuing letters against a
+  player much weaker than oneself; it needs the same protection as an
+  attack.
+* **[V]** **Free captains.** A fleet that is hired by contract for some
+  weeks. Its loyalty is the contract: if someone pays more, it changes
+  sides at the end of the term, never in a battle. Reference: mercenary
+  companies in Crusader Kings and Terra Invicta. Couplings: traits of
+  section 77, the Kommando, the houses of section 76, the nomads of
+  section 8 (related, not the same). Risk: wealth turns into military
+  power too directly; a cap per realm.
+* **[V]** **Right of salvage.** After a battle wrecks stay on the map as
+  a thing (section 49). Who salvages them first, with the salvage ships
+  of section 8, gains fragments of the enemy's designs (section 50).
+  Reference: salvage in EVE Online. This extends section 8. Risk: fights
+  over a battlefield that is already decided; the wreck field decays
+  after some days.
+
+### Knowledge and intrigue: star charts, counter-espionage
+
+* **[V]** **Star charts as goods.** Section 16 already sells a charted
+  route as a chart that ages with the drift. New: a chart can be stolen
+  by an agent, and the coordinates of a gate become stale after a
+  drift, so an old chart leads to the wrong place. Couplings: sections
+  16, 34 and 36, the Auspex. This extends section 16.
+* **[V]** **Counter-espionage.** The Auspex and the Späher of
+  [Advisors and court](/features/v3-advisors-court.md) only spy. New is
+  the defence: a seat at court that watches for agents, finds them with
+  a shown chance, and can feed them false reports. Gap L17 holds: only
+  public acts of an offline player are reported.
+
+### The guild and the drift: guild strike, drift conjunctions
+
+* **[V]** **Strike of the guild.** If the price of Richtquarz stays under
+  the fair price for weeks, or a holder breaks a right of the guild, the
+  guild of navigators can close its gates for some days. Couplings:
+  sections 68, 70 and 89. Risk: a few players stop a server of 2,000;
+  a strike needs a quorum of the members and costs the guild standing
+  with every realm.
+* **[V]** **Drift conjunctions.** Now and then two galaxies come close for
+  some days. A route or gate between them is cheap while it lasts and
+  costs less Richtquarz to align. The conjunction is known weeks ahead,
+  so it can be planned and traded on futures. Couplings: section 16,
+  section 89, the event director of
+  [The ledger](/features/v3-systemic-interplay.md).
+
+### Succession: an extension of section 76
+
+* **[V]** Section 76 already has the danger value, the rival heir and the
+  split of the realm. New: a will that names the heir in advance (costs
+  standing with the passed-over houses), and a regency for a young heir
+  in which the court decides more by itself. Reference: Crusader Kings.
+
+* **[U]** Open, for the owner: see open point O50.
