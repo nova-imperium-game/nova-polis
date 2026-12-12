@@ -2616,8 +2616,14 @@ or hard to survey.
   size; the scenario `gesetz-verwaltung` measures the way there.
 * **[U]** The effects of the four administrative laws in the study;
   whether more laws come and when the tab then needs a filter or
-  groups; whether the flood of laws (section 87) also counts the
-  administrative laws (today it does not).
+  groups.
+
+**[E]** (owner, 2026-12-12) Everything that is enacted counts for the
+flood of laws, the administrative laws included.
+
+* **[V]** This holds in the study since section 87: enacting or
+  repealing an administrative law counts like any law (interplay test
+  Z34).
 
 ## 89. Ordal and Richtquarz: one world, gates between galaxies, and its uprising
 
