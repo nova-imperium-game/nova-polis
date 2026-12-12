@@ -4,3 +4,4 @@
 pub mod bots;
 pub mod kpi;
 pub mod round;
+pub mod trade_bot;

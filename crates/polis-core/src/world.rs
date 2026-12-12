@@ -10,6 +10,7 @@ use polis_config::{GameMs, Param, Settings};
 
 use crate::economy::{Building, HomeWorld, ticks_between};
 use crate::system::System;
+use crate::trade::{self, Terms, Trade, TradeCommand, TradeEvent};
 use crate::universe::{Facility, Good, Place, Price, Rates, Universe};
 
 /// The seat of a player in the round (1, 2, …).
@@ -82,6 +83,8 @@ pub enum Command {
         /// What it made.
         good: Good,
     },
+    /// A command of trade, convoys, pirates and supply.
+    Trade(TradeCommand),
     /// A command of a system.
     Act(Act),
 }
@@ -158,6 +161,8 @@ pub enum EventKind {
         /// The mines at the cutoff.
         mines: i64,
     },
+    /// Something of trade, convoys, pirates or supply.
+    Trade(TradeEvent),
     /// The admin closed the round; the game goes on until the next round.
     Closed {
         /// The players with a seat at the cutoff.
@@ -214,6 +219,64 @@ pub enum Refusal {
     /// The stock does not pay the price.
     #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
     CannotPay(Price),
+    /// Start and target are the same world.
+    #[error("Start und Ziel sind dieselbe Welt")]
+    SameWorld,
+    /// Convoys do not fly between galaxies (only through gates).
+    #[error("Zwischen den Galaxien fliegt kein Konvoi ohne Tor")]
+    OtherGalaxy,
+    /// Nothing to carry.
+    #[error("Nichts zu laden")]
+    NothingToCarry,
+    /// Too few free freighters.
+    #[error("Zu wenig Frachtläufer: {needed} nötig, {free} frei")]
+    FewFreighters {
+        /// Needed.
+        needed: i64,
+        /// Free.
+        free: i64,
+    },
+    /// Too little of a good in stock.
+    #[error("Zu wenig im Lager: {needed} nötig, {stock} da")]
+    TooLittle {
+        /// Needed.
+        needed: i64,
+        /// In stock.
+        stock: i64,
+    },
+    /// The route does not exist.
+    #[error("Diese Route gibt es nicht")]
+    UnknownRoute,
+    /// The route belongs to someone else.
+    #[error("Diese Route gehört dir nicht")]
+    NotYourRoute,
+    /// No escort ship is free.
+    #[error("Kein Geleitschiff frei")]
+    NoEscort,
+    /// The toll is above the highest.
+    #[error("Der Zoll darf höchstens {0} % sein")]
+    TollTooHigh(i64),
+    /// The flight does not exist.
+    #[error("Diesen Flug gibt es nicht")]
+    UnknownConvoy,
+    /// The flight belongs to someone else.
+    #[error("Dieser Flug gehört dir nicht")]
+    NotYourConvoy,
+    /// The flight cannot turn.
+    #[error("Dieser Flug lässt sich nicht zurückrufen")]
+    CannotRecall,
+    /// The goods are not traded so.
+    #[error("So wird an der Börse nicht getauscht")]
+    NotTraded,
+    /// The offer does not exist.
+    #[error("Dieses Angebot gibt es nicht mehr")]
+    UnknownOffer,
+    /// The own offer cannot be taken.
+    #[error("Das ist dein eigenes Angebot")]
+    OwnOffer,
+    /// The offer belongs to someone else.
+    #[error("Dieses Angebot gehört dir nicht")]
+    NotYourOffer,
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -236,6 +299,9 @@ pub struct World {
     /// The galaxies, systems and worlds; drawn when the first realm is founded.
     #[serde(default)]
     pub universe: Universe,
+    /// Trade, convoys, pirates and supply.
+    #[serde(default)]
+    pub trade: Trade,
 }
 
 impl World {
@@ -261,6 +327,14 @@ impl World {
             Command::ClearWorkshop { player, world, good } => {
                 self.clear_workshop(settings, moment, *player, *world, *good)
             }
+            Command::Trade(command) => {
+                let terms = Terms::new(settings, moment);
+                let done = trade::command::apply(self, &terms, command)?;
+                Ok(done
+                    .into_iter()
+                    .map(|kind| self.event(settings, moment, EventKind::Trade(kind)))
+                    .collect())
+            }
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }
     }
@@ -268,6 +342,19 @@ impl World {
     /// Lets every tick that ends by `until` yield. A tick takes the numbers
     /// valid at its start; production is no event, it follows from the time.
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
+        loop {
+            match trade::next_due(self, settings).filter(|due| *due <= until) {
+                Some(due) => {
+                    self.advance_ticks(settings, due);
+                    trade::settle(self, settings, due);
+                }
+                None => return self.advance_ticks(settings, until),
+            }
+        }
+    }
+
+    /// Lets the ticks that end by `until` yield, without trade.
+    fn advance_ticks(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
             let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
@@ -340,8 +427,10 @@ impl World {
         }
         let seat = self.players.keys().next_back().map_or(1, |last| last.0 + 1);
         let player = PlayerId(seat);
+        let terms = Terms::new(settings, moment);
         if self.universe.planets.is_empty() {
             self.universe = Universe::generate(settings, moment);
+            self.trade.draw_areas(&terms, &self.universe.systems);
         }
         let capital = self
             .universe
@@ -356,6 +445,7 @@ impl World {
                 capital: Some(capital),
             },
         );
+        self.trade.found(&terms, player);
         let joined = self.event(
             settings,
             moment,

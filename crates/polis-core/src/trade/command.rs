@@ -1,0 +1,544 @@
+//! The commands of trade and the events they cause.
+
+use polis_config::{GameMs, Param};
+
+use super::{Errand, Leg, Target, Terms, exchange, load, routes, unload};
+use crate::universe::{Good, Place};
+use crate::world::{PlayerId, Refusal, World};
+
+/// What a player asks of trade.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TradeCommand {
+    /// Opens a route from an own world.
+    OpenRoute {
+        /// Who.
+        player: PlayerId,
+        /// The own world it loads at.
+        from: Place,
+        /// Where it goes.
+        target: Target,
+        /// The good.
+        good: Good,
+        /// The cargo of one trip.
+        cargo: i64,
+    },
+    /// Closes a route; its freighters are free at once.
+    CloseRoute {
+        /// Who.
+        player: PlayerId,
+        /// Which.
+        route: u32,
+    },
+    /// Puts an escort ship on a route or takes it off.
+    Escort {
+        /// Who.
+        player: PlayerId,
+        /// Which.
+        route: u32,
+        /// On or off.
+        on: bool,
+    },
+    /// Lets a route fly around the pirate areas, or straight again.
+    Detour {
+        /// Who.
+        player: PlayerId,
+        /// Which.
+        route: u32,
+        /// On or off.
+        on: bool,
+    },
+    /// Insures a route with the Hanse, or ends the insurance.
+    Insure {
+        /// Who.
+        player: PlayerId,
+        /// Which.
+        route: u32,
+        /// On or off.
+        on: bool,
+    },
+    /// Sets the toll of the market on an own world.
+    SetToll {
+        /// Who.
+        player: PlayerId,
+        /// Where.
+        world: Place,
+        /// The toll in %.
+        percent: i64,
+    },
+    /// Sends goods once from one own world to another.
+    Ship {
+        /// Who.
+        player: PlayerId,
+        /// From.
+        from: Place,
+        /// To.
+        to: Place,
+        /// The good.
+        good: Good,
+        /// How much.
+        amount: i64,
+    },
+    /// Calls a flight back.
+    Recall {
+        /// Who.
+        player: PlayerId,
+        /// Which.
+        flight: u32,
+    },
+    /// Exchanges at the Kurs of the Hanse.
+    Exchange {
+        /// Who.
+        player: PlayerId,
+        /// The world that pays and receives.
+        world: Place,
+        /// What is given.
+        give: Good,
+        /// What is wanted.
+        take: Good,
+        /// How much is given.
+        amount: i64,
+    },
+    /// Puts up an offer at the Börse.
+    Post {
+        /// Who.
+        player: PlayerId,
+        /// The world the goods lie on.
+        world: Place,
+        /// What is given.
+        give: Good,
+        /// How much.
+        give_amount: i64,
+        /// What is wanted.
+        take: Good,
+        /// How much.
+        take_amount: i64,
+    },
+    /// Takes an offer of someone else.
+    Accept {
+        /// Who.
+        player: PlayerId,
+        /// Which.
+        offer: u32,
+        /// The world that pays and receives.
+        world: Place,
+    },
+    /// Withdraws an own offer.
+    Withdraw {
+        /// Who.
+        player: PlayerId,
+        /// Which.
+        offer: u32,
+    },
+    /// Builds a freighter on an own world.
+    BuildFreighter {
+        /// Who.
+        player: PlayerId,
+        /// Where.
+        world: Place,
+    },
+    /// Sets the minimum stock of a good that the automatic supply keeps on
+    /// every own world; zero switches it off.
+    SetMinimum {
+        /// Who.
+        player: PlayerId,
+        /// The good.
+        good: Good,
+        /// The minimum.
+        amount: i64,
+    },
+}
+
+/// What happened in trade by a command.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TradeEvent {
+    /// A route was opened.
+    RouteOpened {
+        /// Who.
+        player: PlayerId,
+        /// Its number.
+        route: u32,
+        /// Its name.
+        name: String,
+        /// The good.
+        good: Good,
+        /// The cargo of one trip.
+        cargo: i64,
+    },
+    /// A route was closed.
+    RouteClosed {
+        /// Who.
+        player: PlayerId,
+        /// Its number.
+        route: u32,
+    },
+    /// An escort, detour or insurance of a route was switched.
+    RouteChanged {
+        /// Who.
+        player: PlayerId,
+        /// Its number.
+        route: u32,
+        /// `escort`, `detour` or `insurance`.
+        what: String,
+        /// On or off.
+        on: bool,
+    },
+    /// The toll of a market was set.
+    TollSet {
+        /// Who.
+        player: PlayerId,
+        /// Where.
+        world: Place,
+        /// The toll in %.
+        percent: i64,
+    },
+    /// Goods left on a flight.
+    Shipped {
+        /// Who.
+        player: PlayerId,
+        /// The flight.
+        flight: u32,
+        /// The good.
+        good: Good,
+        /// How much.
+        amount: i64,
+        /// When it arrives.
+        arrives: GameMs,
+    },
+    /// A flight turned home.
+    Recalled {
+        /// Who.
+        player: PlayerId,
+        /// The flight.
+        flight: u32,
+        /// When it is home.
+        arrives: GameMs,
+    },
+    /// Goods were exchanged at the Kurs of the Hanse.
+    Exchanged {
+        /// Who.
+        player: PlayerId,
+        /// What was given.
+        give: Good,
+        /// How much.
+        gave: i64,
+        /// What comes.
+        take: Good,
+        /// How much.
+        got: i64,
+    },
+    /// An offer was put up.
+    OfferPosted {
+        /// Who.
+        player: PlayerId,
+        /// Its number.
+        offer: u32,
+    },
+    /// An offer was taken.
+    OfferTaken {
+        /// Who took it.
+        player: PlayerId,
+        /// Its number.
+        offer: u32,
+        /// Who had offered.
+        offerer: PlayerId,
+    },
+    /// An offer was withdrawn.
+    OfferWithdrawn {
+        /// Who.
+        player: PlayerId,
+        /// Its number.
+        offer: u32,
+    },
+    /// A freighter was built.
+    FreighterBuilt {
+        /// Who.
+        player: PlayerId,
+        /// Where.
+        world: Place,
+        /// The Adamant it cost.
+        cost: i64,
+    },
+    /// A minimum stock was set.
+    MinimumSet {
+        /// Who.
+        player: PlayerId,
+        /// The good.
+        good: Good,
+        /// The minimum.
+        amount: i64,
+    },
+}
+
+impl TradeEvent {
+    /// The player who caused it.
+    #[must_use]
+    pub fn player(&self) -> PlayerId {
+        match self {
+            TradeEvent::RouteOpened { player, .. }
+            | TradeEvent::RouteClosed { player, .. }
+            | TradeEvent::RouteChanged { player, .. }
+            | TradeEvent::TollSet { player, .. }
+            | TradeEvent::Shipped { player, .. }
+            | TradeEvent::Recalled { player, .. }
+            | TradeEvent::Exchanged { player, .. }
+            | TradeEvent::OfferPosted { player, .. }
+            | TradeEvent::OfferTaken { player, .. }
+            | TradeEvent::OfferWithdrawn { player, .. }
+            | TradeEvent::FreighterBuilt { player, .. }
+            | TradeEvent::MinimumSet { player, .. } => *player,
+        }
+    }
+}
+
+fn own_route(world: &World, player: PlayerId, route: u32) -> Result<(), Refusal> {
+    let found = world.trade.routes.get(&route).ok_or(Refusal::UnknownRoute)?;
+    if found.owner == player {
+        Ok(())
+    } else {
+        Err(Refusal::NotYourRoute)
+    }
+}
+
+/// Applies a command of trade.
+///
+/// # Errors
+///
+/// Refuses what the rules of trade do not allow.
+pub fn apply(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Result<Vec<TradeEvent>, Refusal> {
+    let event = match command {
+        TradeCommand::OpenRoute {
+            player,
+            from,
+            target,
+            good,
+            cargo,
+        } => {
+            let route = routes::open(world, terms, *player, *from, target.clone(), *good, *cargo)?;
+            let name = world
+                .trade
+                .routes
+                .get(&route)
+                .map_or_else(String::new, |found| found.name.clone());
+            TradeEvent::RouteOpened {
+                player: *player,
+                route,
+                name,
+                good: *good,
+                cargo: *cargo,
+            }
+        }
+        TradeCommand::CloseRoute { player, route } => {
+            own_route(world, *player, *route)?;
+            if let Some(closed) = world.trade.routes.remove(route) {
+                match closed.leg {
+                    Leg::Outbound { cargo, .. } => unload(world, terms, closed.from, closed.good, cargo),
+                    Leg::Inbound { proceeds, .. } => unload(world, terms, closed.from, Good::Adamant, proceeds),
+                };
+            }
+            TradeEvent::RouteClosed {
+                player: *player,
+                route: *route,
+            }
+        }
+        TradeCommand::Escort { player, route, on } => {
+            own_route(world, *player, *route)?;
+            let already = world.trade.routes.get(route).is_some_and(|found| found.escorted);
+            if *on && !already && world.trade.free_escorts(*player) <= 0 {
+                return Err(Refusal::NoEscort);
+            }
+            switch(world, *player, *route, "escort", *on, |found, on| found.escorted = on)
+        }
+        TradeCommand::Detour { player, route, on } => {
+            own_route(world, *player, *route)?;
+            switch(world, *player, *route, "detour", *on, |found, on| found.detour = on)
+        }
+        TradeCommand::Insure { player, route, on } => {
+            own_route(world, *player, *route)?;
+            switch(world, *player, *route, "insurance", *on, |found, on| found.insured = on)
+        }
+        other => return market(world, terms, other).map(|event| vec![event]),
+    };
+    Ok(vec![event])
+}
+
+/// The commands of markets, the Börse, freighters and the supply.
+fn market(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Result<TradeEvent, Refusal> {
+    Ok(match command {
+        TradeCommand::SetToll {
+            player,
+            world: place,
+            percent,
+        } => {
+            super::seated(world, *player)?;
+            routes::own(world, *player, *place)?;
+            let highest = terms.value(Param::TradeTollMaxPercent);
+            if !(0..=highest).contains(percent) {
+                return Err(Refusal::TollTooHigh(highest));
+            }
+            world.trade.markets.entry(*place).or_default().toll = Some(*percent);
+            TradeEvent::TollSet {
+                player: *player,
+                world: *place,
+                percent: *percent,
+            }
+        }
+        TradeCommand::Ship {
+            player,
+            from,
+            to,
+            good,
+            amount,
+        } => {
+            let flight = routes::ship(world, terms, *player, Errand::Shipment, (*from, *to), *good, *amount)?;
+            let (amount, arrives) = world
+                .trade
+                .flights
+                .get(&flight)
+                .map_or((0, terms.moment()), |found| (found.amount, found.arrives));
+            TradeEvent::Shipped {
+                player: *player,
+                flight,
+                good: *good,
+                amount,
+                arrives,
+            }
+        }
+        TradeCommand::Recall { player, flight } => {
+            let arrives = routes::recall(world, terms, *player, *flight)?;
+            TradeEvent::Recalled {
+                player: *player,
+                flight: *flight,
+                arrives,
+            }
+        }
+        TradeCommand::BuildFreighter { player, world: place } => {
+            super::seated(world, *player)?;
+            routes::own(world, *player, *place)?;
+            let cost = terms.value(Param::TradeFreighterCostAdamant);
+            let stock = world
+                .universe
+                .planets
+                .get(place)
+                .map_or(0, |planet| planet.stock_of(Good::Adamant));
+            if stock < cost {
+                return Err(Refusal::TooLittle { needed: cost, stock });
+            }
+            load(world, *place, Good::Adamant, cost);
+            world.trade.found(terms, *player);
+            if let Some(ledger) = world.trade.realms.get_mut(player) {
+                ledger.freighters += 1;
+            }
+            TradeEvent::FreighterBuilt {
+                player: *player,
+                world: *place,
+                cost,
+            }
+        }
+        TradeCommand::SetMinimum { player, good, amount } => {
+            super::seated(world, *player)?;
+            if *amount < 0 {
+                return Err(Refusal::NothingToCarry);
+            }
+            let first = !world
+                .trade
+                .realms
+                .values()
+                .any(|ledger| ledger.minimum.values().any(|minimum| *minimum > 0));
+            world.trade.found(terms, *player);
+            if let Some(ledger) = world.trade.realms.get_mut(player) {
+                ledger.minimum.insert(*good, *amount);
+            }
+            if first {
+                world.trade.checked = terms.moment();
+            }
+            TradeEvent::MinimumSet {
+                player: *player,
+                good: *good,
+                amount: *amount,
+            }
+        }
+        other => return boerse(world, terms, other),
+    })
+}
+
+/// The commands of the Börse.
+fn boerse(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Result<TradeEvent, Refusal> {
+    Ok(match command {
+        TradeCommand::Exchange {
+            player,
+            world: place,
+            give,
+            take,
+            amount,
+        } => {
+            let got = exchange::exchange(world, terms, *player, *place, (*give, *take), *amount)?;
+            TradeEvent::Exchanged {
+                player: *player,
+                give: *give,
+                gave: *amount,
+                take: *take,
+                got,
+            }
+        }
+        TradeCommand::Post {
+            player,
+            world: place,
+            give,
+            give_amount,
+            take,
+            take_amount,
+        } => {
+            let offer = exchange::post(
+                world,
+                terms,
+                *player,
+                *place,
+                (*give, *give_amount),
+                (*take, *take_amount),
+            )?;
+            TradeEvent::OfferPosted { player: *player, offer }
+        }
+        TradeCommand::Accept {
+            player,
+            offer,
+            world: place,
+        } => {
+            let offerer = world.trade.offers.get(offer).map(|found| found.owner);
+            exchange::accept(world, terms, *player, *offer, *place)?;
+            TradeEvent::OfferTaken {
+                player: *player,
+                offer: *offer,
+                offerer: offerer.unwrap_or(*player),
+            }
+        }
+        TradeCommand::Withdraw { player, offer } => {
+            exchange::withdraw(world, terms, *player, *offer)?;
+            TradeEvent::OfferWithdrawn {
+                player: *player,
+                offer: *offer,
+            }
+        }
+        _ => return Err(Refusal::NotTraded),
+    })
+}
+
+fn switch(
+    world: &mut World,
+    player: PlayerId,
+    route: u32,
+    what: &str,
+    on: bool,
+    change: impl FnOnce(&mut super::Route, bool),
+) -> TradeEvent {
+    if let Some(found) = world.trade.routes.get_mut(&route) {
+        change(found, on);
+    }
+    TradeEvent::RouteChanged {
+        player,
+        route,
+        what: what.to_owned(),
+        on,
+    }
+}

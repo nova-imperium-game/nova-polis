@@ -257,7 +257,8 @@ mod tests {
         assert!(result(&results, "sim:determinism").passed);
         let built = result(&results, "sim:systems-built");
         assert!(!built.passed);
-        assert!(built.detail.contains("Trade"));
+        assert!(built.detail.contains("Fleets"));
+        assert!(!built.detail.contains("Trade"));
         let runaway = result(&results, "sim:no-runaway");
         assert!(!runaway.passed);
         assert_eq!(runaway.detail, "nicht messbar: die Regeln kennen noch keine Punkte");
@@ -301,7 +302,7 @@ mod tests {
             (
                 "sim:systems-built",
                 false,
-                "ohne angenommenen Befehl: [Trade, Pirates, Influence, Relations, MoodPolitics, Supply, Energy, Fleets, Missions, Court, Succession, Ordal, Gates, Research]",
+                "ohne angenommenen Befehl: [Influence, Relations, MoodPolitics, Energy, Fleets, Missions, Court, Succession, Ordal, Gates, Research]",
             ),
             (
                 "sim:uprisings",
