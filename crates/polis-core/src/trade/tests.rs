@@ -792,3 +792,590 @@ fn a_flight_on_the_map_moves_and_turns_back_when_recalled() {
     assert_eq!(flight(&world, way / 2 + way / 4).pos_x, 150, "on the way home");
     assert_eq!(flight(&world, way).pos_x, 0, "home");
 }
+
+// ---- the edges of every rule, so that no mutant of them survives ----
+
+fn freighters(world: &mut World, player: PlayerId, count: i64) {
+    world.trade.realms.get_mut(&player).unwrap().freighters = count;
+}
+
+fn set_stock(world: &mut World, system: u32, good: Good, amount: i64) {
+    world
+        .universe
+        .planets
+        .get_mut(&place(system))
+        .unwrap()
+        .stock
+        .insert(good, amount);
+}
+
+#[test]
+fn the_terms_read_their_own_settings_and_value_made_goods() {
+    let mut changed = Settings::defaults();
+    changed.change(Param::WorldsStoreBase, 1234, GameMs(0), false).unwrap();
+    let terms = Terms::new(&changed, GameMs(0));
+    assert_eq!(terms.settings().value(Param::WorldsStoreBase, GameMs(0)), 1234);
+    let settings = Settings::defaults();
+    let terms = Terms::new(&settings, GameMs(0));
+    let inputs: i64 = Good::Tools.inputs().iter().map(|input| terms.worth(*input)).sum();
+    let expected = inputs
+        * settings.value(Param::WorldsWorkshopInput, GameMs(0))
+        * settings.value(Param::TradeMadeMarkupPermille, GameMs(0))
+        / 1000;
+    assert!(expected > 1000, "{expected}");
+    assert_eq!(terms.worth(Good::Tools), expected);
+}
+
+#[test]
+fn distance_and_unload_count_exactly() {
+    let (mut world, settings) = sample();
+    let (near, far) = (place(2).system_ref(), place(4).system_ref());
+    assert_eq!(distance(&world, near, far), Some(3841));
+    assert_eq!(distance(&world, far, near), Some(3841));
+    let aside = SystemRef { galaxy: 1, system: 5 };
+    world
+        .universe
+        .systems
+        .insert(aside, StarSystem { east: 100, south: 500 });
+    assert_eq!(distance(&world, far, aside), Some(3828));
+    let terms = Terms::new(&settings, GameMs(0));
+    let rates = crate::universe::Rates::valid_at(&settings, GameMs(0));
+    let room = world.universe.planets[&place(1)].store(Good::Adamant, &rates);
+    set_stock(&mut world, 1, Good::Adamant, room - 100);
+    assert_eq!(unload(&mut world, &terms, place(1), Good::Adamant, 500), 100);
+    assert_eq!(stock(&world, 1, Good::Adamant), room);
+}
+
+#[test]
+fn a_minimum_of_nothing_asks_for_no_check() {
+    let (mut world, settings) = sample();
+    world
+        .trade
+        .realms
+        .get_mut(&LEA)
+        .unwrap()
+        .minimum
+        .insert(Good::Promethium, 0);
+    assert_eq!(next_due(&world, &settings), None);
+}
+
+#[test]
+fn the_supply_check_waits_its_time() {
+    let (mut world, settings) = sample();
+    let every = settings.value(Param::TradeAutoCheckMs, GameMs(0));
+    set_stock(&mut world, 2, Good::Promethium, 1000);
+    play(
+        &mut world,
+        &settings,
+        0,
+        TradeCommand::SetMinimum {
+            player: LEA,
+            good: Good::Promethium,
+            amount: 20_000,
+        },
+    )
+    .unwrap();
+    settle(&mut world, &settings, GameMs(every - 1));
+    assert!(world.trade.flights.is_empty(), "too early");
+    settle(&mut world, &settings, GameMs(every));
+    assert_eq!(world.trade.flights.len(), 1);
+}
+
+#[test]
+fn a_consumer_counts_down_by_ticks() {
+    let settings = Settings::defaults();
+    let tick = settings.value(Param::ClockTickMs, GameMs(0));
+    let mut consumer = Consumer {
+        owner: LEA,
+        name: "Flotte".to_owned(),
+        system: SystemRef { galaxy: 1, system: 1 },
+        need: 7,
+        store: 1000,
+        counted: GameMs(0),
+    };
+    assert_eq!(
+        consumer_store(&consumer, &settings, GameMs(3 * tick + tick / 2)),
+        (979, Some(139))
+    );
+    consumer.need = 0;
+    assert_eq!(consumer_store(&consumer, &settings, GameMs(3 * tick)), (1000, None));
+}
+
+#[test]
+fn an_unknown_seat_is_refused() {
+    let (mut world, settings) = sample();
+    let refused = play(
+        &mut world,
+        &settings,
+        0,
+        TradeCommand::SetMinimum {
+            player: PlayerId(9),
+            good: Good::Promethium,
+            amount: 1,
+        },
+    );
+    assert_eq!(refused.unwrap_err(), Refusal::UnknownPlayer);
+}
+
+#[test]
+fn a_freighter_costs_exactly_its_price() {
+    let (mut world, settings) = sample();
+    let cost = settings.value(Param::TradeFreighterCostAdamant, GameMs(0));
+    set_stock(&mut world, 1, Good::Adamant, cost);
+    let build = TradeCommand::BuildFreighter {
+        player: LEA,
+        world: place(1),
+    };
+    play(&mut world, &settings, 0, build.clone()).unwrap();
+    assert_eq!(world.trade.realms[&LEA].freighters, 7);
+    assert!(matches!(
+        play(&mut world, &settings, 0, build),
+        Err(Refusal::TooLittle { .. })
+    ));
+}
+
+#[test]
+fn the_first_minimum_starts_the_clock_of_the_checks() {
+    let (mut world, settings) = sample();
+    let minimum = |world: &mut World, moment, good, amount| {
+        play(
+            world,
+            &settings,
+            moment,
+            TradeCommand::SetMinimum {
+                player: LEA,
+                good,
+                amount,
+            },
+        )
+    };
+    assert!(minimum(&mut world, 0, Good::Tools, -1).is_err());
+    minimum(&mut world, 1000, Good::Tools, 0).unwrap();
+    assert_eq!(world.trade.checked, GameMs(1000));
+    minimum(&mut world, 4000, Good::Promethium, 500).unwrap();
+    assert_eq!(world.trade.checked, GameMs(4000), "a minimum of 0 counts for nothing");
+    minimum(&mut world, 8000, Good::Food, 300).unwrap();
+    assert_eq!(world.trade.checked, GameMs(4000), "not the first any more");
+}
+
+#[test]
+fn the_kurs_drifts_back_from_both_sides() {
+    let (mut world, settings) = sample();
+    let terms = Terms::new(&settings, GameMs(2 * HOUR));
+    let recovery = settings.value(Param::TradeKursRecoveryPerHour, GameMs(0));
+    for (stored, expected) in [
+        (1100, 1100 - 2 * recovery),
+        (900, 900 + 2 * recovery),
+        (1010, 1000),
+        (990, 1000),
+        (1000, 1000),
+    ] {
+        world.trade.kurs.insert(
+            Good::Adamant,
+            Kurs {
+                permille: stored,
+                moved: GameMs(0),
+            },
+        );
+        assert_eq!(exchange::kurs(&world, &terms, Good::Adamant), expected, "{stored}");
+    }
+}
+
+#[test]
+fn an_exchange_checks_its_edges_and_moves_both_kurse() {
+    let (mut world, settings) = sample();
+    let swap = |world: &mut World, moment, take, amount| {
+        play(
+            world,
+            &settings,
+            moment,
+            TradeCommand::Exchange {
+                player: LEA,
+                world: place(1),
+                give: Good::Adamant,
+                take,
+                amount,
+            },
+        )
+    };
+    assert_eq!(swap(&mut world, 0, Good::Tools, 1000).unwrap_err(), Refusal::NotTraded);
+    assert!(matches!(
+        swap(&mut world, 0, Good::Psikristall, 0),
+        Err(Refusal::TooLittle { .. })
+    ));
+    assert!(matches!(
+        swap(&mut world, 0, Good::Psikristall, 30_001),
+        Err(Refusal::TooLittle { .. })
+    ));
+    freighters(&mut world, LEA, 14);
+    assert!(matches!(
+        swap(&mut world, 0, Good::Psikristall, 30_000),
+        Err(Refusal::FewFreighters { needed: 15, free: 14 })
+    ));
+    freighters(&mut world, LEA, 15);
+    let terms = Terms::new(&settings, GameMs(7000));
+    let comes = exchange::quote(&world, &terms, Good::Adamant, Good::Psikristall, 30_000);
+    swap(&mut world, 7000, Good::Psikristall, 30_000).unwrap();
+    assert_eq!(stock(&world, 1, Good::Adamant), 0, "all of it");
+    let flight = world.trade.flights.values().next().unwrap();
+    let trip = settings.value(Param::TradeExchangeTripMs, GameMs(0));
+    assert_eq!(flight.arrives, GameMs(7000 + trip));
+    let impact = settings.value(Param::TradeKursImpactPerLoad, GameMs(0));
+    let capacity = settings.value(Param::TradeFreighterCapacity, GameMs(0));
+    assert_eq!(
+        world.trade.kurs[&Good::Psikristall].permille,
+        1000 + comes * impact / capacity
+    );
+}
+
+#[test]
+fn an_offer_checks_its_edges_when_posted_and_taken() {
+    let (mut world, settings) = sample();
+    let post = |world: &mut World, give_amount, take_amount| {
+        play(
+            world,
+            &settings,
+            0,
+            TradeCommand::Post {
+                player: KALT,
+                world: place(3),
+                give: Good::Tools,
+                give_amount,
+                take: Good::Adamant,
+                take_amount,
+            },
+        )
+    };
+    assert_eq!(post(&mut world, 0, 10).unwrap_err(), Refusal::NotTraded);
+    assert_eq!(post(&mut world, 10, 0).unwrap_err(), Refusal::NotTraded);
+    assert!(matches!(post(&mut world, 5001, 10), Err(Refusal::TooLittle { .. })));
+    post(&mut world, 5000, 2000).unwrap();
+    let offer = *world.trade.offers.keys().next().unwrap();
+    let accept = |world: &mut World, moment| {
+        play(
+            world,
+            &settings,
+            moment,
+            TradeCommand::Accept {
+                player: LEA,
+                offer,
+                world: place(1),
+            },
+        )
+    };
+    set_stock(&mut world, 1, Good::Adamant, 1999);
+    assert!(matches!(accept(&mut world, 0), Err(Refusal::TooLittle { .. })));
+    set_stock(&mut world, 1, Good::Adamant, 2000);
+    freighters(&mut world, LEA, 2);
+    assert!(matches!(
+        accept(&mut world, 0),
+        Err(Refusal::FewFreighters { needed: 3, free: 2 })
+    ));
+    freighters(&mut world, LEA, 3);
+    accept(&mut world, 5000).unwrap();
+    let travel = 1200 * settings.value(Param::TradeTravelMsPerUnit, GameMs(0));
+    let flight = world.trade.flights.values().next().unwrap();
+    assert_eq!(flight.arrives, GameMs(5000 + travel + travel));
+}
+
+#[test]
+fn crossing_agrees_with_geometry_anywhere() {
+    let mut seed: i64 = 7;
+    let mut next = |span: i64| -> i32 {
+        seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+        i32::try_from(seed % span - span / 2).unwrap()
+    };
+    let mut checked = 0;
+    for _ in 0..4000 {
+        let [ax, ay, bx, by, cx, cy] = [(); 6].map(|()| next(2000));
+        let radius = next(800).abs() + 1;
+        let (start, finish, centre) = (
+            (i64::from(ax), i64::from(ay)),
+            (i64::from(bx), i64::from(by)),
+            (i64::from(cx), i64::from(cy)),
+        );
+        let [ax, ay, bx, by, cx, cy] = [ax, ay, bx, by, cx, cy].map(f64::from);
+        let (dx, dy) = (bx - ax, by - ay);
+        let length = dx * dx + dy * dy;
+        let along = if length == 0.0 {
+            0.0
+        } else {
+            (((cx - ax) * dx + (cy - ay) * dy) / length).clamp(0.0, 1.0)
+        };
+        let gap = ((ax + along * dx - cx).powi(2) + (ay + along * dy - cy).powi(2)).sqrt();
+        if (gap - f64::from(radius)).abs() < 1.0 {
+            continue;
+        }
+        assert_eq!(
+            crosses(start, finish, centre, i64::from(radius)),
+            gap < f64::from(radius),
+            "{start:?} {finish:?} {centre:?} {radius}"
+        );
+        checked += 1;
+    }
+    assert!(checked > 3000);
+}
+
+#[test]
+fn a_trip_keeps_its_time_and_the_next_leg_starts_from_it() {
+    let (mut world, settings) = sample();
+    let route = open(&mut world, &settings, 1, 3, Good::Promethium);
+    play(
+        &mut world,
+        &settings,
+        0,
+        TradeCommand::Insure {
+            player: LEA,
+            route,
+            active: true,
+        },
+    )
+    .unwrap();
+    let terms = Terms::new(&settings, GameMs(0));
+    assert_eq!(
+        super::routes::premium(&world, &terms, &world.trade.routes[&route], 4000),
+        4032,
+        "70 % of 4800 Adamant, times 1.2"
+    );
+    let way = 1200 * settings.value(Param::TradeTravelMsPerUnit, GameMs(0));
+    world.advance(&settings, GameMs(way));
+    let found = &world.trade.routes[&route];
+    let trip = found.last.clone().unwrap();
+    assert_eq!(trip.arrived, GameMs(way));
+    assert!(trip.payout > 0);
+    assert_eq!(
+        found.stage,
+        Leg::Inbound {
+            returns: GameMs(2 * way),
+            proceeds: trip.earned + trip.payout
+        }
+    );
+    world.advance(&settings, GameMs(2 * way));
+    assert!(matches!(
+        world.trade.routes[&route].stage,
+        Leg::Outbound { arrives, .. } if arrives == GameMs(3 * way)
+    ));
+}
+
+#[test]
+fn an_area_that_takes_nothing_is_named_nowhere() {
+    let (mut world, settings) = sample();
+    world.trade.areas.get_mut(&1).unwrap().pressure = 0;
+    let route = open(&mut world, &settings, 1, 3, Good::Promethium);
+    let way = 1200 * settings.value(Param::TradeTravelMsPerUnit, GameMs(0));
+    world.advance(&settings, GameMs(way));
+    let trip = world.trade.routes[&route].last.clone().unwrap();
+    assert_eq!((trip.lost, trip.area), (0, None));
+}
+
+#[test]
+fn a_flight_needs_its_freighters_and_turns_where_it_stood() {
+    let (mut world, settings) = sample();
+    let send = |world: &mut World, moment| {
+        play(
+            world,
+            &settings,
+            moment,
+            TradeCommand::Ship {
+                player: LEA,
+                from: place(1),
+                destination: place(2),
+                good: Good::Tools,
+                amount: 3000,
+            },
+        )
+    };
+    freighters(&mut world, LEA, 1);
+    assert!(matches!(
+        send(&mut world, 1000),
+        Err(Refusal::FewFreighters { needed: 2, free: 1 })
+    ));
+    freighters(&mut world, LEA, 2);
+    send(&mut world, 1000).unwrap();
+    let id = *world.trade.flights.keys().next().unwrap();
+    play(
+        &mut world,
+        &settings,
+        5000,
+        TradeCommand::Recall {
+            player: LEA,
+            flight: id,
+        },
+    )
+    .unwrap();
+    assert_eq!(world.trade.flights[&id].arrives, GameMs(9000));
+    // on the map: out half the way, then back
+    let (mut world, settings) = sample();
+    let way = 600 * settings.value(Param::TradeTravelMsPerUnit, GameMs(0));
+    let start = HOUR;
+    send(&mut world, start).unwrap();
+    let id = *world.trade.flights.keys().next().unwrap();
+    let flight_x = |world: &World, moment: i64| {
+        super::marks::marks(world, &settings, GameMs(moment), Some(LEA))
+            .into_iter()
+            .find(|object| object.path.starts_with("flight-"))
+            .unwrap()
+            .pos_x
+    };
+    assert_eq!(flight_x(&world, start + way / 4), 150, "a quarter out");
+    play(
+        &mut world,
+        &settings,
+        start + way / 2,
+        TradeCommand::Recall {
+            player: LEA,
+            flight: id,
+        },
+    )
+    .unwrap();
+    assert_eq!(flight_x(&world, start + way / 2), 300, "where it turned");
+    assert_eq!(flight_x(&world, start + way * 3 / 4), 150, "half way home");
+}
+
+fn supply_flights(world: &World) -> Vec<(Place, Good, i64)> {
+    world
+        .trade
+        .flights
+        .values()
+        .filter(|flight| flight.errand == Errand::Supply)
+        .map(|flight| (flight.destination, flight.good, flight.amount))
+        .collect()
+}
+
+fn needs_promethium(world: &mut World, settings: &Settings) {
+    set_stock(world, 1, Good::Promethium, 21_000);
+    set_stock(world, 2, Good::Promethium, 1000);
+    play(
+        world,
+        settings,
+        0,
+        TradeCommand::SetMinimum {
+            player: LEA,
+            good: Good::Promethium,
+            amount: 20_000,
+        },
+    )
+    .unwrap();
+}
+
+fn flight(errand: Errand, destination: Place, good: Good) -> Flight {
+    Flight {
+        owner: LEA,
+        errand,
+        from: place(1),
+        destination,
+        good,
+        amount: 1,
+        freighters: 0,
+        departed: GameMs(0),
+        arrives: GameMs(HOUR * 1000),
+        recalled: false,
+        abandoned: None,
+    }
+}
+
+#[test]
+fn the_supply_sends_only_the_surplus_and_only_once() {
+    let (mut world, settings) = sample();
+    needs_promethium(&mut world, &settings);
+    super::routes::supply(&mut world, &Terms::new(&settings, GameMs(0)));
+    assert_eq!(
+        supply_flights(&world),
+        vec![(place(2), Good::Promethium, 1000)],
+        "the surplus"
+    );
+    super::routes::supply(&mut world, &Terms::new(&settings, GameMs(0)));
+    assert_eq!(supply_flights(&world).len(), 1, "one is underway");
+    for other in [
+        flight(Errand::Shipment, place(2), Good::Promethium),
+        flight(Errand::Supply, place(1), Good::Promethium),
+        flight(Errand::Supply, place(2), Good::Tools),
+    ] {
+        let (mut world, settings) = sample();
+        needs_promethium(&mut world, &settings);
+        world.trade.flights.insert(99, other.clone());
+        super::routes::supply(&mut world, &Terms::new(&settings, GameMs(0)));
+        assert!(
+            supply_flights(&world).contains(&(place(2), Good::Promethium, 1000)),
+            "{other:?} is no supply of Promethium to Kestrel"
+        );
+    }
+}
+
+#[test]
+fn the_supply_stays_in_its_galaxy() {
+    let (mut world, settings) = sample();
+    let foreign = Place {
+        galaxy: 2,
+        system: 1,
+        position: 1,
+    };
+    let planet = world.universe.planets.get_mut(&foreign).unwrap();
+    planet.owner = Some(LEA);
+    planet.stock.insert(Good::Promethium, 30_000);
+    needs_promethium(&mut world, &settings);
+    super::routes::supply(&mut world, &Terms::new(&settings, GameMs(0)));
+    let flights: Vec<Place> = world.trade.flights.values().map(|flight| flight.from).collect();
+    assert_eq!(flights, vec![place(1)], "the smaller surplus at home, not the far one");
+}
+
+#[test]
+fn the_supply_sends_no_second_flight_while_one_is_underway() {
+    let (mut world, settings) = sample();
+    needs_promethium(&mut world, &settings);
+    set_stock(&mut world, 1, Good::Promethium, 40_000);
+    set_stock(&mut world, 2, Good::Promethium, 15_000);
+    let terms = Terms::new(&settings, GameMs(0));
+    super::routes::supply(&mut world, &terms);
+    assert_eq!(supply_flights(&world), vec![(place(2), Good::Promethium, 5000)]);
+    super::routes::supply(&mut world, &terms);
+    assert_eq!(supply_flights(&world).len(), 1);
+}
+
+#[test]
+fn the_expected_adamant_per_day_counts_sale_loss_and_way() {
+    let (mut world, settings) = sample();
+    let terms = Terms::new(&settings, GameMs(0));
+    let foreign = open(&mut world, &settings, 1, 3, Good::Promethium);
+    let own = open(&mut world, &settings, 1, 2, Good::Promethium);
+    let per_day = |id| expected_per_day(&world, &terms, &world.trade.routes[&id], 4000);
+    // 1200 arrive and sell for 1224 net; a trip there and back takes 4 h
+    assert_eq!(per_day(foreign), 1224 * 6);
+    // 1200 arrive at the own world, worth 1440; there and back 2 h
+    assert_eq!(per_day(own), 1440 * 12);
+}
+
+#[test]
+fn the_marks_have_their_names_and_ids() {
+    use super::marks::{flow_path, id_of};
+    assert_eq!(id_of("piraten-3", "piraten-"), Some(3));
+    assert_eq!(id_of("strom-3", "piraten-"), None);
+    assert_eq!(flow_path(4), "strom-4");
+}
+
+#[test]
+fn the_areas_are_drawn_from_the_seed_in_the_range_of_pressure() {
+    use crate::rng::Rng;
+    let settings = Settings::defaults();
+    let terms = Terms::new(&settings, GameMs(0));
+    let (world, _) = sample();
+    let mut trade = Trade::default();
+    trade.draw_areas(&terms, &world.universe.systems);
+    let value = |param| settings.value(param, GameMs(0));
+    let (lowest, highest) = (
+        value(Param::TradePiratePressureMin),
+        value(Param::TradePiratePressureMax),
+    );
+    let mut random = Rng::new(u64::try_from(value(Param::UniverseSeed)).unwrap() + 1);
+    let per_galaxy = value(Param::TradePirateAreasPerGalaxy);
+    let mut expected = Vec::new();
+    for count in [4, 1] {
+        for _ in 0..per_galaxy {
+            let _centre = random.below(count);
+            let spread = u64::try_from(highest - lowest + 1).unwrap();
+            expected.push(lowest + i64::try_from(random.below(spread)).unwrap());
+        }
+    }
+    let drawn: Vec<i64> = trade.areas.values().map(|area| area.pressure).collect();
+    assert_eq!(drawn, expected);
+}

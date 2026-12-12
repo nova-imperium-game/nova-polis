@@ -15,11 +15,9 @@ pub fn kurs(world: &World, terms: &Terms<'_>, good: Good) -> i64 {
     };
     let drift =
         hours_between(stored.moved, terms.moment()).saturating_mul(terms.value(Param::TradeKursRecoveryPerHour));
-    if stored.permille > PER_MILLE {
-        (stored.permille - drift).max(PER_MILLE)
-    } else {
-        (stored.permille + drift).min(PER_MILLE)
-    }
+    // back toward the base by the drift, never past it
+    let offset = stored.permille - PER_MILLE;
+    PER_MILLE + offset.signum() * (offset.abs() - drift).max(0)
 }
 
 /// What the Hanse gives for `amount` of `give` in `take`, after the fee.

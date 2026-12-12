@@ -272,10 +272,10 @@ fn arrive(world: &mut World, terms: &Terms<'_>, route: &Route, arrived: GameMs, 
     let (danger, area) = route_risk(world, terms, route);
     let lost = scaled(cargo, danger);
     let delivered = cargo - lost;
-    if lost > 0
-        && let Some(patron) = area
-            .and_then(|id| world.trade.areas.get(&id))
-            .and_then(|found| found.patron)
+    // the patron's share of the loot (nothing when nothing was lost)
+    if let Some(patron) = area
+        .and_then(|id| world.trade.areas.get(&id))
+        .and_then(|found| found.patron)
         && let Some(capital) = world.players.get(&patron).and_then(|seat| seat.capital)
     {
         let booty = scaled(lost, terms.value(Param::TradePatronSharePermille));
@@ -416,12 +416,7 @@ pub fn supply(world: &mut World, terms: &Terms<'_>) {
         .realms
         .iter()
         .map(|(player, ledger)| {
-            let wanted = ledger
-                .minimum
-                .iter()
-                .filter(|(_, amount)| **amount > 0)
-                .map(|(good, amount)| (*good, *amount))
-                .collect();
+            let wanted = ledger.minimum.iter().map(|(good, amount)| (*good, *amount)).collect();
             (*player, wanted)
         })
         .collect();
@@ -451,16 +446,14 @@ pub fn supply(world: &mut World, terms: &Terms<'_>) {
                             .map_or(0, |planet| planet.stock_of(good));
                         (*other, current - minimum)
                     })
-                    .filter(|(_, surplus)| *surplus > 0)
                     .max_by_key(|(other, surplus)| (*surplus, std::cmp::Reverse(*other)));
                 let Some((from, surplus)) = source else {
                     continue;
                 };
                 let room = world.trade.free_freighters(player).saturating_mul(capacity);
+                // nothing to send (no surplus, no room) is refused by ship
                 let amount = (minimum - stock).min(surplus).min(room);
-                if amount > 0 {
-                    let _sent = ship(world, terms, player, Errand::Supply, (from, *place), good, amount);
-                }
+                let _sent = ship(world, terms, player, Errand::Supply, (from, *place), good, amount);
             }
         }
     }

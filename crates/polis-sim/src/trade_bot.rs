@@ -93,4 +93,111 @@ mod tests {
         assert!(decide(&world, &settings, GameMs(0), PlayerId(9), System::Trade, &mut random).is_none());
         assert!(decide(&world, &settings, GameMs(0), PlayerId(1), System::Fleets, &mut random).is_none());
     }
+
+    fn four() -> (World, Settings) {
+        let settings = Settings::defaults();
+        let mut world = World::default();
+        for name in ["Eins", "Zwei", "Drei", "Vier"] {
+            world
+                .apply(&settings, GameMs(0), &Command::Join { name: name.to_owned() })
+                .unwrap();
+        }
+        (world, settings)
+    }
+
+    #[test]
+    fn the_market_is_the_nearest_world_of_another_realm() {
+        let (world, settings) = four();
+        let home = world.players[&PlayerId(1)].capital.unwrap();
+        let Some(Command::Trade(TradeCommand::OpenRoute {
+            target: Target::World(market),
+            ..
+        })) = decide(
+            &world,
+            &settings,
+            GameMs(0),
+            PlayerId(1),
+            System::Trade,
+            &mut Rng::new(1),
+        )
+        else {
+            panic!("a route");
+        };
+        let owner = world.universe.planets[&market].owner;
+        assert!(owner.is_some_and(|other| other != PlayerId(1)), "{owner:?}");
+        assert_eq!(market.galaxy, home.galaxy);
+        let nearest = world
+            .universe
+            .planets
+            .iter()
+            .filter(|(place, planet)| {
+                place.galaxy == home.galaxy && planet.owner.is_some_and(|other| other != PlayerId(1))
+            })
+            .map(|(place, _)| distance(&world, home.system_ref(), place.system_ref()).unwrap())
+            .min()
+            .unwrap();
+        assert_eq!(distance(&world, home.system_ref(), market.system_ref()), Some(nearest));
+        assert!(matches!(
+            decide(
+                &world,
+                &settings,
+                GameMs(0),
+                PlayerId(1),
+                System::Pirates,
+                &mut Rng::new(1)
+            ),
+            Some(Command::Trade(TradeCommand::BuildFreighter { .. }))
+        ));
+    }
+
+    #[test]
+    fn a_coin_of_the_seed_picks_between_exchange_insurance_and_escort() {
+        let (mut world, settings) = four();
+        let first = decide(
+            &world,
+            &settings,
+            GameMs(0),
+            PlayerId(1),
+            System::Trade,
+            &mut Rng::new(1),
+        )
+        .unwrap();
+        world.apply(&settings, GameMs(0), &first).unwrap();
+        let mut seen = [false; 4];
+        for seed in 0..32 {
+            let mut probe = Rng::new(seed);
+            let heads = probe.next_u64() & 1 == 0;
+            let active = probe.next_u64() & 1 == 0;
+            let trade = decide(
+                &world,
+                &settings,
+                GameMs(0),
+                PlayerId(1),
+                System::Trade,
+                &mut Rng::new(seed),
+            );
+            match trade {
+                Some(Command::Trade(TradeCommand::Exchange { .. })) => assert!(heads, "seed {seed}"),
+                Some(Command::Trade(TradeCommand::Insure { active: insured, .. })) => {
+                    assert!(!heads, "seed {seed}");
+                    assert_eq!(insured, active, "seed {seed}");
+                }
+                other => panic!("{other:?}"),
+            }
+            seen[usize::from(heads)] = true;
+            let Some(Command::Trade(TradeCommand::Escort { active: escorted, .. })) = decide(
+                &world,
+                &settings,
+                GameMs(0),
+                PlayerId(1),
+                System::Pirates,
+                &mut Rng::new(seed),
+            ) else {
+                panic!("an escort");
+            };
+            assert_eq!(escorted, heads, "seed {seed}");
+            seen[usize::from(active) + 2] = true;
+        }
+        assert_eq!(seen, [true; 4]);
+    }
 }
