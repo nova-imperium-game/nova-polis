@@ -13,6 +13,8 @@ okf_version: "0.2"
 * [Every number in the admin panel](/architecture/config.md) - the registry of all numbers, live changes from now on, audit with before and after, no magic numbers
 * [Round end, Runden-Rewind and game time](/architecture/round-and-clock.md) - what is taken over from nova-imperium
 * [The first vertical slice](/architecture/first-slice.md) - game clock, home world with ore per tick, building a mine, numbers live, the log, Postgres and the websocket push
+* [The shell of the game](/architecture/shell.md) - menu, windows, the band „Braucht dich“, the handles data-n/data-a and the registers every system adds one line to
+* [Building the whole V3 study](/architecture/build-plan.md) - which system builds which scenarios, in which phase and thread
 * [Realtime](/architecture/realtime.md) - Sockudo as the websocket server of production, checked and wired; Reverb for local development
 * [Tests first](/architecture/testing.md) - e2e tests and simulation written red, the red list, the study scenarios as acceptance tests, the KPIs
 * [Code checks of the game](/ops/code-checks.md) - clippy, mutation tests, coverage floor, cargo-deny, ratchets, architecture tests
