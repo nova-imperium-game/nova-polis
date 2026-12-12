@@ -45,7 +45,7 @@ const PLACES: [string, string][] = [
   ['.menu', '[data-menu-panel]'],
   ['#hz', '[data-n="open"][data-a="astro"]'],
 ];
-const ACTION_ONLY = /^(\[data-[na][\^]?=(?:"[^"]*"|[^\]]*)\])+$/;
+const ACTION_ONLY = /^(?:\[data-[na]\^?=(?:"[^"]*"|[^\]"]*)\])+$/;
 const MAP_STEPS = ['xy', 'hit', 'sys', 'ring', 'pt', 'n'];
 
 /** The handle of the game for a place of the study, or null. */
