@@ -10,7 +10,7 @@ use polis_core::{Command, PlayerId, World};
 
 /// One of `options`, drawn with `random`.
 fn draw<T: Clone>(random: &mut Rng, options: &[T]) -> Option<T> {
-    let count = u64::try_from(options.len()).ok().filter(|count| *count > 0)?;
+    let count = u64::try_from(options.len()).ok()?;
     let index = usize::try_from(random.below(count)).ok()?;
     options.get(index).cloned()
 }
@@ -167,7 +167,31 @@ mod tests {
         };
         assert_eq!((player, from), (lea, home));
         assert_eq!(target.galaxy, home.galaxy);
+        assert_ne!(target, home);
         assert_eq!(Some(target), unlinked(&world, home));
+        let star = world.universe.systems[&home];
+        let nearest = world
+            .universe
+            .systems
+            .iter()
+            .filter(|(system, _)| system.galaxy == home.galaxy && **system != home)
+            .map(|(_, other)| polis_core::gates::drift::length(other.east - star.east, other.south - star.south))
+            .min()
+            .unwrap();
+        let there = world.universe.systems[&target];
+        assert_eq!(
+            polis_core::gates::drift::length(there.east - star.east, there.south - star.south),
+            nearest
+        );
+        let mut linked = world.clone();
+        let id = linked.gates.next_id();
+        linked.gates.gates.insert(
+            id,
+            Gate::new(home, target, polis_core::gates::Span::Inner, 1, GameMs(0)),
+        );
+        let next = unlinked(&linked, home).unwrap();
+        assert_ne!(next, target, "a linked system is skipped");
+        assert_ne!(next, home);
     }
 
     #[test]
@@ -217,6 +241,16 @@ mod tests {
         }
         seen.sort_unstable();
         assert_eq!(seen, vec!["commission", "help", "jump", "take"]);
+        for side in &mut world.gates.gates.get_mut(&id).unwrap().sides {
+            side.condition = polis_core::gates::milli(80);
+        }
+        for _ in 0..60 {
+            let order = gates_order(&world, &settings, GameMs(0), lea, &mut random);
+            assert!(
+                !matches!(order, Some(Command::Gates(GateOrder::Help { .. }))),
+                "no help at the line"
+            );
+        }
     }
 
     #[test]

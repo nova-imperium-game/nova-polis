@@ -2042,6 +2042,10 @@ pub(crate) mod tests {
         assert_eq!(slanted(sys(2, 2)), Some(200), "beside the slanted line");
         assert_eq!(slanted(sys(2, 3)), Some(424), "beyond its end");
         assert_eq!(slanted(sys(2, 4)), Some(500), "before its start");
+        assert_eq!(
+            drift::distance(&universe, &Settings::defaults(), GameMs(0), sys(1, 1), sys(2, 1)),
+            Some(1000)
+        );
         let line = |system| drift::from_line(&universe, system, sys(1, 1), sys(1, 2));
         assert_eq!(line(sys(1, 3)), Some(300));
         assert_eq!(line(sys(1, 4)), Some(500));

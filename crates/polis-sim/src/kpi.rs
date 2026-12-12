@@ -479,6 +479,12 @@ mod tests {
             richtquarz_concentration(&limits, std::slice::from_ref(&round)),
             Ok((false, "längste Vorherrschaft 3 Tage (B)".to_owned()))
         );
+        let level = quartz_round(&[&[("A", 400)], &[("A", 400)], &[("A", 400)], &[("A", 401)]]);
+        assert_eq!(
+            richtquarz_concentration(&limits, &[level]),
+            Ok((true, "längste Vorherrschaft 1 Tage (A)".to_owned())),
+            "exactly the share is not above it"
+        );
         let short = quartz_round(&[&[("A", 900)], &[("A", 900)], &[("B", 900)]]);
         assert_eq!(
             richtquarz_concentration(&limits, &[short]),
@@ -524,6 +530,8 @@ mod tests {
             ))
         );
         assert_eq!(uprisings(&limits, &rounds(&[0, 0])).map(|outcome| outcome.0), Ok(false));
+        let two = spec(&[("per_round_min", 2), ("per_round_max", 3), ("zero_rounds_max", 100)]);
+        assert_eq!(uprisings(&two, &rounds(&[1, 1])).map(|outcome| outcome.0), Ok(false));
         assert_eq!(
             uprisings(&spec(&[]), &rounds(&[1])),
             Err(KpiError::MissingLimit("per_round_min".to_owned()))
