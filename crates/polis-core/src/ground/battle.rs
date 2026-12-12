@@ -865,7 +865,11 @@ mod tests {
         assert_eq!(volley(Infantry, Infantry, 1), [0], "no melee in the first round");
         let attacker = side(vec![unit(Marksmen)], Tactic::Flank);
         let defender = side(vec![custom(Infantry, Weapon::Standard, Gear::Smoke)], Tactic::Flank);
-        assert_eq!(fresh(&attacker, &defender, Terrain::Plain).volley(0, 1), [15], "smoke covers against fire");
+        assert_eq!(
+            fresh(&attacker, &defender, Terrain::Plain).volley(0, 1),
+            [15],
+            "smoke covers against fire"
+        );
     }
 
     #[test]
