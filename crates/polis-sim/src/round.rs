@@ -236,8 +236,11 @@ mod tests {
                 deceived: false,
             },
             spied(Some(watched)),
+            spied(Some(watched)),
             spied(Some(open)),
             spied(None),
+            stolen(watched),
+            stolen(watched),
             stolen(watched),
             stolen(open),
             Finding::Lost {
@@ -264,14 +267,14 @@ mod tests {
         count_intel(&world, &mut record, &mut seen);
         assert_eq!(
             (record.intel_caught, record.intel_through_guard),
-            (1, 2),
+            (1, 5),
             "the first was seen"
         );
-        assert_eq!(seen, 8);
+        assert_eq!(seen, 11);
         count_intel(&world, &mut record, &mut seen);
         assert_eq!(
             (record.intel_caught, record.intel_through_guard),
-            (1, 2),
+            (1, 5),
             "nothing twice"
         );
         let mut fresh = RoundLog::default();

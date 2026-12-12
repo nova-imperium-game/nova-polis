@@ -460,17 +460,18 @@ impl Intel {
         });
         let kept = usize::try_from(settings.value(Param::IntelReportsKept, taken).max(1)).unwrap_or(usize::MAX);
         let count = self.reports.iter().filter(|report| report.owner == owner).count();
-        if count > kept {
-            let mut surplus = count - kept;
-            self.reports.retain(|report| {
-                if surplus > 0 && report.owner == owner {
-                    surplus -= 1;
-                    false
-                } else {
-                    true
-                }
-            });
+        let mut surplus = count.saturating_sub(kept);
+        if surplus == 0 {
+            return;
         }
+        self.reports.retain(|report| {
+            if surplus > 0 && report.owner == owner {
+                surplus -= 1;
+                false
+            } else {
+                true
+            }
+        });
     }
 
     /// The next moment something of scouting is due: a probe or the signal.
@@ -893,6 +894,10 @@ mod tests {
         };
         assert!(settled.contains(&(foe, KALT)));
         assert_eq!(sight(&later, KALT, system, GameMs(0)), Sight::Full);
+        assert_eq!(
+            later.intel.traces.appeared, None,
+            "a probe does not bring the signal early"
+        );
     }
 
     #[test]
@@ -1175,6 +1180,11 @@ mod tests {
         play(&mut world, &settings, arrives.0, share("sonde")).unwrap();
         assert_eq!(world.intel.traces.state(KALT, "sonde"), TraceState::Open);
         assert_eq!(world.intel.next_due(&settings, arrives), None);
+        assert_eq!(
+            world.intel.traces.appeared,
+            Some(GameMs(1000)),
+            "the signal appears once"
+        );
     }
 
     #[test]
@@ -1236,9 +1246,8 @@ mod tests {
         assert_eq!(world.intel.reports_of(LEA).count(), 2, "exactly the limit stays");
         settings.change(Param::IntelReportsKept, 1, GameMs(0), true).unwrap();
         world.intel.file(&settings, LEA, GameMs(0), lost());
-        world.intel.file(&settings, LEA, GameMs(0), lost());
         let kept: Vec<u64> = world.intel.reports_of(LEA).map(|report| report.id).collect();
-        assert_eq!(kept, vec![4]);
+        assert_eq!(kept, vec![3], "two of three go");
     }
 
     #[test]
