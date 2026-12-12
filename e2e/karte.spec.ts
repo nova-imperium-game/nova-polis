@@ -173,6 +173,9 @@ test.describe('am Handy', () => {
     request,
   }) => {
     await spielen(page, request);
+    // The band may show a first step for a new realm above the map; the
+    // finger can only tap what is on screen.
+    await karte(page).scrollIntoViewIfNeeded();
     await fliege(page, 'sys:1:5', 'galaxie');
     for (const box of await page
       .locator('[data-ziel]')

@@ -787,3 +787,222 @@ min = 20
 max = 2000
 default = 165
 live = true
+
+# Research, astronomy, megastructures and the stages of the round
+# (okf/features/research-astronomy.md). All values are [V] first guesses.
+
+[research.cost_adamant]
+label = "Adamant einer Forschung der ersten Reihe"
+system = "research"
+unit = "count"
+min = 0
+max = 1000000000
+default = 1500
+live = true
+
+[research.cost_psikristall]
+label = "Psikristall einer Forschung der ersten Reihe"
+system = "research"
+unit = "count"
+min = 0
+max = 1000000000
+default = 900
+live = true
+
+[research.cost_growth_permille]
+label = "Kosten je weiterer Reihe des Forschungsbaums (‰ der vorigen)"
+system = "research"
+unit = "permille"
+min = 1000
+max = 100000
+default = 2500
+live = true
+
+[research.duration_ms]
+label = "Dauer einer Forschung der ersten Reihe (ms Spielzeit)"
+system = "research"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 1200000
+live = true
+
+[research.duration_growth_permille]
+label = "Dauer je weiterer Reihe des Forschungsbaums (‰ der vorigen)"
+system = "research"
+unit = "permille"
+min = 1000
+max = 100000
+default = 2500
+live = true
+
+[research.energetics_permille]
+label = "Machina-Energetik: mehr Energie der Sonnenkathedralen (‰)"
+system = "research"
+unit = "permille"
+min = 0
+max = 10000
+default = 100
+live = true
+
+[astronomy.cost_adamant]
+label = "Adamant von Astronomie 1"
+system = "astronomy"
+unit = "count"
+min = 0
+max = 1000000000
+default = 2000
+live = true
+
+[astronomy.cost_psikristall]
+label = "Psikristall von Astronomie 1"
+system = "astronomy"
+unit = "count"
+min = 0
+max = 1000000000
+default = 1000
+live = true
+
+[astronomy.cost_growth_permille]
+label = "Kosten je weiterer Stufe der Astronomie (‰ der vorigen)"
+system = "astronomy"
+unit = "permille"
+min = 1000
+max = 100000
+default = 7000
+live = true
+
+[astronomy.duration_ms]
+label = "Dauer von Astronomie 1 (ms Spielzeit)"
+system = "astronomy"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 1200000
+live = true
+
+[astronomy.duration_growth_permille]
+label = "Dauer je weiterer Stufe der Astronomie (‰ der vorigen)"
+system = "astronomy"
+unit = "permille"
+min = 1000
+max = 100000
+default = 6000
+live = true
+
+[astronomy.radius_neighbourhood]
+label = "Astronomie 1 „Nachbarschaft“: Sicht um die Heimat (Karteneinheiten)"
+system = "astronomy"
+unit = "map"
+min = 0
+max = 1000000
+default = 2500
+live = true
+
+[astronomy.radius_sector]
+label = "Astronomie 2 „Sektor“: Sicht um die Heimat (Karteneinheiten)"
+system = "astronomy"
+unit = "map"
+min = 0
+max = 1000000
+default = 5000
+live = true
+
+[dyson.levels]
+label = "Stufen eines Dyson-Schwarms bis zur geschlossenen Sphäre"
+system = "dyson"
+unit = "count"
+min = 1
+max = 20
+default = 5
+live = false
+
+[dyson.energy_permille]
+label = "Dyson-Schwarm: mehr Energie je Stufe für die Empfänger (‰)"
+system = "dyson"
+unit = "permille"
+min = 0
+max = 10000
+default = 200
+live = true
+
+[dyson.shadow_permille]
+label = "Dyson-Schwarm: weniger Solarenergie je Stufe im Schatten (‰)"
+system = "dyson"
+unit = "permille"
+min = 0
+max = 1000
+default = 80
+live = true
+
+[dyson.cost_adamant]
+label = "Adamant je Stufe des Dyson-Schwarms (mal die Stufe)"
+system = "dyson"
+unit = "count"
+min = 0
+max = 1000000000
+default = 400000
+live = true
+
+[dyson.cost_psikristall]
+label = "Psikristall je Stufe des Dyson-Schwarms (mal die Stufe)"
+system = "dyson"
+unit = "count"
+min = 0
+max = 1000000000
+default = 150000
+live = true
+
+[dyson.duration_ms]
+label = "Bauzeit je Stufe des Dyson-Schwarms (mal die Stufe, ms Spielzeit)"
+system = "dyson"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 259200000
+live = true
+
+[astrophage.onset_ms]
+label = "Astrophagen befallen die erste Sonne ab (ms Spielzeit seit Rundenstart)"
+system = "astrophage"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 2073600000
+live = true
+
+[astrophage.energy_loss_permille]
+label = "Astrophagen: weniger Solarenergie im befallenen System (‰)"
+system = "astrophage"
+unit = "permille"
+min = 0
+max = 1000
+default = 150
+live = true
+
+[stardate.ms_per_tenth]
+label = "Sternzeit: ms Spielzeit je Zehntel (ein Zehntel sind hundert Jahre)"
+system = "stardate"
+unit = "ms"
+min = 1
+max = 86400000
+default = 259200
+live = false
+
+[stage.sector_worlds]
+label = "Stadium „Sektoren“ ab so vielen eigenen Welten"
+system = "stage"
+unit = "count"
+min = 1
+max = 10000
+default = 8
+live = true
+
+[round.ruleset]
+label = "Regelsatz der Runde (0 Klassisch, 1 Modern)"
+system = "round"
+unit = "count"
+min = 0
+max = 1
+default = 0
+live = false

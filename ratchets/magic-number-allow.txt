@@ -12,3 +12,4 @@ server/src/routes/web.rs 404  # HTTP status
 crates/polis-core/src/universe/mod.rs 1000  # ‰, a unit
 crates/polis-core/src/universe/mod.rs 3  # letters of a world handle, fixed by the study's keys (aur, kes, nox)
 server/src/game/windows/universe.rs 3  # digits per group in German numbers (1.960)
+server/src/game/windows/research.rs 10  # ‰ per %, a unit
