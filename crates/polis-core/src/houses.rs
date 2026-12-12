@@ -822,10 +822,10 @@ pub struct Side {
 /// The mood of a world as the houses read it.
 ///
 /// The mood belongs to the politics of the game (B4, `politics::mood`). Until
-/// it is in, every world counts as just loyal (`houses.mood_loyal`).
+/// it is in, every world has the same mood (`houses.mood_start`).
 #[must_use]
 pub fn mood(_world: &World, settings: &Settings, moment: GameMs, _place: Place) -> i64 {
-    settings.value(Param::HousesMoodLoyal, moment)
+    settings.value(Param::HousesMoodStart, moment)
 }
 
 /// The house that would back a rival heir: met, with a claim, not allied, the
@@ -851,6 +851,19 @@ fn capital(world: &World, player: PlayerId) -> Option<Place> {
 /// Where each non-capital world of `player` would stand if the ruler died now.
 #[must_use]
 pub fn sides(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> Vec<Side> {
+    sides_by(world, settings, moment, player, &|place| {
+        mood(world, settings, moment, place)
+    })
+}
+
+/// [`sides`] with the mood of each world from `feel`.
+fn sides_by(
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    feel: &dyn Fn(Place) -> i64,
+) -> Vec<Side> {
     let Some(realm) = world.houses.realms.get(&player) else {
         return Vec::new();
     };
@@ -862,7 +875,7 @@ pub fn sides(world: &World, settings: &Settings, moment: GameMs, player: PlayerI
         .into_iter()
         .filter(|place| Some(*place) != home && !realm.has_lost(*place))
         .map(|place| {
-            let feeling = mood(world, settings, moment, place);
+            let feeling = feel(place);
             let falls = feeling < loyal;
             let follows = rival.filter(|house| {
                 falls
@@ -881,6 +894,19 @@ pub fn sides(world: &World, settings: &Settings, moment: GameMs, player: PlayerI
 /// The danger of a succession dispute in the realm of `player` at `moment`.
 #[must_use]
 pub fn danger(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> Danger {
+    danger_by(world, settings, moment, player, &|place| {
+        mood(world, settings, moment, place)
+    })
+}
+
+/// [`danger`] with the mood of each world from `feel`.
+fn danger_by(
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    feel: &dyn Fn(Place) -> i64,
+) -> Danger {
     let value = |param| settings.value(param, moment);
     let Some(realm) = world.houses.realms.get(&player) else {
         return Danger {
@@ -895,7 +921,7 @@ pub fn danger(world: &World, settings: &Settings, moment: GameMs, player: Player
         total += value(Param::HousesDangerOpen);
         reasons.push("Die Thronfolge ist offen".to_owned());
     }
-    let murmuring: Vec<String> = sides(world, settings, moment, player)
+    let murmuring: Vec<String> = sides_by(world, settings, moment, player, feel)
         .iter()
         .filter(|side| side.falls)
         .map(|side| world_name(world, side.place))
@@ -1191,9 +1217,8 @@ fn reign(
             happened.push(house_event(end, HouseEvent::RegencyEnded { player: seat }));
         }
         let dies = realm.death(settings);
-        if let Some(end) = realm.regency_until
-            && end > until
-        {
+        if let Some(end) = realm.regency_until {
+            // still running: it ends later, or only with the ruler
             *next = (*next).min(end);
         }
         if dies > until {
@@ -1388,7 +1413,7 @@ fn make_deal(
             }
         }
     }
-    if gain > 0
+    if gain != 0
         && let Some(planet) = capital(world, player).and_then(|place| world.universe.planets.get_mut(&place))
     {
         let stock = planet.stock.entry(Good::Adamant).or_default();
@@ -1771,6 +1796,352 @@ mod tests {
     }
 
     #[test]
+    fn texts_of_houses_deals_and_candidates() {
+        let houses: Vec<String> = HouseId::ALL
+            .iter()
+            .map(|house| {
+                format!(
+                    "{}|{}|{}|{}|{}",
+                    house.name(),
+                    house.leader(),
+                    house.description(),
+                    house.wish(),
+                    house.claims()
+                )
+            })
+            .collect();
+        assert_eq!(
+            houses[0],
+            "Haus Veyr|Matriarchin Odalys Veyr|Ein altes Handelshaus. Es hält die Tore seines Systems und lebt vom Zoll.|Zollfreiheit für ihre Frachter in deinem Raum|false"
+        );
+        assert_eq!(
+            houses.iter().map(|line| line.ends_with("true")).collect::<Vec<_>>(),
+            [false, true, false, true, false]
+        );
+        assert_eq!(Deal::Greet.label(), "Gesandte empfangen");
+        assert_eq!(
+            format!(
+                "{}|{}|{}",
+                Candidate::Daughter.role(),
+                Candidate::Daughter.gain(),
+                Candidate::Daughter.price()
+            ),
+            "Tochter · Feldherrin|Ein Feldherr: stärkere Flotten|Das Volk fürchtet sie; wer übergangen wird, merkt es sich"
+        );
+        let mut realm = Realm::founded(&Settings::defaults(), GameMs(0), PlayerId(1));
+        realm.generation = 10;
+        assert_eq!(realm.candidate_name(PlayerId(1), Candidate::Daughter), "Tamsin Vael");
+    }
+
+    #[test]
+    fn ages_count_whole_years_since_the_crowning() {
+        let settings = Settings::defaults();
+        let year = settings.value(Param::HousesYearMs, GameMs(0));
+        let mut realm = Realm::founded(&settings, GameMs(0), PlayerId(1));
+        realm.ruler.crowned = GameMs(year * 2);
+        let start = realm.ruler.crowned_years;
+        assert_eq!(realm.ruler_years(&settings, GameMs(year * 5)), start + 3);
+        assert_eq!(realm.ruler_years(&settings, GameMs(year)), start, "never younger");
+        let (world, _) = founded();
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        assert_eq!(
+            mood(&world, &settings, GameMs(0), capital),
+            settings.value(Param::HousesMoodStart, GameMs(0))
+        );
+    }
+
+    /// A realm with a capital and six more worlds, the houses met and greeted
+    /// as given: (house, stance, standing, greeted).
+    fn court(relations: &[(HouseId, Stance, i64, bool)]) -> (World, Settings, Vec<Place>) {
+        let (mut world, settings) = founded();
+        let free: Vec<Place> = world
+            .universe
+            .planets
+            .iter()
+            .filter(|(_, planet)| planet.owner.is_none())
+            .map(|(place, _)| *place)
+            .take(6)
+            .collect();
+        for place in &free {
+            world.universe.grant(*place, Some(PlayerId(1)));
+        }
+        settle(&mut world, &settings, GameMs(0));
+        let realm = world.houses.realms.get_mut(&PlayerId(1)).unwrap();
+        realm.heir = Some(Candidate::Daughter);
+        realm.seceded.insert(free[5], None);
+        for (house, stance, standing, greeted) in relations {
+            realm.houses.insert(
+                *house,
+                Relation {
+                    appeared: GameMs(0),
+                    greeted: *greeted,
+                    stance: *stance,
+                    standing: *standing,
+                    claim: None,
+                    plea: None,
+                    last_plea: GameMs(0),
+                    last_tribute: GameMs(0),
+                    council_seat: false,
+                    levied: false,
+                },
+            );
+        }
+        (world, settings, free)
+    }
+
+    #[test]
+    fn sides_follow_the_mood_and_the_claim() {
+        let (mut world, settings, free) = court(&[
+            (HouseId::Nekh, Stance::Rival, 20, true),
+            (HouseId::Askar, Stance::Vassal, 45, true),
+        ]);
+        world
+            .houses
+            .realms
+            .get_mut(&PlayerId(1))
+            .unwrap()
+            .houses
+            .get_mut(&HouseId::Nekh)
+            .unwrap()
+            .claim = Some(free[2]);
+        let loyal = settings.value(Param::HousesMoodLoyal, GameMs(0));
+        let follow = settings.value(Param::HousesMoodFollowClaimant, GameMs(0));
+        let moods = [loyal - 1, follow - 1, loyal, follow, loyal + 1, 0];
+        let feel = |place: Place| moods[free.iter().position(|other| *other == place).unwrap()];
+        let sides = sides_by(&world, &settings, GameMs(0), PlayerId(1), &feel);
+        let seen: Vec<(Place, bool, Option<HouseId>)> = sides
+            .iter()
+            .map(|side| (side.place, side.falls, side.follows))
+            .collect();
+        let mut wanted = vec![
+            (free[0], true, None),
+            (free[1], true, Some(HouseId::Nekh)),
+            (free[2], false, None),
+            (free[3], true, None),
+            (free[4], false, None),
+        ];
+        wanted.sort();
+        let mut seen = seen;
+        seen.sort();
+        assert_eq!(seen, wanted, "neither the capital nor a lost world takes a side");
+        let low = settings.value(Param::HousesDangerLowWorld, GameMs(0));
+        let claim = settings.value(Param::HousesDangerClaim, GameMs(0));
+        let peril = danger_by(&world, &settings, GameMs(0), PlayerId(1), &feel);
+        assert_eq!(peril.value, low * 3 + claim);
+        assert_eq!(peril.level, Alarm::Dispute);
+        assert!(peril.reasons[0].ends_with("murren"), "{:?}", peril.reasons);
+        assert_eq!(
+            peril.reasons[1],
+            format!("Dynastie Nekh-Amun erhebt Anspruch auf {}", world_name(&world, free[2]))
+        );
+        assert_eq!(peril.reasons.len(), 2);
+    }
+
+    #[test]
+    fn danger_counts_claims_doubts_and_murmurs() {
+        let loyal_all = |settings: &Settings| settings.value(Param::HousesMoodLoyal, GameMs(0));
+        let measure = |relations: &[(HouseId, Stance, i64, bool)], falling: usize| {
+            let (world, settings, free) = court(relations);
+            let loyal = loyal_all(&settings);
+            let feel = |place: Place| {
+                if free.iter().position(|other| *other == place).unwrap() < falling {
+                    loyal - 1
+                } else {
+                    loyal
+                }
+            };
+            danger_by(&world, &settings, GameMs(0), PlayerId(1), &feel)
+        };
+        let settings = Settings::defaults();
+        let low = settings.value(Param::HousesDangerLowWorld, GameMs(0));
+        let claim = settings.value(Param::HousesDangerClaim, GameMs(0));
+        let doubt = settings.value(Param::HousesDangerVassal, GameMs(0));
+        let calm = measure(
+            &[
+                (HouseId::Nekh, Stance::Rival, 0, false),
+                (HouseId::Askar, Stance::Vassal, 45, true),
+                (HouseId::Thal, Stance::Neutral, 10, true),
+                (HouseId::Veyr, Stance::Ally, 0, true),
+            ],
+            0,
+        );
+        assert_eq!((calm.value, calm.level, calm.reasons.len()), (0, Alarm::Calm, 0));
+        let sworn = measure(&[(HouseId::Askar, Stance::Vassal, 35, true)], 1);
+        assert_eq!((sworn.value, sworn.level), (low + claim, Alarm::Talk));
+        assert!(sworn.reasons[0].ends_with("murrt"), "{:?}", sworn.reasons);
+        assert_eq!(sworn.reasons[1], "Glutsippe Askar erhebt Anspruch auf deine Krone");
+        let doubting = measure(&[(HouseId::Askar, Stance::Vassal, 34, true)], 0);
+        assert_eq!(doubting.value, claim + doubt);
+        assert_eq!(doubting.reasons[1], "Glutsippe Askar zweifelt an seinem Eid");
+        let allied = measure(&[(HouseId::Nekh, Stance::Ally, 0, true)], 0);
+        assert_eq!(allied.value, 0);
+        let rival = measure(&[(HouseId::Nekh, Stance::Rival, 44, true)], 0);
+        assert_eq!(
+            rival.value, claim,
+            "a rival short of respect claims, a vassal oath does not apply"
+        );
+    }
+
+    #[test]
+    fn a_claim_falls_on_the_newest_world_beside_the_capital_and_envoys_come_on_time() {
+        let (mut world, settings) = founded();
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        let other = *world
+            .universe
+            .planets
+            .keys()
+            .find(|place| world.universe.planets[place].owner.is_none() && **place < capital)
+            .unwrap();
+        world.universe.grant(other, Some(PlayerId(1)));
+        let first = settings.value(Param::HousesMeetFirstMs, GameMs(0));
+        let every = settings.value(Param::HousesMeetEveryMs, GameMs(0));
+        settle(&mut world, &settings, GameMs(first + every));
+        let realm = &world.houses.realms[&PlayerId(1)];
+        assert_eq!(realm.houses[&HouseId::Askar].claim, Some(other));
+        assert_eq!(world_name(&world, other), world.universe.planets[&other].name);
+        houses(
+            &mut world,
+            &settings,
+            first + every,
+            HouseCommand::Deal {
+                player: PlayerId(1),
+                house: HouseId::Askar,
+                deal: Deal::Greet,
+            },
+        );
+        let asked = settings.value(Param::HousesPleaEveryMs, GameMs(0));
+        let events = settle(&mut world, &settings, GameMs(first + every + asked));
+        assert!(
+            events
+                .iter()
+                .any(|(_, kind)| matches!(kind, EventKind::Houses(HouseEvent::Pleaded { .. }))),
+            "{events:?}"
+        );
+    }
+
+    #[test]
+    fn a_will_passes_over_the_claiming_houses_that_were_met() {
+        let will = Settings::defaults().value(Param::HousesWillPassedLoss, GameMs(0));
+        let name = |relations: &[(HouseId, Stance, i64, bool)], candidate: Candidate| {
+            let (mut world, settings, _) = court(relations);
+            world.houses.realms.get_mut(&PlayerId(1)).unwrap().heir = None;
+            world.houses.quiet.forget();
+            world
+                .apply(
+                    &settings,
+                    GameMs(0),
+                    &Command::Houses(HouseCommand::NameHeir {
+                        player: PlayerId(1),
+                        candidate,
+                    }),
+                )
+                .unwrap();
+            let realm = &world.houses.realms[&PlayerId(1)];
+            relations
+                .iter()
+                .map(|(house, ..)| realm.houses[house].standing)
+                .collect::<Vec<_>>()
+        };
+        let met = [
+            (HouseId::Nekh, Stance::Rival, 30, true),
+            (HouseId::Askar, Stance::Vassal, 30, false),
+            (HouseId::Thal, Stance::Neutral, 30, true),
+        ];
+        assert_eq!(name(&met, Candidate::Daughter), [30 - will, 30, 30]);
+        assert_eq!(name(&met, Candidate::Council), [30, 30, 30], "the council is no will");
+        let allied = [(HouseId::Askar, Stance::Ally, 30, true)];
+        assert_eq!(name(&allied, Candidate::Nephew), [30]);
+    }
+
+    #[test]
+    fn a_minor_heir_gets_a_regency_and_discontent_splits_the_realm() {
+        let crowned = |heir_years: i64, start_mood: i64, heir: Option<Candidate>| {
+            let mut settings = Settings::defaults();
+            let start = settings.value(Param::HousesRulerYearsStart, GameMs(0));
+            let majority = settings.value(Param::HousesMajorityYears, GameMs(0));
+            for (param, value) in [
+                (Param::HousesLifespanYears, start + 1),
+                (Param::HousesNephewYears, majority + heir_years - 1),
+                (Param::HousesMoodStart, start_mood),
+            ] {
+                settings.change(param, value, GameMs(0), false).unwrap();
+            }
+            let mut world = World::default();
+            world
+                .apply(&settings, GameMs(0), &Command::Join { name: "Lea".to_owned() })
+                .unwrap();
+            let free: Vec<Place> = world
+                .universe
+                .planets
+                .iter()
+                .filter(|(_, planet)| planet.owner.is_none())
+                .map(|(place, _)| *place)
+                .take(2)
+                .collect();
+            for place in &free {
+                world.universe.grant(*place, Some(PlayerId(1)));
+            }
+            settle(&mut world, &settings, GameMs(0));
+            world.houses.realms.get_mut(&PlayerId(1)).unwrap().heir = heir;
+            world.houses.quiet.forget();
+            let year = settings.value(Param::HousesYearMs, GameMs(0));
+            settle(&mut world, &settings, GameMs(year));
+            world.houses.realms.remove(&PlayerId(1)).unwrap()
+        };
+        let loyal = Settings::defaults().value(Param::HousesMoodLoyal, GameMs(0));
+        // the ruler dies after a year; the nephew is then `majority + heir_years`
+        assert!(crowned(0, loyal, None).regency_until.is_none(), "of age at once");
+        assert!(crowned(1, loyal, None).regency_until.is_none());
+        assert!(crowned(-1, loyal, None).regency_until.is_some(), "a year short");
+        let split = crowned(1, loyal - 1, None);
+        assert_eq!(
+            split.seceded.len(),
+            2,
+            "open succession and two murmuring worlds: a dispute"
+        );
+        let calm = crowned(1, loyal - 1, Some(Candidate::Daughter));
+        assert!(calm.seceded.is_empty(), "a named heir keeps the danger low");
+    }
+
+    #[test]
+    fn regency_ends_on_time() {
+        let (mut world, settings) = founded();
+        settle(&mut world, &settings, GameMs(0));
+        world.houses.realms.get_mut(&PlayerId(1)).unwrap().regency_until = Some(GameMs(HOUR));
+        world.houses.quiet.forget();
+        assert_eq!(settle(&mut world, &settings, GameMs(0)).len(), 0);
+        let ended = settle(&mut world, &settings, GameMs(HOUR));
+        assert!(
+            matches!(ended[..], [(_, EventKind::Houses(HouseEvent::RegencyEnded { .. }))]),
+            "{ended:?}"
+        );
+    }
+
+    #[test]
+    fn a_lost_world_produces_nothing_for_the_realm() {
+        let (mut world, settings) = founded();
+        settle(&mut world, &settings, GameMs(0));
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        let later = GameMs(HOUR);
+        let produced = world.as_of(&settings, later).universe.planets[&capital].stock.clone();
+        assert_ne!(produced, world.universe.planets[&capital].stock, "the capital produces");
+        world
+            .houses
+            .realms
+            .get_mut(&PlayerId(1))
+            .unwrap()
+            .seceded
+            .insert(capital, None);
+        let before = world.universe.planets[&capital].stock.clone();
+        assert_eq!(world.as_of(&settings, later).universe.planets[&capital].stock, before);
+        let command = Command::Houses(HouseCommand::NameHeir {
+            player: PlayerId(1),
+            candidate: Candidate::Council,
+        });
+        assert_eq!(command.system(), Some(crate::system::System::Succession));
+    }
+
+    #[test]
     fn codes_read_back() {
         for house in HouseId::ALL {
             assert_eq!(HouseId::from_code(house.code()), Some(*house));
@@ -1951,6 +2322,7 @@ mod tests {
             .stock
             .insert(Good::Adamant, settings.value(Param::HousesForceAdamant, GameMs(0)));
         reunite(&mut world, Reunion::Force).unwrap();
+        assert_eq!(world.universe.planets[&capital].stock[&Good::Adamant], 0);
         assert!(world.houses.realms[&PlayerId(1)].seceded.is_empty());
         split(&mut world);
         assert!(reunite(&mut world, Reunion::Force).is_err(), "the Adamant is spent");

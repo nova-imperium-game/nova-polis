@@ -950,6 +950,15 @@ max = 100
 default = 50
 live = true
 
+[houses.mood_start]
+label = "Stimmung jeder Welt, solange die Politik sie noch nicht führt"
+system = "houses"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
 [houses.mood_follow_claimant]
 label = "Stimmung, unter der eine Welt dem Haus mit Anspruch folgt"
 system = "houses"

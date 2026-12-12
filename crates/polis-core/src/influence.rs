@@ -261,7 +261,9 @@ pub fn reach(world: &World, settings: &Settings, moment: GameMs, player: PlayerI
         .iter()
         .filter(|corridor| corridor.owner == player && !corridor.torn)
         .collect();
-    for _ in 0..=corridors.len() {
+    // every round raises some system by at least a point, below the source:
+    // the relaxation ends
+    loop {
         let mut changed = false;
         for corridor in &corridors {
             for (start, target) in [(corridor.from, corridor.until), (corridor.until, corridor.from)] {
@@ -279,7 +281,6 @@ pub fn reach(world: &World, settings: &Settings, moment: GameMs, player: PlayerI
             break;
         }
     }
-    points.retain(|_, points| *points > 0);
     points
 }
 
@@ -323,15 +324,28 @@ pub fn shares(world: &World, settings: &Settings, moment: GameMs, system: System
                 .map(|(name, share)| (Holder::Power(name.clone()), *share)),
         );
     }
-    let total: i64 = found.iter().map(|(_, share)| *share).sum();
-    if total > full {
-        for (_, share) in &mut found {
-            // rounded to the nearest whole point
-            *share = (*share * full * (1 + 1) + total) / (total * (1 + 1));
-        }
+    // scaled down to the whole when they add up to more, rounded to the
+    // nearest whole point (below the whole this keeps every share)
+    let total: i64 = found.iter().map(|(_, share)| *share).sum::<i64>().max(full).max(1);
+    for (_, share) in &mut found {
+        *share = (*share * full * (1 + 1) + total) / (total * (1 + 1));
     }
     found.sort_by(|left, right| right.1.cmp(&left.1).then(left.0.cmp(&right.0)));
     found
+}
+
+/// The level a share gives.
+fn level_of(settings: &Settings, moment: GameMs, share: i64) -> Level {
+    let value = |param| settings.value(param, moment);
+    if share >= value(Param::InfluenceControl) {
+        Level::Control
+    } else if share >= value(Param::InfluenceSay) {
+        Level::Say
+    } else if share >= value(Param::InfluencePresence) {
+        Level::Presence
+    } else {
+        Level::Nothing
+    }
 }
 
 /// The system `system` as `player` sees it.
@@ -343,15 +357,7 @@ pub fn standing(world: &World, settings: &Settings, moment: GameMs, player: Play
         .iter()
         .find(|(holder, _)| *holder == Holder::Realm(player))
         .map_or(0, |(_, share)| *share);
-    let level = if mine >= value(Param::InfluenceControl) {
-        Level::Control
-    } else if mine >= value(Param::InfluenceSay) {
-        Level::Say
-    } else if mine >= value(Param::InfluencePresence) {
-        Level::Presence
-    } else {
-        Level::Nothing
-    };
+    let level = level_of(settings, moment, mine);
     let allies = world.influence.allies.get(&player);
     let sides: BTreeSet<String> = found
         .iter()
@@ -906,6 +912,276 @@ mod tests {
             }),
         );
         assert!(again.is_err(), "no Adamant left for a relay, or no say");
+    }
+
+    #[test]
+    fn a_corridor_touches_both_ends_only() {
+        let (world, _) = study();
+        let corridor = &world.influence.corridors[0];
+        let ends = [corridor.from, corridor.until];
+        assert!(ends.iter().all(|end| corridor.touches(*end)));
+        let other = SystemRef {
+            galaxy: corridor.from.galaxy + corridor.until.galaxy + 1,
+            system: 1,
+        };
+        assert!(!corridor.touches(other));
+    }
+
+    fn act(
+        world: &mut World,
+        settings: &Settings,
+        command: &InfluenceCommand,
+    ) -> Result<Vec<InfluenceEvent>, InfluenceRefusal> {
+        apply(world, settings, GameMs(0), command)
+    }
+
+    fn rich(world: &mut World) {
+        let home = world.players[&PlayerId(1)].capital.unwrap();
+        let planet = world.universe.planets.get_mut(&home).unwrap();
+        for good in [Good::Adamant, Good::Psikristall, Good::Promethium] {
+            planet.stock.insert(good, 1_000_000);
+        }
+    }
+
+    fn home(world: &World, seat: u32) -> SystemRef {
+        world.players[&PlayerId(seat)].capital.unwrap().system_ref()
+    }
+
+    #[test]
+    fn texts_levels_and_prices() {
+        let settings = Settings::defaults();
+        assert_eq!(
+            format!("{} · {}", BeaconKind::Choir.label(), BeaconKind::Choir.benefit()),
+            "Astropathenchor · Der Einfluss fällt auf dem Sprung hierher am wenigsten."
+        );
+        assert_eq!(
+            BeaconKind::Choir.loss(&settings, GameMs(0)),
+            settings.value(Param::InfluenceLossChoir, GameMs(0))
+        );
+        assert_eq!(
+            format!("{} · {}", Level::Say.label(), Level::Say.rights()),
+            "Mitsprache · Handelsrechte und Spione, Leuchtfeuer bauen"
+        );
+        let levels: Vec<Level> = [0, 9, 10, 24, 25, 49, 50]
+            .into_iter()
+            .map(|share| level_of(&settings, GameMs(0), share))
+            .collect();
+        assert_eq!(
+            levels,
+            [
+                Level::Nothing,
+                Level::Nothing,
+                Level::Presence,
+                Level::Presence,
+                Level::Say,
+                Level::Say,
+                Level::Control
+            ]
+        );
+        assert_eq!(
+            price_text(&BeaconKind::Choir.price(&settings, GameMs(0))),
+            "60.000 Psikristall"
+        );
+        let mut free = settings.clone();
+        free.change(Param::InfluenceChoirPsikristall, 0, GameMs(0), false)
+            .unwrap();
+        assert_eq!(BeaconKind::Choir.price(&free, GameMs(0)), []);
+        assert_eq!(
+            [grouped(600_000), grouped(-1500), grouped(0)],
+            ["600.000", "-1.500", "0"]
+        );
+        let change = Change {
+            system: system("1:39"),
+            before: 55,
+            after: 60,
+            was_contested: true,
+            contested: true,
+            level: Level::Control,
+            was_level: Level::Control,
+        };
+        assert_eq!(change.text(), "1:39 von 55 auf 60 %");
+    }
+
+    #[test]
+    fn reach_walks_corridors_in_any_order_and_skips_torn_and_foreign_ones() {
+        let (mut world, settings) = study();
+        world.influence.corridors.reverse();
+        let points = reach(&world, &settings, GameMs(0), PlayerId(1));
+        assert_eq!(points[&system("1:22")], 27, "found in a second round");
+        world.influence.corridors[0].torn = true;
+        assert!(!reach(&world, &settings, GameMs(0), PlayerId(1)).contains_key(&system("1:22")));
+        world.influence.corridors[0].torn = false;
+        world.influence.corridors[0].owner = PlayerId(2);
+        assert!(!reach(&world, &settings, GameMs(0), PlayerId(1)).contains_key(&system("1:22")));
+    }
+
+    #[test]
+    fn two_realms_contest_a_system_and_keep_their_own_corridors() {
+        let (mut world, mut settings) = study();
+        for param in [Param::InfluenceLossStream, Param::InfluenceLossJump] {
+            settings.change(param, 18, GameMs(0), false).unwrap();
+        }
+        world
+            .apply(&settings, GameMs(0), &Command::Join { name: "Tom".to_owned() })
+            .unwrap();
+        let theirs = home(&world, 2);
+        let alone = shares(&world, &settings, GameMs(0), theirs);
+        assert_eq!(
+            alone,
+            [(Holder::Realm(PlayerId(2)), 100)],
+            "a capital is a source of its own"
+        );
+        let beyond = system("1:22");
+        world.influence.corridors.push(Corridor {
+            owner: PlayerId(2),
+            from: theirs,
+            until: beyond,
+            lane: Lane::Warp,
+            name: "Toms Route".to_owned(),
+            plundered: false,
+            escorted: false,
+            torn: false,
+        });
+        world.influence.corridors.push(Corridor {
+            owner: PlayerId(1),
+            from: home(&world, 1),
+            until: theirs,
+            lane: Lane::Warp,
+            name: "Leas Route".to_owned(),
+            plundered: false,
+            escorted: false,
+            torn: false,
+        });
+        world
+            .influence
+            .powers
+            .entry(theirs)
+            .or_default()
+            .insert("Leer".to_owned(), 0);
+        let seen = standing(&world, &settings, GameMs(0), PlayerId(1), theirs);
+        assert_eq!(seen.shares.len(), 2, "no empty power: {:?}", seen.shares);
+        assert!(seen.contested, "{:?}", seen.shares);
+        let mine = systems_of(&world, &settings, GameMs(0), PlayerId(1));
+        let toms = systems_of(&world, &settings, GameMs(0), PlayerId(2));
+        assert!(toms.contains(&beyond) && !toms.contains(&system("1:39")), "{toms:?}");
+        assert!(mine.contains(&theirs));
+    }
+
+    #[test]
+    fn navigators_of_the_realm_add_speed() {
+        let (mut world, settings) = study();
+        let near = system("1:39");
+        let permille = settings.value(Param::InfluenceSpeedPermilleOfShare, GameMs(0));
+        let base = 55 * permille / 100;
+        let extra = settings.value(Param::InfluenceNavigatorsSpeedPermille, GameMs(0));
+        let mut speed = |owner: u32, kind: BeaconKind| {
+            world.influence.beacons.insert(
+                near,
+                Beacon {
+                    owner: PlayerId(owner),
+                    kind,
+                },
+            );
+            let ours = standing(&world, &settings, GameMs(0), PlayerId(1), near).ours;
+            (
+                ours * permille / 100,
+                speed_bonus(&world, &settings, GameMs(0), PlayerId(1), near),
+                speed_percent(&world, &settings, GameMs(0), PlayerId(1), near),
+            )
+        };
+        let (share, bonus, percent) = speed(1, BeaconKind::Navigators);
+        assert_eq!((bonus, percent), (share + extra, (share + extra) / 10));
+        assert_eq!(speed(2, BeaconKind::Navigators), (base, base, base / 10));
+        let (share, bonus, _) = speed(1, BeaconKind::Choir);
+        assert_eq!(bonus, share);
+    }
+
+    #[test]
+    fn corridors_need_a_known_target_in_reach_and_only_once() {
+        let (mut world, settings) = study();
+        rich(&mut world);
+        let start = home(&world, 1);
+        let target = *world
+            .universe
+            .systems
+            .keys()
+            .find(|other| **other != start && world.universe.knows(PlayerId(1), **other))
+            .unwrap();
+        let hidden = *world
+            .universe
+            .systems
+            .keys()
+            .find(|other| !world.universe.knows(PlayerId(1), **other))
+            .unwrap();
+        let open = |from: SystemRef, until: SystemRef| InfluenceCommand::OpenCorridor {
+            player: PlayerId(1),
+            from,
+            until,
+        };
+        let nowhere = SystemRef { galaxy: 0, system: 0 };
+        world.universe.knowledge.entry(PlayerId(1)).or_default().insert(nowhere);
+        for (from, until) in [
+            (start, start),
+            (start, hidden),
+            (start, nowhere),
+            (system("9:9"), target),
+        ] {
+            assert!(
+                act(&mut world, &settings, &open(from, until)).is_err(),
+                "{from} – {until}"
+            );
+        }
+        let events = act(&mut world, &settings, &open(start, target)).unwrap();
+        assert!(
+            events
+                .iter()
+                .any(|event| matches!(event, InfluenceEvent::Shifted { system, before: 0, .. } if *system == target)),
+            "{events:?}"
+        );
+        assert_eq!(
+            act(&mut world, &settings, &open(start, target)),
+            Err(InfluenceRefusal::Exists)
+        );
+        world.influence.corridors.last_mut().unwrap().owner = PlayerId(2);
+        assert!(
+            act(&mut world, &settings, &open(start, target)).is_ok(),
+            "another realm's corridor is not ours"
+        );
+    }
+
+    #[test]
+    fn beacons_need_a_say_and_escorts_a_plundered_corridor_of_the_own() {
+        let (mut world, settings) = study();
+        rich(&mut world);
+        let build = |system: SystemRef| InfluenceCommand::BuildBeacon {
+            player: PlayerId(1),
+            system,
+            kind: BeaconKind::Relay,
+        };
+        assert_eq!(
+            act(&mut world, &settings, &build(system("9:9"))),
+            Err(InfluenceRefusal::NoSay)
+        );
+        assert!(
+            act(&mut world, &settings, &build(system("1:22"))).is_ok(),
+            "27 % is a say"
+        );
+        let escort = |player: u32, corridor: usize| InfluenceCommand::Escort {
+            player: PlayerId(player),
+            corridor,
+        };
+        assert_eq!(
+            act(&mut world, &settings, &escort(2, 0)),
+            Err(InfluenceRefusal::NoCorridor)
+        );
+        assert_eq!(
+            act(&mut world, &settings, &escort(1, 1)),
+            Err(InfluenceRefusal::NotPlundered)
+        );
+        act(&mut world, &settings, &escort(1, 0)).unwrap();
+        assert!(world.influence.corridors[0].escorted);
+        act(&mut world, &settings, &escort(1, 0)).unwrap();
+        assert!(!world.influence.corridors[0].escorted, "taken off again");
     }
 
     #[test]
