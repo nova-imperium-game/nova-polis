@@ -7,6 +7,7 @@
 pub mod accounts;
 pub mod audit;
 pub mod clock;
+pub mod map;
 pub mod notices;
 pub mod numbers;
 pub mod seeds;
