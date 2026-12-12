@@ -372,3 +372,24 @@ async fn the_console_starts_a_round_with_its_admin(app: Application) {
     assert!(admin.is_admin());
     assert!(admin.round_id.is_some());
 }
+
+#[laravel::test(app = test_instance)]
+async fn the_player_gets_the_map_with_the_home_and_its_numbers(app: Application) {
+    let seeded = seed(&app, "laufende-runde").await;
+    let player = account(&seeded, "spieler").await;
+    app.get("/")
+        .acting_as(&player)
+        .await
+        .assert_inertia()
+        .component("Spiel")
+        .equals("chart.home", "1:1:1")
+        .equals("chart.angle_steps", 360)
+        .equals("chart.objects.0.kind", "gal")
+        .equals("chart.objects.0.path", "1")
+        .equals("chart.objects.1.kind", "sys")
+        .equals("chart.objects.1.parent", "1")
+        .satisfies("chart.numbers", |numbers: serde_json::Value| numbers["map.hit_min_px"] == 24)
+        .satisfies("chart.objects", |objects: Vec<serde_json::Value>| {
+            objects.iter().filter(|object| object["owned"] == true).count() == 1
+        });
+}

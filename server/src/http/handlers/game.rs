@@ -4,6 +4,7 @@
 use laravel::auth::Auth;
 use laravel::db;
 use laravel::inertia::{self, Page, props};
+use polis_core::chart::{self, Chart};
 use polis_core::{Building, Param, PlayerId, System};
 use serde::Serialize;
 use serde_json::json;
@@ -55,10 +56,36 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<Page> {
     let home = seat.and_then(|seat| home_view(&round, seat));
     let feed = feed(&round).await?;
     let clock = json!({ "running": round.clock.frozen.is_none(), "time": game_time_label(moment) });
+    let chart = chart_view(&round, seat);
     Ok(inertia::render(
         "Spiel",
-        props! { systems => systems, round => round_id, player => player, home => home, feed => feed, clock => clock },
+        props! { systems => systems, round => round_id, player => player, home => home, feed => feed, clock => clock, chart => chart },
     ))
+}
+
+/// The map of `seat` with the numbers of the map (`map.*`) as they are now,
+/// so a change in the admin panel reaches the browser with the next load.
+#[must_use]
+pub fn chart_view(round: &Round, seat: Option<PlayerId>) -> serde_json::Value {
+    let moment = round.game_time();
+    let seats: Vec<PlayerId> = round.world.players.keys().copied().collect();
+    let seed = u64::try_from(round.id).unwrap_or_default();
+    let Chart {
+        objects,
+        home,
+        angle_steps,
+    } = chart::sample(&round.settings, moment, seed, &seats, seat);
+    let numbers: serde_json::Map<String, serde_json::Value> = Param::ALL
+        .iter()
+        .filter(|param| param.spec().system == "map")
+        .map(|param| {
+            (
+                param.spec().code.to_owned(),
+                json!(round.settings.value(*param, moment)),
+            )
+        })
+        .collect();
+    json!({ "objects": objects, "home": home, "angle_steps": angle_steps, "numbers": numbers })
 }
 
 /// The home world of `seat` as it stands now.

@@ -13,6 +13,7 @@ okf_version: "0.2"
 * [Every number in the admin panel](/architecture/config.md) - the registry of all numbers, live changes from now on, audit with before and after, no magic numbers
 * [Round end, Runden-Rewind and game time](/architecture/round-and-clock.md) - what is taken over from nova-imperium
 * [The first vertical slice](/architecture/first-slice.md) - game clock, home world with ore per tick, building a mine, numbers live, the log, Postgres and the websocket push
+* [The map](/architecture/map.md) - React and WebGL2: seamless zoom, hand camera, hit test, rule D26, handles for the tests, test universe
 * [Realtime](/architecture/realtime.md) - Sockudo as the websocket server of production, checked and wired; Reverb for local development
 * [Tests first](/architecture/testing.md) - e2e tests and simulation written red, the red list, the study scenarios as acceptance tests, the KPIs
 * [Code checks of the game](/ops/code-checks.md) - clippy, mutation tests, coverage floor, cargo-deny, ratchets, architecture tests

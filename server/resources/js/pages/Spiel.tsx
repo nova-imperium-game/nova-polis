@@ -1,5 +1,7 @@
 import { useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+import Karte from '../map/Karte';
+import type { Body, Chart } from '../map/scene';
 import { useRound } from '../realtime';
 
 interface System {
@@ -24,6 +26,30 @@ interface Props {
     home?: Home | null;
     feed?: { key: number; text: string }[];
     clock?: { running: boolean; time: string };
+    chart?: Chart;
+}
+
+const KINDS: Record<string, string> = { gal: 'Galaxie', sys: 'Sternsystem', planet: 'Welt' };
+
+/** The detail window of what was picked on the map (the „#sel“ of the study).
+ * Until the shell exists it stands here; the systems fill it per kind. */
+function Auswahl({ body, onClose }: { body: Body; onClose: () => void }) {
+    return (
+        <section
+            data-window="auswahl"
+            aria-label={`Auswahl: ${body.object.name}`}
+            className="mt-2 rounded border border-[#c9a227]/40 p-4"
+        >
+            <h2 className="text-xl">{body.object.name}</h2>
+            <p>
+                {KINDS[body.object.kind]} {body.object.path}
+                {body.object.owned ? ' · deine Welt' : ''}
+            </p>
+            <button type="button" className="mt-2 min-h-11 rounded border border-[#c9a227]/40 px-3" onClick={onClose}>
+                Schließen
+            </button>
+        </section>
+    );
 }
 
 /** The ore of the home world, counted on by tick between two reloads. */
@@ -104,13 +130,24 @@ function HomeWorld({ home, running }: { home: Home; running: boolean }) {
     );
 }
 
-export default function Spiel({ systems, round, player, home, feed, clock }: Props) {
+export default function Spiel({ systems, round, player, home, feed, clock, chart }: Props) {
+    const [picked, setPicked] = useState<Body | null>(null);
     const built = systems.filter((system) => system.built).length;
     const refusal = usePage().flash.refusal;
     useRound(round, ['player', 'home', 'feed', 'clock']);
     return (
         <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
             <h1 className="text-3xl">Nova Polis</h1>
+            {chart && (
+                <div className="mt-4 h-[70vh]">
+                    <Karte
+                        chart={chart}
+                        selected={picked?.target ?? null}
+                        onSelect={(_target, body) => setPicked(body)}
+                    />
+                </div>
+            )}
+            {picked && <Auswahl body={picked} onClose={() => setPicked(null)} />}
             <p className="mt-4">
                 Gebaut: {built} von {systems.length} Systemen.
             </p>

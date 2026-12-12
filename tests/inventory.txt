@@ -12,6 +12,15 @@ e2e:clock.spec.ts: Vorspulen bewegt die Spielzeit auf einer Testinstanz
 e2e:game.spec.ts: Die Heimatwelt fördert Erz je Takt, eine Mine kostet Erz und fördert mehr
 e2e:game.spec.ts: Die Spielseite nennt ehrlich, wie viele Systeme gebaut sind
 e2e:game.spec.ts: Ein neuer Spieler tritt der Runde bei
+e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 24 px groß und so weit trifft der Klick
+e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger
+e2e:karte.spec.ts: Die Karte zeigt das Universum mit WebGL und nennt ihre Ziele
+e2e:karte.spec.ts: Die Karte zoomt nahtlos vom Universum bis zu den Welten
+e2e:karte.spec.ts: Ein Klick auf ein System öffnet seine Auswahl
+e2e:karte.spec.ts: Ein Klick ins Leere wählt nichts
+e2e:karte.spec.ts: Handkamera: Ziehen verschiebt die Karte und wählt nichts
+e2e:karte.spec.ts: Tastatur: ein Ziel der Karte lässt sich ohne Maus wählen
+e2e:karte.spec.ts: „Heimat“ fliegt zur eigenen Welt
 e2e:realtime.spec.ts: Ein Beitritt erscheint beim anderen Spieler ohne Neuladen
 e2e:realtime.spec.ts: Eine Zahl, die der Admin ändert, erreicht den Spieler ohne Neuladen
 e2e:round.spec.ts: Die laufende Runde hat keinen Rewind

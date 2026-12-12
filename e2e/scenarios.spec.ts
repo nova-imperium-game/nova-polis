@@ -2,11 +2,13 @@
 // (studie-v3/metrik/szenarien.js). A scenario passes when the facts a player
 // needs for the decision are visible and the action that carries it out can
 // be pressed. The steps are ported where they do not depend on the study's
-// own markup; a map step (xy, hit, sys, ring, pt) and a CSS selector of the
-// study fail as „nicht portiert“ until the game gives them a stable handle.
+// own markup; a CSS selector of the study fails as „nicht portiert“ until the
+// game gives it a stable handle. The map steps (xy, hit, sys, ring, pt and the
+// button `#z-home`) run on the handles of the map (e2e/karte.ts).
 import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
 import { enter, openWindow, seed } from './support';
+import { fliege, ruhe, triff } from './karte';
 
 interface Step {
   c?: string;
@@ -34,7 +36,65 @@ const scenarios = require('../studie-v3/metrik/szenarien.js') as Scenario[];
 const BAND_COUNTER = '#lage .lline .lcnt';
 const MAP_STEPS = ['xy', 'hit', 'sys', 'ring', 'pt', 'n'];
 
-async function perform(page: Page, step: Step): Promise<void> {
+// A click on pixels of the study's map (xy) or on a point of its plane (pt)
+// has no meaning in the game; each one is ported to the target it hit there
+// (okf/architecture/map.md). `heim` is the player's own world.
+const MAP_TARGETS: Record<string, string> = {
+  ausspaehen: 'planet:1:29:7',
+  'eigene-welt-karte': 'heim',
+  piratengebiet: 'piraten',
+};
+
+async function mapStep(
+  page: Page,
+  scenario: string,
+  step: Step,
+): Promise<boolean> {
+  if (step.q === '#z-home') {
+    await page.locator('[data-karte-heim]').click();
+    await ruhe(page);
+    return true;
+  }
+  if (typeof step.sys === 'string') {
+    await fliege(page, `sys:${step.sys}`, 'system');
+    return true;
+  }
+  if (typeof step.ring === 'string') {
+    await fliege(page, `sys:${step.ring}`, 'galaxie');
+    await triff(page, `sys:${step.ring}`);
+    return true;
+  }
+  const hit = step.hit as { t: string; id?: string } | undefined;
+  const target = hit
+    ? hit.id
+      ? `${hit.t}:${hit.id}`
+      : hit.t
+    : 'xy' in step || 'pt' in step
+      ? MAP_TARGETS[scenario]
+      : undefined;
+  if (!target) return false;
+  if (target === 'heim') {
+    const home = page.locator('[data-ziel^="planet:"][data-eigen="true"]');
+    await triff(page, (await home.first().getAttribute('data-ziel'))!);
+    return true;
+  }
+  if (!target.includes(':')) {
+    // a kind without an id: the first target of that kind on screen
+    const first = page.locator(`[data-ziel^="${target}:"]`).first();
+    await triff(page, (await first.getAttribute('data-ziel'))!);
+    return true;
+  }
+  await fliege(page, target);
+  await triff(page, target);
+  return true;
+}
+
+async function perform(
+  page: Page,
+  scenario: string,
+  step: Step,
+): Promise<void> {
+  if (await mapStep(page, scenario, step)) return;
   if (step.prep) return; // the seed of the scenario builds the situation
   if (step.win) return openWindow(page, step.win);
   if (step.row) return page.getByText(step.row).first().click();
@@ -55,7 +115,7 @@ for (const scenario of scenarios) {
     async ({ page, request }) => {
       const seeded = await seed(request, `szenario-${scenario.id}`);
       await enter(page, seeded, 'spieler');
-      for (const step of scenario.steps) await perform(page, step);
+      for (const step of scenario.steps) await perform(page, scenario.id, step);
       const surface = page.locator('[data-window]').last();
       for (const [fact, pattern] of scenario.fx) {
         await expect(surface, `Tatsache „${fact}“`).toContainText(pattern);
