@@ -1193,4 +1193,91 @@ mod tests {
         }
         assert_eq!(at_once, stepwise);
     }
+
+    #[test]
+    fn distance_and_flight_follow_the_map() {
+        let (mut world, settings) = round();
+        let first = SystemRef { galaxy: 1, system: 1 };
+        let second = SystemRef { galaxy: 1, system: 2 };
+        world
+            .universe
+            .systems
+            .insert(first, crate::universe::StarSystem { east: 100, south: 50 });
+        world
+            .universe
+            .systems
+            .insert(second, crate::universe::StarSystem { east: 400, south: 450 });
+        assert_eq!(distance(&world, first, second), Some(500));
+        assert_eq!(distance(&world, second, first), Some(500));
+        assert_eq!(distance(&world, first, SystemRef { galaxy: 9, system: 9 }), None);
+        assert_eq!(
+            flight_ms(&world, &settings, GameMs(0), first, second),
+            Some(600_000 + 500 * 900)
+        );
+    }
+
+    #[test]
+    fn only_scouted_or_own_systems_show_owners() {
+        assert!(!Sight::Hidden.sees_owners());
+        assert!(!Sight::Known.sees_owners());
+        assert!(Sight::Full.sees_owners());
+        assert!(Sight::Scouted(GameMs(1)).sees_owners());
+    }
+
+    #[test]
+    fn the_limit_of_reports_counts_exactly() {
+        let (mut world, mut settings) = round();
+        let lost = || Finding::Lost {
+            target: Target::System(SystemRef { galaxy: 1, system: 1 }),
+        };
+        settings.change(Param::IntelReportsKept, 2, GameMs(0), true).unwrap();
+        world.intel.file(&settings, LEA, GameMs(0), lost());
+        world.intel.file(&settings, LEA, GameMs(0), lost());
+        assert_eq!(world.intel.reports_of(LEA).count(), 2, "exactly the limit stays");
+        settings.change(Param::IntelReportsKept, 1, GameMs(0), true).unwrap();
+        world.intel.file(&settings, LEA, GameMs(0), lost());
+        world.intel.file(&settings, LEA, GameMs(0), lost());
+        let kept: Vec<u64> = world.intel.reports_of(LEA).map(|report| report.id).collect();
+        assert_eq!(kept, vec![4]);
+    }
+
+    #[test]
+    fn a_chart_needs_two_known_realms() {
+        let (mut world, settings) = round();
+        for (player, receiver) in [(LEA, PlayerId(9)), (PlayerId(9), LEA)] {
+            assert_eq!(
+                play(&mut world, &settings, 0, IntelCommand::GiveChart { player, receiver }),
+                Err(Refusal::UnknownPlayer)
+            );
+        }
+    }
+
+    #[test]
+    fn the_catch_is_the_shown_chance_and_no_more() {
+        let (mut world, mut settings) = round();
+        let foe = home(&world, KALT);
+        world.universe.reveal(LEA, foe.system_ref());
+        world.intel.guards.insert(KALT, Guard::Watch);
+        let seed = u64::try_from(settings.value(Param::UniverseSeed, GameMs(0))).unwrap();
+        let roll = Rng::new(seed.wrapping_add(1)).below(1000);
+        settings
+            .change(
+                Param::IntelGuardCatchPermille,
+                i64::try_from(roll).unwrap(),
+                GameMs(0),
+                true,
+            )
+            .unwrap();
+        play(&mut world, &settings, 0, send(Target::World(foe))).unwrap();
+        let arrives = world.intel.probes[0].arrives;
+        world.advance(&settings, arrives);
+        assert!(
+            matches!(
+                world.intel.reports_of(LEA).next().unwrap().finding,
+                Finding::Spied { genuine: true, .. }
+            ),
+            "a roll equal to the chance passes"
+        );
+        assert_eq!(world.intel.reports_of(KALT).count(), 0);
+    }
 }

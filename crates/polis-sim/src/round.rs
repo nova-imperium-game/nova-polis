@@ -193,4 +193,89 @@ mod tests {
     fn the_same_seed_plays_the_same_round() {
         assert_eq!(play(&SPEC, 9), play(&SPEC, 9));
     }
+
+    #[test]
+    fn refusals_of_a_built_system_are_counted() {
+        let busy = RunSpec {
+            steps_per_day: 96,
+            ..SPEC
+        };
+        let log = play(&busy, 1);
+        assert!(log.refused.values().sum::<u64>() > 0);
+    }
+
+    #[test]
+    fn caught_and_guarded_reports_are_counted_once() {
+        use polis_core::intel::{Finding, Guard, Report, Target};
+        use polis_core::{Place, SystemRef};
+        let (watched, open) = (PlayerId(2), PlayerId(3));
+        let place = Place {
+            galaxy: 1,
+            system: 1,
+            position: 1,
+        };
+        let mut world = World::default();
+        world.intel.guards.insert(watched, Guard::Watch);
+        let spied = |holder| Finding::Spied {
+            world: place,
+            holder,
+            stock: BTreeMap::new(),
+            facilities: BTreeMap::new(),
+            workshops: 0,
+            genuine: true,
+        };
+        let stolen = |holder| Finding::ChartStolen {
+            world: place,
+            holder,
+            systems: 0,
+        };
+        let findings = vec![
+            Finding::Caught {
+                world: place,
+                intruder: PlayerId(1),
+                deceived: false,
+            },
+            spied(Some(watched)),
+            spied(Some(open)),
+            spied(None),
+            stolen(watched),
+            stolen(open),
+            Finding::Lost {
+                target: Target::System(SystemRef { galaxy: 1, system: 1 }),
+            },
+            Finding::Caught {
+                world: place,
+                intruder: PlayerId(1),
+                deceived: true,
+            },
+        ];
+        for (index, finding) in findings.into_iter().enumerate() {
+            let id = u64::try_from(index).unwrap() + 1;
+            world.intel.reports.push(Report {
+                id,
+                owner: PlayerId(1),
+                taken: GameMs(0),
+                finding,
+            });
+            world.intel.last_id = id;
+        }
+        let mut record = RoundLog::default();
+        let mut seen = 1;
+        count_intel(&world, &mut record, &mut seen);
+        assert_eq!(
+            (record.intel_caught, record.intel_through_guard),
+            (1, 2),
+            "the first was seen"
+        );
+        assert_eq!(seen, 8);
+        count_intel(&world, &mut record, &mut seen);
+        assert_eq!(
+            (record.intel_caught, record.intel_through_guard),
+            (1, 2),
+            "nothing twice"
+        );
+        let mut fresh = RoundLog::default();
+        count_intel(&world, &mut fresh, &mut 0);
+        assert_eq!(fresh.intel_caught, 2);
+    }
 }
