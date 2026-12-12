@@ -26,14 +26,12 @@ e2e:scenarios.spec.ts: Szenario gildenabgabe: Gildenabgabe ist fällig: wie viel
 e2e:scenarios.spec.ts: Szenario grenze-des-bekannten: An der Grenze des Bekannten: weiter sehen
 e2e:scenarios.spec.ts: Szenario haus-bittet: Glutsippe Askar bittet etwas
 e2e:scenarios.spec.ts: Szenario herrschersitz: Herrschersitz auf eine andere Welt verlegen
-e2e:scenarios.spec.ts: Szenario kartenfilter: Karte auf Handel umstellen
 e2e:scenarios.spec.ts: Szenario leuchtfeuer: Leuchtfeuer bauen
 e2e:scenarios.spec.ts: Szenario meldungen: Meldungen der Statthalter
 e2e:scenarios.spec.ts: Szenario mission: Mission entscheiden
 e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
 e2e:scenarios.spec.ts: Szenario ordal-preis: Den Preis für Richtquarz mit der Raumfahrergilde aushandeln
 e2e:scenarios.spec.ts: Szenario ordal: Ordal besetzen: wer die einzige Quelle von Richtquarz hält und was daraus folgt
-e2e:scenarios.spec.ts: Szenario piratengebiet: Piratengebiet auf der Karte entscheiden
 e2e:scenarios.spec.ts: Szenario rat: Vorschlag des Rates
 e2e:scenarios.spec.ts: Szenario reich-vergleich: Reich vergleichen: die Welt mit der schlechtesten Stimmung finden und auf der Karte zeigen
 e2e:scenarios.spec.ts: Szenario ring-ausbauen: Verteidigungsring von Nox ausbauen

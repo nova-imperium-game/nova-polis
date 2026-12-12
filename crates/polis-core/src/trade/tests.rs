@@ -707,3 +707,88 @@ fn a_new_universe_gets_its_pirate_areas_and_a_new_realm_its_freighters() {
     assert_eq!(share(1, 0), 0);
     assert_eq!(hours_between(GameMs(HOUR), GameMs(0)), 0);
 }
+
+#[test]
+fn the_map_shows_the_areas_to_all_and_the_convoys_to_their_owner() {
+    use super::marks::{CONVOY, FLOW, PIRATES, id_of, marks};
+    use crate::chart::Kind;
+    let (mut world, settings) = sample();
+    let route = open(&mut world, &settings, 1, 3, Good::Promethium);
+    let way = 1200 * settings.value(Param::TradeTravelMsPerUnit, GameMs(0));
+    let half = way / 2;
+    let seen = marks(&world, &settings, GameMs(half), Some(LEA));
+    let of = |art: &str| -> Vec<_> {
+        seen.iter()
+            .filter(|object| object.kind == Kind::Mark(art.to_owned()))
+            .collect()
+    };
+    let area = of(PIRATES)[0];
+    assert_eq!((area.pos_x, area.pos_y, area.extent), (600, 0, 100));
+    assert_eq!(area.radius, settings.value(Param::TradeMarkRadius, GameMs(0)));
+    assert_eq!(id_of(&area.path, "piraten-"), Some(1));
+    assert!(!area.owned, "Lea is not the patron");
+    assert_eq!(area.parent.as_deref(), Some("1"));
+    assert_eq!(area.orbit, 50, "the nest sits half the radius east");
+    let convoy = of(CONVOY)[0];
+    assert_eq!((convoy.pos_x, convoy.pos_y), (600, 0), "half way out");
+    assert_eq!(convoy.path, format!("route-{route}"));
+    let flow = of(FLOW)[0];
+    assert_eq!(
+        (flow.pos_x, flow.name.as_str()),
+        (600, "Promethium: Aurelia nach Eisenfall")
+    );
+    let back = marks(&world, &settings, GameMs(way + way / 4), Some(LEA));
+    world.advance(&settings, GameMs(way + way / 4));
+    let back_now = marks(&world, &settings, GameMs(way + way / 4), Some(LEA));
+    let convoy_back = back_now
+        .iter()
+        .find(|object| object.kind == Kind::Mark(CONVOY.to_owned()))
+        .unwrap();
+    assert_eq!(convoy_back.pos_x, 900, "a quarter of the way home");
+    assert_eq!(back.len(), back_now.len());
+    let kalt = marks(&world, &settings, GameMs(0), Some(KALT));
+    assert_eq!(kalt.len(), 1, "only the area for Kaltmark");
+    assert!(kalt[0].owned, "Kaltmark is the patron");
+    assert_eq!(marks(&world, &settings, GameMs(0), None).len(), 1);
+}
+
+#[test]
+fn a_flight_on_the_map_moves_and_turns_back_when_recalled() {
+    use super::marks::marks;
+    let (mut world, settings) = sample();
+    play(
+        &mut world,
+        &settings,
+        0,
+        TradeCommand::Ship {
+            player: LEA,
+            from: place(1),
+            destination: place(2),
+            good: Good::Tools,
+            amount: 1000,
+        },
+    )
+    .unwrap();
+    let way = 600 * settings.value(Param::TradeTravelMsPerUnit, GameMs(0));
+    let flight = |world: &World, moment: i64| {
+        marks(world, &settings, GameMs(moment), Some(LEA))
+            .into_iter()
+            .find(|object| object.path.starts_with("flight-"))
+            .unwrap()
+    };
+    assert_eq!(flight(&world, way / 2).pos_x, 300);
+    let id = *world.trade.flights.keys().next().unwrap();
+    play(
+        &mut world,
+        &settings,
+        way / 2,
+        TradeCommand::Recall {
+            player: LEA,
+            flight: id,
+        },
+    )
+    .unwrap();
+    assert_eq!(flight(&world, way / 2).pos_x, 300, "it turns where it stood");
+    assert_eq!(flight(&world, way / 2 + way / 4).pos_x, 150, "on the way home");
+    assert_eq!(flight(&world, way).pos_x, 0, "home");
+}

@@ -74,7 +74,7 @@ pub struct Chart {
 pub type MarkFn = fn(&World, &Settings, GameMs, Option<PlayerId>) -> Vec<ChartObject>;
 
 /// Every system that adds targets to the map: one line each.
-pub const MARKS: &[MarkFn] = &[];
+pub const MARKS: &[MarkFn] = &[crate::trade::marks::marks];
 
 fn orbit_of(settings: &Settings, moment: GameMs, position: u32) -> i64 {
     settings.value(Param::ChartOrbitFirst, moment)
@@ -342,7 +342,9 @@ mod tests {
             Kind::Mark("astro".to_owned())
         );
         assert_eq!(
-            chart(&world, &settings, GameMs(0), Some(PlayerId(1))).objects.len(),
+            chart_with(&[], &world, &settings, GameMs(0), Some(PlayerId(1)))
+                .objects
+                .len(),
             map.objects.len() - 1
         );
     }

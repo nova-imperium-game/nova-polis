@@ -21,6 +21,7 @@ use crate::world::{PlayerId, Refusal, World};
 
 pub mod command;
 pub mod exchange;
+pub mod marks;
 pub mod routes;
 
 pub use command::{TradeCommand, TradeEvent};
@@ -191,6 +192,9 @@ pub struct Flight {
     pub arrives: GameMs,
     /// Whether it was called back.
     pub recalled: bool,
+    /// The destination it gave up when it was called back.
+    #[serde(default)]
+    pub abandoned: Option<Place>,
 }
 
 /// An offer at the Börse: goods set aside for a price in another good.

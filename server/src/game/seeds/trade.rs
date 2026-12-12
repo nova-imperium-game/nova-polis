@@ -18,6 +18,8 @@ pub const SCENARIOS: &[&str] = &[
     "konvoi",
     "nachschub",
     "nachschub-automatisch",
+    "piratengebiet",
+    "kartenfilter",
 ];
 
 /// The seat of Kaltmark: the second, after Lea.
@@ -283,7 +285,7 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
             })
             .await?;
         }
-        "route-gepluendert" | "piraten" => {
+        "route-gepluendert" | "piraten" | "piratengebiet" | "kartenfilter" => {
             plunder(seed, scenario, numbers, (aurelia, kestrel, nox_world, eisen)).await?;
         }
         "konvoi" => {

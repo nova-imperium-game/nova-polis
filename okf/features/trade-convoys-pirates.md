@@ -103,6 +103,33 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
   outside a window names its window with `data-w`; the title of a row opens
   its window; while the sheet is open the band line shows only „Lage“.
 
+# On the map **[V]**
+
+* Trade adds three kinds of marks with one line in `polis_core::chart::MARKS`
+  (`polis_core::trade::marks`), each in the galaxy of its start, as deep as
+  the systems: `piraten:piraten-<n>` for every pirate area (seen by all, a
+  red glow over its radius; the nest to click sits half the radius east of
+  the centre, so it is no system's double; own when the viewer is its
+  patron), `konvoi:route-<n>` and `konvoi:flight-<n>` for the own convoys
+  where they fly now (out, home, or turned back after „Zurückrufen“; a
+  recalled flight keeps the destination it gave up in `abandoned`), and
+  `strom:strom-<n>` for the flow of goods of an own route, halfway along
+  it. Their size is `trade.mark_radius`.
+* The window `auswahl` gets one part from trade
+  (`server/src/game/windows/trade_map.rs`, one line in `SELECTION_PARTS`):
+  a pirate area names its patron and pressure, every own route it
+  threatens („Bedroht <Route>“ with the loss now), the escort with the loss
+  before and after, the detour, the fighters it takes to clear the nest
+  (`trade.raid_fighters_low`/`_high`, strong from
+  `trade.raid_strong_permille`) and that influence does not help here; a
+  convoy its cargo, way and time; a flow its load per trip and per day. The
+  actions (`geleit`, `umlegen`, `zurueckrufen`) are answered by the windows
+  of trade under the key `auswahl`; trade answers nothing else there.
+* Kartenfilter (scenario kartenfilter): „Handelsrouten und Konvois“,
+  „Rohstoffströme“ (off at first) and „Piratengebiete“, registered in
+  `server/resources/js/windows/Handel.tsx` (`tradeFilters`); the preset
+  „Handel“ shows all three, „Krieg“ and „Reich“ the pirate areas.
+
 # Couplings and their tests
 
 * Trade × worlds: routes and flights take from and put into the store of
@@ -113,11 +140,15 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
 
 # Open **[U]**
 
-* Not built yet: the pirate areas and routes on the map and the map filter
-  (scenarios piratengebiet, kartenfilter; they wait for the map registers of
-  A2), letters of credit, the right of salvage, futures on Richtquarz (wait
-  for B7), customs and papers of §36, trading posts, monopolies and leagues
-  of §20.
+* Not built yet: letters of credit, the right of salvage, futures on
+  Richtquarz (wait for B7), customs and papers of §36, trading posts,
+  monopolies and leagues of §20.
+* Clearing a nest with fighters (needs the fleets of B2), the cut of the
+  raids by own influence nearby (needs the influence of B5) and the change
+  of standing with the patron; the window names the fighters needed and
+  says influence does not help yet.
+* Routes as lines on the map: the renderer draws only round marks; a route
+  shows as its convoy and its flow halfway.
 * Whether one-off flights may be intercepted too, and how pirate pressure
   grows with traffic.
 * Every number is a first guess; the simulation sets them.

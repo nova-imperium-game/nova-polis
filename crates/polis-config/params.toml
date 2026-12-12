@@ -1111,6 +1111,42 @@ max = 100
 default = 5
 live = true
 
+[trade.mark_radius]
+label = "Halbmesser eines Konvois, Rohstoffstroms oder Piratennests auf der Karte (Karteneinheiten)"
+system = "trade"
+unit = "units"
+min = 1
+max = 1000000
+default = 8
+live = true
+
+[trade.raid_fighters_low]
+label = "Jäger, um ein schwaches Piratennest auszuheben"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 6
+live = true
+
+[trade.raid_fighters_high]
+label = "Jäger, um ein starkes Piratennest auszuheben"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 12
+live = true
+
+[trade.raid_strong_permille]
+label = "Ab diesem Anteil der Fracht gilt ein Piratengebiet als stark (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
 # Sound of the device (okf/architecture/shell.md, „Sound“). Each device keeps
 # its own setting; these are the levels it chooses from.
 

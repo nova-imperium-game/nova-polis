@@ -111,3 +111,62 @@ async fn a_shipment_leaves_the_stock_of_its_world(app: Application) {
     assert!(stock <= adamant - 2000 + adamant / 10, "{adamant} → {stock}");
     assert_eq!(after.world.trade.flights.len(), 1, "the freighters bring Psikristall");
 }
+
+#[laravel::test(app = test_instance)]
+async fn a_pirate_area_on_the_map_names_the_threatened_route_and_takes_an_escort(app: Application) {
+    let seeded = seed(&app, "szenario-piratengebiet").await;
+    let player = account(&seeded).await;
+    let round = seeded["round"].as_i64().expect("a round");
+    let world = app::game::load(round).await.expect("the round").world;
+    let (area, _) = world
+        .trade
+        .areas
+        .iter()
+        .find(|(_, area)| area.name == "Aschennest")
+        .expect("the nest");
+    let (route, _) = world
+        .trade
+        .routes
+        .iter()
+        .find(|(_, route)| route.name == "Aschenweg")
+        .expect("the Aschenweg");
+    let shown = app
+        .get(format!("/fenster/auswahl?a=piraten:piraten-{area}"))
+        .acting_as(&player)
+        .await;
+    shown.assert_ok();
+    let text = shown.text();
+    for fact in [
+        "Bedroht Aschenweg",
+        "70 % der Fracht",
+        "sinkt von 70 auf 21 %",
+        "12 Jäger",
+        "Einfluss",
+        "Geleit für „Aschenweg“ stellen",
+    ] {
+        assert!(text.contains(fact), "{fact} in {text}");
+    }
+    app.post("/handeln")
+        .acting_as(&player)
+        .form([
+            ("window", "auswahl"),
+            ("name", "geleit"),
+            ("argument", route.to_string().as_str()),
+        ])
+        .await
+        .assert_redirect_to("/");
+    let world = app::game::load(round).await.expect("the round").world;
+    assert!(world.trade.routes[route].escorted);
+    let convoy = app
+        .get(format!("/fenster/auswahl?a=konvoi:route-{route}"))
+        .acting_as(&player)
+        .await
+        .text();
+    assert!(convoy.contains("Route ansehen"), "{convoy}");
+    let flow = app
+        .get(format!("/fenster/auswahl?a=strom:strom-{route}"))
+        .acting_as(&player)
+        .await
+        .text();
+    assert!(flow.contains("je Fahrt"), "{flow}");
+}

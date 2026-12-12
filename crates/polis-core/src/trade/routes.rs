@@ -380,6 +380,7 @@ pub fn ship(
             departed: terms.moment(),
             arrives: GameMs(terms.moment().0 + travel),
             recalled: false,
+            abandoned: None,
         },
     );
     Ok(id)
@@ -401,6 +402,7 @@ pub fn recall(world: &mut World, terms: &Terms<'_>, player: PlayerId, id: u32) -
     }
     let flown = (terms.moment().0 - flight.departed.0).max(0);
     flight.recalled = true;
+    flight.abandoned = Some(flight.destination);
     flight.destination = flight.from;
     flight.arrives = GameMs(terms.moment().0 + flown);
     Ok(flight.arrives)

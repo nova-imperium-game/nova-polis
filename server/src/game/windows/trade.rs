@@ -19,7 +19,14 @@ use crate::game::Round;
 use crate::game::notices::{Notice, NoticeAction, Sheet, left_label};
 
 /// The window keys of trade.
-pub const KEYS: &[&str] = &["boerse", "handel", "verwalt", "route:", "nachschub:"];
+pub const KEYS: &[&str] = &[
+    "boerse",
+    "handel",
+    "verwalt",
+    "route:",
+    "nachschub:",
+    crate::game::map::SELECTION,
+];
 
 /// Exchange at the Kurs of the Hanse (`data-a` = `give:take:amount`).
 pub const EXCHANGE: &str = "tauschen";
@@ -975,6 +982,10 @@ fn switch(world: &World, player: PlayerId, argument: &str, read: fn(&Route) -> b
 /// The command an action in a window of trade stands for.
 #[must_use]
 pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, String>> {
+    // in the window of the map trade answers only what its marks offer
+    if action.window == crate::game::map::SELECTION && ![ESCORT, DETOUR, RECALL].contains(&action.name) {
+        return None;
+    }
     let player = viewer.seat;
     let world = &viewer.round.world;
     let capital = world.players.get(&player).and_then(|seat| seat.capital);

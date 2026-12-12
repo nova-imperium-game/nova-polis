@@ -107,6 +107,7 @@ pub fn exchange(
             departed: terms.moment(),
             arrives: GameMs(terms.moment().0 + terms.value(Param::TradeExchangeTripMs)),
             recalled: false,
+            abandoned: None,
         },
     );
     Ok(comes)
@@ -215,6 +216,7 @@ pub fn accept(world: &mut World, terms: &Terms<'_>, player: PlayerId, id: u32, p
             departed: terms.moment(),
             arrives: GameMs(terms.moment().0 + travel + travel),
             recalled: false,
+            abandoned: None,
         },
     );
     Ok(())
