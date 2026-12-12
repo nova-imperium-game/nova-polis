@@ -68,7 +68,7 @@ pub struct Notice {
     /// Lines shown when the row is opened in the sheet; a row with lines
     /// opens in place instead of opening its window.
     #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub detail: Vec<String>,
+    pub details: Vec<String>,
     /// Buttons shown with the lines.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub actions: Vec<NoticeAction>,

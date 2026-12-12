@@ -16,7 +16,7 @@ export interface Notice {
     since: string | null;
     mark: string | null;
     /** Lines shown when the row opens in place (server/src/game/notices.rs). */
-    detail?: string[];
+    details?: string[];
     /** Buttons with the lines; each runs as if it sat in its window. */
     actions?: { label: string; name: string; argument: string; window: string }[];
 }

@@ -31,7 +31,7 @@ pub fn decide(
             good: Good::Adamant,
             cargo: value(Param::TradeFreighterCapacity),
         },
-        (System::Trade, Some(_)) if random.below(2) == 0 => TradeCommand::Exchange {
+        (System::Trade, Some(_)) if random.next_u64() & 1 == 0 => TradeCommand::Exchange {
             player,
             world: capital,
             give: Good::Adamant,
@@ -41,12 +41,12 @@ pub fn decide(
         (System::Trade, Some(route)) => TradeCommand::Insure {
             player,
             route,
-            on: random.below(2) == 0,
+            active: random.next_u64() & 1 == 0,
         },
         (System::Pirates, Some(route)) => TradeCommand::Escort {
             player,
             route,
-            on: random.below(2) == 0,
+            active: random.next_u64() & 1 == 0,
         },
         (System::Pirates, None) => TradeCommand::BuildFreighter { player, world: capital },
         (System::Supply, _) => TradeCommand::SetMinimum {

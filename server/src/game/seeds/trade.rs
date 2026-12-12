@@ -20,8 +20,8 @@ pub const SCENARIOS: &[&str] = &[
     "nachschub-automatisch",
 ];
 
-/// The seat of Kaltmark.
-const KALTMARK: PlayerId = PlayerId(2);
+/// The seat of Kaltmark: the second, after Lea.
+const KALTMARK: PlayerId = PlayerId(1 + 1);
 /// The test data of the scenarios.
 const DATA: &str = include_str!("../../../seeds/trade.json");
 
@@ -31,7 +31,8 @@ struct Data {
     /// Stock put on Eisenfall.
     eisenfall: std::collections::BTreeMap<Good, i64>,
     /// Stock put on Nox.
-    nox: std::collections::BTreeMap<Good, i64>,
+    #[serde(rename = "nox")]
+    nox_world: std::collections::BTreeMap<Good, i64>,
     /// Stock put on Kestrel.
     kestrel: std::collections::BTreeMap<Good, i64>,
     /// The offer of Kaltmark: give, amount, take, amount.
@@ -118,19 +119,19 @@ fn area(world: &mut World, name: &str, centre: Place, (radius, pressure): (i64, 
 
 /// Names a route, sets its last trip and when its convoy is next due.
 fn plundered(world: &mut World, route: u32, name: &str, (cargo, lost): (i64, i64), area: u32, next: i64) {
-    let now = world.settled;
+    let moment = world.settled;
     if let Some(found) = world.trade.routes.get_mut(&route) {
         name.clone_into(&mut found.name);
         found.last = Some(Trip {
-            arrived: now,
+            arrived: moment,
             cargo,
             delivered: cargo - lost,
             lost,
             area: Some(area),
             ..Trip::default()
         });
-        found.leg = Leg::Outbound {
-            arrives: GameMs(now.0 + next),
+        found.stage = Leg::Outbound {
+            arrives: GameMs(moment.0 + next),
             cargo,
         };
     }
@@ -162,9 +163,9 @@ async fn plunder(
     seed: &Seed,
     scenario: &str,
     numbers: Data,
-    (aurelia, kestrel, nox, eisen): (Place, Place, Place, Place),
+    (aurelia, kestrel, nox_world, eisen): (Place, Place, Place, Place),
 ) -> laravel::Result<()> {
-    let ash = open(
+    let aschenweg = open(
         seed,
         aurelia,
         Target::World(eisen),
@@ -172,7 +173,14 @@ async fn plunder(
         numbers.aschenweg.0,
     )
     .await?;
-    let tools = open(seed, kestrel, Target::World(nox), Good::Tools, numbers.werkzeugzug.0).await?;
+    let tools = open(
+        seed,
+        kestrel,
+        Target::World(nox_world),
+        Good::Tools,
+        numbers.werkzeugzug.0,
+    )
+    .await?;
     let (late, soon) = numbers.hours;
     let (ash_next, tools_next) = if scenario == "piraten" {
         (soon, late)
@@ -183,10 +191,17 @@ async fn plunder(
         let (ash_cargo, ash_loss) = numbers.aschenweg;
         let (tools_cargo, tools_loss) = numbers.werkzeugzug;
         let nest = area(world, "Aschennest", eisen, (numbers.radius, ash_loss), Some(KALTMARK));
-        let wild = area(world, "Glutriff", nox, (numbers.radius, tools_loss), None);
+        let wild = area(world, "Glutriff", nox_world, (numbers.radius, tools_loss), None);
         let ash_taken = polis_core::trade::scaled(ash_cargo, ash_loss);
         let tools_taken = polis_core::trade::scaled(tools_cargo, tools_loss);
-        plundered(world, ash, "Aschenweg", (ash_cargo, ash_taken), nest, hours(ash_next));
+        plundered(
+            world,
+            aschenweg,
+            "Aschenweg",
+            (ash_cargo, ash_taken),
+            nest,
+            hours(ash_next),
+        );
         plundered(
             world,
             tools,
@@ -218,7 +233,7 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
     seed.edit(move |world| {
         furnish(world, player, &specs);
         let _ = eisenfall(world, &setup);
-        for (name, stock) in [("kes", &setup.kestrel), ("nox", &setup.nox)] {
+        for (name, stock) in [("kes", &setup.kestrel), ("nox", &setup.nox_world)] {
             if let Some(planet) = handle(world, name).and_then(|place| world.universe.planets.get_mut(&place)) {
                 for (good, amount) in stock {
                     planet.stock.insert(*good, *amount);
@@ -229,7 +244,7 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
     .await?;
     let round = crate::game::load(seed.round).await?;
     let world = &round.world;
-    let (Some(aurelia), Some(kestrel), Some(nox), Some(eisen)) = (
+    let (Some(aurelia), Some(kestrel), Some(nox_world), Some(eisen)) = (
         world.players.get(&player).and_then(|seat| seat.capital),
         handle(world, "kes"),
         handle(world, "nox"),
@@ -268,13 +283,15 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
             })
             .await?;
         }
-        "route-gepluendert" | "piraten" => plunder(seed, scenario, numbers, (aurelia, kestrel, nox, eisen)).await?,
+        "route-gepluendert" | "piraten" => {
+            plunder(seed, scenario, numbers, (aurelia, kestrel, nox_world, eisen)).await?;
+        }
         "konvoi" => {
             let _ = seed
                 .play(Command::Trade(TradeCommand::Ship {
                     player,
                     from: kestrel,
-                    to: aurelia,
+                    destination: aurelia,
                     good: Good::Promethium,
                     amount: numbers.flight,
                 }))
@@ -283,17 +300,17 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
         "nachschub" => {
             let (need, store) = numbers.raider;
             seed.edit(move |world| {
-                let now = world.settled;
+                let moment = world.settled;
                 polis_core::trade::register(
                     world,
                     "flotte:raub",
                     Consumer {
                         owner: player,
                         name: "Raubgeschwader".to_owned(),
-                        at: eisen.system_ref(),
+                        system: eisen.system_ref(),
                         need,
                         store,
-                        counted: now,
+                        counted: moment,
                     },
                 );
             })

@@ -1,3 +1,5 @@
+// The tests of trade; the module is compiled for tests only (mod.rs).
+#[cfg(test)]
 use std::collections::BTreeMap;
 
 use polis_config::{GameMs, Param, Settings};
@@ -147,7 +149,7 @@ fn a_route_through_a_pirate_area_loses_its_share_and_the_patron_gets_loot() {
     // the sale: 1200 Promethium at 1,2 Adamant = 1440, 10 % toll, 5 % fee
     assert_eq!(trip.toll, 144);
     assert_eq!(trip.earned, 1440 - 144 - 72);
-    assert!(matches!(found.leg, Leg::Inbound { proceeds: 1224, .. }));
+    assert!(matches!(found.stage, Leg::Inbound { proceeds: 1224, .. }));
     let aurelia = stock(&world, 1, Good::Adamant);
     world.advance(&settings, GameMs(way * 2));
     assert_eq!(
@@ -173,7 +175,7 @@ fn escort_detour_and_insurance_change_the_trip() {
         TradeCommand::Escort {
             player: LEA,
             route,
-            on: true,
+            active: true,
         },
     )
     .unwrap();
@@ -184,7 +186,7 @@ fn escort_detour_and_insurance_change_the_trip() {
         TradeCommand::Insure {
             player: LEA,
             route,
-            on: true,
+            active: true,
         },
     )
     .unwrap();
@@ -202,7 +204,7 @@ fn escort_detour_and_insurance_change_the_trip() {
         TradeCommand::Detour {
             player: LEA,
             route,
-            on: true,
+            active: true,
         },
     )
     .unwrap();
@@ -219,7 +221,7 @@ fn escort_detour_and_insurance_change_the_trip() {
         TradeCommand::Escort {
             player: LEA,
             route: other,
-            on: true,
+            active: true,
         },
     )
     .unwrap();
@@ -232,7 +234,7 @@ fn escort_detour_and_insurance_change_the_trip() {
             TradeCommand::Escort {
                 player: LEA,
                 route: third,
-                on: true
+                active: true
             }
         ),
         Err(Refusal::NoEscort)
@@ -279,7 +281,7 @@ fn a_flight_arrives_or_turns_when_called_back() {
         TradeCommand::Ship {
             player: LEA,
             from: place(1),
-            to: place(2),
+            destination: place(2),
             good: Good::Promethium,
             amount: 5000,
         },
@@ -491,7 +493,7 @@ fn a_route_supplies_a_consumer() {
         Consumer {
             owner: LEA,
             name: "Raubgeschwader".to_owned(),
-            at: SystemRef { galaxy: 1, system: 3 },
+            system: SystemRef { galaxy: 1, system: 3 },
             need: 1,
             store: 100,
             counted: GameMs(0),

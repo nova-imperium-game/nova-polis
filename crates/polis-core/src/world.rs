@@ -343,10 +343,10 @@ impl World {
     /// valid at its start; production is no event, it follows from the time.
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
         loop {
-            match trade::next_due(self, settings).filter(|due| *due <= until) {
-                Some(due) => {
-                    self.advance_ticks(settings, due);
-                    trade::settle(self, settings, due);
+            match trade::next_due(self, settings).filter(|next| *next <= until) {
+                Some(next) => {
+                    self.advance_ticks(settings, next);
+                    trade::settle(self, settings, next);
                 }
                 None => return self.advance_ticks(settings, until),
             }

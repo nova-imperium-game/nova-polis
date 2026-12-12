@@ -7,7 +7,6 @@ e2e:scenarios.spec.ts: Szenario aufstand: Aufstand auf Golgatha
 e2e:scenarios.spec.ts: Szenario ausspaehen: Feindwelt ausspähen
 e2e:scenarios.spec.ts: Szenario belagern: Welt belagern
 e2e:scenarios.spec.ts: Szenario bericht-lesen: Auspex-Bericht lesen
-e2e:scenarios.spec.ts: Szenario boerse: An der Börse tauschen
 e2e:scenarios.spec.ts: Szenario dyson-freigabe: Energie des Dyson-Schwarms freigeben
 e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
 e2e:scenarios.spec.ts: Szenario einfluss-system: Einfluss eines Systems von der Karte aus
@@ -28,22 +27,16 @@ e2e:scenarios.spec.ts: Szenario grenze-des-bekannten: An der Grenze des Bekannte
 e2e:scenarios.spec.ts: Szenario haus-bittet: Glutsippe Askar bittet etwas
 e2e:scenarios.spec.ts: Szenario herrschersitz: Herrschersitz auf eine andere Welt verlegen
 e2e:scenarios.spec.ts: Szenario kartenfilter: Karte auf Handel umstellen
-e2e:scenarios.spec.ts: Szenario konvoi: Eigenen Flug prüfen oder zurückrufen
 e2e:scenarios.spec.ts: Szenario leuchtfeuer: Leuchtfeuer bauen
 e2e:scenarios.spec.ts: Szenario meldungen: Meldungen der Statthalter
 e2e:scenarios.spec.ts: Szenario mission: Mission entscheiden
 e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
-e2e:scenarios.spec.ts: Szenario nachschub-automatisch: Mindestbestand für den Nachschub festlegen
-e2e:scenarios.spec.ts: Szenario nachschub: Raubgeschwader ohne Nachschub
 e2e:scenarios.spec.ts: Szenario ordal-preis: Den Preis für Richtquarz mit der Raumfahrergilde aushandeln
 e2e:scenarios.spec.ts: Szenario ordal: Ordal besetzen: wer die einzige Quelle von Richtquarz hält und was daraus folgt
-e2e:scenarios.spec.ts: Szenario piraten: Piraten plündern Konvois
 e2e:scenarios.spec.ts: Szenario piratengebiet: Piratengebiet auf der Karte entscheiden
 e2e:scenarios.spec.ts: Szenario rat: Vorschlag des Rates
 e2e:scenarios.spec.ts: Szenario reich-vergleich: Reich vergleichen: die Welt mit der schlechtesten Stimmung finden und auf der Karte zeigen
 e2e:scenarios.spec.ts: Szenario ring-ausbauen: Verteidigungsring von Nox ausbauen
-e2e:scenarios.spec.ts: Szenario route-gepluendert: Aschenweg wird geplündert
-e2e:scenarios.spec.ts: Szenario route-neu: Neue Handelsroute ziehen
 e2e:scenarios.spec.ts: Szenario runde-und-zeit: Welche Runde läuft, und wo ist der Rundgang
 e2e:scenarios.spec.ts: Szenario schieber-abloesen: Schieber: als Fenster ablösen und weiterarbeiten
 e2e:scenarios.spec.ts: Szenario schieber-berichte: Schieber: den neuesten Kampfbericht finden

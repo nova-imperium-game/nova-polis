@@ -3,7 +3,7 @@
 
 use polis_config::{GameMs, Param};
 
-use super::{Errand, Flight, Kurs, Offer, Terms, hours_between, load, routes::own, scaled, unload};
+use super::{Errand, Flight, Kurs, Offer, Terms, hours_between, load, routes::owned_by, scaled, unload};
 use crate::universe::{Good, PER_MILLE, Place};
 use crate::world::{PlayerId, Refusal, World};
 
@@ -37,8 +37,8 @@ pub fn quote(world: &World, terms: &Terms<'_>, give: Good, take: Good, amount: i
 fn move_kurs(world: &mut World, terms: &Terms<'_>, good: Good, amount: i64, sold: bool) {
     let capacity = terms.value(Param::TradeFreighterCapacity).max(1);
     let step = amount.saturating_mul(terms.value(Param::TradeKursImpactPerLoad)) / capacity;
-    let now = kurs(world, terms, good);
-    let moved = if sold { now - step } else { now + step };
+    let current = kurs(world, terms, good);
+    let moved = if sold { current - step } else { current + step };
     let permille = moved.clamp(
         terms.value(Param::TradeKursMinPermille),
         terms.value(Param::TradeKursMaxPermille),
@@ -69,7 +69,7 @@ pub fn exchange(
     amount: i64,
 ) -> Result<i64, Refusal> {
     super::seated(world, player)?;
-    own(world, player, place)?;
+    owned_by(world, player, place)?;
     if !give.is_raw() || !take.is_raw() || give == take {
         return Err(Refusal::NotTraded);
     }
@@ -100,7 +100,7 @@ pub fn exchange(
             owner: player,
             errand: Errand::Exchange,
             from: place,
-            to: place,
+            destination: place,
             good: take,
             amount: comes,
             freighters,
@@ -128,7 +128,7 @@ pub fn post(
     (take, take_amount): (Good, i64),
 ) -> Result<u32, Refusal> {
     super::seated(world, player)?;
-    own(world, player, place)?;
+    owned_by(world, player, place)?;
     if give == take || give_amount <= 0 || take_amount <= 0 {
         return Err(Refusal::NotTraded);
     }
@@ -169,7 +169,7 @@ pub fn post(
 /// another galaxy, too little to pay and too few freighters.
 pub fn accept(world: &mut World, terms: &Terms<'_>, player: PlayerId, id: u32, place: Place) -> Result<(), Refusal> {
     super::seated(world, player)?;
-    own(world, player, place)?;
+    owned_by(world, player, place)?;
     let offer = world.trade.offers.get(&id).cloned().ok_or(Refusal::UnknownOffer)?;
     if offer.owner == player {
         return Err(Refusal::OwnOffer);
@@ -196,7 +196,7 @@ pub fn accept(world: &mut World, terms: &Terms<'_>, player: PlayerId, id: u32, p
             free,
         });
     }
-    let way =
+    let travel =
         super::travel_ms(world, terms, place.system_ref(), offer.world.system_ref()).ok_or(Refusal::UnknownWorld)?;
     world.trade.offers.remove(&id);
     load(world, place, offer.take, offer.take_amount);
@@ -208,12 +208,12 @@ pub fn accept(world: &mut World, terms: &Terms<'_>, player: PlayerId, id: u32, p
             owner: player,
             errand: Errand::Exchange,
             from: offer.world,
-            to: place,
+            destination: place,
             good: offer.give,
             amount: offer.give_amount,
             freighters,
             departed: terms.moment(),
-            arrives: GameMs(terms.moment().0 + way + way),
+            arrives: GameMs(terms.moment().0 + travel + travel),
             recalled: false,
         },
     );

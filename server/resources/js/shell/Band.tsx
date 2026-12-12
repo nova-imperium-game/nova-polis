@@ -16,7 +16,7 @@ function markNotice(notice: Notice) {
 // opens its window (the study's rows of `#lage .lbody`).
 function NoticeRow({ notice }: { notice: Notice }) {
     const [open, setOpen] = useState(false);
-    const lines = notice.detail ?? [];
+    const lines = notice.details ?? [];
     return (
         <li
             className="flex flex-wrap items-baseline gap-x-3 border-b border-[#c9a227]/20 py-1"

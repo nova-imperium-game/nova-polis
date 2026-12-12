@@ -133,7 +133,7 @@ impl Look<'_> {
             })
             .collect();
         let hanse = self.hanse_lines(&terms);
-        let (offers, own) = self.offer_lines(&terms);
+        let (offers, mine) = self.offer_lines(&terms);
         let post = self.post_lines(&terms);
         let ledger = self.world.trade.ledger(self.seat);
         let stocks: Vec<String> = Good::RAW
@@ -155,7 +155,7 @@ impl Look<'_> {
             },
             Section {
                 heading: "DEINE ANGEBOTE".to_owned(),
-                lines: own.into_iter().chain(post).collect(),
+                lines: mine.into_iter().chain(post).collect(),
             },
             Section {
                 heading: "DEIN BESTAND".to_owned(),
@@ -181,7 +181,7 @@ impl Look<'_> {
     }
 
     fn route_state(&self, route: &Route) -> String {
-        match route.leg {
+        match route.stage {
             Leg::Outbound { arrives, cargo } => format!(
                 "unterwegs mit {} {}, Ankunft {}",
                 grouped(cargo),
@@ -194,7 +194,7 @@ impl Look<'_> {
 
     fn handel(&self) -> Vec<Section> {
         let terms = self.terms();
-        let own = self.route_lines();
+        let mine = self.route_lines();
         let draw = self.market_lines(&terms);
         let (default, highest) = (
             self.round.value(Param::TradeTollDefaultPercent),
@@ -222,7 +222,7 @@ impl Look<'_> {
         vec![
             Section {
                 heading: "DEINE ROUTEN".to_owned(),
-                lines: own,
+                lines: mine,
             },
             Section {
                 heading: format!(
@@ -280,7 +280,7 @@ impl Look<'_> {
                 None,
             ),
         ];
-        let next = match route.leg {
+        let next = match route.stage {
             Leg::Outbound { arrives, .. } => arrives,
             Leg::Inbound { returns, .. } => returns,
         };
@@ -303,12 +303,12 @@ impl Look<'_> {
         ]
     }
 
-    fn consumer(&self, key: &str) -> Option<Vec<Section>> {
+    fn consumer(&self, consumer_key: &str) -> Option<Vec<Section>> {
         let consumer = self
             .world
             .trade
             .consumers
-            .get(key)
+            .get(consumer_key)
             .filter(|found| found.owner == self.seat)?;
         let (left, lasts) = consumer_store(consumer, &self.round.settings, self.round.game_time());
         let tick = self.round.value(Param::ClockTickMs);
@@ -318,18 +318,21 @@ impl Look<'_> {
             .planets
             .iter()
             .find(|(place, planet)| {
-                place.system_ref() == consumer.at && planet.owner.is_some_and(|owner| owner != self.seat)
+                place.system_ref() == consumer.system && planet.owner.is_some_and(|owner| owner != self.seat)
             })
             .and_then(|(_, planet)| planet.owner)
             .map_or_else(String::new, |owner| format!(" bei {}", self.round.name_of(owner)));
         let markup = self.round.value(Param::TradeUnsuppliedFuelMarkupPercent);
         let source = self.cells_source();
-        let fed = supplied(&self.world, key);
+        let supplied_now = supplied(&self.world, consumer_key);
         Some(vec![
             Section {
                 heading: "WO ES STEHT".to_owned(),
                 lines: vec![
-                    line(format!("{} steht im System {}{host}", consumer.name, consumer.at), None),
+                    line(
+                        format!("{} steht im System {}{host}", consumer.name, consumer.system),
+                        None,
+                    ),
                     Line {
                         text: format!(
                             "Vorrat {} {}, reicht {}",
@@ -344,7 +347,7 @@ impl Look<'_> {
                             "Verbrauch {} je Stunde",
                             grouped(consumer.need.saturating_mul(polis_core::trade::hour_ms() / tick.max(1)))
                         )),
-                        warn: !fed,
+                        warn: !supplied_now,
                         buttons: Vec::new(),
                     },
                 ],
@@ -359,7 +362,7 @@ impl Look<'_> {
                         None,
                     ),
                     Line {
-                        text: if fed {
+                        text: if supplied_now {
                             "Eine Versorgungsroute fliegt hierher: es bleibt versorgt.".to_owned()
                         } else {
                             match source {
@@ -377,8 +380,8 @@ impl Look<'_> {
                         buttons: vec![button(
                             "Versorgungsroute legen",
                             SUPPLY,
-                            key,
-                            !fed && source.is_some() && self.free() > 0,
+                            consumer_key,
+                            !supplied_now && source.is_some() && self.free() > 0,
                         )],
                     },
                 ],
@@ -403,8 +406,8 @@ impl Look<'_> {
         let minimum = Good::RAW
             .iter()
             .map(|good| {
-                let set = ledger.minimum.get(good).copied().unwrap_or(0);
-                let probe = if set > 0 { set } else { steps[0] };
+                let chosen = ledger.minimum.get(good).copied().unwrap_or(0);
+                let probe = if chosen > 0 { chosen } else { steps[0] };
                 let mut worlds: Vec<(Place, i64)> = self
                     .world
                     .universe
@@ -428,18 +431,25 @@ impl Look<'_> {
                     text: format!(
                         "{}: Mindestbestand {}",
                         good.label(),
-                        if set > 0 { grouped(set) } else { "aus".to_owned() }
+                        if chosen > 0 { grouped(chosen) } else { "aus".to_owned() }
                     ),
                     note: Some(note),
                     warn: short.is_some(),
                     buttons: steps
                         .iter()
-                        .map(|step| button(grouped(*step), MINIMUM, format!("{}:{step}", good.code()), *step != set))
+                        .map(|step| {
+                            button(
+                                grouped(*step),
+                                MINIMUM,
+                                format!("{}:{step}", good.code()),
+                                *step != chosen,
+                            )
+                        })
                         .chain(std::iter::once(button(
                             "Aus",
                             MINIMUM,
                             format!("{}:0", good.code()),
-                            set > 0,
+                            chosen > 0,
                         )))
                         .collect(),
                 }
@@ -502,7 +512,7 @@ impl Look<'_> {
 
     fn offer_lines(&self, terms: &Terms<'_>) -> (Vec<Line>, Vec<Line>) {
         let mut offers = Vec::new();
-        let mut own = Vec::new();
+        let mut mine = Vec::new();
         for (id, offer) in &self.world.trade.offers {
             let what = format!(
                 "{} {} für {} {}",
@@ -512,7 +522,7 @@ impl Look<'_> {
                 offer.take.label()
             );
             if offer.owner == self.seat {
-                own.push(Line {
+                mine.push(Line {
                     text: format!("Du gibst {what}"),
                     note: Some(format!("läuft {}", self.left(offer.expires))),
                     warn: false,
@@ -538,7 +548,7 @@ impl Look<'_> {
         if offers.is_empty() {
             offers.push(line("Gerade bietet niemand etwas an.", None));
         }
-        (offers, own)
+        (offers, mine)
     }
 
     fn post_lines(&self, terms: &Terms<'_>) -> Vec<Line> {
@@ -569,7 +579,7 @@ impl Look<'_> {
     }
 
     fn route_lines(&self) -> Vec<Line> {
-        let mut own: Vec<Line> = self
+        let mut mine: Vec<Line> = self
             .world
             .trade
             .routes
@@ -595,10 +605,10 @@ impl Look<'_> {
                 buttons: vec![button("Öffnen", "open", format!("route:{id}"), true)],
             })
             .collect();
-        if own.is_empty() {
-            own.push(line("Noch keine Route.", None));
+        if mine.is_empty() {
+            mine.push(line("Noch keine Route.", None));
         }
-        own
+        mine
     }
 
     fn market_lines(&self, terms: &Terms<'_>) -> Vec<Line> {
@@ -644,7 +654,7 @@ impl Look<'_> {
                 escorted: false,
                 detour: false,
                 insured: false,
-                leg: Leg::Outbound {
+                stage: Leg::Outbound {
                     arrives: terms.moment(),
                     cargo,
                 },
@@ -869,7 +879,7 @@ impl Look<'_> {
                     grouped(flight.amount),
                     flight.good.label(),
                     world_name(&self.world, flight.from),
-                    world_name(&self.world, flight.to)
+                    world_name(&self.world, flight.destination)
                 ),
                 Some(format!("Ankunft {}", self.left(flight.arrives))),
             ));
@@ -940,14 +950,15 @@ fn good(code: &str) -> Result<Good, String> {
 
 /// The place and the rest of `place:rest` (a place has two colons).
 fn place_and(text: &str) -> Result<(Place, &str), String> {
-    let mut parts = text.splitn(4, ':');
-    let (Some(galaxy), Some(system), Some(position)) = (parts.next(), parts.next(), parts.next()) else {
+    let mut colons = text.match_indices(':').map(|(index, _)| index);
+    let (Some(_), Some(_)) = (colons.next(), colons.next()) else {
         return Err(format!("Kein Ort: {text}"));
     };
-    let place: Place = format!("{galaxy}:{system}:{position}")
-        .parse()
-        .map_err(|_| format!("Kein Ort: {text}"))?;
-    Ok((place, parts.next().unwrap_or_default()))
+    let (place, rest) = colons
+        .next()
+        .map_or((text, ""), |third| (&text[..third], &text[third + 1..]));
+    let place: Place = place.parse().map_err(|_| format!("Kein Ort: {text}"))?;
+    Ok((place, rest))
 }
 
 fn switch(world: &World, player: PlayerId, argument: &str, read: fn(&Route) -> bool) -> Result<(u32, bool), String> {
@@ -1020,16 +1031,16 @@ pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, 
             }
             (FREIGHTER, _) => TradeCommand::BuildFreighter { player, world: capital },
             (ESCORT, _) => {
-                let (route, on) = switch(world, player, argument, |route| route.escorted)?;
-                TradeCommand::Escort { player, route, on }
+                let (route, active) = switch(world, player, argument, |route| route.escorted)?;
+                TradeCommand::Escort { player, route, active }
             }
             (DETOUR, _) => {
-                let (route, on) = switch(world, player, argument, |route| route.detour)?;
-                TradeCommand::Detour { player, route, on }
+                let (route, active) = switch(world, player, argument, |route| route.detour)?;
+                TradeCommand::Detour { player, route, active }
             }
             (INSURE, _) => {
-                let (route, on) = switch(world, player, argument, |route| route.insured)?;
-                TradeCommand::Insure { player, route, on }
+                let (route, active) = switch(world, player, argument, |route| route.insured)?;
+                TradeCommand::Insure { player, route, active }
             }
             (CLOSE, _) => TradeCommand::CloseRoute {
                 player,
@@ -1090,7 +1101,7 @@ fn plunder_notices(round: &Round, shown: &Look<'_>, found: &mut Vec<Notice>) {
         let patron = area
             .and_then(|area| world.trade.areas.get(&area))
             .and_then(|found| found.patron);
-        let next = match route.leg {
+        let next = match route.stage {
             Leg::Outbound { arrives, .. } => arrives,
             Leg::Inbound { returns, .. } => returns,
         };
@@ -1133,25 +1144,25 @@ fn flight_notices(round: &Round, shown: &Look<'_>, found: &mut Vec<Notice>) {
         .iter()
         .filter(|(_, flight)| flight.owner == seat && flight.errand == Errand::Shipment)
     {
-        let to = world_name(world, flight.to);
+        let arrival = world_name(world, flight.destination);
         found.push(Notice {
             key: format!("flug:{id}"),
             sheet: Sheet::Needs,
             decision: false,
             urgent: false,
             title: if flight.recalled {
-                format!("Versorgungsflug kehrt zurück nach {to}")
+                format!("Versorgungsflug kehrt zurück nach {arrival}")
             } else {
-                format!("Versorgungsflug erreicht {to}")
+                format!("Versorgungsflug erreicht {arrival}")
             },
             stake: format!("{} {}", grouped(flight.amount), flight.good.label()),
             deadline: Some(flight.arrives),
             happened: Some(flight.departed),
             window: None,
             category: Some("Handel".to_owned()),
-            detail: vec![
+            details: vec![
                 format!("Von {}", world_name(world, flight.from)),
-                format!("Nach {to}"),
+                format!("Nach {arrival}"),
                 format!(
                     "Ankunft in {}",
                     left_label(flight.arrives.0 - round.game_time().0).trim_start_matches("noch ")
@@ -1209,5 +1220,369 @@ fn consumer_notices(round: &Round, shown: &Look<'_>, found: &mut Vec<Notice>) {
             category: Some("Handel".to_owned()),
             ..Notice::default()
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use polis_core::trade::{Consumer, PirateArea, Trip};
+    use polis_core::{GameMs, Settings};
+
+    use super::*;
+    use crate::game::seeds::universe::{furnish, worlds};
+
+    const LEA: PlayerId = PlayerId(1);
+    const KALT: PlayerId = PlayerId(2);
+
+    fn play(round: &mut Round, command: TradeCommand) {
+        round
+            .world
+            .apply(&round.settings, GameMs(0), &Command::Trade(command))
+            .unwrap();
+    }
+
+    /// Lea with Aurelia, Kestrel and Nox; Kaltmark with Eisenfall next door
+    /// under a pirate area of his.
+    fn round() -> (Round, Place) {
+        let mut round = Round::for_tests();
+        round.clock.frozen = Some(GameMs(0));
+        let settings = Settings::defaults();
+        for name in ["Lea", "Kaltmark"] {
+            round
+                .world
+                .apply(&settings, GameMs(0), &Command::Join { name: name.to_owned() })
+                .unwrap();
+        }
+        furnish(&mut round.world, LEA, &worlds("lager-voll").unwrap());
+        let capital = round.world.players[&LEA].capital.unwrap();
+        let eisen = *round
+            .world
+            .universe
+            .planets
+            .iter()
+            .find(|(place, planet)| planet.owner.is_none() && place.galaxy == capital.galaxy)
+            .unwrap()
+            .0;
+        round.world.universe.grant(eisen, Some(KALT));
+        let planet = round.world.universe.planets.get_mut(&eisen).unwrap();
+        planet.name = "Eisenfall".to_owned();
+        planet.stock.insert(Good::Tools, 5000);
+        round.world.trade.areas.clear();
+        round.world.trade.areas.insert(
+            1,
+            PirateArea {
+                name: "Aschennest".to_owned(),
+                centre: eisen.system_ref(),
+                radius: 1,
+                pressure: 700,
+                patron: Some(KALT),
+            },
+        );
+        (round, eisen)
+    }
+
+    fn texts(view: &Value) -> String {
+        view.to_string()
+    }
+
+    fn viewer(round: &Round) -> Viewer<'_> {
+        Viewer { round, seat: LEA }
+    }
+
+    #[test]
+    fn the_boerse_shows_kurs_offers_freighters_and_stock() {
+        let (mut round, eisen) = round();
+        play(
+            &mut round,
+            TradeCommand::Post {
+                player: KALT,
+                world: eisen,
+                give: Good::Tools,
+                give_amount: 1000,
+                take: Good::Adamant,
+                take_amount: 2400,
+            },
+        );
+        let shown = texts(&view(viewer(&round), "boerse", None).unwrap());
+        for fact in [
+            "Kurs 100 %",
+            "TAUSCHEN BEI DER HANSE",
+            "Kaltmark gibt 1.000 Werkzeug",
+            "Frachter nötig",
+            "Bestand auf Aurelia",
+            "Angebot einstellen",
+        ] {
+            assert!(shown.contains(fact), "{fact} in {shown}");
+        }
+        let act = |name, argument| {
+            action(
+                viewer(&round),
+                Action {
+                    window: "boerse",
+                    name,
+                    argument,
+                },
+            )
+            .unwrap()
+        };
+        assert!(matches!(
+            act(EXCHANGE, "adamant:psikristall:2000"),
+            Ok(Command::Trade(TradeCommand::Exchange { .. }))
+        ));
+        assert!(matches!(
+            act(ACCEPT, "7"),
+            Ok(Command::Trade(TradeCommand::Accept { offer: 7, .. }))
+        ));
+        assert!(matches!(
+            act(POST, "adamant:2000:psikristall:1333"),
+            Ok(Command::Trade(TradeCommand::Post { .. }))
+        ));
+        assert!(matches!(
+            act(WITHDRAW, "3"),
+            Ok(Command::Trade(TradeCommand::Withdraw { offer: 3, .. }))
+        ));
+        assert_eq!(act(ACCEPT, "x"), Err("Keine Zahl: x".to_owned()));
+        assert_eq!(act(EXCHANGE, "gold:adamant:1"), Err("Unbekannte Ware: gold".to_owned()));
+        assert_eq!(act("tanzen", ""), Err("Unbekannte Handlung: tanzen".to_owned()));
+    }
+
+    #[test]
+    fn a_plundered_route_says_what_it_lost_and_what_helps() {
+        let (mut round, eisen) = round();
+        let capital = round.world.players[&LEA].capital.unwrap();
+        play(
+            &mut round,
+            TradeCommand::OpenRoute {
+                player: LEA,
+                from: capital,
+                target: Target::World(eisen),
+                good: Good::Promethium,
+                cargo: 4000,
+            },
+        );
+        let id = round.world.trade.last_id;
+        let route = round.world.trade.routes.get_mut(&id).unwrap();
+        route.name = "Aschenweg".to_owned();
+        route.last = Some(Trip {
+            cargo: 4000,
+            lost: 2800,
+            delivered: 1200,
+            area: Some(1),
+            ..Trip::default()
+        });
+        let handel = texts(&view(viewer(&round), "handel", None).unwrap());
+        for fact in [
+            "Aschenweg",
+            "letzte Fahrt 70 % geplündert",
+            "Zoll 10 %",
+            "Ware",
+            "bringt etwa",
+            "Risiko 70 %",
+            "Route ziehen",
+            "Frachtläufer bauen",
+        ] {
+            assert!(handel.contains(fact), "{fact} in {handel}");
+        }
+        let shown = texts(&view(viewer(&round), &format!("route:{id}"), None).unwrap());
+        for fact in [
+            "Verlust heute 70 %",
+            "Kaltmark hält die Hand darüber",
+            "auf 21 %",
+            "130 %",
+            "100 %",
+            "Geleit stellen",
+            "Versichern",
+            "NOCH",
+        ] {
+            assert!(shown.contains(fact), "{fact} in {shown}");
+        }
+        assert!(view(viewer(&round), "route:999", None).is_none());
+        let found = notices(&round, LEA);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].title, "Aschenweg wird geplündert");
+        assert!(found[0].stake.contains("Kaltmark bekommt die Beute"));
+        let act = |name, argument: &str| {
+            action(
+                viewer(&round),
+                Action {
+                    window: "route:1",
+                    name,
+                    argument,
+                },
+            )
+            .unwrap()
+        };
+        let number = id.to_string();
+        assert!(matches!(
+            act(ESCORT, &number),
+            Ok(Command::Trade(TradeCommand::Escort { active: true, .. }))
+        ));
+        assert!(matches!(
+            act(DETOUR, &number),
+            Ok(Command::Trade(TradeCommand::Detour { active: true, .. }))
+        ));
+        assert!(matches!(
+            act(INSURE, &number),
+            Ok(Command::Trade(TradeCommand::Insure { active: true, .. }))
+        ));
+        assert!(matches!(
+            act(CLOSE, &number),
+            Ok(Command::Trade(TradeCommand::CloseRoute { .. }))
+        ));
+        assert_eq!(act(ESCORT, "999"), Err("Diese Route gehört dir nicht".to_owned()));
+        let target = format!("{eisen}:promethium");
+        assert!(matches!(
+            act(ROUTE, &target),
+            Ok(Command::Trade(TradeCommand::OpenRoute { .. }))
+        ));
+        assert!(matches!(
+            act(TOLL, &format!("{capital}:20")),
+            Ok(Command::Trade(TradeCommand::SetToll { percent: 20, .. }))
+        ));
+        assert_eq!(act(TOLL, "1:2"), Err("Kein Ort: 1:2".to_owned()));
+        assert!(matches!(
+            act(FREIGHTER, ""),
+            Ok(Command::Trade(TradeCommand::BuildFreighter { .. }))
+        ));
+    }
+
+    #[test]
+    fn a_flight_shows_in_the_band_and_can_be_called_back() {
+        let (mut round, _) = round();
+        let capital = round.world.players[&LEA].capital.unwrap();
+        let kestrel = round.world.universe.by_handle(LEA, "kes").unwrap();
+        play(
+            &mut round,
+            TradeCommand::Ship {
+                player: LEA,
+                from: kestrel,
+                destination: capital,
+                good: Good::Promethium,
+                amount: 12_000,
+            },
+        );
+        let found = notices(&round, LEA);
+        let flight = found.iter().find(|notice| notice.key.starts_with("flug:")).unwrap();
+        assert_eq!(flight.title, "Versorgungsflug erreicht Aurelia");
+        assert!(!flight.decision);
+        assert!(flight.details.iter().any(|line| line == "Fracht: 12.000 Promethium"));
+        assert!(flight.details.iter().any(|line| line.starts_with("Ankunft in ")));
+        assert_eq!(flight.actions[0].label, "Zurückrufen");
+        let recall = action(
+            viewer(&round),
+            Action {
+                window: "handel",
+                name: RECALL,
+                argument: &flight.actions[0].argument,
+            },
+        );
+        assert!(matches!(recall, Some(Ok(Command::Trade(TradeCommand::Recall { .. })))));
+    }
+
+    #[test]
+    fn a_consumer_without_supply_warns_and_gets_a_route() {
+        let (mut round, eisen) = round();
+        let kestrel = round.world.universe.by_handle(LEA, "kes").unwrap();
+        round
+            .world
+            .universe
+            .planets
+            .get_mut(&kestrel)
+            .unwrap()
+            .stock
+            .insert(Good::Cells, 9000);
+        polis_core::trade::register(
+            &mut round.world,
+            "flotte:raub",
+            Consumer {
+                owner: LEA,
+                name: "Raubgeschwader".to_owned(),
+                system: eisen.system_ref(),
+                need: 2,
+                store: 7200,
+                counted: GameMs(0),
+            },
+        );
+        let found = notices(&round, LEA);
+        let warning = found
+            .iter()
+            .find(|notice| notice.key == "nachschub:flotte:raub")
+            .unwrap();
+        assert_eq!(warning.title, "Raubgeschwader ohne Nachschub");
+        let shown = texts(&view(viewer(&round), "nachschub:flotte:raub", None).unwrap());
+        for fact in [
+            "bei Kaltmark",
+            "Treibstoff kostet vor Ort 60 % mehr",
+            "pendeln",
+            "noch 1 h",
+            "versorgt",
+            "Versorgungsroute legen",
+        ] {
+            assert!(shown.contains(fact), "{fact} in {shown}");
+        }
+        assert!(view(viewer(&round), "nachschub:keiner", None).is_none());
+        let supply = action(
+            viewer(&round),
+            Action {
+                window: "nachschub:flotte:raub",
+                name: SUPPLY,
+                argument: "flotte:raub",
+            },
+        );
+        let Some(Ok(Command::Trade(TradeCommand::OpenRoute { from, good, .. }))) = supply else {
+            panic!("{supply:?}")
+        };
+        assert_eq!((from, good), (kestrel, Good::Cells));
+    }
+
+    #[test]
+    fn the_administration_shows_what_runs_by_itself_and_the_minimum() {
+        let (mut round, _) = round();
+        let nox = round.world.universe.by_handle(LEA, "nox").unwrap();
+        round
+            .world
+            .universe
+            .planets
+            .get_mut(&nox)
+            .unwrap()
+            .stock
+            .insert(Good::Promethium, 2000);
+        let shown = texts(&view(viewer(&round), "verwalt", None).unwrap());
+        for fact in [
+            "WAS GERADE VON SELBST GESCHIEHT",
+            "Noch nichts",
+            "Mindestbestand aus",
+            "kommt von",
+            "3 % Schwund",
+            "Kogitator-Doktrin",
+            "10.000",
+        ] {
+            assert!(shown.contains(fact), "{fact} in {shown}");
+        }
+        play(
+            &mut round,
+            TradeCommand::SetMinimum {
+                player: LEA,
+                good: Good::Promethium,
+                amount: 10_000,
+            },
+        );
+        round.clock.frozen = Some(GameMs(polis_core::trade::hour_ms()));
+        let shown = texts(&view(viewer(&round), "verwalt", None).unwrap());
+        assert!(shown.contains("Der Nachschub hält Promethium über 10.000"), "{shown}");
+        assert!(shown.contains("Promethium kommt von"), "{shown}");
+        let minimum = action(
+            viewer(&round),
+            Action {
+                window: "verwalt",
+                name: MINIMUM,
+                argument: "promethium:20000",
+            },
+        );
+        assert!(matches!(
+            minimum,
+            Some(Ok(Command::Trade(TradeCommand::SetMinimum { amount: 20_000, .. })))
+        ));
+        assert_eq!(percent(700), "70 %");
     }
 }

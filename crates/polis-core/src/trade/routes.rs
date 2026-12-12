@@ -11,7 +11,7 @@ use crate::world::{PlayerId, Refusal, World};
 pub fn target_system(world: &World, target: &Target) -> Option<SystemRef> {
     match target {
         Target::World(place) => world.universe.planets.contains_key(place).then(|| place.system_ref()),
-        Target::Consumer(key) => world.trade.consumers.get(key).map(|consumer| consumer.at),
+        Target::Consumer(key) => world.trade.consumers.get(key).map(|consumer| consumer.system),
     }
 }
 
@@ -41,43 +41,43 @@ pub fn target_name(world: &World, target: &Target) -> String {
     }
 }
 
-/// Whether the straight way from `start` to `end` passes the circle around
+/// Whether the straight way from `start` to `finish` passes the circle around
 /// `centre` with `radius` (whole numbers, no floating point).
 #[must_use]
-pub fn crosses(start: (i64, i64), end: (i64, i64), centre: (i64, i64), radius: i64) -> bool {
-    let across = i128::from(end.0 - start.0);
-    let down = i128::from(end.1 - start.1);
+pub fn crosses(start: (i64, i64), finish: (i64, i64), centre: (i64, i64), radius: i64) -> bool {
+    let across = i128::from(finish.0 - start.0);
+    let down = i128::from(finish.1 - start.1);
     let to_east = i128::from(centre.0 - start.0);
     let to_south = i128::from(centre.1 - start.1);
     let reach = i128::from(radius) * i128::from(radius);
     let length = across * across + down * down;
-    let dot = to_east * across + to_south * down;
+    let along = to_east * across + to_south * down;
     let near = to_east * to_east + to_south * to_south;
-    if length == 0 || dot <= 0 {
+    if length == 0 || along <= 0 {
         return near <= reach;
     }
-    if dot >= length {
-        let (rest_east, rest_south) = (i128::from(centre.0 - end.0), i128::from(centre.1 - end.1));
+    if along >= length {
+        let (rest_east, rest_south) = (i128::from(centre.0 - finish.0), i128::from(centre.1 - finish.1));
         return rest_east * rest_east + rest_south * rest_south <= reach;
     }
-    near * length - dot * dot <= reach * length
+    near * length - along * along <= reach * length
 }
 
-/// The share of the cargo the pirates take on the way from `start` to `end`
+/// The share of the cargo the pirates take on the way from `start` to `finish`
 /// (‰) and the area that takes it; nothing on a detour, less with an escort.
 #[must_use]
 pub fn risk(
     world: &World,
     terms: &Terms<'_>,
     start: SystemRef,
-    end: SystemRef,
+    finish: SystemRef,
     detour: bool,
     escorted: bool,
 ) -> (i64, Option<u32>) {
     if detour {
         return (0, None);
     }
-    let (Some(from), Some(to)) = (super::star(world, start), super::star(world, end)) else {
+    let (Some(from), Some(to)) = (super::star(world, start), super::star(world, finish)) else {
         return (0, None);
     };
     let worst = world
@@ -93,28 +93,35 @@ pub fn risk(
     let Some((pressure, id)) = worst else {
         return (0, None);
     };
-    let cut = if escorted {
+    let reduction = if escorted {
         scaled(pressure, terms.value(Param::TradeEscortCutPermille))
     } else {
         0
     };
-    (pressure - cut, Some(id))
+    (pressure - reduction, Some(id))
 }
 
 /// The risk of a route as it flies now.
 #[must_use]
 pub fn route_risk(world: &World, terms: &Terms<'_>, route: &Route) -> (i64, Option<u32>) {
-    let Some(end) = target_system(world, &route.target) else {
+    let Some(finish) = target_system(world, &route.target) else {
         return (0, None);
     };
-    risk(world, terms, route.from.system_ref(), end, route.detour, route.escorted)
+    risk(
+        world,
+        terms,
+        route.from.system_ref(),
+        finish,
+        route.detour,
+        route.escorted,
+    )
 }
 
 /// One way of a route in ms, with the detour.
 #[must_use]
 pub fn leg_ms(world: &World, terms: &Terms<'_>, from: Place, target: &Target, detour: bool) -> Option<i64> {
-    let end = target_system(world, target)?;
-    let straight = travel_ms(world, terms, from.system_ref(), end)?;
+    let finish = target_system(world, target)?;
+    let straight = travel_ms(world, terms, from.system_ref(), finish)?;
     Some(if detour {
         scaled(straight, terms.value(Param::TradeDetourPermille))
     } else {
@@ -135,8 +142,8 @@ pub fn market_price(world: &World, terms: &Terms<'_>, place: Place, good: Good) 
 pub fn sale(world: &World, terms: &Terms<'_>, place: Place, good: Good, amount: i64) -> (i64, i64, i64) {
     let revenue = amount.saturating_mul(market_price(world, terms, place, good)) / PER_MILLE;
     let toll = revenue.saturating_mul(world.trade.toll(terms, place)) / PERCENT;
-    let fee = scaled(revenue, terms.value(Param::TradeRouteFeePermille));
-    (revenue, toll, fee)
+    let levy = scaled(revenue, terms.value(Param::TradeRouteFeePermille));
+    (revenue, toll, levy)
 }
 
 /// Opens a route of `player`.
@@ -155,12 +162,12 @@ pub fn open(
     cargo: i64,
 ) -> Result<u32, Refusal> {
     super::seated(world, player)?;
-    own(world, player, from)?;
-    let end = target_system(world, &target).ok_or(Refusal::UnknownWorld)?;
+    owned_by(world, player, from)?;
+    let finish = target_system(world, &target).ok_or(Refusal::UnknownWorld)?;
     if target == Target::World(from) {
         return Err(Refusal::SameWorld);
     }
-    if end.galaxy != from.galaxy {
+    if finish.galaxy != from.galaxy {
         return Err(Refusal::OtherGalaxy);
     }
     if cargo <= 0 {
@@ -174,7 +181,7 @@ pub fn open(
             free,
         });
     }
-    let way = leg_ms(world, terms, from, &target, false).ok_or(Refusal::UnknownWorld)?;
+    let travel = leg_ms(world, terms, from, &target, false).ok_or(Refusal::UnknownWorld)?;
     let loaded = load(world, from, good, cargo);
     let name = format!("Route nach {}", target_name(world, &target));
     let id = world.trade.next_id();
@@ -191,8 +198,8 @@ pub fn open(
             escorted: false,
             detour: false,
             insured: false,
-            leg: Leg::Outbound {
-                arrives: GameMs(terms.moment().0 + way),
+            stage: Leg::Outbound {
+                arrives: GameMs(terms.moment().0 + travel),
                 cargo: loaded,
             },
             last: None,
@@ -206,7 +213,7 @@ pub fn open(
 /// # Errors
 ///
 /// Refuses an unknown world and one of someone else.
-pub fn own(world: &World, player: PlayerId, place: Place) -> Result<(), Refusal> {
+pub fn owned_by(world: &World, player: PlayerId, place: Place) -> Result<(), Refusal> {
     let planet = world.universe.planets.get(&place).ok_or(Refusal::UnknownWorld)?;
     if planet.owner == Some(player) {
         Ok(())
@@ -220,10 +227,10 @@ pub fn step(world: &mut World, terms: &Terms<'_>, id: u32) {
     let Some(route) = world.trade.routes.get(&id).cloned() else {
         return;
     };
-    let way = leg_ms(world, terms, route.from, &route.target, route.detour)
+    let travel = leg_ms(world, terms, route.from, &route.target, route.detour)
         .unwrap_or_else(|| terms.value(Param::TradeTravelMinMs))
         .max(1);
-    let leg = match route.leg {
+    let stage = match route.stage {
         Leg::Outbound { arrives, cargo } => {
             let trip = arrive(world, terms, &route, arrives, cargo);
             let proceeds = trip.earned + trip.payout;
@@ -231,7 +238,7 @@ pub fn step(world: &mut World, terms: &Terms<'_>, id: u32) {
                 stored.last = Some(trip);
             }
             Leg::Inbound {
-                returns: GameMs(arrives.0 + way),
+                returns: GameMs(arrives.0 + travel),
                 proceeds,
             }
         }
@@ -243,13 +250,13 @@ pub fn step(world: &mut World, terms: &Terms<'_>, id: u32) {
                 load(world, route.from, Good::Adamant, premium);
             }
             Leg::Outbound {
-                arrives: GameMs(returns.0 + way),
+                arrives: GameMs(returns.0 + travel),
                 cargo,
             }
         }
     };
     if let Some(stored) = world.trade.routes.get_mut(&id) {
-        stored.leg = leg;
+        stored.stage = stage;
     }
 }
 
@@ -296,11 +303,11 @@ fn arrive(world: &mut World, terms: &Terms<'_>, route: &Route, arrived: GameMs, 
             unload(world, terms, *place, route.good, delivered);
         }
         Target::World(place) => {
-            let (revenue, toll, fee) = sale(world, terms, *place, route.good, delivered);
+            let (revenue, toll, levy) = sale(world, terms, *place, route.good, delivered);
             unload(world, terms, *place, Good::Adamant, toll);
             world.trade.sate(terms, *place, route.good, delivered);
             trip.toll = toll;
-            trip.earned = revenue - toll - fee;
+            trip.earned = revenue - toll - levy;
         }
         Target::Consumer(key) => {
             let moment = terms.moment();
@@ -326,17 +333,17 @@ pub fn ship(
     terms: &Terms<'_>,
     player: PlayerId,
     errand: Errand,
-    (from, to): (Place, Place),
+    (from, destination): (Place, Place),
     good: Good,
     amount: i64,
 ) -> Result<u32, Refusal> {
     super::seated(world, player)?;
-    own(world, player, from)?;
-    own(world, player, to)?;
-    if from == to {
+    owned_by(world, player, from)?;
+    owned_by(world, player, destination)?;
+    if from == destination {
         return Err(Refusal::SameWorld);
     }
-    if from.galaxy != to.galaxy {
+    if from.galaxy != destination.galaxy {
         return Err(Refusal::OtherGalaxy);
     }
     let carried = amount.min(
@@ -357,7 +364,7 @@ pub fn ship(
             free,
         });
     }
-    let way = travel_ms(world, terms, from.system_ref(), to.system_ref()).ok_or(Refusal::UnknownWorld)?;
+    let travel = travel_ms(world, terms, from.system_ref(), destination.system_ref()).ok_or(Refusal::UnknownWorld)?;
     load(world, from, good, carried);
     let id = world.trade.next_id();
     world.trade.flights.insert(
@@ -366,12 +373,12 @@ pub fn ship(
             owner: player,
             errand,
             from,
-            to,
+            destination,
             good,
             amount: carried,
             freighters,
             departed: terms.moment(),
-            arrives: GameMs(terms.moment().0 + way),
+            arrives: GameMs(terms.moment().0 + travel),
             recalled: false,
         },
     );
@@ -394,7 +401,7 @@ pub fn recall(world: &mut World, terms: &Terms<'_>, player: PlayerId, id: u32) -
     }
     let flown = (terms.moment().0 - flight.departed.0).max(0);
     flight.recalled = true;
-    flight.to = flight.from;
+    flight.destination = flight.from;
     flight.arrives = GameMs(terms.moment().0 + flown);
     Ok(flight.arrives)
 }
@@ -425,11 +432,9 @@ pub fn supply(world: &mut World, terms: &Terms<'_>) {
                 .map(|(place, planet)| (*place, planet.stock_of(good)))
                 .collect();
             for (place, stock) in &worlds {
-                let underway = world
-                    .trade
-                    .flights
-                    .values()
-                    .any(|flight| flight.to == *place && flight.good == good && flight.errand == Errand::Supply);
+                let underway = world.trade.flights.values().any(|flight| {
+                    flight.destination == *place && flight.good == good && flight.errand == Errand::Supply
+                });
                 if *stock >= minimum || underway {
                     continue;
                 }
@@ -437,12 +442,12 @@ pub fn supply(world: &mut World, terms: &Terms<'_>) {
                     .iter()
                     .filter(|(other, _)| other != place && other.galaxy == place.galaxy)
                     .map(|(other, _)| {
-                        let now = world
+                        let current = world
                             .universe
                             .planets
                             .get(other)
                             .map_or(0, |planet| planet.stock_of(good));
-                        (*other, now - minimum)
+                        (*other, current - minimum)
                     })
                     .filter(|(_, surplus)| *surplus > 0)
                     .max_by_key(|(other, surplus)| (*surplus, std::cmp::Reverse(*other)));
@@ -462,21 +467,21 @@ pub fn supply(world: &mut World, terms: &Terms<'_>) {
 /// The expected Adamant per day of a route with `cargo` per trip.
 #[must_use]
 pub fn expected_per_day(world: &World, terms: &Terms<'_>, route: &Route, cargo: i64) -> i64 {
-    let Some(way) = leg_ms(world, terms, route.from, &route.target, route.detour) else {
+    let Some(travel) = leg_ms(world, terms, route.from, &route.target, route.detour) else {
         return 0;
     };
     let (danger, _) = route_risk(world, terms, route);
     let arriving = cargo - scaled(cargo, danger);
     let per_trip = match &route.target {
         Target::World(place) if target_owner(world, &route.target) != Some(route.owner) => {
-            let (revenue, toll, fee) = sale(world, terms, *place, route.good, arriving);
-            revenue - toll - fee
+            let (revenue, toll, levy) = sale(world, terms, *place, route.good, arriving);
+            revenue - toll - levy
         }
         _ => terms.worth_of(route.good, arriving),
     };
-    let day = super::hour_ms().saturating_mul(HOURS_PER_DAY);
-    let cycle = (way + way).max(1);
-    per_trip.saturating_mul(day) / cycle
+    let day_ms = super::hour_ms().saturating_mul(HOURS_PER_DAY);
+    let cycle = (travel + travel).max(1);
+    per_trip.saturating_mul(day_ms) / cycle
 }
 
 /// Hours of a day.

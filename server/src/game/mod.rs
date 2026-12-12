@@ -548,7 +548,9 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
             format!("{who} zieht die Route {name} mit {cargo} {} je Fahrt", good.label())
         }
         TradeEvent::RouteClosed { route, .. } => format!("{who} schließt die Route {route}"),
-        TradeEvent::RouteChanged { route, what, on, .. } => {
+        TradeEvent::RouteChanged {
+            route, what, active, ..
+        } => {
             let what = match what.as_str() {
                 "escort" => "Geleit",
                 "detour" => "Umweg",
@@ -556,7 +558,7 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
             };
             format!(
                 "{who} schaltet {what} der Route {route} {}",
-                if *on { "ein" } else { "aus" }
+                if *active { "ein" } else { "aus" }
             )
         }
         TradeEvent::TollSet { world, percent, .. } => {
@@ -565,9 +567,13 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
         TradeEvent::Shipped { good, amount, .. } => format!("{who} verschickt {amount} {}", good.label()),
         TradeEvent::Recalled { flight, .. } => format!("{who} ruft den Flug {flight} zurück"),
         TradeEvent::Exchanged {
-            give, gave, take, got, ..
+            give,
+            gave,
+            take,
+            received,
+            ..
         } => format!(
-            "{who} tauscht an der Börse {gave} {} gegen {got} {}",
+            "{who} tauscht an der Börse {gave} {} gegen {received} {}",
             give.label(),
             take.label()
         ),

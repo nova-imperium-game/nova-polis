@@ -37,7 +37,7 @@ pub enum TradeCommand {
         /// Which.
         route: u32,
         /// On or off.
-        on: bool,
+        active: bool,
     },
     /// Lets a route fly around the pirate areas, or straight again.
     Detour {
@@ -46,7 +46,7 @@ pub enum TradeCommand {
         /// Which.
         route: u32,
         /// On or off.
-        on: bool,
+        active: bool,
     },
     /// Insures a route with the Hanse, or ends the insurance.
     Insure {
@@ -55,7 +55,7 @@ pub enum TradeCommand {
         /// Which.
         route: u32,
         /// On or off.
-        on: bool,
+        active: bool,
     },
     /// Sets the toll of the market on an own world.
     SetToll {
@@ -73,7 +73,7 @@ pub enum TradeCommand {
         /// From.
         from: Place,
         /// To.
-        to: Place,
+        destination: Place,
         /// The good.
         good: Good,
         /// How much.
@@ -182,7 +182,7 @@ pub enum TradeEvent {
         /// `escort`, `detour` or `insurance`.
         what: String,
         /// On or off.
-        on: bool,
+        active: bool,
     },
     /// The toll of a market was set.
     TollSet {
@@ -226,7 +226,7 @@ pub enum TradeEvent {
         /// What comes.
         take: Good,
         /// How much.
-        got: i64,
+        received: i64,
     },
     /// An offer was put up.
     OfferPosted {
@@ -332,7 +332,7 @@ pub fn apply(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Re
         TradeCommand::CloseRoute { player, route } => {
             own_route(world, *player, *route)?;
             if let Some(closed) = world.trade.routes.remove(route) {
-                match closed.leg {
+                match closed.stage {
                     Leg::Outbound { cargo, .. } => unload(world, terms, closed.from, closed.good, cargo),
                     Leg::Inbound { proceeds, .. } => unload(world, terms, closed.from, Good::Adamant, proceeds),
                 };
@@ -342,21 +342,27 @@ pub fn apply(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Re
                 route: *route,
             }
         }
-        TradeCommand::Escort { player, route, on } => {
+        TradeCommand::Escort { player, route, active } => {
             own_route(world, *player, *route)?;
             let already = world.trade.routes.get(route).is_some_and(|found| found.escorted);
-            if *on && !already && world.trade.free_escorts(*player) <= 0 {
+            if *active && !already && world.trade.free_escorts(*player) <= 0 {
                 return Err(Refusal::NoEscort);
             }
-            switch(world, *player, *route, "escort", *on, |found, on| found.escorted = on)
+            switch(world, *player, *route, "escort", *active, |found, active| {
+                found.escorted = active;
+            })
         }
-        TradeCommand::Detour { player, route, on } => {
+        TradeCommand::Detour { player, route, active } => {
             own_route(world, *player, *route)?;
-            switch(world, *player, *route, "detour", *on, |found, on| found.detour = on)
+            switch(world, *player, *route, "detour", *active, |found, active| {
+                found.detour = active;
+            })
         }
-        TradeCommand::Insure { player, route, on } => {
+        TradeCommand::Insure { player, route, active } => {
             own_route(world, *player, *route)?;
-            switch(world, *player, *route, "insurance", *on, |found, on| found.insured = on)
+            switch(world, *player, *route, "insurance", *active, |found, active| {
+                found.insured = active;
+            })
         }
         other => return market(world, terms, other).map(|event| vec![event]),
     };
@@ -372,7 +378,7 @@ fn market(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Resul
             percent,
         } => {
             super::seated(world, *player)?;
-            routes::own(world, *player, *place)?;
+            routes::owned_by(world, *player, *place)?;
             let highest = terms.value(Param::TradeTollMaxPercent);
             if !(0..=highest).contains(percent) {
                 return Err(Refusal::TollTooHigh(highest));
@@ -387,11 +393,19 @@ fn market(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Resul
         TradeCommand::Ship {
             player,
             from,
-            to,
+            destination,
             good,
             amount,
         } => {
-            let flight = routes::ship(world, terms, *player, Errand::Shipment, (*from, *to), *good, *amount)?;
+            let flight = routes::ship(
+                world,
+                terms,
+                *player,
+                Errand::Shipment,
+                (*from, *destination),
+                *good,
+                *amount,
+            )?;
             let (amount, arrives) = world
                 .trade
                 .flights
@@ -415,7 +429,7 @@ fn market(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Resul
         }
         TradeCommand::BuildFreighter { player, world: place } => {
             super::seated(world, *player)?;
-            routes::own(world, *player, *place)?;
+            routes::owned_by(world, *player, *place)?;
             let cost = terms.value(Param::TradeFreighterCostAdamant);
             let stock = world
                 .universe
@@ -436,6 +450,13 @@ fn market(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Resul
                 cost,
             }
         }
+        other => return boerse(world, terms, other),
+    })
+}
+
+/// The commands of the Börse and of the automatic supply.
+fn boerse(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Result<TradeEvent, Refusal> {
+    Ok(match command {
         TradeCommand::SetMinimum { player, good, amount } => {
             super::seated(world, *player)?;
             if *amount < 0 {
@@ -459,13 +480,6 @@ fn market(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Resul
                 amount: *amount,
             }
         }
-        other => return boerse(world, terms, other),
-    })
-}
-
-/// The commands of the Börse.
-fn boerse(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Result<TradeEvent, Refusal> {
-    Ok(match command {
         TradeCommand::Exchange {
             player,
             world: place,
@@ -473,13 +487,13 @@ fn boerse(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Resul
             take,
             amount,
         } => {
-            let got = exchange::exchange(world, terms, *player, *place, (*give, *take), *amount)?;
+            let received = exchange::exchange(world, terms, *player, *place, (*give, *take), *amount)?;
             TradeEvent::Exchanged {
                 player: *player,
                 give: *give,
                 gave: *amount,
                 take: *take,
-                got,
+                received,
             }
         }
         TradeCommand::Post {
@@ -529,16 +543,16 @@ fn switch(
     player: PlayerId,
     route: u32,
     what: &str,
-    on: bool,
+    active: bool,
     change: impl FnOnce(&mut super::Route, bool),
 ) -> TradeEvent {
     if let Some(found) = world.trade.routes.get_mut(&route) {
-        change(found, on);
+        change(found, active);
     }
     TradeEvent::RouteChanged {
         player,
         route,
         what: what.to_owned(),
-        on,
+        active,
     }
 }

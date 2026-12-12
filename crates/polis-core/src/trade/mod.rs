@@ -151,7 +151,7 @@ pub struct Route {
     /// Whether the Hanse insures it.
     pub insured: bool,
     /// Where the convoy is.
-    pub leg: Leg,
+    pub stage: Leg,
     /// The last trip that arrived.
     pub last: Option<Trip>,
 }
@@ -178,7 +178,7 @@ pub struct Flight {
     /// Where it started.
     pub from: Place,
     /// Where it unloads.
-    pub to: Place,
+    pub destination: Place,
     /// The good.
     pub good: Good,
     /// How much.
@@ -256,7 +256,7 @@ pub struct Consumer {
     /// The name („Raubgeschwader“).
     pub name: String,
     /// Where it stands.
-    pub at: SystemRef,
+    pub system: SystemRef,
     /// Fuel cells per tick.
     pub need: i64,
     /// Fuel cells on board at `counted`.
@@ -457,10 +457,10 @@ impl Trade {
     }
 
     fn sate(&mut self, terms: &Terms<'_>, place: Place, good: Good, delivered: i64) {
-        let now = self.saturation(terms, place, good);
+        let current = self.saturation(terms, place, good);
         let capacity = terms.value(Param::TradeFreighterCapacity).max(1);
         let rise = delivered.saturating_mul(terms.value(Param::TradeSaturationPerLoad)) / capacity;
-        let level = (now + rise).min(terms.value(Param::TradeSaturationMaxPermille));
+        let level = (current + rise).min(terms.value(Param::TradeSaturationMaxPermille));
         self.markets
             .entry(place)
             .or_default()
@@ -493,18 +493,18 @@ pub fn star(world: &World, system: SystemRef) -> Option<(i64, i64)> {
 
 /// The distance of two systems in whole map units.
 #[must_use]
-pub fn distance(world: &World, start: SystemRef, end: SystemRef) -> Option<i64> {
+pub fn distance(world: &World, start: SystemRef, finish: SystemRef) -> Option<i64> {
     let (east, south) = star(world, start)?;
-    let (other_east, other_south) = star(world, end)?;
+    let (other_east, other_south) = star(world, finish)?;
     let (across, down) = (i128::from(other_east - east), i128::from(other_south - south));
     let squared = across * across + down * down;
     Some(i64::try_from(squared.isqrt()).unwrap_or(i64::MAX))
 }
 
-/// The flight time of a convoy from `start` to `end`.
+/// The flight time of a convoy from `start` to `finish`.
 #[must_use]
-pub fn travel_ms(world: &World, terms: &Terms<'_>, start: SystemRef, end: SystemRef) -> Option<i64> {
-    let length = distance(world, start, end)?;
+pub fn travel_ms(world: &World, terms: &Terms<'_>, start: SystemRef, finish: SystemRef) -> Option<i64> {
+    let length = distance(world, start, finish)?;
     Some(
         length
             .saturating_mul(terms.value(Param::TradeTravelMsPerUnit))
@@ -540,7 +540,7 @@ pub fn load(world: &mut World, place: Place, good: Good, amount: i64) -> i64 {
 #[must_use]
 pub fn next_due(world: &World, settings: &Settings) -> Option<GameMs> {
     let trade = &world.trade;
-    let routes = trade.routes.values().map(|route| match route.leg {
+    let routes = trade.routes.values().map(|route| match route.stage {
         Leg::Outbound { arrives, .. } => arrives,
         Leg::Inbound { returns, .. } => returns,
     });
@@ -565,7 +565,7 @@ pub fn settle(world: &mut World, settings: &Settings, moment: GameMs) {
         .trade
         .routes
         .iter()
-        .filter(|(_, route)| match route.leg {
+        .filter(|(_, route)| match route.stage {
             Leg::Outbound { arrives, .. } => arrives <= moment,
             Leg::Inbound { returns, .. } => returns <= moment,
         })
@@ -588,7 +588,7 @@ pub fn settle(world: &mut World, settings: &Settings, moment: GameMs) {
             } else {
                 flight.amount
             };
-            unload(world, &terms, flight.to, flight.good, amount);
+            unload(world, &terms, flight.destination, flight.good, amount);
         }
     }
     let offers: Vec<u32> = world
@@ -612,8 +612,8 @@ pub fn settle(world: &mut World, settings: &Settings, moment: GameMs) {
 
 /// Lets a fleet (build plan B2) take fuel cells from trade: it registers as a
 /// consumer at `at` with `need` per tick.
-pub fn register(world: &mut World, key: &str, consumer: Consumer) {
-    world.trade.consumers.insert(key.to_owned(), consumer);
+pub fn register(world: &mut World, consumer_key: &str, consumer: Consumer) {
+    world.trade.consumers.insert(consumer_key.to_owned(), consumer);
 }
 
 /// The fuel cells a consumer has at `moment`, and how many ticks they last.
@@ -628,12 +628,12 @@ pub fn consumer_store(consumer: &Consumer, settings: &Settings, moment: GameMs) 
 
 /// Whether a route supplies the consumer `key` (build plan B2 reads it).
 #[must_use]
-pub fn supplied(world: &World, key: &str) -> bool {
+pub fn supplied(world: &World, consumer_key: &str) -> bool {
     world
         .trade
         .routes
         .values()
-        .any(|route| route.target == Target::Consumer(key.to_owned()))
+        .any(|route| route.target == Target::Consumer(consumer_key.to_owned()))
 }
 
 /// Checks that `player` sits in the round.
