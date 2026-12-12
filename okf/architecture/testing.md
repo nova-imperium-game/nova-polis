@@ -66,7 +66,7 @@ status: draft
 | uprisings | 1 to 3 per round, none in at most 10 % of the rounds |
 | richtquarz-concentration | nobody holds more than 40 % of the Richtquarz for more than 3 game days |
 | no-dead-strategy | every strategy wins at least 5 % of the rounds |
-| load-tick | tick under 100 ms with 2,000 players, over the API |
-| load-actions | p95 of the actions under 200 ms with 2,000 players, over the API |
 
-* The load run over the API is not built; its KPIs are red until it is.
+* The load KPIs over the API (`load:tick`, `load:actions`, `load:failover`)
+  are measured by `scripts/load.ts` against the release build with limits in
+  `tests/load-kpis.json` ([Load and high availability](/architecture/ha.md)).

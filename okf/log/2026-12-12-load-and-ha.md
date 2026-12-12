@@ -1,0 +1,8 @@
+---
+type: log-entry
+date: 2026-12-12T14:30
+kind: Decision
+issues: [110]
+---
+
+Load and high availability are built (issue #110): a command writes a log instead of the whole world, the world leader (`polis:leader`) writes a snapshot every N events (`ha.snapshot_events`) and a standby takes over when its lease runs out (`ha.lease_ms`, `ha.step_ms`, all in the admin panel). The load run over the API with 2,000 players on two web nodes measured p95 36 ms for actions, 18 ms for the game page and a takeover after 3.3 s. See [Load and high availability](/architecture/ha.md).

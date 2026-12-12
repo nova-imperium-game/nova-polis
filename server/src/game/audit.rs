@@ -26,6 +26,31 @@ pub async fn record(round: i64, user: &User, action: &str, subject: &str, detail
     Ok(())
 }
 
+/// Writes an entry of the system itself, such as a takeover of the world
+/// leader, inside the transaction of the change.
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn record_system(
+    transaction: &mut db::Transaction<'_>,
+    round: i64,
+    actor: &str,
+    action: &str,
+    subject: &str,
+    detail: &str,
+) -> laravel::Result<()> {
+    let role = super::leader::ROLE_SYSTEM;
+    db::query!(
+        transaction,
+        "INSERT INTO audit_entries (round_id, role, actor, action, subject, detail, created_at)
+         VALUES ({round}, {role}, {actor}, {action}, {subject}, {detail}, clock_timestamp())"
+    )
+    .insert()
+    .await?;
+    Ok(())
+}
+
 /// One line of the Protokoll.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Line {

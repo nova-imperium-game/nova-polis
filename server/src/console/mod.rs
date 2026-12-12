@@ -1,5 +1,6 @@
 //! Console commands and the schedule.
 
+pub mod leader;
 pub mod start;
 
 use laravel::schedule::{self, Schedule};

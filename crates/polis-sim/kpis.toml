@@ -1,7 +1,8 @@
 # The KPIs of the simulation (okf/architecture/testing.md, all [V] of Claude,
 # 2026-12-11, delegated by the owner). A KPI that cannot be measured yet
 # fails: it stays on tests/red-list.txt until the systems behind it exist.
-# Ratios are per mille (‰).
+# Ratios are per mille (‰). The load KPIs over the API live in
+# tests/load-kpis.json (scripts/load.ts, okf/architecture/ha.md).
 
 [run]
 rounds = 100
@@ -41,13 +42,3 @@ days_max = 3
 [kpi.no-dead-strategy]
 title = "Keine tote Strategie: jede gewinnt mindestens 5 % der Runden"
 wins_min = 50
-
-[kpi.load-tick]
-title = "Last: Takt unter 100 ms bei 2.000 Spielern (über die API)"
-players = 2000
-tick_ms_max = 100
-
-[kpi.load-actions]
-title = "Last: p95 der Aktionen unter 200 ms bei 2.000 Spielern (über die API)"
-players = 2000
-p95_ms_max = 200

@@ -104,9 +104,6 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
             "die Rundenereignisse kennen noch keinen Aufstand",
         )),
         "richtquarz-concentration" => Err(KpiError::NotMeasurable("Richtquarz gibt es in den Regeln noch nicht")),
-        "load-tick" | "load-actions" => Err(KpiError::NotMeasurable(
-            "der Lastlauf über die API ist noch nicht gebaut",
-        )),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
     }
 }
@@ -291,12 +288,9 @@ mod tests {
             .map(|result| (result.id, result.passed, result.detail))
             .collect();
         let points = "nicht messbar: die Regeln kennen noch keine Punkte";
-        let load = "nicht messbar: der Lastlauf über die API ist noch nicht gebaut";
         let expected = [
             ("sim:catch-up", false, points),
             ("sim:determinism", true, "zwei Läufe gleich"),
-            ("sim:load-actions", false, load),
-            ("sim:load-tick", false, load),
             ("sim:no-dead-strategy", false, points),
             ("sim:no-runaway", false, points),
             (

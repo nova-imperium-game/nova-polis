@@ -80,8 +80,6 @@ e2e:scenarios.spec.ts: Szenario weg-zwischen-galaxien: Weg in eine andere Galaxi
 e2e:scenarios.spec.ts: Szenario werkstatt-bauen: Freien Werkplatz belegen
 e2e:scenarios.spec.ts: Szenario zeitleiste: Gildenabgabe wird fällig
 sim:catch-up
-sim:load-actions
-sim:load-tick
 sim:no-dead-strategy
 sim:no-runaway
 sim:richtquarz-concentration

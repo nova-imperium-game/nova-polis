@@ -1,0 +1,37 @@
+{
+  "$comment": "The load run over the API (okf/architecture/ha.md, scripts/load.ts). Every value is a [V] of Claude (2026-12-12, A4). Times are ms of real time.",
+  "run": {
+    "players": 2000,
+    "web_nodes": 2,
+    "warmup_s": 5,
+    "duration_s": 60,
+    "actions_per_s": 100,
+    "reads_per_s": 20,
+    "failover_at_s": 30,
+    "login_concurrency": 50,
+    "first_port": 8100,
+    "numbers": {
+      "economy.mine_cost": 0,
+      "economy.mine_cost_growth": 0,
+      "economy.mine_slots": 1000,
+      "ha.snapshot_events": 200,
+      "ha.lease_ms": 3000,
+      "ha.step_ms": 500
+    }
+  },
+  "kpi": {
+    "tick": {
+      "title": "Last: Takt unter 100 ms bei 2.000 Spielern (p95 des Spielstands über die API, alle Takte verrechnet)",
+      "p95_ms_max": 100
+    },
+    "actions": {
+      "title": "Last: p95 der Aktionen unter 200 ms bei 2.000 Spielern (über die API, ohne Fehler)",
+      "p95_ms_max": 200,
+      "errors_max": 0
+    },
+    "failover": {
+      "title": "Ausfall: der Ersatz-Leader übernimmt nach dem Tod des Leaders innerhalb von Miete plus zwei Takten",
+      "takeover_ms_max": 4000
+    }
+  }
+}

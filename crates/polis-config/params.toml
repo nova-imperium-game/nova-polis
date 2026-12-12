@@ -129,3 +129,30 @@ min = 1
 max = 200
 default = 40
 live = true
+
+[ha.snapshot_events]
+label = "Schnappschuss der Welt alle N Ereignisse"
+system = "ha"
+unit = "count"
+min = 1
+max = 100000
+default = 200
+live = true
+
+[ha.lease_ms]
+label = "Mietdauer des Welt-Leaders (ms Echtzeit)"
+system = "ha"
+unit = "ms"
+min = 500
+max = 600000
+default = 5000
+live = true
+
+[ha.step_ms]
+label = "Takt des Welt-Leaders: Miete erneuern, Schnappschuss prüfen (ms Echtzeit)"
+system = "ha"
+unit = "ms"
+min = 100
+max = 60000
+default = 1000
+live = true
