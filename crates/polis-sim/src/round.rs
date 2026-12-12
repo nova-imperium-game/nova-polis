@@ -36,6 +36,15 @@ pub struct RoundLog {
     pub last_moment: GameMs,
     /// The commands each system refused as not built.
     pub not_built: BTreeMap<System, u64>,
+    /// The commands of built systems the rules refused.
+    pub refused: BTreeMap<System, u64>,
+    /// The steps in which the bot of a built system saw nothing to do.
+    pub idle: u64,
+    /// The probes caught by an Abwehr, and those that came back from a
+    /// guarded world (okf/features/intel.md).
+    pub intel_caught: u64,
+    /// See `intel_caught`.
+    pub intel_through_guard: u64,
     /// The mines the bots built.
     pub mines_built: u64,
 }
@@ -64,6 +73,7 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
     }
     let days = settings.value(Param::RoundLengthDays, start);
     let step_ms = DAY_MS / i64::from(spec.steps_per_day.max(1));
+    let mut seen_reports = 0;
     for day_index in 0..days {
         for step in 0..i64::from(spec.steps_per_day) {
             let moment = GameMs(day_index * DAY_MS + step * step_ms);
@@ -77,18 +87,26 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
-                let command = strategy.decide(&mut random);
-                let Command::Act(act) = &command else { continue };
+                let Some(command) = strategy.decide(&world, player, moment, &mut random) else {
+                    record.idle += 1;
+                    continue;
+                };
+                let system = match &command {
+                    Command::Act(act) => act.system,
+                    Command::Intel(_) => System::Intel,
+                    _ => continue,
+                };
                 match world.apply(&settings, moment, &command) {
                     Ok(events) => {
-                        *record.accepted.entry(act.system).or_default() += 1;
+                        *record.accepted.entry(system).or_default() += 1;
                         record.events.extend(events);
                     }
                     Err(Refusal::NotBuilt(system)) => *record.not_built.entry(system).or_default() += 1,
-                    Err(_) => {}
+                    Err(_) => *record.refused.entry(system).or_default() += 1,
                 }
             }
         }
+        count_intel(&world, &mut record, &mut seen_reports);
         let scores: Option<BTreeMap<_, _>> = record
             .strategies
             .keys()
@@ -99,6 +117,25 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
         }
     }
     record
+}
+
+/// Counts the reports filed since `seen`: caught probes, and probes that
+/// came back from a world whose realm keeps an Abwehr.
+fn count_intel(world: &World, record: &mut RoundLog, seen: &mut u64) {
+    use polis_core::intel::{Finding, Guard};
+    for report in world.intel.reports.iter().filter(|report| report.id > *seen) {
+        match &report.finding {
+            Finding::Caught { .. } => record.intel_caught += 1,
+            Finding::Spied { holder, .. } if holder.is_some_and(|holder| world.intel.guard_of(holder) != Guard::Off) => {
+                record.intel_through_guard += 1;
+            }
+            Finding::ChartStolen { holder, .. } if world.intel.guard_of(*holder) != Guard::Off => {
+                record.intel_through_guard += 1;
+            }
+            _ => {}
+        }
+    }
+    *seen = world.intel.last_id.max(*seen);
 }
 
 #[cfg(test)]
@@ -124,11 +161,17 @@ mod tests {
     #[test]
     fn every_command_is_counted() {
         let log = play(&SPEC, 1);
-        let total: u64 = log.accepted.values().chain(log.not_built.values()).sum();
+        let total: u64 = log
+            .accepted
+            .values()
+            .chain(log.not_built.values())
+            .chain(log.refused.values())
+            .sum::<u64>()
+            + log.idle;
         assert_eq!(total, 10 * 2 * 30);
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
-        assert_eq!(log.accepted, BTreeMap::new());
+        assert_eq!(log.accepted.keys().collect::<Vec<_>>(), vec![&System::Intel]);
     }
 
     #[test]

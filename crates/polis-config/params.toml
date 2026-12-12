@@ -820,3 +820,140 @@ min = 1
 max = 50
 default = 4
 live = true
+
+# ---- Scouting, espionage, star charts, traces (B3, okf/features/intel.md) ----
+
+[intel.probe_cost_adamant]
+label = "Adamant je Spähschädel"
+system = "intel"
+unit = "count"
+min = 0
+max = 100000000
+default = 500
+live = true
+
+[intel.flight_base_ms]
+label = "Flugzeit eines Spähschädels: Grundzeit"
+system = "intel"
+unit = "ms"
+min = 0
+max = 604800000
+default = 600000
+live = true
+
+[intel.flight_ms_per_unit]
+label = "Flugzeit eines Spähschädels je Karteneinheit"
+system = "intel"
+unit = "ms"
+min = 0
+max = 1000000
+default = 900
+live = true
+
+[intel.probes_max]
+label = "Spähschädel gleichzeitig unterwegs je Reich"
+system = "intel"
+unit = "count"
+min = 1
+max = 1000
+default = 5
+live = true
+
+[intel.sighting_ms]
+label = "Erkunden: so lange sieht man, wer im System siedelt"
+system = "intel"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 86400000
+live = true
+
+[intel.reports_kept]
+label = "Berichte, die ein Reich behält"
+system = "intel"
+unit = "count"
+min = 1
+max = 10000
+default = 50
+live = true
+
+[knowledge.slow_fresh_ms]
+label = "Wissen über Ausbau und Besitz: so lange frisch"
+system = "intel"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 86400000
+live = true
+
+[knowledge.slow_stale_ms]
+label = "Wissen über Ausbau und Besitz: ab da veraltet"
+system = "intel"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 777600000
+live = true
+
+[knowledge.fleeting_fresh_ms]
+label = "Wissen über Lager und Flotte: so lange frisch"
+system = "intel"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 7200000
+live = true
+
+[knowledge.fleeting_stale_ms]
+label = "Wissen über Lager und Flotte: ab da veraltet"
+system = "intel"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 86400000
+live = true
+
+[abwehr.cost_adamant]
+label = "Abwehr einrichten oder umstellen: Adamant"
+system = "intel"
+unit = "count"
+min = 0
+max = 100000000
+default = 2000
+live = true
+
+[abwehr.catch_permille]
+label = "Abwehr: Chance, einen Späher zu fangen"
+system = "intel"
+unit = "permille"
+min = 0
+max = 1000
+default = 350
+live = true
+
+[abwehr.false_permille]
+label = "Täuschung: falscher Bericht zeigt diesen Anteil der Wahrheit"
+system = "intel"
+unit = "permille"
+min = 0
+max = 10000
+default = 400
+live = true
+
+[spuren.signal_after_ms]
+label = "Spurenkarte: das erste Signal erscheint nach"
+system = "intel"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 1728000000
+live = true
+
+[spuren.share_renown]
+label = "Ansehen für eine eingetragene Spur"
+system = "intel"
+unit = "count"
+min = 0
+max = 1000000
+default = 10
+live = true

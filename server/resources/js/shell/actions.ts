@@ -22,6 +22,8 @@ export const HANDLERS: Record<string, Handler> = {
 export function runAction(target: Element, shell: Shell): boolean {
     const element = target.closest<HTMLElement>('[data-n]');
     if (!element || (element as HTMLButtonElement).disabled) return false;
+    // A choice inside a window (`data-local`) is the window's own business.
+    if (element.dataset.local !== undefined) return false;
     const name = element.dataset.n ?? '';
     const argument = element.dataset.a ?? '';
     const handler = HANDLERS[name];
