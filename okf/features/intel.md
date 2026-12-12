@@ -97,11 +97,13 @@ status: draft
 | Drawing | `server/resources/js/windows/Aufklaerung.tsx` | e2e |
 | Bot, KPI `intel-intercepts` | `crates/polis-sim/src/bots/intel.rs`, `kpi.rs` | sim |
 
-* [U] The selection part (`intel::selection`) hangs into the register
-  `SELECTION_PARTS` of the map (A2) and the mark „astro“ for the border of
-  the known (ideas sections 34 and 66) into `chart::MARKS` with the next
-  astronomy stage of B8; until both are in main, ausspaehen, erkunden and
-  grenze-des-bekannten stay on the red list.
+* The selection part (`intel::selection`) hangs in the register
+  `SELECTION_PARTS` of the map (A2): a system offers „Erkunden“, a foreign
+  world „Ausspähen“ and „Sternkarte stehlen“ with owner, age of the report
+  and flight time.
+* [U] The mark „astro“ for the border of the known (ideas sections 34 and
+  66) goes into `chart::MARKS` with the next astronomy stage of B8; until
+  then grenze-des-bekannten stays on the red list.
 * All numbers are guesses until the simulation; the KPI
   `intel-intercepts` (20 % to 50 % of the probes at guarded worlds caught)
   measures the Abwehr.

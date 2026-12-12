@@ -329,7 +329,7 @@ pub fn selection(viewer: Viewer<'_>, object: &ChartObject) -> Option<Value> {
     match object.kind {
         Kind::System => system_part(viewer, object.path.parse().ok()?),
         Kind::Planet => world_part(viewer, object.path.parse().ok()?),
-        Kind::Galaxy => None,
+        _ => None,
     }
 }
 
@@ -889,6 +889,7 @@ mod tests {
             angle_step: 0,
             name: String::new(),
             owned: false,
+            known: true,
         }
     }
 

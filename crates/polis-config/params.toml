@@ -166,89 +166,8 @@ max = 60000
 default = 1000
 live = true
 
-# The test universe of the map until the universe of the rules exists
-# (okf/architecture/map.md). Lengths are map units.
-
-[chart.galaxies]
-label = "Galaxien im Test-Universum"
-system = "chart"
-unit = "count"
-min = 1
-max = 64
-default = 3
-live = false
-
-[chart.systems]
-label = "Systeme je Galaxie im Test-Universum"
-system = "chart"
-unit = "count"
-min = 1
-max = 2000
-default = 40
-live = false
-
-[chart.planets_min]
-label = "Kleinste Zahl der Welten eines Systems"
-system = "chart"
-unit = "count"
-min = 0
-max = 30
-default = 2
-live = false
-
-[chart.planets_max]
-label = "Größte Zahl der Welten eines Systems"
-system = "chart"
-unit = "count"
-min = 0
-max = 30
-default = 9
-live = false
-
-[chart.galaxy_radius]
-label = "Halbmesser einer Galaxie (Karteneinheiten)"
-system = "chart"
-unit = "units"
-min = 1000
-max = 100000000
-default = 120000
-live = false
-
-[chart.galaxy_gap]
-label = "Abstand der Galaxien (Karteneinheiten)"
-system = "chart"
-unit = "units"
-min = 1000
-max = 1000000000
-default = 400000
-live = false
-
-[chart.galaxy_drift]
-label = "Größte Abweichung einer Galaxie von der Reihe (Karteneinheiten)"
-system = "chart"
-unit = "units"
-min = 0
-max = 1000000000
-default = 120000
-live = false
-
-[chart.system_gap]
-label = "Kleinster Abstand zweier Systeme (Karteneinheiten)"
-system = "chart"
-unit = "units"
-min = 0
-max = 10000000
-default = 15000
-live = false
-
-[chart.placement_tries]
-label = "Versuche, ein System mit Abstand zu setzen"
-system = "chart"
-unit = "count"
-min = 1
-max = 1000
-default = 60
-live = false
+# How the map draws the universe (okf/architecture/map.md). Lengths are
+# map units, the units of universe.* .
 
 [chart.star_radius]
 label = "Halbmesser eines Sterns (Karteneinheiten)"
@@ -256,8 +175,8 @@ system = "chart"
 unit = "units"
 min = 1
 max = 1000000
-default = 600
-live = false
+default = 12
+live = true
 
 [chart.planet_radius]
 label = "Halbmesser einer Welt (Karteneinheiten)"
@@ -265,8 +184,8 @@ system = "chart"
 unit = "units"
 min = 1
 max = 1000000
-default = 160
-live = false
+default = 4
+live = true
 
 [chart.orbit_first]
 label = "Bahn der innersten Welt (Karteneinheiten)"
@@ -274,8 +193,8 @@ system = "chart"
 unit = "units"
 min = 1
 max = 10000000
-default = 1500
-live = false
+default = 24
+live = true
 
 [chart.orbit_step]
 label = "Abstand der Bahnen (Karteneinheiten)"
@@ -283,17 +202,8 @@ system = "chart"
 unit = "units"
 min = 1
 max = 10000000
-default = 550
-live = false
-
-[chart.angle_steps]
-label = "Stellungen einer Welt auf ihrer Bahn (je Umlauf)"
-system = "chart"
-unit = "count"
-min = 1
-max = 100000
-default = 360
-live = false
+default = 8
+live = true
 
 # The map in the browser (okf/architecture/map.md).
 
@@ -956,4 +866,61 @@ unit = "count"
 min = 0
 max = 1000000
 default = 10
+live = true
+
+# Sound of the device (okf/architecture/shell.md, „Sound“). Each device keeps
+# its own setting; these are the levels it chooses from.
+
+[sound.volume_quiet]
+label = "Lautstärke „Leise“ (‰)"
+system = "sound"
+unit = "‰"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[sound.volume_medium]
+label = "Lautstärke „Mittel“ (‰)"
+system = "sound"
+unit = "‰"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[sound.volume_loud]
+label = "Lautstärke „Laut“ (‰, volle Stärke)"
+system = "sound"
+unit = "‰"
+min = 1
+max = 1000
+default = 1000
+live = true
+
+[sound.music_volume]
+label = "Grundlautstärke der Musik (‰ von „Laut“)"
+system = "sound"
+unit = "‰"
+min = 0
+max = 1000
+default = 120
+live = true
+
+[sound.music_root_hz]
+label = "Grundton der Musik (Hz)"
+system = "sound"
+unit = "Hz"
+min = 20
+max = 2000
+default = 110
+live = true
+
+[sound.music_fifth_hz]
+label = "Zweiter Ton der Musik (Hz)"
+system = "sound"
+unit = "Hz"
+min = 20
+max = 2000
+default = 165
 live = true

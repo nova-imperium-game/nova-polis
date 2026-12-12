@@ -4,7 +4,6 @@ e2e:scenarios.spec.ts: Szenario angriff-abwehren: Feindflotte greift Nox an: Ver
 e2e:scenarios.spec.ts: Szenario astronomie: Dyson-Schwarm: nächste Stufe bauen
 e2e:scenarios.spec.ts: Szenario astrophagen: Astrophagen verdunkeln die Sonne
 e2e:scenarios.spec.ts: Szenario aufstand: Aufstand auf Golgatha
-e2e:scenarios.spec.ts: Szenario ausspaehen: Feindwelt ausspähen
 e2e:scenarios.spec.ts: Szenario belagern: Welt belagern
 e2e:scenarios.spec.ts: Szenario boerse: An der Börse tauschen
 e2e:scenarios.spec.ts: Szenario dyson-freigabe: Energie des Dyson-Schwarms freigeben
@@ -12,7 +11,6 @@ e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
 e2e:scenarios.spec.ts: Szenario einfluss-system: Einfluss eines Systems von der Karte aus
 e2e:scenarios.spec.ts: Szenario einfluss-umstritten: Umstrittenes System entscheiden
 e2e:scenarios.spec.ts: Szenario erbstreit: Erbstreit droht
-e2e:scenarios.spec.ts: Szenario erkunden: System im Nebel erkunden
 e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt
 e2e:scenarios.spec.ts: Szenario flotte-haltung: Flotte: Haltung und Zielvorrang
 e2e:scenarios.spec.ts: Szenario forderung: Forderung einer Welt
@@ -58,7 +56,6 @@ e2e:scenarios.spec.ts: Szenario sturm-von-aussen: Die Macht von außen auf der K
 e2e:scenarios.spec.ts: Szenario tagesbeginn-handy: Tagesbeginn am Handy
 e2e:scenarios.spec.ts: Szenario tagesbeginn: Tagesbeginn: was zuerst
 e2e:scenarios.spec.ts: Szenario thronfolge: Thronfolge regeln
-e2e:scenarios.spec.ts: Szenario ton-leiser: Musik leiser stellen
 e2e:scenarios.spec.ts: Szenario tor-auftrag: Sprungtor: nutzen, warten oder in Auftrag geben
 e2e:scenarios.spec.ts: Szenario tor-sprung: Flotte durch ein Tor schicken oder im Marschflug fliegen
 e2e:scenarios.spec.ts: Szenario tor-verschleiss: Verschleiß der Brücke zwischen den Galaxien sehen und bei der Wartung helfen
