@@ -192,11 +192,10 @@ pub fn sample(settings: &Settings, moment: GameMs, seed: u64, seats: &[PlayerId]
             }
         }
     }
-    let home = mine.filter(|path| {
-        objects
-            .iter()
-            .any(|object| object.kind == Kind::Planet && object.path == *path)
-    });
+    let home = objects
+        .iter()
+        .find(|object| object.owned)
+        .map(|object| object.path.clone());
     Chart {
         objects,
         home,
@@ -207,6 +206,16 @@ pub fn sample(settings: &Settings, moment: GameMs, seed: u64, seats: &[PlayerId]
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const PINNED: [(&str, i64, i64, usize); 3] = [
+        ("1:1", -51_906, -122_690, 5),
+        ("1:2", 9_017, -123_847, 4),
+        ("1:3", -85_439, 33_025, 3),
+    ];
+
+    fn squared(value: i64) -> i64 {
+        value * value
+    }
 
     fn chart(seed: u64) -> Chart {
         sample(
@@ -274,15 +283,47 @@ mod tests {
                 .iter()
                 .find(|galaxy| Some(&galaxy.path) == system.parent.as_ref())
                 .unwrap();
-            assert!(square(system.pos_x - galaxy.pos_x) + square(system.pos_y - galaxy.pos_y) <= square(radius));
+            assert!(squared(system.pos_x - galaxy.pos_x) + squared(system.pos_y - galaxy.pos_y) <= squared(radius));
         }
         let close = systems
             .iter()
             .enumerate()
             .flat_map(|(index, one)| systems[index + 1..].iter().map(move |other| (one, other)))
-            .filter(|(one, other)| square(one.pos_x - other.pos_x) + square(one.pos_y - other.pos_y) < square(gap))
+            .filter(|(one, other)| squared(one.pos_x - other.pos_x) + squared(one.pos_y - other.pos_y) < squared(gap))
             .count();
         assert_eq!(close, 0, "Systeme zu dicht");
+    }
+
+    #[test]
+    fn the_test_universe_is_pinned() {
+        // the places of one seed, so a change of the placement shows
+        let map = chart(42);
+        let places: Vec<(&str, i64, i64, usize)> = map
+            .objects
+            .iter()
+            .filter(|object| object.kind == Kind::System)
+            .take(3)
+            .map(|object| {
+                let planets = map
+                    .objects
+                    .iter()
+                    .filter(|other| other.parent.as_ref() == Some(&object.path))
+                    .count();
+                (object.path.as_str(), object.pos_x, object.pos_y, planets)
+            })
+            .collect();
+        assert_eq!(places, PINNED);
+        let counts: Vec<usize> = of(&map, Kind::System)
+            .iter()
+            .map(|system| {
+                map.objects
+                    .iter()
+                    .filter(|other| other.parent.as_ref() == Some(&system.path))
+                    .count()
+            })
+            .collect();
+        assert_eq!(counts.iter().min(), Some(&2));
+        assert_eq!(counts.iter().max(), Some(&9));
     }
 
     #[test]
