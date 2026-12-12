@@ -22,8 +22,10 @@ pub enum System {
     Energy,
     /// Fleets, squadrons, commanders, battles (v3-fleets-commanders.md).
     Fleets,
-    /// Missions and talks.
+    /// Missions and talks, inventory (ideas sections 4 and 55).
     Missions,
+    /// Guilds of players: doctrine, rules, fee, calls (sections 68 to 70).
+    Guilds,
     /// The council of advisors and the court (v3-advisors-court.md).
     Court,
     /// Succession and heirs.
@@ -48,6 +50,7 @@ impl System {
         System::Energy,
         System::Fleets,
         System::Missions,
+        System::Guilds,
         System::Court,
         System::Succession,
         System::Ordal,
@@ -58,7 +61,7 @@ impl System {
     /// Whether the rules of the system exist yet.
     #[must_use]
     pub fn built(self) -> bool {
-        false
+        matches!(self, System::Missions | System::Guilds)
     }
 }
 
@@ -67,8 +70,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn no_system_is_built_yet() {
-        assert!(System::ALL.iter().all(|system| !system.built()));
+    fn missions_and_guilds_are_built() {
+        let built: Vec<System> = System::ALL.iter().copied().filter(|system| system.built()).collect();
+        assert_eq!(built, vec![System::Missions, System::Guilds]);
     }
 
     #[test]

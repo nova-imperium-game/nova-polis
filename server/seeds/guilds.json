@@ -1,0 +1,22 @@
+{
+    "_": "The guild of the study's scenarios (studie-v3/quellen/jsZ27.txt, jsZ35.txt): Lea leads the Eisenbund [EIS] with Gorrim, Torvik and Ostara. Test data, not game numbers: read by server/src/game/seeds/guilds.rs. Times are ms of game time from the seed.",
+    "members": ["Gorrim", "Torvik", "Ostara"],
+    "guild": { "name": "Eisenbund", "sigil": "EIS", "doctrine": "schwurbund" },
+    "worlds": "mine-ausbauen",
+    "adamant": 412000,
+    "call": {
+        "title": "Der Kaltmark-Konvoi",
+        "text": "Gorrim will einen Versorgungskonvoi der Kaltmark abfangen, bevor er Eisenfall erreicht. Allein fehlen ihm die Jäger.",
+        "request": "40 Abfangjäger für zwei Tage",
+        "reward": "Beute nach Einsatz, etwa 60.000 Adamant",
+        "until_ms": 43200000
+    },
+    "owed": { "amount": 19000, "from_ms": -3600000, "until_ms": 82800000 },
+    "announced": { "amount": 19000, "from_ms": 171000000, "until_ms": 257400000 },
+    "scenarios": {
+        "gilde-mission": ["call"],
+        "gilde-regeln": [],
+        "gildenabgabe": ["call", "owed"],
+        "zeitleiste": ["announced"]
+    }
+}

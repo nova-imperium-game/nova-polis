@@ -21,9 +21,6 @@ e2e:scenarios.spec.ts: Szenario forschung: Forschung wählen
 e2e:scenarios.spec.ts: Szenario gegenstand: Gegenstand einer Flotte geben
 e2e:scenarios.spec.ts: Szenario gesetz-verwaltung: Verwaltungsgesetz erlassen: Funde still bergen
 e2e:scenarios.spec.ts: Szenario gesetzesflut: Ein Gesetz erlassen und sehen, wie Rat, Hof und Ständerat es aufnehmen
-e2e:scenarios.spec.ts: Szenario gilde-mission: Gildenmission: beitragen oder nicht
-e2e:scenarios.spec.ts: Szenario gilde-regeln: Gildenleitung: Regeln und Folgen setzen
-e2e:scenarios.spec.ts: Szenario gildenabgabe: Gildenabgabe ist fällig: wie viel abführen
 e2e:scenarios.spec.ts: Szenario grenze-des-bekannten: An der Grenze des Bekannten: weiter sehen
 e2e:scenarios.spec.ts: Szenario haus-bittet: Glutsippe Askar bittet etwas
 e2e:scenarios.spec.ts: Szenario herrschersitz: Herrschersitz auf eine andere Welt verlegen
@@ -31,7 +28,6 @@ e2e:scenarios.spec.ts: Szenario kartenfilter: Karte auf Handel umstellen
 e2e:scenarios.spec.ts: Szenario konvoi: Eigenen Flug prüfen oder zurückrufen
 e2e:scenarios.spec.ts: Szenario leuchtfeuer: Leuchtfeuer bauen
 e2e:scenarios.spec.ts: Szenario meldungen: Meldungen der Statthalter
-e2e:scenarios.spec.ts: Szenario mission: Mission entscheiden
 e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
 e2e:scenarios.spec.ts: Szenario nachschub-automatisch: Mindestbestand für den Nachschub festlegen
 e2e:scenarios.spec.ts: Szenario nachschub: Raubgeschwader ohne Nachschub
@@ -68,7 +64,6 @@ e2e:scenarios.spec.ts: Szenario tor-verschleiss: Verschleiß der Brücke zwische
 e2e:scenarios.spec.ts: Szenario tor-wartung: Wartung eines Tors übernehmen und Raumfahrer werden
 e2e:scenarios.spec.ts: Szenario verband: Verbandsangriff starten
 e2e:scenarios.spec.ts: Szenario weg-zwischen-galaxien: Weg in eine andere Galaxie finden
-e2e:scenarios.spec.ts: Szenario zeitleiste: Gildenabgabe wird fällig
 sim:catch-up
 sim:no-dead-strategy
 sim:no-runaway

@@ -14,6 +14,8 @@ export const HANDLERS: Record<string, Handler> = {
     p6wgo: (argument, shell) => shell.open(`world:${argument}`),
     // The window of a notice in the band (the study's `lgo`).
     lgo: (argument, shell) => shell.open(argument),
+    // A decision in its own detail window, e.g. `mis:eis` or `ruf:1` (the study's `dtopen`).
+    dtopen: (argument, shell) => shell.open(argument),
     // The sheet of the band as a window of its own (the study's `ldet`).
     ldet: (_arg, shell) => shell.open('lage'),
 };

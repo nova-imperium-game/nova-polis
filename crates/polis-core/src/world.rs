@@ -82,8 +82,30 @@ pub enum Command {
         /// What it made.
         good: Good,
     },
+    /// An order in a mission.
+    Mission(crate::missions::Order),
+    /// An order in or about a guild.
+    Guild(crate::guilds::Order),
     /// A command of a system.
     Act(Act),
+}
+
+impl Command {
+    /// The system the command belongs to; `None` for the commands of the
+    /// first slice and of the worlds.
+    #[must_use]
+    pub fn system(&self) -> Option<System> {
+        match self {
+            Command::Mission(_) => Some(System::Missions),
+            Command::Guild(_) => Some(System::Guilds),
+            Command::Act(act) => Some(act.system),
+            Command::Join { .. }
+            | Command::Build { .. }
+            | Command::Raise { .. }
+            | Command::PlaceWorkshop { .. }
+            | Command::ClearWorkshop { .. } => None,
+        }
+    }
 }
 
 /// What happened.
@@ -163,6 +185,10 @@ pub enum EventKind {
         /// The players with a seat at the cutoff.
         participants: u32,
     },
+    /// Something in a mission.
+    Mission(crate::missions::Happened),
+    /// Something in a guild.
+    Guild(crate::guilds::Happened),
 }
 
 /// An event with its place in the history.
@@ -214,6 +240,9 @@ pub enum Refusal {
     /// The stock does not pay the price.
     #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
     CannotPay(Price),
+    /// A rule of a system forbids it; the text says which.
+    #[error("{0}")]
+    NotAllowed(&'static str),
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -236,6 +265,12 @@ pub struct World {
     /// The galaxies, systems and worlds; drawn when the first realm is founded.
     #[serde(default)]
     pub universe: Universe,
+    /// The missions of each player.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub journals: BTreeMap<PlayerId, crate::missions::Journal>,
+    /// The guilds of the round.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub guilds: BTreeMap<crate::guilds::GuildId, crate::guilds::Guild>,
 }
 
 impl World {
@@ -261,13 +296,54 @@ impl World {
             Command::ClearWorkshop { player, world, good } => {
                 self.clear_workshop(settings, moment, *player, *world, *good)
             }
+            Command::Mission(order) => {
+                let kinds = crate::missions::apply(self, settings, moment, order)?;
+                Ok(self.events(settings, moment, kinds))
+            }
+            Command::Guild(order) => {
+                let kinds = crate::guilds::apply(self, settings, moment, order)?;
+                Ok(self.events(settings, moment, kinds))
+            }
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }
     }
 
-    /// Lets every tick that ends by `until` yield. A tick takes the numbers
-    /// valid at its start; production is no event, it follows from the time.
+    fn events(&mut self, settings: &Settings, moment: GameMs, kinds: Vec<EventKind>) -> Vec<Event> {
+        kinds
+            .into_iter()
+            .map(|kind| self.event(settings, moment, kind))
+            .collect()
+    }
+
+    /// The next moment, at or before `until`, at which a system changes the
+    /// world by itself (a deadline, an announcement, the end of a wait).
+    fn next_rule(&self, settings: &Settings, until: GameMs) -> Option<GameMs> {
+        [
+            crate::missions::next_due(self, settings),
+            crate::guilds::next_due(self, settings),
+        ]
+        .into_iter()
+        .flatten()
+        .filter(|moment| *moment <= until)
+        .min()
+    }
+
+    /// Lets every tick that ends by `until` yield and every rule that falls
+    /// due by then act, in the order of time, so that how often the world is
+    /// advanced does not change it. Neither is an event: both follow from
+    /// the time.
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
+        while let Some(moment) = self.next_rule(settings, until) {
+            self.produce(settings, moment);
+            crate::missions::settle(self, settings, moment);
+            crate::guilds::settle(self, settings, moment);
+        }
+        self.produce(settings, until);
+    }
+
+    /// Lets every tick that ends by `until` yield. A tick takes the numbers
+    /// valid at its start.
+    fn produce(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
             let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
@@ -365,6 +441,8 @@ impl World {
             },
         );
         let founded = self.event(settings, moment, EventKind::Founded { player, world: capital });
+        // what falls due at once for the new seat (a mission offered on joining)
+        self.advance(settings, moment);
         Ok(vec![joined, founded])
     }
 
