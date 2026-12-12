@@ -388,7 +388,9 @@ async fn the_player_gets_the_map_with_the_home_and_its_numbers(app: Application)
         .equals("chart.objects.0.path", "1")
         .equals("chart.objects.1.kind", "sys")
         .equals("chart.objects.1.parent", "1")
-        .satisfies("chart.numbers", |numbers: serde_json::Value| numbers["map.hit_min_px"] == 24)
+        .satisfies("chart.numbers", |numbers: serde_json::Value| {
+            numbers["map.hit_min_px"] == 24
+        })
         .satisfies("chart.objects", |objects: Vec<serde_json::Value>| {
             objects.iter().filter(|object| object["owned"] == true).count() == 1
         });
