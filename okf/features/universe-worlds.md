@@ -90,6 +90,32 @@ status: draft
   worlds.
 * Only worlds with an owner tick.
 
+# Windows, notices and seeds **[V]**
+
+* Windows of the shell ([The shell of the game](/architecture/shell.md)):
+  `world:<handle>:bauen` (facilities with the price of the next level, what
+  it brings per hour and whether it is paid, the energy, the workshops and
+  the slots, what is missing, a workshop for every good the world can make),
+  `world:<handle>:ueber` (energy with the cure, the store of every good with
+  its flow per hour, when a raw store runs full and the cure: Gewölbe or
+  shipping), `world:<handle>:ware:<good>` (how much is missing per hour, what
+  it is made of and where, world for world, who wants it, the workshop to
+  build) and `welten` (all worlds). The handle is the first three letters of
+  the name (`aur`), the place when two own worlds share them. The texts are
+  made on the server (`server/src/game/windows/universe.rs`), the frontend
+  only draws them (`server/resources/js/windows/Welt.tsx`).
+* The menu shows the column „Welten“ of the study: the capital and the worlds
+  with an alert, at most `worlds.menu_rows`, each with „Bauen“, „Schiffsbau“
+  and its alert („Energie fehlt“, „Lager voll“, „<Ware> fehlt“).
+* Notices in the band „Braucht dich“: energy short, a raw store full within
+  `worlds.full_notice_ms`, a good the people want and do not get (short when
+  its stock lasts less than `worlds.short_ticks` ticks of the want).
+* The log names every new event in German (founding, raising, workshops);
+  the subject of a player's event is read from any event's `player`.
+* The scenarios mine-ausbauen, energie, ware-fehlt, werkstatt-bauen and
+  lager-voll seed the realm of the study (Aurelia, Kestrel, Nox) from
+  `server/seeds/universe.json`, test data and no game numbers.
+
 # The first slice
 
 * The ore and the mine of the first slice stay as they are until the game
@@ -103,3 +129,6 @@ status: draft
 * How the wants of the estates are set and what a short supply does
   (unrest, decline) is B4.
 * The numbers are first guesses; the simulation sets them.
+* The universe is stored with every command (about 220 KB with the
+  defaults). The unchanged worlds could be drawn again from the seed instead
+  of stored; that belongs to the load run and the snapshots (A4).

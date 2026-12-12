@@ -9,6 +9,7 @@ use polis_core::{Command, Event, PlayerId, Refusal, World};
 use crate::game;
 
 pub mod shell;
+pub mod universe;
 
 /// A seeded round: the player of the scenario sits on seat 1 as „Lea“.
 #[derive(Clone, Copy, Debug)]
@@ -53,6 +54,7 @@ impl Seed {
 pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
     match id {
         id if shell::SCENARIOS.contains(&id) => Some(shell::seed(id, seed).await),
+        id if universe::SCENARIOS.contains(&id) => Some(universe::seed(id, seed).await),
         _ => None,
     }
 }

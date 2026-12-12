@@ -428,3 +428,30 @@ min = 1
 max = 1000
 default = 900
 live = true
+
+[worlds.short_ticks]
+label = "Ware gilt als knapp, wenn ihr Lager weniger Takte reicht als"
+system = "worlds"
+unit = "count"
+min = 0
+max = 100000000
+default = 3600
+live = true
+
+[worlds.full_notice_ms]
+label = "Meldung „Lager läuft voll“, wenn voll in weniger als (ms Spielzeit)"
+system = "worlds"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 7200000
+live = true
+
+[worlds.menu_rows]
+label = "Welten oben im Menü (aktive Welt und Welten mit Meldung)"
+system = "worlds"
+unit = "count"
+min = 1
+max = 50
+default = 4
+live = true

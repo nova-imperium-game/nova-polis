@@ -1,0 +1,161 @@
+{
+    "_": "Worlds of the study's scenarios (studie-v3/quellen/jsA.txt, WORLDS). Test data, not game numbers: read by server/src/game/seeds/universe.rs. Goods and facilities by their serde names.",
+    "mine-ausbauen": [
+        {
+            "name": "Aurelia",
+            "capital": true,
+            "kind": "normal",
+            "slots": 5,
+            "stock": { "adamant": 184200, "psikristall": 96400, "promethium": 41900 },
+            "facilities": {
+                "adamant-drill": 12,
+                "psi-quarry": 8,
+                "promethium-refinery": 4,
+                "sun-cathedral": 18,
+                "vault": 4
+            },
+            "workshops": ["food", "lenses"]
+        },
+        {
+            "name": "Kestrel",
+            "kind": "gas",
+            "slots": 2,
+            "stock": { "adamant": 9000, "psikristall": 3100, "promethium": 30000 },
+            "facilities": { "promethium-refinery": 3, "sun-cathedral": 2 }
+        },
+        {
+            "name": "Nox",
+            "kind": "arid",
+            "slots": 3,
+            "stock": { "adamant": 62000, "psikristall": 48800, "promethium": 9800 },
+            "facilities": { "adamant-drill": 4, "sun-cathedral": 2, "vault": 1 }
+        }
+    ],
+    "energie": [
+        {
+            "name": "Aurelia",
+            "capital": true,
+            "kind": "normal",
+            "slots": 5,
+            "stock": { "adamant": 184200, "psikristall": 96400, "promethium": 41900 },
+            "facilities": {
+                "adamant-drill": 60,
+                "psi-quarry": 50,
+                "promethium-refinery": 30,
+                "sun-cathedral": 12,
+                "vault": 4
+            },
+            "workshops": ["food", "lenses"]
+        },
+        {
+            "name": "Kestrel",
+            "kind": "gas",
+            "slots": 2,
+            "stock": { "adamant": 9000, "psikristall": 3100, "promethium": 30000 },
+            "facilities": { "promethium-refinery": 3, "sun-cathedral": 2 }
+        },
+        {
+            "name": "Nox",
+            "kind": "arid",
+            "slots": 3,
+            "stock": { "adamant": 62000, "psikristall": 48800, "promethium": 9800 },
+            "facilities": { "adamant-drill": 4, "sun-cathedral": 2, "vault": 1 }
+        }
+    ],
+    "ware-fehlt": [
+        {
+            "name": "Aurelia",
+            "capital": true,
+            "kind": "normal",
+            "slots": 5,
+            "stock": { "adamant": 184200, "psikristall": 96400, "promethium": 41900, "steel": 400 },
+            "facilities": {
+                "adamant-drill": 12,
+                "psi-quarry": 8,
+                "promethium-refinery": 4,
+                "sun-cathedral": 18,
+                "vault": 4
+            },
+            "workshops": ["food", "steel"],
+            "wants": { "food": 1, "tools": 2 }
+        },
+        {
+            "name": "Kestrel",
+            "kind": "gas",
+            "slots": 2,
+            "stock": { "adamant": 9000, "psikristall": 3100, "promethium": 30000, "cells": 120 },
+            "facilities": { "promethium-refinery": 3, "sun-cathedral": 2 },
+            "workshops": ["cells"]
+        },
+        {
+            "name": "Nox",
+            "kind": "arid",
+            "slots": 3,
+            "stock": { "adamant": 62000, "psikristall": 48800, "promethium": 9800 },
+            "facilities": { "adamant-drill": 4, "sun-cathedral": 2, "vault": 1 }
+        }
+    ],
+    "werkstatt-bauen": [
+        {
+            "name": "Aurelia",
+            "capital": true,
+            "kind": "normal",
+            "slots": 5,
+            "stock": { "adamant": 184200, "psikristall": 96400, "promethium": 41900 },
+            "facilities": {
+                "adamant-drill": 12,
+                "psi-quarry": 8,
+                "promethium-refinery": 4,
+                "sun-cathedral": 18,
+                "vault": 4
+            },
+            "workshops": ["food", "lenses"],
+            "wants": { "food": 1, "tools": 2 }
+        },
+        {
+            "name": "Kestrel",
+            "kind": "gas",
+            "slots": 2,
+            "stock": { "adamant": 9000, "psikristall": 3100, "promethium": 30000 },
+            "facilities": { "promethium-refinery": 3, "sun-cathedral": 2 }
+        },
+        {
+            "name": "Nox",
+            "kind": "arid",
+            "slots": 3,
+            "stock": { "adamant": 62000, "psikristall": 48800, "promethium": 9800 },
+            "facilities": { "adamant-drill": 4, "sun-cathedral": 2, "vault": 1 }
+        }
+    ],
+    "lager-voll": [
+        {
+            "name": "Aurelia",
+            "capital": true,
+            "kind": "normal",
+            "slots": 5,
+            "stock": { "adamant": 184200, "psikristall": 96400, "promethium": 41900 },
+            "facilities": {
+                "adamant-drill": 12,
+                "psi-quarry": 8,
+                "promethium-refinery": 4,
+                "sun-cathedral": 18,
+                "vault": 4
+            },
+            "workshops": ["food", "lenses"]
+        },
+        {
+            "name": "Kestrel",
+            "kind": "gas",
+            "slots": 2,
+            "stock": { "adamant": 9000, "psikristall": 3100, "promethium": 58800 },
+            "facilities": { "promethium-refinery": 10, "sun-cathedral": 5 }
+        },
+        {
+            "name": "Nox",
+            "kind": "arid",
+            "slots": 3,
+            "stock": { "adamant": 62000, "psikristall": 48800, "promethium": 9800 },
+            "facilities": { "adamant-drill": 4, "sun-cathedral": 2, "vault": 1 }
+        }
+    ]
+}

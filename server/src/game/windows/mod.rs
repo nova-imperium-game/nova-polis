@@ -8,6 +8,8 @@ use serde_json::Value;
 
 use crate::game::Round;
 
+pub mod universe;
+
 /// Who looks: the round as it stands and the seat of the player.
 #[derive(Clone, Copy, Debug)]
 pub struct Viewer<'round> {
@@ -48,7 +50,11 @@ pub struct WindowSystem {
 }
 
 /// Every system with windows. A system adds one line.
-pub const SYSTEMS: &[WindowSystem] = &[];
+pub const SYSTEMS: &[WindowSystem] = &[WindowSystem {
+    keys: universe::KEYS,
+    view: universe::view,
+    action: universe::action,
+}];
 
 fn owns(system: &WindowSystem, window_key: &str) -> bool {
     system

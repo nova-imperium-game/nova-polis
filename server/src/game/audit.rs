@@ -60,7 +60,7 @@ pub async fn lines(round: i64, rows: i64) -> laravel::Result<Vec<Line>> {
     .select()
     .await?;
     let events = db::query!(
-        "SELECT seq, actor, action, detail, payload->'Joined'->>'player' AS joined, payload->'Built'->>'player' AS built, created_at, to_char(created_at, 'YYYYMMDDHH24MISSUS') AS instant
+        "SELECT seq, actor, action, detail, jsonb_path_query_first(payload, '$.*.player')::text AS seat, created_at, to_char(created_at, 'YYYYMMDDHH24MISSUS') AS instant
          FROM game_events WHERE round_id = {round} ORDER BY seq DESC LIMIT {rows}"
     )
     .select()
@@ -85,9 +85,8 @@ pub async fn lines(round: i64, rows: i64) -> laravel::Result<Vec<Line>> {
         let number: i64 = record.try_get("seq")?;
         let created: Timestamp = record.try_get("created_at")?;
         let sort = (record.try_get::<String>("instant")?, number);
-        let joined: Option<String> = record.try_get("joined")?;
-        let built: Option<String> = record.try_get("built")?;
-        let seat = joined.or(built).unwrap_or_default();
+        let seat: Option<String> = record.try_get("seat")?;
+        let seat = seat.unwrap_or_default();
         lines.push(Line {
             key: format!("e{number}"),
             when: label(created),
