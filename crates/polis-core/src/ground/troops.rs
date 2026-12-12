@@ -550,4 +550,49 @@ mod tests {
         assert_eq!(scaled(1000, 250), 1250);
         assert_eq!(scaled(1000, -200), 800);
     }
+
+    #[test]
+    fn every_part_has_its_german_name_and_code() {
+        let classes: Vec<(&str, &str)> = TroopClass::ALL
+            .iter()
+            .map(|class| (class.label(), class.code()))
+            .collect();
+        assert_eq!(
+            classes,
+            [
+                ("Sturminfanterie", "inf"),
+                ("Schützen", "sch"),
+                ("Servitor-Läufer", "lau"),
+                ("Schwebereiter", "swb"),
+                ("Geschützbatterie", "art"),
+            ]
+        );
+        let weapons: Vec<(&str, &str)> = Weapon::ALL.iter().map(|part| (part.label(), part.code())).collect();
+        assert_eq!(
+            weapons,
+            [
+                ("Standardwaffe", "std"),
+                ("Schwere Waffe", "schwer"),
+                ("Präzisionswaffe", "praez")
+            ]
+        );
+        let armours: Vec<(&str, &str)> = Armour::ALL.iter().map(|part| (part.label(), part.code())).collect();
+        assert_eq!(
+            armours,
+            [
+                ("Leichte Panzerung", "leicht"),
+                ("Standardpanzerung", "std"),
+                ("Schwere Panzerung", "schwer")
+            ]
+        );
+        let gears: Vec<(&str, &str)> = Gear::ALL.iter().map(|part| (part.label(), part.code())).collect();
+        assert_eq!(
+            gears,
+            [
+                ("Feldzeichen", "banner"),
+                ("Rauchwerfer", "rauch"),
+                ("Feldsanitäter", "sani")
+            ]
+        );
+    }
 }

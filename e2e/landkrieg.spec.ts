@@ -4,6 +4,7 @@
 // carried out by open rules after the player chose a tactic. Written red
 // before the system (okf/architecture/testing.md).
 import { expect, test, type Page } from '@playwright/test';
+import { fliege, ziel } from './karte';
 import { enter, openWindow, seed } from './support';
 
 const FIELD = '[data-window^="landkrieg:feld:"]';
@@ -182,4 +183,29 @@ test('Jede Zahl des Bodenkriegs steht im Admin-Panel, jeder Befehl im Protokoll'
   await expect(page.getByText('ground.walker_attack')).toBeVisible();
   await page.goto('/admin/protokoll');
   await expect(page.getByText(/landet auf Eisenfall/).first()).toBeVisible();
+});
+
+test('Die Front steht auf der Karte, ihre Auswahl führt aufs Schlachtfeld', async ({
+  page,
+  request,
+}) => {
+  const seeded = await seed(request, 'szenario-bodenkrieg-feld');
+  await enter(page, seeded, 'spieler');
+  await openWindow(page, 'landkrieg');
+  const window = await page
+    .locator(
+      '[data-window="landkrieg"] [data-n="open"][data-a^="landkrieg:feld:"]',
+    )
+    .first()
+    .getAttribute('data-a');
+  const key = `front:${String(window).replace('landkrieg:feld:', '')}:front`;
+  await fliege(page, key, 'system');
+  const mark = ziel(page, key);
+  await expect(mark).toBeAttached();
+  await mark.focus();
+  await page.keyboard.press('Enter');
+  const choice = page.locator('[data-window="auswahl"]');
+  await expect(choice).toContainText('Feldzug um Eisenfall');
+  await choice.getByRole('button', { name: 'Schlachtfeld öffnen' }).click();
+  await expect(page.locator(`${FIELD} [data-karte="hex"]`)).toBeVisible();
 });

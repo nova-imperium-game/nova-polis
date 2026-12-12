@@ -31,6 +31,19 @@ pub enum Terrain {
 }
 
 impl Terrain {
+    /// The terrain of a roll in ‰ for the shares of craters, ruins and heights.
+    fn rolled(roll: i64, craters: i64, ruins: i64, rises: i64) -> Self {
+        if roll < craters {
+            Terrain::Crater
+        } else if roll < craters + ruins {
+            Terrain::Ruins
+        } else if roll < craters + ruins + rises {
+            Terrain::Height
+        } else {
+            Terrain::Plain
+        }
+    }
+
     /// The German name.
     #[must_use]
     pub fn label(self) -> &'static str {
@@ -211,14 +224,8 @@ impl Field {
             let roll = i64::try_from(random.below(u64::try_from(PER_MILLE).unwrap_or(1))).unwrap_or(0);
             let terrain = if tile % width == 0 {
                 Terrain::Landing
-            } else if roll < craters {
-                Terrain::Crater
-            } else if roll < craters + ruins {
-                Terrain::Ruins
-            } else if roll < craters + ruins + rises {
-                Terrain::Height
             } else {
-                Terrain::Plain
+                Terrain::rolled(roll, craters, ruins, rises)
             };
             field.terrain.push(terrain);
         }
@@ -446,5 +453,60 @@ mod tests {
             assert!(!terrain.label().is_empty() && terrain.effect().ends_with('.'));
         }
         assert_eq!(Terrain::Crater.steps(&Settings::defaults(), GameMs(0)), None);
+    }
+
+    #[test]
+    fn terrain_reads_in_german_and_rolls_by_shares() {
+        let labels: Vec<&str> = [
+            Terrain::Plain,
+            Terrain::Ruins,
+            Terrain::Height,
+            Terrain::Crater,
+            Terrain::Suburb,
+            Terrain::Fortress,
+            Terrain::Landing,
+        ]
+        .into_iter()
+        .map(Terrain::label)
+        .collect();
+        assert_eq!(
+            labels,
+            [
+                "Ebene",
+                "Ruinenfeld",
+                "Höhe",
+                "Krater",
+                "Vorstadt",
+                "Festung",
+                "Landezone"
+            ]
+        );
+        let rolled = |roll| Terrain::rolled(roll, 10, 20, 30);
+        assert_eq!(rolled(9), Terrain::Crater);
+        assert_eq!(rolled(10), Terrain::Ruins);
+        assert_eq!(rolled(29), Terrain::Ruins);
+        assert_eq!(rolled(30), Terrain::Height);
+        assert_eq!(rolled(59), Terrain::Height);
+        assert_eq!(rolled(60), Terrain::Plain);
+        assert_eq!(rolled(0), Terrain::Crater);
+    }
+
+    #[test]
+    fn the_field_of_a_world_is_always_the_same() {
+        let settings = Settings::defaults();
+        let field = Field::draw(
+            &settings,
+            GameMs(0),
+            Place {
+                galaxy: 1,
+                system: 2,
+                position: 3,
+            },
+        );
+        let drawn: String = field
+            .hexes()
+            .map(|tile| field.terrain(tile).label().chars().next().unwrap_or(' '))
+            .collect();
+        assert_eq!(drawn, "LEEEHHEKELEEEHRERELHEERHEVVLHRHEHVFVLREEEEEVVLEHREEHERLEEEEEEKH");
     }
 }

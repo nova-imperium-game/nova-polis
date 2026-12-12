@@ -282,6 +282,42 @@ struct Battle<'setup> {
     fighters: [Vec<Fighter>; SIDES],
 }
 
+impl<'setup> Battle<'setup> {
+    /// The battle at its start: the fighters with their hits and morale.
+    fn new(rules: Rules, terrain: Terrain, sides: [&'setup Side; SIDES]) -> Self {
+        let fighters = [0, 1].map(|index| {
+            let side = sides[index];
+            let edge = side.tactic.edge(sides[1 - index].tactic) * rules.edge_morale;
+            let hold = if side.tactic == Tactic::Hold {
+                rules.hold_morale
+            } else {
+                0
+            };
+            let forced = if side.forced { rules.forced_morale } else { 0 };
+            side.units
+                .iter()
+                .map(|unit| {
+                    let hits = unit.soldiers.saturating_mul(unit.stats.toughness);
+                    Fighter {
+                        unit: *unit,
+                        hits,
+                        start: hits,
+                        morale: unit.stats.morale + edge + hold - forced,
+                        routed: false,
+                        fought: false,
+                    }
+                })
+                .collect::<Vec<_>>()
+        });
+        Battle {
+            rules,
+            terrain,
+            sides,
+            fighters,
+        }
+    }
+}
+
 impl Battle<'_> {
     fn role(index: usize) -> Role {
         if index == 0 { Role::Attacker } else { Role::Defender }
@@ -472,38 +508,7 @@ impl Battle<'_> {
 /// Carries out a battle of `attacker` against `defender` on `terrain`.
 #[must_use]
 pub fn fight(settings: &Settings, moment: GameMs, terrain: Terrain, attacker: &Side, defender: &Side) -> Outcome {
-    let rules = Rules::read(settings, moment);
-    let sides = [attacker, defender];
-    let fighters = [0, 1].map(|index| {
-        let side = sides[index];
-        let edge = side.tactic.edge(sides[1 - index].tactic) * rules.edge_morale;
-        let hold = if side.tactic == Tactic::Hold {
-            rules.hold_morale
-        } else {
-            0
-        };
-        let forced = if side.forced { rules.forced_morale } else { 0 };
-        side.units
-            .iter()
-            .map(|unit| {
-                let hits = unit.soldiers.saturating_mul(unit.stats.toughness);
-                Fighter {
-                    unit: *unit,
-                    hits,
-                    start: hits,
-                    morale: unit.stats.morale + edge + hold - forced,
-                    routed: false,
-                    fought: false,
-                }
-            })
-            .collect::<Vec<_>>()
-    });
-    let mut battle = Battle {
-        rules,
-        terrain,
-        sides,
-        fighters,
-    };
+    let mut battle = Battle::new(Rules::read(settings, moment), terrain, [attacker, defender]);
     battle.orbital_strike();
     let mut rounds = 0;
     while rounds < battle.rules.rounds {
@@ -687,5 +692,278 @@ mod tests {
         assert!(empty.attacker_won, "an empty field is taken");
         assert_eq!(empty.rounds, 0);
         assert_eq!(empty.attacker_men, vec![120, 120, 90, 10]);
+    }
+
+    fn custom(class: TroopClass, weapon: Weapon, gear: Gear) -> Unit {
+        let stats = Design {
+            owner: None,
+            name: String::new(),
+            class,
+            weapon,
+            armour: Armour::Standard,
+            gear,
+        }
+        .stats(&Settings::defaults(), GameMs(0));
+        Unit {
+            stats,
+            soldiers: stats.soldiers,
+            late: false,
+        }
+    }
+
+    fn late(mut unit: Unit) -> Unit {
+        unit.late = true;
+        unit
+    }
+
+    fn fresh<'setup>(attacker: &'setup Side, defender: &'setup Side, terrain: Terrain) -> Battle<'setup> {
+        Battle::new(
+            Rules::read(&Settings::defaults(), GameMs(0)),
+            terrain,
+            [attacker, defender],
+        )
+    }
+
+    #[test]
+    fn tactics_and_support_read_in_german() {
+        let tactics: Vec<&str> = Tactic::ALL.iter().map(|tactic| tactic.label()).collect();
+        assert_eq!(
+            tactics,
+            ["Sturmangriff", "Flankieren", "Defensiv halten", "Auf Reichweite"]
+        );
+        let supports: Vec<&str> = Support::ALL.iter().map(|support| support.label()).collect();
+        assert_eq!(supports, ["Orbitalschlag", "Rauchwand"]);
+    }
+
+    #[test]
+    fn a_fighter_counts_soldiers_by_toughness_and_stands_while_it_has_hits() {
+        let mut fighter = Fighter {
+            unit: unit(TroopClass::Battery),
+            hits: 24,
+            start: 36,
+            morale: 1,
+            routed: false,
+            fought: false,
+        };
+        assert_eq!(fighter.soldiers(), 4);
+        fighter.hits = 25;
+        assert_eq!(fighter.soldiers(), 5);
+        assert!(fighter.active(1, 2) && fighter.standing());
+        fighter.unit.late = true;
+        assert!(!fighter.active(1, 2), "the neighbours come later");
+        assert!(fighter.active(2, 2));
+        fighter.hits = 0;
+        assert!(!fighter.active(2, 2) && !fighter.standing());
+        fighter.hits = 1;
+        fighter.routed = true;
+        assert!(!fighter.active(2, 2) && !fighter.standing());
+    }
+
+    #[test]
+    fn the_attack_bonus_adds_tactic_class_march_and_height() {
+        use Tactic::{Assault, Flank, Hold, Range};
+        let bonus =
+            |tactics: (Tactic, Tactic), unit: Unit, index: usize, terrain: Terrain, forced: bool, fought: bool| {
+                let mut attacker = side(vec![unit], tactics.0);
+                attacker.forced = forced;
+                let defender = side(vec![unit], tactics.1);
+                let battle = fresh(&attacker, &defender, terrain);
+                let mut fighter = battle.fighters[index][0];
+                fighter.fought = fought;
+                battle.attack_bonus(index, &fighter)
+            };
+        let infantry = unit(TroopClass::Infantry);
+        let marksmen = unit(TroopClass::Marksmen);
+        let precise = custom(TroopClass::Infantry, Weapon::Precise, Gear::Banner);
+        assert_eq!(bonus((Assault, Range), infantry, 0, Terrain::Plain, false, true), 350);
+        assert_eq!(bonus((Assault, Range), precise, 0, Terrain::Plain, false, false), 600);
+        assert_eq!(bonus((Flank, Flank), precise, 0, Terrain::Plain, false, false), 250);
+        assert_eq!(bonus((Flank, Flank), precise, 0, Terrain::Plain, false, true), 0);
+        assert_eq!(bonus((Assault, Hold), marksmen, 0, Terrain::Plain, false, true), -200);
+        assert_eq!(bonus((Flank, Flank), infantry, 0, Terrain::Plain, false, true), 0);
+        assert_eq!(bonus((Range, Hold), marksmen, 0, Terrain::Plain, false, true), 400);
+        assert_eq!(bonus((Range, Hold), infantry, 0, Terrain::Plain, false, true), 200);
+        assert_eq!(bonus((Flank, Flank), infantry, 0, Terrain::Plain, true, true), -150);
+        assert_eq!(bonus((Flank, Hold), marksmen, 1, Terrain::Height, false, true), 250);
+        assert_eq!(bonus((Flank, Hold), infantry, 1, Terrain::Height, false, true), 0);
+        assert_eq!(bonus((Flank, Hold), marksmen, 0, Terrain::Height, false, true), 0);
+        assert_eq!(bonus((Flank, Hold), marksmen, 1, Terrain::Plain, false, true), 0);
+    }
+
+    #[test]
+    fn protection_adds_hold_trenches_and_walls_up_to_a_cap() {
+        use TroopClass::{Infantry, Walker};
+        let guard = |class: TroopClass, tactic: Tactic, index: usize, terrain: Terrain, entrenched: bool| {
+            let mut attacker = side(vec![unit(class)], tactic);
+            attacker.entrenched = entrenched;
+            let mut defender = side(vec![unit(class)], tactic);
+            defender.entrenched = entrenched;
+            let battle = fresh(&attacker, &defender, terrain);
+            battle.protection(index, &battle.fighters[index][0])
+        };
+        assert_eq!(guard(Infantry, Tactic::Hold, 0, Terrain::Plain, false), 375);
+        assert_eq!(
+            guard(Infantry, Tactic::Flank, 0, Terrain::Suburb, true),
+            300,
+            "no walls for the attacker"
+        );
+        assert_eq!(guard(Infantry, Tactic::Flank, 1, Terrain::Plain, false), 300);
+        assert_eq!(guard(Infantry, Tactic::Flank, 1, Terrain::Plain, true), 360);
+        assert_eq!(guard(Infantry, Tactic::Flank, 1, Terrain::Suburb, false), 345);
+        assert_eq!(guard(Infantry, Tactic::Flank, 1, Terrain::Fortress, false), 480);
+        assert_eq!(guard(Walker, Tactic::Hold, 1, Terrain::Fortress, true), 800);
+    }
+
+    #[test]
+    fn cover_comes_from_gear_smoke_and_ruins() {
+        let smoke = custom(TroopClass::Marksmen, Weapon::Standard, Gear::Smoke);
+        let plain = unit(TroopClass::Marksmen);
+        let cover = |chosen: Unit, index: usize, terrain: Terrain, support: Option<Support>| {
+            let mut attacker = side(vec![chosen], Tactic::Flank);
+            attacker.support = support;
+            let mut defender = side(vec![chosen], Tactic::Flank);
+            defender.support = support;
+            let battle = fresh(&attacker, &defender, terrain);
+            battle.cover(index, &battle.fighters[index][0])
+        };
+        assert_eq!(cover(smoke, 0, Terrain::Plain, None), 250);
+        assert_eq!(cover(smoke, 0, Terrain::Plain, Some(Support::Smoke)), 500);
+        assert_eq!(cover(smoke, 0, Terrain::Plain, Some(Support::Orbital)), 250);
+        assert_eq!(cover(plain, 1, Terrain::Ruins, None), 300);
+        assert_eq!(cover(plain, 0, Terrain::Ruins, None), 0);
+        assert_eq!(cover(smoke, 1, Terrain::Ruins, Some(Support::Smoke)), 800);
+    }
+
+    #[test]
+    fn who_fights_in_which_round() {
+        use TroopClass::{Infantry, Marksmen, Riders};
+        let fights = |tactic: Tactic, class: TroopClass, round: i64| {
+            let attacker = side(vec![unit(class)], tactic);
+            let defender = side(vec![unit(class)], Tactic::Hold);
+            fresh(&attacker, &defender, Terrain::Plain).fights(0, class, round)
+        };
+        assert!(fights(Tactic::Hold, Marksmen, 1), "fire from the first round");
+        assert!(!fights(Tactic::Hold, Infantry, 1));
+        assert!(fights(Tactic::Hold, Infantry, 2), "melee from round two");
+        assert!(fights(Tactic::Assault, Infantry, 1));
+        assert!(fights(Tactic::Flank, Riders, 1));
+        assert!(!fights(Tactic::Flank, Infantry, 1));
+        assert!(!fights(Tactic::Hold, Riders, 1));
+    }
+
+    #[test]
+    fn a_volley_follows_attack_counters_protection_and_cover() {
+        use TroopClass::{Infantry, Marksmen};
+        let volley = |shooter: TroopClass, target: TroopClass, round: i64| {
+            let attacker = side(vec![unit(shooter)], Tactic::Flank);
+            let defender = side(vec![unit(target)], Tactic::Flank);
+            fresh(&attacker, &defender, Terrain::Plain).volley(0, round)
+        };
+        assert_eq!(volley(Infantry, Infantry, 2), [25]);
+        assert_eq!(volley(Infantry, Marksmen, 2), [39]);
+        assert_eq!(volley(Marksmen, Infantry, 1), [21]);
+        assert_eq!(volley(Infantry, Infantry, 1), [0], "no melee in the first round");
+        let attacker = side(vec![unit(Marksmen)], Tactic::Flank);
+        let defender = side(vec![custom(Infantry, Weapon::Standard, Gear::Smoke)], Tactic::Flank);
+        assert_eq!(fresh(&attacker, &defender, Terrain::Plain).volley(0, 1), [15], "smoke covers against fire");
+    }
+
+    #[test]
+    fn the_orbital_strike_hits_the_strongest_who_stands_from_the_start() {
+        let mut reserve = late(unit(TroopClass::Walker));
+        reserve.soldiers = 20;
+        let line = vec![unit(TroopClass::Infantry), unit(TroopClass::Walker), reserve];
+        let mut attacker = side(line.clone(), Tactic::Flank);
+        attacker.support = Some(Support::Orbital);
+        let defender = side(line.clone(), Tactic::Flank);
+        let mut battle = fresh(&attacker, &defender, Terrain::Plain);
+        battle.orbital_strike();
+        let hits = |battle: &Battle<'_>, index: usize| -> Vec<i64> {
+            battle.fighters[index].iter().map(|fighter| fighter.hits).collect()
+        };
+        assert_eq!(hits(&battle, 1), [120, 91, 280]);
+        assert_eq!(hits(&battle, 0), [120, 140, 280]);
+        let quiet = side(line.clone(), Tactic::Flank);
+        let mut answer = side(line, Tactic::Flank);
+        answer.support = Some(Support::Orbital);
+        let mut battle = fresh(&quiet, &answer, Terrain::Plain);
+        battle.orbital_strike();
+        assert_eq!(hits(&battle, 0), [120, 91, 280]);
+        assert_eq!(hits(&battle, 1), [120, 140, 280]);
+    }
+
+    #[test]
+    fn a_round_marks_who_fought_and_a_flank_hurts_without_riders() {
+        let morale = |tactic: Tactic, defenders: Vec<Unit>, round: i64| {
+            let attacker = side(vec![unit(TroopClass::Infantry)], tactic);
+            let defender = side(defenders, Tactic::Hold);
+            let mut battle = fresh(&attacker, &defender, Terrain::Plain);
+            let damage = battle.volley(0, round);
+            let before = battle.fighters[1][0];
+            battle.round(round);
+            let share = damage[0].min(before.hits) * PER_MILLE / before.start;
+            (before.morale - share * 150 / PER_MILLE) - battle.fighters[1][0].morale
+        };
+        let infantry = unit(TroopClass::Infantry);
+        let riders = unit(TroopClass::Riders);
+        assert_eq!(morale(Tactic::Flank, vec![infantry], 2), 15);
+        assert_eq!(morale(Tactic::Flank, vec![infantry], 1), 0);
+        assert_eq!(morale(Tactic::Flank, vec![infantry, riders], 2), 0);
+        assert_eq!(morale(Tactic::Flank, vec![infantry, late(riders)], 2), 0);
+        assert_eq!(morale(Tactic::Hold, vec![infantry], 2), 0);
+        let attacker = side(vec![unit(TroopClass::Marksmen), infantry], Tactic::Hold);
+        let defender = side(vec![infantry], Tactic::Hold);
+        let mut battle = fresh(&attacker, &defender, Terrain::Plain);
+        battle.round(1);
+        let fought: Vec<bool> = battle.fighters[0].iter().map(|fighter| fighter.fought).collect();
+        assert_eq!(fought, [true, false]);
+        battle.round(2);
+        assert!(battle.fighters[0][1].fought, "once fought stays fought");
+    }
+
+    #[test]
+    fn what_stands_and_what_comes_back() {
+        let medic = custom(TroopClass::Infantry, Weapon::Standard, Gear::Medic);
+        let attacker = side(vec![medic, medic, medic, medic], Tactic::Hold);
+        let defender = side(vec![medic], Tactic::Hold);
+        let mut battle = fresh(&attacker, &defender, Terrain::Plain);
+        battle.fighters[0][0].hits = 60;
+        battle.fighters[0][1].hits = 60;
+        battle.fighters[0][1].routed = true;
+        battle.fighters[0][3].hits = 0;
+        assert_eq!(battle.standing(0), 500 + 1000);
+        assert_eq!(battle.men_after(0), [75, 52, 120, 30]);
+    }
+
+    #[test]
+    fn the_tactics_set_the_morale_at_the_start() {
+        let base = unit(TroopClass::Infantry).stats.morale;
+        let start = |attacker: Tactic, defender: Tactic, forced: bool| {
+            let mut first = side(vec![unit(TroopClass::Infantry)], attacker);
+            first.forced = forced;
+            let second = side(vec![unit(TroopClass::Infantry)], defender);
+            let battle = fresh(&first, &second, Terrain::Plain);
+            (battle.fighters[0][0].morale - base, battle.fighters[1][0].morale - base)
+        };
+        assert_eq!(start(Tactic::Assault, Tactic::Range, false), (10, -10));
+        assert_eq!(start(Tactic::Flank, Tactic::Hold, false), (0, 10));
+        assert_eq!(start(Tactic::Flank, Tactic::Flank, true), (-10, 0));
+    }
+
+    #[test]
+    fn a_long_battle_lasts_all_rounds_and_late_neighbours_are_waited_for() {
+        let walls = vec![unit(TroopClass::Walker)];
+        let long = battle(
+            &side(walls.clone(), Tactic::Hold),
+            &side(walls, Tactic::Hold),
+            Terrain::Fortress,
+        );
+        assert_eq!(long.rounds, 8);
+        let waiting = battle(
+            &side(vec![late(unit(TroopClass::Infantry))], Tactic::Hold),
+            &side(vec![unit(TroopClass::Marksmen)], Tactic::Hold),
+            Terrain::Plain,
+        );
+        assert!(waiting.rounds >= 2, "{waiting:?}");
     }
 }

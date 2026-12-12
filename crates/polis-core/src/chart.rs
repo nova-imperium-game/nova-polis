@@ -74,9 +74,9 @@ pub struct Chart {
 pub type MarkFn = fn(&World, &Settings, GameMs, Option<PlayerId>) -> Vec<ChartObject>;
 
 /// Every system that adds targets to the map: one line each.
-pub const MARKS: &[MarkFn] = &[];
+pub const MARKS: &[MarkFn] = &[crate::ground::marks::fronts];
 
-fn orbit_of(settings: &Settings, moment: GameMs, position: u32) -> i64 {
+pub(crate) fn orbit_of(settings: &Settings, moment: GameMs, position: u32) -> i64 {
     settings.value(Param::ChartOrbitFirst, moment)
         + i64::from(position.max(1) - 1) * settings.value(Param::ChartOrbitStep, moment)
 }

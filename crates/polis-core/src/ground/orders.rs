@@ -1916,4 +1916,178 @@ mod tests {
             "Zu wenig Promethium für die Landung: 3 nötig, 1 da"
         );
     }
+
+    impl Case {
+        /// The field of the target without terrain: plain hexes and the landing zone.
+        fn flatten(&mut self) {
+            let field = &mut self.world.ground.fronts.get_mut(&self.target).unwrap().field;
+            let width = field.width;
+            for (tile, terrain) in (0..).zip(field.terrain.iter_mut()) {
+                *terrain = if tile % width == 0 {
+                    Terrain::Landing
+                } else {
+                    Terrain::Plain
+                };
+            }
+        }
+
+        fn steps(&mut self, army: ArmyId, steps: i64) {
+            self.world.ground.armies.get_mut(&army).unwrap().steps = steps;
+        }
+    }
+
+    #[test]
+    fn an_approach_needs_a_step_to_spare_for_the_blow() {
+        let mut case = Case::new();
+        let army = case.army(TroopClass::Infantry, 1);
+        case.land(army).unwrap();
+        case.flatten();
+        let militia = ArmyId(2);
+        case.put(militia, 40);
+        let (settings, world) = (&case.settings, &case.world);
+        assert!(
+            world.ground_approach(settings, START, army, militia).is_none(),
+            "no steps after the landing"
+        );
+        case.put(army, 39);
+        case.steps(army, 1);
+        assert_eq!(
+            case.world.ground_approach(&case.settings, START, army, militia),
+            Some((39, 0))
+        );
+        case.steps(army, 0);
+        assert_eq!(case.world.ground_approach(&case.settings, START, army, militia), None);
+        case.put(army, 37);
+        case.steps(army, 2);
+        assert_eq!(
+            case.world.ground_approach(&case.settings, START, army, militia),
+            None,
+            "no step left to strike"
+        );
+        case.steps(army, 3);
+        let (spot, cost) = case
+            .world
+            .ground_approach(&case.settings, START, army, militia)
+            .unwrap();
+        assert_eq!(cost, 2);
+        assert!(case.front().field.neighbours(40).contains(&spot));
+    }
+
+    #[test]
+    fn a_side_counts_the_neighbours_late_and_takes_the_stance_of_the_first() {
+        let mut case = Case::new();
+        let first = case.army(TroopClass::Infantry, 2);
+        let second = case.army(TroopClass::Marksmen, 1);
+        let members = [first, second];
+        let side = case.world.side(&case.settings, START, &members, Tactic::Hold);
+        let late: Vec<bool> = side.units.iter().map(|unit| unit.late).collect();
+        assert_eq!(late, [false, false, true]);
+        assert_eq!(
+            (side.forced, side.entrenched, side.tactic),
+            (false, false, Tactic::Hold)
+        );
+        case.world.ground.armies.get_mut(&first).unwrap().stance = Stance::Forced;
+        let forced = case.world.side(&case.settings, START, &members, Tactic::Hold);
+        assert_eq!((forced.forced, forced.entrenched), (true, false));
+        case.world.ground.armies.get_mut(&first).unwrap().stance = Stance::Entrenched;
+        let entrenched = case.world.side(&case.settings, START, &members, Tactic::Hold);
+        assert_eq!((entrenched.forced, entrenched.entrenched), (false, true));
+        case.world.ground.armies.get_mut(&second).unwrap().stance = Stance::Forced;
+        case.world.ground.armies.get_mut(&first).unwrap().stance = Stance::March;
+        let march = case.world.side(&case.settings, START, &members, Tactic::Hold);
+        assert_eq!(
+            (march.forced, march.entrenched),
+            (false, false),
+            "only the first army counts"
+        );
+    }
+
+    #[test]
+    fn a_regiment_without_soldiers_is_gone() {
+        let mut case = Case::new();
+        let army = case.army(TroopClass::Infantry, 2);
+        let lost = case.world.apply_losses(&[army], &[0, 50]);
+        assert_eq!(lost, 120 + 70);
+        let regiments: Vec<i64> = case.world.ground.armies[&army]
+            .regiments
+            .iter()
+            .map(|regiment| regiment.soldiers)
+            .collect();
+        assert_eq!(regiments, [50]);
+    }
+
+    #[test]
+    fn the_beaten_withdraw_unless_broken() {
+        let mut case = Case::new();
+        let army = case.army(TroopClass::Infantry, 1);
+        case.land(army).unwrap();
+        case.flatten();
+        case.world.ground.armies.remove(&ArmyId(2));
+        case.put(army, 31);
+        let field = case.front().field.clone();
+        let event = case.world.beaten(&case.settings, START, &field, army, 32, 480);
+        let GroundEvent::Retreated { army: who, tile } = event else {
+            panic!("{event:?}")
+        };
+        assert_eq!(who, army);
+        assert!(field.distance(tile, 32) >= 2, "{tile}");
+        assert_ne!(tile, 31);
+        assert_eq!(case.world.ground.armies[&army].tile, Some(tile));
+        case.put(army, 31);
+        let broken = case.world.beaten(&case.settings, START, &field, army, 32, 481);
+        assert_eq!(broken, GroundEvent::Destroyed { army });
+    }
+
+    #[test]
+    fn the_report_tells_who_withdrew_and_who_was_wiped_out() {
+        let case = Case::new();
+        let text = case.world.report_text(
+            &[
+                GroundEvent::Retreated {
+                    army: ArmyId(1),
+                    tile: 3,
+                },
+                GroundEvent::Destroyed { army: ArmyId(2) },
+            ],
+            ArmyId(1),
+            ArmyId(2),
+        );
+        assert_eq!(text, "Die Geschlagenen zieht sich zurück. Eine Armee ist aufgerieben.");
+    }
+
+    #[test]
+    fn the_front_line_counts_only_who_stood_from_the_start() {
+        let stats = Design {
+            owner: None,
+            name: String::new(),
+            class: TroopClass::Infantry,
+            weapon: Weapon::Standard,
+            armour: Armour::Standard,
+            gear: Gear::Banner,
+        }
+        .stats(&Settings::defaults(), START);
+        let unit = |soldiers, late| Unit { stats, soldiers, late };
+        let side = Side {
+            units: vec![unit(100, false), unit(20, false), unit(500, true)],
+            tactic: Tactic::Hold,
+            forced: false,
+            entrenched: false,
+            support: None,
+        };
+        assert_eq!(front_line(&side), 120);
+    }
+
+    #[test]
+    fn a_lord_without_a_garrison_calls_no_militia() {
+        let mut case = Case::new();
+        let target = case.target;
+        case.world.universe.grant(target, Some(TOM));
+        let army = case.army(TroopClass::Infantry, 1);
+        let events = case.land(army).unwrap();
+        assert!(events.contains(&GroundEvent::FrontOpened {
+            world: target,
+            militia: None
+        }));
+        assert_eq!(case.world.ground.on_field(target).count(), 1, "only the landed army");
+    }
 }

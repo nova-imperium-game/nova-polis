@@ -6,6 +6,7 @@
 
 pub mod battle;
 pub mod field;
+pub mod marks;
 pub mod orders;
 pub mod troops;
 

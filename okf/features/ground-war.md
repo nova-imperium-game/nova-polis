@@ -104,6 +104,13 @@ status: draft
   `resources/js/windows/Bodenkrieg.tsx`. Notices: an urgent decision for an
   enemy landing on one's world, a report for each battle. Seeds
   `szenario-bodenkrieg-*` in `server/src/game/seeds/ground.rs`.
+* **On the map** every front the viewer fights in or is attacked in is a
+  mark `front` (`polis_core::ground::marks`, register `chart::MARKS`), on
+  the orbit of its world, `ground.front_mark_turn_permille` of a turn
+  ahead of it so both stay targets of their own; on the map it is
+  `[data-ziel="front:<g:s:p>:front"]`. Picked, the window `auswahl` shows
+  the turn, the command points, the own and foreign armies and the button
+  „Schlachtfeld öffnen“ (register `SELECTION_PARTS`).
 * Every order is a command (`Command::Ground`) and lands in the log with a
   German line („Bodenkrieg“).
 * The shell now reloads the open windows after every action, not only when
@@ -113,7 +120,7 @@ status: draft
 # Open **[U]**
 
 * The 3D view of the battle of study sections 24 and 81 (only the field and
-  the report are built); marks of fronts on the map (A2 registers).
+  the report are built).
 * Transport by fleets (B2) instead of paying Promethium; the siege
   scenario of section 81/82 with fleets in orbit.
 * Whether capitals stay protected; upkeep of armies; how more than two

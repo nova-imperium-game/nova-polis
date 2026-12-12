@@ -1052,4 +1052,20 @@ mod tests {
         assert!(serde_json::from_str::<Place>("\"1:2\"").is_err());
         assert!(serde_json::from_str::<crate::universe::SystemRef>("\"1:2:3\"").is_err());
     }
+
+    #[test]
+    fn a_command_names_its_system() {
+        let ground = Command::Ground(crate::ground::GroundOrder::SetTactic {
+            player: PlayerId(1),
+            army: crate::ground::ArmyId(1),
+            tactic: crate::ground::Tactic::Hold,
+        });
+        assert_eq!(ground.system(), Some(System::GroundWar));
+        let act = Command::Act(Act {
+            system: System::Pirates,
+            verb: "kapern".to_owned(),
+        });
+        assert_eq!(act.system(), Some(System::Pirates));
+        assert_eq!(Command::Join { name: "Lea".to_owned() }.system(), None);
+    }
 }

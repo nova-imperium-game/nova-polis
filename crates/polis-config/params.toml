@@ -1644,3 +1644,12 @@ min = 1
 max = 30
 default = 2
 live = true
+
+[ground.front_mark_turn_permille]
+label = "Wie weit die Markierung einer Front ihrer Welt auf der Bahn vorausläuft (‰ einer Umdrehung)"
+system = "ground"
+unit = "permille"
+min = 0
+max = 500
+default = 60
+live = true

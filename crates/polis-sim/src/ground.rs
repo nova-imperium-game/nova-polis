@@ -158,4 +158,126 @@ mod tests {
             Some(GroundOrder::Design { .. })
         ));
     }
+
+    const BOT: PlayerId = PlayerId(1);
+
+    /// A bot with one landed army of one regiment on the nearest foreign world.
+    fn landed() -> (World, Settings, ArmyId, polis_core::Place) {
+        let settings = Settings::defaults();
+        let mut world = World::default();
+        world
+            .apply(&settings, GameMs(0), &Command::Join { name: "Bot".to_owned() })
+            .unwrap();
+        let capital = world.players[&BOT].capital.unwrap();
+        let stock = &mut world.universe.planets.get_mut(&capital).unwrap().stock;
+        for good in [polis_core::Good::Adamant, polis_core::Good::Psikristall] {
+            stock.insert(good, 1_000_000);
+        }
+        let orders = [
+            GroundOrder::Design {
+                player: BOT,
+                name: "Linie".to_owned(),
+                class: TroopClass::Infantry,
+                weapon: Weapon::Standard,
+                armour: Armour::Standard,
+                gear: Gear::Banner,
+            },
+            GroundOrder::Raise {
+                player: BOT,
+                world: capital,
+                design: polis_core::ground::DesignId(1),
+                army: None,
+            },
+        ];
+        for step in orders {
+            world.apply(&settings, GameMs(0), &Command::Ground(step)).unwrap();
+        }
+        let target = world.landing_targets(BOT)[0];
+        let army = ArmyId(1);
+        world
+            .apply(
+                &settings,
+                GameMs(0),
+                &Command::Ground(GroundOrder::Land {
+                    player: BOT,
+                    army,
+                    target,
+                }),
+            )
+            .unwrap();
+        (world, settings, army, target)
+    }
+
+    #[test]
+    fn an_army_in_the_field_is_no_garrison_to_fill() {
+        let (world, settings, army, _) = landed();
+        assert_eq!(world.ground.armies[&army].steps, 0);
+        let mut random = Rng::new(1);
+        let capital = world.players[&BOT].capital.unwrap();
+        assert_eq!(
+            order(&world, &settings, GameMs(0), BOT, &mut random),
+            Some(GroundOrder::Raise {
+                player: BOT,
+                world: capital,
+                design: polis_core::ground::DesignId(1),
+                army: None,
+            })
+        );
+        let mut elsewhere = world.clone();
+        let troops = elsewhere.ground.armies.get_mut(&army).unwrap();
+        troops.tile = None;
+        assert_ne!(troops.world, capital);
+        assert_eq!(
+            order(&elsewhere, &settings, GameMs(0), BOT, &mut random),
+            Some(GroundOrder::Raise {
+                player: BOT,
+                world: capital,
+                design: polis_core::ground::DesignId(1),
+                army: None,
+            }),
+            "a garrison on another world is not filled from the capital"
+        );
+    }
+
+    #[test]
+    fn one_step_is_enough_to_strike_and_a_march_must_come_closer() {
+        let (mut world, settings, army, target) = landed();
+        let fortress = world.ground.fronts[&target].field.fortress();
+        let field = world.ground.fronts[&target].field.clone();
+        let militia = world
+            .ground
+            .on_field(target)
+            .find(|(_, troops, _)| troops.owner.is_none())
+            .unwrap()
+            .0;
+        let beside = field
+            .neighbours(fortress)
+            .into_iter()
+            .find(|tile| field.terrain(*tile) == polis_core::ground::Terrain::Suburb)
+            .unwrap();
+        let enemy_tile = field
+            .neighbours(beside)
+            .into_iter()
+            .find(|tile| *tile != fortress && field.terrain(*tile) != polis_core::ground::Terrain::Crater)
+            .unwrap();
+        world.ground.armies.get_mut(&militia).unwrap().tile = Some(enemy_tile);
+        let troops = world.ground.armies.get_mut(&army).unwrap();
+        troops.tile = Some(beside);
+        troops.steps = 1;
+        troops.acted = false;
+        let mut random = Rng::new(1);
+        assert!(matches!(
+            campaign(&world, &settings, GameMs(0), BOT, army, &mut random),
+            Some(GroundOrder::Attack { .. })
+        ));
+        let mut guard = world.ground.armies[&army].clone();
+        guard.tile = Some(fortress);
+        world.ground.armies.insert(ArmyId(99), guard);
+        world.ground.armies.remove(&militia);
+        assert_eq!(
+            campaign(&world, &settings, GameMs(0), BOT, army, &mut random),
+            None,
+            "no hex closer to the fortress is free"
+        );
+    }
 }

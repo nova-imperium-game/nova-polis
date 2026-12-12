@@ -6,6 +6,8 @@
 
 use std::collections::BTreeMap;
 
+use polis_core::chart::{ChartObject, Kind};
+use polis_core::ground::marks;
 use polis_core::ground::{
     Armour, Army, ArmyId, DesignId, Gear, GroundEvent, GroundOrder, Stance, Support, Tactic, Terrain, TroopClass,
     Weapon,
@@ -603,6 +605,37 @@ fn order(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<GroundOrder, S
 #[must_use]
 pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, String>> {
     order(viewer, action).map(|result| result.map(Command::Ground))
+}
+
+/// The part of the ground war in the window `auswahl` for the mark of a
+/// front: the state of the campaign and the way onto the battlefield.
+#[must_use]
+pub fn selection(viewer: Viewer<'_>, object: &ChartObject) -> Option<Value> {
+    if object.kind != Kind::Mark(marks::FRONT.to_owned()) {
+        return None;
+    }
+    let place = marks::place_of(&object.path)?;
+    let world = viewer.round.world_now();
+    let front = world.ground.fronts.get(&place)?;
+    let (settings, moment) = (&viewer.round.settings, viewer.round.game_time());
+    let (mine, others) = world
+        .ground
+        .on_field(place)
+        .fold((0, 0), |(mine, others), (_, troops, _)| {
+            if troops.owner == Some(viewer.seat) {
+                (mine + 1, others)
+            } else {
+                (mine, others + 1)
+            }
+        });
+    Some(json!({
+        "title": format!("Feldzug um {}", world_name(&world, place)),
+        "lines": [
+            format!("Zug {}, {} Befehlspunkte", front.turn, front.points_left(settings, moment, viewer.seat)),
+            format!("Eigene Armeen: {mine}, fremde Armeen: {others}"),
+        ],
+        "actions": [{ "n": "open", "a": format!("{FIELD}{place}"), "label": "Schlachtfeld öffnen" }],
+    }))
 }
 
 /// The notices of the ground war: an enemy landed on an own world (a
@@ -1350,5 +1383,74 @@ mod tests {
         };
         assert!(describe(&round, event).starts_with(&format!("Lea hebt auf {name} ein Regiment für 1. Armee aus (")));
         assert_eq!(actor(event), Some(LEA));
+    }
+
+    #[test]
+    fn the_mark_of_a_front_leads_onto_the_battlefield() {
+        let mut round = round();
+        let (_, army) = armed(&mut round, LEA, 1);
+        let target = round.world.landing_targets(LEA)[0];
+        act(&mut round, LEA, OVERVIEW, LAND, &format!("{}/{target}", army.0));
+        let world = round.world_now();
+        let mark = marks::fronts(&world, &round.settings, GameMs(0), Some(LEA)).remove(0);
+        let part = selection(
+            Viewer {
+                round: &round,
+                seat: LEA,
+            },
+            &mark,
+        )
+        .unwrap();
+        let name = world_name(&world, target);
+        assert_eq!(part["title"], format!("Feldzug um {name}"));
+        assert_eq!(part["lines"][0], "Zug 1, 2 Befehlspunkte");
+        assert_eq!(part["lines"][1], "Eigene Armeen: 1, fremde Armeen: 1");
+        assert_eq!(part["actions"][0]["n"], "open");
+        assert_eq!(part["actions"][0]["a"], format!("{FIELD}{target}"));
+        let foreign = selection(
+            Viewer {
+                round: &round,
+                seat: TOM,
+            },
+            &mark,
+        )
+        .unwrap();
+        assert_eq!(foreign["lines"][1], "Eigene Armeen: 0, fremde Armeen: 2");
+        let mut planet = mark.clone();
+        planet.kind = Kind::Planet;
+        assert!(
+            selection(
+                Viewer {
+                    round: &round,
+                    seat: LEA
+                },
+                &planet
+            )
+            .is_none()
+        );
+        let mut gone = mark;
+        gone.path = marks::path_of(round.world.players[&LEA].capital.unwrap());
+        assert!(
+            selection(
+                Viewer {
+                    round: &round,
+                    seat: LEA
+                },
+                &gone
+            )
+            .is_none(),
+            "no front there"
+        );
+        gone.path = "kaputt".to_owned();
+        assert!(
+            selection(
+                Viewer {
+                    round: &round,
+                    seat: LEA
+                },
+                &gone
+            )
+            .is_none()
+        );
     }
 }
