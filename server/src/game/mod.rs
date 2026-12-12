@@ -7,8 +7,11 @@
 pub mod accounts;
 pub mod audit;
 pub mod clock;
+pub mod notices;
 pub mod numbers;
 pub mod rounds;
+pub mod seeds;
+pub mod windows;
 
 use laravel::db::{self, Transaction};
 use laravel::time::{SignedDuration, Span, SpanRelativeTo, SpanRound, Unit};
@@ -84,6 +87,23 @@ impl Round {
     #[must_use]
     pub fn value(&self, param: Param) -> i64 {
         self.settings.value(param, self.game_time())
+    }
+
+    /// A fresh round at game time 0 with the default numbers, for tests.
+    #[cfg(test)]
+    #[must_use]
+    pub fn for_tests() -> Self {
+        Self {
+            id: 1,
+            state: RUNNING.to_owned(),
+            started_ms: 0,
+            realm: 1,
+            number: 1,
+            closed_ms: None,
+            clock: GameClock::default(),
+            world: World::default(),
+            settings: Settings::defaults(),
+        }
     }
 
     /// The name of a seat.

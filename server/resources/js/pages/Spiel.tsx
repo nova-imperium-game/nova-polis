@@ -1,6 +1,8 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { useRound } from '../realtime';
+import type { Notice } from '../shell/notices';
+import { Shell } from '../shell/Shell';
 
 interface System {
     key: string;
@@ -24,6 +26,7 @@ interface Props {
     home?: Home | null;
     feed?: { key: number; text: string }[];
     clock?: { running: boolean; time: string };
+    notices?: Notice[];
 }
 
 /** The ore of the home world, counted on by tick between two reloads. */
@@ -104,47 +107,62 @@ function HomeWorld({ home, running }: { home: Home; running: boolean }) {
     );
 }
 
-export default function Spiel({ systems, round, player, home, feed, clock }: Props) {
+const NO_NOTICES: Notice[] = [];
+
+export default function Spiel({ systems, round, player, home, feed, clock, notices }: Props) {
     const built = systems.filter((system) => system.built).length;
     const refusal = usePage().flash.refusal;
-    useRound(round, ['player', 'home', 'feed', 'clock']);
-    return (
-        <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
+    useRound(round, ['player', 'home', 'feed', 'clock', 'notices']);
+    const header = (
+        <>
             <h1 className="text-3xl">Nova Polis</h1>
             {round && (
-                <nav className="mt-2" aria-label="Spiel">
+                <nav aria-label="Spiel">
                     <Link href="/archiv" className="underline">
                         Rundenarchiv
                     </Link>
                 </nav>
             )}
-            <p className="mt-4">
+            <p>
                 Gebaut: {built} von {systems.length} Systemen.
             </p>
             {clock && (
-                <p className="mt-2">
+                <p>
                     Spielzeit {clock.time}
                     {clock.running ? '' : ' (die Spieluhr steht)'}
                 </p>
             )}
-            {typeof refusal === 'string' && (
-                <p role="alert" className="mt-4 text-[#e07a5f]">
-                    {refusal}
-                </p>
-            )}
-            {round && !player && <JoinForm />}
-            {player && <p className="mt-6 text-xl">Willkommen, {player.name}</p>}
-            {home && <HomeWorld home={home} running={clock?.running ?? false} />}
-            {feed && feed.length > 0 && (
-                <section className="mt-6" aria-label="Meldungen">
-                    <h2 className="text-xl">Meldungen</h2>
-                    <ul className="mt-2">
-                        {feed.map((line) => (
-                            <li key={line.key}>{line.text}</li>
-                        ))}
-                    </ul>
-                </section>
-            )}
+        </>
+    );
+    if (!player) {
+        return (
+            <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
+                {header}
+                {round && <JoinForm />}
+            </main>
+        );
+    }
+    return (
+        <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
+            <Shell notices={notices ?? NO_NOTICES} header={header}>
+                {typeof refusal === 'string' && (
+                    <p role="alert" className="mt-4 text-[#e07a5f]">
+                        {refusal}
+                    </p>
+                )}
+                <p className="mt-6 text-xl">Willkommen, {player.name}</p>
+                {home && <HomeWorld home={home} running={clock?.running ?? false} />}
+                {feed && feed.length > 0 && (
+                    <section className="mt-6" aria-label="Meldungen">
+                        <h2 className="text-xl">Meldungen</h2>
+                        <ul className="mt-2">
+                            {feed.map((line) => (
+                                <li key={line.key}>{line.text}</li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+            </Shell>
         </main>
     );
 }

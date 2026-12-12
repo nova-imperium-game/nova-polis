@@ -3,7 +3,7 @@
 use laravel::prelude::*;
 
 use crate::http::handlers::admin::{self, clock, invitations, log, numbers, players, rounds};
-use crate::http::handlers::{archive, buildings, game, logins, seats};
+use crate::http::handlers::{archive, buildings, game, logins, seats, windows};
 
 /// Registers the web routes.
 pub fn routes(route: &mut Router) {
@@ -13,6 +13,9 @@ pub fn routes(route: &mut Router) {
     route.post("/bauten", buildings::store);
     route.get("/archiv", archive::index);
     route.get("/archiv/{round}", archive::rewind);
+    route.get("/fenster/{key}", windows::show);
+    route.post("/handeln", windows::perform);
+    route.post("/lage/markieren", windows::mark);
 
     route.get("/admin", admin::index);
     route.get("/admin/zahlen", numbers::index);
