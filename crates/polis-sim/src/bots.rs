@@ -1,8 +1,9 @@
 //! The strategies of the bots. Each bot picks a command of the systems its
 //! strategy cares about; a refusal of a system that is not built is counted.
 
+use polis_config::{GameMs, Settings};
 use polis_core::rng::Rng;
-use polis_core::{Act, Command, System};
+use polis_core::{Act, Command, PlayerId, System, World};
 
 /// A way to play.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
@@ -42,13 +43,24 @@ impl Strategy {
         }
     }
 
-    /// The command of this step.
-    pub fn decide(self, random: &mut Rng) -> Command {
+    /// The command of this step: the bot of the picked system if it is built
+    /// and finds something to do, else a bare act of the system.
+    pub fn decide(
+        self,
+        world: &World,
+        settings: &Settings,
+        moment: GameMs,
+        player: PlayerId,
+        random: &mut Rng,
+    ) -> Command {
         let systems = self.systems();
         let pick = usize::try_from(random.below(systems.len() as u64)).unwrap_or_default();
-        Command::Act(Act {
-            system: systems[pick],
-            verb: "act".to_owned(),
+        let system = systems[pick];
+        crate::houses::decide(system, world, settings, moment, player, random).unwrap_or_else(|| {
+            Command::Act(Act {
+                system,
+                verb: "act".to_owned(),
+            })
         })
     }
 }
@@ -70,12 +82,12 @@ mod tests {
     #[test]
     fn a_bot_acts_in_its_own_systems() {
         let mut rng = Rng::new(3);
+        let settings = Settings::defaults();
+        let world = World::default();
         for strategy in Strategy::ALL {
             for _ in 0..20 {
-                let Command::Act(act) = strategy.decide(&mut rng) else {
-                    panic!("not an act")
-                };
-                assert!(strategy.systems().contains(&act.system));
+                let command = strategy.decide(&world, &settings, GameMs(0), PlayerId(1), &mut rng);
+                assert!(strategy.systems().contains(&command.system().unwrap()));
             }
         }
     }

@@ -2,5 +2,7 @@
 # simulation are mutated; the server shell and the CLI are not.
 examine_globs = ["crates/polis-config/src/**/*.rs", "crates/polis-core/src/**/*.rs", "crates/polis-sim/src/**/*.rs"]
 exclude_globs = ["crates/polis-sim/src/main.rs"]
-# `defaults()` is `Default::default()` by design.
-exclude_re = ["Settings::defaults"]
+# `defaults()` is `Default::default()` by design. In `reign` a mutated stop
+# (`dies > until`) crowns heirs without end: the test only times out, but the
+# growing list of events eats the memory of the runner and kills the job.
+exclude_re = ["Settings::defaults", "replace > with (==|<) in reign"]
