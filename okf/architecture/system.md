@@ -59,24 +59,23 @@ status: draft
   events in the same transaction as the command. The admin log of player
   actions, the round archive and the Runden-Rewind are read from them, as
   in nova-imperium (#235 there: statistics come from stored events).
-* A snapshot of the world every N events (N a number of the registry) lets
-  a node take over without replaying the whole round.
+* A snapshot of the world every N events (`ha.snapshot_events`) lets a node
+  take over without replaying the whole round.
 
 # HA and scale from 10 to 2,000 players **[V]**
 
-* One world per round (one Ordal in the universe), so one writer: the
-  **world leader** holds the world in memory and applies the commands one
-  after the other. Rust handles thousands of small commands per second on
-  one core; 2,000 players with a few actions a minute are a few dozen per
-  second.
-* The leader is chosen by a Postgres advisory lock with a lease. A standby
-  node replays snapshot and events and takes over when the lease runs out.
-* Web nodes are stateless (several behind a load balancer): they check the
-  session, hand a command to the leader over a Redis stream and answer from
-  the read models. Reverb websockets fan out the events over Redis pub/sub.
+* One world per round (one Ordal in the universe). Commands are serialized
+  by the row lock of the round in Postgres and stored as a log; every node
+  keeps the world in memory by version and rebuilds it from the latest
+  snapshot and the log ([Load and high availability](/architecture/ha.md)).
+* The **world leader** (`polis:leader`, two or more nodes) holds a lease in
+  Postgres, writes a snapshot every N events and is replaced by a standby
+  when its lease runs out. Commands are not forwarded to it.
+* Web nodes are stateless (several behind a load balancer). Sockudo fans
+  out the events over Redis pub/sub.
 * Postgres with a streaming replica; Redis (or Valkey) with Sentinel.
-* Measured, not assumed: the load KPIs of the simulation (tick under 100 ms
-  and p95 of actions under 200 ms at 2,000 players over the API) decide.
+* Measured, not assumed: the load run over the API with 2,000 players
+  ([Load and high availability](/architecture/ha.md)).
 
 # Hosting **[V]**
 
@@ -100,5 +99,6 @@ status: draft
 
 * Laravel for Rust is 12 days old on crates.io; APIs may break. Mitigation:
   the rules and the simulation do not depend on it.
-* The leader design is not built; the failover time and the Redis stream as
-  the command bus are to be measured with the load run.
+* The world leader and the load run are built and measured
+  ([Load and high availability](/architecture/ha.md)); the HA of Postgres and
+  Redis themselves is not yet tried.

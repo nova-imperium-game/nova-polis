@@ -17,6 +17,7 @@ okf_version: "0.2"
 * [The shell of the game](/architecture/shell.md) - menu, windows, the band „Braucht dich“, the handles data-n/data-a and the registers every system adds one line to
 * [Building the whole V3 study](/architecture/build-plan.md) - which system builds which scenarios, in which phase and thread
 * [Realtime](/architecture/realtime.md) - Sockudo as the websocket server of production, checked and wired; Reverb for local development
+* [Load and high availability](/architecture/ha.md) - command log, snapshots every N events, world leader with lease and failover, the load run with 2,000 players and its measured values
 * [Tests first](/architecture/testing.md) - e2e tests and simulation written red, the red list, the study scenarios as acceptance tests, the KPIs
 * [Code checks of the game](/ops/code-checks.md) - clippy, mutation tests, coverage floor, cargo-deny, ratchets, architecture tests
 

@@ -367,12 +367,88 @@ jobs:
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: node scripts/red-list.ts check "$BASE" reports/e2e.json
 
+  # The load run over the API (okf/architecture/ha.md): 2,000 players on two
+  # web nodes of the release build, Sockudo for the pushes, two world leaders
+  # of which the first is killed half-way; a red KPI must be on
+  # tests/red-list.txt (scripts/load.ts, scripts/red-list.ts).
+  load:
+    name: Load run and failover
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    services:
+      sockudo:
+        image: sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
+        env:
+          SOCKUDO_DEFAULT_APP_ID: polis-e2e
+          SOCKUDO_DEFAULT_APP_KEY: polis-e2e-key
+          SOCKUDO_DEFAULT_APP_SECRET: polis-e2e-pairing
+        ports:
+          - 6001:6001
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: laravel
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Toolchain of rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Frontend build
+        working-directory: server
+        run: npm ci && npm run build
+      - name: Release build, key and migrations
+        working-directory: server
+        run: |
+          cargo build --release -p polis-server
+          cp .env.example .env
+          ../target/release/polis-server key:generate -n
+          ../target/release/polis-server migrate -n
+      - name: Load run (the red list judges the result)
+        env:
+          POLIS_SOCKET: sockudo
+        run: node scripts/load.ts target/release/polis-server tests/load-kpis.json reports/load.json
+      - name: Red KPIs are on the red list
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/red-list.ts check "$BASE" reports/load.json
+
   # The single required status check of main; a skipped job counts only
   # where the event expects it.
   gate:
     name: CI Gate
     needs:
-      [static, codeql, okf, sources, rust, mutants, simulation, frontend, e2e]
+      [
+        static,
+        codeql,
+        okf,
+        sources,
+        rust,
+        mutants,
+        simulation,
+        frontend,
+        e2e,
+        load,
+      ]
     if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     steps:
@@ -387,10 +463,11 @@ jobs:
           SIMULATION: ${{ needs.simulation.result }}
           FRONTEND: ${{ needs.frontend.result }}
           E2E: ${{ needs.e2e.result }}
+          LOAD: ${{ needs.load.result }}
           EVENT: ${{ github.event_name }}
         run: |
           fail=0
-          for pair in "static:$STATIC" "codeql:$CODEQL" "okf:$OKF" "rust:$RUST" "mutants:$MUTANTS" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E"; do
+          for pair in "static:$STATIC" "codeql:$CODEQL" "okf:$OKF" "rust:$RUST" "mutants:$MUTANTS" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E" "load:$LOAD"; do
             [ "${pair#*:}" = success ] || { echo "::error::${pair%%:*} must succeed (result: ${pair#*:})"; fail=1; }
           done
           if [ "$EVENT" = pull_request ]; then

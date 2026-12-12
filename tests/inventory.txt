@@ -103,10 +103,11 @@ e2e:scenarios.spec.ts: Szenario ware-fehlt: Werkzeug fehlt
 e2e:scenarios.spec.ts: Szenario weg-zwischen-galaxien: Weg in eine andere Galaxie finden
 e2e:scenarios.spec.ts: Szenario werkstatt-bauen: Freien Werkplatz belegen
 e2e:scenarios.spec.ts: Szenario zeitleiste: Gildenabgabe wird fällig
+load:actions
+load:failover
+load:tick
 sim:catch-up
 sim:determinism
-sim:load-actions
-sim:load-tick
 sim:no-dead-strategy
 sim:no-runaway
 sim:richtquarz-concentration

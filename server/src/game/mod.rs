@@ -1,18 +1,27 @@
 //! The bridge between the rules of `polis-core` and the store: a round lives
-//! in one record of `rounds` (clock, world, settings); every command locks the
-//! record, applies the rules at the current game time and appends the events in
-//! the same transaction (okf/architecture/system.md, „Events as the source“).
+//! in one record of `rounds` (clock, settings, a snapshot of the world);
+//! every command locks the record, applies the rules at the current game time
+//! and appends the command and its events in the same transaction
+//! (okf/architecture/system.md, „Events as the source“). The world is not
+//! written per command: every node keeps the world of a round in memory,
+//! checked against the version of the record, and rebuilds it from the
+//! snapshot and the commands after it (okf/architecture/ha.md). The world
+//! leader writes a new snapshot every N events (`ha.snapshot_events`).
 //! After the commit the browsers of the round are told over the websocket.
 
 pub mod accounts;
 pub mod audit;
 pub mod clock;
+pub mod leader;
 pub mod map;
 pub mod notices;
 pub mod numbers;
 pub mod rounds;
 pub mod seeds;
 pub mod windows;
+
+use std::collections::BTreeMap;
+use std::sync::{LazyLock, Mutex, PoisonError};
 
 use laravel::db::{self, Transaction};
 use laravel::time::{SignedDuration, Span, SpanRelativeTo, SpanRound, Unit};
@@ -50,6 +59,40 @@ pub struct Round {
     pub world: World,
     /// The numbers with every change.
     pub settings: Settings,
+    /// A key of the round unique across stores, for the worlds in memory.
+    pub world_key: String,
+    /// The number of commands stored so far: the version of the world.
+    pub version: i64,
+    /// The number of the last event.
+    pub last_event: i64,
+    /// The version the stored snapshot of the world belongs to.
+    pub snapshot_version: i64,
+    /// The number of the last event in the stored snapshot.
+    pub snapshot_seq: i64,
+}
+
+/// The worlds this node holds in memory, by round, with their version.
+static WORLDS: LazyLock<Mutex<BTreeMap<String, (i64, World)>>> = LazyLock::new(|| Mutex::new(BTreeMap::new()));
+
+/// The world held in memory for a round, if it is not newer than `version`,
+/// with its own version: a node that missed some commands of other nodes
+/// replays only those.
+fn cached(round: &str, version: i64) -> Option<(i64, World)> {
+    let worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
+    worlds.get(round).filter(|entry| entry.0 <= version).cloned()
+}
+
+/// Keeps a committed world in memory, unless a newer one is there already.
+pub fn keep(round: &str, version: i64, world: &World) {
+    let mut worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
+    if worlds.get(round).is_none_or(|entry| entry.0 < version) {
+        worlds.insert(round.to_owned(), (version, world.clone()));
+    }
+}
+
+/// Forgets every world held in memory, as a freshly started node has none.
+pub fn forget_worlds() {
+    WORLDS.lock().unwrap_or_else(PoisonError::into_inner).clear();
 }
 
 impl Round {
@@ -104,6 +147,11 @@ impl Round {
             clock: GameClock::default(),
             world: World::default(),
             settings: Settings::defaults(),
+            world_key: String::new(),
+            version: 0,
+            last_event: 0,
+            snapshot_version: 0,
+            snapshot_seq: 0,
         }
     }
 
@@ -164,10 +212,11 @@ pub async fn insert_round(
     let world = serde_json::to_value(World::default())?;
     let settings = serde_json::to_value(settings)?;
     let number = previous.map_or(1, |round| round.number + 1);
+    let world_key = laravel::str::uuid().to_string();
     let id = db::query!(
         transaction,
-        "INSERT INTO rounds (state, started_ms, number, clock, world, settings, created_at, updated_at)
-         VALUES ({state}, {started_ms}, {number}, {clock}, {world}, {settings}, now(), now()) RETURNING id"
+        "INSERT INTO rounds (state, started_ms, number, clock, world, settings, world_key, created_at, updated_at)
+         VALUES ({state}, {started_ms}, {number}, {clock}, {world}, {settings}, {world_key}, now(), now()) RETURNING id"
     )
     .insert_returning_id()
     .await?
@@ -185,13 +234,29 @@ pub async fn insert_round(
 ///
 /// Fails when the round does not exist or the store fails.
 pub async fn load(id: i64) -> laravel::Result<Round> {
-    let record = db::query!(
-        "SELECT id, state, started_ms, realm_id, number, closed_ms, clock, world, settings FROM rounds WHERE id = {id}"
-    )
-    .select_one()
-    .await?
-    .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
-    decode(&record)
+    let record = db::query!("SELECT id, state, started_ms, realm_id, number, closed_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id}")
+        .select_one()
+        .await?
+        .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
+    let mut round = decode(&record)?;
+    if let Some((held, world)) = cached(&round.world_key, round.version)
+        && held == round.version
+    {
+        round.world = world;
+        return Ok(round);
+    }
+    let rebuilt = db::transaction(async |transaction| {
+        let record = db::query!(transaction, "SELECT id, state, started_ms, realm_id, number, closed_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id}")
+            .select_one()
+            .await?
+            .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
+        let mut round = decode(&record)?;
+        round.world = world_of(transaction, &round).await?;
+        Ok(round)
+    })
+    .await?;
+    keep(&rebuilt.world_key, rebuilt.version, &rebuilt.world);
+    Ok(rebuilt)
 }
 
 /// Reads a round and locks its record until the transaction ends.
@@ -200,9 +265,25 @@ pub async fn load(id: i64) -> laravel::Result<Round> {
 ///
 /// Fails when the round does not exist or the store fails.
 pub async fn lock(transaction: &mut Transaction<'_>, id: i64) -> laravel::Result<Round> {
+    let record = db::query!(transaction, "SELECT id, state, started_ms, realm_id, number, closed_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id} FOR UPDATE")
+        .select_one()
+        .await?
+        .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
+    let mut round = decode(&record)?;
+    round.world = world_of(transaction, &round).await?;
+    Ok(round)
+}
+
+/// Reads clock, settings and versions of a round, without its world and
+/// without locking it.
+///
+/// # Errors
+///
+/// Fails when the round does not exist or the store fails.
+pub async fn peek(transaction: &mut Transaction<'_>, id: i64) -> laravel::Result<Round> {
     let record = db::query!(
         transaction,
-        "SELECT id, state, started_ms, realm_id, number, closed_ms, clock, world, settings FROM rounds WHERE id = {id} FOR UPDATE"
+        "SELECT id, state, started_ms, realm_id, number, closed_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id}"
     )
     .select_one()
     .await?
@@ -210,7 +291,69 @@ pub async fn lock(transaction: &mut Transaction<'_>, id: i64) -> laravel::Result
     decode(&record)
 }
 
-/// Writes clock, world and settings of a locked round back.
+/// The world of `round` at its version: the one in memory brought up to
+/// date, otherwise rebuilt.
+async fn world_of(transaction: &mut Transaction<'_>, round: &Round) -> laravel::Result<World> {
+    match cached(&round.world_key, round.version) {
+        Some((held, world)) => catch_up(transaction, round, held, world).await,
+        None => rebuild(transaction, round).await,
+    }
+}
+
+/// The world of `round` at its version: the snapshot and every command after
+/// it, each with the numbers it was computed with.
+///
+/// # Errors
+///
+/// Fails when the store does or a stored command no longer applies.
+pub async fn rebuild(transaction: &mut Transaction<'_>, round: &Round) -> laravel::Result<World> {
+    let id = round.id;
+    let record = db::query!(
+        transaction,
+        "SELECT world, snapshot_version FROM rounds WHERE id = {id}"
+    )
+    .select_one()
+    .await?
+    .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
+    let world: World = json(&record, "world")?;
+    let from: i64 = record.try_get("snapshot_version")?;
+    catch_up(transaction, round, from, world).await
+}
+
+/// Applies the stored commands after version `from` up to the version of
+/// `round` to `world`.
+async fn catch_up(
+    transaction: &mut Transaction<'_>,
+    round: &Round,
+    from: i64,
+    mut world: World,
+) -> laravel::Result<World> {
+    if from == round.version {
+        return Ok(world);
+    }
+    let id = round.id;
+    let until = round.version;
+    let commands = db::query!(
+        transaction,
+        "SELECT moment_ms, settings_version, command FROM round_commands
+         WHERE round_id = {id} AND version > {from} AND version <= {until} ORDER BY version"
+    )
+    .select()
+    .await?;
+    for stored in &commands {
+        let moment = GameMs(stored.try_get("moment_ms")?);
+        let version: i64 = stored.try_get("settings_version")?;
+        let command: Command = json(stored, "command")?;
+        let settings = round.settings.until_version(u64::try_from(version).unwrap_or_default());
+        world
+            .apply(&settings, moment, &command)
+            .map_err(|refusal| laravel::Error::msg(format!("Wiederaufbau: {refusal}")))?;
+    }
+    Ok(world)
+}
+
+/// Writes clock and settings of a locked round back. The world is not
+/// written: it changes by commands only.
 ///
 /// # Errors
 ///
@@ -218,11 +361,53 @@ pub async fn lock(transaction: &mut Transaction<'_>, id: i64) -> laravel::Result
 pub async fn save(transaction: &mut Transaction<'_>, round: &Round) -> laravel::Result<()> {
     let id = round.id;
     let clock = serde_json::to_value(round.clock)?;
-    let world = serde_json::to_value(&round.world)?;
     let settings = serde_json::to_value(&round.settings)?;
     db::query!(
         transaction,
-        "UPDATE rounds SET clock = {clock}, world = {world}, settings = {settings}, updated_at = now() WHERE id = {id}"
+        "UPDATE rounds SET clock = {clock}, settings = {settings}, updated_at = now() WHERE id = {id}"
+    )
+    .update()
+    .await?;
+    Ok(())
+}
+
+/// Replaces the world of a locked round outside the rules (test data of a
+/// seed): it becomes the snapshot of a new version under a new key, so no
+/// node keeps or catches up the world it held before.
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn replace_world(transaction: &mut Transaction<'_>, round: &mut Round) -> laravel::Result<()> {
+    round.version += 1;
+    round.last_event = i64::try_from(round.world.seq).unwrap_or(i64::MAX);
+    round.world_key = laravel::str::uuid().to_string();
+    let id = round.id;
+    let world_key = &round.world_key;
+    let version = round.version;
+    let last_event = round.last_event;
+    db::query!(
+        transaction,
+        "UPDATE rounds SET version = {version}, seq = {last_event}, world_key = {world_key} WHERE id = {id}"
+    )
+    .update()
+    .await?;
+    snapshot(transaction, round).await
+}
+
+/// Writes the world of a locked round as its snapshot.
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn snapshot(transaction: &mut Transaction<'_>, round: &Round) -> laravel::Result<()> {
+    let id = round.id;
+    let world = serde_json::to_value(&round.world)?;
+    let version = round.version;
+    let last_event = round.last_event;
+    db::query!(
+        transaction,
+        "UPDATE rounds SET world = {world}, snapshot_version = {version}, snapshot_seq = {last_event} WHERE id = {id}"
     )
     .update()
     .await?;
@@ -243,7 +428,7 @@ pub async fn play(round_id: i64, command: Command) -> laravel::Result<Result<Vec
             Ok(events) => events,
             Err(refusal) => return Ok(Err(refusal)),
         };
-        save(transaction, &round).await?;
+        record(transaction, &mut round, moment, &command).await?;
         for event in &events {
             append(transaction, &round, event).await?;
         }
@@ -254,6 +439,7 @@ pub async fn play(round_id: i64, command: Command) -> laravel::Result<Result<Vec
         Ok(done) => done,
         Err(refusal) => return Ok(Err(refusal)),
     };
+    keep(&round.world_key, round.version, &round.world);
     for event in &events {
         announce(round_id, Some(describe(&round, event).1)).await?;
     }
@@ -310,6 +496,37 @@ fn actor_of(round: &Round, event: &Event) -> String {
     }
 }
 
+/// Stores an accepted command as the next version of the world.
+async fn record(
+    transaction: &mut Transaction<'_>,
+    round: &mut Round,
+    moment: GameMs,
+    command: &Command,
+) -> laravel::Result<()> {
+    round.version += 1;
+    round.last_event = i64::try_from(round.world.seq).unwrap_or(i64::MAX);
+    let id = round.id;
+    let version = round.version;
+    let last_event = round.last_event;
+    let moment = moment.0;
+    let settings_version = i64::try_from(round.settings.version()).unwrap_or(i64::MAX);
+    let command = serde_json::to_value(command)?;
+    db::query!(
+        transaction,
+        "INSERT INTO round_commands (round_id, version, moment_ms, settings_version, command, created_at)
+         VALUES ({id}, {version}, {moment}, {settings_version}, {command}, clock_timestamp())"
+    )
+    .insert()
+    .await?;
+    db::query!(
+        transaction,
+        "UPDATE rounds SET version = {version}, seq = {last_event}, updated_at = now() WHERE id = {id}"
+    )
+    .update()
+    .await?;
+    Ok(())
+}
+
 /// Appends an event of `round` to `game_events`.
 ///
 /// # Errors
@@ -344,8 +561,13 @@ fn decode(record: &db::Row) -> laravel::Result<Round> {
         number: record.try_get("number")?,
         closed_ms: record.try_get("closed_ms")?,
         clock: json(record, "clock")?,
-        world: json(record, "world")?,
+        world: World::default(),
         settings: json(record, "settings")?,
+        world_key: record.try_get("world_key")?,
+        version: record.try_get("version")?,
+        last_event: record.try_get("seq")?,
+        snapshot_version: record.try_get("snapshot_version")?,
+        snapshot_seq: record.try_get("snapshot_seq")?,
     })
 }
 

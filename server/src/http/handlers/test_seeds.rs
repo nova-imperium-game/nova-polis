@@ -23,6 +23,9 @@ pub struct Situation {
     /// Numbers the admin changes after the start, by code.
     #[serde(default)]
     pub numbers: BTreeMap<String, i64>,
+    /// How many players take a seat in the situation `lastlauf`.
+    #[serde(default)]
+    pub players: u32,
 }
 
 /// What the tests ask for, by name.
@@ -33,6 +36,7 @@ enum Kind {
     PlayerActed,
     NewPlayer,
     TwoPlayers,
+    Load,
     RoundClosed,
 }
 
@@ -44,6 +48,7 @@ impl Kind {
             "spieler-hat-gehandelt" => Kind::PlayerActed,
             "neuer-spieler" => Kind::NewPlayer,
             "zwei-spieler" => Kind::TwoPlayers,
+            "lastlauf" => Kind::Load,
             "runde-beendet" => Kind::RoundClosed,
             _ => return None,
         })
@@ -66,12 +71,12 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
     let round = game::start_round().await?;
     let mut logins = BTreeMap::new();
     let admin = account(round, "admin", ROLE_ADMIN, None).await?;
-    logins.insert("admin", link(&admin));
+    logins.insert("admin".to_owned(), link(&admin));
     match kind {
         Kind::Running | Kind::NumberChanged | Kind::PlayerActed | Kind::RoundClosed => {
             let player = account(round, "spieler", ROLE_PLAYER, None).await?;
             let _ = seats::join(&player, round, "Lea").await?;
-            logins.insert("spieler", link(&player));
+            logins.insert("spieler".to_owned(), link(&player));
             if matches!(kind, Kind::PlayerActed | Kind::RoundClosed) {
                 let command = Command::Build {
                     player: PlayerId(1),
@@ -82,23 +87,40 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
         }
         Kind::NewPlayer => {
             let player = account(round, "spieler", ROLE_PLAYER, None).await?;
-            logins.insert("spieler", link(&player));
+            logins.insert("spieler".to_owned(), link(&player));
+        }
+        Kind::Load => {
+            change_numbers(&admin, round, &form.numbers).await?;
+            for seat in 1..=form.players {
+                let name = format!("s{seat}");
+                let player = account(round, &name, ROLE_PLAYER, None).await?;
+                let _ = seats::join(&player, round, &format!("Spieler {seat}")).await?;
+                logins.insert(name, link(&player));
+            }
         }
         Kind::TwoPlayers => {
             for (seat, name) in [("lea", "Lea"), ("tom", "Tom")] {
                 let player = account(round, seat, ROLE_PLAYER, Some(name)).await?;
-                logins.insert(seat, link(&player));
+                logins.insert((*seat).to_owned(), link(&player));
             }
         }
     }
     if kind == Kind::RoundClosed {
         let _ = rounds::close(&admin, round).await?;
     }
-    for (code, value) in &form.numbers {
-        let param = Param::from_code(code).ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))?;
-        game::numbers::change(&admin, round, param, *value).await?;
+    if kind != Kind::Load {
+        change_numbers(&admin, round, &form.numbers).await?;
     }
     Ok(Json(json!({ "round": round, "logins": logins })))
+}
+
+/// The admin changes the numbers of the test, as in the panel.
+async fn change_numbers(admin: &User, round: i64, numbers: &BTreeMap<String, i64>) -> laravel::Result<()> {
+    for (code, value) in numbers {
+        let param = Param::from_code(code).ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))?;
+        game::numbers::change(admin, round, param, *value).await?;
+    }
+    Ok(())
 }
 
 /// The prefix of the study's scenarios, `szenario-<id>`.

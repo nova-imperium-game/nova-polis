@@ -86,7 +86,8 @@ Entscheidungen. So das du den Durchstich schaffst.“).
 
 # Open **[U]**
 
-* Snapshot every N events and the world leader with failover are not built;
-  every command writes the whole world.
+* Snapshot every N events and the world leader with failover are built
+  since A4 ([Load and high availability](/architecture/ha.md)); a command no
+  longer writes the whole world.
 * A shown tick length changes with the next tick, not at once: the tick in
   progress keeps its numbers.
