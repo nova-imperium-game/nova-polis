@@ -1,0 +1,39 @@
+---
+type: Policy
+title: Code checks, ratchets and architecture tests of the game
+description: The checks of the Rust workspace and the frontend that nova-polis takes over from nova-imperium - clippy, mutation tests, coverage floor, cargo-deny, cargo-machete, the ratchets of magic numbers and short names, the architecture tests (issue #94).
+tags: [ci, lint, ratchet, mutation, coverage, architecture]
+status: draft
+---
+
+# Decision of the owner
+
+* **[E]** The same ratchets and code-quality mechanics as nova-imperium,
+  and architecture tests (owner, 2026-12-11, #94).
+
+# The checks **[V]**
+
+All of them run in the CI and count for the CI Gate.
+
+| Check | Where | Rule |
+|---|---|---|
+| rustfmt | job Rust | `cargo fmt --all --check` |
+| clippy | job Rust | pedantic, `unwrap`, `expect`, `panic`, float arithmetic and printing warned outside tests; every warning fails (`-D warnings`); `unsafe` forbidden |
+| cargo-deny | job Rust, `deny.toml` | no known holes, no yanked crates, allowed licenses, crates.io only |
+| cargo-machete | job Rust | no unused dependency |
+| coverage floor | job Rust, `ratchets/coverage-floor.txt` | line coverage of the workspace (`cargo llvm-cov`); 93 % at the start; may only rise |
+| architecture tests | job Rust, `crates/polis-arch` | crate boundaries and determinism ([System](/architecture/system.md)) |
+| magic numbers | job Rust, `scripts/ratchet.ts` | [Numbers](/architecture/config.md) |
+| short names | job Rust, `scripts/ratchet.ts` | names of at least 4 characters (i, j, k, id fine), bindings, parameters, functions and fields, Rust and TypeScript; `ratchets/name-allow.txt` for names fixed from outside (`new`, `fmt`) |
+| mutation tests | job Mutation tests, `.cargo/mutants.toml` | cargo-mutants over `polis-config`, `polis-core`, `polis-sim`; missed mutants per file in `ratchets/mutants-missed.txt` may only shrink (2 at the start: the count of accepted commands, as no system is built) |
+| frontend | job Frontend | `tsc`, `vp check` (lint and format of vite-plus), build, `npm audit` |
+| red list | jobs Simulation and E2E | [Tests first](/architecture/testing.md) |
+
+* **[V]** As in nova-imperium, a ratchet file is tight (a file has exactly
+  the findings its line says), no line may be higher than on the base, and
+  only the owner raises one: the label `owner-review` on the pull request.
+  `node scripts/ratchet.ts write` lowers the files.
+* **[V]** Not taken over yet: the hint on wide feature changes, the budgets
+  of speed and size, Stryker for the frontend (there is no frontend logic
+  yet) and the per-file mutation standard. They come when there is code they
+  can measure.

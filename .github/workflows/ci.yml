@@ -5,6 +5,8 @@ name: CI
 # (npm audit), workflows (actionlint, zizmor), CodeQL, the format
 # (Prettier), the update log (scripts/okf-log.ts), the sources of every
 # [E] and a clarified issue per pull request (scripts/source-check.ts).
+# Since #94 also the game: Rust, ratchets, architecture and mutation tests,
+# the simulation, the frontend and the e2e tests with the red list.
 # "CI Gate" is the one required check of main.
 on:
   pull_request:
@@ -93,7 +95,8 @@ jobs:
           persist-credentials: false
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          languages: javascript-typescript
+          languages: javascript-typescript, rust
+          build-mode: none
           queries: security-extended
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
@@ -154,11 +157,210 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/source-check.ts pr
 
+  # The Rust workspace (okf/architecture/system.md, okf/ops/code-checks.md):
+  # format, clippy, dependencies, unused crates, tests with the coverage floor
+  # (server tests against Postgres, architecture tests), ratchets and the
+  # tests of the scripts.
+  rust:
+    name: Rust, ratchets and architecture tests
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: laravel
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Toolchain of rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: cargo-deny,cargo-machete,cargo-llvm-cov
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Dependencies (known holes, licenses, sources)
+        run: cargo deny check
+      - name: No unused dependencies
+        run: cargo machete
+      - name: Tests with the coverage floor (ratchets/coverage-floor.txt)
+        run: cargo llvm-cov --workspace --fail-under-lines "$(cat ratchets/coverage-floor.txt)"
+      - name: Ratchets (magic numbers, short names, coverage floor)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/ratchet.ts check "$BASE"
+      - name: Tests of the scripts
+        run: node --test scripts/*.test.ts
+
+  # Mutation tests of the rules, the registry and the simulation; the missed
+  # mutants per file may only shrink (ratchets/mutants-missed.txt).
+  mutants:
+    name: Mutation tests
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Toolchain of rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: cargo-mutants
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: cargo mutants (.cargo/mutants.toml)
+        run: cargo mutants --timeout 120 -j 2 -p polis-config -p polis-core -p polis-sim || true
+      - name: Missed mutants within the ratchet
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          test -f mutants.out/outcomes.json || { echo "::error::cargo mutants wrote no outcome"; exit 1; }
+          touch mutants.out/missed.txt
+          node scripts/ratchet.ts mutants "$BASE" mutants.out/missed.txt
+
+  # The headless simulation of whole rounds; a red KPI must be on
+  # tests/red-list.txt (scripts/red-list.ts).
+  simulation:
+    name: Simulation KPIs
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Toolchain of rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: cargo run --release -p polis-sim -- crates/polis-sim/kpis.toml reports/sim.json
+      - name: Red KPIs are on the red list
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/red-list.ts check "$BASE" reports/sim.json
+
+  # The frontend of the server (Inertia, React, TypeScript): types, lint and
+  # format (vite-plus), build.
+  frontend:
+    name: Frontend
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci
+      - name: No known high or critical holes in the dependencies
+        run: npm audit --audit-level high
+      - run: npm run types:check
+      - run: npm run check
+      - run: npm run build
+
+  # The e2e tests against the real server and Postgres; a red test must be on
+  # tests/red-list.txt (scripts/red-list.ts).
+  e2e:
+    name: E2E tests
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: laravel
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Toolchain of rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci
+      - name: Frontend build
+        working-directory: server
+        run: npm ci && npm run build
+      - name: Server build, key and migrations
+        working-directory: server
+        run: |
+          cargo build -p polis-server
+          cp .env.example .env
+          cargo run -q -p polis-server -- key:generate -n
+          cargo run -q -p polis-server -- migrate -n
+      - run: npx playwright install --with-deps chromium
+      - name: Playwright (the red list judges the result)
+        run: npm run e2e || true
+      - name: Red tests are on the red list
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/red-list.ts check "$BASE" reports/e2e.json
+
   # The single required status check of main; a skipped job counts only
   # where the event expects it.
   gate:
     name: CI Gate
-    needs: [static, codeql, okf, sources]
+    needs:
+      [static, codeql, okf, sources, rust, mutants, simulation, frontend, e2e]
     if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     steps:
@@ -168,10 +370,15 @@ jobs:
           CODEQL: ${{ needs.codeql.result }}
           OKF: ${{ needs.okf.result }}
           SOURCES: ${{ needs.sources.result }}
+          RUST: ${{ needs.rust.result }}
+          MUTANTS: ${{ needs.mutants.result }}
+          SIMULATION: ${{ needs.simulation.result }}
+          FRONTEND: ${{ needs.frontend.result }}
+          E2E: ${{ needs.e2e.result }}
           EVENT: ${{ github.event_name }}
         run: |
           fail=0
-          for pair in "static:$STATIC" "codeql:$CODEQL" "okf:$OKF"; do
+          for pair in "static:$STATIC" "codeql:$CODEQL" "okf:$OKF" "rust:$RUST" "mutants:$MUTANTS" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E"; do
             [ "${pair#*:}" = success ] || { echo "::error::${pair%%:*} must succeed (result: ${pair#*:})"; fail=1; }
           done
           if [ "$EVENT" = pull_request ]; then

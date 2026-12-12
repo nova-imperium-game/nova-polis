@@ -5,9 +5,12 @@
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "okf:log": "node scripts/okf-log.ts check"
+    "okf:log": "node scripts/okf-log.ts check",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "red-list": "node scripts/red-list.ts"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "axe-core": "4.14.1",
     "prettier": "3.9.10"
   }

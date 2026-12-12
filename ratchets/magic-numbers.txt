@@ -1,0 +1,1 @@
+# Ratchet magic-numbers: may only shrink (scripts/ratchet.ts).

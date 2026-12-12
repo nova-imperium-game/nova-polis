@@ -1,0 +1,44 @@
+# Nova Polis: the Rust workspace (okf/architecture/system.md).
+# crates/polis-config  the registry of every tunable number, versioned by game time
+# crates/polis-core    the rules: pure, deterministic, no framework, no IO
+# crates/polis-sim     headless bots that play whole rounds, and the KPIs
+# crates/polis-arch    architecture tests (tests only)
+# server               the Laravel for Rust application: HTTP, admin, audit, store
+[workspace]
+resolver = "3"
+members = ["crates/polis-config", "crates/polis-core", "crates/polis-sim", "crates/polis-arch", "server"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.99"
+publish = false
+license = "UNLICENSED"
+
+[workspace.dependencies]
+polis-config = { path = "crates/polis-config" }
+polis-core = { path = "crates/polis-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+toml = "0.9"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+float_arithmetic = "warn"
+print_stdout = "warn"
+dbg_macro = "warn"
+todo = "warn"
+
+# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

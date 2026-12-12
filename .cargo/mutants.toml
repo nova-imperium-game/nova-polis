@@ -1,0 +1,6 @@
+# cargo-mutants (okf/ops/code-checks.md): the rules, the registry and the
+# simulation are mutated; the server shell and the CLI are not.
+examine_globs = ["crates/polis-config/src/**/*.rs", "crates/polis-core/src/**/*.rs", "crates/polis-sim/src/**/*.rs"]
+exclude_globs = ["crates/polis-sim/src/main.rs"]
+# `defaults()` is `Default::default()` by design.
+exclude_re = ["Settings::defaults"]

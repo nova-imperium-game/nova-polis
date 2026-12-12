@@ -1,0 +1,1 @@
+# Ratchet short-names: may only shrink (scripts/ratchet.ts).

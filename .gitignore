@@ -1,1 +1,11 @@
 node_modules/
+/target
+.env
+server/public/build
+server/public/hot
+server/bootstrap/ssr
+server/storage/framework/sessions/
+test-results/
+playwright-report/
+reports/
+mutants.out*
