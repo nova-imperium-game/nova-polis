@@ -6,3 +6,4 @@ pub mod game;
 pub mod logins;
 pub mod seats;
 pub mod test_seeds;
+pub mod windows;

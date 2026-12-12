@@ -1,0 +1,15 @@
+// Every window of the game. A system adds its windows with one line: the
+// array exported by its own file in this folder (okf/architecture/shell.md).
+import { coreWindows } from './Kern';
+import type { WindowDef } from './types';
+
+export const WINDOWS: WindowDef[] = [...coreWindows];
+
+/** The window registered for a key: exact, else the longest prefix. */
+export function findWindow(key: string): WindowDef | undefined {
+    const exact = WINDOWS.find((window) => !window.prefix && window.key === key);
+    if (exact) return exact;
+    return WINDOWS.filter((window) => window.prefix && key.startsWith(window.key)).sort(
+        (left, right) => right.key.length - left.key.length,
+    )[0];
+}
