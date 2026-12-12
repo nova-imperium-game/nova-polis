@@ -1225,6 +1225,11 @@ fn reign(
             *next = (*next).min(dies);
             return;
         }
+        if dies <= realm.ruler.crowned {
+            // a ruler crowned at or past the lifespan never dies of age:
+            // otherwise the heirs would follow one another without end
+            return;
+        }
         let event = succeed(world, settings, seat, dies);
         happened.push(house_event(dies, event));
     }
@@ -2101,6 +2106,22 @@ mod tests {
         );
         let calm = crowned(1, loyal - 1, Some(Candidate::Daughter));
         assert!(calm.seceded.is_empty(), "a named heir keeps the danger low");
+    }
+
+    #[test]
+    fn a_ruler_past_the_lifespan_reigns_on() {
+        let mut settings = Settings::defaults();
+        let start = settings.value(Param::HousesRulerYearsStart, GameMs(0));
+        settings
+            .change(Param::HousesLifespanYears, start, GameMs(0), false)
+            .unwrap();
+        let mut world = World::default();
+        world
+            .apply(&settings, GameMs(0), &Command::Join { name: "Lea".to_owned() })
+            .unwrap();
+        let year = settings.value(Param::HousesYearMs, GameMs(0));
+        settle(&mut world, &settings, GameMs(year));
+        assert_eq!(world.houses.realms[&PlayerId(1)].generation, 0);
     }
 
     #[test]
