@@ -1,8 +1,11 @@
 //! The strategies of the bots. Each bot picks a command of the systems its
 //! strategy cares about; a refusal of a system that is not built is counted.
 
+use polis_config::{GameMs, Settings};
 use polis_core::rng::Rng;
-use polis_core::{Act, Command, System};
+use polis_core::{Act, Command, PlayerId, System, World};
+
+use crate::gate_bots;
 
 /// A way to play.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
@@ -51,11 +54,66 @@ impl Strategy {
             verb: "act".to_owned(),
         })
     }
+
+    /// The command of this step in `world`: a real order where the system of
+    /// the step is built and offers one, else the bare act of [`Self::decide`].
+    pub fn command(
+        self,
+        world: &World,
+        settings: &Settings,
+        moment: GameMs,
+        player: PlayerId,
+        random: &mut Rng,
+    ) -> Command {
+        let bare = self.decide(random);
+        let order = match &bare {
+            Command::Act(act) if act.system == System::Gates => {
+                gate_bots::gates_order(world, settings, moment, player, random)
+            }
+            Command::Act(act) if act.system == System::Ordal => {
+                gate_bots::ordal_order(world, settings, moment, player, random)
+            }
+            _ => None,
+        };
+        order.unwrap_or(bare)
+    }
+}
+
+/// The system a command of a bot belongs to.
+#[must_use]
+pub fn system_of(command: &Command) -> Option<System> {
+    match command {
+        Command::Act(act) => Some(act.system),
+        Command::Gates(_) => Some(System::Gates),
+        Command::Ordal(_) => Some(System::Ordal),
+        _ => None,
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_miner_gives_real_orders_of_ordal_and_the_gates() {
+        let settings = Settings::defaults();
+        let mut world = World::default();
+        world
+            .apply(&settings, GameMs(0), &Command::Join { name: "Lea".to_owned() })
+            .unwrap();
+        let mut rng = Rng::new(4);
+        let mut systems = Vec::new();
+        for _ in 0..40 {
+            let command = Strategy::Miner.command(&world, &settings, GameMs(0), PlayerId(1), &mut rng);
+            let system = system_of(&command).unwrap();
+            if matches!(command, Command::Gates(_) | Command::Ordal(_)) && !systems.contains(&system) {
+                systems.push(system);
+            }
+        }
+        systems.sort();
+        assert_eq!(systems, vec![System::Ordal, System::Gates]);
+        assert_eq!(system_of(&Command::Join { name: "Tom".to_owned() }), None);
+    }
 
     #[test]
     fn every_system_has_a_strategy_that_uses_it() {

@@ -82,6 +82,10 @@ pub enum Command {
         /// What it made.
         good: Good,
     },
+    /// A command of the jump gates.
+    Gates(crate::gates::Order),
+    /// A command of Ordal.
+    Ordal(crate::ordal::Order),
     /// A command of a system.
     Act(Act),
 }
@@ -163,6 +167,10 @@ pub enum EventKind {
         /// The players with a seat at the cutoff.
         participants: u32,
     },
+    /// Something a command of the jump gates did.
+    Gates(crate::gates::Happening),
+    /// Something a command of Ordal did.
+    Ordal(crate::ordal::Happening),
 }
 
 /// An event with its place in the history.
@@ -214,6 +222,9 @@ pub enum Refusal {
     /// The stock does not pay the price.
     #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
     CannotPay(Price),
+    /// A rule of a system forbids it; the text says which.
+    #[error("{0}")]
+    Forbidden(String),
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -236,6 +247,12 @@ pub struct World {
     /// The galaxies, systems and worlds; drawn when the first realm is founded.
     #[serde(default)]
     pub universe: Universe,
+    /// The jump gates, the guilds of navigators and the streams.
+    #[serde(default)]
+    pub gates: crate::gates::Gates,
+    /// Ordal and the Richtquarz.
+    #[serde(default)]
+    pub ordal: crate::ordal::Ordal,
 }
 
 impl World {
@@ -260,6 +277,20 @@ impl World {
             }
             Command::ClearWorkshop { player, world, good } => {
                 self.clear_workshop(settings, moment, *player, *world, *good)
+            }
+            Command::Gates(order) => {
+                let happened = crate::gates::orders::apply(self, settings, moment, order)?;
+                Ok(happened
+                    .into_iter()
+                    .map(|what| self.event(settings, moment, EventKind::Gates(what)))
+                    .collect())
+            }
+            Command::Ordal(order) => {
+                let happened = crate::ordal::apply(self, settings, moment, order)?;
+                Ok(happened
+                    .into_iter()
+                    .map(|what| self.event(settings, moment, EventKind::Ordal(what)))
+                    .collect())
             }
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }
@@ -288,6 +319,7 @@ impl World {
                 planet.pass(&rates, ticks);
             }
             self.settled = GameMs(self.settled.0 + ticks * tick);
+            crate::gates::pass(self, settings, self.settled);
         }
     }
 
@@ -343,6 +375,7 @@ impl World {
         if self.universe.planets.is_empty() {
             self.universe = Universe::generate(settings, moment);
         }
+        crate::gates::found(self, settings, moment);
         let capital = self
             .universe
             .found_realm(settings, moment, player)

@@ -820,3 +820,952 @@ min = 1
 max = 50
 default = 4
 live = true
+
+# Jump gates, the guild of navigators, Ordal and Richtquarz
+# (okf/features/gates-ordal.md, sections 16, 30, 35, 37-40, 89, 90 of the
+# ideas; all [V] guesses of Claude until the simulation calibrates them).
+
+[gates.pulse_ms]
+label = "Takt der Tore, der Gilde und von Ordal (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 3600000
+max = 604800000
+default = 86400000
+live = false
+
+[gates.week_ms]
+label = "Eine Woche der Tore und von Ordal (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 3600000
+max = 2419200000
+default = 604800000
+live = false
+
+[gates.inner_links]
+label = "Tore je Galaxie zu Beginn"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 4
+live = false
+
+[gates.bridges]
+label = "Brücken zwischen Galaxien zu Beginn"
+system = "gates"
+unit = "count"
+min = 0
+max = 10
+default = 1
+live = false
+
+[gates.idle_wear]
+label = "Verschleiß je Seite und Woche ohne Fracht (Punkte)"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 5
+live = true
+
+[gates.freight_per_point]
+label = "Fracht je Verschleißpunkt (t)"
+system = "gates"
+unit = "count"
+min = 1
+max = 1000000
+default = 700
+live = true
+
+[gates.slow_below]
+label = "Unter diesem Zustand sind Sprünge langsamer"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 60
+live = true
+
+[gates.visible_below]
+label = "Unter diesem Zustand sieht man den Verschleiß"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 45
+live = true
+
+[gates.risky_below]
+label = "Unter diesem Zustand drohen Verluste"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 30
+live = true
+
+[gates.loss_chance]
+label = "Verlustchance eines riskanten Sprungs (‰)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 100
+live = true
+
+[gates.slow_charge]
+label = "Aufladen eines langsamen Tors (‰ der normalen Zeit)"
+system = "gates"
+unit = "permille"
+min = 1000
+max = 10000
+default = 2000
+live = true
+
+[gates.quartz_points]
+label = "Ein Richtquarz bringt eine Seite zurück um (Punkte)"
+system = "gates"
+unit = "count"
+min = 1
+max = 100
+default = 20
+live = true
+
+[gates.matter_points]
+label = "Eine Dunkle Materie bringt ein Tor zurück um (Punkte)"
+system = "gates"
+unit = "count"
+min = 1
+max = 100
+default = 20
+live = true
+
+[gates.guild_matter]
+label = "Wartung mit Dunkler Materie kostet die Gilde (‰)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[gates.topup_below]
+label = "Der Hüter wartet eine Seite unter (Punkte)"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 80
+live = true
+
+[gates.help_points]
+label = "Hilfe anderer je Seite und Woche höchstens (Punkte)"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 10
+live = true
+
+[gates.help_adamant]
+label = "Hilfe mit Adamant kostet (Adamant)"
+system = "gates"
+unit = "count"
+min = 0
+max = 100000000
+default = 50000
+live = true
+
+[gates.help_psikristall]
+label = "Hilfe mit Psikristall kostet (Psikristall)"
+system = "gates"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[gates.help_doubling_weeks]
+label = "Hilfe verdoppelt sich je so viele Wochen ohne Richtquarz"
+system = "gates"
+unit = "count"
+min = 1
+max = 52
+default = 2
+live = true
+
+[gates.toll]
+label = "Maut eines Sprungs (‰ der Fracht)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[gates.orderer_share]
+label = "Anteil an der Maut für den Auftraggeber (‰)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[gates.matter_price]
+label = "Dunkle Materie für einen Spieler als Hüter (Adamant je Einheit)"
+system = "gates"
+unit = "count"
+min = 0
+max = 100000000
+default = 6000
+live = true
+
+[gates.anchor_matter]
+label = "Anker eines Tors in der Galaxie (Dunkle Materie)"
+system = "gates"
+unit = "count"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[gates.inner_price]
+label = "Auftrag für ein Tor in der Galaxie (Adamant)"
+system = "gates"
+unit = "count"
+min = 0
+max = 1000000000
+default = 120000
+live = true
+
+[gates.bridge_quartz]
+label = "Bau einer Brücke zwischen Galaxien (Richtquarz)"
+system = "gates"
+unit = "count"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[gates.bridge_price]
+label = "Auftrag für eine Brücke ohne Richtquarz (Adamant)"
+system = "gates"
+unit = "count"
+min = 0
+max = 1000000000
+default = 400000
+live = true
+
+[gates.exit_cost]
+label = "Abfahrt eines Korridors kostet (‰ einer Brücke)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[gates.exit_wear]
+label = "Abfahrt eines Korridors verschleißt (‰ einer Brücke)"
+system = "gates"
+unit = "permille"
+min = 1000
+max = 10000
+default = 2000
+live = true
+
+[gates.exit_divisor]
+label = "Grenze der Abfahrt: mittlerer Galaxienabstand geteilt durch"
+system = "gates"
+unit = "count"
+min = 1
+max = 100
+default = 5
+live = true
+
+[gates.build_ms]
+label = "Bauzeit eines Tors (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 0
+max = 2592000000
+default = 172800000
+live = true
+
+[gates.standing_start]
+label = "Ansehen bei einer Gilde zu Beginn"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[gates.standing_needed]
+label = "Ansehen, ab dem die Gilde ein Tor baut"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 40
+live = true
+
+[gates.hack_standing]
+label = "Hacken einer Sperre kostet Ansehen bei der Gilde"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 10
+live = true
+
+[gates.hack_slowdown]
+label = "Sprung durch ein gehacktes Tor dauert (‰)"
+system = "gates"
+unit = "permille"
+min = 1000
+max = 10000
+default = 2000
+live = true
+
+[gates.gate_speed]
+label = "Tempo zwischen zwei Toren (× Marschflug)"
+system = "gates"
+unit = "count"
+min = 1
+max = 100
+default = 9
+live = true
+
+[gates.system_leg_ms]
+label = "Weg im System zum Tor oder vom Tor (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 0
+max = 86400000
+default = 3600000
+live = true
+
+[gates.cooldown_ms]
+label = "Nach dem Sprung abkühlen (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 0
+max = 86400000
+default = 300000
+live = true
+
+[gates.convoy_tons]
+label = "Masse eines üblichen Konvois für die Anzeige (t)"
+system = "gates"
+unit = "count"
+min = 1
+max = 10000000
+default = 600
+live = true
+
+[gates.drift_per_week]
+label = "Drift: Abstand zwischen Galaxien wächst je Woche (‰)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 210
+live = true
+
+[gates.stream_matter]
+label = "Dunkle Materie eines Stroms zu Beginn"
+system = "gates"
+unit = "count"
+min = 0
+max = 100000
+default = 60
+live = true
+
+[gates.stream_loss]
+label = "Ein Strom verliert je Woche (Dunkle Materie, an die Gilde)"
+system = "gates"
+unit = "count"
+min = 0
+max = 10000
+default = 3
+live = true
+
+[gates.stream_trickle]
+label = "Ein versiegter Strom gibt je Woche noch (Dunkle Materie)"
+system = "gates"
+unit = "count"
+min = 0
+max = 10000
+default = 1
+live = true
+
+[gates.pilot_fee]
+label = "Lotsen im Strom nehmen (‰ der Fracht)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[gates.guild_matter_start]
+label = "Dunkle Materie der Gilde zu Beginn"
+system = "gates"
+unit = "count"
+min = 0
+max = 100000
+default = 40
+live = true
+
+[gates.guild_quartz_start]
+label = "Richtquarz der Gilde zu Beginn"
+system = "gates"
+unit = "count"
+min = 0
+max = 100000
+default = 10
+live = true
+
+[gates.guild_purse_start]
+label = "Adamant der Gilde zu Beginn"
+system = "gates"
+unit = "count"
+min = 0
+max = 1000000000
+default = 1000000
+live = true
+
+[gates.conjunction_saving]
+label = "Während der Konjunktion spart eine Brücke (‰ Richtquarz)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[gates.conjunction_price_cut]
+label = "Während der Konjunktion sinkt der Preis (‰)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[gates.window_rows]
+label = "Tore in der Nähe im Fenster Sprungtore"
+system = "gates"
+unit = "count"
+min = 1
+max = 100
+default = 6
+live = true
+
+[gates.chronicle_rows]
+label = "Einträge der Chronik der Tore und von Ordal"
+system = "gates"
+unit = "count"
+min = 1
+max = 10000
+default = 200
+live = true
+
+[ordal.mining_gentle]
+label = "Förderung sanft (Richtquarz je Woche)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 10000
+default = 4
+live = true
+
+[ordal.mining_usual]
+label = "Förderung üblich (Richtquarz je Woche)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 10000
+default = 10
+live = true
+
+[ordal.mining_hard]
+label = "Förderung hart (Richtquarz je Woche)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 10000
+default = 18
+live = true
+
+[ordal.cost_base]
+label = "Förderkosten (Adamant je Einheit)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[ordal.cost_gentle]
+label = "Förderkosten sanft (‰)"
+system = "ordal"
+unit = "permille"
+min = 0
+max = 100000
+default = 1000
+live = true
+
+[ordal.cost_usual]
+label = "Förderkosten üblich (‰)"
+system = "ordal"
+unit = "permille"
+min = 0
+max = 100000
+default = 1600
+live = true
+
+[ordal.cost_hard]
+label = "Förderkosten hart (‰)"
+system = "ordal"
+unit = "permille"
+min = 0
+max = 100000
+default = 2800
+live = true
+
+[ordal.raubbau_hard]
+label = "Raubbau je Woche harter Förderung (‰ auf die Kosten)"
+system = "ordal"
+unit = "permille"
+min = 0
+max = 1000
+default = 50
+live = true
+
+[ordal.raubbau_relief]
+label = "Sanfte Förderung nimmt Raubbau zurück je Woche (‰)"
+system = "ordal"
+unit = "permille"
+min = 0
+max = 1000
+default = 50
+live = true
+
+[ordal.raubbau_high]
+label = "Raubbau gilt als hoch ab (‰)"
+system = "ordal"
+unit = "permille"
+min = 0
+max = 100000
+default = 200
+live = true
+
+[ordal.unrest_gentle]
+label = "Unruhe bei sanfter Förderung je Woche (sinkt um)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 4
+live = true
+
+[ordal.unrest_usual]
+label = "Unruhe bei üblicher Förderung je Woche"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[ordal.unrest_hard]
+label = "Unruhe bei harter Förderung je Woche"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 6
+live = true
+
+[ordal.unrest_raubbau]
+label = "Unruhe bei hohem Raubbau zusätzlich je Woche"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[ordal.unrest_grudge]
+label = "Unruhe je Groll je Woche"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[ordal.unrest_start]
+label = "Unruhe zu Beginn"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 30
+live = true
+
+[ordal.occupy_unrest]
+label = "Besetzung bringt Unruhe"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 15
+live = true
+
+[ordal.seethe]
+label = "Ordal brodelt ab (Unruhe)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 60
+live = true
+
+[ordal.rise]
+label = "Die Schürfer erheben sich ab (Unruhe)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 85
+live = true
+
+[ordal.calm_below]
+label = "Der Aufstand endet unter (Unruhe)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[ordal.win_weeks]
+label = "Der Aufstand siegt nach (Wochen)"
+system = "ordal"
+unit = "count"
+min = 1
+max = 52
+default = 3
+live = true
+
+[ordal.siege_ms]
+label = "Belagerung von Ordal (ms Spielzeit)"
+system = "ordal"
+unit = "ms"
+min = 0
+max = 2592000000
+default = 172800000
+live = true
+
+[ordal.garrison_cost]
+label = "Garnison kostet (Adamant)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 1000000000
+default = 60000
+live = true
+
+[ordal.garrison_calm]
+label = "Garnison senkt Unruhe um"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 20
+live = true
+
+[ordal.share_calm]
+label = "Anteil für die Schürfer senkt Unruhe um"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 25
+live = true
+
+[ordal.share_cost]
+label = "Anteil für die Schürfer verteuert jede Einheit um (‰)"
+system = "ordal"
+unit = "permille"
+min = 0
+max = 10000
+default = 250
+live = true
+
+[ordal.elders_calm]
+label = "Ältestenrat senkt Unruhe um"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 30
+live = true
+
+[ordal.ringleaders_calm]
+label = "Rädelsführer finden senkt Unruhe um"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 35
+live = true
+
+[ordal.ringleaders_fail]
+label = "Rädelsführer finden misslingt mit (‰)"
+system = "ordal"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[ordal.ringleaders_backlash]
+label = "Misslungene Suche bringt Unruhe"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 15
+live = true
+
+[ordal.guild_calm]
+label = "Gemeinsame Mission der Gilde senkt Unruhe um"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 40
+live = true
+
+[ordal.guild_cost]
+label = "Gemeinsame Mission der Gilde kostet (Adamant)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 1000000000
+default = 100000
+live = true
+
+[ordal.fair_price]
+label = "Gerechter Preis der Gilde (Adamant je Einheit)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100000000
+default = 25000
+live = true
+
+[ordal.fair_per_point]
+label = "Aufschlag je fehlendem Punkt der schwächsten Brückenseite (‰)"
+system = "ordal"
+unit = "permille"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[ordal.counter_up_to]
+label = "Gegenangebot bis zu (‰ des gerechten Preises)"
+system = "ordal"
+unit = "permille"
+min = 1000
+max = 10000
+default = 1600
+live = true
+
+[ordal.counter_at]
+label = "Gegenangebot der Gilde (‰ des gerechten Preises)"
+system = "ordal"
+unit = "permille"
+min = 1000
+max = 10000
+default = 1100
+live = true
+
+[ordal.offer_low]
+label = "Preisvorschlag 1 (Adamant je Einheit)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[ordal.offer_fair]
+label = "Preisvorschlag 2 (Adamant je Einheit)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100000000
+default = 25000
+live = true
+
+[ordal.offer_high]
+label = "Preisvorschlag 3 (Adamant je Einheit)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100000000
+default = 32000
+live = true
+
+[ordal.offer_top]
+label = "Preisvorschlag 4 (Adamant je Einheit)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100000000
+default = 40000
+live = true
+
+[ordal.batch]
+label = "Verkauf an andere Käufer (Richtquarz je Geschäft)"
+system = "ordal"
+unit = "count"
+min = 1
+max = 10000
+default = 10
+live = true
+
+[ordal.lotsen_share]
+label = "Die Freien Lotsen zahlen (‰ des gerechten Preises)"
+system = "ordal"
+unit = "permille"
+min = 0
+max = 10000
+default = 950
+live = true
+
+[ordal.lotsen_standing]
+label = "Verkauf an die Freien Lotsen kostet Ansehen bei der Gilde"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[ordal.kaltmark_price]
+label = "Kaltmark zahlt (Adamant je Einheit)"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100000000
+default = 40000
+live = true
+
+[ordal.kaltmark_standing]
+label = "Verkauf an Kaltmark kostet Ansehen bei der Gilde"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 4
+live = true
+
+[ordal.kaltmark_favour]
+label = "Verkauf an Kaltmark bringt Ansehen bei Kaltmark"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 4
+live = true
+
+[ordal.hoard_decay]
+label = "Gehorteter Richtquarz verliert je Woche (‰)"
+system = "ordal"
+unit = "permille"
+min = 0
+max = 1000
+default = 50
+live = true
+
+[ordal.retake_unrest]
+label = "Unruhe nach Rückeroberung mindestens"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 60
+live = true
+
+[gates.full]
+label = "Zustand eines heilen Tors (Punkte), Unruhe höchstens"
+system = "gates"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = false
+
+[gates.cruise_ms]
+label = "Marschflug: Spielzeit je 1.000 Karteneinheiten (ms)"
+system = "gates"
+unit = "ms"
+min = 1
+max = 86400000
+default = 2000000
+live = true
+
+[gates.charge_ms_per_ton]
+label = "Aufladen eines Tors je Tonne (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 0
+max = 3600000
+default = 1000
+live = true
+
+[gates.conjunction_every_ms]
+label = "Driftkonjunktion alle (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 3600000
+max = 31536000000
+default = 864000000
+live = false
+
+[gates.conjunction_ms]
+label = "Driftkonjunktion dauert (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 259200000
+live = false
+
+[gates.conjunction_notice_ms]
+label = "Driftkonjunktion ist vorher bekannt (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 604800000
+live = false
+
+[gates.career_lapse_ms]
+label = "Laufbahn Raumfahrer verfällt ohne Tat nach (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 2419200000
+live = true

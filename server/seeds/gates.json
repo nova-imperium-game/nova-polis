@@ -1,0 +1,70 @@
+{
+    "tor-auftrag": {
+        "gates": [
+            {
+                "from": "home",
+                "target": "near",
+                "condition": [95, 93],
+                "freight": [4200, 2800]
+            },
+            {
+                "from": "home",
+                "target": "1:57",
+                "condition": [0, 12],
+                "wreck": true
+            }
+        ],
+        "adamant": 300000
+    },
+    "tor-sprung": {
+        "gates": [
+            {
+                "from": "home",
+                "target": "1:40",
+                "condition": [92, 90],
+                "freight": [4200, 2800]
+            }
+        ],
+        "adamant": 50000
+    },
+    "tor-wartung": {
+        "gates": [
+            {
+                "from": "home",
+                "target": "1:39",
+                "condition": [41, 47],
+                "freight": [6300, 2100],
+                "overdue_ms": 172800000
+            }
+        ],
+        "guild_matter": 0
+    },
+    "tor-verschleiss": {
+        "replace_bridges": true,
+        "gates": [
+            {
+                "from": "1:27",
+                "target": "2:11",
+                "span": "bridge",
+                "condition": [52, 88],
+                "freight": [35000, 7000]
+            }
+        ],
+        "guild_quartz": 0,
+        "adamant": 200000
+    },
+    "weg-zwischen-galaxien": {},
+    "ordal": {
+        "ordal": {
+            "unrest": 42
+        }
+    },
+    "ordal-preis": {
+        "ordal": {
+            "player_holds": true,
+            "stock": 14,
+            "unrest": 42
+        },
+        "adamant": 500000
+    }
+}

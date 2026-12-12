@@ -4,9 +4,10 @@ use std::collections::BTreeMap;
 
 use polis_config::{GameMs, Param, Settings};
 use polis_core::rng::Rng;
+use polis_core::universe::PER_MILLE;
 use polis_core::{Building, Command, Event, PlayerId, Refusal, System, World};
 
-use crate::bots::Strategy;
+use crate::bots::{Strategy, system_of};
 
 /// How a round is played.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
@@ -36,8 +37,38 @@ pub struct RoundLog {
     pub last_moment: GameMs,
     /// The commands each system refused as not built.
     pub not_built: BTreeMap<System, u64>,
+    /// The commands each built system refused by its rules.
+    pub refused: BTreeMap<System, u64>,
     /// The mines the bots built.
     pub mines_built: u64,
+    /// The share (‰) of all Richtquarz each holder had at the end of each
+    /// day; a day without any Richtquarz is empty.
+    pub daily_quartz: Vec<BTreeMap<String, i64>>,
+    /// The uprisings of the round (Ordal's miners).
+    pub uprisings: u32,
+}
+
+/// The share (‰) of all Richtquarz that each realm and the Schürferbund
+/// hold. The guilds count into the whole but are not judged: they are game
+/// houses that burn Richtquarz in their gates (okf/features/gates-ordal.md).
+#[must_use]
+pub fn quartz_shares(world: &World) -> BTreeMap<String, i64> {
+    let mut held: BTreeMap<String, i64> = world
+        .ordal
+        .stock
+        .iter()
+        .map(|(player, amount)| (format!("Reich {}", player.0), *amount))
+        .collect();
+    held.insert("Schürferbund".to_owned(), world.ordal.bund);
+    let guilds: i64 = world.gates.guilds.values().map(|guild| guild.quartz.max(0)).sum();
+    let total: i64 = held.values().map(|amount| (*amount).max(0)).sum::<i64>() + guilds;
+    if total <= 0 {
+        return BTreeMap::new();
+    }
+    held.into_iter()
+        .filter(|(_, amount)| *amount > 0)
+        .map(|(holder, amount)| (holder, amount.saturating_mul(PER_MILLE) / total))
+        .collect()
 }
 
 const DAY_MS: i64 = 86_400_000;
@@ -77,15 +108,15 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
-                let command = strategy.decide(&mut random);
-                let Command::Act(act) = &command else { continue };
+                let command = strategy.command(&world, &settings, moment, player, &mut random);
+                let Some(system) = system_of(&command) else { continue };
                 match world.apply(&settings, moment, &command) {
                     Ok(events) => {
-                        *record.accepted.entry(act.system).or_default() += 1;
+                        *record.accepted.entry(system).or_default() += 1;
                         record.events.extend(events);
                     }
                     Err(Refusal::NotBuilt(system)) => *record.not_built.entry(system).or_default() += 1,
-                    Err(_) => {}
+                    Err(_) => *record.refused.entry(system).or_default() += 1,
                 }
             }
         }
@@ -97,7 +128,9 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
         if let Some(scores) = scores {
             record.daily_scores.push(scores);
         }
+        record.daily_quartz.push(quartz_shares(&world));
     }
+    record.uprisings = world.ordal.uprisings;
     record
 }
 
@@ -124,11 +157,46 @@ mod tests {
     #[test]
     fn every_command_is_counted() {
         let log = play(&SPEC, 1);
-        let total: u64 = log.accepted.values().chain(log.not_built.values()).sum();
+        let total: u64 = log
+            .accepted
+            .values()
+            .chain(log.not_built.values())
+            .chain(log.refused.values())
+            .sum();
         assert_eq!(total, 10 * 2 * 30);
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
-        assert_eq!(log.accepted, BTreeMap::new());
+        let systems: Vec<System> = log.accepted.keys().copied().collect();
+        assert_eq!(systems, vec![System::Ordal, System::Gates]);
+        assert_eq!(log.daily_quartz.len(), 30);
+        assert!(log.daily_quartz.iter().any(|shares| !shares.is_empty()));
+    }
+
+    #[test]
+    fn quartz_shares_add_up_per_holder() {
+        let mut world = World::default();
+        assert_eq!(quartz_shares(&world), BTreeMap::new());
+        world.ordal.stock.insert(PlayerId(3), 3_000);
+        world.ordal.stock.insert(PlayerId(4), 0);
+        world.ordal.bund = 1_000;
+        let shares = quartz_shares(&world);
+        assert_eq!(shares["Reich 3"], 750);
+        assert_eq!(shares["Schürferbund"], 250);
+        assert_eq!(shares.len(), 2);
+        world.gates.guilds.insert(
+            polis_core::gates::guild::MAIN,
+            polis_core::gates::guild::Guild {
+                quartz: 4_000,
+                ..Default::default()
+            },
+        );
+        let shares = quartz_shares(&world);
+        assert_eq!(shares["Reich 3"], 375);
+        assert_eq!(shares["Schürferbund"], 125);
+        assert_eq!(shares.len(), 2);
+        world.ordal.stock.clear();
+        world.ordal.bund = 0;
+        assert_eq!(quartz_shares(&world), BTreeMap::new());
     }
 
     #[test]
