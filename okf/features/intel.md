@@ -53,13 +53,13 @@ status: draft
 # Abwehr **[V]**
 
 * A realm sets its Abwehr: off, watch or deceive
-  (`abwehr.cost_adamant` once per change; off is free). A probe that lands
-  at a world of a guarded realm is caught with `abwehr.catch_permille`,
+  (`intel.guard_cost_adamant` once per change; off is free). A probe that lands
+  at a world of a guarded realm is caught with `intel.guard_catch_permille`,
   drawn from the universe seed and the probe's number (deterministic).
 * Caught under watch: the spy gets „Spähschädel … verloren“, the defender
   a battle report „Abwehr: X-Späher an Y … abgefangen“ (sheet „Berichte“,
   category „Kampf“). Caught under deceive: the defender gets the same
-  report, the spy a false report showing `abwehr.false_permille` of the
+  report, the spy a false report showing `intel.guard_false_permille` of the
   truth, which looks genuine to him; a stolen chart is then empty.
 * Gap L17 holds: nothing here reports an offline player's private acts.
 * [U] The Abwehr becomes a seat at the court once B4 builds the court.

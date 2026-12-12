@@ -11,12 +11,23 @@ fn pick<T: Copy>(random: &mut Rng, items: &[T]) -> Option<T> {
     items.get(index).copied()
 }
 
+/// What the bot tries.
+#[derive(Clone, Copy, Debug)]
+enum Choice {
+    Explore,
+    Spy,
+    Guard,
+    Share,
+}
+
+const CHOICES: &[Choice] = &[Choice::Explore, Choice::Spy, Choice::Guard, Choice::Share];
+
 /// A command of scouting for `player`, if one makes sense.
 pub fn decide(world: &World, player: PlayerId, moment: GameMs, random: &mut Rng) -> Option<Command> {
     let send = |target| IntelCommand::Send { player, target };
     let home = world.players.get(&player)?.capital?;
-    let choice = match random.below(4) {
-        0 => {
+    let choice = match pick(random, CHOICES)? {
+        Choice::Explore => {
             let unknown: Vec<SystemRef> = world
                 .universe
                 .systems
@@ -26,7 +37,7 @@ pub fn decide(world: &World, player: PlayerId, moment: GameMs, random: &mut Rng)
                 .collect();
             send(Target::System(pick(random, &unknown)?))
         }
-        1 => {
+        Choice::Spy => {
             let foreign: Vec<Place> = world
                 .universe
                 .planets
@@ -39,16 +50,16 @@ pub fn decide(world: &World, player: PlayerId, moment: GameMs, random: &mut Rng)
                 .collect();
             send(Target::World(pick(random, &foreign)?))
         }
-        2 if world.intel.guard_of(player) == Guard::Off => IntelCommand::Guard {
+        Choice::Guard if world.intel.guard_of(player) == Guard::Off => IntelCommand::Guard {
             player,
             guard: Guard::Watch,
         },
-        _ => {
+        Choice::Guard | Choice::Share => {
             let shareable: Vec<&str> = TRACES
                 .iter()
                 .filter(|trace| {
                     trace.needs.is_empty()
-                        && world.intel.traces.has(player, trace.id)
+                        && world.intel.traces.found_by(player, trace.id)
                         && !world.intel.traces.shared.contains_key(trace.id)
                 })
                 .map(|trace| trace.id)

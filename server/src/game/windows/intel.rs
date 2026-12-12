@@ -174,14 +174,14 @@ fn freshness_label(freshness: Freshness) -> &'static str {
     }
 }
 
-/// „◆ Bestand · ■ Ausbau frisch · ▲ Flotte altert“ for a report `age` ms old.
-fn knowledge_line(round: &Round, age: i64) -> String {
+/// „◆ Bestand · ■ Ausbau frisch · ▲ Flotte altert“ for a report `elapsed` ms old.
+fn knowledge_line(round: &Round, elapsed: i64) -> String {
     let settings = &round.settings;
     let moment = round.world.settled;
     Category::ALL
         .iter()
         .map(|category| {
-            let state = freshness_label(category.freshness(settings, moment, age));
+            let state = freshness_label(category.freshness(settings, moment, elapsed));
             match category {
                 Category::Lasting => "◆ Bestand".to_owned(),
                 Category::Slow => format!("■ Ausbau {state}"),
@@ -214,10 +214,12 @@ fn report_title(round: &Round, world: &World, report: &Report) -> String {
         Finding::Spied { world: place, .. } => format!("Auspex-Bericht {}", world_name(world, *place)),
         Finding::ChartStolen { holder, .. } => format!("Sternkarte von {} erbeutet", round.name_of(*holder)),
         Finding::Lost { target } => format!("Spähschädel nach {} verloren", target_name(world, *target)),
-        Finding::Caught { world: place, spy, .. } => {
+        Finding::Caught {
+            world: place, intruder, ..
+        } => {
             format!(
                 "Abwehr: {}-Späher an {}",
-                round.name_of(*spy),
+                round.name_of(*intruder),
                 world_name(world, *place)
             )
         }
@@ -240,11 +242,11 @@ fn report_stake(round: &Round, report: &Report) -> String {
         Finding::Spied { .. } => "Rohstoffe, Bauten, Flotte und Verteidigung.".to_owned(),
         Finding::ChartStolen { systems, .. } => format!("{systems} neue Systeme auf deiner Karte."),
         Finding::Lost { .. } => "Er kehrte nicht zurück.".to_owned(),
-        Finding::Caught { deceived, spy, .. } => {
+        Finding::Caught { deceived, intruder, .. } => {
             if *deceived {
                 format!(
                     "Der Späher wurde abgefangen und trägt einen falschen Bericht zu {}.",
-                    round.name_of(*spy)
+                    round.name_of(*intruder)
                 )
             } else {
                 "Der Späher wurde abgefangen.".to_owned()
@@ -412,8 +414,12 @@ fn world_part(viewer: Viewer<'_>, place: Place) -> Option<Value> {
     lines.push(latest.map_or_else(
         || "Kein Bericht".to_owned(),
         |report| {
-            let age = moment.0 - report.taken.0;
-            format!("Bericht {} · {}", notices::ago_label(age), knowledge_line(round, age))
+            let elapsed = moment.0 - report.taken.0;
+            format!(
+                "Bericht {} · {}",
+                notices::ago_label(elapsed),
+                knowledge_line(round, elapsed)
+            )
         },
     ));
     let in_fog = intel::sight(&world, seat, place.system_ref(), moment) == Sight::Hidden;
@@ -480,9 +486,13 @@ fn report_view(viewer: Viewer<'_>, id: u64) -> Option<Value> {
     let round = viewer.round;
     let world = round.world_now();
     let report = world.intel.report(viewer.seat, id)?;
-    let age = world.settled.0 - report.taken.0;
+    let elapsed = world.settled.0 - report.taken.0;
     let mut sections = Vec::new();
-    let head = format!("{} · Alter: {}", report_stake(round, report), notices::ago_label(age));
+    let head = format!(
+        "{} · Alter: {}",
+        report_stake(round, report),
+        notices::ago_label(elapsed)
+    );
     match &report.finding {
         Finding::Spied {
             world: place,
@@ -499,9 +509,9 @@ fn report_view(viewer: Viewer<'_>, id: u64) -> Option<Value> {
                         "Auspex-Bericht über {} [{place}], {}. Alter: {}.",
                         world_name(&world, *place),
                         holder_label(round, (*holder).into()),
-                        notices::ago_label(age)
+                        notices::ago_label(elapsed)
                     )),
-                    line(knowledge_line(round, age)),
+                    line(knowledge_line(round, elapsed)),
                 ],
             ));
             sections.push(section("ROHSTOFFE", goods_lines(stock)));
@@ -575,10 +585,10 @@ fn guard_code(guard: Guard) -> &'static str {
     }
 }
 
-const GUARDS: [Guard; 3] = [Guard::Off, Guard::Watch, Guard::Deceive];
+const GUARDS: &[Guard] = &[Guard::Off, Guard::Watch, Guard::Deceive];
 
 /// The realms `seat` has met: owners in its reports.
-fn met(world: &World, seat: PlayerId) -> Vec<PlayerId> {
+fn realms_met(world: &World, seat: PlayerId) -> Vec<PlayerId> {
     let mut seats: Vec<PlayerId> = world
         .intel
         .reports_of(seat)
@@ -586,7 +596,7 @@ fn met(world: &World, seat: PlayerId) -> Vec<PlayerId> {
             Finding::Explored { settled, .. } => settled.iter().map(|(_, owner)| *owner).collect(),
             Finding::Spied { holder, .. } => holder.iter().copied().collect(),
             Finding::ChartStolen { holder, .. } => vec![*holder],
-            Finding::Caught { spy, .. } => vec![*spy],
+            Finding::Caught { intruder, .. } => vec![*intruder],
             Finding::Lost { .. } => Vec::new(),
         })
         .filter(|other| *other != seat)
@@ -601,8 +611,8 @@ fn overview(viewer: Viewer<'_>) -> Value {
     let world = round.world_now();
     let seat = viewer.seat;
     let guard = world.intel.guard_of(seat);
-    let chance = round.value(Param::AbwehrCatchPermille);
-    let cost = round.value(Param::AbwehrCostAdamant);
+    let chance = round.value(Param::IntelGuardCatchPermille);
+    let cost = round.value(Param::IntelGuardCostAdamant);
     let mut sections = vec![section(
         "ABWEHR",
         vec![
@@ -628,7 +638,7 @@ fn overview(viewer: Viewer<'_>) -> Value {
         .get(&seat)
         .map_or(0, std::collections::BTreeSet::len);
     let mut chart = vec![line(format!("Deine Sternkarte zeigt {known} Systeme."))];
-    chart.extend(met(&world, seat).into_iter().map(|other| Line {
+    chart.extend(realms_met(&world, seat).into_iter().map(|other| Line {
         text: round.name_of(other),
         note: Some("Er sieht danach alle Systeme, die du kennst.".to_owned()),
         warn: false,
@@ -676,7 +686,7 @@ fn trace_map(viewer: Viewer<'_>) -> Value {
             let state = traces.state(seat, field.id);
             let (name, text, hint) = trace_text(field.id);
             let conclusion = !field.needs.is_empty();
-            let sub = match state {
+            let subline = match state {
                 TraceState::Open if conclusion => "Schluss · für alle".to_owned(),
                 TraceState::Open => traces.shared.get(field.id).map_or_else(String::new, |sharer| {
                     if *sharer == seat {
@@ -705,7 +715,7 @@ fn trace_map(viewer: Viewer<'_>) -> Value {
                 "id": field.id,
                 "name": shown_name,
                 "state": state_code(state),
-                "sub": sub,
+                "sub": subline,
                 "text": if state.known() || matches!(state, TraceState::Held(_)) { text } else { "" },
                 "hint": if state.known() { "" } else { hint },
                 "needs": needs,

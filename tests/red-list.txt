@@ -6,7 +6,6 @@ e2e:scenarios.spec.ts: Szenario astrophagen: Astrophagen verdunkeln die Sonne
 e2e:scenarios.spec.ts: Szenario aufstand: Aufstand auf Golgatha
 e2e:scenarios.spec.ts: Szenario ausspaehen: Feindwelt ausspähen
 e2e:scenarios.spec.ts: Szenario belagern: Welt belagern
-e2e:scenarios.spec.ts: Szenario bericht-lesen: Auspex-Bericht lesen
 e2e:scenarios.spec.ts: Szenario boerse: An der Börse tauschen
 e2e:scenarios.spec.ts: Szenario dyson-freigabe: Energie des Dyson-Schwarms freigeben
 e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
@@ -46,7 +45,6 @@ e2e:scenarios.spec.ts: Szenario route-gepluendert: Aschenweg wird geplündert
 e2e:scenarios.spec.ts: Szenario route-neu: Neue Handelsroute ziehen
 e2e:scenarios.spec.ts: Szenario runde-und-zeit: Welche Runde läuft, und wo ist der Rundgang
 e2e:scenarios.spec.ts: Szenario schieber-abloesen: Schieber: als Fenster ablösen und weiterarbeiten
-e2e:scenarios.spec.ts: Szenario schieber-berichte: Schieber: den neuesten Kampfbericht finden
 e2e:scenarios.spec.ts: Szenario schieber-handy: Schieber am Handy: was braucht mich
 e2e:scenarios.spec.ts: Szenario schieber-liste: Schieber: alles sehen, was mich braucht
 e2e:scenarios.spec.ts: Szenario schieber-spaeter: Schieber: Meldung auf später legen, die nächste lesen
@@ -56,7 +54,6 @@ e2e:scenarios.spec.ts: Szenario schiffe-bauen: Schiffe bauen
 e2e:scenarios.spec.ts: Szenario schlacht-befehl: Befehl für die nächste Runde der Schlacht
 e2e:scenarios.spec.ts: Szenario schlacht-karte: Laufende Schlacht auf der Karte: zusehen oder verstärken
 e2e:scenarios.spec.ts: Szenario sektor-statthalter: Sektor: Statthalter und Schwerpunkt setzen
-e2e:scenarios.spec.ts: Szenario spur-eintragen: Spur teilen oder zurückhalten
 e2e:scenarios.spec.ts: Szenario sturm-von-aussen: Die Macht von außen auf der Karte
 e2e:scenarios.spec.ts: Szenario tagesbeginn-handy: Tagesbeginn am Handy
 e2e:scenarios.spec.ts: Szenario tagesbeginn: Tagesbeginn: was zuerst

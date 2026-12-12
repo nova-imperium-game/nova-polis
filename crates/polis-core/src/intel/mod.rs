@@ -121,7 +121,7 @@ pub enum Finding {
         /// The world.
         world: Place,
         /// Whose probe.
-        spy: PlayerId,
+        intruder: PlayerId,
         /// Whether it was fed a false report and let go.
         deceived: bool,
     },
@@ -166,19 +166,19 @@ pub enum Freshness {
 
 impl Category {
     /// All three, in the order of the map key.
-    pub const ALL: [Self; 3] = [Self::Lasting, Self::Slow, Self::Fleeting];
+    pub const ALL: &[Self] = &[Self::Lasting, Self::Slow, Self::Fleeting];
 
-    /// The freshness of this kind of knowledge `age` ms after the report.
+    /// The freshness of this kind of knowledge `elapsed` ms after the report.
     #[must_use]
-    pub fn freshness(self, settings: &Settings, moment: GameMs, age: i64) -> Freshness {
+    pub fn freshness(self, settings: &Settings, moment: GameMs, elapsed: i64) -> Freshness {
         let (fresh, stale) = match self {
             Self::Lasting => return Freshness::Fresh,
             Self::Slow => (Param::KnowledgeSlowFreshMs, Param::KnowledgeSlowStaleMs),
             Self::Fleeting => (Param::KnowledgeFleetingFreshMs, Param::KnowledgeFleetingStaleMs),
         };
-        if age <= settings.value(fresh, moment) {
+        if elapsed <= settings.value(fresh, moment) {
             Freshness::Fresh
-        } else if age < settings.value(stale, moment) {
+        } else if elapsed < settings.value(stale, moment) {
             Freshness::Ageing
         } else {
             Freshness::Stale
@@ -336,18 +336,24 @@ impl From<IntelRefusal> for Refusal {
 
 /// The map distance between two systems, in map units.
 #[must_use]
-pub fn distance(world: &World, from: SystemRef, to: SystemRef) -> Option<i64> {
+pub fn distance(world: &World, from: SystemRef, destination: SystemRef) -> Option<i64> {
     let start = world.universe.systems.get(&from)?;
-    let end = world.universe.systems.get(&to)?;
-    let (east, south) = (end.east - start.east, end.south - start.south);
+    let finish = world.universe.systems.get(&destination)?;
+    let (east, south) = (finish.east - start.east, finish.south - start.south);
     let square = east.saturating_mul(east).saturating_add(south.saturating_mul(south));
     Some(square.isqrt())
 }
 
-/// The flight time of a probe from `from` to `to`.
+/// The flight time of a probe from `from` to `destination`.
 #[must_use]
-pub fn flight_ms(world: &World, settings: &Settings, moment: GameMs, from: SystemRef, to: SystemRef) -> Option<i64> {
-    let length = distance(world, from, to)?;
+pub fn flight_ms(
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    from: SystemRef,
+    destination: SystemRef,
+) -> Option<i64> {
+    let length = distance(world, from, destination)?;
     Some(
         settings
             .value(Param::IntelFlightBaseMs, moment)
@@ -516,7 +522,7 @@ fn capital(world: &World, player: PlayerId) -> Result<Place, Refusal> {
         .ok_or(IntelRefusal::NoCapital.into())
 }
 
-fn pay(world: &mut World, place: Place, adamant: i64) -> Result<(), Refusal> {
+fn pay_adamant(world: &mut World, place: Place, adamant: i64) -> Result<(), Refusal> {
     let price = Price {
         adamant,
         psikristall: 0,
@@ -569,7 +575,7 @@ fn send(
     let flight =
         flight_ms(world, settings, moment, from.system_ref(), target.system()).ok_or(IntelRefusal::UnknownSystem)?;
     let cost = settings.value(Param::IntelProbeCostAdamant, moment);
-    pay(world, from, cost)?;
+    pay_adamant(world, from, cost)?;
     let probe = world.intel.next_id();
     let arrives = GameMs(moment.0.saturating_add(flight));
     world.intel.probes.push(Probe {
@@ -604,22 +610,22 @@ fn set_guard(
     let cost = if guard == Guard::Off {
         0
     } else {
-        settings.value(Param::AbwehrCostAdamant, moment)
+        settings.value(Param::IntelGuardCostAdamant, moment)
     };
-    pay(world, from, cost)?;
+    pay_adamant(world, from, cost)?;
     world.intel.guards.insert(player, guard);
     Ok(vec![EventKind::Intel(IntelEvent::Guarded { player, guard, cost })])
 }
 
 fn learn(world: &mut World, receiver: PlayerId, systems: &BTreeSet<SystemRef>) -> u32 {
-    let mut new = 0;
+    let mut fresh = 0;
     for system in systems {
         if !world.universe.knows(receiver, *system) {
             world.universe.reveal(receiver, *system);
-            new += 1;
+            fresh += 1;
         }
     }
-    new
+    fresh
 }
 
 fn give_chart(world: &mut World, player: PlayerId, receiver: PlayerId) -> Result<Vec<EventKind>, Refusal> {
@@ -649,7 +655,7 @@ fn share_trace(
         return Err(Refusal::UnknownPlayer);
     }
     let field = traces::spec(trace).ok_or(IntelRefusal::TraceNotFound)?;
-    if !field.needs.is_empty() || !world.intel.traces.has(player, trace) {
+    if !field.needs.is_empty() || !world.intel.traces.found_by(player, trace) {
         return Err(IntelRefusal::TraceNotFound.into());
     }
     if world.intel.traces.shared.contains_key(trace) {
@@ -668,17 +674,17 @@ fn share_trace(
 /// Lands every probe due by `until` and lets the signal appear, each at its
 /// own moment after the worlds have yielded up to it.
 pub fn settle(world: &mut World, settings: &Settings, until: GameMs) {
-    while let Some(due) = world
+    while let Some(next) = world
         .intel
         .next_due(settings, world.settled)
-        .filter(|due| *due <= until)
+        .filter(|next| *next <= until)
     {
-        world.produce(settings, due);
-        if world.intel.traces.appeared.is_none() && GameMs(settings.value(Param::SpurenSignalAfterMs, due)) <= due {
-            appear(world, settings, due);
+        world.produce(settings, next);
+        if world.intel.traces.appeared.is_none() && GameMs(settings.value(Param::SpurenSignalAfterMs, next)) <= next {
+            appear(world, settings, next);
             continue;
         }
-        let Some(index) = world.intel.probes.iter().position(|probe| probe.arrives <= due) else {
+        let Some(index) = world.intel.probes.iter().position(|probe| probe.arrives <= next) else {
             return;
         };
         let probe = world.intel.probes.remove(index);
@@ -702,7 +708,7 @@ fn land(world: &mut World, settings: &Settings, probe: Probe) {
             let holder = world.universe.planets.get(&place).and_then(|planet| planet.owner);
             match holder.filter(|holder| world.intel.guard_of(*holder) != Guard::Off) {
                 Some(guard) if caught(settings, &probe) => intercept(world, settings, &probe, place, guard),
-                _ => spy(world, settings, probe.owner, probe.target, place, true),
+                _ => spy_on(world, settings, probe.owner, probe.target, place, true),
             }
         }
     };
@@ -712,7 +718,7 @@ fn land(world: &mut World, settings: &Settings, probe: Probe) {
 fn caught(settings: &Settings, probe: &Probe) -> bool {
     let seed = u64::try_from(settings.value(Param::UniverseSeed, probe.arrives)).unwrap_or(0);
     let roll = Rng::new(seed.wrapping_add(probe.id)).below(u64::try_from(PER_MILLE).unwrap_or(1));
-    i64::try_from(roll).unwrap_or(i64::MAX) < settings.value(Param::AbwehrCatchPermille, probe.arrives)
+    i64::try_from(roll).unwrap_or(i64::MAX) < settings.value(Param::IntelGuardCatchPermille, probe.arrives)
 }
 
 fn intercept(world: &mut World, settings: &Settings, probe: &Probe, place: Place, defender: PlayerId) -> Finding {
@@ -723,12 +729,12 @@ fn intercept(world: &mut World, settings: &Settings, probe: &Probe, place: Place
         probe.arrives,
         Finding::Caught {
             world: place,
-            spy: probe.owner,
+            intruder: probe.owner,
             deceived,
         },
     );
     if deceived {
-        spy(world, settings, probe.owner, probe.target, place, false)
+        spy_on(world, settings, probe.owner, probe.target, place, false)
     } else {
         Finding::Lost { target: probe.target }
     }
@@ -761,7 +767,7 @@ fn scaled(value: i64, permille: i64) -> i64 {
     value.saturating_mul(permille) / PER_MILLE
 }
 
-fn spy(
+fn spy_on(
     world: &mut World,
     settings: &Settings,
     player: PlayerId,
@@ -786,7 +792,7 @@ fn spy(
     let share = if genuine {
         PER_MILLE
     } else {
-        settings.value(Param::AbwehrFalsePermille, world.settled)
+        settings.value(Param::IntelGuardFalsePermille, world.settled)
     };
     Finding::Spied {
         world: place,
@@ -940,7 +946,7 @@ mod tests {
         let foe = home(&world, KALT);
         world.universe.reveal(LEA, foe.system_ref());
         settings
-            .change(Param::AbwehrCatchPermille, 1000, GameMs(0), true)
+            .change(Param::IntelGuardCatchPermille, 1000, GameMs(0), true)
             .unwrap();
         let guard = |guard| IntelCommand::Guard { player: KALT, guard };
         let events = play(&mut world, &settings, 0, guard(Guard::Watch)).unwrap();
@@ -969,7 +975,7 @@ mod tests {
             world.intel.reports_of(KALT).next().unwrap().finding,
             Finding::Caught {
                 world: foe,
-                spy: LEA,
+                intruder: LEA,
                 deceived: false
             }
         );

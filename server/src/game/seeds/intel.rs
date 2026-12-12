@@ -50,7 +50,7 @@ pub struct Data {
     /// The name of the foreign realm.
     pub foe: String,
     /// The name of the realm whose probe was caught.
-    pub spy: String,
+    pub intruder: String,
     /// The foreign world.
     pub target: Target,
     /// How old the report on it is.
@@ -93,9 +93,9 @@ pub fn place_target(world: &mut World, data: &Data, owner: PlayerId, player: Pla
     world.universe.reveal(player, spec.place.system_ref());
 }
 
-/// Files a report for `owner` taken `age` ms before the world's time.
-pub fn file_old(world: &mut World, owner: PlayerId, age: i64, finding: Finding) {
-    let taken = GameMs(world.settled.0 - age);
+/// Files a report for `owner` taken `elapsed` ms before the world's time.
+pub fn file_old(world: &mut World, owner: PlayerId, elapsed: i64, finding: Finding) {
+    let taken = GameMs(world.settled.0 - elapsed);
     world.intel.last_id += 1;
     let id = world.intel.last_id;
     world.intel.reports.push(Report {
@@ -127,37 +127,37 @@ pub fn spied(world: &World, data: &Data) -> Finding {
 ///
 /// Fails when the worlds of the realm do not read or lack the world Nox.
 pub fn situation(world: &mut World, scenario: &str, data: &Data, other: PlayerId) -> laravel::Result<()> {
-    let lea = PlayerId(1);
-    furnish(world, lea, &worlds(&data.realm)?);
+    let lea_seat = PlayerId(1);
+    furnish(world, lea_seat, &worlds(&data.realm)?);
     match scenario {
         "ausspaehen" | "bericht-lesen" => {
-            place_target(world, data, other, lea);
+            place_target(world, data, other, lea_seat);
             let finding = spied(world, data);
-            file_old(world, lea, data.report_age_ms, finding);
+            file_old(world, lea_seat, data.report_age_ms, finding);
         }
         "schieber-berichte" => {
-            let nox = world
+            let nox_world = world
                 .universe
-                .worlds_of(lea)
+                .worlds_of(lea_seat)
                 .find(|(_, planet)| planet.name == data.caught_world)
                 .map(|(place, _)| *place)
                 .ok_or_else(|| laravel::Error::msg("no world to catch at"))?;
             file_old(
                 world,
-                lea,
+                lea_seat,
                 data.caught_age_ms,
                 Finding::Caught {
-                    world: nox,
-                    spy: other,
+                    world: nox_world,
+                    intruder: other,
                     deceived: false,
                 },
             );
         }
         "erkunden" => {
-            if let Some(known) = world.universe.knowledge.get_mut(&lea) {
+            if let Some(known) = world.universe.knowledge.get_mut(&lea_seat) {
                 known.remove(&data.fog_system);
             }
-            if let Some(sighted) = world.intel.sightings.get_mut(&lea) {
+            if let Some(sighted) = world.intel.sightings.get_mut(&lea_seat) {
                 sighted.remove(&data.fog_system);
             }
         }
@@ -168,7 +168,11 @@ pub fn situation(world: &mut World, scenario: &str, data: &Data, other: PlayerId
                 .traces
                 .place(&systems, &mut polis_core::rng::Rng::new(other.0.into()));
             world.intel.traces.appeared = Some(world.settled);
-            world.intel.traces.found.insert(data.found_trace.clone(), vec![lea]);
+            world
+                .intel
+                .traces
+                .found
+                .insert(data.found_trace.clone(), vec![lea_seat]);
             world.intel.traces.found.insert(data.held_trace.clone(), vec![other]);
         }
     }
@@ -185,7 +189,7 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
     let name = if scenario == "ausspaehen" || scenario == "bericht-lesen" {
         data.foe.clone()
     } else {
-        data.spy.clone()
+        data.intruder.clone()
     };
     seed.play(Command::Join { name })
         .await?

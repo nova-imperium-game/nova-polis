@@ -913,7 +913,7 @@ max = 31536000000
 default = 86400000
 live = true
 
-[abwehr.cost_adamant]
+[intel.guard_cost_adamant]
 label = "Abwehr einrichten oder umstellen: Adamant"
 system = "intel"
 unit = "count"
@@ -922,7 +922,7 @@ max = 100000000
 default = 2000
 live = true
 
-[abwehr.catch_permille]
+[intel.guard_catch_permille]
 label = "Abwehr: Chance, einen Späher zu fangen"
 system = "intel"
 unit = "permille"
@@ -931,7 +931,7 @@ max = 1000
 default = 350
 live = true
 
-[abwehr.false_permille]
+[intel.guard_false_permille]
 label = "Täuschung: falscher Bericht zeigt diesen Anteil der Wahrheit"
 system = "intel"
 unit = "permille"

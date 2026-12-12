@@ -142,7 +142,7 @@ impl Traces {
     /// Whether `player` found the trace `id` (the first signal counts once
     /// it appeared).
     #[must_use]
-    pub fn has(&self, player: PlayerId, id: &str) -> bool {
+    pub fn found_by(&self, player: PlayerId, id: &str) -> bool {
         (id == FIRST_SIGNAL && self.appeared.is_some())
             || self.found.get(id).is_some_and(|finders| finders.contains(&player))
     }
@@ -166,7 +166,7 @@ impl Traces {
         if self.shared.contains_key(id) {
             return TraceState::Open;
         }
-        if self.has(player, id) {
+        if self.found_by(player, id) {
             return TraceState::Mine;
         }
         self.found
@@ -196,15 +196,15 @@ impl Traces {
 
     /// Lets `player` find what lies in `system`; returns the new finds.
     pub fn explore(&mut self, player: PlayerId, system: SystemRef) -> Vec<String> {
-        let mut new = Vec::new();
+        let mut finds = Vec::new();
         for id in self.lying_in(system) {
             let finders = self.found.entry(id.clone()).or_default();
             if !finders.contains(&player) {
                 finders.push(player);
-                new.push(id);
+                finds.push(id);
             }
         }
-        new
+        finds
     }
 
     /// The systems the traces lie in, drawn from `systems` with `random`.

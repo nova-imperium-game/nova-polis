@@ -2,7 +2,7 @@
     "_": "Situations of the scouting scenarios (studie-v3/quellen/jsC3.txt reports r1, r2; jsX.txt trace map). Test data, not game numbers: read by server/src/game/seeds/intel.rs.",
     "realm": "lager-voll",
     "foe": "Kaltmark",
-    "spy": "Nyx",
+    "intruder": "Nyx",
     "target": {
         "place": "1:29:7",
         "name": "Eisenfall",
