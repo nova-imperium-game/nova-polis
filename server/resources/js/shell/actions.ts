@@ -3,6 +3,7 @@
 // A handler here opens a window; every other name is sent to the window it
 // sits in, whose system turns it into a command on the server.
 import type { Shell } from './ShellContext';
+import { soundAction } from './sound';
 
 type Handler = (argument: string, shell: Shell) => void;
 
@@ -16,6 +17,8 @@ export const HANDLERS: Record<string, Handler> = {
     lgo: (argument, shell) => shell.open(argument),
     // The sheet of the band as a window of its own (the study's `ldet`).
     ldet: (_arg, shell) => shell.open('lage'),
+    // The sound of this device (the study's `ton`); it stays on the device.
+    ton: (argument) => soundAction(argument),
 };
 
 /** Runs the action of a clicked element with `data-n`; true when handled. */
