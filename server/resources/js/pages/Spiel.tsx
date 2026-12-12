@@ -1,8 +1,10 @@
 import { useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import Karte from '../map/Karte';
-import type { Body, Chart } from '../map/scene';
+import { MapSlot } from '../map/MapSlot';
+import type { Chart } from '../map/scene';
 import { useRound } from '../realtime';
+import type { Notice } from '../shell/notices';
+import { Shell } from '../shell/Shell';
 
 interface System {
     key: string;
@@ -26,30 +28,8 @@ interface Props {
     home?: Home | null;
     feed?: { key: number; text: string }[];
     clock?: { running: boolean; time: string };
+    notices?: Notice[];
     chart?: Chart;
-}
-
-const KINDS: Record<string, string> = { gal: 'Galaxie', sys: 'Sternsystem', planet: 'Welt' };
-
-/** The detail window of what was picked on the map (the „#sel“ of the study).
- * Until the shell exists it stands here; the systems fill it per kind. */
-function Auswahl({ body, onClose }: { body: Body; onClose: () => void }) {
-    return (
-        <section
-            data-window="auswahl"
-            aria-label={`Auswahl: ${body.object.name}`}
-            className="mt-2 rounded border border-[#c9a227]/40 p-4"
-        >
-            <h2 className="text-xl">{body.object.name}</h2>
-            <p>
-                {KINDS[body.object.kind]} {body.object.path}
-                {body.object.owned ? ' · deine Welt' : ''}
-            </p>
-            <button type="button" className="mt-2 min-h-11 rounded border border-[#c9a227]/40 px-3" onClick={onClose}>
-                Schließen
-            </button>
-        </section>
-    );
 }
 
 /** The ore of the home world, counted on by tick between two reloads. */
@@ -130,51 +110,55 @@ function HomeWorld({ home, running }: { home: Home; running: boolean }) {
     );
 }
 
-export default function Spiel({ systems, round, player, home, feed, clock, chart }: Props) {
-    const [picked, setPicked] = useState<Body | null>(null);
+const NO_NOTICES: Notice[] = [];
+
+export default function Spiel({ systems, round, player, home, feed, clock, notices, chart }: Props) {
     const built = systems.filter((system) => system.built).length;
     const refusal = usePage().flash.refusal;
-    useRound(round, ['player', 'home', 'feed', 'clock']);
-    return (
-        <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
+    useRound(round, ['player', 'home', 'feed', 'clock', 'notices']);
+    const header = (
+        <>
             <h1 className="text-3xl">Nova Polis</h1>
-            {chart && (
-                <div className="mt-4 h-[70vh]">
-                    <Karte
-                        chart={chart}
-                        selected={picked?.target ?? null}
-                        onSelect={(_target, body) => setPicked(body)}
-                    />
-                </div>
-            )}
-            {picked && <Auswahl body={picked} onClose={() => setPicked(null)} />}
-            <p className="mt-4">
+            <p>
                 Gebaut: {built} von {systems.length} Systemen.
             </p>
             {clock && (
-                <p className="mt-2">
+                <p>
                     Spielzeit {clock.time}
                     {clock.running ? '' : ' (die Spieluhr steht)'}
                 </p>
             )}
-            {typeof refusal === 'string' && (
-                <p role="alert" className="mt-4 text-[#e07a5f]">
-                    {refusal}
-                </p>
-            )}
-            {round && !player && <JoinForm />}
-            {player && <p className="mt-6 text-xl">Willkommen, {player.name}</p>}
-            {home && <HomeWorld home={home} running={clock?.running ?? false} />}
-            {feed && feed.length > 0 && (
-                <section className="mt-6" aria-label="Meldungen">
-                    <h2 className="text-xl">Meldungen</h2>
-                    <ul className="mt-2">
-                        {feed.map((line) => (
-                            <li key={line.key}>{line.text}</li>
-                        ))}
-                    </ul>
-                </section>
-            )}
+        </>
+    );
+    if (!player) {
+        return (
+            <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
+                {header}
+                {round && <JoinForm />}
+            </main>
+        );
+    }
+    return (
+        <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
+            <Shell notices={notices ?? NO_NOTICES} header={header} map={chart && <MapSlot chart={chart} />}>
+                {typeof refusal === 'string' && (
+                    <p role="alert" className="mt-4 text-[#e07a5f]">
+                        {refusal}
+                    </p>
+                )}
+                <p className="mt-6 text-xl">Willkommen, {player.name}</p>
+                {home && <HomeWorld home={home} running={clock?.running ?? false} />}
+                {feed && feed.length > 0 && (
+                    <section className="mt-6" aria-label="Meldungen">
+                        <h2 className="text-xl">Meldungen</h2>
+                        <ul className="mt-2">
+                            {feed.map((line) => (
+                                <li key={line.key}>{line.text}</li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
+            </Shell>
         </main>
     );
 }

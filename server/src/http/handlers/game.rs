@@ -4,12 +4,12 @@
 use laravel::auth::Auth;
 use laravel::db;
 use laravel::inertia::{self, Page, props};
-use polis_core::chart::{self, Chart};
+use polis_core::chart::Chart;
 use polis_core::{Building, Param, PlayerId, System};
 use serde::Serialize;
 use serde_json::json;
 
-use crate::game::{self, Round, game_time_label};
+use crate::game::{self, Round, game_time_label, map, notices};
 use crate::models::User;
 
 /// What a player sees of the home world.
@@ -47,6 +47,7 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<Page> {
         return Ok(inertia::render("Spiel", props! { systems => systems }));
     };
     let round = game::load(round_id).await?;
+    let user_id = user.as_ref().map(|user| user.id);
     let seat = user
         .and_then(|user| user.seat)
         .and_then(|seat| u32::try_from(seat).ok())
@@ -57,9 +58,13 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<Page> {
     let feed = feed(&round).await?;
     let clock = json!({ "running": round.clock.frozen.is_none(), "time": game_time_label(moment) });
     let chart = chart_view(&round, seat);
+    let notices = match (seat, user_id) {
+        (Some(seat), Some(owner)) => notices::collect(&round, seat, &notices::marks(owner).await?),
+        _ => Vec::new(),
+    };
     Ok(inertia::render(
         "Spiel",
-        props! { systems => systems, round => round_id, player => player, home => home, feed => feed, clock => clock, chart => chart },
+        props! { systems => systems, round => round_id, player => player, home => home, feed => feed, clock => clock, notices => notices, chart => chart },
     ))
 }
 
@@ -68,13 +73,11 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<Page> {
 #[must_use]
 pub fn chart_view(round: &Round, seat: Option<PlayerId>) -> serde_json::Value {
     let moment = round.game_time();
-    let seats: Vec<PlayerId> = round.world.players.keys().copied().collect();
-    let seed = u64::try_from(round.id).unwrap_or_default();
     let Chart {
         objects,
         home,
         angle_steps,
-    } = chart::sample(&round.settings, moment, seed, &seats, seat);
+    } = map::chart_of(round, seat);
     let numbers: serde_json::Map<String, serde_json::Value> = Param::ALL
         .iter()
         .filter(|param| param.spec().system == "map")

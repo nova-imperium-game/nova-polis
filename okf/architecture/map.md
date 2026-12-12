@@ -26,6 +26,7 @@ status: draft
 | Camera: zoom, hand, glide, flight | `server/resources/js/map/camera.ts` |
 | WebGL2 renderer | `server/resources/js/map/renderer.ts` |
 | Component, input, names, handles | `server/resources/js/map/Karte.tsx` |
+| The map in the shell, the window `auswahl` | `server/resources/js/map/MapSlot.tsx`, `server/resources/js/windows/Karte.tsx`, `server/src/game/map.rs` |
 | Tests | `e2e/karte.spec.ts`, `e2e/karte.ts`, `server/tests/slice.rs`, unit tests in `chart.rs` |
 
 * **Places in whole map units.** The rules know no floating point; the
@@ -68,8 +69,12 @@ status: draft
   `map.targets_max`) has an invisible button that Tab reaches; Enter picks
   it, and the map draws a focus ring around it.
 * **Choice.** A click on a target opens the detail window `auswahl` (the
-  `#sel` of the study). Until the shell (A0) renders windows, the game page
-  shows it; the systems fill it per kind of object.
+  `#sel` of the study) through the shell ([The shell of the game](/architecture/shell.md)):
+  the map sits in the slot `map` of the shell (`map/MapSlot.tsx`), the
+  window is registered in `windows/Karte.tsx`, and its view comes from the
+  server (`server/src/game/map.rs`, one line in the register of the
+  windows). A click into the void closes it. The systems fill it per kind
+  of object.
 * **„Heimat“ and „Universum“** are buttons below the map, not on it.
 
 # Stable handles for the tests **[V]**
