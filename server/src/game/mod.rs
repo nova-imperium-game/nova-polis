@@ -13,8 +13,10 @@ pub mod accounts;
 pub mod audit;
 pub mod clock;
 pub mod leader;
+pub mod map;
 pub mod notices;
 pub mod numbers;
+pub mod rounds;
 pub mod seeds;
 pub mod windows;
 
@@ -31,16 +33,26 @@ use crate::events::RoundChanged;
 
 /// The state of a running round.
 pub const RUNNING: &str = "running";
+/// The state after „Runde abschließen“: archived, the game goes on in it.
+pub const CLOSED: &str = "closed";
+/// The state after „Neue Runde“: archived, nobody plays in it any more.
+pub const ENDED: &str = "ended";
 
 /// A round as the store holds it.
 #[derive(Clone, Debug)]
 pub struct Round {
     /// The record id.
     pub id: i64,
-    /// `running` or later `closed`.
+    /// `running`, `closed` or `ended`.
     pub state: String,
     /// The wall time of the start, ms since the Unix epoch.
     pub started_ms: i64,
+    /// The first round of the line of rounds this one belongs to.
+    pub realm: i64,
+    /// The number of the round in its line (1, 2, …).
+    pub number: i64,
+    /// The wall time of „Runde abschließen“, ms since the Unix epoch.
+    pub closed_ms: Option<i64>,
     /// The game clock.
     pub clock: GameClock,
     /// The world, settled up to its last command.
@@ -84,10 +96,17 @@ pub fn forget_worlds() {
 }
 
 impl Round {
-    /// Whether the round is running (numbers that are not live wait).
+    /// Whether the game goes on in the round: running, or closed but not yet
+    /// followed by a new round (numbers that are not live wait).
     #[must_use]
-    pub fn is_running(&self) -> bool {
-        self.state == RUNNING
+    pub fn in_play(&self) -> bool {
+        self.state != ENDED
+    }
+
+    /// Whether the round is archived (closed or ended).
+    #[must_use]
+    pub fn is_archived(&self) -> bool {
+        self.state != RUNNING
     }
 
     /// The wall time since the start, in ms.
@@ -122,6 +141,9 @@ impl Round {
             id: 1,
             state: RUNNING.to_owned(),
             started_ms: 0,
+            realm: 1,
+            number: 1,
+            closed_ms: None,
             clock: GameClock::default(),
             world: World::default(),
             settings: Settings::defaults(),
@@ -163,25 +185,46 @@ pub fn parse_span(text: &str) -> Option<i64> {
     i64::try_from(length.as_millis()).ok()
 }
 
-/// Starts a fresh round with the default numbers, beginning now.
+/// Starts a fresh round with the default numbers, beginning now; it is the
+/// first round of a new line.
 ///
 /// # Errors
 ///
 /// Fails when the store does.
 pub async fn start_round() -> laravel::Result<i64> {
+    db::transaction(async |transaction| insert_round(transaction, None, &Settings::defaults()).await).await
+}
+
+/// Inserts a running round that starts now: the next one after `previous`
+/// (its line, its number plus one), or the first of a new line.
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn insert_round(
+    transaction: &mut Transaction<'_>,
+    previous: Option<&Round>,
+    settings: &Settings,
+) -> laravel::Result<i64> {
     let started_ms = laravel::now().timestamp().as_millisecond();
     let state = RUNNING;
     let clock = serde_json::to_value(GameClock::default())?;
     let world = serde_json::to_value(World::default())?;
-    let settings = serde_json::to_value(Settings::defaults())?;
+    let settings = serde_json::to_value(settings)?;
+    let number = previous.map_or(1, |round| round.number + 1);
     let world_key = laravel::str::uuid().to_string();
     let id = db::query!(
-        "INSERT INTO rounds (state, started_ms, clock, world, settings, world_key, created_at, updated_at)
-         VALUES ({state}, {started_ms}, {clock}, {world}, {settings}, {world_key}, now(), now()) RETURNING id"
+        transaction,
+        "INSERT INTO rounds (state, started_ms, number, clock, world, settings, world_key, created_at, updated_at)
+         VALUES ({state}, {started_ms}, {number}, {clock}, {world}, {settings}, {world_key}, now(), now()) RETURNING id"
     )
     .insert_returning_id()
     .await?
     .ok_or_else(|| laravel::Error::msg("no round id"))?;
+    let realm = previous.map_or(id, |round| round.realm);
+    db::query!(transaction, "UPDATE rounds SET realm_id = {realm} WHERE id = {id}")
+        .update()
+        .await?;
     Ok(id)
 }
 
@@ -191,7 +234,7 @@ pub async fn start_round() -> laravel::Result<i64> {
 ///
 /// Fails when the round does not exist or the store fails.
 pub async fn load(id: i64) -> laravel::Result<Round> {
-    let record = db::query!("SELECT id, state, started_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id}")
+    let record = db::query!("SELECT id, state, started_ms, realm_id, number, closed_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id}")
         .select_one()
         .await?
         .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
@@ -203,7 +246,7 @@ pub async fn load(id: i64) -> laravel::Result<Round> {
         return Ok(round);
     }
     let rebuilt = db::transaction(async |transaction| {
-        let record = db::query!(transaction, "SELECT id, state, started_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id}")
+        let record = db::query!(transaction, "SELECT id, state, started_ms, realm_id, number, closed_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id}")
             .select_one()
             .await?
             .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
@@ -222,7 +265,7 @@ pub async fn load(id: i64) -> laravel::Result<Round> {
 ///
 /// Fails when the round does not exist or the store fails.
 pub async fn lock(transaction: &mut Transaction<'_>, id: i64) -> laravel::Result<Round> {
-    let record = db::query!(transaction, "SELECT id, state, started_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id} FOR UPDATE")
+    let record = db::query!(transaction, "SELECT id, state, started_ms, realm_id, number, closed_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id} FOR UPDATE")
         .select_one()
         .await?
         .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
@@ -240,7 +283,7 @@ pub async fn lock(transaction: &mut Transaction<'_>, id: i64) -> laravel::Result
 pub async fn peek(transaction: &mut Transaction<'_>, id: i64) -> laravel::Result<Round> {
     let record = db::query!(
         transaction,
-        "SELECT id, state, started_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id}"
+        "SELECT id, state, started_ms, realm_id, number, closed_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE id = {id}"
     )
     .select_one()
     .await?
@@ -430,6 +473,17 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
                 building.label()
             ),
         ),
+        EventKind::Standing { player, stock, mines } => (
+            "Endstand",
+            format!(
+                "{} schließt mit {stock} Erz und {mines} Minen ab",
+                round.name_of(*player)
+            ),
+        ),
+        EventKind::Closed { participants } => (
+            "Rundenende",
+            format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
+        ),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -437,7 +491,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
 fn actor_of(round: &Round, event: &Event) -> String {
     match &event.kind {
         EventKind::Joined { name, .. } => name.clone(),
-        EventKind::Built { player, .. } => round.name_of(*player),
+        EventKind::Built { player, .. } | EventKind::Standing { player, .. } => round.name_of(*player),
         _ => String::new(),
     }
 }
@@ -473,7 +527,12 @@ async fn record(
     Ok(())
 }
 
-async fn append(transaction: &mut Transaction<'_>, round: &Round, event: &Event) -> laravel::Result<()> {
+/// Appends an event of `round` to `game_events`.
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn append(transaction: &mut Transaction<'_>, round: &Round, event: &Event) -> laravel::Result<()> {
     let round_id = round.id;
     let number = i64::try_from(event.seq).unwrap_or(i64::MAX);
     let happened = event.happened.0;
@@ -496,6 +555,11 @@ fn decode(record: &db::Row) -> laravel::Result<Round> {
         id: record.try_get("id")?,
         state: record.try_get("state")?,
         started_ms: record.try_get("started_ms")?,
+        realm: record
+            .try_get::<Option<i64>>("realm_id")?
+            .unwrap_or(record.try_get("id")?),
+        number: record.try_get("number")?,
+        closed_ms: record.try_get("closed_ms")?,
         clock: json(record, "clock")?,
         world: World::default(),
         settings: json(record, "settings")?,

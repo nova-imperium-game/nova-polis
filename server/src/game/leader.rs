@@ -11,7 +11,7 @@ use std::collections::BTreeSet;
 use laravel::db::{self, Transaction};
 use polis_core::{GameMs, Param, Settings};
 
-use super::{RUNNING, audit, keep, lock, peek, snapshot};
+use super::{ENDED, audit, keep, lock, peek, snapshot};
 
 /// The role of the log entries the leader writes.
 pub const ROLE_SYSTEM: &str = "system";
@@ -40,14 +40,14 @@ pub fn node_name() -> String {
     })
 }
 
-/// The ids of every running round.
+/// The ids of every round the game goes on in (running or closed).
 ///
 /// # Errors
 ///
 /// Fails when the store does.
 pub async fn running_rounds() -> laravel::Result<Vec<i64>> {
-    let state = RUNNING;
-    let records = db::query!("SELECT id FROM rounds WHERE state = {state} ORDER BY id")
+    let ended = ENDED;
+    let records = db::query!("SELECT id FROM rounds WHERE state <> {ended} ORDER BY id")
         .select()
         .await?;
     records.iter().map(|record| record.try_get("id")).collect()

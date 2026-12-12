@@ -10,7 +10,7 @@ use serde_json::json;
 
 use crate::config::polis::polis;
 use crate::game::seeds::{self, Seed};
-use crate::game::{self, accounts};
+use crate::game::{self, accounts, rounds};
 use crate::http::handlers::seats;
 use crate::models::{ROLE_ADMIN, ROLE_PLAYER, User};
 
@@ -37,6 +37,7 @@ enum Kind {
     NewPlayer,
     TwoPlayers,
     Load,
+    RoundClosed,
 }
 
 impl Kind {
@@ -48,6 +49,7 @@ impl Kind {
             "neuer-spieler" => Kind::NewPlayer,
             "zwei-spieler" => Kind::TwoPlayers,
             "lastlauf" => Kind::Load,
+            "runde-beendet" => Kind::RoundClosed,
             _ => return None,
         })
     }
@@ -71,11 +73,11 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
     let admin = account(round, "admin", ROLE_ADMIN, None).await?;
     logins.insert("admin".to_owned(), link(&admin));
     match kind {
-        Kind::Running | Kind::NumberChanged | Kind::PlayerActed => {
+        Kind::Running | Kind::NumberChanged | Kind::PlayerActed | Kind::RoundClosed => {
             let player = account(round, "spieler", ROLE_PLAYER, None).await?;
             let _ = seats::join(&player, round, "Lea").await?;
             logins.insert("spieler".to_owned(), link(&player));
-            if kind == Kind::PlayerActed {
+            if matches!(kind, Kind::PlayerActed | Kind::RoundClosed) {
                 let command = Command::Build {
                     player: PlayerId(1),
                     building: Building::Mine,
@@ -102,6 +104,9 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
                 logins.insert((*seat).to_owned(), link(&player));
             }
         }
+    }
+    if kind == Kind::RoundClosed {
+        let _ = rounds::close(&admin, round).await?;
     }
     if kind != Kind::Load {
         change_numbers(&admin, round, &form.numbers).await?;

@@ -5,8 +5,10 @@
 //! the same commands in the same order give the same events on every machine
 //! (okf/architecture/system.md, „Determinism“).
 
+pub mod chart;
 pub mod clock;
 pub mod economy;
+pub mod rewind;
 pub mod rng;
 pub mod system;
 pub mod world;

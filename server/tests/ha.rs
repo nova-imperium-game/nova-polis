@@ -202,3 +202,20 @@ async fn a_node_behind_replays_only_the_commands_it_missed(app: Application) {
     assert_eq!(caught_up.world, current);
     assert_eq!(caught_up.world.players[&PlayerId(1)].home.mines, 3);
 }
+
+#[laravel::test(app = test_instance)]
+async fn a_closed_round_survives_a_fresh_node(app: Application) {
+    let response = app
+        .post("/api/test/seed")
+        .json(json!({ "situation": "runde-beendet" }))
+        .await;
+    response.assert_ok();
+    let round = response.json()["round"].as_i64().expect("a round");
+    let held = game::load(round).await.expect("the store").world;
+    game::forget_worlds();
+    assert_eq!(game::load(round).await.expect("the store").world, held);
+    assert!(
+        leader::running_rounds().await.expect("the store").contains(&round),
+        "a closed round is still led"
+    );
+}

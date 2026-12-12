@@ -152,6 +152,28 @@ impl Settings {
         &self.changes
     }
 
+    /// The settings a next round starts with: every number as it stands at
+    /// `moment` of this round, as one change at the start each where it
+    /// differs from the default, so the admin's numbers carry over.
+    #[must_use]
+    pub fn carried(&self, moment: GameMs) -> Self {
+        let mut next = Self::defaults();
+        for param in Param::ALL {
+            let value = self.value(*param, moment);
+            if value != param.spec().default {
+                let version = next.version() + 1;
+                next.changes.push(Change {
+                    param: *param,
+                    before: param.spec().default,
+                    value,
+                    from: GameMs::default(),
+                    version,
+                });
+            }
+        }
+        next
+    }
+
     /// Sets `param` to `value` from the game time `from`.
     ///
     /// # Errors
@@ -312,6 +334,23 @@ mod tests {
         assert_eq!(settings.next_change_after(GameMs(29)), Some(GameMs(30)));
         assert_eq!(settings.next_change_after(GameMs(30)), Some(GameMs(40)));
         assert_eq!(settings.next_change_after(GameMs(40)), None);
+    }
+
+    #[test]
+    fn a_next_round_starts_with_the_numbers_as_they_stand() {
+        let mut settings = Settings::defaults();
+        assert_eq!(settings.carried(GameMs(50)), Settings::defaults());
+        settings.change(Param::ClockTickMs, 500, GameMs(30), true).unwrap();
+        settings.change(Param::EconomyMineCost, 10, GameMs(20), true).unwrap();
+        settings.change(Param::EconomyMineCost, 20, GameMs(40), true).unwrap();
+        settings.change(Param::OrdalWorlds, 1, GameMs(60), false).unwrap();
+        let next = settings.carried(GameMs(50));
+        assert_eq!(next.value(Param::ClockTickMs, GameMs(0)), 500);
+        assert_eq!(next.value(Param::EconomyMineCost, GameMs(0)), 20);
+        assert_eq!(next.value(Param::OrdalWorlds, GameMs(0)), 1);
+        assert_eq!(next.version(), 2, "only the numbers that differ");
+        assert_eq!(next.changes()[0].before, Param::ClockTickMs.spec().default);
+        assert_eq!(next.next_change_after(GameMs(0)), None);
     }
 
     #[test]

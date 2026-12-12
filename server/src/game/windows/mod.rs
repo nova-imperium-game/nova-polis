@@ -48,7 +48,7 @@ pub struct WindowSystem {
 }
 
 /// Every system with windows. A system adds one line.
-pub const SYSTEMS: &[WindowSystem] = &[];
+pub const SYSTEMS: &[WindowSystem] = &[crate::game::map::WINDOWS];
 
 fn owns(system: &WindowSystem, window_key: &str) -> bool {
     system

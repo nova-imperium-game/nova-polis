@@ -31,7 +31,7 @@ pub async fn change(admin: &User, round_id: i64, param: Param, value: i64) -> la
     let outcome = db::transaction(async |transaction| {
         let mut round: Round = lock(transaction, round_id).await?;
         let moment = round.game_time();
-        let running = round.is_running();
+        let running = round.in_play();
         match round.settings.change(param, value, moment, running) {
             Ok(change) => {
                 save(transaction, &round).await?;
