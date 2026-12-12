@@ -787,3 +787,374 @@ min = 20
 max = 2000
 default = 165
 live = true
+
+# ---- Missions and guilds (B6, okf/features/missions-guilds.md); all [V] ----
+
+[missions.decide_ms]
+label = "Frist je Missionsschritt; danach wählt der Sprecher den sicheren Weg (ms)"
+system = "missions"
+unit = "ms"
+min = 3600000
+max = 7776000000
+default = 432000000
+live = true
+
+[missions.eis_offer_ms]
+label = "„Das Signal im Eis“ kommt so lange nach dem Beitritt (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 86400000
+live = true
+
+[missions.eis_probe_ms]
+label = "„Das Signal im Eis“: Flug der Auspex-Sonde (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 7776000000
+default = 259200000
+live = true
+
+[missions.eis_drill_ms]
+label = "„Das Signal im Eis“: Bohrtrupp bis zur Sonde (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 7776000000
+default = 86400000
+live = true
+
+[missions.eis_drill_adamant]
+label = "„Das Signal im Eis“: Kosten des Bohrtrupps (Adamant)"
+system = "missions"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[missions.eis_listen_ms]
+label = "„Das Signal im Eis“: Zuhören, bis die Sonde schweigt (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 7776000000
+default = 172800000
+live = true
+
+[missions.eis_guild_standing]
+label = "„Das Signal im Eis“: Ansehen in der Gilde für die Meldung"
+system = "missions"
+unit = "count"
+min = 0
+max = 100
+default = 15
+live = true
+
+[missions.lotse_offer_ms]
+label = "„Der Lotse ohne Gilde“ kommt so lange nach dem Beitritt (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 259200000
+live = true
+
+[missions.lotse_quiet_ms]
+label = "„Der Lotse ohne Gilde“: so lange trägt die stille Route (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 1814400000
+live = true
+
+[guilds.fee_period_ms]
+label = "Abstand der Gildenabgaben (ms)"
+system = "guilds"
+unit = "ms"
+min = 86400000
+max = 7776000000
+default = 604800000
+live = false
+
+[guilds.fee_notice_ms]
+label = "Ankündigung der Gildenabgabe vor dem Fälligkeitstag (ms)"
+system = "guilds"
+unit = "ms"
+min = 0
+max = 2592000000
+default = 172800000
+live = true
+
+[guilds.fee_window_ms]
+label = "Frist zum Zahlen der fälligen Abgabe (ms)"
+system = "guilds"
+unit = "ms"
+min = 3600000
+max = 2592000000
+default = 86400000
+live = true
+
+[guilds.fee_income_permille]
+label = "Abgabe „Einnahmen“: Anteil der Adamant-Einnahmen einer Abgabeperiode (‰)"
+system = "guilds"
+unit = "permille"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[guilds.fee_trades_permille]
+label = "Abgabe „Tauschgeschäfte“: Anteil am Tauschvolumen (‰)"
+system = "guilds"
+unit = "permille"
+min = 0
+max = 1000
+default = 100
+live = true
+
+[guilds.half_permille]
+label = "Was „die Hälfte abführen“ zahlt (‰ der Abgabe)"
+system = "guilds"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[guilds.suspicion_half]
+label = "Verdacht, wenn ein Mitglied nur einen Teil zahlt"
+system = "guilds"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[guilds.suspicion_nothing]
+label = "Verdacht, wenn ein Mitglied nichts zahlt"
+system = "guilds"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[guilds.suspicion_threshold]
+label = "Ab diesem Verdacht fragt die Gilde im Funk nach"
+system = "guilds"
+unit = "count"
+min = 1
+max = 100
+default = 2
+live = true
+
+[guilds.ledger_periods]
+label = "Abgabeperioden im Kassenbuch"
+system = "guilds"
+unit = "count"
+min = 1
+max = 52
+default = 4
+live = true
+
+[guilds.log_entries]
+label = "Einträge in „Was die Gilde sich merkt“"
+system = "guilds"
+unit = "count"
+min = 1
+max = 500
+default = 14
+live = true
+
+[guilds.standing_start]
+label = "Ansehen eines neuen Mitglieds"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 60
+live = true
+
+[guilds.standing_max]
+label = "Höchstes Ansehen in einer Gilde"
+system = "guilds"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[guilds.pay_rest_standing]
+label = "Ansehen für das Nachzahlen nach der Frage im Funk"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 4
+live = true
+
+[guilds.explain_standing]
+label = "Ansehensverlust für die erste Erklärung"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 3
+live = true
+
+[guilds.silence_standing]
+label = "Ansehensverlust für Schweigen oder eine zweite Erklärung"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 15
+live = true
+
+[guilds.warning_standing]
+label = "Ansehensverlust durch eine Verwarnung"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 5
+live = true
+
+[guilds.fine_standing]
+label = "Ansehensverlust durch eine Strafzahlung"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 12
+live = true
+
+[guilds.demotion_standing]
+label = "Ansehensverlust durch Rangverlust"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 15
+live = true
+
+[guilds.fine_factor]
+label = "Strafzahlung: Vielfaches des Fehlbetrags"
+system = "guilds"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[guilds.fine_minimum]
+label = "Strafzahlung: mindestens (Adamant)"
+system = "guilds"
+unit = "count"
+min = 0
+max = 100000000
+default = 5000
+live = true
+
+[guilds.call_ms]
+label = "So lange steht ein Hilferuf offen (ms)"
+system = "guilds"
+unit = "ms"
+min = 3600000
+max = 2592000000
+default = 172800000
+live = true
+
+[guilds.call_yes_self]
+label = "Ruf zusagen: eigenes Ansehen +"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 6
+live = true
+
+[guilds.call_yes_caller]
+label = "Ruf zusagen: Ansehen beim Rufenden +"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 8
+live = true
+
+[guilds.call_price_self]
+label = "Ruf gegen Bezahlung: eigenes Ansehen +"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 2
+live = true
+
+[guilds.call_price_caller]
+label = "Ruf gegen Bezahlung: Ansehen beim Rufenden +"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 3
+live = true
+
+[guilds.call_no_self]
+label = "Ruf absagen: eigenes Ansehen −"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 3
+live = true
+
+[guilds.call_no_rule_self]
+label = "Ruf absagen, wenn „Hilferufen folgen“ gilt: eigenes Ansehen −"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[guilds.call_no_caller]
+label = "Ruf absagen: Ansehen beim Rufenden −"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 6
+live = true
+
+[guilds.name_max_chars]
+label = "Längster Gildenname (Zeichen)"
+system = "guilds"
+unit = "count"
+min = 1
+max = 200
+default = 40
+live = true
+
+[guilds.tag_max_chars]
+label = "Längstes Gildenkürzel (Zeichen)"
+system = "guilds"
+unit = "count"
+min = 1
+max = 20
+default = 4
+live = true
+
+[guilds.text_max_chars]
+label = "Längster Text eines Hilferufs (Zeichen)"
+system = "guilds"
+unit = "count"
+min = 1
+max = 2000
+default = 280
+live = true

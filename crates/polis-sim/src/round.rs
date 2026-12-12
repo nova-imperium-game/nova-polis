@@ -77,11 +77,13 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
-                let command = strategy.decide(&mut random);
-                let Command::Act(act) = &command else { continue };
+                let Some(command) = strategy.decide(&mut random, &world, &settings, moment, player) else {
+                    continue;
+                };
+                let Some(system) = command.system() else { continue };
                 match world.apply(&settings, moment, &command) {
                     Ok(events) => {
-                        *record.accepted.entry(act.system).or_default() += 1;
+                        *record.accepted.entry(system).or_default() += 1;
                         record.events.extend(events);
                     }
                     Err(Refusal::NotBuilt(system)) => *record.not_built.entry(system).or_default() += 1,
@@ -125,10 +127,22 @@ mod tests {
     fn every_command_is_counted() {
         let log = play(&SPEC, 1);
         let total: u64 = log.accepted.values().chain(log.not_built.values()).sum();
-        assert_eq!(total, 10 * 2 * 30);
+        // a built system may offer a bot nothing to do in a step
+        assert!(total <= 10 * 2 * 30 && total > 10 * 30, "{total}");
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
-        assert_eq!(log.accepted, BTreeMap::new());
+        assert_eq!(
+            log.accepted.keys().copied().collect::<Vec<_>>(),
+            vec![System::Missions, System::Guilds]
+        );
+        assert!(log.accepted.values().all(|count| *count > 1));
+        assert!(!log.not_built.contains_key(&System::Missions) && !log.not_built.contains_key(&System::Guilds));
+        let guild_events = log
+            .events
+            .iter()
+            .filter(|event| matches!(event.kind, polis_core::EventKind::Guild(_)))
+            .count();
+        assert_eq!(u64::try_from(guild_events).unwrap(), log.accepted[&System::Guilds]);
     }
 
     #[test]

@@ -8,6 +8,8 @@
 pub mod chart;
 pub mod clock;
 pub mod economy;
+pub mod guilds;
+pub mod missions;
 pub mod rewind;
 pub mod rng;
 pub mod system;

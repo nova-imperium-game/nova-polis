@@ -8,7 +8,7 @@ test('Die Spielseite nennt ehrlich, wie viele Systeme gebaut sind', async ({
 }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Nova Polis' })).toBeVisible();
-  await expect(page.getByText(/Gebaut: \d+ von 14 Systemen/)).toBeVisible();
+  await expect(page.getByText(/Gebaut: \d+ von 15 Systemen/)).toBeVisible();
 });
 
 test('Ein neuer Spieler tritt der Runde bei', async ({ page, request }) => {

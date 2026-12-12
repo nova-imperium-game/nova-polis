@@ -8,6 +8,8 @@ use polis_core::{Command, Event, PlayerId, Refusal, World};
 
 use crate::game;
 
+pub mod guilds;
+pub mod missions;
 pub mod shell;
 pub mod universe;
 
@@ -55,6 +57,8 @@ pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
     match id {
         id if shell::SCENARIOS.contains(&id) => Some(shell::seed(id, seed).await),
         id if universe::SCENARIOS.contains(&id) => Some(universe::seed(id, seed).await),
+        id if missions::SCENARIOS.contains(&id) => Some(missions::seed(id, seed).await),
+        id if guilds::SCENARIOS.contains(&id) => Some(guilds::seed(id, seed).await),
         _ => None,
     }
 }
