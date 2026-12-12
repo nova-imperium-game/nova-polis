@@ -9,8 +9,8 @@ status: draft
 # Decisions of the owner
 
 * **[E]** Build the whole V3 study and everything worked out in the OKF;
-  Claude decides the details and marks them [V] (owner, 2026-12-12).
-* **[E]** The gate decisions of 2026-12-10/11 hold as in
+  Claude decides the details and marks them [V] (owner, 2026-12-12, #130).
+* **[E]** (owner, 2026-12-11, #83) The gate decisions hold as in
   [Ideas of the interface study V3](/features/v3-study-ideas.md) sections
   37, 38, 40 and 89 (issue #83): without Richtquarz the upkeep doubles every
   two weeks and drops again once Richtquarz is used; one Richtquarz gives
@@ -98,7 +98,7 @@ status: draft
   Raubbau and grudges; above `seethe` the miners seethe, above `rise` they
   rise; held above `calm_below` for `win_weeks` they win: Ordal goes to the
   Schürferbund and `ordal.uprisings` counts up. The wave of uprisings on
-  every world with bad mood (owner [E], §89) and the sixth house are not
+  every world with bad mood (owner [E], 2026-12-10, #83, §89) and the sixth house are not
   built: mood comes with B4, houses with B5; they read the won uprising
   from the chronicle (`What::Won`).
 * **Calming**: garrison, share for the miners, council of elders (no hard
