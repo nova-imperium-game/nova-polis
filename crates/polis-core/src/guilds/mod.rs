@@ -2557,6 +2557,10 @@ mod tests {
             assert_eq!(Doctrine::from_code(doctrine.code()), Some(*doctrine));
             assert!(!doctrine.motto().is_empty() && !doctrine.text().is_empty() && !doctrine.label().is_empty());
             assert_eq!(doctrine.rules().len(), Rule::ALL.len());
+            assert!(doctrine.text().ends_with('.'), "a sentence: {}", doctrine.text());
+        }
+        for rule in Rule::ALL {
+            assert!(rule.text().ends_with('.'), "a sentence: {}", rule.text());
         }
         assert_eq!(Doctrine::FreieSterne.levy(), Fee::Nothing);
         assert_eq!(

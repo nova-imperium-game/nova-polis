@@ -852,7 +852,7 @@ pub fn describe(round: &Round, happened: &Happened) -> String {
 
 #[cfg(test)]
 mod tests {
-    use polis_core::{GameMs, Settings};
+    use polis_core::{Event, EventKind, GameMs, Settings};
 
     use super::*;
 
@@ -936,6 +936,167 @@ mod tests {
         let found = notices(&round, PlayerId(1));
         assert_eq!(found[0].window.as_deref(), Some("ruf:1"));
         assert!(notices(&round, PlayerId(2)).is_empty(), "no call to oneself");
+    }
+
+    /// Presses a button of a guild window and plays its command; the refusal
+    /// or the reason, empty when it was played.
+    fn press_button(round: &mut Round, seat: u32, button: (&str, &str, &str), events: &mut Vec<Event>) -> String {
+        let (window, name, argument) = button;
+        let viewer = Viewer {
+            round: &*round,
+            seat: PlayerId(seat),
+        };
+        let command = super::action(viewer, Action { window, name, argument }).expect("a guild action");
+        let moment = round.game_time();
+        match command {
+            Ok(command) => match round.world.apply(&round.settings, moment, &command) {
+                Ok(mut new) => {
+                    events.append(&mut new);
+                    String::new()
+                }
+                Err(refusal) => refusal.to_string(),
+            },
+            Err(reason) => reason,
+        }
+    }
+
+    fn show_everything(round: &Round) -> usize {
+        let mut shown = 0;
+        for seat in 1..=3 {
+            let viewer = Viewer {
+                round,
+                seat: PlayerId(seat),
+            };
+            for key in ["gilde", "gilde:pol", "gilde:mis", "gabgabe", "ruf:1", "ruf:9", "ruf:x"] {
+                shown += usize::from(view(viewer, key, None).is_some());
+            }
+            shown += notices(round, PlayerId(seat)).len();
+        }
+        shown
+    }
+
+    #[test]
+    #[expect(clippy::too_many_lines, reason = "one long story, step after step")]
+    fn two_weeks_of_a_guild_are_shown_played_and_logged() {
+        let mut round = round();
+        let settings = Settings::defaults();
+        round
+            .world
+            .apply(
+                &settings,
+                GameMs(0),
+                &Command::Join {
+                    name: "Torvik".to_owned(),
+                },
+            )
+            .unwrap();
+        let mut events = Vec::new();
+        let outsider = view(
+            Viewer {
+                round: &round,
+                seat: PlayerId(3),
+            },
+            "gilde",
+            None,
+        )
+        .unwrap();
+        assert!(outsider.to_string().contains("Du bist in keiner Gilde"));
+        assert!(
+            view(
+                Viewer {
+                    round: &round,
+                    seat: PlayerId(3)
+                },
+                "gilde:pol",
+                None
+            )
+            .is_none()
+        );
+        assert_eq!(press_button(&mut round, 3, ("gilde", "gjoin", "1"), &mut events), "");
+        for unknown in [
+            ("gdoc", "x"),
+            ("grule", "x"),
+            ("gcons", "x"),
+            ("gfee", "x"),
+            ("gpay", "x"),
+            ("greply", "x"),
+            ("gsan", "x"),
+            ("gsan", "2:x"),
+            ("gcall", "x"),
+            ("gcall", "1:x"),
+            ("gjoin", "x"),
+        ] {
+            let reason = press_button(&mut round, 1, ("gilde", unknown.0, unknown.1), &mut events);
+            assert!(reason.starts_with("Unbekannt"), "{unknown:?} {reason}");
+        }
+        let viewer = Viewer {
+            round: &round,
+            seat: PlayerId(1),
+        };
+        assert!(
+            super::action(
+                viewer,
+                Action {
+                    window: "gilde",
+                    name: "nix",
+                    argument: ""
+                }
+            )
+            .is_none()
+        );
+        for (seat, button) in [
+            (1, ("gilde:pol", "gdoc", "frei")),
+            (1, ("gilde:pol", "gdoc", "bund")),
+            (1, ("gilde:pol", "grule", "meld")),
+            (1, ("gilde:pol", "grule", "meld")),
+            (1, ("gilde:pol", "gcons", "abgabe")),
+            (1, ("gilde:pol", "gfee", "tausch")),
+            (1, ("gilde:pol", "gfee", "ein")),
+            (3, ("ruf:1", "gcall", "1:ja")),
+            (1, ("ruf:1", "gcall", "1:nein")),
+        ] {
+            assert_eq!(press_button(&mut round, seat, button, &mut events), "", "{button:?}");
+        }
+        let step = i64::try_from(SignedDuration::from_hours(3).as_millis()).unwrap();
+        let mut shown = 0;
+        for steps in 0..=16 * 8 {
+            round.clock.frozen = Some(GameMs(steps * step));
+            shown += show_everything(&round);
+            for (seat, share, reply) in [(1, "alles", "nach"), (2, "nichts", "schw"), (3, "haelfte", "erkl")] {
+                press_button(&mut round, seat, (FEE_WINDOW, "gpay", share), &mut events);
+                press_button(&mut round, seat, (FEE_WINDOW, "greply", reply), &mut events);
+            }
+            let flagged: Vec<PlayerId> = round.world.guilds[&GuildId(1)].flagged.iter().copied().collect();
+            for member in flagged {
+                let what = if member == PlayerId(2) { "straf" } else { "weg" };
+                press_button(
+                    &mut round,
+                    1,
+                    ("gilde:pol", "gsan", &format!("{}:{what}", member.0)),
+                    &mut events,
+                );
+            }
+        }
+        assert!(shown > 0);
+        let kinds: Vec<String> = events
+            .iter()
+            .filter_map(|event| match &event.kind {
+                EventKind::Guild(happened) => {
+                    let sentence = describe(&round, happened);
+                    assert!(sentence.starts_with(&round.name_of(actor(happened))), "{sentence}");
+                    sentence.split_whitespace().nth(1).map(str::to_owned)
+                }
+                _ => None,
+            })
+            .collect();
+        for verb in ["tritt", "führt", "antwortet", "entscheidet"] {
+            assert!(kinds.iter().any(|kind| kind == verb), "{verb} in {kinds:?}");
+        }
+        assert_eq!(press_button(&mut round, 3, ("gilde", "gleave", ""), &mut events), "");
+        assert_eq!(press_button(&mut round, 1, ("gilde", "gleave", ""), &mut events), "");
+        assert_eq!(round.world.guilds[&GuildId(1)].members.len(), 1);
+        shown = show_everything(&round);
+        assert!(shown > 0);
     }
 
     #[test]

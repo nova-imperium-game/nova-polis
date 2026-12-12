@@ -448,6 +448,128 @@ mod tests {
         );
     }
 
+    fn press_button(round: &mut Round, window: &str, name: &str, argument: &str) -> Vec<polis_core::Event> {
+        let viewer = Viewer {
+            round: &*round,
+            seat: PlayerId(1),
+        };
+        let Some(Ok(command)) = super::action(viewer, Action { window, name, argument }) else {
+            return Vec::new();
+        };
+        let moment = round.game_time();
+        round.world.apply(&round.settings, moment, &command).unwrap_or_default()
+    }
+
+    #[test]
+    #[expect(clippy::too_many_lines, reason = "one long story, step after step")]
+    fn every_mission_is_played_to_its_end_shown_and_logged() {
+        let mut round = round();
+        let found = polis_core::guilds::Order::Found {
+            player: PlayerId(1),
+            name: "Eisenbund".to_owned(),
+            sigil: "EIS".to_owned(),
+            doctrine: polis_core::guilds::Doctrine::Schwurbund,
+        };
+        round
+            .world
+            .apply(&round.settings, GameMs(0), &Command::Guild(found))
+            .unwrap();
+        let mut events = press_button(&mut round, "mis:eis", SHARE, "eis");
+        events.extend(press_button(&mut round, "mis:eis", SHARE, "eis"));
+        let viewer = Viewer {
+            round: &round,
+            seat: PlayerId(1),
+        };
+        assert!(
+            super::action(
+                viewer,
+                Action {
+                    window: "mis:eis",
+                    name: "nix",
+                    argument: ""
+                }
+            )
+            .is_none()
+        );
+        assert_eq!(
+            super::action(
+                viewer,
+                Action {
+                    window: "mis:eis",
+                    name: CHOOSE,
+                    argument: "x"
+                }
+            ),
+            Some(Err("Unbekannte Wahl: x".to_owned()))
+        );
+        let step = i64::try_from(laravel::time::SignedDuration::from_hours(12).as_millis()).unwrap();
+        let mut shown = 0;
+        for steps in 0..=80 {
+            round.clock.frozen = Some(GameMs(steps * step));
+            let viewer = Viewer {
+                round: &round,
+                seat: PlayerId(1),
+            };
+            for key in [
+                "missionen",
+                "missionen:folgen",
+                "missionen:fertig",
+                "inventar",
+                "mis:eis",
+                "mis:stimme",
+                "mis:lotse",
+            ] {
+                shown += view(viewer, key, None).map_or(0, |value| value.to_string().len());
+            }
+            shown += notices(&round, PlayerId(1)).len();
+            let world = round.world_now();
+            let open: Vec<(String, usize)> = journal(&world, PlayerId(1))
+                .open
+                .iter()
+                .filter(|(_, open)| open.waiting.is_none())
+                .filter_map(|(code, _)| {
+                    let step = current_step(&world, PlayerId(1), code)?;
+                    Some((code.clone(), step.choices.len()))
+                })
+                .collect();
+            for (code, choices) in open {
+                for index in (0..choices).rev() {
+                    let played = press_button(&mut round, &format!("mis:{code}"), CHOOSE, &index.to_string());
+                    if !played.is_empty() {
+                        events.extend(played);
+                        break;
+                    }
+                }
+            }
+        }
+        assert!(shown > 0);
+        let world = round.world_now();
+        let journal = journal(&world, PlayerId(1));
+        assert!(journal.done.len() >= 2, "{:?}", journal.done.keys());
+        let sentences: Vec<String> = events
+            .iter()
+            .filter_map(|event| match &event.kind {
+                polis_core::EventKind::Mission(happened) => {
+                    assert_eq!(actor(happened), PlayerId(1));
+                    Some(describe(&round, happened))
+                }
+                _ => None,
+            })
+            .collect();
+        for part in ["trägt", "zieht", "wählt", "endet"] {
+            assert!(
+                sentences.iter().any(|sentence| sentence.contains(part)),
+                "{part} in {sentences:?}"
+            );
+        }
+        let viewer = Viewer {
+            round: &round,
+            seat: PlayerId(1),
+        };
+        let done = view(viewer, "missionen:fertig", None).unwrap().to_string();
+        assert!(done.contains("Ausgang"), "{done}");
+    }
+
     #[test]
     fn an_open_mission_is_a_decision_in_the_band() {
         let round = round();
