@@ -54,6 +54,7 @@ pub struct WindowSystem {
 /// Every system with windows. A system adds one line.
 pub const SYSTEMS: &[WindowSystem] = &[
     crate::game::map::WINDOWS,
+    crate::game::account::WINDOWS,
     WindowSystem {
         keys: universe::KEYS,
         view: universe::view,

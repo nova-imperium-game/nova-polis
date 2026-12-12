@@ -6,7 +6,7 @@
 /** The kinds of marks, by their index in the shader. */
 export const SHAPES = ['glow', 'star', 'body', 'ring'] as const;
 /** The tones of the palette, by their index in the shader. */
-export const TONES = ['galaxy', 'star', 'planet', 'own', 'orbit', 'selected', 'focus'] as const;
+export const TONES = ['galaxy', 'star', 'planet', 'own', 'orbit', 'selected', 'focus', 'fog', 'mark'] as const;
 
 export type Shape = (typeof SHAPES)[number];
 export type Tone = (typeof TONES)[number];
@@ -69,14 +69,16 @@ flat in float v_alpha;
 flat in int v_shape;
 flat in int v_tone;
 out vec4 colour;
-const vec3 PALETTE[7] = vec3[7](
+const vec3 PALETTE[9] = vec3[9](
     vec3(0.42, 0.48, 0.78),  // galaxy
     vec3(1.00, 0.86, 0.62),  // star
     vec3(0.55, 0.66, 0.78),  // planet
     vec3(0.79, 0.64, 0.15),  // own world, the gold of the game
     vec3(0.55, 0.60, 0.72),  // orbit
     vec3(0.79, 0.64, 0.15),  // selected
-    vec3(0.91, 0.89, 0.85)   // focus of the keyboard
+    vec3(0.91, 0.89, 0.85),  // focus of the keyboard
+    vec3(0.36, 0.38, 0.46),  // a star in the fog
+    vec3(0.88, 0.48, 0.37)   // a mark of a system
 );
 void main() {
     vec3 tint = PALETTE[v_tone];
