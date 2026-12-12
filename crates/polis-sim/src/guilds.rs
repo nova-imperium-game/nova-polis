@@ -178,6 +178,42 @@ mod tests {
     }
 
     #[test]
+    fn a_call_counts_until_it_ends_and_only_ones_own_stops_calling() {
+        let (mut world, settings) = seats(2);
+        let mut random = Rng::new(1);
+        for order in [
+            GuildOrder::Found {
+                player: PlayerId(1),
+                name: "Eisenbund".to_owned(),
+                sigil: "EIS".to_owned(),
+                doctrine: Doctrine::Schwurbund,
+            },
+            GuildOrder::Join {
+                player: PlayerId(2),
+                guild: GuildId(1),
+            },
+        ] {
+            world.apply(&settings, GameMs(0), &Command::Guild(order)).unwrap();
+        }
+        let call = guild(&world, GameMs(0), PlayerId(2), &mut random).unwrap();
+        world.apply(&settings, GameMs(0), &call).unwrap();
+        let until = world.guilds[&GuildId(1)].calls[0].until;
+        // the call of another is open: the leader would answer it
+        let open = guild(&world, GameMs(0), PlayerId(1), &mut random).unwrap();
+        assert!(matches!(open, Command::Guild(GuildOrder::Answer { .. })), "{open:?}");
+        // the call of another does not keep the leader from calling
+        let mut answered = world.clone();
+        answered.apply(&settings, GameMs(0), &open).unwrap();
+        let own = guild(&answered, GameMs(0), PlayerId(1), &mut random).unwrap();
+        assert!(matches!(own, Command::Guild(GuildOrder::Call { .. })), "{own:?}");
+        // at its end the call is over: nobody answers it, its caller calls anew
+        let late = guild(&world, until, PlayerId(1), &mut random).unwrap();
+        assert!(matches!(late, Command::Guild(GuildOrder::Call { .. })), "{late:?}");
+        let again = guild(&world, until, PlayerId(2), &mut random).unwrap();
+        assert!(matches!(again, Command::Guild(GuildOrder::Call { .. })), "{again:?}");
+    }
+
+    #[test]
     fn a_bot_takes_a_choice_it_can_take() {
         let (mut world, settings) = seats(1);
         let mut random = Rng::new(4);

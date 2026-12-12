@@ -585,9 +585,9 @@ mod tests {
             choose(&mut world, &settings, 0, "eis", 1),
             Err(Refusal::NotAllowed("Zu wenig Adamant auf der Hauptwelt"))
         );
-        give_adamant(&mut world, price + 5);
+        give_adamant(&mut world, price);
         choose(&mut world, &settings, 0, "eis", 1).unwrap();
-        assert_eq!(capital_adamant(&world, PlayerId(1)), 5);
+        assert_eq!(capital_adamant(&world, PlayerId(1)), 0, "exactly enough is enough");
         assert!(world.journals[&PlayerId(1)].flags.contains("eis-bohr"));
         world.advance(&settings, GameMs(settings.value(Param::MissionsEisDrillMs, GameMs(0))));
         let events = choose(&mut world, &settings, DAY, "eis", 0).unwrap();

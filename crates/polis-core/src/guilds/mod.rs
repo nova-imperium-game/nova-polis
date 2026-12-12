@@ -2141,6 +2141,10 @@ mod tests {
             })
         );
         assert!(eisenbund(&world).flagged.contains(&GORRIM));
+        assert_eq!(
+            member(&world, GORRIM).standing,
+            start + value(&settings, Param::GuildsPayRestStanding) - value(&settings, Param::GuildsSilenceStanding)
+        );
     }
 
     #[test]

@@ -597,6 +597,18 @@ mod tests {
     }
 
     #[test]
+    fn a_command_names_its_system() {
+        let mission = Command::Mission(crate::missions::Order::Share {
+            player: PlayerId(1),
+            mission: "eis".to_owned(),
+        });
+        assert_eq!(mission.system(), Some(System::Missions));
+        let guild = Command::Guild(crate::guilds::Order::Leave { player: PlayerId(1) });
+        assert_eq!(guild.system(), Some(System::Guilds));
+        assert_eq!(Command::Join { name: "Lea".to_owned() }.system(), None);
+    }
+
+    #[test]
     fn players_take_seats_in_order() {
         let mut world = World::default();
         let settings = Settings::defaults();

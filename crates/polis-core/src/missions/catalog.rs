@@ -462,6 +462,42 @@ pub fn item(code: &str) -> Option<&'static Item> {
 mod tests {
     use super::*;
 
+    /// Per choice: the number of effects and whether it needs a flag.
+    type Shape = (usize, bool);
+
+    /// What each choice does and needs, so a lost effect or condition shows.
+    const SHAPE: &[(&str, &str, &[Shape])] = &[
+        ("eis", "a", &[(0, false), (2, false), (0, false)]),
+        ("eis", "b", &[(3, true), (1, false), (3, false)]),
+        ("eis", "x", &[(1, false)]),
+        ("eis", "c1", &[(2, false)]),
+        ("eis", "c2", &[(3, false), (3, false)]),
+        ("eis", "c3", &[(1, false)]),
+        ("stimme", "a", &[(1, true), (1, true), (1, false)]),
+        ("lotse", "a", &[(1, false), (1, false)]),
+        ("lotse", "b", &[(1, false), (1, false), (1, false)]),
+    ];
+
+    #[test]
+    fn every_choice_keeps_its_effects_and_conditions() {
+        let mut shape = Vec::new();
+        for found in MISSIONS {
+            for step in found.steps {
+                let choices: Vec<Shape> = step
+                    .choices
+                    .iter()
+                    .map(|choice| (choice.effects.len(), choice.needs.is_some()))
+                    .collect();
+                shape.push((found.code, step.code, choices));
+            }
+        }
+        let expected: Vec<(&str, &str, Vec<Shape>)> = SHAPE
+            .iter()
+            .map(|(code, step, choices)| (*code, *step, choices.to_vec()))
+            .collect();
+        assert_eq!(shape, expected);
+    }
+
     #[test]
     fn every_step_has_a_free_safe_choice_and_leads_to_a_step_that_exists() {
         for mission in MISSIONS {
