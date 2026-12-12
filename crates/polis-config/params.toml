@@ -730,3 +730,60 @@ min = 1
 max = 50
 default = 4
 live = true
+
+# Sound of the device (okf/architecture/shell.md, „Sound“). Each device keeps
+# its own setting; these are the levels it chooses from.
+
+[sound.volume_quiet]
+label = "Lautstärke „Leise“ (‰)"
+system = "sound"
+unit = "‰"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[sound.volume_medium]
+label = "Lautstärke „Mittel“ (‰)"
+system = "sound"
+unit = "‰"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[sound.volume_loud]
+label = "Lautstärke „Laut“ (‰, volle Stärke)"
+system = "sound"
+unit = "‰"
+min = 1
+max = 1000
+default = 1000
+live = true
+
+[sound.music_volume]
+label = "Grundlautstärke der Musik (‰ von „Laut“)"
+system = "sound"
+unit = "‰"
+min = 0
+max = 1000
+default = 120
+live = true
+
+[sound.music_root_hz]
+label = "Grundton der Musik (Hz)"
+system = "sound"
+unit = "Hz"
+min = 20
+max = 2000
+default = 110
+live = true
+
+[sound.music_fifth_hz]
+label = "Zweiter Ton der Musik (Hz)"
+system = "sound"
+unit = "Hz"
+min = 20
+max = 2000
+default = 165
+live = true
