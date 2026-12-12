@@ -1146,6 +1146,17 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn upkeep_buys_nothing_for_a_side_exactly_at_the_line() {
+        let (mut world, settings) = fixture();
+        let matter = world.gates.guilds[&MAIN].matter;
+        let gate = world.gates.gates.get_mut(&GateId(1)).unwrap();
+        gate.sides[0].condition = 80_714;
+        gate.sides[1].condition = 100_000;
+        world.advance(&settings, GameMs(DAY));
+        assert_eq!(world.gates.guilds[&MAIN].matter, matter);
+    }
+
+    #[test]
     fn upkeep_leaves_a_side_exactly_at_the_line() {
         let (mut world, settings) = fixture();
         let gate = world.gates.gates.get_mut(&GateId(1)).unwrap();
@@ -1803,6 +1814,26 @@ pub(crate) mod tests {
         assert_eq!(gate.span, Span::Exit { bridge: GateId(2) });
         assert!(gate.touches(sys(3, 5)));
         assert!(gate.touches(sys(2, 1)), "from the nearer end of the bridge");
+        let (mut edge, settings) = fixture();
+        set_adamant(&mut edge, LEA, 2_000_000);
+        let start = edge.universe.systems[&sys(1, 3)];
+        let end = edge.universe.systems[&sys(2, 1)];
+        assert!(end.east > start.east);
+        // moving the system moves the centre of its galaxy and so the limit
+        let mut limit = 0;
+        for _ in 0..8 {
+            limit = orders::exit_limit(&edge, &settings, GameMs(0));
+            let star = edge.universe.systems.get_mut(&sys(3, 5)).unwrap();
+            star.east = start.east - limit;
+            star.south = start.south;
+        }
+        assert_eq!(limit, orders::exit_limit(&edge, &settings, GameMs(0)));
+        assert_eq!(
+            drift::from_line(&edge.universe, sys(3, 5), sys(1, 3), sys(2, 1)),
+            Some(limit)
+        );
+        let result = play(&mut edge, &settings, 1000, exit(sys(3, 5)));
+        assert!(result.is_ok(), "right at the limit: {result:?}");
         assert!(gate.span.needs_quartz());
         assert!(!Span::Inner.needs_quartz());
     }

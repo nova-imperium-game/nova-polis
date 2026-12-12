@@ -479,6 +479,12 @@ mod tests {
             richtquarz_concentration(&limits, std::slice::from_ref(&round)),
             Ok((false, "längste Vorherrschaft 3 Tage (B)".to_owned()))
         );
+        let tie = quartz_round(&[&[("A", 500)], &[("A", 500)], &[("B", 500)], &[("B", 500)]]);
+        assert_eq!(
+            richtquarz_concentration(&limits, &[tie]),
+            Ok((true, "längste Vorherrschaft 2 Tage (A)".to_owned())),
+            "the first of equal runs is named"
+        );
         let level = quartz_round(&[&[("A", 400)], &[("A", 400)], &[("A", 400)], &[("A", 401)]]);
         assert_eq!(
             richtquarz_concentration(&limits, &[level]),
