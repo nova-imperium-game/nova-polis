@@ -65,13 +65,27 @@ Not a feature but the foundation every system needs, through all layers:
   situation changes come from the test (`e2e/support.ts`), not from server
   code.
 
+# Decided after the slice **[V]**
+
+The owner left these to Claude (owner, 2026-12-12, #102: „Mach die
+Entscheidungen. So das du den Durchstich schaffst.“).
+
+* **Accounts.** A player gets an account by invitation: the admin enters a
+  name in the tab „Einladungen“ (`/admin/einladungen`), the panel shows the
+  login link, the admin hands it over; the first visit takes the seat under
+  that name. Every invitation is logged (`account.invite`). The first admin
+  of a round comes from the console: `polis-server polis:start <name>`
+  starts a round and prints the admin's login link. No passwords and no
+  self sign-up in the slice; sign-up comes with the first open round.
+* **Websocket server.** Sockudo ([Realtime](/architecture/realtime.md)).
+* **Starting values.** The `economy.*` defaults stay as they are: 200 ore
+  at the start, 2 ore per tick without a mine, 3 more per mine, the first
+  mine for 100 ore, every further one 50 more, 10 slots. They are live
+  numbers; the system thread of the economy sets them with the KPIs of the
+  simulation once the rules know points.
+
 # Open **[U]**
 
-* How real players get an account: today only the test seed makes login
-  links.
-* Reverb of Laravel for Rust (`reverb:start`) is a development server; the
-  framework points production to managed Reverb on Laravel Cloud. For self
-  hosting a Pusher-compatible server is needed (to choose).
 * Snapshot every N events and the world leader with failover are not built;
   every command writes the whole world.
 * A shown tick length changes with the next tick, not at once: the tick in

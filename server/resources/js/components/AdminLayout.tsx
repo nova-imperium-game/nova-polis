@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 const TABS = [
     { href: '/admin/zahlen', label: 'Zahlen' },
     { href: '/admin/protokoll', label: 'Protokoll' },
+    { href: '/admin/einladungen', label: 'Einladungen' },
     { href: '/admin/uhr', label: 'Uhr' },
 ];
 

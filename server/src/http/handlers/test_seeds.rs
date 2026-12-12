@@ -4,13 +4,12 @@
 
 use std::collections::BTreeMap;
 
-use laravel::model::create;
 use laravel::prelude::*;
 use polis_core::{Building, Command, Param, PlayerId};
 use serde_json::json;
 
 use crate::config::polis::polis;
-use crate::game;
+use crate::game::{self, accounts};
 use crate::http::handlers::seats;
 use crate::models::{ROLE_ADMIN, ROLE_PLAYER, User};
 
@@ -94,22 +93,9 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
 }
 
 async fn account(round: i64, name: &str, role: &str, invited: Option<&str>) -> laravel::Result<User> {
-    let token = laravel::str::uuid().to_string();
-    let email = format!("{token}@test.invalid");
-    let password = laravel::str::uuid().to_string();
-    let user = create!(User {
-        name: name,
-        email: &email,
-        password: &password,
-        role: role,
-        round_id: round,
-        invited_name: invited.map(str::to_owned),
-        login_token: &token,
-    })
-    .await?;
-    Ok(user)
+    accounts::open(round, name, role, invited).await
 }
 
 fn link(user: &User) -> String {
-    format!("/anmelden/{}", user.login_token.clone().unwrap_or_default())
+    accounts::link(user)
 }

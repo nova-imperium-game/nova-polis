@@ -1,0 +1,64 @@
+import { useForm } from '@inertiajs/react';
+import AdminLayout from '../../components/AdminLayout';
+
+interface Invitation {
+    id: number;
+    name: string;
+    link: string;
+    seat: number | null;
+}
+
+export default function Einladungen({ invitations }: { invitations: Invitation[] }) {
+    const form = useForm({ name: '' });
+    const origin = typeof window === 'undefined' ? '' : window.location.origin;
+    return (
+        <AdminLayout title="Einladungen">
+            <form
+                className="flex items-center gap-2"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    form.post('/admin/einladungen', { onSuccess: () => form.reset() });
+                }}
+            >
+                <label className="flex items-center gap-2">
+                    Name des Spielers
+                    <input
+                        className="rounded border border-[#c9a227]/40 bg-transparent px-2"
+                        value={form.data.name}
+                        onChange={(event) => form.setData('name', event.target.value)}
+                    />
+                </label>
+                <button
+                    type="submit"
+                    className="rounded bg-[#c9a227] px-3 py-1 text-[#0b0d12]"
+                    disabled={form.processing}
+                >
+                    Einladen
+                </button>
+            </form>
+            <table className="mt-4 w-full text-left">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Anmeldelink</th>
+                        <th>Stand</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {invitations.map((invitation) => (
+                        <tr key={invitation.id} className="border-t border-[#c9a227]/20">
+                            <td className="pr-4">{invitation.name}</td>
+                            <td className="pr-4 font-mono text-sm">
+                                {origin}
+                                {invitation.link}
+                            </td>
+                            <td>
+                                {invitation.seat === null ? 'noch nicht beigetreten' : `Spieler ${invitation.seat}`}
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </AdminLayout>
+    );
+}

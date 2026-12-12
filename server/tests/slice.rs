@@ -326,3 +326,49 @@ async fn fast_forward_is_refused_on_production(app: Application) -> laravel::Res
         .flash("refused", "Vorspulen geht nur auf Demo- und Testinstanzen");
     Ok(())
 }
+
+#[laravel::test(app = test_instance)]
+async fn the_admin_invites_a_player(app: Application) {
+    let seeded = seed(&app, "laufende-runde").await;
+    let admin = account(&seeded, "admin").await;
+    app.post("/admin/einladungen")
+        .acting_as(&admin)
+        .form([("name", "Mara")])
+        .await
+        .assert_redirect_to("/admin/einladungen");
+    app.post("/admin/einladungen")
+        .acting_as(&admin)
+        .form([("name", "M".repeat(41))])
+        .follow_redirects()
+        .await
+        .assert_inertia()
+        .flash("refused", "Der Name ist länger als 40 Zeichen");
+    let page = app.get("/admin/einladungen").acting_as(&admin).await;
+    let listed = page.assert_inertia();
+    listed
+        .component("Admin/Einladungen")
+        .has_count("invitations", 1)
+        .equals("invitations.0.name", "Mara")
+        .equals("invitations.0.seat", serde_json::Value::Null);
+    let player = account(&seeded, "spieler").await;
+    app.get("/admin/einladungen")
+        .acting_as(&player)
+        .await
+        .assert_forbidden();
+}
+
+#[laravel::test]
+async fn the_console_starts_a_round_with_its_admin(app: Application) {
+    app.command("polis:start Ada")
+        .await
+        .assert_successful()
+        .assert_output_contains("Anmeldung für Ada:");
+    let admin = User::query()
+        .filter(User::name.eq("Ada"))
+        .first()
+        .await
+        .expect("the store")
+        .expect("the admin");
+    assert!(admin.is_admin());
+    assert!(admin.round_id.is_some());
+}

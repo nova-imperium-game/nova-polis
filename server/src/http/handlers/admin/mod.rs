@@ -2,6 +2,7 @@
 //! with the role `admin` get in; every page they open is logged.
 
 pub mod clock;
+pub mod invitations;
 pub mod log;
 pub mod numbers;
 pub mod players;

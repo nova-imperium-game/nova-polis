@@ -4,6 +4,7 @@
 //! the same transaction (okf/architecture/system.md, „Events as the source“).
 //! After the commit the browsers of the round are told over the websocket.
 
+pub mod accounts;
 pub mod audit;
 pub mod clock;
 pub mod numbers;

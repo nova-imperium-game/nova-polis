@@ -2,6 +2,7 @@
 e2e:admin.spec.ts: Admin ändert eine Zahl in der laufenden Runde, sie gilt ab sofort
 e2e:admin.spec.ts: Das Protokoll zeigt die Aktionen eines Spielers
 e2e:admin.spec.ts: Das Protokoll zeigt eine Änderung mit Vorher und Nachher
+e2e:admin.spec.ts: Der Admin lädt einen Spieler ein, sein Link setzt ihn in die Runde
 e2e:admin.spec.ts: Ein Spieler kommt nicht in die Verwaltung
 e2e:admin.spec.ts: Eine Zahl außerhalb ihres Bereichs wird abgelehnt
 e2e:admin.spec.ts: Eine feste Zahl wartet auf die nächste Runde
