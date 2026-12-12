@@ -2,6 +2,7 @@
 // array exported by its own file in this folder (okf/architecture/shell.md).
 import { guildWindows, missionWindows } from './Gilde';
 import { mapWindows } from './Karte';
+import { accountWindows } from './Konto';
 import { coreWindows } from './Kern';
 import type { WindowDef } from './types';
 import { worldWindows } from './Welt';
@@ -10,6 +11,7 @@ export const WINDOWS: WindowDef[] = [
     ...coreWindows,
     ...mapWindows,
     ...worldWindows,
+    ...accountWindows,
     ...missionWindows,
     ...guildWindows,
 ];
