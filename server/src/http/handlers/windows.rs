@@ -25,8 +25,8 @@ pub struct WindowAction {
     pub window: String,
     #[validate(required)]
     pub name: String,
-    #[serde(default)]
-    pub argument: String,
+    /// Empty for an action without argument.
+    pub argument: Option<String>,
 }
 
 /// A mark of the band: „later“ for a decision, „seen“ for an info.
@@ -80,7 +80,7 @@ pub async fn perform(auth: Auth<User>, Valid(form): Valid<WindowAction>) -> lara
     let action = Action {
         window: &form.window,
         name: &form.name,
-        argument: &form.argument,
+        argument: form.argument.as_deref().unwrap_or_default(),
     };
     let command = windows::perform(viewer, action).ok_or_else(|| laravel::abort(StatusCode::NOT_FOUND))?;
     match command {
