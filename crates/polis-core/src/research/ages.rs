@@ -53,11 +53,16 @@ pub struct Stage {
     pub new: &'static str,
     /// Its era.
     pub epoch: Era,
-    reached: fn(&World, PlayerId, &Settings, GameMs) -> bool,
+    reached: Option<Reached>,
 }
 
-fn always(_world: &World, _player: PlayerId, _settings: &Settings, _moment: GameMs) -> bool {
-    true
+/// Whether a realm has reached a stage.
+type Reached = fn(&World, PlayerId, &Settings, GameMs) -> bool;
+
+/// A stage reached under a condition; a stage without one is the start.
+#[expect(clippy::unnecessary_wraps, reason = "it turns a closure into the field type")]
+const fn when(condition: Reached) -> Option<Reached> {
+    Some(condition)
 }
 
 fn sees(world: &World, player: PlayerId, level: i64) -> bool {
@@ -74,75 +79,75 @@ pub const STAGES: &[Stage] = &[
         name: "Landung",
         new: "Eine Welt, ein kleiner Bauplatz. Die Kommandozentrale nennt den nächsten Schritt.",
         epoch: Era::Cradle,
-        reached: always,
+        reached: None,
     },
     Stage {
         name: "Koordinaten",
         new: "Astronomie 1: dein System mit Koordinaten, die Nachbarn im Nebel.",
         epoch: Era::Cradle,
-        reached: |world, player, _, _| sees(world, player, 1),
+        reached: when(|world, player, _, _| sees(world, player, 1)),
     },
     Stage {
         name: "Erster Flug",
         new: "Kommunikation 1: die Schiffsschmiede, erste kleine Schiffe, der Orbit.",
         epoch: Era::Cradle,
-        reached: |world, player, _, _| super::knows(world, player, Tech::Communication1),
+        reached: when(|world, player, _, _| super::knows(world, player, Tech::Communication1)),
     },
     Stage {
         name: "Erster Kontakt",
         new: "Kommunikation 3: Satelliten, Nachrichten, die Gilde.",
         epoch: Era::Voyage,
-        reached: |world, player, _, _| super::knows(world, player, Tech::Communication3),
+        reached: when(|world, player, _, _| super::knows(world, player, Tech::Communication3)),
     },
     Stage {
         name: "Kolonien",
         new: "Mehrere eigene Welten, Raubzüge, die Börse.",
         epoch: Era::Voyage,
-        reached: |world, player, _, _| worlds(world, player) > 1,
+        reached: when(|world, player, _, _| worlds(world, player) > 1),
     },
     Stage {
         name: "Schild und Dock",
         new: "Verteidigung, Schildkuppel, Raumdock, große Rümpfe.",
         epoch: Era::Realms,
-        reached: |world, player, _, _| super::knows(world, player, Tech::ShieldDome),
+        reached: when(|world, player, _, _| super::knows(world, player, Tech::ShieldDome)),
     },
     Stage {
         name: "Galaxie",
         new: "Astronomie 3: die ganze Galaxie mit ihrem Kern, Belagerungen, der Herold.",
         epoch: Era::Realms,
-        reached: |world, player, _, _| sees(world, player, super::astronomy::galaxy_level()),
+        reached: when(|world, player, _, _| sees(world, player, super::astronomy::galaxy_level())),
     },
     Stage {
         name: "Zwischen den Galaxien",
         new: "Astronomie 4: die Nachbargalaxie, Expeditionen, Mutterschiffe.",
         epoch: Era::Expanse,
-        reached: |world, player, _, _| sees(world, player, super::astronomy::galaxy_level() + 1),
+        reached: when(|world, player, _, _| sees(world, player, super::astronomy::galaxy_level() + 1)),
     },
     Stage {
         name: "Sektoren",
         new: "Viele Welten, Sektoren mit Schwerpunkt und Statthalter.",
         epoch: Era::Expanse,
-        reached: |world, player, settings, moment| {
+        reached: when(|world, player, settings, moment| {
             worlds(world, player) >= settings.value(Param::StageSectorWorlds, moment)
-        },
+        }),
     },
     Stage {
         name: "Monumente",
         new: "Tiefer Raum und Dyson-Schwarm, der Kampf um die Orte.",
         epoch: Era::Monuments,
-        reached: |world, player, _, _| sees(world, player, deepest()),
+        reached: when(|world, player, _, _| sees(world, player, deepest())),
     },
     Stage {
         name: "Zeichen",
         new: "Die Astrophagen, erste Zeichen der Macht von außen.",
         epoch: Era::Dusk,
-        reached: |world, _, _, _| !world.research.blights.is_empty(),
+        reached: when(|world, _, _, _| !world.research.blights.is_empty()),
     },
     Stage {
         name: "Der Sturm",
         new: "Die Macht von außen kommt. Die letzten Sterne erlöschen.",
         epoch: Era::LastStars,
-        reached: |_, _, _, _| false,
+        reached: when(|_, _, _, _| false),
     },
 ];
 
@@ -151,7 +156,11 @@ pub const STAGES: &[Stage] = &[
 pub fn stage(world: &World, player: PlayerId, settings: &Settings, moment: GameMs) -> usize {
     STAGES
         .iter()
-        .rposition(|stage| (stage.reached)(world, player, settings, moment))
+        .rposition(|stage| {
+            stage
+                .reached
+                .is_none_or(|reached| reached(world, player, settings, moment))
+        })
         .unwrap_or(0)
 }
 

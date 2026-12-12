@@ -146,7 +146,7 @@ pub fn relight(research: &Research, universe: &mut Universe, settings: &Settings
         {
             light += value(Param::ResearchEnergeticsPermille);
         }
-        if let Some(swarm) = research.swarms.get(&system).filter(|swarm| swarm.level > 0) {
+        if let Some(swarm) = research.swarms.get(&system) {
             if swarm.feeds(owner) {
                 light += value(Param::DysonEnergyPermille).saturating_mul(swarm.level);
             } else {
@@ -170,7 +170,7 @@ pub(crate) fn strike(world: &mut World, settings: &Settings, moment: GameMs) {
         .filter_map(|player| player.capital.map(crate::universe::Place::system_ref))
         .collect();
     let seed = u64::try_from(settings.value(Param::UniverseSeed, moment)).unwrap_or(0);
-    let mut random = Rng::new(seed ^ u64::try_from(moment.0).unwrap_or(0));
+    let mut random = Rng::new(seed.wrapping_add(u64::try_from(moment.0).unwrap_or(0)));
     let pick = usize::try_from(random.below(u64::try_from(capitals.len()).unwrap_or(0))).unwrap_or(0);
     if let Some(system) = capitals.get(pick) {
         world.research.blights.insert(*system, Blight { since: moment });

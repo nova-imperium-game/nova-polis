@@ -857,4 +857,316 @@ mod tests {
         let refused = order(&mut world, &settings, START, start(PlayerId(7), Project::Astronomy(1)));
         assert_eq!(refused, Err(Refusal::UnknownPlayer));
     }
+
+    #[test]
+    fn labels_name_what_they_are() {
+        assert_eq!(Project::Astronomy(2).label(), "Astronomie 2: Sektor");
+        assert_eq!(Project::Tech(Tech::Energetics).label(), "Machina-Energetik");
+        assert_eq!(Kind::Lore.label(), "Wissen");
+        assert_eq!(Kind::Ship.label(), "Schiff");
+        assert_eq!(Kind::Building.label(), "Gebäude");
+        assert_eq!(Era::Cradle.label(), "Zeitalter der Wiege");
+        assert_eq!(Era::LastStars.label(), "Zeitalter der letzten Sterne");
+        assert_eq!(Group::Guild.code(), "gilde");
+        assert_eq!(Group::from_code("freunde"), Some(Group::Friends));
+        assert_eq!(Group::from_code("gilde"), Some(Group::Guild));
+        assert_eq!(Group::from_code("niemand"), None);
+        assert!(!System::Trade.built());
+    }
+
+    use crate::system::System;
+
+    #[test]
+    fn the_swarm_needs_the_deepest_sight() {
+        let (mut world, _, lea) = round();
+        let studies = world.research.realms.entry(lea).or_default();
+        studies
+            .done
+            .extend([Tech::Energetics, Tech::WarpTheory, Tech::WarpDrive]);
+        studies.astronomy = deepest() - 1;
+        assert!(matches!(
+            world.research.ready(&world.universe, lea, Tech::DysonSwarm),
+            Err(Denied::Needs(_))
+        ));
+        world.research.realms.entry(lea).or_default().astronomy = deepest();
+        assert_eq!(world.research.ready(&world.universe, lea, Tech::DysonSwarm), Ok(()));
+    }
+
+    #[test]
+    fn a_swarm_closes_at_its_last_level_and_costs_by_level() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        with_swarm_tech(&mut world, lea);
+        let levels = settings.value(Param::DysonLevels, START);
+        assert_eq!(
+            Swarm::price(&settings, START, 2),
+            Price {
+                adamant: 2 * settings.value(Param::DysonCostAdamant, START),
+                psikristall: 2 * settings.value(Param::DysonCostPsikristall, START),
+            }
+        );
+        assert_eq!(
+            Swarm::duration(&settings, START, 3),
+            3 * settings.value(Param::DysonDurationMs, START)
+        );
+        let mut moment = START;
+        for level in 1..=levels {
+            let events = order(&mut world, &settings, moment, Order::RaiseSwarm { player: lea }).unwrap();
+            let EventKind::Research(Happened::SwarmRaising {
+                finishes, level: built, ..
+            }) = events[0].kind
+            else {
+                panic!()
+            };
+            assert_eq!(built, level);
+            assert_eq!(finishes.0 - moment.0, Swarm::duration(&settings, moment, level));
+            let busy = order(&mut world, &settings, moment, Order::RaiseSwarm { player: lea });
+            assert!(matches!(busy, Err(Refusal::Research(Denied::Busy(_)))));
+            moment = finishes;
+            world.advance(&settings, moment);
+        }
+        assert_eq!(
+            order(&mut world, &settings, moment, Order::RaiseSwarm { player: lea }),
+            Err(Refusal::Research(Denied::Closed))
+        );
+    }
+
+    #[test]
+    fn a_goal_is_cleared_when_it_is_done_and_kept_until_then() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        order(
+            &mut world,
+            &settings,
+            START,
+            Order::Goal {
+                player: lea,
+                tech: Some(Tech::Communication2),
+            },
+        )
+        .unwrap();
+        let events = order(
+            &mut world,
+            &settings,
+            START,
+            start(lea, Project::Tech(Tech::Communication1)),
+        )
+        .unwrap();
+        let EventKind::Research(Happened::Started { finishes, .. }) = events[0].kind else {
+            panic!()
+        };
+        world.advance(&settings, finishes);
+        assert_eq!(world.research.studies_of(lea).goal, Some(Tech::Communication2));
+        let events = order(
+            &mut world,
+            &settings,
+            finishes,
+            start(lea, Project::Tech(Tech::Communication2)),
+        )
+        .unwrap();
+        let EventKind::Research(Happened::Started { finishes, .. }) = events[0].kind else {
+            panic!()
+        };
+        world.advance(&settings, finishes);
+        assert_eq!(world.research.studies_of(lea).goal, None);
+    }
+
+    fn galaxies_known(world: &World, player: PlayerId) -> std::collections::BTreeSet<u32> {
+        world.universe.knowledge[&player]
+            .iter()
+            .map(|system| system.galaxy)
+            .collect()
+    }
+
+    #[test]
+    fn the_galaxy_and_the_next_galaxy_are_revealed_whole() {
+        let (mut world, settings, lea) = round();
+        let home = world.players[&lea].capital.unwrap().system_ref();
+        astronomy::reveal(
+            &mut world.universe,
+            &settings,
+            START,
+            lea,
+            home,
+            astronomy::galaxy_level(),
+        );
+        let own: Vec<_> = world
+            .universe
+            .systems
+            .keys()
+            .filter(|system| system.galaxy == home.galaxy)
+            .collect();
+        assert!(own.iter().all(|system| world.universe.knows(lea, **system)));
+        assert_eq!(galaxies_known(&world, lea), [home.galaxy].into());
+        astronomy::reveal(
+            &mut world.universe,
+            &settings,
+            START,
+            lea,
+            home,
+            astronomy::galaxy_level() + 1,
+        );
+        let known = galaxies_known(&world, lea);
+        assert_eq!(known.len(), 2);
+        assert!(known.contains(&home.galaxy));
+        let galaxies: Vec<u32> = world.universe.galaxies.keys().copied().collect();
+        let expected = galaxies
+            .iter()
+            .copied()
+            .find(|other| *other > home.galaxy)
+            .or_else(|| galaxies.iter().copied().rfind(|other| *other < home.galaxy))
+            .unwrap();
+        assert!(known.contains(&expected));
+        for galaxy in galaxies {
+            let mut other = World {
+                universe: world.universe.clone(),
+                ..World::default()
+            };
+            other.universe.knowledge.clear();
+            let centre = *other
+                .universe
+                .systems
+                .keys()
+                .find(|system| system.galaxy == galaxy)
+                .unwrap();
+            astronomy::reveal(
+                &mut other.universe,
+                &settings,
+                START,
+                lea,
+                centre,
+                astronomy::galaxy_level() + 1,
+            );
+            let seen = galaxies_known(&other, lea);
+            assert_eq!(seen.len(), 2, "from galaxy {galaxy}");
+            let next = world.universe.galaxies.keys().copied().find(|later| *later > galaxy);
+            let before = world
+                .universe
+                .galaxies
+                .keys()
+                .copied()
+                .rfind(|earlier| *earlier < galaxy);
+            assert!(seen.contains(&next.or(before).unwrap()));
+        }
+    }
+
+    #[test]
+    fn the_stages_follow_worlds_sight_and_the_sky() {
+        let (mut world, settings, lea) = round();
+        let at = |world: &World| ages::STAGES[stage(world, lea, &settings, START)].name;
+        assert_eq!(at(&world), "Landung");
+        let capital = world.players[&lea].capital.unwrap();
+        let second = *world
+            .universe
+            .planets
+            .iter()
+            .find(|(_, planet)| planet.owner.is_none())
+            .unwrap()
+            .0;
+        world.universe.grant(second, Some(lea));
+        assert_eq!(at(&world), "Kolonien");
+        world.research.realms.entry(lea).or_default().astronomy = astronomy::galaxy_level();
+        assert_eq!(at(&world), "Galaxie");
+        world.research.realms.entry(lea).or_default().astronomy = astronomy::galaxy_level() + 1;
+        assert_eq!(at(&world), "Zwischen den Galaxien");
+        let free: Vec<Place> = world
+            .universe
+            .planets
+            .iter()
+            .filter(|(_, planet)| planet.owner.is_none())
+            .map(|(place, _)| *place)
+            .take(usize::try_from(settings.value(Param::StageSectorWorlds, START)).unwrap())
+            .collect();
+        let (last, rest) = free.split_last().unwrap();
+        for place in rest.iter().skip(2) {
+            world.universe.grant(*place, Some(lea));
+        }
+        assert_eq!(at(&world), "Zwischen den Galaxien", "one world short of a sector");
+        world.universe.grant(*last, Some(lea));
+        assert_eq!(at(&world), "Sektoren");
+        world
+            .research
+            .blights
+            .insert(capital.system_ref(), Blight { since: START });
+        assert_eq!(at(&world), "Zeichen");
+    }
+
+    #[test]
+    fn the_guide_ends_after_the_first_flight_even_with_steps_left() {
+        let (mut world, settings, lea) = round();
+        world
+            .research
+            .realms
+            .entry(lea)
+            .or_default()
+            .done
+            .insert(Tech::Communication1);
+        assert_eq!(stage(&world, lea, &settings, START), 2);
+        assert!(
+            guide(&world, lea, &settings, START).is_some(),
+            "the drill is still to raise"
+        );
+        world
+            .research
+            .realms
+            .entry(lea)
+            .or_default()
+            .done
+            .insert(Tech::Communication3);
+        assert_eq!(stage(&world, lea, &settings, START), 3);
+        assert_eq!(guide(&world, lea, &settings, START), None);
+    }
+
+    #[test]
+    fn a_shared_swarm_feeds_only_bonded_realms_and_its_owner() {
+        let mut swarm = Swarm::new(PlayerId(1));
+        assert!(!swarm.shares(Group::Guild));
+        swarm.set_share(Group::Guild, true);
+        assert!(swarm.shares(Group::Guild));
+        assert!(!swarm.shares(Group::Friends));
+        swarm.set_share(Group::Friends, true);
+        assert!(swarm.shares(Group::Friends));
+        assert!(swarm.feeds(PlayerId(1)));
+        assert!(!swarm.feeds(PlayerId(2)), "nobody is bonded yet");
+        assert!(!sky::bonded(Group::Guild, PlayerId(1), PlayerId(2)));
+    }
+
+    #[test]
+    fn energetics_brightens_and_a_swarm_in_the_making_casts_no_shadow() {
+        let (mut world, settings, lea) = round();
+        let capital = world.players[&lea].capital.unwrap();
+        world
+            .research
+            .realms
+            .entry(lea)
+            .or_default()
+            .done
+            .insert(Tech::Energetics);
+        let neighbour = Place {
+            position: 99,
+            ..capital
+        };
+        world.universe.planets.insert(
+            neighbour,
+            crate::Planet::unclaimed("Brandstatt".to_owned(), crate::universe::PlanetKind::Normal, 0, 0),
+        );
+        world.universe.grant(neighbour, Some(PlayerId(7)));
+        world.research.swarms.insert(capital.system_ref(), Swarm::new(lea));
+        world.advance(&settings, GameMs(START.0 + 1));
+        let bonus = settings.value(Param::ResearchEnergeticsPermille, START);
+        assert_eq!(world.universe.planets[&capital].light_permille, 1000 + bonus);
+        assert_eq!(world.universe.planets[&neighbour].light_permille, 1000);
+    }
+
+    #[test]
+    fn only_a_dimmed_light_is_stored() {
+        let mut planet = crate::Planet::unclaimed("A".to_owned(), crate::universe::PlanetKind::Normal, 0, 0);
+        let full = serde_json::to_value(&planet).unwrap();
+        assert!(full.get("light_permille").is_none());
+        planet.light_permille = 850;
+        let dim = serde_json::to_value(&planet).unwrap();
+        assert_eq!(dim["light_permille"], 850);
+        let back: crate::Planet = serde_json::from_value(full).unwrap();
+        assert_eq!(back.light_permille, 1000);
+    }
 }
