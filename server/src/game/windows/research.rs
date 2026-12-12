@@ -157,6 +157,11 @@ impl Desk {
                 let next = path
                     .iter()
                     .copied()
+                    .filter(|tech| {
+                        self.studies
+                            .running
+                            .is_none_or(|running| running.project != Project::Tech(*tech))
+                    })
                     .find(|tech| research.ready(&self.world.universe, self.seat, *tech).is_ok());
                 if let Some(next) = next {
                     let price = next.price(&self.settings, self.moment);
@@ -721,9 +726,253 @@ pub fn describe(round: &Round, happened: &Happened) -> (&'static str, String) {
 
 #[cfg(test)]
 mod tests {
-    use polis_core::universe::PER_MILLE;
+    use polis_core::universe::{Good, PER_MILLE};
+    use polis_core::{EventKind, Place};
 
     use super::*;
+    use crate::game::seeds::research::tests::round_of;
+
+    fn shown(round: &Round, seat: PlayerId, window_key: &str) -> String {
+        view(Viewer { round, seat }, window_key, None).unwrap().to_string()
+    }
+
+    fn pressed(round: &Round, name: &str, argument: &str) -> Option<Result<Command, String>> {
+        action(
+            Viewer {
+                round,
+                seat: PlayerId(1),
+            },
+            Action {
+                window: "research",
+                name,
+                argument,
+            },
+        )
+    }
+
+    fn play(round: &mut Round, name: &str, argument: &str) -> String {
+        let command = pressed(round, name, argument).unwrap().unwrap();
+        let events = round
+            .world
+            .apply(&round.settings.clone(), round.game_time(), &command)
+            .unwrap();
+        let event = events.last().unwrap();
+        assert!(matches!(event.kind, EventKind::Research(_)));
+        let (kind, text) = crate::game::describe(round, event);
+        format!("{kind}: {text}")
+    }
+
+    fn capital(round: &Round) -> Place {
+        round.world.players[&PlayerId(1)].capital.unwrap()
+    }
+
+    fn titles(round: &Round, seat: PlayerId) -> Vec<String> {
+        notices(round, seat).into_iter().map(|notice| notice.title).collect()
+    }
+
+    #[test]
+    fn every_window_opens_in_every_scenario() {
+        for scenario in crate::game::seeds::research::SCENARIOS {
+            let round = round_of(scenario);
+            for key in KEYS {
+                assert!(shown(&round, PlayerId(1), key).contains("sections"), "{scenario} {key}");
+            }
+            assert!(
+                view(
+                    Viewer {
+                        round: &round,
+                        seat: PlayerId(1)
+                    },
+                    "boerse",
+                    None
+                )
+                .is_none()
+            );
+        }
+    }
+
+    #[test]
+    fn the_goal_shows_its_next_step_and_waits_while_one_runs() {
+        let mut round = round_of("forschung");
+        let text = shown(&round, PlayerId(1), "research");
+        assert!(text.contains("Ziel: "), "{text}");
+        assert!(text.contains("Nächster Schritt: "), "{text}");
+        assert!(text.contains("erforscht"), "{text}");
+        assert!(text.contains("Als Ziel"), "{text}");
+        let planet = round.world.universe.planets.get_mut(&capital(&round)).unwrap();
+        planet.stock.insert(Good::Adamant, i64::MAX / 4);
+        planet.stock.insert(Good::Psikristall, i64::MAX / 4);
+        let started = play(&mut round, RESEARCH, "warp-theorie");
+        assert!(started.starts_with("Forschung: Lea beginnt"), "{started}");
+        let text = shown(&round, PlayerId(1), "research");
+        assert!(text.contains("Läuft gerade"), "{text}");
+        assert!(text.contains("läuft"), "{text}");
+        assert!(text.contains("wartet, bis die laufende Forschung fertig ist"), "{text}");
+        assert!(shown(&round, PlayerId(1), "cmd").contains("Ziel: "));
+        let goal = play(&mut round, GOAL, "dyson");
+        assert!(goal.contains("setzt das Forschungsziel"), "{goal}");
+    }
+
+    #[test]
+    fn without_a_goal_the_window_says_how_to_choose_one() {
+        let round = round_of("erster-schritt");
+        let text = shown(&round, PlayerId(1), "research");
+        assert!(text.contains("Kein Ziel"), "{text}");
+        assert!(text.contains("bereit"), "{text}");
+        let command = shown(&round, PlayerId(1), "cmd");
+        assert!(command.contains("Regelsatz Klassisch"), "{command}");
+        assert!(command.contains("Sternzeit"), "{command}");
+        let tour = shown(&round, PlayerId(1), "rundgang");
+        assert!(tour.contains("du bist hier"), "{tour}");
+        assert!(
+            titles(&round, PlayerId(1))
+                .iter()
+                .any(|title| title.starts_with("Erster Schritt"))
+        );
+    }
+
+    #[test]
+    fn a_grown_realm_has_no_next_step() {
+        let round = round_of("astronomie");
+        let command = shown(&round, PlayerId(1), "cmd");
+        assert!(command.contains("auf eigenen Füßen"), "{command}");
+    }
+
+    #[test]
+    fn the_ladder_marks_what_is_done_next_and_later() {
+        let mut round = round_of("forschung");
+        let text = shown(&round, PlayerId(1), "astro");
+        for state in ["erforscht", "als Nächstes", "später", "Noch unbekannt", "Astrophagen"] {
+            assert!(text.contains(state), "{state}: {text}");
+        }
+        let planet = round.world.universe.planets.get_mut(&capital(&round)).unwrap();
+        planet.stock.insert(Good::Adamant, i64::MAX / 4);
+        planet.stock.insert(Good::Psikristall, i64::MAX / 4);
+        let started = play(&mut round, ASTRONOMY, "3");
+        assert!(started.contains("beginnt"), "{started}");
+        assert!(shown(&round, PlayerId(1), "astro").contains("Läuft gerade"));
+    }
+
+    #[test]
+    fn who_saw_the_deep_space_learns_of_the_swarm() {
+        let mut round = round_of("forschung");
+        round.world.research.realms.get_mut(&PlayerId(1)).unwrap().astronomy = research::deepest();
+        let text = shown(&round, PlayerId(1), "astro");
+        assert!(text.contains("Du hast sie gesehen"), "{text}");
+    }
+
+    #[test]
+    fn the_swarm_is_raised_shared_and_closed() {
+        let mut round = round_of("astronomie");
+        let text = shown(&round, PlayerId(1), "astro");
+        assert!(text.contains("Stufe 2 bauen"), "{text}");
+        assert!(text.contains("Wohin fließt die Energie?"), "{text}");
+        assert!(text.contains("(du)"), "{text}");
+        let raised = play(&mut round, SWARM, "");
+        assert!(raised.starts_with("Monument: Lea baut den Dyson-Schwarm"), "{raised}");
+        assert!(shown(&round, PlayerId(1), "astro").contains("im Bau"));
+        let given = play(&mut round, SHARE, "gilde");
+        assert!(
+            given.contains("gibt die Energie des Dyson-Schwarms für die Gilde"),
+            "{given}"
+        );
+        assert!(shown(&round, PlayerId(1), "astro").contains("Gilde: beliefert"));
+        let taken = play(&mut round, SHARE, "gilde");
+        assert!(taken.contains("sperrt"), "{taken}");
+        let friends = play(&mut round, SHARE, "freunde");
+        assert!(friends.contains("die Freunde"), "{friends}");
+        let system = capital(&round).system_ref();
+        let levels = round.settings.value(Param::DysonLevels, GameMs(0));
+        let swarm = round.world.research.swarms.get_mut(&system).unwrap();
+        swarm.building = None;
+        swarm.level = levels;
+        assert!(shown(&round, PlayerId(1), "astro").contains("Die Sphäre ist geschlossen"));
+        swarm_of_other(&mut round);
+    }
+
+    fn swarm_of_other(round: &mut Round) {
+        let system = capital(round).system_ref();
+        round.world.research.swarms.get_mut(&system).unwrap().owner = PlayerId(2);
+        let text = shown(round, PlayerId(1), "astro");
+        assert!(
+            text.contains("Um deine Sonne steht schon das Monument von Spieler 2"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn the_neighbour_sees_the_shadow() {
+        let round = round_of("dyson-freigabe");
+        let text = shown(&round, PlayerId(1), "astro");
+        assert!(text.contains("Im Schatten"), "{text}");
+        assert!(text.contains("Brandstatt (Kaltmark)"), "{text}");
+        let mine = titles(&round, PlayerId(1));
+        assert!(
+            mine.iter().any(|title| title.starts_with("Dyson-Schwarm um")),
+            "{mine:?}"
+        );
+        let theirs = notices(&round, PlayerId(2));
+        let shadow = theirs.iter().find(|notice| notice.key.starts_with("dyson:")).unwrap();
+        assert!(shadow.stake.contains("im Schatten"), "{}", shadow.stake);
+        let fed = notices(&round, PlayerId(1));
+        let gain = fed.iter().find(|notice| notice.key.starts_with("dyson:")).unwrap();
+        assert!(gain.stake.contains("Energie"), "{}", gain.stake);
+    }
+
+    #[test]
+    fn a_foreign_swarm_is_a_monument_and_a_blight_darkens_the_sun() {
+        let round = round_of("schieber-universum");
+        let found = notices(&round, PlayerId(1));
+        let monument = found.iter().find(|notice| notice.key.starts_with("dyson:")).unwrap();
+        assert!(monument.stake.starts_with("Ein Monument"), "{}", monument.stake);
+        let blight = found
+            .iter()
+            .find(|notice| notice.key.starts_with("astrophagen:"))
+            .unwrap();
+        assert!(blight.stake.starts_with("Deine Welten dort"), "{}", blight.stake);
+        let text = shown(&round, PlayerId(1), "astro");
+        assert!(text.contains("Deine Sonne ist befallen"), "{text}");
+        let rival = notices(&round, PlayerId(2));
+        assert!(rival.iter().all(|notice| !notice.key.starts_with("astrophagen:")));
+    }
+
+    #[test]
+    fn a_blight_seen_from_outside_warns_of_the_jump() {
+        let mut round = round_of("schieber-universum");
+        let system = capital(&round).system_ref();
+        round.world.universe.reveal(PlayerId(2), system);
+        let rival = notices(&round, PlayerId(2));
+        let blight = rival
+            .iter()
+            .find(|notice| notice.key.starts_with("astrophagen:"))
+            .unwrap();
+        assert!(blight.stake.contains("überspringen"), "{}", blight.stake);
+    }
+
+    #[test]
+    fn wrong_arguments_are_refused_and_other_actions_pass() {
+        let round = round_of("forschung");
+        assert!(pressed(&round, RESEARCH, "gibt-es-nicht").unwrap().is_err());
+        assert!(pressed(&round, ASTRONOMY, "hoch").unwrap().is_err());
+        assert!(pressed(&round, SHARE, "alle").unwrap().is_err());
+        assert!(pressed(&round, "kaufen", "erz").is_none());
+    }
+
+    #[test]
+    fn the_goal_can_be_cleared_in_the_log() {
+        let round = round_of("forschung");
+        let happened = Happened::GoalSet {
+            player: PlayerId(1),
+            tech: None,
+        };
+        let (kind, text) = describe(&round, &happened);
+        assert_eq!(kind, "Forschung");
+        assert!(text.contains("löscht das Forschungsziel"), "{text}");
+        assert_eq!(
+            star_name(&round.world, PlayerId(1), SystemRef { galaxy: 9, system: 9 }),
+            "der Stern bei 9:9"
+        );
+    }
 
     #[test]
     fn the_star_date_reads_with_one_decimal() {

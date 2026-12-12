@@ -175,10 +175,40 @@ fn set_up(world: &mut World, player: PlayerId, wanted: &Situation, done: Vec<Tec
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use polis_core::{GameMs, Settings};
 
     use super::*;
+    use crate::game::Round;
+
+    /// A round frozen at the start with Lea (seat 1) set up as `scenario`
+    /// seeds her, for the tests of the windows.
+    pub(crate) fn round_of(scenario: &str) -> Round {
+        let settings = Settings::defaults();
+        let wanted = situation(scenario).unwrap();
+        let mut round = Round::for_tests();
+        round.clock.frozen = Some(GameMs(0));
+        let rival = wanted
+            .neighbour
+            .as_ref()
+            .map(|neighbour| neighbour.realm.clone())
+            .or_else(|| wanted.rival_swarm.as_ref().map(|swarm| swarm.realm.clone()));
+        for name in std::iter::once("Lea".to_owned()).chain(rival) {
+            round
+                .world
+                .apply(&settings, GameMs(0), &Command::Join { name })
+                .unwrap();
+        }
+        let specs = wanted
+            .worlds
+            .as_deref()
+            .map_or_else(Vec::new, |name| worlds(name).unwrap());
+        furnish(&mut round.world, PlayerId(1), &specs);
+        let done = wanted.done.iter().map(|code| tech(code).unwrap()).collect();
+        let goal = wanted.goal.as_deref().map(|code| tech(code).unwrap());
+        set_up(&mut round.world, PlayerId(1), &wanted, done, goal);
+        round
+    }
 
     #[test]
     fn every_scenario_has_its_situation_and_its_research_exists() {
