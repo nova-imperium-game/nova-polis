@@ -17,6 +17,10 @@ export const HANDLERS: Record<string, Handler> = {
     lgo: (argument, shell) => shell.open(argument),
     // The sheet of the band as a window of its own (the study's `ldet`).
     ldet: (_arg, shell) => shell.open('lage'),
+    // Attack a world `g:s:p` (the study's `z45att`), window of the fleets.
+    z45att: (argument, shell) => shell.open(`angriff:${argument}`),
+    // Besiege a world `g:s:p` (the study's `zlbel`), window of the fleets.
+    zlbel: (argument, shell) => shell.open(`belagern:${argument}`),
     // The sound of this device (the study's `ton`); it stays on the device.
     ton: (argument) => soundAction(argument),
 };

@@ -56,7 +56,10 @@ pub struct Notice {
 pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 
 /// Every system that tells players something. A system adds one line.
-pub const SOURCES: &[SourceFn] = &[crate::game::windows::universe::notices];
+pub const SOURCES: &[SourceFn] = &[
+    crate::game::windows::universe::notices,
+    crate::game::windows::fleets::notices,
+];
 
 /// A notice as the browser gets it: with the remaining time as text and
 /// whether the player put it off or took note.
@@ -118,7 +121,8 @@ fn due_order(deadline: Option<GameMs>) -> i64 {
 }
 
 /// The largest whole unit of a span of game time: „13 Min“, „5 h“, „2 T“.
-fn largest_unit(millis: i64) -> String {
+#[must_use]
+pub fn largest_unit(millis: i64) -> String {
     let length = SignedDuration::from_millis(millis.max(0));
     let rounding = SpanRound::new()
         .largest(Unit::Day)

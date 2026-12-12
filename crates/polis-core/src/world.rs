@@ -9,6 +9,8 @@ use std::collections::BTreeMap;
 use polis_config::{GameMs, Param, Settings};
 
 use crate::economy::{Building, HomeWorld, ticks_between};
+use crate::fleets::design::Rules;
+use crate::fleets::{FleetCommand, FleetEvent, FleetRefusal, Navy, Stage};
 use crate::system::System;
 use crate::universe::{Facility, Good, Place, Price, Rates, Universe};
 
@@ -82,8 +84,27 @@ pub enum Command {
         /// What it made.
         good: Good,
     },
+    /// A command of the fleets (B2).
+    Fleet(FleetCommand),
     /// A command of a system.
     Act(Act),
+}
+
+impl Command {
+    /// The system a command belongs to; `None` for the commands of the first
+    /// slice and the universe, which every round has.
+    #[must_use]
+    pub fn system(&self) -> Option<System> {
+        match self {
+            Command::Fleet(_) => Some(System::Fleets),
+            Command::Act(act) => Some(act.system),
+            Command::Join { .. }
+            | Command::Build { .. }
+            | Command::Raise { .. }
+            | Command::PlaceWorkshop { .. }
+            | Command::ClearWorkshop { .. } => None,
+        }
+    }
 }
 
 /// What happened.
@@ -163,6 +184,8 @@ pub enum EventKind {
         /// The players with a seat at the cutoff.
         participants: u32,
     },
+    /// What a command of the fleets did (B2).
+    Fleet(FleetEvent),
 }
 
 /// An event with its place in the history.
@@ -214,6 +237,9 @@ pub enum Refusal {
     /// The stock does not pay the price.
     #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
     CannotPay(Price),
+    /// The fleets refused (B2).
+    #[error(transparent)]
+    Fleet(#[from] FleetRefusal),
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -236,6 +262,9 @@ pub struct World {
     /// The galaxies, systems and worlds; drawn when the first realm is founded.
     #[serde(default)]
     pub universe: Universe,
+    /// The fleets, shipyards, rings and battles (B2).
+    #[serde(default)]
+    pub navy: Navy,
 }
 
 impl World {
@@ -261,13 +290,45 @@ impl World {
             Command::ClearWorkshop { player, world, good } => {
                 self.clear_workshop(settings, moment, *player, *world, *good)
             }
+            Command::Fleet(order) => self.fleet(settings, moment, order),
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }
+    }
+
+    fn fleet(&mut self, settings: &Settings, moment: GameMs, order: &FleetCommand) -> Result<Vec<Event>, Refusal> {
+        if !self.players.contains_key(&order.player()) {
+            return Err(Refusal::UnknownPlayer);
+        }
+        let capitals = self
+            .players
+            .iter()
+            .filter_map(|(seat, player)| player.capital.map(|capital| (*seat, capital)))
+            .collect();
+        let mut stage = Stage {
+            universe: &mut self.universe,
+            capitals,
+        };
+        let done = self.navy.apply(&mut stage, Rules { settings, moment }, order)?;
+        Ok(vec![self.event(settings, moment, EventKind::Fleet(done))])
     }
 
     /// Lets every tick that ends by `until` yield. A tick takes the numbers
     /// valid at its start; production is no event, it follows from the time.
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
+        loop {
+            let pending = self.navy.next_due().filter(|moment| *moment <= until);
+            let stop = pending.unwrap_or(until);
+            self.produce(settings, stop);
+            self.navy.catch_up(&self.universe, stop);
+            match pending {
+                Some(moment) => self.navy.happen(settings, moment, &mut self.universe),
+                None => return,
+            }
+        }
+    }
+
+    /// Lets every tick of production that ends by `until` yield.
+    fn produce(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
             let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);

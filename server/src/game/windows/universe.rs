@@ -41,6 +41,10 @@ pub struct Button {
     pub argument: String,
     /// Whether it can be pressed.
     pub enabled: bool,
+    /// A number the player sets before pressing; it is sent as `:<n>` after
+    /// the argument.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub amount: Option<i64>,
 }
 
 /// One line of a section.
@@ -90,6 +94,7 @@ fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, ena
         name: name.to_owned(),
         argument: argument.into(),
         enabled,
+        amount: None,
     }
 }
 
