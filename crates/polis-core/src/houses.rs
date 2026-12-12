@@ -1712,4 +1712,215 @@ mod tests {
         }
         assert_eq!(HouseId::from_code("x"), None);
     }
+
+    fn greeted(world: &mut World, settings: &Settings, house: HouseId, stance: Stance, standing: i64) {
+        settle(world, settings, GameMs(0));
+        world.houses.realms.get_mut(&PlayerId(1)).unwrap().houses.insert(
+            house,
+            Relation {
+                appeared: GameMs(0),
+                greeted: true,
+                stance,
+                standing,
+                claim: None,
+                plea: None,
+                last_plea: GameMs(0),
+                last_tribute: GameMs(0),
+                council_seat: false,
+                levied: false,
+            },
+        );
+    }
+
+    fn deal(
+        world: &mut World,
+        settings: &Settings,
+        house: HouseId,
+        deal: Deal,
+    ) -> Result<Vec<Event>, crate::world::Refusal> {
+        world.apply(
+            settings,
+            GameMs(0),
+            &Command::Houses(HouseCommand::Deal {
+                player: PlayerId(1),
+                house,
+                deal,
+            }),
+        )
+    }
+
+    fn relation(world: &World, house: HouseId) -> &Relation {
+        &world.houses.realms[&PlayerId(1)].houses[&house]
+    }
+
+    use crate::world::Event;
+
+    #[test]
+    fn every_deal_moves_stance_standing_or_stock() {
+        let (mut world, settings) = founded();
+        let value = |param| settings.value(param, GameMs(0));
+        greeted(&mut world, &settings, HouseId::Nekh, Stance::Rival, 50);
+        deal(&mut world, &settings, HouseId::Nekh, Deal::Marriage).unwrap();
+        assert_eq!(relation(&world, HouseId::Nekh).stance, Stance::Ally);
+        assert!(
+            deal(&mut world, &settings, HouseId::Nekh, Deal::Tribute).is_err(),
+            "an ally gives no tribute"
+        );
+        greeted(&mut world, &settings, HouseId::Veyr, Stance::Rival, 50);
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        let before = world.universe.planets[&capital].stock_of(Good::Adamant);
+        deal(&mut world, &settings, HouseId::Veyr, Deal::Tribute).unwrap();
+        assert_eq!(
+            world.universe.planets[&capital].stock_of(Good::Adamant),
+            before + value(Param::HousesTributeDemandAdamant)
+        );
+        deal(&mut world, &settings, HouseId::Veyr, Deal::Fief).unwrap();
+        assert_eq!(
+            relation(&world, HouseId::Veyr).stance,
+            Stance::Rival,
+            "too little respect after the tribute"
+        );
+        deal(&mut world, &settings, HouseId::Veyr, Deal::Grant).unwrap();
+        greeted(&mut world, &settings, HouseId::Askar, Stance::Vassal, 50);
+        deal(&mut world, &settings, HouseId::Askar, Deal::Seat).unwrap();
+        assert!(relation(&world, HouseId::Askar).council_seat);
+        deal(&mut world, &settings, HouseId::Askar, Deal::Levy).unwrap();
+        assert!(relation(&world, HouseId::Askar).levied);
+        assert!(
+            deal(&mut world, &settings, HouseId::Askar, Deal::Levy).is_err(),
+            "raised once"
+        );
+        let every = value(Param::HousesTributeEveryMs);
+        let events = settle(&mut world, &settings, GameMs(every));
+        let paid = events.iter().find_map(|(_, kind)| match kind {
+            EventKind::Houses(HouseEvent::Tribute {
+                adamant,
+                house: HouseId::Askar,
+                ..
+            }) => Some(*adamant),
+            _ => None,
+        });
+        let base = value(Param::HousesTributeAdamant);
+        assert_eq!(
+            paid,
+            Some(base + base * value(Param::HousesLevyPermille) / crate::universe::PER_MILLE)
+        );
+        deal(&mut world, &settings, HouseId::Askar, Deal::Release).unwrap();
+        assert_eq!(relation(&world, HouseId::Askar).stance, Stance::Neutral);
+        deal(&mut world, &settings, HouseId::Askar, Deal::Pact).unwrap();
+        greeted(&mut world, &settings, HouseId::Thal, Stance::Neutral, 50);
+        deal(&mut world, &settings, HouseId::Thal, Deal::Fief).unwrap();
+        assert_eq!(relation(&world, HouseId::Thal).stance, Stance::Vassal);
+    }
+
+    #[test]
+    fn a_rebuff_is_told_to_every_house() {
+        let (mut world, settings) = founded();
+        greeted(&mut world, &settings, HouseId::Thal, Stance::Neutral, 50);
+        settle(&mut world, &settings, GameMs(0));
+        let first = settings.value(Param::HousesMeetFirstMs, GameMs(0));
+        settle(&mut world, &settings, GameMs(first));
+        world
+            .apply(
+                &settings,
+                GameMs(first),
+                &Command::Houses(HouseCommand::Deal {
+                    player: PlayerId(1),
+                    house: HouseId::Veyr,
+                    deal: Deal::Rebuff,
+                }),
+            )
+            .unwrap();
+        assert_eq!(
+            relation(&world, HouseId::Thal).standing,
+            50 - settings.value(Param::HousesRebuffOthersLoss, GameMs(0))
+        );
+        assert!(Deal::open_to(relation(&world, HouseId::Veyr)).contains(&Deal::Fief));
+    }
+
+    #[test]
+    fn a_contract_or_force_ends_a_split() {
+        let (mut world, settings) = founded();
+        greeted(&mut world, &settings, HouseId::Nekh, Stance::Rival, 10);
+        let other: Place = "1:1:1".parse().unwrap();
+        let split = |world: &mut World| {
+            world
+                .houses
+                .realms
+                .get_mut(&PlayerId(1))
+                .unwrap()
+                .seceded
+                .insert(other, Some(HouseId::Nekh));
+        };
+        let reunite = |world: &mut World, reunion| {
+            world.apply(
+                &settings,
+                GameMs(0),
+                &Command::Houses(HouseCommand::Reunite {
+                    player: PlayerId(1),
+                    reunion,
+                }),
+            )
+        };
+        assert!(reunite(&mut world, Reunion::Voice).is_err(), "nothing split yet");
+        split(&mut world);
+        reunite(&mut world, Reunion::Contract).unwrap();
+        assert_eq!(relation(&world, HouseId::Nekh).stance, Stance::Ally);
+        split(&mut world);
+        assert!(reunite(&mut world, Reunion::Contract).is_err(), "no claimant left");
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        world
+            .universe
+            .planets
+            .get_mut(&capital)
+            .unwrap()
+            .stock
+            .insert(Good::Adamant, settings.value(Param::HousesForceAdamant, GameMs(0)));
+        reunite(&mut world, Reunion::Force).unwrap();
+        assert!(world.houses.realms[&PlayerId(1)].seceded.is_empty());
+        split(&mut world);
+        assert!(reunite(&mut world, Reunion::Force).is_err(), "the Adamant is spent");
+    }
+
+    #[test]
+    fn a_regency_ends_and_a_council_choice_crowns_the_nephew() {
+        let (mut world, settings) = founded();
+        houses(
+            &mut world,
+            &settings,
+            HOUR,
+            HouseCommand::NameHeir {
+                player: PlayerId(1),
+                candidate: Candidate::Council,
+            },
+        );
+        let refused = world.apply(
+            &settings,
+            GameMs(HOUR),
+            &Command::Houses(HouseCommand::NameHeir {
+                player: PlayerId(1),
+                candidate: Candidate::Council,
+            }),
+        );
+        assert!(refused.is_err());
+        let dies = world.houses.realms[&PlayerId(1)].death(&settings);
+        settle(&mut world, &settings, dies);
+        let realm = &world.houses.realms[&PlayerId(1)];
+        assert!(realm.ruler.name.starts_with("Corvin"), "{}", realm.ruler.name);
+        world.houses.realms.get_mut(&PlayerId(1)).unwrap().regency_until = Some(GameMs(dies.0 + HOUR));
+        let events = settle(&mut world, &settings, GameMs(dies.0 + HOUR));
+        assert!(
+            events
+                .iter()
+                .any(|(_, kind)| matches!(kind, EventKind::Houses(HouseEvent::RegencyEnded { .. })))
+        );
+        assert_eq!(Stance::Ally.plea().0, "bittet");
+        assert_eq!(Stance::Neutral.label(), "neutral");
+        for house in HouseId::ALL {
+            assert!(!house.leader().is_empty() && !house.description().is_empty());
+        }
+        for candidate in Candidate::ALL {
+            assert!(!candidate.gain().is_empty() && !candidate.price().is_empty());
+        }
+    }
 }

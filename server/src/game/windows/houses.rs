@@ -889,4 +889,206 @@ mod tests {
             .is_none()
         );
     }
+
+    fn relation_of(stance: Stance, greeted: bool) -> Relation {
+        Relation {
+            appeared: GameMs(0),
+            greeted,
+            stance,
+            standing: 30,
+            claim: None,
+            plea: None,
+            last_plea: GameMs(0),
+            last_tribute: GameMs(0),
+            council_seat: true,
+            levied: false,
+        }
+    }
+
+    fn with_houses(round: &mut Round) {
+        let nox = *round
+            .world
+            .universe
+            .planets
+            .keys()
+            .find(|place| round.world.universe.planets[place].owner.is_none())
+            .unwrap();
+        round.world.universe.grant(nox, Some(PlayerId(1)));
+        let realm = round.world.houses.realms.get_mut(&PlayerId(1)).unwrap();
+        realm.houses.insert(HouseId::Veyr, relation_of(Stance::Rival, false));
+        realm.houses.insert(HouseId::Thal, relation_of(Stance::Neutral, true));
+        realm.houses.insert(HouseId::Askar, relation_of(Stance::Vassal, true));
+        let mut nekh = relation_of(Stance::Rival, true);
+        nekh.standing = 10;
+        nekh.claim = Some(nox);
+        nekh.plea = Some(Plea {
+            asked: GameMs(0),
+            deadline: GameMs(3_600_000),
+            stance: Stance::Rival,
+        });
+        realm.houses.insert(HouseId::Nekh, nekh);
+    }
+
+    #[test]
+    fn every_house_window_names_its_options_and_effects() {
+        let mut round = round_with_realm();
+        with_houses(&mut round);
+        let unmet = text(&round, "politik:haus:veyr");
+        assert!(unmet.contains("Ein fremdes Haus"), "{unmet}");
+        assert!(unmet.contains("Vor dem Tor stehen lassen"), "{unmet}");
+        let rival = text(&round, "politik:haus:nekh");
+        assert!(rival.contains("Anspruch auf"), "{rival}");
+        assert!(rival.contains("fordert"), "{rival}");
+        for deal in [
+            "Das Lehen anbieten",
+            "Eine Ehe vorschlagen",
+            "Tribut fordern",
+            "ihr Anspruch erlischt",
+        ] {
+            assert!(rival.contains(deal), "{deal}: {rival}");
+        }
+        let vassal = text(&round, "politik:haus:askar");
+        for deal in [
+            "Einen Sitz im Rat geben",
+            "Die Abgabe erhöhen",
+            "Aus dem Eid entlassen",
+            "WAS DAS HAUS WIEGT",
+            "Sitzt in deinem Rat",
+        ] {
+            assert!(vassal.contains(deal), "{deal}: {vassal}");
+        }
+        let neutral = text(&round, "politik:haus:thal");
+        assert!(neutral.contains("Einen Handelspakt schließen"), "{neutral}");
+        let list = text(&round, HOUSES);
+        assert!(list.contains("Ein fremdes Haus schickt Gesandte"), "{list}");
+        assert!(list.contains("Gesandte warten"), "{list}");
+        let found = notices(&round, PlayerId(1));
+        let titles: Vec<&str> = found.iter().map(|notice| notice.title.as_str()).collect();
+        assert!(titles.contains(&"Ein fremdes Haus schickt Gesandte"), "{titles:?}");
+        assert!(titles.contains(&"Dynastie Nekh-Amun fordert etwas"), "{titles:?}");
+        assert!(titles.contains(&"Erbstreit droht"), "{titles:?}");
+    }
+
+    #[test]
+    fn the_dispute_shows_the_danger_and_after_a_split_the_ways_back() {
+        let mut round = round_with_realm();
+        with_houses(&mut round);
+        let warned = text(&round, DISPUTE);
+        assert!(warned.contains("Erbstreit droht."), "{warned}");
+        assert!(warned.contains("Die Thronfolge regeln"), "{warned}");
+        assert!(warned.contains("Mit Dynastie Nekh-Amun reden"), "{warned}");
+        assert!(warned.contains("Was du verlierst"), "{warned}");
+        let lost = round.world.houses.realms[&PlayerId(1)].houses[&HouseId::Nekh]
+            .claim
+            .unwrap();
+        round
+            .world
+            .houses
+            .realms
+            .get_mut(&PlayerId(1))
+            .unwrap()
+            .seceded
+            .insert(lost, Some(HouseId::Nekh));
+        let split = text(&round, DISPUTE);
+        assert!(split.contains("Das Reich ist gespalten"), "{split}");
+        assert!(split.contains("folgt Dynastie Nekh-Amun"), "{split}");
+        assert!(split.contains("Erbvertrag schließen"), "{split}");
+        assert!(notices(&round, PlayerId(1)).iter().any(|notice| notice.urgent));
+        let throne = text(&round, THRONE);
+        assert!(
+            throne.contains("Ein Testament übergeht Glutsippe Askar und Dynastie Nekh-Amun"),
+            "{throne}"
+        );
+    }
+
+    #[test]
+    fn every_action_becomes_its_command() {
+        let round = round_with_realm();
+        let viewer = Viewer {
+            round: &round,
+            seat: PlayerId(1),
+        };
+        let press = |name, argument| {
+            action(
+                viewer,
+                Action {
+                    window: DISPUTE,
+                    name,
+                    argument,
+                },
+            )
+        };
+        assert!(matches!(
+            press(DEAL, "askar:sitz"),
+            Some(Ok(Command::Houses(HouseCommand::Deal { deal: Deal::Seat, .. })))
+        ));
+        assert!(matches!(
+            press(ANSWER, "askar:nein"),
+            Some(Ok(Command::Houses(HouseCommand::Answer { agree: false, .. })))
+        ));
+        assert!(matches!(
+            press(REUNITE, "vertrag"),
+            Some(Ok(Command::Houses(HouseCommand::Reunite { .. })))
+        ));
+        assert!(matches!(press(DEAL, "askar"), Some(Err(_))));
+        assert!(matches!(press(NAME_HEIR, "kaiser"), Some(Err(_))));
+        assert!(press("anderes", "").is_none());
+    }
+
+    #[test]
+    fn every_event_reads_as_a_sentence() {
+        use houses::HouseEvent;
+        let round = round_with_realm();
+        let player = PlayerId(1);
+        let house = HouseId::Askar;
+        let events = [
+            HouseEvent::Appeared { player, house },
+            HouseEvent::Dealt {
+                player,
+                house,
+                deal: Deal::Fief,
+                accepted: false,
+                standing: 3,
+                stance: Stance::Rival,
+            },
+            HouseEvent::Pleaded {
+                player,
+                house,
+                deadline: GameMs(1),
+            },
+            HouseEvent::Answered {
+                player,
+                house,
+                agree: true,
+            },
+            HouseEvent::Lapsed { player, house },
+            HouseEvent::Tribute {
+                player,
+                house,
+                adamant: 9000,
+            },
+            HouseEvent::HeirNamed {
+                player,
+                candidate: Candidate::Nephew,
+            },
+            HouseEvent::Succeeded {
+                player,
+                ruler: "A".to_owned(),
+                successor: "B".to_owned(),
+                danger: 60,
+                seceded: vec!["1:2:3".parse().unwrap()],
+                regency_until: None,
+            },
+            HouseEvent::RegencyEnded { player },
+            HouseEvent::Reunited {
+                player,
+                reunion: Reunion::Voice,
+                worlds: Vec::new(),
+            },
+        ];
+        for event in &events {
+            let (kind, sentence) = describe(&round, event);
+            assert!(!kind.is_empty() && sentence.contains("Lea"), "{sentence}");
+        }
+    }
 }
