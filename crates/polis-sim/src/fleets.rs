@@ -74,6 +74,8 @@ mod tests {
     use polis_core::fleets::FleetEvent;
     use polis_core::{EventKind, Good};
 
+    use std::collections::BTreeMap;
+
     use super::*;
 
     fn two() -> (World, Settings) {
@@ -169,5 +171,80 @@ mod tests {
         let mut random = Rng::new(2);
         let command = decide(&world, &settings, GameMs(1_000_000), PlayerId(1), &mut random).unwrap();
         assert!(matches!(command, Command::Fleet(FleetCommand::OrderShips { .. })));
+    }
+
+    fn idle_fleet(world: &mut World, owner: PlayerId, ships: BTreeMap<Model, i64>) -> u32 {
+        let place = world.players[&owner].capital.unwrap();
+        world.navy.add_fleet(polis_core::fleets::Fleet {
+            owner,
+            name: "Probe".to_owned(),
+            home: place,
+            place,
+            ships,
+            stance: polis_core::fleets::Stance::Hold,
+            focus: polis_core::fleets::battle::Focus::Small,
+            commander: None,
+            task: Task::Idle,
+        })
+    }
+
+    fn flying(world: &mut World, owner: PlayerId, target: polis_core::Place, mission: Mission) {
+        let id = idle_fleet(world, owner, BTreeMap::from([(Model::Standard(Hull::Interceptor), 1)]));
+        world.navy.fleets.get_mut(&id).unwrap().task = Task::Flight(polis_core::fleets::Flight {
+            target,
+            mission,
+            depart: GameMs(0),
+            arrive: GameMs(1_000_000),
+            loot: BTreeMap::new(),
+        });
+    }
+
+    fn orders_ships(command: Option<&Command>) -> bool {
+        matches!(command, Some(Command::Fleet(FleetCommand::OrderShips { .. })))
+    }
+
+    #[test]
+    fn only_an_enemy_assault_raises_the_ring() {
+        let (mut world, settings) = two();
+        let own = world.players[&PlayerId(1)].capital.unwrap();
+        flying(&mut world, PlayerId(1), own, Mission::Assault);
+        flying(&mut world, PlayerId(2), own, Mission::Station);
+        let mut random = Rng::new(3);
+        let command = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
+        assert!(orders_ships(command.as_ref()), "{command:?}");
+    }
+
+    #[test]
+    fn an_empty_fleet_is_passed_over() {
+        let (mut world, settings) = two();
+        idle_fleet(&mut world, PlayerId(1), BTreeMap::new());
+        let armed = idle_fleet(
+            &mut world,
+            PlayerId(1),
+            BTreeMap::from([(Model::Standard(Hull::Interceptor), 5)]),
+        );
+        let mut random = Rng::new(5);
+        let command = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
+        assert!(
+            matches!(command, Some(Command::Fleet(FleetCommand::Launch { fleet, .. })) if fleet == armed),
+            "{command:?}"
+        );
+    }
+
+    #[test]
+    fn an_unarmed_fleet_does_not_attack() {
+        let (mut world, settings) = two();
+        let design = world.navy.add_design(polis_core::fleets::design::Design {
+            owner: PlayerId(1),
+            name: "Hülle".to_owned(),
+            hull: Hull::Frigate,
+            parts: polis_core::fleets::design::Parts::new(),
+            ordered: None,
+            ready: Some(GameMs(0)),
+        });
+        idle_fleet(&mut world, PlayerId(1), BTreeMap::from([(Model::Custom(design), 5)]));
+        let mut random = Rng::new(4);
+        let command = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
+        assert!(orders_ships(command.as_ref()), "{command:?}");
     }
 }

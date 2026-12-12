@@ -182,9 +182,19 @@ mod tests {
     fn codes_and_texts() {
         for focus in Focus::ALL {
             assert_eq!(Focus::from_code(focus.code()), Some(*focus));
-            assert_ne!(focus.label(), "");
-            assert_ne!(focus.meaning(), "");
         }
+        let texts: Vec<(&str, &str)> = Focus::ALL
+            .iter()
+            .map(|focus| (focus.label(), focus.meaning()))
+            .collect();
+        assert_eq!(
+            texts,
+            [
+                ("Jäger zuerst", "nimmt dem Gegner die Abfangjäger"),
+                ("Große zuerst", "Feuer auf die Großkampfschiffe"),
+                ("Türme zuerst", "bricht den Verteidigungsring"),
+            ]
+        );
         assert_eq!(Focus::from_code("x"), None);
         assert_eq!(Focus::Towers.class(), Class::Tower);
         assert_eq!(Focus::Large.class(), Class::Large);
@@ -261,5 +271,31 @@ mod tests {
         let mut wear = BTreeMap::new();
         let mut targets = [group("a", Class::Small, 3, 0, 0)];
         assert_eq!(fire(2, Focus::Small, 0, &mut targets, &mut wear)["a"], 2);
+    }
+
+    #[test]
+    fn the_bonus_needs_a_living_favoured_group() {
+        let mut wear = BTreeMap::new();
+        let mut targets = [group("s", Class::Small, 0, 0, 10), group("l", Class::Large, 10, 0, 10)];
+        let losses = fire(30, Focus::Small, 1000, &mut targets, &mut wear);
+        assert_eq!(losses, BTreeMap::from([("l".to_owned(), 3)]), "no bonus: 30 damage");
+    }
+
+    #[test]
+    fn a_wiped_group_hands_on_its_rest_and_keeps_no_wear() {
+        let mut wear = BTreeMap::new();
+        let mut targets = [group("a", Class::Small, 2, 0, 10), group("b", Class::Small, 5, 0, 10)];
+        let losses = fire(45, Focus::Small, 0, &mut targets, &mut wear);
+        assert_eq!(losses, BTreeMap::from([("a".to_owned(), 2), ("b".to_owned(), 2)]));
+        assert_eq!(wear, BTreeMap::from([("b".to_owned(), 5)]));
+    }
+
+    #[test]
+    fn a_scratch_is_no_loss() {
+        let mut wear = BTreeMap::new();
+        let mut targets = [group("a", Class::Small, 2, 0, 10)];
+        let losses = fire(5, Focus::Small, 0, &mut targets, &mut wear);
+        assert_eq!(losses.len(), 0);
+        assert_eq!(wear, BTreeMap::from([("a".to_owned(), 5)]));
     }
 }

@@ -585,4 +585,22 @@ mod tests {
         assert!(!design.buildable(GameMs(9)));
         assert!(design.buildable(GameMs(10)));
     }
+
+    #[test]
+    fn parts_have_german_names() {
+        let names: Vec<&str> = Part::ALL.iter().map(|part| part.label()).collect();
+        assert_eq!(
+            names,
+            [
+                "Blaster",
+                "Lichtlanze",
+                "Raketenwerfer",
+                "Flak",
+                "Schildgenerator",
+                "Panzerplatte",
+                "Triebwerk",
+                "Flügel"
+            ]
+        );
+    }
 }

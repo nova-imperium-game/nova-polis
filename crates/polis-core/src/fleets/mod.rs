@@ -3151,4 +3151,171 @@ mod tests {
             )
         );
     }
+
+    #[test]
+    fn supply_prefers_the_world_the_fleet_stands_at() {
+        let (mut world, settings, lea, _) = line();
+        let planet = world.universe.planets[&lea].clone();
+        let beside = Place {
+            position: lea.position + 50,
+            ..lea
+        };
+        world.universe.planets.insert(beside, planet);
+        let id = station(&mut world, LEA, beside, Hull::Frigate, 1);
+        let fleet = world.navy.fleets[&id].clone();
+        assert_eq!(
+            world.navy.supplied(&fleet, &world.universe, rules(&settings, 0)),
+            Some(beside)
+        );
+    }
+
+    #[test]
+    fn a_wiped_model_leaves_the_fleet() {
+        let (mut world, _, lea, _) = line();
+        let id = station(&mut world, LEA, lea, Hull::Frigate, 3);
+        world
+            .navy
+            .fleets
+            .get_mut(&id)
+            .unwrap()
+            .ships
+            .insert(Model::Standard(Hull::Interceptor), 5);
+        let group = |model: &str, count| Group {
+            key: format!("{id}:{model}"),
+            class: Class::Small,
+            count,
+            attack: 1,
+            shield: 0,
+            structure: 1,
+        };
+        let before = [(id, group("aj", 5)), (id, group("fr", 3))];
+        world.navy.apply_losses(&before, &[group("aj", 0), group("fr", 2)]);
+        assert_eq!(
+            world.navy.fleets[&id].ships,
+            BTreeMap::from([(Model::Standard(Hull::Frigate), 2)])
+        );
+    }
+
+    #[test]
+    fn only_attackers_of_this_battle_over_their_limit_retreat() {
+        let (mut world, settings, lea, tom) = line();
+        let mut place = |owner, ships, task| {
+            let id = station(&mut world, owner, lea, Hull::Frigate, ships);
+            world.navy.fleets.get_mut(&id).unwrap().task = task;
+            id
+        };
+        let light = place(LEA, 8, Task::Battle(7));
+        let defender = place(TOM, 2, Task::Battle(7));
+        let elsewhere = place(LEA, 2, Task::Idle);
+        let beaten = place(LEA, 4, Task::Battle(7));
+        let fight = Battle {
+            place: tom,
+            attacker: LEA,
+            defender: Some(TOM),
+            begun: GameMs(0),
+            round: 1,
+            next: GameMs(0),
+            start: [light, defender, elsewhere, beaten]
+                .into_iter()
+                .map(|fleet| (fleet, 10))
+                .collect(),
+            lances: 0,
+            wear: BTreeMap::new(),
+            lost: Losses::default(),
+        };
+        world.navy.retreat(7, &fight, rules(&settings, 0), &world.universe);
+        let tasks: Vec<bool> = [light, defender, elsewhere, beaten]
+            .iter()
+            .map(|fleet| matches!(world.navy.fleets[fleet].task, Task::Flight(_)))
+            .collect();
+        assert_eq!(tasks, [false, false, false, true]);
+    }
+
+    #[test]
+    fn no_stock_no_loot() {
+        let (mut world, settings, lea, tom) = line();
+        let id = station(&mut world, LEA, lea, Hull::Frigate, 10);
+        world
+            .universe
+            .planets
+            .get_mut(&tom)
+            .unwrap()
+            .stock
+            .insert(Good::Promethium, 0);
+        let arrive = attack(&mut world, &settings, id, tom);
+        world.advance(&settings, arrive);
+        let report = &world.navy.reports[&LEA][0];
+        assert!(!report.loot.contains_key(&Good::Promethium));
+        assert_eq!(stock(&world, tom, Good::Promethium), 0);
+    }
+
+    #[test]
+    fn the_report_counts_the_lost_lances() {
+        let (mut world, settings, lea, tom) = line();
+        world.navy.rings.insert(
+            tom,
+            Ring {
+                level: 2,
+                lost: 0,
+                raising: None,
+            },
+        );
+        let id = station(&mut world, LEA, lea, Hull::Frigate, 10);
+        let arrive = attack(&mut world, &settings, id, tom);
+        world.advance(&settings, GameMs(arrive.0 + 100_000_000));
+        let report = &world.navy.reports[&LEA][0];
+        assert_eq!((report.outcome, report.lances_lost), (Outcome::Undecided, 4));
+    }
+
+    #[test]
+    fn hulls_at_add_up_the_defenders() {
+        let (mut world, _, lea, _) = line();
+        station(&mut world, LEA, lea, Hull::Frigate, 3);
+        station(&mut world, LEA, lea, Hull::Frigate, 4);
+        station(&mut world, LEA, lea, Hull::Hunter, 2);
+        assert_eq!(
+            world.navy.hulls_at(lea, LEA),
+            BTreeMap::from([(Hull::Frigate, 7), (Hull::Hunter, 2)])
+        );
+    }
+
+    #[test]
+    fn the_forecast_holds_on_below_the_retreat_limit() {
+        let (mut world, settings, lea, _) = line();
+        let id = station(&mut world, LEA, lea, Hull::Frigate, 10);
+        let seen = Sighting {
+            seen: GameMs(0),
+            lances: 12,
+            ships: BTreeMap::new(),
+            attack: 0,
+        };
+        assert_eq!(
+            world.navy.forecast(&world.navy.fleets[&id], &seen, rules(&settings, 0)),
+            Forecast {
+                outcome: Outcome::Undecided,
+                rounds: 6,
+                lost: 3
+            }
+        );
+    }
+
+    #[test]
+    fn distance_counts_both_axes() {
+        let (mut world, _, lea, tom) = line();
+        world
+            .universe
+            .systems
+            .insert(lea.system_ref(), StarSystem { east: 0, south: 100 });
+        world
+            .universe
+            .systems
+            .insert(tom.system_ref(), StarSystem { east: 0, south: 400 });
+        assert_eq!(distance(&world.universe, lea, tom), 300);
+    }
+
+    #[test]
+    fn a_fleet_command_belongs_to_the_fleets() {
+        let command = Command::Fleet(FleetCommand::Recall { player: LEA, fleet: 1 });
+        assert_eq!(command.system(), Some(crate::System::Fleets));
+    }
 }
