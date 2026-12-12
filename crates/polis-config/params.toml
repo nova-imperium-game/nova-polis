@@ -820,3 +820,301 @@ min = 1
 max = 50
 default = 4
 live = true
+
+
+[politics.week_ms]
+label = "Eine Woche der Politik (ms Spielzeit)"
+system = "politics"
+unit = "ms"
+min = 1000
+max = 31536000000
+default = 86400000
+live = true
+
+[politics.base_mood]
+label = "Grundstimmung einer Welt"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 72
+live = true
+
+[politics.mood_max]
+label = "Höchste Stimmung"
+system = "politics"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[politics.seat_bonus]
+label = "Stimmung auf der Welt mit dem Herrschersitz"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 8
+live = true
+
+[politics.memory_fade_weeks]
+label = "Eine Erinnerung verblasst nach (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 12
+live = true
+
+[politics.fit_people_people]
+label = "Stimmung: Welt unter Volksherrschaft, Herrschersitz unter Volksherrschaft"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 8
+live = true
+
+[politics.fit_people_estates]
+label = "Stimmung: Welt unter Volksherrschaft, Herrschersitz unter Ständerat"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 3
+live = true
+
+[politics.fit_people_governor]
+label = "Stimmung: Welt unter Volksherrschaft, Herrschersitz unter Statthalter"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -3
+live = true
+
+[politics.fit_people_tyranny]
+label = "Stimmung: Welt unter Volksherrschaft, Herrschersitz unter Tyrannei"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -10
+live = true
+
+[politics.fit_estates_people]
+label = "Stimmung: Welt unter Ständerat, Herrschersitz unter Volksherrschaft"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 2
+live = true
+
+[politics.fit_estates_estates]
+label = "Stimmung: Welt unter Ständerat, Herrschersitz unter Ständerat"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 6
+live = true
+
+[politics.fit_estates_governor]
+label = "Stimmung: Welt unter Ständerat, Herrschersitz unter Statthalter"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_estates_tyranny]
+label = "Stimmung: Welt unter Ständerat, Herrschersitz unter Tyrannei"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -8
+live = true
+
+[politics.fit_governor_people]
+label = "Stimmung: Welt unter Statthalter, Herrschersitz unter Volksherrschaft"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_governor_estates]
+label = "Stimmung: Welt unter Statthalter, Herrschersitz unter Ständerat"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_governor_governor]
+label = "Stimmung: Welt unter Statthalter, Herrschersitz unter Statthalter"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 3
+live = true
+
+[politics.fit_governor_tyranny]
+label = "Stimmung: Welt unter Statthalter, Herrschersitz unter Tyrannei"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_tyranny_people]
+label = "Stimmung: Welt unter Tyrannei, Herrschersitz unter Volksherrschaft"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -3
+live = true
+
+[politics.fit_tyranny_estates]
+label = "Stimmung: Welt unter Tyrannei, Herrschersitz unter Ständerat"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_tyranny_governor]
+label = "Stimmung: Welt unter Tyrannei, Herrschersitz unter Statthalter"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_tyranny_tyranny]
+label = "Stimmung: Welt unter Tyrannei, Herrschersitz unter Tyrannei"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 5
+live = true
+
+[politics.trait_loyal]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „treu“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 500
+live = true
+
+[politics.trait_fearful]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „furchtsam“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 500
+live = true
+
+[politics.trait_pragmatic]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „pragmatisch“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 750
+live = true
+
+[politics.trait_pious]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „fromm“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 750
+live = true
+
+[politics.trait_mercantile]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „kaufmännisch“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 750
+live = true
+
+[politics.trait_thorough]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „gründlich“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1250
+live = true
+
+[politics.trait_proud]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „stolz“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1250
+live = true
+
+[politics.trait_vain]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „eitel“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1250
+live = true
+
+[politics.trait_defiant]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „trotzig“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1250
+live = true
+
+[politics.trait_envious]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „neidisch“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1250
+live = true
+
+[politics.trait_ambitious]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „ehrgeizig“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1500
+live = true
+
+[politics.trait_freedom_loving]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „freiheitsliebend“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1500
+live = true

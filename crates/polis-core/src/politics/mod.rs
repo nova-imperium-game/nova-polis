@@ -1,0 +1,481 @@
+//! Politics: the mood of every world, the form of rule it lives under, its
+//! traits and its memories, and the seat of the ruler (okf/features/politics.md).
+//!
+//! The mood of a world is a sum of visible reasons, as in the study (§4, §26):
+//! a base value, the bonus of the seat of the ruler (§85), the fit of its form
+//! of rule to the form of the seat world (§87), and every memory of what was
+//! done to it, weighed by its traits and fading with time. Other systems read
+//! the mood with [`mood`] and add to it only with [`remember`], never by
+//! setting it.
+
+use std::collections::BTreeMap;
+
+use polis_config::{GameMs, Param, Settings};
+
+use crate::universe::{PER_MILLE, Place};
+use crate::world::{PlayerId, World};
+
+/// The form of rule of a world (§3, §5).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Form {
+    /// „Volksherrschaft“: research and mood, war needs consent.
+    People,
+    /// „Ständerat“: trade, loyal advisors, slower orders.
+    Estates,
+    /// „Statthalter“: faster building, tribute stirs unrest.
+    #[default]
+    Governor,
+    /// „Tyrannei“: no unrest, armament, less research.
+    Tyranny,
+}
+
+impl Form {
+    /// Every form, in a fixed order.
+    pub const ALL: &[Form] = &[Form::People, Form::Estates, Form::Governor, Form::Tyranny];
+
+    /// The German name.
+    #[must_use]
+    pub fn label(self) -> &'static str {
+        match self {
+            Form::People => "Volksherrschaft",
+            Form::Estates => "Ständerat",
+            Form::Governor => "Statthalter",
+            Form::Tyranny => "Tyrannei",
+        }
+    }
+
+    /// The standing change of mood of a world under `self` while the seat
+    /// world is under `seat` (§87, answers of 2026-12-10).
+    #[must_use]
+    pub fn fitness(self, seat: Form) -> Param {
+        use Form::{Estates, Governor, People, Tyranny};
+        match (self, seat) {
+            (People, People) => Param::PoliticsFitPeoplePeople,
+            (People, Estates) => Param::PoliticsFitPeopleEstates,
+            (People, Governor) => Param::PoliticsFitPeopleGovernor,
+            (People, Tyranny) => Param::PoliticsFitPeopleTyranny,
+            (Estates, People) => Param::PoliticsFitEstatesPeople,
+            (Estates, Estates) => Param::PoliticsFitEstatesEstates,
+            (Estates, Governor) => Param::PoliticsFitEstatesGovernor,
+            (Estates, Tyranny) => Param::PoliticsFitEstatesTyranny,
+            (Governor, People) => Param::PoliticsFitGovernorPeople,
+            (Governor, Estates) => Param::PoliticsFitGovernorEstates,
+            (Governor, Governor) => Param::PoliticsFitGovernorGovernor,
+            (Governor, Tyranny) => Param::PoliticsFitGovernorTyranny,
+            (Tyranny, People) => Param::PoliticsFitTyrannyPeople,
+            (Tyranny, Estates) => Param::PoliticsFitTyrannyEstates,
+            (Tyranny, Governor) => Param::PoliticsFitTyrannyGovernor,
+            (Tyranny, Tyranny) => Param::PoliticsFitTyrannyTyranny,
+        }
+    }
+}
+
+/// A trait of a world or a person (§4, §87). It weighs every memory.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Trait {
+    /// „treu“
+    Loyal,
+    /// „furchtsam“
+    Fearful,
+    /// „pragmatisch“
+    Pragmatic,
+    /// „fromm“
+    Pious,
+    /// „kaufmännisch“
+    Mercantile,
+    /// „gründlich“
+    Thorough,
+    /// „stolz“
+    Proud,
+    /// „eitel“
+    Vain,
+    /// „trotzig“
+    Defiant,
+    /// „neidisch“
+    Envious,
+    /// „ehrgeizig“
+    Ambitious,
+    /// „freiheitsliebend“
+    FreedomLoving,
+}
+
+impl Trait {
+    /// Every trait, in a fixed order.
+    pub const ALL: &[Trait] = &[
+        Trait::Loyal,
+        Trait::Fearful,
+        Trait::Pragmatic,
+        Trait::Pious,
+        Trait::Mercantile,
+        Trait::Thorough,
+        Trait::Proud,
+        Trait::Vain,
+        Trait::Defiant,
+        Trait::Envious,
+        Trait::Ambitious,
+        Trait::FreedomLoving,
+    ];
+
+    /// The German name.
+    #[must_use]
+    pub fn label(self) -> &'static str {
+        match self {
+            Trait::Loyal => "treu",
+            Trait::Fearful => "furchtsam",
+            Trait::Pragmatic => "pragmatisch",
+            Trait::Pious => "fromm",
+            Trait::Mercantile => "kaufmännisch",
+            Trait::Thorough => "gründlich",
+            Trait::Proud => "stolz",
+            Trait::Vain => "eitel",
+            Trait::Defiant => "trotzig",
+            Trait::Envious => "neidisch",
+            Trait::Ambitious => "ehrgeizig",
+            Trait::FreedomLoving => "freiheitsliebend",
+        }
+    }
+
+    /// The weight of a memory with this trait, in ‰.
+    #[must_use]
+    pub fn weight(self) -> Param {
+        match self {
+            Trait::Loyal => Param::PoliticsTraitLoyal,
+            Trait::Fearful => Param::PoliticsTraitFearful,
+            Trait::Pragmatic => Param::PoliticsTraitPragmatic,
+            Trait::Pious => Param::PoliticsTraitPious,
+            Trait::Mercantile => Param::PoliticsTraitMercantile,
+            Trait::Thorough => Param::PoliticsTraitThorough,
+            Trait::Proud => Param::PoliticsTraitProud,
+            Trait::Vain => Param::PoliticsTraitVain,
+            Trait::Defiant => Param::PoliticsTraitDefiant,
+            Trait::Envious => Param::PoliticsTraitEnvious,
+            Trait::Ambitious => Param::PoliticsTraitAmbitious,
+            Trait::FreedomLoving => Param::PoliticsTraitFreedomLoving,
+        }
+    }
+}
+
+/// Why a world remembers something. Every system that moves the mood names
+/// its cause here, so the chronicle can say who did what.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Cause {
+    /// A law was enacted or repealed.
+    Law,
+    /// The seat of the ruler moved.
+    Seat,
+    /// The ruler heeded the people (houses, §76).
+    Heeded,
+    /// The system of the world is contested (influence, §83).
+    Contested,
+    /// Unrest was put down by force.
+    PutDown,
+    /// A demand was granted.
+    Granted,
+    /// A demand was refused or ignored.
+    Refused,
+    /// A feast was given.
+    Feast,
+    /// A tax gift, to this world or envied on another.
+    TaxGift,
+    /// A garrison was raised.
+    Garrison,
+    /// The sector of the world is overloaded.
+    Overload,
+    /// Something done elsewhere in the realm, heard of here.
+    Heard,
+}
+
+impl Cause {
+    /// The German name for the chronicle.
+    #[must_use]
+    pub fn label(self) -> &'static str {
+        match self {
+            Cause::Law => "Gesetz",
+            Cause::Seat => "Herrschersitz",
+            Cause::Heeded => "Auf die Bürger eingegangen",
+            Cause::Contested => "Umstrittenes System",
+            Cause::PutDown => "Niedergeschlagen",
+            Cause::Granted => "Forderung erfüllt",
+            Cause::Refused => "Forderung abgelehnt",
+            Cause::Feast => "Fest",
+            Cause::TaxGift => "Steuergeschenk",
+            Cause::Garrison => "Garnison",
+            Cause::Overload => "Überlasteter Sektor",
+            Cause::Heard => "Gehört aus dem Reich",
+        }
+    }
+}
+
+/// One memory of a world: what, how heavy, since when.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Memory {
+    /// Why.
+    pub cause: Cause,
+    /// The weight when it was fresh, before the traits.
+    pub weight: i64,
+    /// When it happened.
+    pub since: GameMs,
+}
+
+/// The politics of one world.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Polity {
+    /// The form of rule.
+    #[serde(default)]
+    pub form: Form,
+    /// The traits.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub traits: Vec<Trait>,
+    /// What it remembers, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub memories: Vec<Memory>,
+}
+
+/// The politics of one realm.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Realm {
+    /// The world with the seat of the ruler; the capital when not moved.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seat: Option<Place>,
+}
+
+/// The politics of the round.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Politics {
+    /// Each world with politics of its own; a world not listed lives under a
+    /// governor, without traits or memories.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub worlds: BTreeMap<Place, Polity>,
+    /// Each realm.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub realms: BTreeMap<PlayerId, Realm>,
+}
+
+/// One line of the sum that makes a mood.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Reason {
+    /// What, in German.
+    pub label: String,
+    /// How much it adds.
+    pub value: i64,
+}
+
+/// The seat of the ruler of `player`: moved, else the capital.
+#[must_use]
+pub fn seat(world: &World, player: PlayerId) -> Option<Place> {
+    world
+        .politics
+        .realms
+        .get(&player)
+        .and_then(|realm| realm.seat)
+        .or_else(|| world.players.get(&player).and_then(|seat| seat.capital))
+}
+
+/// The politics of the world at `place`, as it stands.
+#[must_use]
+pub fn polity(world: &World, place: Place) -> Polity {
+    world.politics.worlds.get(&place).cloned().unwrap_or_default()
+}
+
+/// The mood of the world at `place` at `moment`, 0 to `politics.mood_max`.
+#[must_use]
+pub fn mood(world: &World, settings: &Settings, moment: GameMs, place: Place) -> i64 {
+    let highest = settings.value(Param::PoliticsMoodMax, moment);
+    reasons(world, settings, moment, place)
+        .iter()
+        .map(|reason| reason.value)
+        .sum::<i64>()
+        .clamp(0, highest)
+}
+
+/// Every reason of the mood at `place`: the base, the seat, the fit of the
+/// form and each memory that has not faded.
+#[must_use]
+pub fn reasons(world: &World, settings: &Settings, moment: GameMs, place: Place) -> Vec<Reason> {
+    let value = |param| settings.value(param, moment);
+    let polity = polity(world, place);
+    let mut lines = vec![Reason {
+        label: "Grundstimmung".to_owned(),
+        value: value(Param::PoliticsBaseMood),
+    }];
+    let owner = world.universe.planets.get(&place).and_then(|planet| planet.owner);
+    let seat_place = owner.and_then(|player| seat(world, player));
+    if seat_place == Some(place) {
+        lines.push(Reason {
+            label: "Herrschersitz".to_owned(),
+            value: value(Param::PoliticsSeatBonus),
+        });
+    } else if let Some(seat_place) = seat_place {
+        let seat_form = polity_form(world, seat_place);
+        lines.push(Reason {
+            label: format!("{} unter {}", polity.form.label(), seat_form.label()),
+            value: value(polity.form.fitness(seat_form)),
+        });
+    }
+    for memory in &polity.memories {
+        let current = weight_now(settings, moment, &polity.traits, memory);
+        if current != 0 {
+            lines.push(Reason {
+                label: memory.cause.label().to_owned(),
+                value: current,
+            });
+        }
+    }
+    lines
+}
+
+fn polity_form(world: &World, place: Place) -> Form {
+    world
+        .politics
+        .worlds
+        .get(&place)
+        .map_or_else(Form::default, |polity| polity.form)
+}
+
+/// The product of the weights of `traits`, in ‰.
+#[must_use]
+pub fn trait_factor(settings: &Settings, moment: GameMs, traits: &[Trait]) -> i64 {
+    traits.iter().fold(PER_MILLE, |factor, item| {
+        factor.saturating_mul(settings.value(item.weight(), moment)) / PER_MILLE
+    })
+}
+
+/// What `memory` weighs at `moment` for a holder with `traits`: its weight
+/// times the traits, shrinking evenly to nothing over the fading time.
+#[must_use]
+pub fn weight_now(settings: &Settings, moment: GameMs, traits: &[Trait], memory: &Memory) -> i64 {
+    let fade = settings
+        .value(Param::PoliticsMemoryFadeWeeks, moment)
+        .saturating_mul(settings.value(Param::PoliticsWeekMs, moment))
+        .max(1);
+    let elapsed = (moment.0 - memory.since.0).max(0);
+    if elapsed >= fade {
+        return 0;
+    }
+    let weighed =
+        i128::from(memory.weight) * i128::from(trait_factor(settings, moment, traits)) / i128::from(PER_MILLE);
+    let left = weighed * i128::from(fade - elapsed) / i128::from(fade);
+    i64::try_from(left).unwrap_or(0)
+}
+
+/// Adds a memory to the world at `place`: the only way another system moves
+/// a mood. Memories that have faded are dropped on the way.
+pub fn remember(world: &mut World, settings: &Settings, place: Place, cause: Cause, weight: i64, moment: GameMs) {
+    let polity = world.politics.worlds.entry(place).or_default();
+    let traits = polity.traits.clone();
+    polity
+        .memories
+        .retain(|memory| weight_now(settings, moment, &traits, memory) != 0);
+    polity.memories.push(Memory {
+        cause,
+        weight,
+        since: moment,
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::world::Command;
+
+    fn realm() -> (World, Settings, Place) {
+        let mut world = World::default();
+        let settings = Settings::defaults();
+        world
+            .apply(&settings, GameMs(0), &Command::Join { name: "Lea".to_owned() })
+            .unwrap();
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        (world, settings, capital)
+    }
+
+    fn other_world(world: &mut World, capital: Place) -> Place {
+        let place = *world
+            .universe
+            .planets
+            .iter()
+            .find(|(place, planet)| planet.owner.is_none() && **place != capital)
+            .unwrap()
+            .0;
+        world.universe.grant(place, Some(PlayerId(1)));
+        place
+    }
+
+    #[test]
+    fn the_seat_world_has_the_bonus_and_moves_with_it() {
+        let (mut world, settings, capital) = realm();
+        let nox = other_world(&mut world, capital);
+        assert_eq!(seat(&world, PlayerId(1)), Some(capital));
+        assert_eq!(mood(&world, &settings, GameMs(0), capital), 72 + 8);
+        assert_eq!(
+            mood(&world, &settings, GameMs(0), nox),
+            72 + 3,
+            "governor under governor"
+        );
+        world.politics.realms.entry(PlayerId(1)).or_default().seat = Some(nox);
+        assert_eq!(mood(&world, &settings, GameMs(0), nox), 80);
+        assert_eq!(mood(&world, &settings, GameMs(0), capital), 75);
+    }
+
+    #[test]
+    fn the_form_fits_the_form_of_the_seat() {
+        let (mut world, settings, capital) = realm();
+        let nox = other_world(&mut world, capital);
+        world.politics.worlds.entry(nox).or_default().form = Form::People;
+        world.politics.worlds.entry(capital).or_default().form = Form::Tyranny;
+        assert_eq!(
+            mood(&world, &settings, GameMs(0), nox),
+            72 - 10,
+            "democracies hate tyranny"
+        );
+        world.politics.worlds.entry(capital).or_default().form = Form::People;
+        assert_eq!(mood(&world, &settings, GameMs(0), nox), 72 + 8, "and love democracy");
+        let lines = reasons(&world, &settings, GameMs(0), nox);
+        assert_eq!(lines[1].label, "Volksherrschaft unter Volksherrschaft");
+    }
+
+    #[test]
+    fn a_memory_is_weighed_by_traits_and_fades() {
+        let (mut world, settings, capital) = realm();
+        let week = settings.value(Param::PoliticsWeekMs, GameMs(0));
+        remember(&mut world, &settings, capital, Cause::PutDown, -20, GameMs(0));
+        assert_eq!(mood(&world, &settings, GameMs(0), capital), 60);
+        assert_eq!(mood(&world, &settings, GameMs(6 * week), capital), 70, "half faded");
+        assert_eq!(mood(&world, &settings, GameMs(12 * week), capital), 80, "gone");
+        world.politics.worlds.get_mut(&capital).unwrap().traits = vec![Trait::FreedomLoving, Trait::Loyal];
+        assert_eq!(mood(&world, &settings, GameMs(0), capital), 80 - 15, "1.5 × 0.5 of 20");
+        remember(&mut world, &settings, capital, Cause::Feast, 5, GameMs(13 * week));
+        assert_eq!(
+            world.politics.worlds[&capital].memories.len(),
+            1,
+            "the faded one is dropped"
+        );
+    }
+
+    #[test]
+    fn the_mood_stays_in_its_range() {
+        let (mut world, settings, capital) = realm();
+        remember(&mut world, &settings, capital, Cause::Granted, 500, GameMs(0));
+        assert_eq!(mood(&world, &settings, GameMs(0), capital), 100);
+        remember(&mut world, &settings, capital, Cause::Refused, -900, GameMs(0));
+        assert_eq!(mood(&world, &settings, GameMs(0), capital), 0);
+    }
+
+    #[test]
+    fn every_param_of_the_tables_is_distinct() {
+        let mut fits: Vec<Param> = Form::ALL
+            .iter()
+            .flat_map(|world| Form::ALL.iter().map(move |seat| world.fitness(*seat)))
+            .collect();
+        fits.sort();
+        fits.dedup();
+        assert_eq!(fits.len(), Form::ALL.len() * Form::ALL.len());
+        let mut weights: Vec<Param> = Trait::ALL.iter().map(|item| item.weight()).collect();
+        weights.sort();
+        weights.dedup();
+        assert_eq!(weights.len(), Trait::ALL.len());
+        assert!(Trait::ALL.iter().all(|item| !item.label().is_empty()));
+    }
+}

@@ -236,6 +236,10 @@ pub struct World {
     /// The galaxies, systems and worlds; drawn when the first realm is founded.
     #[serde(default)]
     pub universe: Universe,
+    /// The forms of rule, traits and memories of the worlds, the seats of
+    /// the rulers (okf/features/politics.md).
+    #[serde(default)]
+    pub politics: crate::politics::Politics,
 }
 
 impl World {
