@@ -13,6 +13,7 @@ pub mod account;
 pub mod accounts;
 pub mod audit;
 pub mod clock;
+pub mod intel;
 pub mod leader;
 pub mod map;
 pub mod notices;
@@ -535,6 +536,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Intel(intel) => crate::game::intel::describe(round, intel),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -557,6 +559,7 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
+        EventKind::Intel(intel) => round.name_of(crate::game::intel::actor(intel)),
         _ => String::new(),
     }
 }

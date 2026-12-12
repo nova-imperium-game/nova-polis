@@ -108,6 +108,7 @@ load:failover
 load:tick
 sim:catch-up
 sim:determinism
+sim:intel-intercepts
 sim:no-dead-strategy
 sim:no-runaway
 sim:richtquarz-concentration

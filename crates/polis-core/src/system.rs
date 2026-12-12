@@ -34,6 +34,8 @@ pub enum System {
     Gates,
     /// Research and the stages of the first hours (v3-first-hours.md).
     Research,
+    /// Scouting, espionage, star charts and traces (intel.md).
+    Intel,
 }
 
 impl System {
@@ -53,12 +55,13 @@ impl System {
         System::Ordal,
         System::Gates,
         System::Research,
+        System::Intel,
     ];
 
     /// Whether the rules of the system exist yet.
     #[must_use]
     pub fn built(self) -> bool {
-        false
+        matches!(self, System::Intel)
     }
 }
 
@@ -67,8 +70,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn no_system_is_built_yet() {
-        assert!(System::ALL.iter().all(|system| !system.built()));
+    fn the_built_systems() {
+        let built: Vec<System> = System::ALL.iter().copied().filter(|system| system.built()).collect();
+        assert_eq!(built, vec![System::Intel]);
     }
 
     #[test]

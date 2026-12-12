@@ -1,0 +1,20 @@
+{
+    "_": "Situations of the scouting scenarios (studie-v3/quellen/jsC3.txt reports r1, r2; jsX.txt trace map). Test data, not game numbers: read by server/src/game/seeds/intel.rs.",
+    "realm": "lager-voll",
+    "foe": "Kaltmark",
+    "intruder": "Nyx",
+    "target": {
+        "place": "1:29:7",
+        "name": "Eisenfall",
+        "kind": "arid",
+        "slots": 3,
+        "stock": { "adamant": 48000, "psikristall": 21000, "promethium": 9000 },
+        "facilities": { "adamant-drill": 9, "psi-quarry": 6, "sun-cathedral": 7 }
+    },
+    "report_age_ms": 7200000,
+    "caught_age_ms": 10800000,
+    "caught_world": "Nox",
+    "fog_system": "1:5",
+    "found_trace": "sonde",
+    "held_trace": "nyx"
+}

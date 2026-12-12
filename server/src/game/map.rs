@@ -20,7 +20,7 @@ pub const SELECTION: &str = "auswahl";
 pub type PartFn = fn(Viewer<'_>, &ChartObject) -> Option<Value>;
 
 /// Every system with a part in the window `auswahl`: one line each.
-pub const SELECTION_PARTS: &[PartFn] = &[];
+pub const SELECTION_PARTS: &[PartFn] = &[crate::game::windows::intel::selection];
 
 /// The map of `seat`; a guest sees every system in the fog. The numbers of
 /// the drawing (`chart.*`) are read at the last settled tick.
@@ -89,6 +89,7 @@ mod tests {
 
     fn round() -> Round {
         let mut round = Round::for_tests();
+        round.clock.frozen = Some(GameMs(0));
         round
             .world
             .apply(&round.settings, GameMs(0), &Command::Join { name: "Lea".to_owned() })
