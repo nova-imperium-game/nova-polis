@@ -15,6 +15,10 @@ export interface Notice {
     left: string | null;
     since: string | null;
     mark: string | null;
+    /** Lines shown when the row opens in place (server/src/game/notices.rs). */
+    detail?: string[];
+    /** Buttons with the lines; each runs as if it sat in its window. */
+    actions?: { label: string; name: string; argument: string; window: string }[];
 }
 
 export const SHEETS: { key: Sheet; title: string }[] = [

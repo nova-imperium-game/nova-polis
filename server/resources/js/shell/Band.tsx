@@ -12,13 +12,32 @@ function markNotice(notice: Notice) {
     );
 }
 
+// A row opens in place when it has lines of its own, else a click on its title
+// opens its window (the study's rows of `#lage .lbody`).
 function NoticeRow({ notice }: { notice: Notice }) {
+    const [open, setOpen] = useState(false);
+    const lines = notice.detail ?? [];
     return (
         <li
             className="flex flex-wrap items-baseline gap-x-3 border-b border-[#c9a227]/20 py-1"
             data-notice={notice.key}
         >
-            <b>{notice.title}</b>
+            {lines.length > 0 ? (
+                <button
+                    type="button"
+                    className="text-left font-bold"
+                    aria-expanded={open}
+                    onClick={() => setOpen(!open)}
+                >
+                    {notice.title}
+                </button>
+            ) : notice.window ? (
+                <button type="button" className="text-left font-bold" data-n="lgo" data-a={notice.window}>
+                    {notice.title}
+                </button>
+            ) : (
+                <b>{notice.title}</b>
+            )}
             {notice.left && <span>{notice.left}</span>}
             {notice.since && <span>{notice.since}</span>}
             {notice.stake && <span className="text-sm opacity-80">{notice.stake}</span>}
@@ -26,6 +45,25 @@ function NoticeRow({ notice }: { notice: Notice }) {
                 <button type="button" className="btn-small" data-n="lgo" data-a={notice.window}>
                     Öffnen
                 </button>
+            )}
+            {open && (
+                <div className="w-full">
+                    {lines.map((line) => (
+                        <p key={line}>{line}</p>
+                    ))}
+                    {(notice.actions ?? []).map((action) => (
+                        <button
+                            key={`${action.name}${action.argument}`}
+                            type="button"
+                            className="btn-small"
+                            data-n={action.name}
+                            data-a={action.argument}
+                            data-w={action.window}
+                        >
+                            {action.label}
+                        </button>
+                    ))}
+                </div>
             )}
         </li>
     );
@@ -107,7 +145,9 @@ export function Band({ notices }: { notices: Notice[] }) {
                     data-band-main
                     onClick={() => setOpen(!open)}
                 >
-                    {head ? (
+                    {open ? (
+                        <b>Lage</b>
+                    ) : head ? (
                         <>
                             <span className="text-xs">{bandTag}</span>
                             <b>{head.title}</b>

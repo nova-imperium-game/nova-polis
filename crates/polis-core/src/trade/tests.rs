@@ -616,6 +616,11 @@ fn the_rules_refuse_what_trade_does_not_allow() {
         ),
         Err(Refusal::TollTooHigh(50))
     );
+}
+
+#[test]
+fn tolls_closing_and_freighters() {
+    let (mut world, settings) = sample();
     play(
         &mut world,
         &settings,
