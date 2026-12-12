@@ -8,6 +8,7 @@
 pub mod chart;
 pub mod clock;
 pub mod economy;
+pub mod research;
 pub mod rewind;
 pub mod rng;
 pub mod system;

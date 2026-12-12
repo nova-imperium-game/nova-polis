@@ -58,7 +58,7 @@ impl System {
     /// Whether the rules of the system exist yet.
     #[must_use]
     pub fn built(self) -> bool {
-        false
+        matches!(self, System::Research)
     }
 }
 
@@ -67,8 +67,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn no_system_is_built_yet() {
-        assert!(System::ALL.iter().all(|system| !system.built()));
+    fn research_is_built() {
+        assert!(System::Research.built());
     }
 
     #[test]
