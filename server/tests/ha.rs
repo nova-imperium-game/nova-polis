@@ -63,7 +63,11 @@ async fn stored(round: i64) -> (i64, i64, i64, i64) {
 async fn the_leader_writes_a_snapshot_every_n_events(app: Application) {
     let round = round(&app, 3, 5_000).await;
     let (_, joined, _, at_start) = stored(round).await;
-    assert_eq!((joined, at_start), (2, 0), "the join (seat and realm) is logged, not snapshotted");
+    assert_eq!(
+        (joined, at_start),
+        (2, 0),
+        "the join (seat and realm) is logged, not snapshotted"
+    );
     build(round, 2).await;
     let lead = leader::step(round, "knoten-a", 0).await.expect("the store");
     assert!(lead.leader);
