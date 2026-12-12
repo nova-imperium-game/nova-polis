@@ -294,4 +294,31 @@ mod tests {
         }
         assert_eq!(Law::from_code("nichts"), None);
     }
+
+    #[test]
+    fn options_and_rights_of_each_law() {
+        assert_eq!(Law::Conscription.options(), ["freiwillig", "Pflicht"]);
+        assert_eq!(Law::Peoples.options(), ["Recht der Sieger", "gleiches Recht"]);
+        assert_eq!(Law::QuietSalvage.options(), ["aus", "gilt"]);
+        let administrative: Vec<Law> = Law::ALL
+            .iter()
+            .copied()
+            .filter(|statute| statute.administrative())
+            .collect();
+        assert_eq!(
+            administrative,
+            [
+                Law::PromethiumToShipyards,
+                Law::WakeOnAttack,
+                Law::BuildByFocus,
+                Law::QuietSalvage
+            ]
+        );
+        let estates: Vec<Law> = Law::ALL
+            .iter()
+            .copied()
+            .filter(|statute| statute.touches_estates())
+            .collect();
+        assert_eq!(estates, [Law::Taxes, Law::Conscription, Law::Trade]);
+    }
 }

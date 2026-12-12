@@ -662,4 +662,80 @@ mod tests {
         assert_eq!(weights.len(), Trait::ALL.len());
         assert!(Trait::ALL.iter().all(|item| !item.label().is_empty()));
     }
+
+    fn distinct(texts: Vec<&str>) {
+        assert!(
+            texts.iter().all(|text| !text.is_empty() && *text != "xyzzy"),
+            "{texts:?}"
+        );
+        let count = texts.len();
+        let mut sorted = texts;
+        sorted.sort_unstable();
+        sorted.dedup();
+        assert_eq!(sorted.len(), count, "{sorted:?}");
+    }
+
+    #[test]
+    fn codes_read_back_and_labels_are_distinct() {
+        use super::orders::{Answer, Measure};
+        for form in Form::ALL {
+            assert_eq!(Form::from_code(form.code()), Some(*form));
+        }
+        assert_eq!(Form::from_code("nichts"), None);
+        distinct(Form::ALL.iter().map(|form| form.code()).collect());
+        distinct(Trait::ALL.iter().map(|item| item.label()).collect());
+        let causes = [
+            Cause::Law,
+            Cause::Seat,
+            Cause::Heeded,
+            Cause::Contested,
+            Cause::PutDown,
+            Cause::Granted,
+            Cause::Refused,
+            Cause::Feast,
+            Cause::TaxGift,
+            Cause::Garrison,
+            Cause::Overload,
+            Cause::Heard,
+        ];
+        distinct(causes.iter().map(|cause| cause.label()).collect());
+        for answer in Answer::ALL {
+            assert_eq!(Answer::from_code(answer.code()), Some(*answer));
+        }
+        assert_eq!(Answer::from_code("nichts"), None);
+        distinct(Answer::ALL.iter().map(|answer| answer.code()).collect());
+        for measure in Measure::ALL {
+            assert_eq!(Measure::from_code(measure.code()), Some(*measure));
+        }
+        assert_eq!(Measure::from_code("nichts"), None);
+        distinct(Measure::ALL.iter().map(|measure| measure.code()).collect());
+        distinct(Measure::ALL.iter().map(|measure| measure.label()).collect());
+        distinct(Office::ALL.iter().map(|office| office.label()).collect());
+        distinct(Office::ALL.iter().map(|office| office.domain()).collect());
+    }
+
+    #[test]
+    fn a_memory_fades_from_its_own_time() {
+        let settings = Settings::defaults();
+        let week = settings.value(Param::PoliticsWeekMs, GameMs(0));
+        let fade = settings.value(Param::PoliticsMemoryFadeWeeks, GameMs(0));
+        let memory = Memory {
+            cause: Cause::Feast,
+            weight: fade * 10,
+            since: GameMs(week * 3),
+        };
+        assert_eq!(weight_now(&settings, GameMs(week * 3), &[], &memory), fade * 10);
+        assert_eq!(weight_now(&settings, GameMs(week * 4), &[], &memory), (fade - 1) * 10);
+    }
+
+    #[test]
+    fn a_quiet_world_is_not_unruly() {
+        let (mut world, _settings, capital) = realm();
+        assert!(!unruly(&world, capital));
+        world.politics.worlds.entry(capital).or_default().situation = Some(Situation::Demand {
+            since: GameMs(0),
+            deadline: GameMs(1),
+        });
+        assert!(unruly(&world, capital));
+    }
 }

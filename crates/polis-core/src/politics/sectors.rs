@@ -241,4 +241,18 @@ mod tests {
                 .all(|focus| Focus::from_code(focus.code()) == Some(*focus))
         );
     }
+
+    #[test]
+    fn every_focus_has_four_distinct_texts() {
+        let mut names = Vec::new();
+        for focus in Focus::ALL {
+            let texts = focus.texts();
+            assert_eq!(texts.len(), 4);
+            assert!(texts.iter().all(|text| !text.is_empty() && *text != "xyzzy"));
+            names.push(texts[0]);
+        }
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), Focus::ALL.len());
+    }
 }

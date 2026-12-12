@@ -91,7 +91,7 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                     Err(Refusal::NotBuilt(system)) => *record.not_built.entry(system).or_default() += 1,
                     Err(_) => {}
                 }
-                record.uprisings += crate::politics::new_uprisings(&world, &mut broken_out);
+                crate::politics::note_uprisings(&world, &mut broken_out);
             }
         }
         let scores: Option<BTreeMap<_, _>> = record
@@ -103,6 +103,7 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
             record.daily_scores.push(scores);
         }
     }
+    record.uprisings = u64::try_from(broken_out.len()).unwrap_or_default();
     record
 }
 

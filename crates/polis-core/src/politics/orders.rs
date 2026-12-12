@@ -1657,9 +1657,16 @@ mod tests {
         .unwrap();
         assert!(matches!(&deeds(&events)[0], Deed::SectorCut { worlds: 2, .. }));
         assert_eq!(output_share_of(&realm, realm.nox), 1000);
+        let overloaded = |realm: &Realm3| {
+            crate::politics::reasons(&realm.world, &realm.settings, GameMs(0), realm.nox)
+                .iter()
+                .any(|reason| reason.label == Cause::Overload.label())
+        };
+        assert!(!overloaded(&realm), "a sector within its load shows no overload");
         realm.world.politics.worlds.entry(realm.nox).or_default().form = Form::Tyranny;
         realm.world.politics.worlds.entry(realm.kestrel).or_default().form = Form::Tyranny;
         assert_eq!(output_share_of(&realm, realm.nox), 850);
+        assert!(overloaded(&realm));
         let lower = mood(&realm.world, &realm.settings, GameMs(0), realm.nox);
         realm.world.politics.realms.get_mut(&LEA).unwrap().sectors[0].governor = None;
         assert_eq!(output_share_of(&realm, realm.nox), 500);
@@ -1722,5 +1729,564 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    fn set_mood(realm: &mut Realm3, place: Place, target: i64) {
+        let now = mood(&realm.world, &realm.settings, GameMs(0), place);
+        let standard = realm.settings.value(Param::PoliticsBaseMood, GameMs(0));
+        let entry = realm.world.politics.worlds.entry(place).or_default();
+        entry.base = Some(entry.base.unwrap_or(standard) + target - now);
+        assert_eq!(mood(&realm.world, &realm.settings, GameMs(0), place), target);
+    }
+
+    fn memories_of(realm: &Realm3, place: Place, cause: Cause) -> Vec<i64> {
+        polity(&realm.world, place)
+            .memories
+            .iter()
+            .filter(|memory| memory.cause == cause)
+            .map(|memory| memory.weight)
+            .collect()
+    }
+
+    fn value(realm: &Realm3, param: Param) -> i64 {
+        realm.settings.value(param, GameMs(0))
+    }
+
+    fn stock_up(realm: &mut Realm3, place: Place) {
+        let planet = realm.world.universe.planets.get_mut(&place).unwrap();
+        for good in Good::RAW {
+            planet.stock.insert(*good, 500_000);
+        }
+    }
+
+    #[test]
+    fn two_realms_draw_different_councils_and_a_seat_is_restaffed_by_its_seed() {
+        let mut realm = realm3();
+        let (aurelia, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        realm
+            .world
+            .apply(&realm.settings, GameMs(0), &Command::Join { name: "Bo".to_owned() })
+            .unwrap();
+        let first = super::realm(&realm.world, LEA).council;
+        let second = super::realm(&realm.world, PlayerId(2)).council;
+        assert_ne!(first, second);
+        for (index, office) in Office::ALL.iter().enumerate() {
+            let salt = u64::try_from(index).unwrap();
+            let expected = Advisor::drawn(*office, seed_of(LEA, salt, GameMs(0)), 60, GameMs(0));
+            assert_eq!(first[office], expected);
+        }
+        assert_ne!(seed_of(LEA, 0, GameMs(0)), seed_of(PlayerId(2), 0, GameMs(0)));
+        assert_ne!(seed_of(LEA, 0, GameMs(0)), seed_of(LEA, 0, GameMs(5)));
+        assert_ne!(seed_of(LEA, 2, GameMs(0)), seed_of(LEA, 1, GameMs(0)));
+        stock_up(&mut realm, aurelia);
+        order(
+            &mut realm,
+            0,
+            Order::Enact {
+                statute: Law::Trade,
+                option: 1,
+            },
+        )
+        .unwrap();
+        order(
+            &mut realm,
+            0,
+            Order::CutSector {
+                name: "Rand".to_owned(),
+                worlds: vec![nox],
+            },
+        )
+        .unwrap();
+        realm
+            .world
+            .politics
+            .realms
+            .get_mut(&LEA)
+            .unwrap()
+            .council
+            .remove(&Office::Herald);
+        let week = week(&realm);
+        order(&mut realm, week, Order::Appoint { office: Office::Herald }).unwrap();
+        let restaff = value(&realm, Param::PoliticsLoyaltyRestaff);
+        let drawn = |salt| Advisor::drawn(Office::Herald, seed_of(LEA, salt, GameMs(week)), restaff, GameMs(week));
+        let appointed = super::realm(&realm.world, LEA).council[&Office::Herald].clone();
+        assert_eq!(appointed, drawn(2));
+        assert!(appointed != drawn(0) || appointed != drawn(1));
+        assert!(order(&mut realm, week, Order::Appoint { office: Office::Herald }).is_err());
+    }
+
+    #[test]
+    fn foreign_worlds_and_unchanged_forms_are_refused() {
+        let mut realm = realm3();
+        let (aurelia, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        stock_up(&mut realm, aurelia);
+        let foreign = *realm
+            .world
+            .universe
+            .planets
+            .iter()
+            .find(|(_, planet)| planet.owner.is_none())
+            .unwrap()
+            .0;
+        assert_eq!(
+            order(
+                &mut realm,
+                0,
+                Order::Measure {
+                    world: foreign,
+                    measure: Measure::Feast
+                }
+            ),
+            Err(Refusal::NotYours)
+        );
+        assert!(
+            order(
+                &mut realm,
+                0,
+                Order::ChangeForm {
+                    world: nox,
+                    form: Form::Governor
+                }
+            )
+            .is_err()
+        );
+        order(
+            &mut realm,
+            0,
+            Order::ChangeForm {
+                world: nox,
+                form: Form::People,
+            },
+        )
+        .unwrap();
+        assert_eq!(polity(&realm.world, nox).form, Form::People);
+    }
+
+    #[test]
+    fn deferring_offends_exactly_at_the_limit_and_silence_is_kept_once() {
+        let mut realm = realm3();
+        let limit = value(&realm, Param::PoliticsIgnoredLimit);
+        let before = super::realm(&realm.world, LEA).council[&Office::Herald].loyalty;
+        for round in 1..=limit {
+            let events = order(&mut realm, 0, Order::Defer { office: Office::Herald }).unwrap();
+            let offended = matches!(deeds(&events)[0], Deed::Deferred { offended: true, .. });
+            assert_eq!(offended, round == limit, "deferral {round}");
+        }
+        let after = super::realm(&realm.world, LEA).council[&Office::Herald].clone();
+        assert!(after.loyalty < before, "{} !< {before}", after.loyalty);
+        assert_eq!(after.ignored, 0);
+        order(&mut realm, 0, Order::Silence { office: Office::Herald }).unwrap();
+        order(&mut realm, 0, Order::Silence { office: Office::Herald }).unwrap();
+        assert_eq!(super::realm(&realm.world, LEA).silenced, [Office::Herald]);
+        let nox = realm.nox;
+        demand(&mut realm, nox);
+        assert_eq!(
+            proposal(&realm.world, &realm.settings, GameMs(0), LEA, Office::Herald),
+            None
+        );
+    }
+
+    #[test]
+    fn estates_block_their_rights_only_below_the_line() {
+        let mut realm = realm3();
+        let (_, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        let line = value(&realm, Param::PoliticsEstatesBlockMood);
+        let blocked_now = |realm: &Realm3| blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Taxes).is_some();
+        set_mood(&mut realm, nox, line - 1);
+        assert!(!blocked_now(&realm), "a governor world does not block");
+        realm.world.politics.worlds.entry(nox).or_default().form = Form::Estates;
+        set_mood(&mut realm, nox, line - 1);
+        assert!(blocked_now(&realm));
+        assert!(blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Peoples).is_none());
+        set_mood(&mut realm, nox, line);
+        assert!(!blocked_now(&realm));
+        set_mood(&mut realm, nox, line + 1);
+        assert!(!blocked_now(&realm));
+    }
+
+    fn enact_cost(realm: &mut Realm3, statute: Law, option: usize) -> i64 {
+        let events = order(realm, 0, Order::Enact { statute, option }).unwrap();
+        match deeds(&events)[0] {
+            Deed::Enacted { cost, .. } => cost,
+            _ => panic!("not enacted"),
+        }
+    }
+
+    #[test]
+    fn a_repeal_is_free_only_where_the_form_forgives_it() {
+        for (form, repeal_free) in [(Form::People, true), (Form::Governor, false)] {
+            let mut realm = realm3();
+            let seat_world = realm.aurelia;
+            realm.world.politics.worlds.entry(seat_world).or_default().form = form;
+            enact_cost(&mut realm, Law::QuietSalvage, 1);
+            enact_cost(&mut realm, Law::WakeOnAttack, 0);
+            enact_cost(&mut realm, Law::BuildByFocus, 0);
+            assert!(enact_cost(&mut realm, Law::PromethiumToShipyards, 0) > 0, "{form:?}");
+            let repeal = enact_cost(&mut realm, Law::QuietSalvage, 0);
+            assert_eq!(repeal == 0, repeal_free, "{form:?} repeal costs {repeal}");
+        }
+        let mut realm = realm3();
+        realm
+            .settings
+            .change(Param::PoliticsFloodGovernorRepealWeight, 0, GameMs(0), false)
+            .unwrap();
+        for statute in [Law::QuietSalvage, Law::WakeOnAttack, Law::BuildByFocus] {
+            enact_cost(&mut realm, statute, usize::from(statute.start() == 0));
+        }
+        assert!(
+            enact_cost(&mut realm, Law::QuietSalvage, 0) > 0,
+            "a repeal that does not count still costs"
+        );
+    }
+
+    #[test]
+    fn the_cost_of_a_law_hurts_estates_worlds_and_a_free_law_touches_no_advisor() {
+        let mut realm = realm3();
+        let (_, kestrel, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        realm.world.politics.worlds.entry(nox).or_default().form = Form::Estates;
+        assert_eq!(enact_cost(&mut realm, Law::QuietSalvage, 1), 0);
+        assert_eq!(memories_of(&realm, nox, Cause::Law), Vec::<i64>::new());
+        let council = super::realm(&realm.world, LEA).council;
+        assert!(council.values().all(|advisor| advisor.since == GameMs(0)));
+        let later = week(&realm);
+        realm.world.politics.worlds.entry(nox).or_default().form = Form::Governor;
+        let events = order(
+            &mut realm,
+            later,
+            Order::Enact {
+                statute: Law::WakeOnAttack,
+                option: 0,
+            },
+        )
+        .unwrap();
+        assert!(matches!(deeds(&events)[0], Deed::Enacted { cost: 0, .. }));
+        let council = super::realm(&realm.world, LEA).council;
+        assert!(
+            council.values().all(|advisor| advisor.since == GameMs(0)),
+            "no shift without cost"
+        );
+        realm.world.politics.worlds.entry(nox).or_default().form = Form::Estates;
+        let cost = enact_cost(&mut realm, Law::BuildByFocus, 0);
+        assert!(cost > 0);
+        assert_eq!(memories_of(&realm, nox, Cause::Law), [-cost]);
+        assert_eq!(memories_of(&realm, kestrel, Cause::Law), Vec::<i64>::new());
+    }
+
+    #[test]
+    fn the_seat_is_free_again_exactly_when_the_lock_ends() {
+        let mut realm = realm3();
+        realm.world.politics.realms.get_mut(&LEA).unwrap().seat_moved = Some(GameMs(0));
+        let lock = value(&realm, Param::PoliticsSeatLockWeeks) * week(&realm);
+        let locked = |moment| seat_locked_until(&realm.world, &realm.settings, GameMs(moment), LEA);
+        assert_eq!(locked(lock - 1), Some(GameMs(lock)));
+        assert_eq!(locked(lock), None);
+    }
+
+    #[test]
+    fn a_tax_gift_makes_only_other_envious_worlds_envious() {
+        let mut realm = realm3();
+        let (aurelia, kestrel, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        stock_up(&mut realm, aurelia);
+        for place in [nox, kestrel] {
+            realm.world.politics.worlds.entry(place).or_default().traits = vec![Trait::Envious];
+        }
+        order(
+            &mut realm,
+            0,
+            Order::Measure {
+                world: nox,
+                measure: Measure::TaxGift,
+            },
+        )
+        .unwrap();
+        let envy = value(&realm, Param::PoliticsTaxgiftEnvy);
+        let gift = value(&realm, Param::PoliticsTaxgiftMood);
+        assert_eq!(memories_of(&realm, nox, Cause::TaxGift), [gift]);
+        assert_eq!(memories_of(&realm, kestrel, Cause::TaxGift), [envy]);
+        assert_eq!(memories_of(&realm, aurelia, Cause::TaxGift), Vec::<i64>::new());
+    }
+
+    fn demand(realm: &mut Realm3, place: Place) {
+        realm.world.politics.worlds.entry(place).or_default().situation = Some(Situation::Demand {
+            since: GameMs(0),
+            deadline: GameMs(week(realm)),
+        });
+    }
+
+    #[test]
+    fn putting_down_is_heard_by_other_freedom_loving_worlds_only() {
+        let mut realm = realm3();
+        let (aurelia, kestrel, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        for place in [nox, kestrel] {
+            realm.world.politics.worlds.entry(place).or_default().traits = vec![Trait::FreedomLoving];
+        }
+        demand(&mut realm, nox);
+        let events = order(
+            &mut realm,
+            0,
+            Order::Answer {
+                world: nox,
+                answer: Answer::PutDown,
+            },
+        )
+        .unwrap();
+        assert!(matches!(deeds(&events)[0], Deed::Answered { settled: true, .. }));
+        assert_eq!(
+            memories_of(&realm, nox, Cause::PutDown),
+            [value(&realm, Param::PoliticsPutdownMood)]
+        );
+        assert_eq!(memories_of(&realm, nox, Cause::Heard), Vec::<i64>::new());
+        assert_eq!(
+            memories_of(&realm, kestrel, Cause::Heard),
+            [value(&realm, Param::PoliticsPutdownHeard)]
+        );
+        assert_eq!(memories_of(&realm, aurelia, Cause::Heard), Vec::<i64>::new());
+    }
+
+    #[test]
+    fn estates_granted_set_the_estates() {
+        let mut realm = realm3();
+        let (_, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        demand(&mut realm, nox);
+        order(
+            &mut realm,
+            0,
+            Order::Answer {
+                world: nox,
+                answer: Answer::Estates,
+            },
+        )
+        .unwrap();
+        assert_eq!(polity(&realm.world, nox).form, Form::Estates);
+    }
+
+    fn rising(realm: &mut Realm3, place: Place, strength: i64) {
+        realm.world.politics.worlds.entry(place).or_default().situation = Some(Situation::Uprising {
+            since: GameMs(0),
+            deadline: GameMs(week(realm)),
+            strength,
+        });
+    }
+
+    #[test]
+    fn troops_add_a_garrison_and_a_failed_attempt_feeds_the_uprising() {
+        let mut realm = realm3();
+        let (_, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        let garrison = value(&realm, Param::PoliticsGarrisonStrength);
+        let growth = value(&realm, Param::PoliticsUprisingGrowth);
+        rising(&mut realm, nox, garrison * 3);
+        let events = order(
+            &mut realm,
+            0,
+            Order::Answer {
+                world: nox,
+                answer: Answer::Troops,
+            },
+        )
+        .unwrap();
+        assert!(matches!(deeds(&events)[0], Deed::Answered { settled: false, .. }));
+        let entry = polity(&realm.world, nox);
+        assert_eq!(entry.garrison, garrison);
+        assert!(
+            matches!(entry.situation, Some(Situation::Uprising { strength, .. }) if strength == garrison * 3 + growth)
+        );
+    }
+
+    #[test]
+    fn deliveries_move_what_is_wanted_and_need_stock() {
+        let mut realm = realm3();
+        let (aurelia, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        let amount = value(&realm, Param::PoliticsDelivery);
+        let good = Good::RAW[0];
+        for planet in realm.world.universe.planets.values_mut() {
+            planet.stock.clear();
+        }
+        realm
+            .world
+            .universe
+            .planets
+            .get_mut(&nox)
+            .unwrap()
+            .wants
+            .insert(good, 1);
+        let answer = Order::Answer {
+            world: nox,
+            answer: Answer::Deliver,
+        };
+        assert!(order(&mut realm, 0, answer.clone()).is_err(), "nothing to deliver");
+        realm
+            .world
+            .universe
+            .planets
+            .get_mut(&aurelia)
+            .unwrap()
+            .stock
+            .insert(good, amount * 3);
+        order(&mut realm, 0, answer).unwrap();
+        let stock = |place| realm.world.universe.planets[&place].stock_of(good);
+        assert_eq!(stock(aurelia), amount * 2);
+        assert_eq!(stock(nox), amount);
+    }
+
+    #[test]
+    fn a_sector_needs_worlds_a_limit_and_takes_worlds_from_older_sectors() {
+        let mut realm = realm3();
+        let (aurelia, kestrel, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        let cut = |name: &str, worlds: Vec<Place>| Order::CutSector {
+            name: name.to_owned(),
+            worlds,
+        };
+        assert!(order(&mut realm, 0, cut("Leer", Vec::new())).is_err());
+        assert!(order(&mut realm, 0, cut(" ", vec![nox])).is_err());
+        realm
+            .settings
+            .change(Param::PoliticsSectorMaxWorlds, 2, GameMs(0), false)
+            .unwrap();
+        assert!(order(&mut realm, 0, cut("Drei", vec![nox, kestrel, aurelia])).is_err());
+        order(&mut realm, 0, cut("Zwei", vec![nox, kestrel])).unwrap();
+        order(&mut realm, 0, cut("Eins", vec![nox])).unwrap();
+        let sectors = super::realm(&realm.world, LEA).sectors;
+        assert_eq!(sectors[0].worlds, [kestrel]);
+        assert_eq!(sectors[1].worlds, [nox]);
+    }
+
+    #[test]
+    fn a_loyal_minded_advisor_leaves_quietly() {
+        let mut realm = realm3();
+        let council = &mut realm.world.politics.realms.get_mut(&LEA).unwrap().council;
+        let marshal = council.get_mut(&Office::Marshal).unwrap();
+        marshal.traits = vec![Trait::Loyal];
+        marshal.loyalty = 1;
+        marshal.base = 1;
+        let events = order(&mut realm, 0, Order::Silence { office: Office::Herald }).unwrap();
+        assert!(
+            deeds(&events)
+                .iter()
+                .any(|deed| matches!(deed, Deed::Left { rebelled: false, .. }))
+        );
+    }
+
+    #[test]
+    fn a_free_hand_needs_a_governor() {
+        let mut realm = realm3();
+        let (_, kestrel, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        order(
+            &mut realm,
+            0,
+            Order::CutSector {
+                name: "Rand".to_owned(),
+                worlds: vec![nox],
+            },
+        )
+        .unwrap();
+        assert!(!free_hand(&realm.world, LEA, nox));
+        order(&mut realm, 0, Order::FreeHand { sector: 0, free: true }).unwrap();
+        assert!(free_hand(&realm.world, LEA, nox));
+        assert!(!free_hand(&realm.world, LEA, kestrel));
+        realm.world.politics.realms.get_mut(&LEA).unwrap().sectors[0].governor = None;
+        assert!(!free_hand(&realm.world, LEA, nox));
+    }
+
+    #[test]
+    fn a_demand_rises_only_below_the_line_and_after_the_calm() {
+        let mut realm = realm3();
+        let (_, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        let line = value(&realm, Param::PoliticsDemandMood);
+        set_mood(&mut realm, nox, line);
+        order(
+            &mut realm,
+            0,
+            Order::Silence {
+                office: Office::Spymaster,
+            },
+        )
+        .unwrap();
+        assert!(polity(&realm.world, nox).situation.is_none());
+        set_mood(&mut realm, nox, line - 1);
+        realm.world.politics.worlds.entry(nox).or_default().calm_until = Some(GameMs(0));
+        order(
+            &mut realm,
+            0,
+            Order::Silence {
+                office: Office::Spymaster,
+            },
+        )
+        .unwrap();
+        assert!(matches!(
+            polity(&realm.world, nox).situation,
+            Some(Situation::Demand { .. })
+        ));
+    }
+
+    #[test]
+    fn a_demand_at_the_uprising_line_is_refused_below_it_rises_with_strength() {
+        let mut realm = realm3();
+        let (_, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        let line = value(&realm, Param::PoliticsUprisingMood);
+        set_mood(&mut realm, nox, line);
+        demand(&mut realm, nox);
+        pass_deadline(&mut realm.world, &realm.settings, GameMs(0), nox);
+        assert!(polity(&realm.world, nox).situation.is_none());
+        let mut realm = realm3();
+        let (_, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        set_mood(&mut realm, nox, line - 3);
+        demand(&mut realm, nox);
+        pass_deadline(&mut realm.world, &realm.settings, GameMs(0), nox);
+        let expected = value(&realm, Param::PoliticsUprisingBase) + 3 * value(&realm, Param::PoliticsUprisingPerPoint);
+        assert!(matches!(
+            polity(&realm.world, nox).situation,
+            Some(Situation::Uprising { strength, .. }) if strength == expected
+        ));
+    }
+
+    #[test]
+    fn the_neighbour_goes_round_the_realm() {
+        let realm = realm3();
+        let places = worlds_of(&realm.world, LEA);
+        assert_eq!(places.len(), 3);
+        assert_eq!(neighbour(&realm.world, LEA, places[0]), Some(places[1]));
+        assert_eq!(neighbour(&realm.world, LEA, places[1]), Some(places[2]));
+        assert_eq!(neighbour(&realm.world, LEA, places[2]), Some(places[0]));
+    }
+
+    #[test]
+    fn the_treasurer_proposes_a_vault_when_full_and_a_feast_when_low() {
+        let mut realm = realm3();
+        let (_, kestrel, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        for planet in realm.world.universe.planets.values_mut() {
+            planet.stock.clear();
+        }
+        let ask = |realm: &Realm3| proposal(&realm.world, &realm.settings, GameMs(0), LEA, Office::Treasurer);
+        assert_eq!(ask(&realm), None, "the test needs worlds without short energy");
+        let line = value(&realm, Param::PoliticsDemandMood);
+        set_mood(&mut realm, nox, line);
+        assert_eq!(ask(&realm), None);
+        set_mood(&mut realm, nox, line - 1);
+        assert!(ask(&realm).is_some_and(|found| found.kind == Proposed::Feast && found.world == nox));
+        demand(&mut realm, nox);
+        assert_eq!(ask(&realm), None);
+        let rates = crate::universe::Rates::valid_at(&realm.settings, GameMs(0));
+        let planet = realm.world.universe.planets.get_mut(&kestrel).unwrap();
+        let good = Good::RAW[0];
+        let full = planet.store(good, &rates);
+        planet.stock.insert(good, full);
+        assert!(ask(&realm).is_some_and(|found| found.kind == Proposed::Vault && found.world == kestrel));
+    }
+
+    #[test]
+    fn polity_ref_reads_only_stored_worlds() {
+        let mut realm = realm3();
+        let (_, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        let unknown = *realm
+            .world
+            .universe
+            .planets
+            .iter()
+            .find(|(_, planet)| planet.owner.is_none())
+            .unwrap()
+            .0;
+        assert_eq!(polity_ref(&realm.world, unknown), None);
+        realm.world.politics.worlds.entry(nox).or_default().garrison = 7;
+        assert_eq!(polity_ref(&realm.world, nox).map(|entry| entry.garrison), Some(7));
     }
 }

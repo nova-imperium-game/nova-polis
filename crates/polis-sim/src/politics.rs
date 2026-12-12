@@ -44,14 +44,15 @@ pub fn order(
         }
         return Some(Order::Appoint { office });
     }
-    if random.below(Law::ALL.len() as u64 + 1) == 0 {
+    // one more choice than there are laws: the last one is a feast
+    let choice = usize::try_from(random.below(Law::ALL.len() as u64 + 1)).unwrap_or_default();
+    let Some(statute) = Law::ALL.get(choice).copied() else {
         let place = pick(random, &places)?;
         return Some(Order::Measure {
             world: place,
             measure: Measure::Feast,
         });
-    }
-    let statute = pick(random, Law::ALL)?;
+    };
     let option = usize::try_from(random.below(statute.options().len() as u64)).unwrap_or_default();
     Some(Order::Enact { statute, option })
 }
@@ -69,17 +70,13 @@ pub fn command(
     order(world, settings, moment, player, system, random).map(|order| Command::Politics { player, order })
 }
 
-/// The uprisings that broke out in `world` and are not in `seen` yet; adds them.
-pub fn new_uprisings(world: &World, seen: &mut std::collections::BTreeSet<(String, GameMs)>) -> u64 {
-    let mut count = 0;
+/// Notes in `seen` every uprising of `world`, by world and outbreak.
+pub fn note_uprisings(world: &World, seen: &mut std::collections::BTreeSet<(String, GameMs)>) {
     for (place, stored) in &world.politics.worlds {
-        if let Some(Situation::Uprising { since, .. }) = stored.situation
-            && seen.insert((format!("{place:?}"), since))
-        {
-            count += 1;
+        if let Some(Situation::Uprising { since, .. }) = stored.situation {
+            seen.insert((format!("{place:?}"), since));
         }
     }
-    count
 }
 
 #[cfg(test)]
@@ -106,13 +103,15 @@ mod tests {
     fn a_quiet_realm_passes_laws_or_holds_feasts() {
         let (world, settings, player) = joined();
         let mut random = Rng::new(5);
-        for _ in 0..40 {
-            let order = order(&world, &settings, GameMs(0), player, System::MoodPolitics, &mut random);
-            assert!(
-                matches!(order, Some(Order::Enact { .. } | Order::Measure { .. })),
-                "{order:?}"
-            );
+        let (mut laws, mut feasts) = (0, 0);
+        for _ in 0..400 {
+            match order(&world, &settings, GameMs(0), player, System::MoodPolitics, &mut random) {
+                Some(Order::Enact { .. }) => laws += 1,
+                Some(Order::Measure { .. }) => feasts += 1,
+                other => panic!("{other:?}"),
+            }
         }
+        assert!(feasts > 10 && laws > feasts * 4, "{laws} laws, {feasts} feasts");
     }
 
     #[test]
@@ -128,8 +127,9 @@ mod tests {
         let order = order(&world, &settings, GameMs(0), player, System::Court, &mut random);
         assert!(matches!(order, Some(Order::Answer { answer, .. }) if UPRISING_ANSWERS.contains(&answer)));
         let mut seen = std::collections::BTreeSet::new();
-        assert_eq!(new_uprisings(&world, &mut seen), 1);
-        assert_eq!(new_uprisings(&world, &mut seen), 0);
+        note_uprisings(&world, &mut seen);
+        note_uprisings(&world, &mut seen);
+        assert_eq!(seen.len(), 1);
     }
 
     #[test]

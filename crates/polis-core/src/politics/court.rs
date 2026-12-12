@@ -333,4 +333,60 @@ mod tests {
         assert!(Office::Treasurer.guards(super::super::Law::Taxes));
         assert!(!Office::Herald.guards(super::super::Law::Taxes));
     }
+
+    #[test]
+    fn names_differ_per_seat_and_draws_vary() {
+        let mut every = Vec::new();
+        for office in Office::ALL {
+            assert!(office.names().len() > 1);
+            every.extend_from_slice(office.names());
+        }
+        let count = every.len();
+        every.sort_unstable();
+        every.dedup();
+        assert_eq!(every.len(), count, "names repeat between seats");
+        let mut drawn: Vec<String> = (0..40)
+            .map(|seed| Advisor::drawn(Office::Treasurer, seed, 60, GameMs(0)).name)
+            .collect();
+        drawn.sort_unstable();
+        drawn.dedup();
+        assert_eq!(drawn.len(), Office::Treasurer.names().len(), "{drawn:?}");
+        let mut singles = 0;
+        for seed in 0..40 {
+            let person = Advisor::governor(seed, 60, GameMs(0));
+            let mut traits = person.traits.clone();
+            traits.dedup();
+            assert_eq!(traits.len(), person.traits.len(), "a trait twice");
+            if person.traits.len() == 1 {
+                singles += 1;
+            }
+        }
+        assert!(singles < 40, "never two traits");
+    }
+
+    #[test]
+    fn loyalty_recovers_from_its_own_time() {
+        let settings = Settings::defaults();
+        let week = settings.value(Param::PoliticsWeekMs, GameMs(0));
+        let recovery = settings.value(Param::PoliticsLoyaltyRecovery, GameMs(0));
+        let mut person = Advisor::governor(1, 60, GameMs(0));
+        person.loyalty = 20;
+        person.since = GameMs(week * 5);
+        assert_eq!(person.loyalty_at(&settings, GameMs(week * 6)), 20 + recovery);
+    }
+
+    #[test]
+    fn standings_switch_exactly_at_their_limits() {
+        let settings = Settings::defaults();
+        let value = |param| settings.value(param, GameMs(0));
+        let at = |loyalty| standing_of(loyalty, &settings, GameMs(0));
+        assert_eq!(at(value(Param::PoliticsLoyaltyLeave)), Standing::Blocking);
+        assert_eq!(at(value(Param::PoliticsLoyaltyBlock)), Standing::Grumbling);
+        assert_eq!(at(value(Param::PoliticsLoyaltyOutput)), Standing::Loyal);
+        let mut person = Advisor::governor(1, 60, GameMs(0));
+        person.traits = vec![Trait::Loyal, Trait::Thorough];
+        assert!(!person.rebellious());
+        person.traits.push(Trait::Vain);
+        assert!(person.rebellious());
+    }
 }

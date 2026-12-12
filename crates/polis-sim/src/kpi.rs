@@ -434,6 +434,11 @@ mod tests {
             !uprisings(&limits, &quiet).expect("measured").0,
             "too many quiet rounds"
         );
+        let steep = spec(&[("per_round_min", 2), ("per_round_max", 3), ("zero_rounds_max", 1000)]);
+        assert!(
+            !uprisings(&steep, &rounds(&[1, 2])).expect("measured").0,
+            "1,5 is below 2"
+        );
         let wild = rounds(&[4; 10]);
         assert!(!uprisings(&limits, &wild).expect("measured").0, "too many uprisings");
     }
