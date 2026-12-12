@@ -58,6 +58,11 @@ pub const SYSTEMS: &[WindowSystem] = &[
         view: universe::view,
         action: universe::action,
     },
+    WindowSystem {
+        keys: research::KEYS,
+        view: research::view,
+        action: research::action,
+    },
 ];
 
 fn owns(system: &WindowSystem, window_key: &str) -> bool {

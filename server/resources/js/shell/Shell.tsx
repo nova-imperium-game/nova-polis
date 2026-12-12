@@ -64,6 +64,9 @@ export function Shell({ notices, header, map, children }: Props) {
                     >
                         Menü
                     </button>
+                    <button type="button" className="btn-small" data-n="open" data-a="astro">
+                        Horizont
+                    </button>
                     {header}
                 </header>
                 {menuOpen && <Menu />}

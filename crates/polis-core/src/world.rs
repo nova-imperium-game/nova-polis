@@ -286,6 +286,7 @@ impl World {
     /// valid at its start; production is no event, it follows from the time.
     /// What research has due in between is settled at its moment.
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
+        crate::research::sky::relight(&self.research, &mut self.universe, settings, self.settled);
         while let Some(moment_due) = self
             .research
             .next_due(settings, self.settled)

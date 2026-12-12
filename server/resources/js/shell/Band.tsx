@@ -13,19 +13,39 @@ function markNotice(notice: Notice) {
 }
 
 function NoticeRow({ notice }: { notice: Notice }) {
+    const [unfolded, setUnfolded] = useState(false);
+    const details = notice.details ?? [];
     return (
         <li
             className="flex flex-wrap items-baseline gap-x-3 border-b border-[#c9a227]/20 py-1"
             data-notice={notice.key}
         >
-            <b>{notice.title}</b>
+            {details.length > 0 ? (
+                <button
+                    type="button"
+                    className="text-left font-bold"
+                    aria-expanded={unfolded}
+                    onClick={() => setUnfolded(!unfolded)}
+                >
+                    {notice.title}
+                </button>
+            ) : (
+                <b>{notice.title}</b>
+            )}
             {notice.left && <span>{notice.left}</span>}
             {notice.since && <span>{notice.since}</span>}
             {notice.stake && <span className="text-sm opacity-80">{notice.stake}</span>}
             {notice.window && (
                 <button type="button" className="btn-small" data-n="lgo" data-a={notice.window}>
-                    Öffnen
+                    {notice.button ?? 'Öffnen'}
                 </button>
+            )}
+            {unfolded && (
+                <ul className="w-full text-sm" data-notice-details>
+                    {details.map((detail) => (
+                        <li key={detail}>{detail}</li>
+                    ))}
+                </ul>
             )}
         </li>
     );

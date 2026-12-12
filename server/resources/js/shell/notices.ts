@@ -15,6 +15,10 @@ export interface Notice {
     left: string | null;
     since: string | null;
     mark: string | null;
+    /** What a click on the row unfolds. */
+    details: string[];
+    /** The label of the button that opens `window`, else „Öffnen“. */
+    button: string | null;
 }
 
 export const SHEETS: { key: Sheet; title: string }[] = [
