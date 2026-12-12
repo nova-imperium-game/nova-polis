@@ -1774,3 +1774,164 @@ pub fn describe(round: &Round, player: PlayerId, deed: &Deed) -> (&'static str, 
 pub fn cause_label(cause: Cause) -> &'static str {
     cause.label()
 }
+
+#[cfg(test)]
+mod tests {
+    use polis_core::politics::Office;
+    use polis_core::{EventKind, PlayerId};
+    use serde_json::Value;
+
+    use super::*;
+    use crate::game::Round;
+    use crate::game::seeds::politics::{SCENARIOS, round_for_tests};
+
+    const LEA: PlayerId = PlayerId(1);
+
+    fn viewer(round: &Round) -> Viewer<'_> {
+        Viewer { round, seat: LEA }
+    }
+
+    fn keys(round: &Round) -> Vec<String> {
+        let court = court_of(viewer(round));
+        let mut every: Vec<String> = [
+            "politik",
+            "politik:gesetze",
+            "politik:welten",
+            "rat",
+            "reich",
+            "reich:meldungen",
+            "reich:sektoren",
+            "tabellen",
+            "gz:flut",
+        ]
+        .iter()
+        .map(|key| (*key).to_owned())
+        .collect();
+        every.extend(Office::ALL.iter().map(|office| format!("rat:{}", office.code())));
+        every.extend(Law::ALL.iter().map(|statute| format!("gz:{}", statute.code())));
+        for place in court.worlds() {
+            every.push(format!("forderung:{}", court.handle(place)));
+            every.push(format!("aufstand:{}", court.handle(place)));
+        }
+        every
+    }
+
+    fn buttons(value: &Value) -> Vec<(String, String, bool)> {
+        let mut found = Vec::new();
+        for section in value["sections"].as_array().into_iter().flatten() {
+            for row in section["lines"].as_array().into_iter().flatten() {
+                for pressed in row["buttons"].as_array().into_iter().flatten() {
+                    found.push((
+                        pressed["name"].as_str().unwrap_or_default().to_owned(),
+                        pressed["argument"].as_str().unwrap_or_default().to_owned(),
+                        pressed["enabled"].as_bool().unwrap_or_default(),
+                    ));
+                }
+            }
+        }
+        found
+    }
+
+    fn text(round: &Round, key: &str) -> String {
+        view(viewer(round), key, None).unwrap().to_string()
+    }
+
+    #[test]
+    fn every_window_of_every_scenario_renders_and_every_button_acts() {
+        let mut deeds = 0;
+        for scenario in SCENARIOS {
+            let round = round_for_tests(scenario);
+            for key in keys(&round) {
+                let shown = view(viewer(&round), &key, None).unwrap_or_else(|| panic!("{scenario} {key}"));
+                for (name, argument, enabled) in buttons(&shown) {
+                    let pressed = action(
+                        viewer(&round),
+                        Action {
+                            window: &key,
+                            name: &name,
+                            argument: &argument,
+                        },
+                    );
+                    let Some(outcome) = pressed else {
+                        assert!(["open", "dtopen", "lgo", "p6wgo"].contains(&name.as_str()), "{name}");
+                        continue;
+                    };
+                    let command = outcome.unwrap_or_else(|error| panic!("{scenario} {key} {name}:{argument}: {error}"));
+                    let mut world = round.world_now();
+                    if let (true, Ok(events)) = (enabled, world.apply(&round.settings, GameMs(0), &command)) {
+                        for event in &events {
+                            if let EventKind::Politics { player, deed } = &event.kind {
+                                let (kind, line) = describe(&round, *player, deed);
+                                assert!(!kind.is_empty() && line.contains("Lea") || !line.is_empty());
+                                deeds += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(deeds > 50, "{deeds}");
+    }
+
+    #[test]
+    fn the_scenarios_show_what_they_are_about() {
+        let round = round_for_tests("aufstand");
+        let court = court_of(viewer(&round));
+        let golgatha = court
+            .worlds()
+            .into_iter()
+            .find(|place| court.name(*place) == "Golgatha")
+            .unwrap();
+        let handle = court.handle(golgatha);
+        assert!(text(&round, &format!("aufstand:{handle}")).contains("Stärke der Aufständischen"));
+        assert!(notices(&round, LEA).iter().any(|notice| notice.urgent));
+        let round = round_for_tests("forderung");
+        assert!(text(&round, &format!("forderung:{handle}")).contains("Das geschieht"));
+        let round = round_for_tests("sektor-statthalter");
+        assert!(text(&round, "reich:sektoren").contains("Statthalter"));
+        assert!(text(&round, "tabellen").contains("Golgatha"));
+        let round = round_for_tests("meldungen");
+        assert!(
+            notices(&round, LEA)
+                .iter()
+                .any(|notice| notice.title.contains("Meldungen"))
+        );
+        let round = round_for_tests("gesetzesflut");
+        assert!(text(&round, "gz:flut").contains("Gesetz"));
+    }
+
+    #[test]
+    fn unknown_keys_and_arguments_are_refused() {
+        let round = round_for_tests("herrschersitz");
+        assert!(view(viewer(&round), "gz:nichts", None).is_none());
+        assert!(view(viewer(&round), "nichts:da", None).is_none());
+        assert!(view(viewer(&round), "rat:nichts", None).is_none());
+        let refused = |name: &str, argument: &str| {
+            action(
+                viewer(&round),
+                Action {
+                    window: "politik",
+                    name,
+                    argument,
+                },
+            )
+        };
+        for (name, argument) in [
+            (ENACT, "nichts:1"),
+            (ENACT, "steuer:x"),
+            (SEAT, "nirgends"),
+            (FORM, "nirgends:volk"),
+            (FOLLOW, "nichts"),
+            (FOCUS, "x:erz"),
+            (HAND, "x"),
+        ] {
+            assert!(matches!(refused(name, argument), Some(Err(_))), "{name} {argument}");
+        }
+        assert!(refused("nichts", "").is_none());
+        let stranger = Viewer {
+            round: &round,
+            seat: PlayerId(9),
+        };
+        assert!(view(stranger, "politik", None).is_none());
+    }
+}

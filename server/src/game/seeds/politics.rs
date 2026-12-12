@@ -202,6 +202,29 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
         .await
 }
 
+/// A round for the tests of the windows, seeded with `scenario`.
+#[cfg(test)]
+#[must_use]
+pub fn round_for_tests(scenario: &str) -> crate::game::Round {
+    let mut round = crate::game::Round::for_tests();
+    round.clock.frozen = Some(GameMs(0));
+    round
+        .world
+        .apply(
+            &round.settings,
+            GameMs(0),
+            &polis_core::Command::Join { name: "Lea".to_owned() },
+        )
+        .unwrap_or_default();
+    if let Ok(data) = data()
+        && let Some(spec) = data.scenarios.get(scenario).cloned()
+    {
+        let settings = round.settings.clone();
+        shape(&mut round.world, &settings, GameMs(0), PlayerId(1), &data, &spec);
+    }
+    round
+}
+
 #[cfg(test)]
 mod tests {
     use polis_core::Command;
