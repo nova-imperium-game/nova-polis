@@ -48,7 +48,7 @@ pub async fn index(auth: Auth<crate::models::User>) -> laravel::Result<Page> {
                 "lowest": spec.lowest,
                 "highest": spec.highest,
                 "value": round.settings.value(*param, moment),
-                "editable": spec.live || !round.is_running(),
+                "editable": spec.live || !round.in_play(),
                 "from": last.map(|change| game_time_label(change.from)),
             })
         })

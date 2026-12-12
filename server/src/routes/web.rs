@@ -2,8 +2,8 @@
 
 use laravel::prelude::*;
 
-use crate::http::handlers::admin::{self, clock, invitations, log, numbers, players};
-use crate::http::handlers::{buildings, game, logins, seats};
+use crate::http::handlers::admin::{self, clock, invitations, log, numbers, players, rounds};
+use crate::http::handlers::{archive, buildings, game, logins, seats};
 
 /// Registers the web routes.
 pub fn routes(route: &mut Router) {
@@ -11,6 +11,8 @@ pub fn routes(route: &mut Router) {
     route.get("/anmelden/{token}", logins::show);
     route.post("/beitritt", seats::store);
     route.post("/bauten", buildings::store);
+    route.get("/archiv", archive::index);
+    route.get("/archiv/{round}", archive::rewind);
 
     route.get("/admin", admin::index);
     route.get("/admin/zahlen", numbers::index);
@@ -23,6 +25,9 @@ pub fn routes(route: &mut Router) {
     route.post("/admin/uhr/anhalten", clock::pause);
     route.post("/admin/uhr/fortsetzen", clock::resume);
     route.post("/admin/uhr/vorspulen", clock::advance);
+    route.get("/admin/runden", rounds::index);
+    route.post("/admin/runden/abschliessen", rounds::close);
+    route.post("/admin/runden/neu", rounds::next);
 
     route.fallback(async || laravel::abort(StatusCode::NOT_FOUND));
 }

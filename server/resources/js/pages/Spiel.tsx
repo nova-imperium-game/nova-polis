@@ -1,4 +1,4 @@
-import { useForm, usePage } from '@inertiajs/react';
+import { Link, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { useRound } from '../realtime';
 
@@ -111,6 +111,13 @@ export default function Spiel({ systems, round, player, home, feed, clock }: Pro
     return (
         <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
             <h1 className="text-3xl">Nova Polis</h1>
+            {round && (
+                <nav className="mt-2" aria-label="Spiel">
+                    <Link href="/archiv" className="underline">
+                        Rundenarchiv
+                    </Link>
+                </nav>
+            )}
             <p className="mt-4">
                 Gebaut: {built} von {systems.length} Systemen.
             </p>
