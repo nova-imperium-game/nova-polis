@@ -3,6 +3,7 @@
 // A handler here opens a window; every other name is sent to the window it
 // sits in, whose system turns it into a command on the server.
 import type { Shell } from './ShellContext';
+import { soundAction } from './sound';
 
 type Handler = (argument: string, shell: Shell) => void;
 
@@ -20,6 +21,8 @@ export const HANDLERS: Record<string, Handler> = {
     z45att: (argument, shell) => shell.open(`angriff:${argument}`),
     // Besiege a world `g:s:p` (the study's `zlbel`), window of the fleets.
     zlbel: (argument, shell) => shell.open(`belagern:${argument}`),
+    // The sound of this device (the study's `ton`); it stays on the device.
+    ton: (argument) => soundAction(argument),
 };
 
 /** Runs the action of a clicked element with `data-n`; true when handled. */

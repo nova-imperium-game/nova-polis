@@ -54,7 +54,6 @@ e2e:scenarios.spec.ts: Szenario sektor-statthalter: Sektor: Statthalter und Schw
 e2e:scenarios.spec.ts: Szenario spur-eintragen: Spur teilen oder zurückhalten
 e2e:scenarios.spec.ts: Szenario sturm-von-aussen: Die Macht von außen auf der Karte
 e2e:scenarios.spec.ts: Szenario thronfolge: Thronfolge regeln
-e2e:scenarios.spec.ts: Szenario ton-leiser: Musik leiser stellen
 e2e:scenarios.spec.ts: Szenario tor-auftrag: Sprungtor: nutzen, warten oder in Auftrag geben
 e2e:scenarios.spec.ts: Szenario tor-sprung: Flotte durch ein Tor schicken oder im Marschflug fliegen
 e2e:scenarios.spec.ts: Szenario tor-verschleiss: Verschleiß der Brücke zwischen den Galaxien sehen und bei der Wartung helfen

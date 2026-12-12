@@ -5,7 +5,8 @@
 export const PAIR = 1 + 1;
 export const HALF = 1 / PAIR;
 
-export type Kind = 'gal' | 'sys' | 'planet';
+/** `gal`, `sys`, `planet` or the kind of a mark a system adds (`battle`, …). */
+export type Kind = string;
 
 /** One object as the server sends it (polis_core::chart::ChartObject). */
 export interface ChartObject {
@@ -20,6 +21,7 @@ export interface ChartObject {
     angle_step: number;
     name: string;
     owned: boolean;
+    known: boolean;
 }
 
 /** The map of the player and the numbers of the map. */
