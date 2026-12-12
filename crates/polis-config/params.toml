@@ -1407,6 +1407,7 @@ unit = "count"
 min = 0
 max = 100
 default = 6
+live = true
 
 # Sound of the device (okf/architecture/shell.md, „Sound“). Each device keeps
 # its own setting; these are the levels it chooses from.
