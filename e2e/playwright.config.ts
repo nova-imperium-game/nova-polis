@@ -4,11 +4,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 8000;
-const SOCKET_PORT = 8080;
+
+// The websocket server: `sockudo` (production, okf/architecture/realtime.md)
+// runs beside the tests, in the CI as a service container; without it the
+// tests start the development server of the framework (`reverb:start`).
+const SOCKET = process.env.POLIS_SOCKET === 'sockudo' ? 'sockudo' : 'reverb';
+const SOCKET_PORT = SOCKET === 'sockudo' ? 6001 : 8080;
 
 // A test instance: fast-forward and the seed endpoint on, broadcasts to the
-// local websocket server (Reverb) that the second web server starts. The
-// credentials only pair the two local processes.
+// websocket server. The credentials only pair the local processes; the
+// Sockudo service of the CI uses the same three.
 const ENV = {
   POLIS_INSTANCE: 'test',
   POLIS_TEST_SEED: 'true',
@@ -39,14 +44,18 @@ export default defineConfig({
   },
   projects: [{ name: 'desktop', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
-    {
-      command: `cargo run -q -p polis-server -- reverb:start --host=127.0.0.1 --port=${SOCKET_PORT}`,
-      cwd: '../server',
-      port: SOCKET_PORT,
-      env: ENV,
-      reuseExistingServer: !process.env.CI,
-      timeout: 600_000,
-    },
+    ...(SOCKET === 'sockudo'
+      ? []
+      : [
+          {
+            command: `cargo run -q -p polis-server -- reverb:start --host=127.0.0.1 --port=${SOCKET_PORT}`,
+            cwd: '../server',
+            port: SOCKET_PORT,
+            env: ENV,
+            reuseExistingServer: !process.env.CI,
+            timeout: 600_000,
+          },
+        ]),
     {
       command: 'cargo run -q -p polis-server -- serve',
       cwd: '../server',

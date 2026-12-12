@@ -83,14 +83,17 @@ status: draft
 * One container image (`ghcr.io/nova-imperium-game/nova-polis`, the name of
   2026-12-09) for every node kind. Small rounds (10 to 50 players): Docker
   Compose on one host, no HA. Large rounds: Kubernetes with a Helm chart,
-  CloudNativePG for Postgres and Redis Sentinel. No image is built yet:
+  CloudNativePG for Postgres and Redis Sentinel; Sockudo nodes on Redis for
+  the websockets (`deploy/compose.yaml`). No image is built yet:
   that comes with the first playable system, and its release flow is decided
   then (owner, 2026-12-09: no image until there is game code to ship).
 
 # Realtime **[V]**
 
-* Reverb websockets of the framework for events to the browser; Inertia
-  pages for menus and windows; the map draws with WebGL. The e2e test
+* Websockets in the Pusher protocol for events to the browser: Sockudo in
+  production and in the CI, `reverb:start` of the framework for local
+  development ([Realtime](/architecture/realtime.md)); Inertia pages for
+  menus and windows; the map draws with WebGL. The e2e test
   `e2e/realtime.spec.ts` holds the requirement.
 
 # Risks **[U]**

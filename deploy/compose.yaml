@@ -1,0 +1,52 @@
+# Nova Polis beside the game server (okf/architecture/realtime.md): Postgres,
+# Redis and two Sockudo nodes that share their channels over Redis, so a
+# browser may sit on either node (put a load balancer in front of 6001/6002).
+# The game server itself runs from the workspace (`cargo run -p polis-server
+# -- serve`) until there is an image (owner, 2026-12-09: no image yet).
+#
+#   docker compose -f deploy/compose.yaml up -d
+#
+# server/.env: BROADCAST_CONNECTION=reverb, REVERB_HOST=127.0.0.1,
+# REVERB_PORT=6001, REVERB_SCHEME=http and the three SOCKET_* values below as
+# REVERB_APP_ID, REVERB_APP_KEY and REVERB_APP_SECRET.
+name: nova-polis
+
+x-sockudo: &sockudo
+  image: sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
+  restart: unless-stopped
+  depends_on: [redis]
+  environment: &sockudo-env
+    HOST: 0.0.0.0
+    PORT: '6001'
+    ADAPTER_DRIVER: redis
+    CACHE_DRIVER: redis
+    DATABASE_REDIS_HOST: redis
+    DATABASE_REDIS_PORT: '6379'
+    SOCKUDO_DEFAULT_APP_ID: ${SOCKET_APP_ID:-polis-local}
+    SOCKUDO_DEFAULT_APP_KEY: ${SOCKET_APP_KEY:-polis-local-key}
+    SOCKUDO_DEFAULT_APP_SECRET: ${SOCKET_APP_SECRET:?set SOCKET_APP_SECRET}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: laravel
+    ports: ['5432:5432']
+    volumes: [postgres:/var/lib/postgresql]
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+
+  sockudo-a:
+    <<: *sockudo
+    ports: ['6001:6001']
+
+  sockudo-b:
+    <<: *sockudo
+    ports: ['6002:6001']
+
+volumes:
+  postgres:

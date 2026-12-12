@@ -88,3 +88,25 @@ test('Ein Spieler kommt nicht in die Verwaltung', async ({ page, request }) => {
   const response = await page.goto('/admin/zahlen');
   expect(response?.status()).toBe(403);
 });
+
+test('Der Admin lädt einen Spieler ein, sein Link setzt ihn in die Runde', async ({
+  browser,
+  page,
+  request,
+}) => {
+  const seeded = await seed(request, 'laufende-runde');
+  await enter(page, seeded, 'admin');
+  await page.goto('/admin/einladungen');
+  await page.getByLabel('Name des Spielers').fill('Mara');
+  await page.getByRole('button', { name: 'Einladen' }).click();
+  const row = page.getByRole('row', { name: /Mara/ });
+  await expect(row).toContainText('noch nicht beigetreten');
+  const link = (await row.getByRole('cell').nth(1).textContent()) ?? '';
+  const mara = await (await browser.newContext()).newPage();
+  await mara.goto(link);
+  await expect(mara.getByText('Willkommen, Mara')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('row', { name: /Mara/ })).toContainText(
+    'Spieler 2',
+  );
+});

@@ -300,13 +300,23 @@ jobs:
       - run: npm run check
       - run: npm run build
 
-  # The e2e tests against the real server and Postgres; a red test must be on
-  # tests/red-list.txt (scripts/red-list.ts).
+  # The e2e tests against the real server, Postgres and the websocket server
+  # of production (Sockudo, okf/architecture/realtime.md); a red test must be
+  # on tests/red-list.txt (scripts/red-list.ts). The three Sockudo values only
+  # pair the service with the test server (e2e/playwright.config.ts).
   e2e:
     name: E2E tests
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     services:
+      sockudo:
+        image: sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
+        env:
+          SOCKUDO_DEFAULT_APP_ID: polis-e2e
+          SOCKUDO_DEFAULT_APP_KEY: polis-e2e-key
+          SOCKUDO_DEFAULT_APP_SECRET: polis-e2e-pairing
+        ports:
+          - 6001:6001
       postgres:
         image: postgres:18-alpine
         env:
@@ -348,6 +358,8 @@ jobs:
           cargo run -q -p polis-server -- migrate -n
       - run: npx playwright install --with-deps chromium
       - name: Playwright (the red list judges the result)
+        env:
+          POLIS_SOCKET: sockudo
         run: npm run e2e || true
       - name: Red tests are on the red list
         env:
