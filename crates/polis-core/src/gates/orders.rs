@@ -301,7 +301,7 @@ pub fn help_price(settings: &Settings, moment: GameMs, gate: &Gate, good: Good) 
     let doublings = u32::try_from(((moment.0 - gate.fed_at.0) / period).max(0)).unwrap_or(u32::MAX);
     let factor = 1_i64
         .checked_shl(doublings)
-        .filter(|factor| *factor > 0)
+        .filter(|factor| factor.is_positive())
         .unwrap_or(i64::MAX);
     let amount = base.saturating_mul(factor);
     Some(if good == Good::Adamant {

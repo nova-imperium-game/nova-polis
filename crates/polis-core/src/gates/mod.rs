@@ -1178,6 +1178,16 @@ pub(crate) mod tests {
         world.gates.guilds.get_mut(&MAIN).unwrap().quartz = 0;
         set_condition(&mut world, 2, 70_000);
         let gate = world.gates.gates[&GateId(2)].clone();
+        let mut fed = gate.clone();
+        fed.fed_at = GameMs(2 * WEEK);
+        assert_eq!(
+            orders::help_price(&settings, GameMs(3 * WEEK), &fed, Good::Adamant),
+            Some(Price {
+                adamant: 50_000,
+                psikristall: 0
+            }),
+            "counted from the last feed"
+        );
         assert_eq!(
             orders::help_price(&settings, GameMs(2 * WEEK - 1), &gate, Good::Adamant),
             Some(Price {
@@ -1380,6 +1390,49 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn the_loss_at_a_risky_gate_is_a_seeded_draw() {
+        let draw_of = |world: &World, settings: &Settings| {
+            let seed = u64::try_from(settings.value(Param::UniverseSeed, GameMs(0))).unwrap() ^ world.seq;
+            i64::try_from(crate::rng::Rng::new(seed).below(1000)).unwrap()
+        };
+        let jump = Order::Jump {
+            player: LEA,
+            gate: GateId(1),
+            from: sys(1, 1),
+            cargo: 0,
+        };
+        let lost = |done: Vec<Happening>| matches!(done[0], Happening::Jumped { lost: true, .. });
+        let (mut world, mut settings) = fixture();
+        set_condition(&mut world, 1, 20_000);
+        let draw = draw_of(&world, &settings);
+        settings.change(Param::GatesLossChance, draw, GameMs(0), false).unwrap();
+        assert!(
+            !lost(play(&mut world, &settings, 0, jump.clone()).unwrap()),
+            "equal holds"
+        );
+        let (mut world, mut settings) = fixture();
+        set_condition(&mut world, 1, 20_000);
+        settings
+            .change(Param::GatesLossChance, draw + 1, GameMs(0), false)
+            .unwrap();
+        assert!(
+            lost(play(&mut world, &settings, 0, jump.clone()).unwrap()),
+            "below fails"
+        );
+        for seq in 1..40_u64 {
+            let (mut world, settings) = fixture();
+            set_condition(&mut world, 1, 20_000);
+            world.seq = seq;
+            let expected = draw_of(&world, &settings) < settings.value(Param::GatesLossChance, GameMs(0));
+            assert_eq!(
+                lost(play(&mut world, &settings, 0, jump.clone()).unwrap()),
+                expected,
+                "seq {seq}"
+            );
+        }
+    }
+
+    #[test]
     fn a_locked_gate_lets_its_guild_and_hackers_through() {
         let (mut world, settings) = fixture();
         let jump = |player| Order::Jump {
@@ -1502,6 +1555,9 @@ pub(crate) mod tests {
             play(&mut world, &settings, 1000, take(TOM)),
             Err(Refusal::Forbidden("Dein Ansehen bei der Gilde reicht nicht".to_owned()))
         );
+        world.gates.shift_standing(&settings, GameMs(0), MAIN, TOM, 1);
+        assert!(play(&mut world, &settings, 1000, take(TOM)).is_ok(), "40 is enough");
+        world.gates.gates.get_mut(&GateId(1)).unwrap().warden = None;
         assert_eq!(
             play(&mut world, &settings, 1000, take(LEA)).unwrap(),
             vec![Happening::TookOver {
@@ -1582,9 +1638,18 @@ pub(crate) mod tests {
                 "Zwischen diesen Systemen steht schon ein Tor".to_owned()
             ))
         );
-        assert!(play(&mut world, &settings, 3 * DAY, order(sys(1, 5), sys(1, 5))).is_err());
-        assert!(play(&mut world, &settings, 3 * DAY, order(sys(1, 5), sys(1, 999))).is_err());
-        assert!(play(&mut world, &settings, 3 * DAY, order(sys(1, 999), sys(1, 5))).is_err());
+        let apart = Err(Refusal::Forbidden(
+            "Diese Systeme lassen sich nicht verbinden".to_owned(),
+        ));
+        assert_eq!(play(&mut world, &settings, 3 * DAY, order(sys(1, 5), sys(1, 5))), apart);
+        assert_eq!(
+            play(&mut world, &settings, 3 * DAY, order(sys(1, 5), sys(1, 999))),
+            apart
+        );
+        assert_eq!(
+            play(&mut world, &settings, 3 * DAY, order(sys(1, 999), sys(1, 5))),
+            apart
+        );
         assert!(matches!(
             play(&mut world, &settings, 3 * DAY, order(sys(1, 7), sys(1, 8))),
             Err(Refusal::CannotPay(_))
@@ -1601,6 +1666,12 @@ pub(crate) mod tests {
         assert_eq!(
             play(&mut world, &settings, 3 * DAY, order(sys(1, 7), sys(1, 8))),
             Err(Refusal::Forbidden("Dein Ansehen bei der Gilde reicht nicht".to_owned()))
+        );
+        world.gates.shift_standing(&settings, GameMs(0), MAIN, LEA, 1);
+        world.gates.guilds.get_mut(&MAIN).unwrap().matter = 20_000;
+        assert!(
+            play(&mut world, &settings, 3 * DAY, order(sys(1, 7), sys(1, 8))).is_ok(),
+            "40 is enough"
         );
     }
 
@@ -1641,6 +1712,15 @@ pub(crate) mod tests {
             Stage::Building { ready: GameMs(4 * DAY) }
         );
         assert_eq!(world.gates.guilds[&MAIN].quartz, 2000);
+        let mut ready = world.clone();
+        ready.gates.gates.remove(&GateId(3));
+        ready.gates.guilds.get_mut(&MAIN).unwrap().quartz = 12_000;
+        play(&mut ready, &settings, 2 * DAY, order.clone()).unwrap();
+        assert_eq!(ready.gates.guilds[&MAIN].quartz, 2000, "the guild had it at hand");
+        assert!(matches!(
+            ready.gates.gates.values().last().unwrap().stage,
+            Stage::Building { .. }
+        ));
         let second = Order::Commission {
             player: LEA,
             from: sys(2, 6),
@@ -1707,8 +1787,8 @@ pub(crate) mod tests {
         let start = world.universe.systems[&sys(1, 3)];
         let end = world.universe.systems[&sys(2, 1)];
         let star = world.universe.systems.get_mut(&sys(3, 5)).unwrap();
-        star.east = i64::midpoint(start.east, end.east);
-        star.south = i64::midpoint(start.south, end.south) + 1000;
+        star.east = start.east + (end.east - start.east) * 3 / 4;
+        star.south = start.south + (end.south - start.south) * 3 / 4 + 1000;
         let done = play(&mut world, &settings, 1000, exit(sys(3, 5))).unwrap();
         assert_eq!(
             done,
@@ -1722,7 +1802,7 @@ pub(crate) mod tests {
         let gate = &world.gates.gates[&GateId(3)];
         assert_eq!(gate.span, Span::Exit { bridge: GateId(2) });
         assert!(gate.touches(sys(3, 5)));
-        assert!(gate.touches(sys(1, 3)) || gate.touches(sys(2, 1)));
+        assert!(gate.touches(sys(2, 1)), "from the nearer end of the bridge");
         assert!(gate.span.needs_quartz());
         assert!(!Span::Inner.needs_quartz());
     }
@@ -1939,10 +2019,14 @@ pub(crate) mod tests {
     #[test]
     fn the_distance_to_a_line_takes_the_nearest_point() {
         let mut universe = Universe::default();
-        let mut put = |system, east, south| {
-            universe
-                .systems
-                .insert(system, crate::universe::StarSystem { east, south });
+        let mut put = |system, east: i64, south: i64| {
+            universe.systems.insert(
+                system,
+                crate::universe::StarSystem {
+                    east: east + 700,
+                    south: south + 1100,
+                },
+            );
         };
         put(sys(1, 1), 0, 0);
         put(sys(1, 2), 1000, 0);
@@ -1950,14 +2034,22 @@ pub(crate) mod tests {
         put(sys(1, 4), -400, 300);
         put(sys(1, 5), 1300, -400);
         put(sys(1, 6), 0, 0);
+        put(sys(2, 1), 600, 800);
+        put(sys(2, 2), 460, 280);
+        put(sys(2, 3), 900, 1100);
+        put(sys(2, 4), -300, -400);
+        let slanted = |system| drift::from_line(&universe, system, sys(1, 1), sys(2, 1));
+        assert_eq!(slanted(sys(2, 2)), Some(200), "beside the slanted line");
+        assert_eq!(slanted(sys(2, 3)), Some(424), "beyond its end");
+        assert_eq!(slanted(sys(2, 4)), Some(500), "before its start");
         let line = |system| drift::from_line(&universe, system, sys(1, 1), sys(1, 2));
         assert_eq!(line(sys(1, 3)), Some(300));
         assert_eq!(line(sys(1, 4)), Some(500));
         assert_eq!(line(sys(1, 5)), Some(500));
         assert_eq!(line(sys(1, 9)), None);
         assert_eq!(drift::from_line(&universe, sys(1, 3), sys(1, 1), sys(1, 6)), Some(583));
-        assert_eq!(drift::centre(&universe, 1), Some((400, 33)));
-        assert_eq!(drift::centre(&universe, 2), None);
+        assert_eq!(drift::centre(&universe, 1), Some((1100, 1133)));
+        assert_eq!(drift::centre(&universe, 3), None);
     }
 
     #[test]
