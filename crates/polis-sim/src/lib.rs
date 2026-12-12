@@ -3,4 +3,5 @@
 
 pub mod bots;
 pub mod kpi;
+pub mod politics;
 pub mod round;

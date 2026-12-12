@@ -3,10 +3,17 @@
 import { mapWindows } from './Karte';
 import { accountWindows } from './Konto';
 import { coreWindows } from './Kern';
+import { politicsWindows } from './Politik';
 import type { WindowDef } from './types';
 import { worldWindows } from './Welt';
 
-export const WINDOWS: WindowDef[] = [...coreWindows, ...mapWindows, ...worldWindows, ...accountWindows];
+export const WINDOWS: WindowDef[] = [
+    ...coreWindows,
+    ...mapWindows,
+    ...worldWindows,
+    ...accountWindows,
+    ...politicsWindows,
+];
 
 /** The window registered for a key: exact, else the longest prefix. */
 export function findWindow(key: string): WindowDef | undefined {

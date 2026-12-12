@@ -100,9 +100,7 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "no-runaway" => no_runaway(spec, logs),
         "catch-up" => catch_up(spec, logs),
         "no-dead-strategy" => no_dead_strategy(spec, logs),
-        "uprisings" => Err(KpiError::NotMeasurable(
-            "die Rundenereignisse kennen noch keinen Aufstand",
-        )),
+        "uprisings" => uprisings(spec, logs),
         "richtquarz-concentration" => Err(KpiError::NotMeasurable("Richtquarz gibt es in den Regeln noch nicht")),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
     }
@@ -197,6 +195,25 @@ fn catch_up(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiErro
     }
     let measured = share(caught, logs.len());
     Ok((measured >= rounds_min, format!("{measured} ‰ der Runden mit Aufholer")))
+}
+
+/// [V] Met when the mean uprisings per round lie within `per_round_min` and
+/// `per_round_max` and at most `zero_rounds_max` ‰ of the rounds stay without one.
+fn uprisings(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let per_round_min = spec.limit("per_round_min")?;
+    let per_round_max = spec.limit("per_round_max")?;
+    let zero_rounds_max = spec.limit("zero_rounds_max")?;
+    let total: u64 = logs.iter().map(|round| round.uprisings).sum();
+    let rounds = i64::try_from(logs.len()).unwrap_or(i64::MAX).max(1);
+    let mean_per_mille = i64::try_from(total).unwrap_or(i64::MAX) * PER_MILLE / rounds;
+    let quiet = share(logs.iter().filter(|round| round.uprisings == 0).count(), logs.len());
+    let passed = mean_per_mille >= per_round_min * PER_MILLE
+        && mean_per_mille <= per_round_max * PER_MILLE
+        && quiet <= zero_rounds_max;
+    Ok((
+        passed,
+        format!("{mean_per_mille} ‰ Aufstände je Runde, {quiet} ‰ der Runden ohne"),
+    ))
 }
 
 fn no_dead_strategy(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
@@ -301,13 +318,9 @@ mod tests {
             (
                 "sim:systems-built",
                 false,
-                "ohne angenommenen Befehl: [Trade, Pirates, Influence, Relations, MoodPolitics, Supply, Energy, Fleets, Missions, Court, Succession, Ordal, Gates, Research]",
+                "ohne angenommenen Befehl: [Trade, Pirates, Influence, Relations, Supply, Energy, Fleets, Missions, Succession, Ordal, Gates, Research]",
             ),
-            (
-                "sim:uprisings",
-                false,
-                "nicht messbar: die Rundenereignisse kennen noch keinen Aufstand",
-            ),
+            ("sim:uprisings", false, "0 ‰ Aufstände je Runde, 1000 ‰ der Runden ohne"),
         ];
         let expected: Vec<(String, bool, String)> = expected
             .iter()
@@ -397,6 +410,37 @@ mod tests {
         let stuck = log_with(vec![scores(&[4, 3, 2, 1]), scores(&[4, 3, 2, 1])]);
         assert!(catch_up(&limits, &[climber]).unwrap().0);
         assert!(!catch_up(&limits, &[stuck]).unwrap().0);
+    }
+
+    #[test]
+    fn uprisings_count_per_round_and_quiet_rounds() {
+        let limits = spec(&[("per_round_min", 1), ("per_round_max", 3), ("zero_rounds_max", 100)]);
+        let rounds = |counts: &[u64]| -> Vec<RoundLog> {
+            counts
+                .iter()
+                .map(|count| RoundLog {
+                    uprisings: *count,
+                    ..RoundLog::default()
+                })
+                .collect()
+        };
+        let fine = rounds(&[1, 2, 3, 2, 1, 2, 3, 1, 2, 2]);
+        assert_eq!(
+            uprisings(&limits, &fine),
+            Ok((true, "1900 ‰ Aufstände je Runde, 0 ‰ der Runden ohne".to_owned()))
+        );
+        let quiet = rounds(&[0, 0, 3, 3, 3, 3, 3, 3, 3, 3]);
+        assert!(
+            !uprisings(&limits, &quiet).expect("measured").0,
+            "too many quiet rounds"
+        );
+        let steep = spec(&[("per_round_min", 2), ("per_round_max", 3), ("zero_rounds_max", 1000)]);
+        assert!(
+            !uprisings(&steep, &rounds(&[1, 2])).expect("measured").0,
+            "1,5 is below 2"
+        );
+        let wild = rounds(&[4; 10]);
+        assert!(!uprisings(&limits, &wild).expect("measured").0, "too many uprisings");
     }
 
     #[test]

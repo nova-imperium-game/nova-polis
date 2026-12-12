@@ -38,6 +38,8 @@ pub struct RoundLog {
     pub not_built: BTreeMap<System, u64>,
     /// The mines the bots built.
     pub mines_built: u64,
+    /// The uprisings that broke out.
+    pub uprisings: u64,
 }
 
 const DAY_MS: i64 = 86_400_000;
@@ -64,6 +66,7 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
     }
     let days = settings.value(Param::RoundLengthDays, start);
     let step_ms = DAY_MS / i64::from(spec.steps_per_day.max(1));
+    let mut broken_out = std::collections::BTreeSet::new();
     for day_index in 0..days {
         for step in 0..i64::from(spec.steps_per_day) {
             let moment = GameMs(day_index * DAY_MS + step * step_ms);
@@ -77,16 +80,18 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
-                let command = strategy.decide(&mut random);
-                let Command::Act(act) = &command else { continue };
+                let Some((system, command)) = strategy.decide(&world, &settings, moment, player, &mut random) else {
+                    continue;
+                };
                 match world.apply(&settings, moment, &command) {
                     Ok(events) => {
-                        *record.accepted.entry(act.system).or_default() += 1;
+                        *record.accepted.entry(system).or_default() += 1;
                         record.events.extend(events);
                     }
                     Err(Refusal::NotBuilt(system)) => *record.not_built.entry(system).or_default() += 1,
                     Err(_) => {}
                 }
+                crate::politics::note_uprisings(&world, &mut broken_out);
             }
         }
         let scores: Option<BTreeMap<_, _>> = record
@@ -98,6 +103,7 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
             record.daily_scores.push(scores);
         }
     }
+    record.uprisings = u64::try_from(broken_out.len()).unwrap_or_default();
     record
 }
 
@@ -125,10 +131,13 @@ mod tests {
     fn every_command_is_counted() {
         let log = play(&SPEC, 1);
         let total: u64 = log.accepted.values().chain(log.not_built.values()).sum();
-        assert_eq!(total, 10 * 2 * 30);
+        // politics orders may be refused by the rules (a law already in force)
+        assert!(total <= 10 * 2 * 30 && total > 10 * 30, "{total}");
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
-        assert_eq!(log.accepted, BTreeMap::new());
+        assert!(log.accepted[&System::MoodPolitics] > 0);
+        assert!(log.accepted[&System::Court] > 0);
+        assert_eq!(log.accepted.len(), 2, "only politics and the court are built");
     }
 
     #[test]
