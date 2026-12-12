@@ -9,6 +9,7 @@ use polis_core::{Building, Command, Param, PlayerId};
 use serde_json::json;
 
 use crate::config::polis::polis;
+use crate::game::seeds::{self, Seed};
 use crate::game::{self, accounts};
 use crate::http::handlers::seats;
 use crate::models::{ROLE_ADMIN, ROLE_PLAYER, User};
@@ -61,6 +62,9 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
     if !polis().may_seed() {
         return Err(laravel::abort(StatusCode::NOT_FOUND));
     }
+    if let Some(id) = form.situation.strip_prefix(SCENARIO) {
+        return scenario(id, &form.numbers).await;
+    }
     let kind = Kind::named(&form.situation).ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))?;
     let round = game::start_round().await?;
     let mut logins = BTreeMap::new();
@@ -112,6 +116,31 @@ async fn change_numbers(admin: &User, round: i64, numbers: &BTreeMap<String, i64
         game::numbers::change(admin, round, param, *value).await?;
     }
     Ok(())
+}
+
+/// The prefix of the study's scenarios, `szenario-<id>`.
+const SCENARIO: &str = "szenario-";
+
+/// A scenario of the study: an admin, the player „Lea“ on seat 1 (login
+/// `spieler`), then the seed of the system that owns the scenario.
+async fn scenario(id: &str, numbers: &BTreeMap<String, i64>) -> laravel::Result<Json<serde_json::Value>> {
+    let round = game::start_round().await?;
+    let admin = account(round, "admin", ROLE_ADMIN, None).await?;
+    let player = account(round, "spieler", ROLE_PLAYER, None).await?;
+    let _ = seats::join(&player, round, "Lea").await?;
+    for (code, value) in numbers {
+        let param = Param::from_code(code).ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))?;
+        game::numbers::change(&admin, round, param, *value).await?;
+    }
+    let seed = Seed {
+        round,
+        player: PlayerId(1),
+    };
+    seeds::scenario(id, &seed)
+        .await
+        .ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))??;
+    let logins = BTreeMap::from([("admin", link(&admin)), ("spieler", link(&player))]);
+    Ok(Json(json!({ "round": round, "logins": logins })))
 }
 
 async fn account(round: i64, name: &str, role: &str, invited: Option<&str>) -> laravel::Result<User> {

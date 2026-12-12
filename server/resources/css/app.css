@@ -12,3 +12,13 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 }
+
+/* A small button of the shell; 44 px high for touch (okf/design, D2). */
+@layer components {
+    .btn-small {
+        min-height: 44px;
+        padding: 0 0.75rem;
+        border: 1px solid rgb(201 162 39 / 0.5);
+        border-radius: 0.25rem;
+    }
+}

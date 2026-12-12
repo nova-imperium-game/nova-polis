@@ -34,6 +34,9 @@ status: draft
   waits for the big write. A rebuild replays at most N commands plus what
   came while no leader was alive.
 * Admin changes of the clock and the numbers write clock and settings only.
+* A seed that edits the world outside the rules (test data,
+  `Seed::edit`) calls `game::replace_world`: a new snapshot under a new
+  `world_key`, so no node keeps or catches up its old world.
 
 # The world leader **[V]**
 

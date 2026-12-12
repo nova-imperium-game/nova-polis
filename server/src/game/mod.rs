@@ -13,7 +13,10 @@ pub mod accounts;
 pub mod audit;
 pub mod clock;
 pub mod leader;
+pub mod notices;
 pub mod numbers;
+pub mod seeds;
+pub mod windows;
 
 use std::collections::BTreeMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
@@ -109,6 +112,25 @@ impl Round {
     #[must_use]
     pub fn value(&self, param: Param) -> i64 {
         self.settings.value(param, self.game_time())
+    }
+
+    /// A fresh round at game time 0 with the default numbers, for tests.
+    #[cfg(test)]
+    #[must_use]
+    pub fn for_tests() -> Self {
+        Self {
+            id: 1,
+            state: RUNNING.to_owned(),
+            started_ms: 0,
+            clock: GameClock::default(),
+            world: World::default(),
+            settings: Settings::defaults(),
+            world_key: String::new(),
+            version: 0,
+            last_event: 0,
+            snapshot_version: 0,
+            snapshot_seq: 0,
+        }
     }
 
     /// The name of a seat.
@@ -304,6 +326,30 @@ pub async fn save(transaction: &mut Transaction<'_>, round: &Round) -> laravel::
     .update()
     .await?;
     Ok(())
+}
+
+/// Replaces the world of a locked round outside the rules (test data of a
+/// seed): it becomes the snapshot of a new version under a new key, so no
+/// node keeps or catches up the world it held before.
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn replace_world(transaction: &mut Transaction<'_>, round: &mut Round) -> laravel::Result<()> {
+    round.version += 1;
+    round.last_event = i64::try_from(round.world.seq).unwrap_or(i64::MAX);
+    round.world_key = laravel::str::uuid().to_string();
+    let id = round.id;
+    let world_key = &round.world_key;
+    let version = round.version;
+    let last_event = round.last_event;
+    db::query!(
+        transaction,
+        "UPDATE rounds SET version = {version}, seq = {last_event}, world_key = {world_key} WHERE id = {id}"
+    )
+    .update()
+    .await?;
+    snapshot(transaction, round).await
 }
 
 /// Writes the world of a locked round as its snapshot.

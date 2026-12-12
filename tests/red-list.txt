@@ -37,7 +37,6 @@ e2e:scenarios.spec.ts: Szenario konvoi: Eigenen Flug prüfen oder zurückrufen
 e2e:scenarios.spec.ts: Szenario lager-voll: Kestrel: Promethium-Lager läuft voll
 e2e:scenarios.spec.ts: Szenario leuchtfeuer: Leuchtfeuer bauen
 e2e:scenarios.spec.ts: Szenario meldungen: Meldungen der Statthalter
-e2e:scenarios.spec.ts: Szenario menue-finden: Im Menü die Sprungtore finden
 e2e:scenarios.spec.ts: Szenario mine-ausbauen: Mine auf Aurelia ausbauen
 e2e:scenarios.spec.ts: Szenario mission: Mission entscheiden
 e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
