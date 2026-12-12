@@ -132,3 +132,19 @@ async fn a_seed_plays_commands_and_sets_the_world(app: Application) {
         .equals("player.name", "Lea von Aurelia")
         .equals("home.mines", 1);
 }
+
+#[laravel::test(app = test_instance)]
+async fn the_account_window_carries_the_sound_levels(app: Application) {
+    let seeded = seed(&app, "szenario-ton-leiser").await;
+    let player = account(&seeded, "spieler").await;
+    let response = app.get("/fenster/konto").acting_as(&player).await;
+    response.assert_ok();
+    let shown: serde_json::Value = response.json();
+    assert_eq!(shown["numbers"]["sound.volume_loud"], json!(1000));
+    assert_eq!(shown["numbers"]["sound.volume_quiet"], json!(250));
+    app.post("/handeln")
+        .acting_as(&player)
+        .form([("window", "konto"), ("name", "ton"), ("argument", "vol:1")])
+        .await
+        .assert_not_found();
+}

@@ -61,3 +61,16 @@ a selector of the study made only of `data-n`/`data-a` runs unchanged. Text
 is compared as the study measured it, visible text without regard to case.
 The map steps (`xy`, `hit`, `sys`, `ring`, `pt`, `#z-home`) belong to the
 thread of the map.
+
+# Sound **[V]**
+
+* The window „Einstellungen und Konto“ (`konto`) holds the sound: music
+  (made in the device from two tones), sound effects, three levels and
+  „Alles stumm schalten“. Each device keeps its own setting
+  (`localStorage`), as the study does; nothing goes to the server, so
+  nothing is logged.
+* The levels and the tones are numbers of the admin panel (`sound.*`); the
+  window gets them with its view. Music is off until the player turns it
+  on, because a browser plays sound only after a click.
+* The battle view asks `effectsGain()` (`shell/sound.ts`) how loud its
+  effects may be.
