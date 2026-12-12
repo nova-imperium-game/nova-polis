@@ -126,7 +126,9 @@ fn count_intel(world: &World, record: &mut RoundLog, seen: &mut u64) {
     for report in world.intel.reports.iter().filter(|report| report.id > *seen) {
         match &report.finding {
             Finding::Caught { .. } => record.intel_caught += 1,
-            Finding::Spied { holder, .. } if holder.is_some_and(|holder| world.intel.guard_of(holder) != Guard::Off) => {
+            Finding::Spied { holder, .. }
+                if holder.is_some_and(|holder| world.intel.guard_of(holder) != Guard::Off) =>
+            {
                 record.intel_through_guard += 1;
             }
             Finding::ChartStolen { holder, .. } if world.intel.guard_of(*holder) != Guard::Off => {

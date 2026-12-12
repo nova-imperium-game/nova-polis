@@ -380,7 +380,11 @@ impl Sight {
 /// How `player` sees `system` at `moment`.
 #[must_use]
 pub fn sight(world: &World, player: PlayerId, system: SystemRef, moment: GameMs) -> Sight {
-    if world.universe.worlds_of(player).any(|(place, _)| place.system_ref() == system) {
+    if world
+        .universe
+        .worlds_of(player)
+        .any(|(place, _)| place.system_ref() == system)
+    {
         return Sight::Full;
     }
     if let Some(until) = world
@@ -562,8 +566,8 @@ fn send(
     if i64::try_from(world.intel.probes_of(player).count()).unwrap_or(i64::MAX) >= most {
         return Err(IntelRefusal::TooMany(most).into());
     }
-    let flight = flight_ms(world, settings, moment, from.system_ref(), target.system())
-        .ok_or(IntelRefusal::UnknownSystem)?;
+    let flight =
+        flight_ms(world, settings, moment, from.system_ref(), target.system()).ok_or(IntelRefusal::UnknownSystem)?;
     let cost = settings.value(Param::IntelProbeCostAdamant, moment);
     pay(world, from, cost)?;
     let probe = world.intel.next_id();
@@ -664,7 +668,11 @@ fn share_trace(
 /// Lands every probe due by `until` and lets the signal appear, each at its
 /// own moment after the worlds have yielded up to it.
 pub fn settle(world: &mut World, settings: &Settings, until: GameMs) {
-    while let Some(due) = world.intel.next_due(settings, world.settled).filter(|due| *due <= until) {
+    while let Some(due) = world
+        .intel
+        .next_due(settings, world.settled)
+        .filter(|due| *due <= until)
+    {
         world.produce(settings, due);
         if world.intel.traces.appeared.is_none() && GameMs(settings.value(Param::SpurenSignalAfterMs, due)) <= due {
             appear(world, settings, due);
@@ -753,7 +761,14 @@ fn scaled(value: i64, permille: i64) -> i64 {
     value.saturating_mul(permille) / PER_MILLE
 }
 
-fn spy(world: &mut World, settings: &Settings, player: PlayerId, target: Target, place: Place, genuine: bool) -> Finding {
+fn spy(
+    world: &mut World,
+    settings: &Settings,
+    player: PlayerId,
+    target: Target,
+    place: Place,
+    genuine: bool,
+) -> Finding {
     let Some(planet) = world.universe.planets.get(&place) else {
         return Finding::Lost { target };
     };
@@ -798,7 +813,6 @@ pub fn numbered(world: &mut World, settings: &Settings, moment: GameMs, kinds: V
         .map(|kind| world.event(settings, moment, kind))
         .collect()
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -850,14 +864,20 @@ mod tests {
                 cost: 500
             })
         );
-        assert_eq!(world.universe.planets[&home(&world, LEA)].stock_of(Good::Adamant), 19_500);
+        assert_eq!(
+            world.universe.planets[&home(&world, LEA)].stock_of(Good::Adamant),
+            19_500
+        );
         assert_eq!(
             play(&mut world, &settings, 0, send(Target::System(system))),
             Err(Refusal::Intel(IntelRefusal::Underway))
         );
         let later = world.as_of(&settings, GameMs(flight));
-        assert!(later.intel.probes.is_empty());
-        assert_eq!(sight(&later, LEA, system, GameMs(flight)), Sight::Scouted(GameMs(flight + 86_400_000)));
+        assert_eq!(later.intel.probes, Vec::new());
+        assert_eq!(
+            sight(&later, LEA, system, GameMs(flight)),
+            Sight::Scouted(GameMs(flight + 86_400_000))
+        );
         assert!(sight(&later, LEA, system, GameMs(flight)).sees_owners());
         assert_eq!(sight(&later, LEA, system, GameMs(flight + 86_400_000)), Sight::Known);
         let report = later.intel.reports_of(LEA).next().unwrap();
@@ -873,7 +893,12 @@ mod tests {
     fn spying_needs_sight_and_reports_stock_and_buildings() {
         let (mut world, settings) = round();
         let foe = home(&world, KALT);
-        world.universe.knowledge.get_mut(&LEA).unwrap().remove(&foe.system_ref());
+        world
+            .universe
+            .knowledge
+            .get_mut(&LEA)
+            .unwrap()
+            .remove(&foe.system_ref());
         assert_eq!(
             play(&mut world, &settings, 0, send(Target::World(foe))),
             Err(Refusal::Intel(IntelRefusal::InFog))
@@ -900,7 +925,10 @@ mod tests {
         };
         assert_eq!(*holder, Some(KALT));
         assert!(*genuine);
-        assert_eq!(stock[&Good::Adamant], world.universe.planets[&foe].stock_of(Good::Adamant));
+        assert_eq!(
+            stock[&Good::Adamant],
+            world.universe.planets[&foe].stock_of(Good::Adamant)
+        );
         assert_eq!(facilities[&Facility::SunCathedral], 2);
         assert_eq!(world.intel.report(LEA, report.id), Some(report));
         assert_eq!(world.intel.report(KALT, report.id), None);
@@ -911,7 +939,9 @@ mod tests {
         let (mut world, mut settings) = round();
         let foe = home(&world, KALT);
         world.universe.reveal(LEA, foe.system_ref());
-        settings.change(Param::AbwehrCatchPermille, 1000, GameMs(0), true).unwrap();
+        settings
+            .change(Param::AbwehrCatchPermille, 1000, GameMs(0), true)
+            .unwrap();
         let guard = |guard| IntelCommand::Guard { player: KALT, guard };
         let events = play(&mut world, &settings, 0, guard(Guard::Watch)).unwrap();
         assert_eq!(
@@ -1096,7 +1126,9 @@ mod tests {
     #[test]
     fn the_signal_appears_and_traces_are_found_and_shared() {
         let (mut world, mut settings) = round();
-        settings.change(Param::SpurenSignalAfterMs, 1000, GameMs(0), true).unwrap();
+        settings
+            .change(Param::SpurenSignalAfterMs, 1000, GameMs(0), true)
+            .unwrap();
         assert_eq!(world.intel.next_due(&settings, GameMs(0)), Some(GameMs(1000)));
         world.advance(&settings, GameMs(2000));
         assert_eq!(world.intel.traces.appeared, Some(GameMs(1000)));

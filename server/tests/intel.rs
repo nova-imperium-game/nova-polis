@@ -65,9 +65,9 @@ async fn a_probe_is_sent_from_a_report_paid_by_the_capital_and_logged(app: Appli
             lines.iter().any(|line| {
                 line["action"] == "Aufklärung"
                     && line["detail"] == "Lea schickt einen Spähschädel, um Eisenfall auszuspähen (500 Adamant)"
-            }) && lines
-                .iter()
-                .any(|line| line["action"] == "Abwehr" && line["detail"] == "Lea stellt die Abwehr auf Wachen (2000 Adamant)")
+            }) && lines.iter().any(|line| {
+                line["action"] == "Abwehr" && line["detail"] == "Lea stellt die Abwehr auf Wachen (2000 Adamant)"
+            })
         });
 }
 

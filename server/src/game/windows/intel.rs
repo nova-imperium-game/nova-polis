@@ -129,7 +129,9 @@ fn trace_text(id: &str) -> (&'static str, &'static str, &'static str) {
     TRACE_TEXTS
         .iter()
         .find(|(key, ..)| *key == id)
-        .map_or(("Unbekannte Spur", "", ""), |(_, name, text, hint)| (*name, *text, *hint))
+        .map_or(("Unbekannte Spur", "", ""), |(_, name, text, hint)| {
+            (*name, *text, *hint)
+        })
 }
 
 fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
@@ -213,7 +215,11 @@ fn report_title(round: &Round, world: &World, report: &Report) -> String {
         Finding::ChartStolen { holder, .. } => format!("Sternkarte von {} erbeutet", round.name_of(*holder)),
         Finding::Lost { target } => format!("Spähschädel nach {} verloren", target_name(world, *target)),
         Finding::Caught { world: place, spy, .. } => {
-            format!("Abwehr: {}-Späher an {}", round.name_of(*spy), world_name(world, *place))
+            format!(
+                "Abwehr: {}-Späher an {}",
+                round.name_of(*spy),
+                world_name(world, *place)
+            )
         }
     }
 }
@@ -264,13 +270,7 @@ fn capital_name(world: &World, seat: PlayerId) -> String {
 
 fn flight_from_capital(world: &World, round: &Round, seat: PlayerId, system: SystemRef) -> Option<i64> {
     let capital = world.players.get(&seat)?.capital?;
-    intel::flight_ms(
-        world,
-        &round.settings,
-        world.settled,
-        capital.system_ref(),
-        system,
-    )
+    intel::flight_ms(world, &round.settings, world.settled, capital.system_ref(), system)
 }
 
 fn hours(millis: i64) -> i64 {
@@ -278,24 +278,46 @@ fn hours(millis: i64) -> i64 {
     millis / hour.max(1)
 }
 
-/// The owner of `place` as `seat` knows it: visible when the system is
-/// sighted, else from the newest report.
-fn known_holder(world: &World, seat: PlayerId, place: Place, moment: GameMs) -> Option<Option<PlayerId>> {
-    let planet = world.universe.planets.get(&place)?;
-    if intel::sight(world, seat, place.system_ref(), moment).sees_owners() {
-        return Some(planet.owner);
-    }
-    world.intel.latest_on(seat, place).map(|report| match report.finding {
-        Finding::Spied { holder, .. } => holder,
-        _ => None,
-    })
+/// Whom a world belongs to, as a realm knows it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Holder {
+    /// Not known.
+    Unknown,
+    /// Nobody holds it.
+    Free,
+    /// This realm.
+    Realm(PlayerId),
 }
 
-fn holder_label(round: &Round, holder: Option<Option<PlayerId>>) -> String {
+impl From<Option<PlayerId>> for Holder {
+    fn from(owner: Option<PlayerId>) -> Self {
+        owner.map_or(Self::Free, Self::Realm)
+    }
+}
+
+/// The owner of `place` as `seat` knows it: visible when the system is
+/// sighted, else from the newest report.
+fn known_holder(world: &World, seat: PlayerId, place: Place, moment: GameMs) -> Holder {
+    let Some(planet) = world.universe.planets.get(&place) else {
+        return Holder::Unknown;
+    };
+    if intel::sight(world, seat, place.system_ref(), moment).sees_owners() {
+        return planet.owner.into();
+    }
+    world
+        .intel
+        .latest_on(seat, place)
+        .map_or(Holder::Unknown, |report| match report.finding {
+            Finding::Spied { holder, .. } => holder.into(),
+            _ => Holder::Unknown,
+        })
+}
+
+fn holder_label(round: &Round, holder: Holder) -> String {
     match holder {
-        Some(Some(seat)) => round.name_of(seat),
-        Some(None) => "Frei, kein Besitzer".to_owned(),
-        None => "Besitzer unbekannt".to_owned(),
+        Holder::Realm(seat) => round.name_of(seat),
+        Holder::Free => "Frei, kein Besitzer".to_owned(),
+        Holder::Unknown => "Besitzer unbekannt".to_owned(),
     }
 }
 
@@ -391,11 +413,7 @@ fn world_part(viewer: Viewer<'_>, place: Place) -> Option<Value> {
         || "Kein Bericht".to_owned(),
         |report| {
             let age = moment.0 - report.taken.0;
-            format!(
-                "Bericht {} · {}",
-                notices::ago_label(age),
-                knowledge_line(round, age)
-            )
+            format!("Bericht {} · {}", notices::ago_label(age), knowledge_line(round, age))
         },
     ));
     let in_fog = intel::sight(&world, seat, place.system_ref(), moment) == Sight::Hidden;
@@ -412,14 +430,15 @@ fn world_part(viewer: Viewer<'_>, place: Place) -> Option<Value> {
             clock_label(flight)
         )
     });
-    let mut actions = vec![
-        json!({ "n": SPY, "a": place.to_string(), "label": "Ausspähen", "enabled": !in_fog && !underway }),
-    ];
-    if let Some(Some(_)) = holder {
+    let mut actions =
+        vec![json!({ "n": SPY, "a": place.to_string(), "label": "Ausspähen", "enabled": !in_fog && !underway })];
+    if let Holder::Realm(_) = holder {
         actions.push(json!({ "n": STEAL, "a": place.to_string(), "label": "Sternkarte stehlen", "enabled": !in_fog }));
     }
     if let Some(report) = latest {
-        actions.push(json!({ "n": "open", "a": format!("{REPORT}{}", report.id), "label": "Bericht öffnen", "enabled": true }));
+        actions.push(
+            json!({ "n": "open", "a": format!("{REPORT}{}", report.id), "label": "Bericht öffnen", "enabled": true }),
+        );
     }
     Some(json!({ "title": "Aufklärung", "lines": lines, "actions": actions }))
 }
@@ -479,7 +498,7 @@ fn report_view(viewer: Viewer<'_>, id: u64) -> Option<Value> {
                     line(format!(
                         "Auspex-Bericht über {} [{place}], {}. Alter: {}.",
                         world_name(&world, *place),
-                        holder_label(round, Some(*holder)),
+                        holder_label(round, (*holder).into()),
                         notices::ago_label(age)
                     )),
                     line(knowledge_line(round, age)),
@@ -509,12 +528,10 @@ fn report_view(viewer: Viewer<'_>, id: u64) -> Option<Value> {
             traces,
         } => {
             let mut lines = vec![line(head)];
-            lines.extend(settled.iter().map(|(place, owner)| {
-                Line {
-                    text: format!("{} ({})", world_name(&world, *place), round.name_of(*owner)),
-                    buttons: vec![button("Ausspähen", SPY, place.to_string(), *owner != viewer.seat)],
-                    ..Line::default()
-                }
+            lines.extend(settled.iter().map(|(place, owner)| Line {
+                text: format!("{} ({})", world_name(&world, *place), round.name_of(*owner)),
+                buttons: vec![button("Ausspähen", SPY, place.to_string(), *owner != viewer.seat)],
+                ..Line::default()
             }));
             lines.extend(traces.iter().map(|trace| Line {
                 text: format!("Spur gefunden: {}", trace_text(trace).0),
@@ -526,7 +543,9 @@ fn report_view(viewer: Viewer<'_>, id: u64) -> Option<Value> {
         Finding::Caught { deceived, .. } => {
             let mut lines = vec![line(head)];
             if !deceived {
-                lines.push(line("Stellst du die Abwehr auf Täuschen, trägt er einen falschen Bericht heim."));
+                lines.push(line(
+                    "Stellst du die Abwehr auf Täuschen, trägt er einen falschen Bericht heim.",
+                ));
             }
             lines.push(Line {
                 text: "Abwehr".to_owned(),
@@ -603,7 +622,11 @@ fn overview(viewer: Viewer<'_>) -> Value {
             },
         ],
     )];
-    let known = world.universe.knowledge.get(&seat).map_or(0, std::collections::BTreeSet::len);
+    let known = world
+        .universe
+        .knowledge
+        .get(&seat)
+        .map_or(0, std::collections::BTreeSet::len);
     let mut chart = vec![line(format!("Deine Sternkarte zeigt {known} Systeme."))];
     chart.extend(met(&world, seat).into_iter().map(|other| Line {
         text: round.name_of(other),
@@ -655,16 +678,13 @@ fn trace_map(viewer: Viewer<'_>) -> Value {
             let conclusion = !field.needs.is_empty();
             let sub = match state {
                 TraceState::Open if conclusion => "Schluss · für alle".to_owned(),
-                TraceState::Open => traces
-                    .shared
-                    .get(field.id)
-                    .map_or_else(String::new, |sharer| {
-                        if *sharer == seat {
-                            "von dir · eingetragen".to_owned()
-                        } else {
-                            format!("von {}", round.name_of(*sharer))
-                        }
-                    }),
+                TraceState::Open => traces.shared.get(field.id).map_or_else(String::new, |sharer| {
+                    if *sharer == seat {
+                        "von dir · eingetragen".to_owned()
+                    } else {
+                        format!("von {}", round.name_of(*sharer))
+                    }
+                }),
                 TraceState::Mine if conclusion => "Schluss · nur du".to_owned(),
                 TraceState::Mine => "von dir · nicht eingetragen".to_owned(),
                 TraceState::Held(holder) => format!("{} hält es zurück", round.name_of(holder)),
@@ -718,17 +738,15 @@ fn state_code(state: TraceState) -> &'static str {
 }
 
 fn parse_target(argument: &str, make: fn(Place) -> Target) -> Result<Target, String> {
-    argument
-        .parse::<Place>()
-        .map(make)
-        .map_err(|error| error.to_string())
+    argument.parse::<Place>().map(make).map_err(|error| error.to_string())
 }
 
 /// The command of an action of scouting.
 #[must_use]
 pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, String>> {
     let player = viewer.seat;
-    let send = |target: Result<Target, String>| target.map(|target| Command::Intel(IntelCommand::Send { player, target }));
+    let send =
+        |target: Result<Target, String>| target.map(|target| Command::Intel(IntelCommand::Send { player, target }));
     Some(match action.name {
         EXPLORE => send(
             action
@@ -826,7 +844,11 @@ mod tests {
         for name in ["Lea", "Kaltmark"] {
             round
                 .world
-                .apply(&Settings::defaults(), GameMs(0), &Command::Join { name: name.to_owned() })
+                .apply(
+                    &Settings::defaults(),
+                    GameMs(0),
+                    &Command::Join { name: name.to_owned() },
+                )
                 .unwrap();
         }
         situation(&mut round.world, scenario, &data().unwrap(), PlayerId(2)).unwrap();
@@ -865,7 +887,14 @@ mod tests {
         let round = round("ausspaehen");
         let part = selection(viewer(&round), &object(Kind::Planet, "1:29:7")).unwrap();
         let shown = text(&part);
-        for fact in ["Bericht vor 2 h", "zeigt Rohstoffe", "Kaltmark", "Flug 0", "Ausspähen", "Sternkarte stehlen"] {
+        for fact in [
+            "Bericht vor 2 h",
+            "zeigt Rohstoffe",
+            "Kaltmark",
+            "Flug 0",
+            "Ausspähen",
+            "Sternkarte stehlen",
+        ] {
             assert!(shown.contains(fact), "{fact} in {shown}");
         }
         let capital = round.world.players[&PlayerId(1)].capital.unwrap();
@@ -879,7 +908,14 @@ mod tests {
         let round = round("erkunden");
         let part = selection(viewer(&round), &object(Kind::System, "1:5")).unwrap();
         let shown = text(&part);
-        for fact in ["Im Nebel", "Spähschädel", "Flug ", "wer hier siedelt", "ausspähen", "\"Erkunden\""] {
+        for fact in [
+            "Im Nebel",
+            "Spähschädel",
+            "Flug ",
+            "wer hier siedelt",
+            "ausspähen",
+            "\"Erkunden\"",
+        ] {
             assert!(shown.contains(fact), "{fact} in {shown}");
         }
         assert!(selection(viewer(&round), &object(Kind::System, "99:1")).is_none());
@@ -893,12 +929,22 @@ mod tests {
     fn the_report_names_stock_fleet_defence_and_attack() {
         let round = round("bericht-lesen");
         let shown = notices(&round, PlayerId(1));
-        let report = shown.iter().find(|notice| notice.title == "Auspex-Bericht Eisenfall").unwrap();
+        let report = shown
+            .iter()
+            .find(|notice| notice.title == "Auspex-Bericht Eisenfall")
+            .unwrap();
         assert_eq!(report.sheet, Sheet::Reports);
         let key = report.window.clone().unwrap();
         let view = view(viewer(&round), &key, None).unwrap();
         let shown = text(&view);
-        for fact in ["Adamant", "Flotte", "Verteidigung", "vor 2 h", "Angreifen", "angriff:1:29:7"] {
+        for fact in [
+            "Adamant",
+            "Flotte",
+            "Verteidigung",
+            "vor 2 h",
+            "Angreifen",
+            "angriff:1:29:7",
+        ] {
             assert!(shown.contains(fact), "{fact} in {shown}");
         }
         let stranger = Viewer {
@@ -913,7 +959,10 @@ mod tests {
     fn a_caught_spy_is_a_battle_report() {
         let round = round("schieber-berichte");
         let shown = notices(&round, PlayerId(1));
-        let caught = shown.iter().find(|notice| notice.category.as_deref() == Some("Kampf")).unwrap();
+        let caught = shown
+            .iter()
+            .find(|notice| notice.category.as_deref() == Some("Kampf"))
+            .unwrap();
         assert_eq!(caught.title, "Abwehr: Kaltmark-Späher an Nox");
         assert!(caught.stake.contains("abgefangen"));
         assert_eq!(caught.happened, Some(GameMs(-10_800_000)));
@@ -924,10 +973,21 @@ mod tests {
         let round = round("spur-eintragen");
         let view = view(viewer(&round), TRACE_MAP, None).unwrap();
         let shown = text(&view);
-        for fact in ["2 von 13", "nicht eingetragen", "sehen sie alle", "Ansehen", "Kaltmark hält es zurück"] {
+        for fact in [
+            "2 von 13",
+            "nicht eingetragen",
+            "sehen sie alle",
+            "Ansehen",
+            "Kaltmark hält es zurück",
+        ] {
             assert!(shown.contains(fact), "{fact} in {shown}");
         }
-        let sonde = view["fields"].as_array().unwrap().iter().find(|field| field["id"] == "sonde").unwrap();
+        let sonde = view["fields"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|field| field["id"] == "sonde")
+            .unwrap();
         assert_eq!(sonde["share"], true);
         assert!(
             notices(&round, PlayerId(1))
@@ -994,7 +1054,14 @@ mod tests {
         round.world.apply(&settings, GameMs(0), &Command::Intel(send)).unwrap();
         let view = view(viewer(&round), OVERVIEW, None).unwrap();
         let shown = text(&view);
-        for fact in ["Abwehr: Aus", "350 ‰", "Täuschen", "Sternkarte geben", "Spähschädel nach System 2:3", "Auspex-Bericht Eisenfall"] {
+        for fact in [
+            "Abwehr: Aus",
+            "350 ‰",
+            "Täuschen",
+            "Sternkarte geben",
+            "Spähschädel nach System 2:3",
+            "Auspex-Bericht Eisenfall",
+        ] {
             assert!(shown.contains(fact), "{fact} in {shown}");
         }
         assert!(

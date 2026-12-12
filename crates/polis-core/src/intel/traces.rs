@@ -211,7 +211,11 @@ impl Traces {
     pub fn place(&mut self, systems: &[SystemRef], random: &mut crate::rng::Rng) {
         let mut taken = BTreeSet::new();
         for field in TRACES.iter().filter(|field| field.placed) {
-            let free: Vec<SystemRef> = systems.iter().copied().filter(|system| !taken.contains(system)).collect();
+            let free: Vec<SystemRef> = systems
+                .iter()
+                .copied()
+                .filter(|system| !taken.contains(system))
+                .collect();
             let pool = if free.is_empty() { systems.to_vec() } else { free };
             let pick = usize::try_from(random.below(u64::try_from(pool.len()).unwrap_or(0))).unwrap_or(0);
             if let Some(system) = pool.get(pick) {
@@ -243,7 +247,7 @@ mod tests {
             for need in field.needs {
                 assert!(spec(need).is_some(), "{need}");
             }
-            assert!(!(field.placed && !field.needs.is_empty()));
+            assert!(!field.placed || field.needs.is_empty());
         }
         assert_eq!(TRACES.iter().filter(|field| field.placed).count(), 7);
     }
@@ -263,7 +267,9 @@ mod tests {
         let mut traces = appeared();
         let here = SystemRef { galaxy: 1, system: 5 };
         traces.places.insert("sonde".to_owned(), here);
-        traces.places.insert("nyx".to_owned(), SystemRef { galaxy: 2, system: 1 });
+        traces
+            .places
+            .insert("nyx".to_owned(), SystemRef { galaxy: 2, system: 1 });
         assert_eq!(traces.explore(LEA, here), vec!["sonde".to_owned()]);
         assert!(traces.explore(LEA, here).is_empty(), "found once");
         assert_eq!(traces.state(LEA, "sonde"), TraceState::Mine);

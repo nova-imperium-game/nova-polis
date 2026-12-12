@@ -79,9 +79,11 @@ pub fn data() -> laravel::Result<Data> {
 /// Puts `data`'s foreign world into the universe for `owner`, known to `player`.
 pub fn place_target(world: &mut World, data: &Data, owner: PlayerId, player: PlayerId) {
     let spec = &data.target;
-    let planet = world.universe.planets.entry(spec.place).or_insert_with(|| {
-        Planet::unclaimed(spec.name.clone(), spec.kind, 0, spec.slots)
-    });
+    let planet = world
+        .universe
+        .planets
+        .entry(spec.place)
+        .or_insert_with(|| Planet::unclaimed(spec.name.clone(), spec.kind, 0, spec.slots));
     planet.name.clone_from(&spec.name);
     planet.kind = spec.kind;
     planet.slots = spec.slots;
@@ -120,6 +122,10 @@ pub fn spied(world: &World, data: &Data) -> Finding {
 
 /// Builds the situation of `scenario` in `world`; `other` is the seat of the
 /// second realm.
+///
+/// # Errors
+///
+/// Fails when the worlds of the realm do not read or lack the world Nox.
 pub fn situation(world: &mut World, scenario: &str, data: &Data, other: PlayerId) -> laravel::Result<()> {
     let lea = PlayerId(1);
     furnish(world, lea, &worlds(&data.realm)?);
@@ -157,7 +163,10 @@ pub fn situation(world: &mut World, scenario: &str, data: &Data, other: PlayerId
         }
         _ => {
             let systems: Vec<SystemRef> = world.universe.systems.keys().copied().collect();
-            world.intel.traces.place(&systems, &mut polis_core::rng::Rng::new(other.0.into()));
+            world
+                .intel
+                .traces
+                .place(&systems, &mut polis_core::rng::Rng::new(other.0.into()));
             world.intel.traces.appeared = Some(world.settled);
             world.intel.traces.found.insert(data.found_trace.clone(), vec![lea]);
             world.intel.traces.found.insert(data.held_trace.clone(), vec![other]);
