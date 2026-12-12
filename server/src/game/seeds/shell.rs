@@ -3,7 +3,7 @@
 use super::Seed;
 
 /// The scenarios of the shell.
-pub const SCENARIOS: &[&str] = &["menue-finden"];
+pub const SCENARIOS: &[&str] = &["menue-finden", "ton-leiser"];
 
 /// Nothing to add to the plain round.
 ///
