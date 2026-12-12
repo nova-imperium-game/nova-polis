@@ -59,16 +59,16 @@ pub struct Round {
 /// The worlds this node holds in memory, by round, with their version.
 static WORLDS: LazyLock<Mutex<BTreeMap<String, (i64, World)>>> = LazyLock::new(|| Mutex::new(BTreeMap::new()));
 
-fn cached(round: &str, version: i64) -> Option<World> {
+/// The world held in memory for a round, if it is not newer than `version`,
+/// with its own version: a node that missed some commands of other nodes
+/// replays only those.
+fn cached(round: &str, version: i64) -> Option<(i64, World)> {
     let worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
-    worlds
-        .get(round)
-        .filter(|entry| entry.0 == version)
-        .map(|entry| entry.1.clone())
+    worlds.get(round).filter(|entry| entry.0 <= version).cloned()
 }
 
 /// Keeps a committed world in memory, unless a newer one is there already.
-fn keep(round: &str, version: i64, world: &World) {
+pub fn keep(round: &str, version: i64, world: &World) {
     let mut worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
     if worlds.get(round).is_none_or(|entry| entry.0 < version) {
         worlds.insert(round.to_owned(), (version, world.clone()));
@@ -174,7 +174,9 @@ pub async fn load(id: i64) -> laravel::Result<Round> {
         .await?
         .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
     let mut round = decode(&record)?;
-    if let Some(world) = cached(&round.world_key, round.version) {
+    if let Some((held, world)) = cached(&round.world_key, round.version)
+        && held == round.version
+    {
         round.world = world;
         return Ok(round);
     }
@@ -184,7 +186,7 @@ pub async fn load(id: i64) -> laravel::Result<Round> {
             .await?
             .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
         let mut round = decode(&record)?;
-        round.world = rebuild(transaction, &round).await?;
+        round.world = world_of(transaction, &round).await?;
         Ok(round)
     })
     .await?;
@@ -203,10 +205,7 @@ pub async fn lock(transaction: &mut Transaction<'_>, id: i64) -> laravel::Result
         .await?
         .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
     let mut round = decode(&record)?;
-    round.world = match cached(&round.world_key, round.version) {
-        Some(world) => world,
-        None => rebuild(transaction, &round).await?,
-    };
+    round.world = world_of(transaction, &round).await?;
     Ok(round)
 }
 
@@ -227,6 +226,15 @@ pub async fn peek(transaction: &mut Transaction<'_>, id: i64) -> laravel::Result
     decode(&record)
 }
 
+/// The world of `round` at its version: the one in memory brought up to
+/// date, otherwise rebuilt.
+async fn world_of(transaction: &mut Transaction<'_>, round: &Round) -> laravel::Result<World> {
+    match cached(&round.world_key, round.version) {
+        Some((held, world)) => catch_up(transaction, round, held, world).await,
+        None => rebuild(transaction, round).await,
+    }
+}
+
 /// The world of `round` at its version: the snapshot and every command after
 /// it, each with the numbers it was computed with.
 ///
@@ -242,8 +250,23 @@ pub async fn rebuild(transaction: &mut Transaction<'_>, round: &Round) -> larave
     .select_one()
     .await?
     .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
-    let mut world: World = json(&record, "world")?;
+    let world: World = json(&record, "world")?;
     let from: i64 = record.try_get("snapshot_version")?;
+    catch_up(transaction, round, from, world).await
+}
+
+/// Applies the stored commands after version `from` up to the version of
+/// `round` to `world`.
+async fn catch_up(
+    transaction: &mut Transaction<'_>,
+    round: &Round,
+    from: i64,
+    mut world: World,
+) -> laravel::Result<World> {
+    if from == round.version {
+        return Ok(world);
+    }
+    let id = round.id;
     let until = round.version;
     let commands = db::query!(
         transaction,

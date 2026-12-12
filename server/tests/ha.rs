@@ -187,3 +187,18 @@ async fn a_node_steps_through_every_running_round(app: Application) {
         "{lines:?}"
     );
 }
+
+#[laravel::test(app = test_instance)]
+async fn a_node_behind_replays_only_the_commands_it_missed(app: Application) {
+    let round = round(&app, 1_000, 5_000).await;
+    build(round, 1).await;
+    let older = game::load(round).await.expect("the store");
+    build(round, 2).await;
+    let current = game::load(round).await.expect("the store").world;
+    game::forget_worlds();
+    game::keep(&older.world_key, older.version, &older.world);
+    let caught_up = game::load(round).await.expect("the store");
+    assert_eq!(caught_up.version, older.version + 2);
+    assert_eq!(caught_up.world, current);
+    assert_eq!(caught_up.world.players[&PlayerId(1)].home.mines, 3);
+}

@@ -57,8 +57,10 @@ status: draft
 
 * Stateless: sessions in the store, the world cache only an optimisation.
   Any web node answers any request; a load balancer needs no stickiness.
-  Interleaved writes on several nodes cost one rebuild of at most N
-  commands on the node that missed a version.
+  Interleaved writes on several nodes cost only the replay of the commands
+  a node missed. The first version rebuilt from the snapshot on every miss:
+  that gave p95 431 ms in one CI run and 8 ms in another, so the catch-up
+  is part of the design, not an option.
 
 # The load run **[V]**
 
@@ -70,11 +72,11 @@ status: draft
   the game page over both nodes at random, after 5 s warm-up. After 30 s it
   kills the first leader.
 
-| KPI | Limit | Measured 2026-12-12 (cloud container, 4 cores) |
+| KPI | Limit | Measured 2026-12-12 (load tool and nodes on 2 cores) |
 |---|---|---|
-| `load:tick` p95 of the game page (settles every tick of the 2,000 home worlds) | 100 ms | 18 ms over 1,200 reads |
-| `load:actions` p95 of the actions, no error | 200 ms | 36 ms over 6,001 actions, 0 errors |
-| `load:failover` the standby leads after the leader died | 4,000 ms (lease + 2 steps) | 3,318 ms |
+| `load:tick` p95 of the game page (settles every tick of the 2,000 home worlds) | 100 ms | 7 ms over 1,200 reads |
+| `load:actions` p95 of the actions, no error | 200 ms | 9 ms over 6,000 actions, 0 errors |
+| `load:failover` the standby leads after the leader died | 4,000 ms (lease + 2 steps) | 3,139 ms |
 
 * 100 actions/s is about three actions a minute for each of 2,000
   players, the upper end of the estimate in
