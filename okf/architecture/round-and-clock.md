@@ -32,9 +32,8 @@ nova-imperium (commit `9e1e1d2`).
   running round.
 * Red until built: `e2e/round.spec.ts`, `e2e/clock.spec.ts`.
 
-# Open **[U]**
+# Rewind
 
-* The owner wrote „wie ich das rewind haben möchte“; read here as the
-  Runden-Rewind of nova-imperium. If a rewind of the world (back to an
-  earlier state) was meant: the event log would make it possible, but
-  nova-imperium decided against a rewind of the time.
+* **[E]** The rewind is the Runden-Rewind of nova-imperium, the cards of a
+  finished round; not a rewind of the world to an earlier state (owner,
+  2026-12-12, #94).
