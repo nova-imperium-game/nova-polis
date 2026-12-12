@@ -35,6 +35,8 @@ status: draft
   frontend (`ratchets/magic-numbers.txt`, empty today, so it is a hard rule).
   Constants fixed from outside (an algorithm, a unit, an HTTP status) are on
   `ratchets/magic-number-allow.txt`.
-* The admin panel itself (the tab „Zahlen“, the log „Protokoll“) is not built:
-  `/admin` answers 404 until accounts exist; its e2e tests in
-  `e2e/admin.spec.ts` are red.
+* The admin panel is built with the first slice (#100): the tab „Zahlen“
+  lists every number with its range and changes a live number from the game
+  time now on; the tab „Protokoll“ shows admin actions with before and after
+  and the actions of players; only accounts with the role `admin` get in,
+  every other account gets 403 ([The first vertical slice](/architecture/first-slice.md)).

@@ -1,14 +1,96 @@
-//! The game page.
+//! The game page: the systems, and for a player the home world, the feed of
+//! the round and the clock.
 
+use laravel::auth::Auth;
+use laravel::db;
 use laravel::inertia::{self, Page, props};
-use polis_core::System;
+use polis_core::{Building, Param, PlayerId, System};
+use serde::Serialize;
+use serde_json::json;
+
+use crate::game::{self, Round, game_time_label};
+use crate::models::User;
+
+/// What a player sees of the home world.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct HomeView {
+    /// The ore in store now.
+    pub ore: i64,
+    /// The mines built.
+    pub mines: i64,
+    /// The ore of one tick.
+    pub per_tick: i64,
+    /// The length of a tick (ms game time).
+    pub tick_ms: i64,
+    /// The ms of game time to the next tick.
+    pub next_tick_ms: i64,
+    /// What the next mine costs.
+    pub mine_cost: i64,
+    /// Whether a slot for a mine is free.
+    pub mine_slot_free: bool,
+}
 
 /// Renders the game. The systems are listed with whether they are built, so
 /// the page says honestly what exists.
-pub async fn show() -> Page {
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn show(auth: Auth<User>) -> laravel::Result<Page> {
     let systems: Vec<serde_json::Value> = System::ALL
         .iter()
-        .map(|system| serde_json::json!({ "key": system, "built": system.built() }))
+        .map(|system| json!({ "key": system, "built": system.built() }))
         .collect();
-    inertia::render("Spiel", props! { systems => systems })
+    let user = auth.user().await?;
+    let Some(round_id) = user.as_ref().and_then(|user| user.round_id) else {
+        return Ok(inertia::render("Spiel", props! { systems => systems }));
+    };
+    let round = game::load(round_id).await?;
+    let seat = user
+        .and_then(|user| user.seat)
+        .and_then(|seat| u32::try_from(seat).ok())
+        .map(PlayerId);
+    let moment = round.game_time();
+    let player = seat.map(|seat| json!({ "seat": seat.0, "name": round.name_of(seat) }));
+    let home = seat.and_then(|seat| home_view(&round, seat));
+    let feed = feed(&round).await?;
+    let clock = json!({ "running": round.clock.frozen.is_none(), "time": game_time_label(moment) });
+    Ok(inertia::render(
+        "Spiel",
+        props! { systems => systems, round => round_id, player => player, home => home, feed => feed, clock => clock },
+    ))
+}
+
+/// The home world of `seat` as it stands now.
+#[must_use]
+pub fn home_view(round: &Round, seat: PlayerId) -> Option<HomeView> {
+    let moment = round.game_time();
+    let world = round.world_now();
+    let home = &world.players.get(&seat)?.home;
+    let tick_ms = round.settings.value(Param::ClockTickMs, world.settled);
+    Some(HomeView {
+        ore: home.ore,
+        mines: home.mines,
+        per_tick: home.output(&round.settings, world.settled),
+        tick_ms,
+        next_tick_ms: world.settled.0 + tick_ms - moment.0,
+        mine_cost: home.cost(Building::Mine, &round.settings, moment),
+        mine_slot_free: home.has_slot(Building::Mine, &round.settings, moment),
+    })
+}
+
+async fn feed(round: &Round) -> laravel::Result<Vec<serde_json::Value>> {
+    let id = round.id;
+    let rows = round.value(Param::GameFeedRows);
+    let lines = db::query!("SELECT seq, detail FROM game_events WHERE round_id = {id} ORDER BY seq DESC LIMIT {rows}")
+        .select()
+        .await?;
+    lines
+        .into_iter()
+        .map(|record| {
+            let number: i64 = record.try_get("seq")?;
+            let text: String = record.try_get("detail")?;
+            Ok(json!({ "key": number, "text": text }))
+        })
+        .collect()
 }

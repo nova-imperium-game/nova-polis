@@ -7,13 +7,19 @@ export interface Seeded {
   logins: Record<string, string>;
 }
 
+/** Numbers the admin of a situation has changed, by code (the server knows
+ * only the situation; the numbers are test data, not server code). */
+const NUMBERS: Record<string, Record<string, number>> = {
+  'zahl-geaendert': { 'clock.tick_ms': 500 },
+};
+
 /** Builds the named situation on the server and returns its logins. */
 export async function seed(
   request: APIRequestContext,
   situation: string,
 ): Promise<Seeded> {
   const response = await request.post('/api/test/seed', {
-    data: { situation },
+    data: { situation, numbers: NUMBERS[situation] ?? {} },
   });
   expect(response.ok(), `Testdaten „${situation}“ (POST /api/test/seed)`).toBe(
     true,

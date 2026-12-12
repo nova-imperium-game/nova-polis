@@ -14,9 +14,33 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+    /// `admin` or `spieler`.
+    #[default]
+    pub role: String,
+    /// The round the account plays or administers.
+    pub round_id: Option<i64>,
+    /// The seat in the world once the player joined.
+    pub seat: Option<i64>,
+    /// The name the account was invited under; the first visit joins with it.
+    pub invited_name: Option<String>,
+    #[serde(skip)]
+    pub login_token: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
+
+impl User {
+    /// Whether the account may use the admin panel.
+    #[must_use]
+    pub fn is_admin(&self) -> bool {
+        self.role == ROLE_ADMIN
+    }
+}
+
+/// The role of an operator.
+pub const ROLE_ADMIN: &str = "admin";
+/// The role of a player.
+pub const ROLE_PLAYER: &str = "spieler";
 
 #[factory(User)]
 pub struct UserFactory;

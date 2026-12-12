@@ -12,7 +12,7 @@ license.workspace = true
 name = "app"
 
 [dependencies]
-laravel-rust = { version = "0.3", features = ["database-postgres", "redis"] }
+laravel-rust = { version = "0.3", features = ["database-postgres", "redis", "reverb"] }
 mimalloc = "0.1"
 polis-core.workspace = true
 serde.workspace = true
