@@ -70,8 +70,6 @@ e2e:scenarios.spec.ts: Szenario verband: Verbandsangriff starten
 e2e:scenarios.spec.ts: Szenario weg-zwischen-galaxien: Weg in eine andere Galaxie finden
 e2e:scenarios.spec.ts: Szenario zeitleiste: Gildenabgabe wird fällig
 sim:catch-up
-sim:load-actions
-sim:load-tick
 sim:no-dead-strategy
 sim:no-runaway
 sim:richtquarz-concentration

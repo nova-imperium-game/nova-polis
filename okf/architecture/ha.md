@@ -1,0 +1,98 @@
+---
+type: Architecture
+title: Load and high availability
+description: How a round survives the loss of a node and carries 2,000 players - the command log instead of a world write per command, snapshots every N events, the world leader with lease and failover, the load run over the API and its measured values (issue A4).
+tags: [architecture, ha, scale, load, snapshot, leader, failover]
+status: draft
+---
+
+# Decisions of the owner
+
+* **[E]** 10 to 2,000 players; the backend scales with HA techniques
+  (owner, 2026-12-11, #94).
+* **[E]** Every number in the admin panel, also during a running round
+  (owner, 2026-12-11, #94); here: the snapshot interval and the lease.
+
+# The store of a round **[V]**
+
+* **A command writes the log, not the world.** An accepted command is
+  stored in `round_commands` (version, game time, version of the settings,
+  the command as JSON) together with its events in `game_events`; `rounds`
+  only gets the new `version` and `seq`. Before this, every command wrote the
+  whole world (about 0.4 MB of JSON at 2,000 players).
+* **Every node holds the world in memory**, keyed by the version of the
+  round. A command locks the record of the round (`FOR UPDATE`, without the
+  world column), takes the world from memory when the version matches and
+  otherwise rebuilds it: the snapshot in `rounds.world` plus every command
+  after it, each applied with the settings of its own version
+  (`Settings::until_version`), so a change of a number made later at the same
+  game time (paused clock) does not alter the replay. The rules are
+  deterministic (`polis-arch/tests/determinism.rs`), so the replay gives the
+  same world.
+* **Snapshot every N events.** `ha.snapshot_events` (default 200) in the
+  admin panel. The world leader writes it, not the command, so no player
+  waits for the big write. A rebuild replays at most N commands plus what
+  came while no leader was alive.
+* Admin changes of the clock and the numbers write clock and settings only.
+* The close of a round (`World::close`) and a seed that edits the world
+  outside the rules (test data,
+  `Seed::edit`) calls `game::replace_world`: a new snapshot under a new
+  `world_key`, so no node keeps or catches up its old world.
+
+# The world leader **[V]**
+
+* `polis-server polis:leader` runs on two or more nodes. For every running
+  round one node holds a lease in `round_leaders` (node, epoch, expiry):
+  every `ha.step_ms` (default 1,000 ms) it renews the lease for
+  `ha.lease_ms` (default 5,000 ms, real time) and writes the snapshot when it
+  is due.
+* When the lease runs out, the next standby takes it with the epoch one
+  higher. Every takeover is an entry of the Protokoll (role `system`,
+  action `world.leader`, detail „Epoche n“).
+* Correctness never depends on the leader: commands are serialized by the
+  row lock of the round in Postgres, on any web node. A dead leader only
+  delays the next snapshot. That is why commands are not forwarded to the
+  leader (the earlier plan of a Redis stream as command bus): the row lock
+  is simpler, measured fast enough (below) and has no second failure mode.
+* The lease uses the wall clock of the nodes, as the game clock already
+  does; the nodes need NTP.
+
+# Web nodes **[V]**
+
+* Stateless: sessions in the store, the world cache only an optimisation.
+  Any web node answers any request; a load balancer needs no stickiness.
+  Interleaved writes on several nodes cost only the replay of the commands
+  a node missed. The first version rebuilt from the snapshot on every miss:
+  that gave p95 431 ms in one CI run and 8 ms in another, so the catch-up
+  is part of the design, not an option.
+
+# The load run **[V]**
+
+* `node scripts/load.ts target/release/polis-server` (CI job „Load run and
+  failover“, limits in `tests/load-kpis.json`): two web nodes of the
+  release build, Sockudo, two world leaders; seeds a round with 2,000
+  players (`POST /api/test/seed` situation `lastlauf`), logs every player
+  in, then for 60 s fires 100 actions/s (build a mine) and 20 reads/s of
+  the game page over both nodes at random, after 5 s warm-up. After 30 s it
+  kills the first leader.
+
+| KPI | Limit | Measured 2026-12-12 (load tool and nodes on 2 cores) |
+|---|---|---|
+| `load:tick` p95 of the game page (settles every tick of the 2,000 home worlds) | 100 ms | 7 ms over 1,200 reads |
+| `load:actions` p95 of the actions, no error | 200 ms | 9 ms over 6,000 actions, 0 errors |
+| `load:failover` the standby leads after the leader died | 4,000 ms (lease + 2 steps) | 3,139 ms |
+
+* 100 actions/s is about three actions a minute for each of 2,000
+  players, the upper end of the estimate in
+  [System architecture](/architecture/system.md).
+
+# Open **[U]**
+
+* Postgres and Redis themselves are single in the CI; their HA (streaming
+  replica with CloudNativePG, Redis Sentinel) comes with the Helm chart and
+  the first image.
+* The headroom above 100 actions/s and the size of the world beyond the
+  first slice (more systems make the world and the replay bigger) are to be
+  measured again by every system thread.
+* The command log grows for the whole round; pruning before the oldest
+  snapshot that is kept is not built.

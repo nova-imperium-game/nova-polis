@@ -131,6 +131,21 @@ impl Settings {
             .min()
     }
 
+    /// The settings as they were at `version`: every change up to it. A replay
+    /// of a stored command uses the settings it was computed with, so a change
+    /// made later at the same game time (a paused clock) does not alter it.
+    #[must_use]
+    pub fn until_version(&self, version: u64) -> Self {
+        Self {
+            changes: self
+                .changes
+                .iter()
+                .filter(|change| change.version <= version)
+                .cloned()
+                .collect(),
+        }
+    }
+
     /// Every change so far, oldest first.
     #[must_use]
     pub fn changes(&self) -> &[Change] {
@@ -206,6 +221,18 @@ impl Settings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_settings_of_an_earlier_version_leave_out_later_changes() {
+        let mut settings = Settings::defaults();
+        let first = settings.change(Param::EconomyMineCost, 7, GameMs(5), true).unwrap();
+        settings.change(Param::EconomyMineCost, 9, GameMs(5), true).unwrap();
+        let earlier = settings.until_version(first.version);
+        assert_eq!(earlier.version(), 1);
+        assert_eq!(earlier.value(Param::EconomyMineCost, GameMs(5)), 7);
+        assert_eq!(settings.until_version(0), Settings::defaults());
+        assert_eq!(settings.until_version(settings.version()), settings);
+    }
 
     #[test]
     fn every_key_round_trips() {

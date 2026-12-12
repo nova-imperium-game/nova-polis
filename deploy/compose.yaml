@@ -2,7 +2,8 @@
 # Redis and two Sockudo nodes that share their channels over Redis, so a
 # browser may sit on either node (put a load balancer in front of 6001/6002).
 # The game server itself runs from the workspace (`cargo run -p polis-server
-# -- serve`) until there is an image (owner, 2026-12-09: no image yet).
+# -- serve`) until there is an image (owner, 2026-12-09: no image yet), with
+# `polis-server polis:leader` on two nodes beside it (okf/architecture/ha.md).
 #
 #   docker compose -f deploy/compose.yaml up -d
 #

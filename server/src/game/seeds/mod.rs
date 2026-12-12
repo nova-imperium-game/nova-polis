@@ -43,7 +43,7 @@ impl Seed {
             let moment = round.game_time();
             round.world.advance(&round.settings, moment);
             change(&mut round.world);
-            game::save(transaction, &round).await
+            game::replace_world(transaction, &mut round).await
         })
         .await
     }

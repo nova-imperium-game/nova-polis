@@ -10,7 +10,10 @@ use polis_core::rewind::{self, Card};
 use polis_core::{Event, EventKind, GameMs, Param, PlayerId};
 use serde::Serialize;
 
-use super::{CLOSED, ENDED, RUNNING, Round, announce, append, audit, game_time_label, insert_round, load, lock, save};
+use super::{
+    CLOSED, ENDED, RUNNING, Round, announce, append, audit, game_time_label, insert_round, load, lock, replace_world,
+    save,
+};
 use crate::models::User;
 
 /// A round of a line as the archive and the admin list it.
@@ -110,6 +113,7 @@ async fn close_locked(transaction: &mut Transaction<'_>, round: &mut Round) -> l
     let moment = round.game_time();
     let events = round.world.close(&round.settings, moment);
     save(transaction, round).await?;
+    replace_world(transaction, round).await?;
     for event in &events {
         append(transaction, round, event).await?;
     }
