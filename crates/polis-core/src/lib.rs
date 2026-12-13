@@ -12,6 +12,7 @@ pub mod gates;
 pub mod houses;
 pub mod influence;
 pub mod ordal;
+pub mod outside;
 pub mod rewind;
 pub mod rng;
 pub mod system;

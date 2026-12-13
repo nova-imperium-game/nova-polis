@@ -213,12 +213,18 @@ jobs:
       - name: Tests of the scripts
         run: node --test scripts/*.test.ts
 
-  # Mutation tests of the rules, the registry and the simulation; the missed
-  # mutants per file may only shrink (ratchets/mutants-missed.txt).
-  mutants:
-    name: Mutation tests
+  # Mutation tests of the rules, the registry and the simulation, in four
+  # shards so a run stays within the hour of the merge queue; the job
+  # „Mutation tests“ joins their missed mutants, which per file may only
+  # shrink (ratchets/mutants-missed.txt).
+  mutants-shard:
+    name: Mutation tests (shard ${{ matrix.shard }})
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
@@ -233,20 +239,50 @@ jobs:
       - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
         with:
           tool: cargo-mutants
+      - name: cargo mutants (.cargo/mutants.toml), one shard of four
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: cargo mutants --timeout 120 -j 2 --shard "$SHARD/4" -p polis-config -p polis-core -p polis-sim || true
+      - name: The shard wrote its outcome
+        run: |
+          test -f mutants.out/outcomes.json || { echo "::error::cargo mutants wrote no outcome"; exit 1; }
+          touch mutants.out/missed.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants-missed-${{ matrix.shard }}
+          path: mutants.out/missed.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  mutants:
+    name: Mutation tests
+    needs: mutants-shard
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
           package-manager-cache: false
-      - name: cargo mutants (.cargo/mutants.toml)
-        run: cargo mutants --timeout 120 -j 2 -p polis-config -p polis-core -p polis-sim || true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutants-missed-*
+          path: shards
       - name: Missed mutants within the ratchet
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          SHARDS: ${{ needs.mutants-shard.result }}
         run: |
-          test -f mutants.out/outcomes.json || { echo "::error::cargo mutants wrote no outcome"; exit 1; }
-          touch mutants.out/missed.txt
-          node scripts/ratchet.ts mutants "$BASE" mutants.out/missed.txt
+          test "$SHARDS" = success || { echo "::error::the shards ended with $SHARDS"; exit 1; }
+          count=$(find shards -name missed.txt | wc -l)
+          test "$count" -eq 4 || { echo "::error::$count of 4 shards reported"; exit 1; }
+          find shards -name missed.txt -exec cat {} + > joined-missed.txt
+          node scripts/ratchet.ts mutants "$BASE" joined-missed.txt
 
   # The headless simulation of whole rounds; a red KPI must be on
   # tests/red-list.txt (scripts/red-list.ts).
