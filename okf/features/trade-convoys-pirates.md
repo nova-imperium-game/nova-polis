@@ -84,6 +84,10 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
 * **Bots.** The trader opens a route to the nearest foreign market and
   trades at the Börse, the warlord and trader escort or build freighters,
   the builder sets a minimum stock (`polis-sim/src/trade_bot.rs`).
+  The miner does not trade: it keeps its Adamant for mining Ordal. When
+  it traded, the first holder of Ordal outmined every rival and held over
+  40 % of all Richtquarz for 7 days (`sim:richtquarz-concentration`,
+  limit 3); without it the longest run is 1 day **[V]** (2026-12-13).
 
 # Windows and notices **[V]**
 
