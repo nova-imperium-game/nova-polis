@@ -55,26 +55,30 @@ impl Strategy {
         }
     }
 
-    /// The command of this step: a system of the strategy, drawn, and what
-    /// the bot does in it; `None` when a built system offers nothing to do.
+    /// The command of this step: the bot of the picked system if it is built
+    /// and finds something to do, else a bare act of the system.
     pub fn decide(
         self,
-        random: &mut Rng,
         world: &World,
         settings: &Settings,
         moment: GameMs,
         player: PlayerId,
-    ) -> Option<Command> {
+        random: &mut Rng,
+    ) -> Command {
         let systems = self.systems();
         let pick = usize::try_from(random.below(systems.len() as u64)).unwrap_or_default();
-        match systems[pick] {
+        let system = systems[pick];
+        let found = match system {
             System::Missions => crate::guilds::mission(world, settings, moment, player, random),
             System::Guilds => crate::guilds::guild(world, moment, player, random),
-            system => Some(Command::Act(Act {
+            _ => crate::houses::decide(system, world, settings, moment, player, random),
+        };
+        found.unwrap_or_else(|| {
+            Command::Act(Act {
                 system,
                 verb: "act".to_owned(),
-            })),
-        }
+            })
+        })
     }
 }
 
@@ -96,15 +100,10 @@ mod tests {
     fn a_bot_acts_in_its_own_systems() {
         let mut rng = Rng::new(3);
         let settings = Settings::defaults();
-        let mut world = World::default();
-        world
-            .apply(&settings, GameMs(0), &Command::Join { name: "Bot".to_owned() })
-            .unwrap();
+        let world = World::default();
         for strategy in Strategy::ALL {
             for _ in 0..20 {
-                let Some(command) = strategy.decide(&mut rng, &world, &settings, GameMs(0), PlayerId(1)) else {
-                    continue;
-                };
+                let command = strategy.decide(&world, &settings, GameMs(0), PlayerId(1), &mut rng);
                 assert!(strategy.systems().contains(&command.system().unwrap()));
             }
         }

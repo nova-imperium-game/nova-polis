@@ -86,16 +86,22 @@ pub enum Command {
     Mission(crate::missions::Order),
     /// An order in or about a guild.
     Guild(crate::guilds::Order),
+    /// A command of the houses and the succession (`houses`).
+    Houses(crate::houses::HouseCommand),
+    /// A command of influence (`influence`).
+    Influence(crate::influence::InfluenceCommand),
     /// A command of a system.
     Act(Act),
 }
 
 impl Command {
-    /// The system the command belongs to; `None` for the commands of the
-    /// first slice and of the worlds.
+    /// The system a command belongs to, `None` for the commands of the frame
+    /// (join, home world, worlds).
     #[must_use]
     pub fn system(&self) -> Option<System> {
         match self {
+            Command::Houses(command) => Some(command.system()),
+            Command::Influence(_) => Some(System::Influence),
             Command::Mission(_) => Some(System::Missions),
             Command::Guild(_) => Some(System::Guilds),
             Command::Act(act) => Some(act.system),
@@ -189,6 +195,10 @@ pub enum EventKind {
     Mission(crate::missions::Happened),
     /// Something in a guild.
     Guild(crate::guilds::Happened),
+    /// Houses and the succession.
+    Houses(crate::houses::HouseEvent),
+    /// Influence.
+    Influence(crate::influence::InfluenceEvent),
 }
 
 /// An event with its place in the history.
@@ -243,6 +253,12 @@ pub enum Refusal {
     /// A rule of a system forbids it; the text says which.
     #[error("{0}")]
     NotAllowed(&'static str),
+    /// The houses refused.
+    #[error(transparent)]
+    Houses(#[from] crate::houses::HouseRefusal),
+    /// Influence refused.
+    #[error(transparent)]
+    Influence(#[from] crate::influence::InfluenceRefusal),
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -271,6 +287,15 @@ pub struct World {
     /// The guilds of the round.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub guilds: BTreeMap<crate::guilds::GuildId, crate::guilds::Guild>,
+    /// The houses led by the game and the dynasties of the realms.
+    #[serde(default)]
+    pub houses: crate::houses::Houses,
+    /// Corridors, beacons and the shares of powers.
+    #[serde(default)]
+    pub influence: crate::influence::Influence,
+    /// The power from outside, once it appeared (§43).
+    #[serde(default)]
+    pub storm: Option<crate::outside::Storm>,
 }
 
 impl World {
@@ -282,7 +307,11 @@ impl World {
     /// that is not built yet.
     pub fn apply(&mut self, settings: &Settings, moment: GameMs, command: &Command) -> Result<Vec<Event>, Refusal> {
         self.advance(settings, moment);
-        match command {
+        let settled: Vec<Event> = crate::houses::settle(self, settings, moment)
+            .into_iter()
+            .map(|(happened, kind)| self.event(settings, happened, kind))
+            .collect();
+        let mut done = match command {
             Command::Join { name } => self.join(settings, moment, name),
             Command::Build { player, building } => self.build(settings, moment, *player, *building),
             Command::Raise {
@@ -298,21 +327,30 @@ impl World {
             }
             Command::Mission(order) => {
                 let kinds = crate::missions::apply(self, settings, moment, order)?;
-                Ok(self.events(settings, moment, kinds))
+                Ok(self.events_of(settings, moment, kinds.into_iter()))
             }
             Command::Guild(order) => {
                 let kinds = crate::guilds::apply(self, settings, moment, order)?;
-                Ok(self.events(settings, moment, kinds))
+                Ok(self.events_of(settings, moment, kinds.into_iter()))
             }
+            Command::Houses(order) => crate::houses::apply(self, settings, moment, order)
+                .map(|events| self.events_of(settings, moment, events.into_iter().map(EventKind::Houses)))
+                .map_err(Refusal::from),
+            Command::Influence(order) => crate::influence::apply(self, settings, moment, order)
+                .map(|events| self.events_of(settings, moment, events.into_iter().map(EventKind::Influence)))
+                .map_err(Refusal::from),
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
+        }?;
+        if settled.is_empty() {
+            return Ok(done);
         }
+        let mut every = settled;
+        every.append(&mut done);
+        Ok(every)
     }
 
-    fn events(&mut self, settings: &Settings, moment: GameMs, kinds: Vec<EventKind>) -> Vec<Event> {
-        kinds
-            .into_iter()
-            .map(|kind| self.event(settings, moment, kind))
-            .collect()
+    fn events_of(&mut self, settings: &Settings, moment: GameMs, kinds: impl Iterator<Item = EventKind>) -> Vec<Event> {
+        kinds.map(|kind| self.event(settings, moment, kind)).collect()
     }
 
     /// The next moment, at or before `until`, at which a system changes the
@@ -355,11 +393,12 @@ impl World {
                 player.home.ore = player.home.ore.saturating_add(gained);
             }
             let rates = Rates::valid_at(settings, self.settled);
-            for planet in self
+            let houses = &self.houses;
+            for (_, planet) in self
                 .universe
                 .planets
-                .values_mut()
-                .filter(|planet| planet.owner.is_some())
+                .iter_mut()
+                .filter(|(place, planet)| planet.owner.is_some() && !houses.is_lost(planet.owner, **place))
             {
                 planet.pass(&rates, ticks);
             }
@@ -372,6 +411,7 @@ impl World {
     pub fn as_of(&self, settings: &Settings, moment: GameMs) -> Self {
         let mut later = self.clone();
         later.advance(settings, moment);
+        crate::houses::settle(&mut later, settings, moment);
         later
     }
 

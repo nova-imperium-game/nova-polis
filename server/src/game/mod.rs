@@ -537,6 +537,8 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
         ),
         EventKind::Mission(happened) => ("Mission", windows::missions::describe(round, happened)),
         EventKind::Guild(happened) => ("Gilde", windows::guilds::describe(round, happened)),
+        EventKind::Houses(happened) => crate::game::windows::houses::describe(round, happened),
+        EventKind::Influence(happened) => crate::game::windows::influence::describe(round, happened),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -561,6 +563,13 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
         EventKind::Mission(happened) => round.name_of(windows::missions::actor(happened)),
         EventKind::Guild(happened) => round.name_of(windows::guilds::actor(happened)),
+        EventKind::Houses(happened) => round.name_of(happened.player()),
+        EventKind::Influence(happened) => round.name_of(match happened {
+            polis_core::influence::InfluenceEvent::CorridorOpened { player, .. }
+            | polis_core::influence::InfluenceEvent::BeaconBuilt { player, .. }
+            | polis_core::influence::InfluenceEvent::Escorted { player, .. }
+            | polis_core::influence::InfluenceEvent::Shifted { player, .. } => *player,
+        }),
         _ => String::new(),
     }
 }

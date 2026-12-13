@@ -281,8 +281,8 @@ jobs:
           test "$SHARDS" = success || { echo "::error::the shards ended with $SHARDS"; exit 1; }
           count=$(find shards -name missed.txt | wc -l)
           test "$count" -eq 4 || { echo "::error::$count of 4 shards reported"; exit 1; }
-          find shards -name missed.txt -exec cat {} + > missed.txt
-          node scripts/ratchet.ts mutants "$BASE" missed.txt
+          find shards -name missed.txt -exec cat {} + > joined-missed.txt
+          node scripts/ratchet.ts mutants "$BASE" joined-missed.txt
 
   # The headless simulation of whole rounds; a red KPI must be on
   # tests/red-list.txt (scripts/red-list.ts).

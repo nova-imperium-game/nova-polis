@@ -60,6 +60,7 @@ pub const SOURCES: &[SourceFn] = &[
     crate::game::windows::universe::notices,
     crate::game::windows::missions::notices,
     crate::game::windows::guilds::notices,
+    crate::game::windows::houses::notices,
 ];
 
 /// A notice as the browser gets it: with the remaining time as text and
@@ -144,6 +145,12 @@ fn largest_unit(millis: i64) -> String {
 #[must_use]
 pub fn left_label(millis: i64) -> String {
     format!("noch {}", largest_unit(millis))
+}
+
+/// „in 2 T“.
+#[must_use]
+pub fn in_label(millis: i64) -> String {
+    format!("in {}", largest_unit(millis))
 }
 
 /// „vor 3 h“.
