@@ -43,17 +43,16 @@ impl Strategy {
         }
     }
 
-    /// The command of this step and the system it belongs to: a real
-    /// command of a built system (one arm per system), else an `Act` that
-    /// the rules refuse as not built.
+    /// The command of this step: the bot of the picked system if it is built
+    /// and finds something to do, else a bare act of the system.
     pub fn decide(
         self,
-        random: &mut Rng,
         world: &World,
         settings: &Settings,
         moment: GameMs,
         player: PlayerId,
-    ) -> (System, Command) {
+        random: &mut Rng,
+    ) -> Command {
         let systems = self.systems();
         let pick = usize::try_from(random.below(systems.len() as u64)).unwrap_or_default();
         let system = systems[pick];
@@ -61,15 +60,14 @@ impl Strategy {
             System::Trade | System::Pirates | System::Supply => {
                 crate::trade_bot::decide(world, settings, moment, player, system, random)
             }
-            _ => None,
+            _ => crate::houses::decide(system, world, settings, moment, player, random),
         };
-        let command = real.unwrap_or_else(|| {
+        real.unwrap_or_else(|| {
             Command::Act(Act {
                 system,
                 verb: "act".to_owned(),
             })
-        });
-        (system, command)
+        })
     }
 }
 
@@ -90,12 +88,12 @@ mod tests {
     #[test]
     fn a_bot_acts_in_its_own_systems() {
         let mut rng = Rng::new(3);
-        let world = World::default();
         let settings = Settings::defaults();
+        let world = World::default();
         for strategy in Strategy::ALL {
             for _ in 0..20 {
-                let (system, _command) = strategy.decide(&mut rng, &world, &settings, GameMs(0), PlayerId(1));
-                assert!(strategy.systems().contains(&system));
+                let command = strategy.decide(&world, &settings, GameMs(0), PlayerId(1), &mut rng);
+                assert!(strategy.systems().contains(&command.system().unwrap()));
             }
         }
     }

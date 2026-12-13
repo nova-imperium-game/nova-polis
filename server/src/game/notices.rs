@@ -81,6 +81,7 @@ pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 pub const SOURCES: &[SourceFn] = &[
     crate::game::windows::universe::notices,
     crate::game::windows::trade::notices,
+    crate::game::windows::houses::notices,
 ];
 
 /// A notice as the browser gets it: with the remaining time as text and

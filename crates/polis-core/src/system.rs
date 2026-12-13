@@ -58,7 +58,15 @@ impl System {
     /// Whether the rules of the system exist yet.
     #[must_use]
     pub fn built(self) -> bool {
-        matches!(self, System::Trade | System::Pirates | System::Supply)
+        matches!(
+            self,
+            System::Trade
+                | System::Pirates
+                | System::Influence
+                | System::Relations
+                | System::Supply
+                | System::Succession
+        )
     }
 }
 
@@ -67,9 +75,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn trade_pirates_and_supply_are_built() {
+    fn trade_houses_succession_and_influence_are_built() {
         let built: Vec<System> = System::ALL.iter().copied().filter(|system| system.built()).collect();
-        assert_eq!(built, [System::Trade, System::Pirates, System::Supply]);
+        assert_eq!(
+            built,
+            [
+                System::Trade,
+                System::Pirates,
+                System::Influence,
+                System::Relations,
+                System::Supply,
+                System::Succession
+            ]
+        );
     }
 
     #[test]

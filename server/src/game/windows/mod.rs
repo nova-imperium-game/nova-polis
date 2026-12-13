@@ -8,6 +8,8 @@ use serde_json::Value;
 
 use crate::game::Round;
 
+pub mod houses;
+pub mod influence;
 pub mod trade;
 pub mod trade_map;
 pub mod universe;
@@ -64,6 +66,16 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: trade::KEYS,
         view: trade::view,
         action: trade::action,
+    },
+    WindowSystem {
+        keys: houses::KEYS,
+        view: houses::view,
+        action: houses::action,
+    },
+    WindowSystem {
+        keys: influence::KEYS,
+        view: influence::view,
+        action: influence::action,
     },
 ];
 

@@ -271,6 +271,22 @@ pub enum TradeEvent {
     },
 }
 
+impl TradeCommand {
+    /// The system of the game the command belongs to: escort, detour and
+    /// freighters against the pirates, the minimum stock to the supply, the
+    /// rest to trade.
+    #[must_use]
+    pub fn system(&self) -> crate::System {
+        match self {
+            TradeCommand::Escort { .. } | TradeCommand::Detour { .. } | TradeCommand::BuildFreighter { .. } => {
+                crate::System::Pirates
+            }
+            TradeCommand::SetMinimum { .. } => crate::System::Supply,
+            _ => crate::System::Trade,
+        }
+    }
+}
+
 impl TradeEvent {
     /// The player who caused it.
     #[must_use]

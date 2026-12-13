@@ -302,7 +302,7 @@ mod tests {
             (
                 "sim:systems-built",
                 false,
-                "ohne angenommenen Befehl: [Influence, Relations, MoodPolitics, Energy, Fleets, Missions, Court, Succession, Ordal, Gates, Research]",
+                "ohne angenommenen Befehl: [MoodPolitics, Energy, Fleets, Missions, Court, Ordal, Gates, Research]",
             ),
             (
                 "sim:uprisings",
