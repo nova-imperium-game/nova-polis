@@ -53,6 +53,9 @@ pub enum KpiError {
 
 const PER_MILLE: i64 = 1000;
 const PER_MILLE_COUNT: usize = 1000;
+/// A median sits after half of the sorted values (the upper middle of an
+/// even count).
+const HALVES: usize = 1 + 1;
 
 impl KpiSpec {
     fn limit(&self, name: &str) -> Result<i64, KpiError> {
@@ -129,9 +132,9 @@ fn uprisings(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiErr
 fn runs_of(spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Result<Vec<Vec<RoundLog>>, KpiError> {
     let seeds = u64::try_from(spec.limit("seeds")?.max(1)).unwrap_or(1);
     let mut runs = vec![logs.to_vec()];
-    for run in 1..seeds {
+    for further in 1..seeds {
         runs.push(play_all(&RunSpec {
-            seed: plan.seed + run * u64::from(plan.rounds),
+            seed: plan.seed + further * u64::from(plan.rounds),
             ..*plan
         }));
     }
@@ -171,7 +174,7 @@ fn richtquarz_concentration(spec: &KpiSpec, runs: &[Vec<RoundLog>]) -> Result<(b
     let reigns: Vec<(i64, String)> = runs.iter().filter_map(|logs| longest_reign(share_max, logs)).collect();
     let mut sorted = reigns.clone();
     sorted.sort_by_key(|reign| reign.0);
-    let Some(median) = sorted.get(sorted.len() / 2) else {
+    let Some(median) = sorted.get(sorted.len() / HALVES) else {
         return Err(KpiError::NotMeasurable("in keiner Runde gab es Richtquarz"));
     };
     let each: Vec<String> = reigns.iter().map(|reign| reign.0.to_string()).collect();
