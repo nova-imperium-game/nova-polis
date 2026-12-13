@@ -1,6 +1,8 @@
 //! The strategies of the bots. Each bot picks a command of the systems its
 //! strategy cares about; a refusal of a system that is not built is counted.
 
+pub mod intel;
+
 use polis_config::{GameMs, Settings};
 use polis_core::research::{Order, Project, TREE, astronomy_stage};
 use polis_core::rng::Rng;
@@ -38,8 +40,20 @@ impl Strategy {
         match self {
             Strategy::Builder => &[System::Research, System::Energy, System::Supply, System::MoodPolitics],
             Strategy::Trader => &[System::Trade, System::Gates, System::Pirates, System::Supply],
-            Strategy::Warlord => &[System::Fleets, System::Pirates, System::Missions, System::Relations],
-            Strategy::Diplomat => &[System::Influence, System::Relations, System::Court, System::Succession],
+            Strategy::Warlord => &[
+                System::Fleets,
+                System::Pirates,
+                System::Missions,
+                System::Relations,
+                System::Intel,
+            ],
+            Strategy::Diplomat => &[
+                System::Influence,
+                System::Relations,
+                System::Court,
+                System::Succession,
+                System::Intel,
+            ],
             Strategy::Miner => &[System::Ordal, System::Gates, System::Trade, System::Fleets],
         }
     }
@@ -59,6 +73,14 @@ impl Strategy {
         let system = systems[pick];
         if system == System::Research {
             return research(player, world, settings, moment);
+        }
+        if system == System::Intel {
+            return intel::decide(world, player, moment, random).unwrap_or_else(|| {
+                Command::Act(Act {
+                    system,
+                    verb: "act".to_owned(),
+                })
+            });
         }
         // A miner keeps its Adamant for Ordal: trading it away let the first
         // holder outmine every rival (sim:richtquarz-concentration, O61).

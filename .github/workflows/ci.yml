@@ -213,8 +213,9 @@ jobs:
       - name: Tests of the scripts
         run: node --test scripts/*.test.ts
 
-  # Mutation tests of the rules, the registry and the simulation, in four
-  # shards so a run stays within the hour of the merge queue; the job
+  # Mutation tests of the rules, the registry and the simulation, in eight
+  # shards so a run stays within the hour of the merge queue; a mutant whose
+  # tests run longer than 60 s counts as timed out (an endless loop); the job
   # „Mutation tests“ joins their missed mutants, which per file may only
   # shrink (ratchets/mutants-missed.txt).
   mutants-shard:
@@ -224,7 +225,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
@@ -239,10 +240,10 @@ jobs:
       - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
         with:
           tool: cargo-mutants
-      - name: cargo mutants (.cargo/mutants.toml), one shard of four
+      - name: cargo mutants (.cargo/mutants.toml), one shard of eight
         env:
           SHARD: ${{ matrix.shard }}
-        run: cargo mutants --timeout 120 -j 2 --shard "$SHARD/4" -p polis-config -p polis-core -p polis-sim || true
+        run: cargo mutants --timeout 60 -j 2 --shard "$SHARD/8" -p polis-config -p polis-core -p polis-sim || true
       - name: The shard wrote its outcome
         run: |
           test -f mutants.out/outcomes.json || { echo "::error::cargo mutants wrote no outcome"; exit 1; }
@@ -280,7 +281,7 @@ jobs:
         run: |
           test "$SHARDS" = success || { echo "::error::the shards ended with $SHARDS"; exit 1; }
           count=$(find shards -name missed.txt | wc -l)
-          test "$count" -eq 4 || { echo "::error::$count of 4 shards reported"; exit 1; }
+          test "$count" -eq 8 || { echo "::error::$count of 8 shards reported"; exit 1; }
           find shards -name missed.txt -exec cat {} + > joined-missed.txt
           node scripts/ratchet.ts mutants "$BASE" joined-missed.txt
 

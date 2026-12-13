@@ -104,6 +104,7 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "catch-up" => catch_up(spec, logs),
         "no-dead-strategy" => no_dead_strategy(spec, logs),
         "uprisings" => uprisings(spec, logs),
+        "intel-intercepts" => intel_intercepts(spec, logs),
         "richtquarz-concentration" => richtquarz_concentration(spec, &runs_of(spec, plan, logs)?),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
     }
@@ -210,6 +211,23 @@ fn systems_built(logs: &[RoundLog]) -> (bool, String) {
         })
         .collect();
     (missing.is_empty(), format!("ohne angenommenen Befehl: {missing:?}"))
+}
+
+fn intel_intercepts(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let (share_min, share_max) = (spec.limit("share_min")?, spec.limit("share_max")?);
+    let caught: u64 = logs.iter().map(|round| round.intel_caught).sum();
+    let through: u64 = logs.iter().map(|round| round.intel_through_guard).sum();
+    if caught + through == 0 {
+        return Err(KpiError::NotMeasurable("kein Späher erreichte eine bewachte Welt"));
+    }
+    let measured = share(
+        usize::try_from(caught).unwrap_or(usize::MAX),
+        usize::try_from(caught + through).unwrap_or(usize::MAX),
+    );
+    Ok((
+        (share_min..=share_max).contains(&measured),
+        format!("{measured} ‰ abgefangen ({caught} von {})", caught + through),
+    ))
 }
 
 fn final_scores(logs: &[RoundLog]) -> Result<Vec<&BTreeMap<PlayerId, i64>>, KpiError> {
@@ -333,6 +351,25 @@ mod tests {
     }
 
     #[test]
+    fn intercepts_are_measured_against_their_limits() {
+        let spec: KpiSpec = toml::from_str("title = \"I\"\nshare_min = 200\nshare_max = 500").unwrap();
+        let round = |caught, through| RoundLog {
+            intel_caught: caught,
+            intel_through_guard: through,
+            ..RoundLog::default()
+        };
+        assert_eq!(
+            intel_intercepts(&spec, &[round(1, 2)]).unwrap(),
+            (true, "333 ‰ abgefangen (1 von 3)".to_owned())
+        );
+        assert!(!intel_intercepts(&spec, &[round(0, 5)]).unwrap().0);
+        assert!(!intel_intercepts(&spec, &[round(3, 1)]).unwrap().0);
+        assert!(intel_intercepts(&spec, &[round(0, 0)]).is_err());
+        let partial: KpiSpec = toml::from_str("title = \"I\"").unwrap();
+        assert!(intel_intercepts(&partial, &[round(1, 1)]).is_err());
+    }
+
+    #[test]
     fn today_only_determinism_holds() {
         let results = evaluate(&file(2));
         assert!(result(&results, "sim:determinism").passed);
@@ -373,12 +410,17 @@ mod tests {
         let expected = [
             ("sim:catch-up", false, points),
             ("sim:determinism", true, "zwei Läufe gleich"),
+            (
+                "sim:intel-intercepts",
+                false,
+                "nicht messbar: kein Späher erreichte eine bewachte Welt",
+            ),
             ("sim:no-dead-strategy", false, points),
             ("sim:no-runaway", false, points),
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft im Median 24 Tage (Reich 5), je Lauf: 24, 6, 25, 24, 14",
+                "längste Vorherrschaft im Median 25 Tage (Reich 5), je Lauf: 25, 25, 25, 7, 25",
             ),
             (
                 "sim:systems-built",

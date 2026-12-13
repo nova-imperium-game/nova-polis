@@ -84,6 +84,7 @@ pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 pub const SOURCES: &[SourceFn] = &[
     crate::game::windows::universe::notices,
     crate::game::windows::trade::notices,
+    crate::game::windows::intel::notices,
     crate::game::windows::research::notices,
     crate::game::windows::gates::notices,
     crate::game::windows::houses::notices,

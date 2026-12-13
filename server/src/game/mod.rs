@@ -13,6 +13,7 @@ pub mod account;
 pub mod accounts;
 pub mod audit;
 pub mod clock;
+pub mod intel;
 pub mod leader;
 pub mod map;
 pub mod notices;
@@ -537,6 +538,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
         EventKind::Trade(happened) => ("Handel", trade_sentence(round, happened)),
+        EventKind::Intel(intel) => crate::game::intel::describe(round, intel),
         EventKind::Research(happened) => crate::game::windows::research::describe(round, happened),
         EventKind::Gates(happening) => windows::gates::describe_gates(round, happening),
         EventKind::Ordal(happening) => windows::gates::describe_ordal(round, happening),
@@ -619,6 +621,7 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
         EventKind::Trade(happened) => round.name_of(happened.player()),
+        EventKind::Intel(intel) => round.name_of(crate::game::intel::actor(intel)),
         EventKind::Research(happened) => round.name_of(happened.player()),
         EventKind::Gates(happening) => round.name_of(windows::gates::actor(happening)),
         EventKind::Ordal(happening) => round.name_of(windows::gates::ordal_actor(happening)),
