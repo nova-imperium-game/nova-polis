@@ -1379,3 +1379,28 @@ fn the_areas_are_drawn_from_the_seed_in_the_range_of_pressure() {
     let drawn: Vec<i64> = trade.areas.values().map(|area| area.pressure).collect();
     assert_eq!(drawn, expected);
 }
+
+#[test]
+fn every_command_belongs_to_its_system() {
+    use crate::System;
+    let escort = TradeCommand::Escort {
+        player: LEA,
+        route: 1,
+        active: true,
+    };
+    let minimum = TradeCommand::SetMinimum {
+        player: LEA,
+        good: Good::Tools,
+        amount: 1,
+    };
+    let freighter = TradeCommand::BuildFreighter {
+        player: LEA,
+        world: place(1),
+    };
+    let close = TradeCommand::CloseRoute { player: LEA, route: 1 };
+    assert_eq!(escort.system(), System::Pirates);
+    assert_eq!(freighter.system(), System::Pirates);
+    assert_eq!(minimum.system(), System::Supply);
+    assert_eq!(close.system(), System::Trade);
+    assert_eq!(Command::Trade(minimum).system(), Some(System::Supply));
+}
