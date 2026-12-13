@@ -268,8 +268,20 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
       `web-${index + 1}`,
     ),
   );
-  const stop = (): void => {
-    for (const child of children) child.kill('SIGKILL');
+  // Waits until every process is gone, so that the next run finds its
+  // ports free.
+  const stop = async (): Promise<void> => {
+    await Promise.all(
+      children.map(
+        (child) =>
+          new Promise<void>((resolve) => {
+            if (child.exitCode !== null || child.signalCode !== null)
+              return resolve();
+            child.once('exit', () => resolve());
+            child.kill('SIGKILL');
+          }),
+      ),
+    );
   };
   try {
     await Promise.all(bases.map(waitUp));
@@ -382,7 +394,7 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
     console.error(`Ereignisse nach dem letzten Schnappschuss: ${snapshot}`);
     return measures;
   } finally {
-    stop();
+    await stop();
   }
 }
 
