@@ -40,7 +40,7 @@ status: draft
 | Window view | `server/src/game/windows/mod.rs`, `SYSTEMS` | `WindowSystem { keys, view, action }`; keys exact or prefix ending in `:` |
 | Window action | same entry | `fn(Viewer, Action) -> Option<Result<Command, String>>`; the command goes through `game::play`, so it is logged |
 | Window drawing | `server/resources/js/windows/registry.ts`, `WINDOWS` | `WindowDef { key, prefix?, local?, title, render }`, one array per system file in `windows/` |
-| Notices of the band | `server/src/game/notices.rs`, `SOURCES` | `fn(&Round, PlayerId) -> Vec<Notice>` |
+| Notices of the band | `server/src/game/notices.rs`, `SOURCES` | `fn(&Round, PlayerId) -> Vec<Notice>`; build a notice with `..Notice::default()`; `details` unfold on a click, `button` labels its window button |
 | Scenario seeds | `server/src/game/seeds/mod.rs`, `scenario` | one `match` arm; the system file has `SCENARIOS` and `async fn seed(id, &Seed)` |
 
 * A scenario `szenario-<id>` seeds an admin and the player „Lea“ on seat 1

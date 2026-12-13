@@ -68,6 +68,7 @@ impl System {
                 | System::Succession
                 | System::Ordal
                 | System::Gates
+                | System::Research
         )
     }
 }
@@ -89,7 +90,8 @@ mod tests {
                 System::Supply,
                 System::Succession,
                 System::Ordal,
-                System::Gates
+                System::Gates,
+                System::Research
             ]
         );
     }

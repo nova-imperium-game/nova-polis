@@ -15,9 +15,11 @@ export interface Notice {
     left: string | null;
     since: string | null;
     mark: string | null;
-    /** Lines shown when the row opens in place (server/src/game/notices.rs). */
-    details?: string[];
-    /** Buttons with the lines; each runs as if it sat in its window. */
+    /** What a click on the row unfolds. */
+    details: string[];
+    /** The label of the button that opens `window`, else „Öffnen“. */
+    button: string | null;
+    /** Buttons with the unfolded details; each runs as if it sat in its window. */
     actions?: { label: string; name: string; argument: string; window: string }[];
 }
 

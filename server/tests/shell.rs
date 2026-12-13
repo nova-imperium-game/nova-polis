@@ -41,7 +41,8 @@ async fn a_scenario_seeds_lea_and_an_unknown_one_is_refused(app: Application) {
         .assert_inertia()
         .component("Spiel")
         .equals("player.name", "Lea")
-        .equals("notices", json!([]));
+        .equals("notices.0.category", "Erste Schritte")
+        .equals("notices.0.decision", false);
     app.post("/api/test/seed")
         .json(json!({ "situation": "szenario-gibt-es-nicht" }))
         .await

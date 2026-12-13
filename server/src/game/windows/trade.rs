@@ -1191,6 +1191,7 @@ fn flight_notices(round: &Round, shown: &Look<'_>, found: &mut Vec<Notice>) {
                     window: "handel".to_owned(),
                 }]
             },
+            ..Notice::default()
         });
     }
 }

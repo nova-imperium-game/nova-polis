@@ -85,6 +85,8 @@ pub enum Command {
     },
     /// A command of trade, convoys, pirates and supply.
     Trade(TradeCommand),
+    /// An order of research, Astronomie and the Dyson swarm.
+    Research(crate::research::Order),
     /// A command of the jump gates.
     Gates(crate::gates::Order),
     /// A command of Ordal.
@@ -106,6 +108,7 @@ impl Command {
             Command::Houses(command) => Some(command.system()),
             Command::Influence(_) => Some(System::Influence),
             Command::Trade(command) => Some(command.system()),
+            Command::Research(_) => Some(System::Research),
             Command::Gates(_) => Some(System::Gates),
             Command::Ordal(_) => Some(System::Ordal),
             Command::Act(act) => Some(act.system),
@@ -197,6 +200,8 @@ pub enum EventKind {
         /// The players with a seat at the cutoff.
         participants: u32,
     },
+    /// Research, Astronomie or the Dyson swarm.
+    Research(crate::research::Happened),
     /// Something a command of the jump gates did.
     Gates(crate::gates::Happening),
     /// Something a command of Ordal did.
@@ -314,6 +319,9 @@ pub enum Refusal {
     /// The offer belongs to someone else.
     #[error("Dieses Angebot gehört dir nicht")]
     NotYourOffer,
+    /// Research refused the order.
+    #[error("{0}")]
+    Research(#[from] crate::research::Denied),
     /// A rule of a system forbids it; the text says which.
     #[error("{0}")]
     Forbidden(String),
@@ -348,6 +356,9 @@ pub struct World {
     /// Trade, convoys, pirates and supply.
     #[serde(default)]
     pub trade: Trade,
+    /// Research, Astronomie, the swarms and the astrophages.
+    #[serde(default)]
+    pub research: crate::research::Research,
     /// The jump gates, the guilds of navigators and the streams.
     #[serde(default)]
     pub gates: crate::gates::Gates,
@@ -400,6 +411,13 @@ impl World {
                     .map(|kind| self.event(settings, moment, EventKind::Trade(kind)))
                     .collect())
             }
+            Command::Research(order) => {
+                if !self.players.contains_key(&order.player()) {
+                    return Err(Refusal::UnknownPlayer);
+                }
+                let happened = self.order_research(settings, moment, order)?;
+                Ok(vec![self.event(settings, moment, EventKind::Research(happened))])
+            }
             Command::Gates(order) => {
                 let happened = crate::gates::orders::apply(self, settings, moment, order)?;
                 Ok(happened
@@ -436,7 +454,24 @@ impl World {
 
     /// Lets every tick that ends by `until` yield. A tick takes the numbers
     /// valid at its start; production is no event, it follows from the time.
+    /// What research has due in between is settled at its moment.
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
+        crate::research::sky::relight(&self.research, &mut self.universe, settings, self.settled);
+        while let Some(moment_due) = self
+            .research
+            .next_due(settings, self.settled)
+            .filter(|pending| *pending <= until)
+        {
+            self.produce(settings, moment_due);
+            self.settle_research(settings, moment_due);
+            if self.research.next_due(settings, self.settled) == Some(moment_due) {
+                break;
+            }
+        }
+        self.produce(settings, until);
+    }
+
+    fn produce(&mut self, settings: &Settings, until: GameMs) {
         loop {
             match trade::next_due(self, settings).filter(|next| *next <= until) {
                 Some(next) => {

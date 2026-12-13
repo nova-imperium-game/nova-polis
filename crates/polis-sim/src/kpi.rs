@@ -349,7 +349,7 @@ mod tests {
             (
                 "sim:systems-built",
                 false,
-                "ohne angenommenen Befehl: [MoodPolitics, Energy, Fleets, Missions, Court, Research]",
+                "ohne angenommenen Befehl: [MoodPolitics, Energy, Fleets, Missions, Court]",
             ),
             (
                 "sim:uprisings",

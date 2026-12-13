@@ -42,7 +42,8 @@ pub struct NoticeAction {
     pub window: String,
 }
 
-/// One notice of a system.
+/// One notice of a system. Build it with `..Notice::default()`, so that a
+/// later field does not break the systems.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Notice {
     /// Stable key, unique in the round, e.g. `aufstand:golgatha`.
@@ -65,11 +66,13 @@ pub struct Notice {
     pub window: Option<String>,
     /// The kind inside its tab, e.g. „Kampf“ for reports.
     pub category: Option<String>,
-    /// Lines shown when the row is opened in the sheet; a row with lines
-    /// opens in place instead of opening its window.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    /// What a click on the row unfolds: what happened and its consequences
+    /// (ideas section 51).
     pub details: Vec<String>,
-    /// Buttons shown with the lines.
+    /// The label of the button that opens `window`; „Öffnen“ when `None`.
+    pub button: Option<String>,
+    /// Buttons shown with the unfolded details; each runs as if it sat in
+    /// its window.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub actions: Vec<NoticeAction>,
 }
@@ -81,6 +84,7 @@ pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 pub const SOURCES: &[SourceFn] = &[
     crate::game::windows::universe::notices,
     crate::game::windows::trade::notices,
+    crate::game::windows::research::notices,
     crate::game::windows::gates::notices,
     crate::game::windows::houses::notices,
 ];
@@ -145,7 +149,8 @@ fn due_order(deadline: Option<GameMs>) -> i64 {
 }
 
 /// The largest whole unit of a span of game time: „13 Min“, „5 h“, „2 T“.
-fn largest_unit(millis: i64) -> String {
+#[must_use]
+pub fn largest_unit(millis: i64) -> String {
     let length = SignedDuration::from_millis(millis.max(0));
     let rounding = SpanRound::new()
         .largest(Unit::Day)
