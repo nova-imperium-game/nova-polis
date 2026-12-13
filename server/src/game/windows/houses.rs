@@ -654,6 +654,7 @@ fn notice(notice_key: String, title: String, stake: String, window: String, dead
         happened: None,
         window: Some(window),
         category: Some("Häuser".to_owned()),
+        ..Notice::default()
     }
 }
 

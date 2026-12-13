@@ -673,6 +673,7 @@ fn notice(notice_key: String, title: String, stake: String, window: String) -> N
         happened: None,
         window: Some(window),
         category: Some("Welten".to_owned()),
+        ..Notice::default()
     }
 }
 

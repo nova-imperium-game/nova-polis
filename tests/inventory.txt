@@ -12,6 +12,10 @@ e2e:clock.spec.ts: Vorspulen bewegt die Spielzeit auf einer Testinstanz
 e2e:game.spec.ts: Die Heimatwelt fördert Erz je Takt, eine Mine kostet Erz und fördert mehr
 e2e:game.spec.ts: Die Spielseite nennt ehrlich, wie viele Systeme gebaut sind
 e2e:game.spec.ts: Ein neuer Spieler tritt der Runde bei
+e2e:gates.spec.ts: Ein Preis über dem gerechten bringt ein Gegenangebot, das sich annehmen lässt
+e2e:gates.spec.ts: Hilfe bei der Wartung bringt eine Seite der Brücke um 10 zurück
+e2e:gates.spec.ts: Ordal besetzen macht Lea zum Herrn der Welt und die Schürfer unruhiger
+e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer
 e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 24 px groß und so weit trifft der Klick
 e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger
 e2e:karte.spec.ts: Die Karte zeigt das Universum mit WebGL und nennt ihre Ziele

@@ -63,7 +63,13 @@ impl System {
     pub fn built(self) -> bool {
         matches!(
             self,
-            System::Influence | System::Intel | System::Relations | System::Succession
+            System::Influence
+                | System::Relations
+                | System::Succession
+                | System::Ordal
+                | System::Gates
+                | System::Research
+                | System::Intel
         )
     }
 }
@@ -77,7 +83,15 @@ mod tests {
         let built: Vec<System> = System::ALL.iter().copied().filter(|system| system.built()).collect();
         assert_eq!(
             built,
-            [System::Influence, System::Relations, System::Succession, System::Intel]
+            [
+                System::Influence,
+                System::Relations,
+                System::Succession,
+                System::Ordal,
+                System::Gates,
+                System::Research,
+                System::Intel
+            ]
         );
     }
 

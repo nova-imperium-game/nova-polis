@@ -809,6 +809,8 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             happened: Some(report.taken),
             window: Some(format!("{REPORT}{}", report.id)),
             category: Some(report_category(report).to_owned()),
+            button: Some("Bericht lesen".to_owned()),
+            ..Notice::default()
         })
         .collect();
     found.extend(world.intel.probes_of(seat).map(|probe| Notice {
@@ -822,6 +824,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
         happened: None,
         window: Some(OVERVIEW.to_owned()),
         category: Some("Aufklärung".to_owned()),
+        ..Notice::default()
     }));
     if let Some(appeared) = world.intel.traces.appeared {
         found.push(Notice {
@@ -835,6 +838,8 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             happened: Some(appeared),
             window: Some(TRACE_MAP.to_owned()),
             category: Some("Spuren".to_owned()),
+            button: Some("Spurenkarte öffnen".to_owned()),
+            ..Notice::default()
         });
     }
     found
