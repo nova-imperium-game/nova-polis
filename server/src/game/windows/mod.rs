@@ -10,6 +10,7 @@ use crate::game::Round;
 
 pub mod houses;
 pub mod influence;
+pub mod outside;
 pub mod research;
 pub mod universe;
 

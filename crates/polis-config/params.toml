@@ -1409,6 +1409,62 @@ max = 100
 default = 6
 live = true
 
+# The power from outside (§43, okf/features/power-from-outside.md). All [V].
+
+[outside.base_percent]
+label = "Stärke der Macht von außen bei ihrem Erscheinen (% eines großen Reiches)"
+system = "outside"
+unit = "count"
+min = 0
+max = 100000
+default = 100
+live = true
+
+[outside.fallen_percent]
+label = "Mehr Stärke der Macht von außen je gefallener Welt (%)"
+system = "outside"
+unit = "count"
+min = 0
+max = 100000
+default = 45
+live = true
+
+[outside.distance]
+label = "Abstand der Macht von außen hinter der Grenze des Bekannten (Karteneinheiten)"
+system = "outside"
+unit = "map"
+min = 0
+max = 10000000
+default = 20000
+live = true
+
+[outside.step_units]
+label = "Weg der Macht von außen je Schritt (Karteneinheiten)"
+system = "outside"
+unit = "map"
+min = 1
+max = 10000000
+default = 600
+live = true
+
+[outside.step_ms]
+label = "Dauer eines Schritts der Macht von außen (ms Spielzeit)"
+system = "outside"
+unit = "ms"
+min = 1
+max = 31536000000
+default = 86400000
+live = true
+
+[outside.radius]
+label = "Größe der Macht von außen auf der Karte (Karteneinheiten)"
+system = "outside"
+unit = "map"
+min = 1
+max = 10000000
+default = 2000
+live = true
+
 # Sound of the device (okf/architecture/shell.md, „Sound“). Each device keeps
 # its own setting; these are the levels it chooses from.
 

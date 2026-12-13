@@ -516,27 +516,41 @@ fn years_between(settings: &Settings, from: GameMs, until: GameMs) -> i64 {
 pub struct Houses {
     /// The dynasty of every player.
     pub realms: BTreeMap<PlayerId, Realm>,
-    /// Until when nothing is due, so [`settle`] need not walk every realm.
-    #[serde(default)]
+    /// Until when nothing is due per realm, so [`settle`] walks only the
+    /// realms with something due. Stored under a new name: a world of the
+    /// earlier form drops its old entry and finds the moments again.
+    #[serde(default, rename = "resting")]
     pub quiet: Quiet,
 }
 
-/// The game time before which no realm has anything due, for the number of
-/// players and the version of the settings it was found with. Commands find
-/// it the same way on every node, so it is stored with the world. Whoever
-/// edits realms outside the rules calls [`Quiet::forget`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct Quiet(Option<(GameMs, usize, u64)>);
+/// Per realm the game time before which nothing of it is due, found with
+/// one version of the settings. Commands find it the same way on every node,
+/// so it is stored with the world. Whoever edits realms outside the rules
+/// calls [`Quiet::forget`].
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Quiet {
+    /// The version of the settings the moments were found with.
+    #[serde(default)]
+    version: Option<u64>,
+    /// Per realm: before this moment nothing of it is due.
+    #[serde(default)]
+    ahead: BTreeMap<PlayerId, GameMs>,
+}
 
 impl Quiet {
     /// Drops what was found: the next [`settle`] walks every realm again.
     pub fn forget(&mut self) {
-        self.0 = None;
+        self.version = None;
+        self.ahead.clear();
     }
 
-    fn holds(self, until: GameMs, seats: usize, version: u64) -> bool {
-        self.0
-            .is_some_and(|(next, known, seen)| until < next && known == seats && seen == version)
+    /// Drops what was found for one realm.
+    fn forget_realm(&mut self, seat: PlayerId) {
+        self.ahead.remove(&seat);
+    }
+
+    fn holds(&self, seat: PlayerId, until: GameMs, version: u64) -> bool {
+        self.version == Some(version) && self.ahead.get(&seat).is_some_and(|next| until < *next)
     }
 }
 
@@ -979,18 +993,20 @@ pub fn world_name(world: &World, place: Place) -> String {
 /// envoys come and leave, vassals pay, rulers die and regencies end. Returns
 /// the events with the game time each one took effect, in order.
 pub fn settle(world: &mut World, settings: &Settings, until: GameMs) -> Vec<(GameMs, EventKind)> {
-    let count = world.players.len();
-    if world.houses.quiet.holds(until, count, settings.version()) {
-        return Vec::new();
+    let version = settings.version();
+    if world.houses.quiet.version != Some(version) {
+        world.houses.quiet.forget();
+        world.houses.quiet.version = Some(version);
     }
     let seats: Vec<(PlayerId, GameMs)> = world
         .players
         .iter()
+        .filter(|(seat, _)| !world.houses.quiet.holds(**seat, until, version))
         .map(|(seat, player)| (*seat, player.joined))
         .collect();
     let mut happened = Vec::new();
-    let mut next = GameMs(i64::MAX);
     for (seat, joined) in seats {
+        let mut next = GameMs(i64::MAX);
         world
             .houses
             .realms
@@ -1000,8 +1016,8 @@ pub fn settle(world: &mut World, settings: &Settings, until: GameMs) -> Vec<(Gam
         envoys(world, settings, seat, until, &mut happened, &mut next);
         tribute(world, settings, seat, until, &mut happened, &mut next);
         reign(world, settings, seat, until, &mut happened, &mut next);
+        world.houses.quiet.ahead.insert(seat, next);
     }
-    world.houses.quiet = Quiet(Some((next, count, settings.version())));
     happened.sort_by_key(|(moment, _)| *moment);
     happened
 }
@@ -1306,7 +1322,7 @@ pub fn apply(
     moment: GameMs,
     command: &HouseCommand,
 ) -> Result<Vec<HouseEvent>, HouseRefusal> {
-    world.houses.quiet.forget();
+    world.houses.quiet.forget_realm(command.player());
     match command {
         HouseCommand::Deal { player, house, deal } => make_deal(world, settings, moment, *player, *house, *deal),
         HouseCommand::Answer { player, house, agree } => answer(world, settings, moment, *player, *house, *agree),
@@ -1565,12 +1581,32 @@ mod tests {
     }
 
     #[test]
+    fn a_world_of_the_earlier_form_still_loads() {
+        let (mut world, settings) = founded();
+        settle(&mut world, &settings, GameMs(0));
+        let mut stored = serde_json::to_value(&world.houses).unwrap();
+        stored["quiet"] = serde_json::json!([GameMs(1), 1, settings.version()]);
+        let loaded: Houses = serde_json::from_value(stored).unwrap();
+        assert_eq!(loaded.realms, world.houses.realms);
+        assert_eq!(loaded.quiet, world.houses.quiet);
+    }
+
+    #[test]
     fn quiet_realms_are_skipped_until_something_is_due() {
         let (mut world, mut settings) = founded();
+        let seat = PlayerId(1);
+        let other = PlayerId(1 + 1);
         let first = settings.value(Param::HousesMeetFirstMs, GameMs(0));
+        let version = settings.version();
+        assert!(!world.houses.quiet.holds(seat, GameMs(0), version), "nothing found yet");
         assert_eq!(settle(&mut world, &settings, GameMs(first - 1)).len(), 0);
-        assert!(world.houses.quiet.holds(GameMs(first - 1), 1, settings.version()));
-        assert!(!world.houses.quiet.holds(GameMs(first), 1, settings.version()));
+        assert!(world.houses.quiet.holds(seat, GameMs(first - 1), version));
+        assert!(!world.houses.quiet.holds(seat, GameMs(first), version));
+        assert!(!world.houses.quiet.holds(other, GameMs(0), version), "another realm");
+        assert!(
+            !world.houses.quiet.holds(seat, GameMs(0), version + 1),
+            "other settings"
+        );
         let earlier = first / (1 + 1);
         settings
             .change(Param::HousesMeetFirstMs, earlier, GameMs(0), false)
@@ -1580,8 +1616,44 @@ mod tests {
             matches!(met[..], [(_, EventKind::Houses(HouseEvent::Appeared { .. }))]),
             "a changed number walks the realms again: {met:?}"
         );
+        world.houses.quiet.forget_realm(other);
+        assert!(world.houses.quiet.holds(seat, GameMs(earlier), settings.version()));
+        world.houses.quiet.forget_realm(seat);
+        assert!(!world.houses.quiet.holds(seat, GameMs(earlier), settings.version()));
+        settle(&mut world, &settings, GameMs(earlier));
         world.houses.quiet.forget();
-        assert!(!world.houses.quiet.holds(GameMs(0), 1, settings.version()));
+        assert!(!world.houses.quiet.holds(seat, GameMs(0), settings.version()));
+    }
+
+    #[test]
+    fn a_command_wakes_only_its_own_realm() {
+        let (mut world, settings) = founded();
+        world
+            .apply(
+                &settings,
+                GameMs(0),
+                &Command::Join {
+                    name: "Mira".to_owned(),
+                },
+            )
+            .unwrap();
+        let (seat, other) = (PlayerId(1), PlayerId(1 + 1));
+        let first = settings.value(Param::HousesMeetFirstMs, GameMs(0));
+        let moment = GameMs(first - 1);
+        settle(&mut world, &settings, moment);
+        let refused = apply(
+            &mut world,
+            &settings,
+            moment,
+            &HouseCommand::Answer {
+                player: seat,
+                house: HouseId::Askar,
+                agree: true,
+            },
+        );
+        assert!(refused.is_err(), "no envoys yet");
+        assert!(!world.houses.quiet.holds(seat, moment, settings.version()));
+        assert!(world.houses.quiet.holds(other, moment, settings.version()));
     }
 
     #[test]
