@@ -37,6 +37,23 @@ fn unlinked(world: &World, home: SystemRef) -> Option<SystemRef> {
         .map(|(system, _)| *system)
 }
 
+/// The order of the gates or of Ordal when `system` is one of them.
+#[must_use]
+pub fn decide(
+    system: polis_core::System,
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    random: &mut Rng,
+) -> Option<Command> {
+    match system {
+        polis_core::System::Gates => gates_order(world, settings, moment, player, random),
+        polis_core::System::Ordal => ordal_order(world, settings, moment, player, random),
+        _ => None,
+    }
+}
+
 /// An order of the gates for `player` at the gates of its home galaxy: jump,
 /// take over, help, or commission one at home.
 #[must_use]
@@ -251,6 +268,58 @@ mod tests {
                 "no help at the line"
             );
         }
+    }
+
+    #[test]
+    fn a_bot_of_another_system_gets_nothing_here() {
+        let (world, settings) = joined(&["Lea"]);
+        let mut random = Rng::new(2);
+        let lea = PlayerId(1);
+        assert_eq!(
+            decide(
+                polis_core::System::Trade,
+                &world,
+                &settings,
+                GameMs(0),
+                lea,
+                &mut random
+            ),
+            None
+        );
+        assert!(matches!(
+            decide(
+                polis_core::System::Ordal,
+                &world,
+                &settings,
+                GameMs(0),
+                lea,
+                &mut random
+            ),
+            Some(Command::Ordal(_))
+        ));
+        assert!(matches!(
+            decide(
+                polis_core::System::Gates,
+                &world,
+                &settings,
+                GameMs(0),
+                lea,
+                &mut random
+            ),
+            Some(Command::Gates(_))
+        ));
+        assert_eq!(
+            Command::Gates(GateOrder::TakeOver {
+                player: lea,
+                gate: GateId(1)
+            })
+            .system(),
+            Some(polis_core::System::Gates)
+        );
+        assert_eq!(
+            Command::Ordal(OrdalOrder::Occupy { player: lea }).system(),
+            Some(polis_core::System::Ordal)
+        );
     }
 
     #[test]

@@ -792,9 +792,10 @@ mod tests {
             .map(|events| {
                 events
                     .into_iter()
-                    .map(|event| match event.kind {
-                        EventKind::Ordal(what) => what,
-                        other => panic!("not an Ordal event: {other:?}"),
+                    // other systems (the houses) may tell of the time passed
+                    .filter_map(|event| match event.kind {
+                        EventKind::Ordal(what) => Some(what),
+                        _ => None,
                     })
                     .collect()
             })

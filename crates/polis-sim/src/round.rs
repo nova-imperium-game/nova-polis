@@ -7,7 +7,7 @@ use polis_core::rng::Rng;
 use polis_core::universe::PER_MILLE;
 use polis_core::{Building, Command, Event, PlayerId, Refusal, System, World};
 
-use crate::bots::{Strategy, system_of};
+use crate::bots::Strategy;
 
 /// How a round is played.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize)]
@@ -108,8 +108,8 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
-                let command = strategy.command(&world, &settings, moment, player, &mut random);
-                let Some(system) = system_of(&command) else { continue };
+                let command = strategy.decide(&world, &settings, moment, player, &mut random);
+                let Some(system) = command.system() else { continue };
                 match world.apply(&settings, moment, &command) {
                     Ok(events) => {
                         *record.accepted.entry(system).or_default() += 1;
@@ -166,8 +166,17 @@ mod tests {
         assert_eq!(total, 10 * 2 * 30);
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
-        let systems: Vec<System> = log.accepted.keys().copied().collect();
-        assert_eq!(systems, vec![System::Ordal, System::Gates]);
+        let built: Vec<System> = log.accepted.keys().copied().collect();
+        assert_eq!(
+            built,
+            [
+                System::Influence,
+                System::Relations,
+                System::Succession,
+                System::Ordal,
+                System::Gates
+            ]
+        );
         assert_eq!(log.daily_quartz.len(), 30);
         assert!(log.daily_quartz.iter().any(|shares| !shares.is_empty()));
     }

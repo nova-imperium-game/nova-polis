@@ -791,9 +791,10 @@ pub(crate) mod tests {
             .map(|events| {
                 events
                     .into_iter()
-                    .map(|event| match event.kind {
-                        crate::world::EventKind::Gates(what) => what,
-                        other => panic!("not a gate event: {other:?}"),
+                    // other systems (the houses) may tell of the time passed
+                    .filter_map(|event| match event.kind {
+                        crate::world::EventKind::Gates(what) => Some(what),
+                        _ => None,
                     })
                     .collect()
             })
@@ -1222,6 +1223,9 @@ pub(crate) mod tests {
             })
         );
         assert_eq!(orders::help_price(&settings, GameMs(0), &gate, Good::Food), None);
+        // let the time pass first: vassal houses may pay tribute meanwhile
+        world.advance(&settings, GameMs(2 * WEEK));
+        crate::houses::settle(&mut world, &settings, GameMs(2 * WEEK));
         set_adamant(&mut world, LEA, 150_000);
         let help = |good| Order::Help {
             player: LEA,
