@@ -3,8 +3,9 @@
 
 pub mod intel;
 
+use polis_config::{GameMs, Settings};
 use polis_core::rng::Rng;
-use polis_core::{Act, Command, GameMs, PlayerId, System, World};
+use polis_core::{Act, Command, PlayerId, System, World};
 
 /// A way to play.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
@@ -56,19 +57,29 @@ impl Strategy {
         }
     }
 
-    /// The command of this step: the bot of the picked system, or a bare
-    /// act of a system that has no bot yet. `None` when the bot of a built
-    /// system sees nothing to do.
-    pub fn decide(self, world: &World, player: PlayerId, moment: GameMs, random: &mut Rng) -> Option<Command> {
+    /// The command of this step: the bot of the picked system if it is built
+    /// and finds something to do, else a bare act of the system.
+    pub fn decide(
+        self,
+        world: &World,
+        settings: &Settings,
+        moment: GameMs,
+        player: PlayerId,
+        random: &mut Rng,
+    ) -> Command {
         let systems = self.systems();
         let pick = usize::try_from(random.below(systems.len() as u64)).unwrap_or_default();
-        match systems[pick] {
+        let system = systems[pick];
+        let built = match system {
             System::Intel => intel::decide(world, player, moment, random),
-            system => Some(Command::Act(Act {
+            _ => crate::houses::decide(system, world, settings, moment, player, random),
+        };
+        built.unwrap_or_else(|| {
+            Command::Act(Act {
                 system,
                 verb: "act".to_owned(),
-            })),
-        }
+            })
+        })
     }
 }
 
@@ -89,14 +100,12 @@ mod tests {
     #[test]
     fn a_bot_acts_in_its_own_systems() {
         let mut rng = Rng::new(3);
+        let settings = Settings::defaults();
         let world = World::default();
         for strategy in Strategy::ALL {
             for _ in 0..20 {
-                match strategy.decide(&world, PlayerId(1), GameMs(0), &mut rng) {
-                    Some(Command::Act(act)) => assert!(strategy.systems().contains(&act.system)),
-                    Some(Command::Intel(_)) | None => assert!(strategy.systems().contains(&System::Intel)),
-                    Some(other) => panic!("{other:?}"),
-                }
+                let command = strategy.decide(&world, &settings, GameMs(0), PlayerId(1), &mut rng);
+                assert!(strategy.systems().contains(&command.system().unwrap()));
             }
         }
     }

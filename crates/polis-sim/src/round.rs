@@ -87,15 +87,12 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
-                let Some(command) = strategy.decide(&world, player, moment, &mut random) else {
+                let command = strategy.decide(&world, &settings, moment, player, &mut random);
+                let Some(system) = command.system() else { continue };
+                if matches!(&command, Command::Act(act) if act.system.built()) {
                     record.idle += 1;
                     continue;
-                };
-                let system = match &command {
-                    Command::Act(act) => act.system,
-                    Command::Intel(_) => System::Intel,
-                    _ => continue,
-                };
+                }
                 match world.apply(&settings, moment, &command) {
                     Ok(events) => {
                         *record.accepted.entry(system).or_default() += 1;
@@ -173,7 +170,11 @@ mod tests {
         assert_eq!(total, 10 * 2 * 30);
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
-        assert_eq!(log.accepted.keys().collect::<Vec<_>>(), vec![&System::Intel]);
+        let built: Vec<System> = log.accepted.keys().copied().collect();
+        assert_eq!(
+            built,
+            [System::Influence, System::Relations, System::Succession, System::Intel]
+        );
     }
 
     #[test]

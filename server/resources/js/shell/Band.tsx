@@ -19,7 +19,7 @@ function NoticeRow({ notice }: { notice: Notice }) {
             data-notice={notice.key}
         >
             {notice.window ? (
-                <button type="button" className="font-bold" data-n="lgo" data-a={notice.window}>
+                <button type="button" className="text-left font-bold" data-n="lgo" data-a={notice.window}>
                     {notice.title}
                 </button>
             ) : (
