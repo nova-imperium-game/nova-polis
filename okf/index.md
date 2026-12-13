@@ -13,6 +13,7 @@ okf_version: "0.2"
 * [Every number in the admin panel](/architecture/config.md) - the registry of all numbers, live changes from now on, audit with before and after, no magic numbers
 * [Round end, Runden-Rewind and game time](/architecture/round-and-clock.md) - what is taken over from nova-imperium
 * [The first vertical slice](/architecture/first-slice.md) - game clock, home world with ore per tick, building a mine, numbers live, the log, Postgres and the websocket push
+* [Jump gates, Ordal and Richtquarz](/features/gates-ordal.md) - inner gates, bridges and exits, wear and upkeep, guilds of navigators, drift and conjunctions; Ordal with mining, unrest, uprising and the Richtquarz trade with the guild
 * [Universe and worlds](/features/universe-worlds.md) - galaxies, systems and worlds with owners, fog of the unknown; goods, store, facilities, workshops and energy per world; ticks in stretches
 * [Research, Astronomie, the Dyson swarm and the stages](/features/research-astronomy.md) - the tree with goals, the levels of Astronomie and the fog, monuments, astrophages, stages, eras, star date, the next good step
 * [Houses, succession and the split of a realm](/features/houses-succession.md) - five houses led by the game, envoys, the ruler who dies, will and regency, the danger of a dispute and the split

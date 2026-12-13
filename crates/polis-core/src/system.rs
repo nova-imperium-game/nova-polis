@@ -60,7 +60,12 @@ impl System {
     pub fn built(self) -> bool {
         matches!(
             self,
-            System::Influence | System::Relations | System::Succession | System::Research
+            System::Influence
+                | System::Relations
+                | System::Succession
+                | System::Ordal
+                | System::Gates
+                | System::Research
         )
     }
 }
@@ -70,7 +75,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn houses_succession_influence_and_research_are_built() {
+    fn the_built_systems_are_known() {
         let built: Vec<System> = System::ALL.iter().copied().filter(|system| system.built()).collect();
         assert_eq!(
             built,
@@ -78,6 +83,8 @@ mod tests {
                 System::Influence,
                 System::Relations,
                 System::Succession,
+                System::Ordal,
+                System::Gates,
                 System::Research
             ]
         );

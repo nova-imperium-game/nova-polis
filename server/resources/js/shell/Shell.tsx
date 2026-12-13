@@ -41,7 +41,12 @@ export function Shell({ notices, header, map, children }: Props) {
                 router.post(
                     '/handeln',
                     { window: windowKey, name, argument: arg },
-                    { preserveState: true, preserveScroll: true },
+                    {
+                        preserveState: true,
+                        preserveScroll: true,
+                        // the own action changed the round: the windows read it again
+                        onSuccess: () => setVersion((count) => count + 1),
+                    },
                 ),
             version,
             notices,

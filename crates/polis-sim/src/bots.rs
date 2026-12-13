@@ -60,12 +60,14 @@ impl Strategy {
         if system == System::Research {
             return research(player, world, settings, moment);
         }
-        crate::houses::decide(system, world, settings, moment, player, random).unwrap_or_else(|| {
-            Command::Act(Act {
-                system,
-                verb: "act".to_owned(),
+        crate::houses::decide(system, world, settings, moment, player, random)
+            .or_else(|| crate::gate_bots::decide(system, world, settings, moment, player, random))
+            .unwrap_or_else(|| {
+                Command::Act(Act {
+                    system,
+                    verb: "act".to_owned(),
+                })
             })
-        })
     }
 }
 
