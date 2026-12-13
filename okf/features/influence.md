@@ -44,8 +44,11 @@ status: draft
 # Windows **[V]**
 
 `einfluss` (table, decisions, thresholds) and `einfluss:<g:s>` (one
-system). On the map the same lines go into the selection of a system once
-the map has its register (A2).
+system). A system picked on the map shows the same lines and decisions as a
+part of the window `auswahl` (`windows::influence::selection` in
+`SELECTION_PARTS`), for every known system where the realm has influence or
+a corridor or a power holds a share. A row of the table opens that selection
+with the shell's handle `zeige` (`data-a="sys:<g:s>"`).
 
 # Open **[U]**
 

@@ -10,6 +10,7 @@ use crate::game::Round;
 
 pub mod houses;
 pub mod influence;
+pub mod outside;
 pub mod universe;
 
 /// Who looks: the round as it stands and the seat of the player.
