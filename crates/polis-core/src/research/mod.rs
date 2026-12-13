@@ -582,7 +582,7 @@ mod tests {
             start(lea, Project::Tech(Tech::Communication1)),
         )
         .unwrap();
-        let EventKind::Research(Happened::Started { price, finishes, .. }) = events[0].kind else {
+        let EventKind::Research(Happened::Started { price, finishes, .. }) = events.last().unwrap().kind else {
             panic!("not started: {events:?}")
         };
         assert_eq!(price, Tech::Communication1.price(&settings, START));
@@ -650,7 +650,7 @@ mod tests {
         let mut moment = START;
         for level in 1..=deepest() {
             let events = order(&mut world, &settings, moment, start(lea, Project::Astronomy(level))).unwrap();
-            let EventKind::Research(Happened::Started { finishes, .. }) = events[0].kind else {
+            let EventKind::Research(Happened::Started { finishes, .. }) = events.last().unwrap().kind else {
                 panic!()
             };
             moment = finishes;
@@ -716,7 +716,7 @@ mod tests {
         assert!(matches!(refused, Err(Refusal::Research(Denied::Needs(_)))));
         with_swarm_tech(&mut world, lea);
         let events = order(&mut world, &settings, START, Order::RaiseSwarm { player: lea }).unwrap();
-        let EventKind::Research(Happened::SwarmRaising { level, finishes, .. }) = events[0].kind else {
+        let EventKind::Research(Happened::SwarmRaising { level, finishes, .. }) = events.last().unwrap().kind else {
             panic!()
         };
         assert_eq!(level, 1);
@@ -750,7 +750,7 @@ mod tests {
         )
         .unwrap();
         assert!(matches!(
-            shared[0].kind,
+            shared.last().unwrap().kind,
             EventKind::Research(Happened::Shared { released: true, .. })
         ));
         assert!(world.research.swarms[&capital.system_ref()].guild);
@@ -789,7 +789,7 @@ mod tests {
         let studies = world.research.realms.entry(lea).or_default();
         studies.done.extend([Tech::Communication1, Tech::Communication2]);
         let events = order(&mut world, &settings, onset, start(lea, Project::Tech(Tech::Antidote))).unwrap();
-        let EventKind::Research(Happened::Started { finishes, .. }) = events[0].kind else {
+        let EventKind::Research(Happened::Started { finishes, .. }) = events.last().unwrap().kind else {
             panic!()
         };
         world.advance(&settings, finishes);
@@ -914,7 +914,7 @@ mod tests {
             let events = order(&mut world, &settings, moment, Order::RaiseSwarm { player: lea }).unwrap();
             let EventKind::Research(Happened::SwarmRaising {
                 finishes, level: built, ..
-            }) = events[0].kind
+            }) = events.last().unwrap().kind
             else {
                 panic!()
             };
@@ -952,7 +952,7 @@ mod tests {
             start(lea, Project::Tech(Tech::Communication1)),
         )
         .unwrap();
-        let EventKind::Research(Happened::Started { finishes, .. }) = events[0].kind else {
+        let EventKind::Research(Happened::Started { finishes, .. }) = events.last().unwrap().kind else {
             panic!()
         };
         world.advance(&settings, finishes);
@@ -964,7 +964,7 @@ mod tests {
             start(lea, Project::Tech(Tech::Communication2)),
         )
         .unwrap();
-        let EventKind::Research(Happened::Started { finishes, .. }) = events[0].kind else {
+        let EventKind::Research(Happened::Started { finishes, .. }) = events.last().unwrap().kind else {
             panic!()
         };
         world.advance(&settings, finishes);
