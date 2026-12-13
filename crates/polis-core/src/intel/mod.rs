@@ -9,6 +9,7 @@
 //! The landing of a probe is no command: it follows from the time, like the
 //! output of a world. [`settle`] lands every probe due by a moment.
 
+pub mod border;
 pub mod traces;
 
 use std::collections::{BTreeMap, BTreeSet};
