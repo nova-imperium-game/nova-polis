@@ -92,6 +92,20 @@ pub enum Order {
     },
 }
 
+impl Order {
+    /// The system of the order: the council is the court, the rest is mood
+    /// and politics.
+    #[must_use]
+    pub fn system(&self) -> crate::System {
+        match self {
+            Order::Follow { .. } | Order::Defer { .. } | Order::Silence { .. } | Order::Appoint { .. } => {
+                crate::System::Court
+            }
+            _ => crate::System::MoodPolitics,
+        }
+    }
+}
+
 /// An answer to what a world asks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -2355,5 +2369,24 @@ mod tests {
         assert_eq!(polity_ref(&realm.world, unknown), None);
         realm.world.politics.make_mut().worlds.entry(nox).or_default().garrison = 7;
         assert_eq!(polity_ref(&realm.world, nox).map(|entry| entry.garrison), Some(7));
+    }
+
+    #[test]
+    fn the_council_belongs_to_the_court() {
+        assert_eq!(Order::Follow { office: Office::Herald }.system(), crate::System::Court);
+        assert_eq!(Order::Appoint { office: Office::Herald }.system(), crate::System::Court);
+        let law = Order::Enact {
+            statute: Law::Taxes,
+            option: 0,
+        };
+        assert_eq!(law.system(), crate::System::MoodPolitics);
+        assert_eq!(
+            Command::Politics {
+                player: LEA,
+                order: law
+            }
+            .system(),
+            Some(crate::System::MoodPolitics)
+        );
     }
 }

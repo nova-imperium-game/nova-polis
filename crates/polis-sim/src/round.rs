@@ -80,9 +80,8 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
-                let Some((system, command)) = strategy.decide(&world, &settings, moment, player, &mut random) else {
-                    continue;
-                };
+                let command = strategy.decide(&world, &settings, moment, player, &mut random);
+                let Some(system) = command.system() else { continue };
                 match world.apply(&settings, moment, &command) {
                     Ok(events) => {
                         *record.accepted.entry(system).or_default() += 1;
@@ -135,9 +134,17 @@ mod tests {
         assert!(total <= 10 * 2 * 30 && total > 10 * 30, "{total}");
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
-        assert!(log.accepted[&System::MoodPolitics] > 0);
-        assert!(log.accepted[&System::Court] > 0);
-        assert_eq!(log.accepted.len(), 2, "only politics and the court are built");
+        let built: Vec<System> = log.accepted.keys().copied().collect();
+        assert_eq!(
+            built,
+            [
+                System::Influence,
+                System::Relations,
+                System::MoodPolitics,
+                System::Court,
+                System::Succession
+            ]
+        );
     }
 
     #[test]

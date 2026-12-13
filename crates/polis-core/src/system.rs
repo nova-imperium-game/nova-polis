@@ -58,7 +58,10 @@ impl System {
     /// Whether the rules of the system exist yet.
     #[must_use]
     pub fn built(self) -> bool {
-        matches!(self, System::MoodPolitics | System::Court)
+        matches!(
+            self,
+            System::MoodPolitics | System::Court | System::Influence | System::Relations | System::Succession
+        )
     }
 }
 
@@ -67,10 +70,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn politics_and_the_court_are_built() {
-        assert!(System::MoodPolitics.built());
-        assert!(System::Court.built());
-        assert!(!System::Trade.built());
+    fn politics_court_houses_succession_and_influence_are_built() {
+        let built: Vec<System> = System::ALL.iter().copied().filter(|system| system.built()).collect();
+        assert_eq!(
+            built,
+            [
+                System::Influence,
+                System::Relations,
+                System::MoodPolitics,
+                System::Court,
+                System::Succession
+            ]
+        );
     }
 
     #[test]

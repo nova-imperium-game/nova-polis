@@ -8,6 +8,9 @@
 pub mod chart;
 pub mod clock;
 pub mod economy;
+pub mod houses;
+pub mod influence;
+pub mod outside;
 pub mod politics;
 pub mod rewind;
 pub mod rng;

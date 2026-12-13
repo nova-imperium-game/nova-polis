@@ -8,6 +8,7 @@ use polis_core::{Command, Event, PlayerId, Refusal, World};
 
 use crate::game;
 
+pub mod houses;
 pub mod politics;
 pub mod shell;
 pub mod universe;
@@ -44,6 +45,28 @@ impl Seed {
             let moment = round.game_time();
             round.world.advance(&round.settings, moment);
             change(&mut round.world);
+            round.world.houses.quiet.forget();
+            game::replace_world(transaction, &mut round).await
+        })
+        .await
+    }
+
+    /// Like [`Seed::edit`], with the numbers and the game time of the round.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the store does.
+    pub async fn edit_with(
+        &self,
+        change: impl FnOnce(&mut World, &polis_core::Settings, polis_core::GameMs) + Send,
+    ) -> laravel::Result<()> {
+        let id = self.round;
+        db::transaction(async |transaction| {
+            let mut round = game::lock(transaction, id).await?;
+            let moment = round.game_time();
+            round.world.advance(&round.settings, moment);
+            change(&mut round.world, &round.settings, moment);
+            round.world.houses.quiet.forget();
             game::replace_world(transaction, &mut round).await
         })
         .await
@@ -57,6 +80,7 @@ pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
         id if shell::SCENARIOS.contains(&id) => Some(shell::seed(id, seed).await),
         id if universe::SCENARIOS.contains(&id) => Some(universe::seed(id, seed).await),
         id if politics::SCENARIOS.contains(&id) => Some(politics::seed(id, seed).await),
+        id if houses::SCENARIOS.contains(&id) => Some(houses::seed(id, seed).await),
         _ => None,
     }
 }

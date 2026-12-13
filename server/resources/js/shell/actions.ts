@@ -17,6 +17,8 @@ export const HANDLERS: Record<string, Handler> = {
     lgo: (argument, shell) => shell.open(argument),
     // A detail window, e.g. a law with every consequence (the study's `dtopen`).
     dtopen: (argument, shell) => shell.open(argument),
+    // A target of the map in the window `auswahl`: `<art>:<path>`, e.g. `sys:1:39`.
+    zeige: (argument, shell) => shell.open('auswahl', argument),
     // The sheet of the band as a window of its own (the study's `ldet`).
     ldet: (_arg, shell) => shell.open('lage'),
     // The sound of this device (the study's `ton`); it stays on the device.

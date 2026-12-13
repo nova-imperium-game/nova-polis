@@ -318,7 +318,7 @@ mod tests {
             (
                 "sim:systems-built",
                 false,
-                "ohne angenommenen Befehl: [Trade, Pirates, Influence, Relations, Supply, Energy, Fleets, Missions, Succession, Ordal, Gates, Research]",
+                "ohne angenommenen Befehl: [Trade, Pirates, Supply, Energy, Fleets, Missions, Ordal, Gates, Research]",
             ),
             ("sim:uprisings", false, "0 ‰ Aufstände je Runde, 1000 ‰ der Runden ohne"),
         ];

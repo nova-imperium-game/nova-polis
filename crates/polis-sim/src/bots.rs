@@ -1,8 +1,9 @@
 //! The strategies of the bots. Each bot picks a command of the systems its
 //! strategy cares about; a refusal of a system that is not built is counted.
 
+use polis_config::{GameMs, Settings};
 use polis_core::rng::Rng;
-use polis_core::{Act, Command, GameMs, PlayerId, Settings, System, World};
+use polis_core::{Act, Command, PlayerId, System, World};
 
 /// A way to play.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
@@ -42,8 +43,8 @@ impl Strategy {
         }
     }
 
-    /// The system and command of this step: a real order where the system is
-    /// built (mood and politics, court), else a bare act that counts as not built.
+    /// The command of this step: the bot of the picked system if it is built
+    /// and finds something to do, else a bare act of the system.
     pub fn decide(
         self,
         world: &World,
@@ -51,21 +52,21 @@ impl Strategy {
         moment: GameMs,
         player: PlayerId,
         random: &mut Rng,
-    ) -> Option<(System, Command)> {
+    ) -> Command {
         let systems = self.systems();
         let pick = usize::try_from(random.below(systems.len() as u64)).unwrap_or_default();
         let system = systems[pick];
-        if matches!(system, System::MoodPolitics | System::Court) {
-            return crate::politics::command(world, settings, moment, player, system, random)
-                .map(|command| (system, command));
-        }
-        Some((
-            system,
+        let ordered = if matches!(system, System::MoodPolitics | System::Court) {
+            crate::politics::command(world, settings, moment, player, system, random)
+        } else {
+            crate::houses::decide(system, world, settings, moment, player, random)
+        };
+        ordered.unwrap_or_else(|| {
             Command::Act(Act {
                 system,
                 verb: "act".to_owned(),
-            }),
-        ))
+            })
+        })
     }
 }
 
@@ -90,12 +91,8 @@ mod tests {
         let world = World::default();
         for strategy in Strategy::ALL {
             for _ in 0..20 {
-                if let Some((system, command)) = strategy.decide(&world, &settings, GameMs(0), PlayerId(1), &mut rng) {
-                    assert!(strategy.systems().contains(&system));
-                    if let Command::Act(act) = command {
-                        assert_eq!(act.system, system);
-                    }
-                }
+                let command = strategy.decide(&world, &settings, GameMs(0), PlayerId(1), &mut rng);
+                assert!(strategy.systems().contains(&command.system().unwrap()));
             }
         }
     }

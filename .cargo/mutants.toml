@@ -2,5 +2,9 @@
 # simulation are mutated; the server shell and the CLI are not.
 examine_globs = ["crates/polis-config/src/**/*.rs", "crates/polis-core/src/**/*.rs", "crates/polis-sim/src/**/*.rs"]
 exclude_globs = ["crates/polis-sim/src/main.rs"]
-# `defaults()` is `Default::default()` by design.
-exclude_re = ["Settings::defaults"]
+# `defaults()` is `Default::default()` by design. The houses settle time in
+# loops that stop at `until` (succession, envoys, tribute): a mutated stop
+# (`> until` turned into `==` or `<`) loops without end. The test would only
+# time out, but the growing list of events eats the memory of the runner and
+# kills the whole job. The `>=` mutant of each stop is still tested.
+exclude_re = ["Settings::defaults", "replace > with (==|<) in (reign|envoys|tribute)"]
