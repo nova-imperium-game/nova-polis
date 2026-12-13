@@ -265,11 +265,7 @@ mod tests {
 
     #[test]
     fn refusals_of_a_built_system_are_counted() {
-        let busy = RunSpec {
-            steps_per_day: 96,
-            ..SPEC
-        };
-        let log = play(&busy, 1);
+        let log = play(&SPEC, 1);
         assert!(log.refused.values().sum::<u64>() > 0);
     }
 
