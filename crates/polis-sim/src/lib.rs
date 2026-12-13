@@ -3,5 +3,6 @@
 
 pub mod bots;
 pub mod ground;
+pub mod houses;
 pub mod kpi;
 pub mod round;

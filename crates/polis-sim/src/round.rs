@@ -128,10 +128,15 @@ mod tests {
         assert_eq!(total, 10 * 2 * 30);
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
+        let built: Vec<System> = log.accepted.keys().copied().collect();
         assert_eq!(
-            log.accepted,
-            BTreeMap::from([(System::GroundWar, 22)]),
-            "two warlords at war"
+            built,
+            [
+                System::Influence,
+                System::Relations,
+                System::Succession,
+                System::GroundWar
+            ]
         );
     }
 

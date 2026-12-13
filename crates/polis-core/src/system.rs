@@ -61,7 +61,10 @@ impl System {
     /// Whether the rules of the system exist yet.
     #[must_use]
     pub fn built(self) -> bool {
-        matches!(self, System::GroundWar)
+        matches!(
+            self,
+            System::Influence | System::Relations | System::Succession | System::GroundWar
+        )
     }
 }
 
@@ -72,7 +75,15 @@ mod tests {
     #[test]
     fn the_built_systems() {
         let built: Vec<System> = System::ALL.iter().copied().filter(|system| system.built()).collect();
-        assert_eq!(built, vec![System::GroundWar]);
+        assert_eq!(
+            built,
+            [
+                System::Influence,
+                System::Relations,
+                System::Succession,
+                System::GroundWar
+            ]
+        );
     }
 
     #[test]

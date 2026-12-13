@@ -49,8 +49,8 @@ impl Strategy {
         }
     }
 
-    /// The command of this step: a real order in a built system, else a
-    /// placeholder that the rules refuse as not built.
+    /// The command of this step: the bot of the picked system if it is built
+    /// and finds something to do, else a bare act of the system.
     pub fn decide(
         self,
         world: &World,
@@ -64,7 +64,7 @@ impl Strategy {
         let system = systems[pick];
         let real = match system {
             System::GroundWar => crate::ground::order(world, settings, moment, player, random).map(Command::Ground),
-            _ => None,
+            _ => crate::houses::decide(system, world, settings, moment, player, random),
         };
         real.unwrap_or_else(|| {
             Command::Act(Act {
@@ -98,13 +98,10 @@ mod tests {
         for strategy in Strategy::ALL {
             for _ in 0..20 {
                 let command = strategy.decide(&world, &settings, GameMs(0), PlayerId(1), &mut rng);
-                let system = command.system().unwrap();
-                assert!(strategy.systems().contains(&system));
+                assert!(strategy.systems().contains(&command.system().unwrap()));
                 if let Command::Ground(_) = command {
                     ground += 1;
                     assert_eq!(*strategy, Strategy::Warlord);
-                } else {
-                    assert!(!system.built(), "a built system gets real orders");
                 }
             }
         }
