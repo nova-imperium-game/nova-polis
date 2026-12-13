@@ -4,6 +4,7 @@
 
 use polis_core::houses::{HouseId, Plea, Realm, Relation, Stance};
 use polis_core::influence::{Corridor, Lane};
+use polis_core::outside::Storm;
 use polis_core::universe::{Good, SystemRef};
 use polis_core::{GameMs, Param, Place, PlayerId, Settings, World};
 
@@ -18,6 +19,7 @@ pub const SCENARIOS: &[&str] = &[
     "einfluss-umstritten",
     "einfluss-system",
     "leuchtfeuer",
+    "sturm-von-aussen",
 ];
 
 /// The realm of the study in the worlds of the scenario „lager-voll“.
@@ -39,6 +41,7 @@ struct Study {
     psikristall: i64,
     askar_standing: i64,
     nekh_standing: i64,
+    storm_fallen: u32,
 }
 
 fn study() -> Option<Study> {
@@ -175,6 +178,13 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
             "haus-bittet" => {
                 furnish(world, player, &specs);
                 study_houses(world, settings, player, true);
+            }
+            "sturm-von-aussen" => {
+                furnish(world, player, &specs);
+                world.storm = study().map(|data| Storm {
+                    appeared: moment,
+                    fallen: data.storm_fallen,
+                });
             }
             "erbstreit" => {
                 furnish(world, player, &specs);

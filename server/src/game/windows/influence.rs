@@ -1,8 +1,10 @@
 //! The windows of influence (okf/features/influence.md): the table
 //! „Einfluss und Korridore“ (`einfluss`) and the window of one system
-//! (`einfluss:<g:s>`). Every decision names what it does to the shares before
-//! it is taken.
+//! (`einfluss:<g:s>`), and the part of a picked system in the window
+//! `auswahl` of the map. Every decision names what it does to the shares
+//! before it is taken.
 
+use polis_core::chart::{ChartObject, Kind};
 use polis_core::influence::{
     self, BeaconKind, Holder, InfluenceCommand, Level, Standing, changes_text, preview, price_text, standing,
 };
@@ -15,7 +17,7 @@ use super::{Action, Viewer};
 use crate::game::Round;
 
 /// The window keys of influence.
-pub const KEYS: &[&str] = &[TABLE, SYSTEM];
+pub const KEYS: &[&str] = &[TABLE, SYSTEM, crate::game::map::SELECTION];
 
 /// „Einfluss und Korridore“.
 pub const TABLE: &str = "einfluss";
@@ -259,7 +261,7 @@ fn table(sight: &Sight<'_>) -> Value {
                 ),
             );
             entry.warn = seen.contested;
-            entry.buttons = vec![button(system.to_string(), "open", format!("{SYSTEM}{system}"), true)];
+            entry.buttons = vec![button(system.to_string(), SHOW, format!("{SYSTEM_ART}:{system}"), true)];
             entry
         })
         .collect();
@@ -416,6 +418,49 @@ fn system_sections(sight: &Sight<'_>, system: SystemRef) -> Vec<Section> {
     sections
 }
 
+/// The shell's handle that opens the window `auswahl` for a target.
+pub const SHOW: &str = "zeige";
+
+/// The art of a system on the map.
+const SYSTEM_ART: &str = "sys";
+
+/// What influence says about a system picked on the map: shares, rights,
+/// gains and the decisions there; nothing where the realm has no influence,
+/// no corridor and nobody holds a share.
+#[must_use]
+pub fn selection(viewer: Viewer<'_>, object: &ChartObject) -> Option<Value> {
+    if object.kind != Kind::System || !object.known {
+        return None;
+    }
+    let system: SystemRef = object.path.parse().ok()?;
+    let sight = sight(viewer);
+    let seen = sight.standing(system);
+    if seen.shares.is_empty()
+        && !influence::systems_of(&sight.world, &sight.round.settings, sight.moment, sight.seat).contains(&system)
+    {
+        return None;
+    }
+    let mut lines = Vec::new();
+    let mut actions = Vec::new();
+    for part in system_sections(&sight, system) {
+        for entry in part.lines {
+            lines.push(
+                entry
+                    .note
+                    .map_or_else(|| entry.text.clone(), |note| format!("{} · {note}", entry.text)),
+            );
+            actions.extend(
+                entry
+                    .buttons
+                    .into_iter()
+                    .filter(|pressed| pressed.enabled)
+                    .map(|pressed| json!({ "n": pressed.name, "a": pressed.argument, "label": pressed.label })),
+            );
+        }
+    }
+    Some(json!({ "title": "Einfluss", "lines": lines, "actions": actions }))
+}
+
 /// What a window of influence shows.
 #[must_use]
 pub fn view(viewer: Viewer<'_>, window_key: &str, _argument: Option<&str>) -> Option<Value> {
@@ -514,6 +559,45 @@ mod tests {
             .unwrap();
         study_influence(&mut round.world, PlayerId(1));
         round
+    }
+
+    #[test]
+    fn a_picked_system_shows_its_shares_and_decisions() {
+        let round = round();
+        let viewer = Viewer {
+            round: &round,
+            seat: PlayerId(1),
+        };
+        let chart = crate::game::map::chart_of(&round, Some(PlayerId(1)));
+        let find = |path: &str| chart.objects.iter().find(|object| object.path == path).unwrap().clone();
+        let part = selection(viewer, &find("1:39")).unwrap().to_string();
+        for wanted in [
+            "Kaltmark 44 %",
+            "du darfst hier",
+            "schneller",
+            "60.000 Psikristall",
+            "von 55 auf",
+            "Astropathenchor bauen",
+            "efbeacon",
+        ] {
+            assert!(part.contains(wanted), "{wanted} in {part}");
+        }
+        assert!(selection(viewer, &find("1")).is_none(), "a galaxy");
+        let lonely = chart
+            .objects
+            .iter()
+            .find(|object| {
+                object.kind == Kind::System
+                    && object
+                        .path
+                        .parse::<SystemRef>()
+                        .is_ok_and(|system| system.galaxy != 1 && !round.world.influence.powers.contains_key(&system))
+            })
+            .unwrap();
+        assert!(selection(viewer, lonely).is_none(), "no influence, nobody there");
+        let table = text(&round, TABLE);
+        assert!(table.contains("\"n\":\"zeige\"") || table.contains("zeige"), "{table}");
+        assert!(view(viewer, crate::game::map::SELECTION, None).is_none());
     }
 
     fn text(round: &Round, key: &str) -> String {

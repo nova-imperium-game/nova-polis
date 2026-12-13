@@ -145,6 +145,12 @@ pub fn left_label(millis: i64) -> String {
     format!("noch {}", largest_unit(millis))
 }
 
+/// „in 2 T“.
+#[must_use]
+pub fn in_label(millis: i64) -> String {
+    format!("in {}", largest_unit(millis))
+}
+
 /// „vor 3 h“.
 #[must_use]
 pub fn ago_label(millis: i64) -> String {

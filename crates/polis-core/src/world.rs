@@ -274,6 +274,9 @@ pub struct World {
     /// Corridors, beacons and the shares of powers.
     #[serde(default)]
     pub influence: crate::influence::Influence,
+    /// The power from outside, once it appeared (§43).
+    #[serde(default)]
+    pub storm: Option<crate::outside::Storm>,
 }
 
 impl World {
