@@ -18,7 +18,13 @@ function NoticeRow({ notice }: { notice: Notice }) {
             className="flex flex-wrap items-baseline gap-x-3 border-b border-[#c9a227]/20 py-1"
             data-notice={notice.key}
         >
-            <b>{notice.title}</b>
+            {notice.window ? (
+                <button type="button" className="text-left font-bold" data-n="lgo" data-a={notice.window}>
+                    {notice.title}
+                </button>
+            ) : (
+                <b>{notice.title}</b>
+            )}
             {notice.left && <span>{notice.left}</span>}
             {notice.since && <span>{notice.since}</span>}
             {notice.stake && <span className="text-sm opacity-80">{notice.stake}</span>}

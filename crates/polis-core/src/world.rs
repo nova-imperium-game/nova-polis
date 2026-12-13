@@ -82,8 +82,30 @@ pub enum Command {
         /// What it made.
         good: Good,
     },
+    /// A command of the houses and the succession (`houses`).
+    Houses(crate::houses::HouseCommand),
+    /// A command of influence (`influence`).
+    Influence(crate::influence::InfluenceCommand),
     /// A command of a system.
     Act(Act),
+}
+
+impl Command {
+    /// The system a command belongs to, `None` for the commands of the frame
+    /// (join, home world, worlds).
+    #[must_use]
+    pub fn system(&self) -> Option<System> {
+        match self {
+            Command::Houses(command) => Some(command.system()),
+            Command::Influence(_) => Some(System::Influence),
+            Command::Act(act) => Some(act.system),
+            Command::Join { .. }
+            | Command::Build { .. }
+            | Command::Raise { .. }
+            | Command::PlaceWorkshop { .. }
+            | Command::ClearWorkshop { .. } => None,
+        }
+    }
 }
 
 /// What happened.
@@ -163,6 +185,10 @@ pub enum EventKind {
         /// The players with a seat at the cutoff.
         participants: u32,
     },
+    /// Houses and the succession.
+    Houses(crate::houses::HouseEvent),
+    /// Influence.
+    Influence(crate::influence::InfluenceEvent),
 }
 
 /// An event with its place in the history.
@@ -214,6 +240,12 @@ pub enum Refusal {
     /// The stock does not pay the price.
     #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
     CannotPay(Price),
+    /// The houses refused.
+    #[error(transparent)]
+    Houses(#[from] crate::houses::HouseRefusal),
+    /// Influence refused.
+    #[error(transparent)]
+    Influence(#[from] crate::influence::InfluenceRefusal),
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -236,6 +268,12 @@ pub struct World {
     /// The galaxies, systems and worlds; drawn when the first realm is founded.
     #[serde(default)]
     pub universe: Universe,
+    /// The houses led by the game and the dynasties of the realms.
+    #[serde(default)]
+    pub houses: crate::houses::Houses,
+    /// Corridors, beacons and the shares of powers.
+    #[serde(default)]
+    pub influence: crate::influence::Influence,
 }
 
 impl World {
@@ -247,7 +285,11 @@ impl World {
     /// that is not built yet.
     pub fn apply(&mut self, settings: &Settings, moment: GameMs, command: &Command) -> Result<Vec<Event>, Refusal> {
         self.advance(settings, moment);
-        match command {
+        let settled: Vec<Event> = crate::houses::settle(self, settings, moment)
+            .into_iter()
+            .map(|(happened, kind)| self.event(settings, happened, kind))
+            .collect();
+        let mut done = match command {
             Command::Join { name } => self.join(settings, moment, name),
             Command::Build { player, building } => self.build(settings, moment, *player, *building),
             Command::Raise {
@@ -261,8 +303,24 @@ impl World {
             Command::ClearWorkshop { player, world, good } => {
                 self.clear_workshop(settings, moment, *player, *world, *good)
             }
+            Command::Houses(order) => crate::houses::apply(self, settings, moment, order)
+                .map(|events| self.events_of(settings, moment, events.into_iter().map(EventKind::Houses)))
+                .map_err(Refusal::from),
+            Command::Influence(order) => crate::influence::apply(self, settings, moment, order)
+                .map(|events| self.events_of(settings, moment, events.into_iter().map(EventKind::Influence)))
+                .map_err(Refusal::from),
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
+        }?;
+        if settled.is_empty() {
+            return Ok(done);
         }
+        let mut every = settled;
+        every.append(&mut done);
+        Ok(every)
+    }
+
+    fn events_of(&mut self, settings: &Settings, moment: GameMs, kinds: impl Iterator<Item = EventKind>) -> Vec<Event> {
+        kinds.map(|kind| self.event(settings, moment, kind)).collect()
     }
 
     /// Lets every tick that ends by `until` yield. A tick takes the numbers
@@ -279,11 +337,12 @@ impl World {
                 player.home.ore = player.home.ore.saturating_add(gained);
             }
             let rates = Rates::valid_at(settings, self.settled);
-            for planet in self
+            let houses = &self.houses;
+            for (_, planet) in self
                 .universe
                 .planets
-                .values_mut()
-                .filter(|planet| planet.owner.is_some())
+                .iter_mut()
+                .filter(|(place, planet)| planet.owner.is_some() && !houses.is_lost(planet.owner, **place))
             {
                 planet.pass(&rates, ticks);
             }
@@ -296,6 +355,7 @@ impl World {
     pub fn as_of(&self, settings: &Settings, moment: GameMs) -> Self {
         let mut later = self.clone();
         later.advance(settings, moment);
+        crate::houses::settle(&mut later, settings, moment);
         later
     }
 
