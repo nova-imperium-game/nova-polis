@@ -11,6 +11,7 @@ pub mod economy;
 pub mod gates;
 pub mod houses;
 pub mod influence;
+pub mod monuments;
 pub mod ordal;
 pub mod outside;
 pub mod research;

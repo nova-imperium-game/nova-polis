@@ -11,6 +11,7 @@ use crate::game::Round;
 pub mod gates;
 pub mod houses;
 pub mod influence;
+pub mod monuments;
 pub mod outside;
 pub mod research;
 pub mod universe;

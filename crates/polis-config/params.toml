@@ -2645,6 +2645,15 @@ max = 31536000000
 default = 259200000
 live = true
 
+[dyson.map_radius]
+label = "Halbmesser des Dyson-Schwarms auf der Karte (Karteneinheiten)"
+system = "dyson"
+unit = "units"
+min = 1
+max = 1000000
+default = 18
+live = true
+
 [astrophage.onset_ms]
 label = "Astrophagen befallen die erste Sonne ab (ms Spielzeit seit Rundenstart)"
 system = "astrophage"
