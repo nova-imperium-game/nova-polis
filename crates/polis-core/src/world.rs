@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use polis_config::{GameMs, Param, Settings};
 
 use crate::economy::{Building, HomeWorld, ticks_between};
+use crate::intel::{Intel, IntelCommand, IntelEvent, IntelRefusal};
 use crate::system::System;
 use crate::universe::{Facility, Good, Place, Price, Rates, Universe};
 
@@ -82,6 +83,8 @@ pub enum Command {
         /// What it made.
         good: Good,
     },
+    /// A command of scouting and espionage (okf/features/intel.md).
+    Intel(IntelCommand),
     /// An order of research, Astronomie and the Dyson swarm.
     Research(crate::research::Order),
     /// A command of the jump gates.
@@ -104,6 +107,7 @@ impl Command {
         match self {
             Command::Houses(command) => Some(command.system()),
             Command::Influence(_) => Some(System::Influence),
+            Command::Intel(_) => Some(System::Intel),
             Command::Research(_) => Some(System::Research),
             Command::Gates(_) => Some(System::Gates),
             Command::Ordal(_) => Some(System::Ordal),
@@ -194,6 +198,8 @@ pub enum EventKind {
         /// The players with a seat at the cutoff.
         participants: u32,
     },
+    /// Scouting and espionage.
+    Intel(IntelEvent),
     /// Research, Astronomie or the Dyson swarm.
     Research(crate::research::Happened),
     /// Something a command of the jump gates did.
@@ -255,6 +261,9 @@ pub enum Refusal {
     /// The stock does not pay the price.
     #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
     CannotPay(Price),
+    /// A rule of scouting and espionage.
+    #[error(transparent)]
+    Intel(IntelRefusal),
     /// Research refused the order.
     #[error("{0}")]
     Research(#[from] crate::research::Denied),
@@ -289,6 +298,9 @@ pub struct World {
     /// The galaxies, systems and worlds; drawn when the first realm is founded.
     #[serde(default)]
     pub universe: Universe,
+    /// Probes, reports, Abwehr and the trace map (okf/features/intel.md).
+    #[serde(default)]
+    pub intel: Intel,
     /// Research, Astronomie, the swarms and the astrophages.
     #[serde(default)]
     pub research: crate::research::Research,
@@ -336,6 +348,10 @@ impl World {
             Command::ClearWorkshop { player, world, good } => {
                 self.clear_workshop(settings, moment, *player, *world, *good)
             }
+            Command::Intel(intel) => {
+                let kinds = crate::intel::apply(self, settings, moment, intel)?;
+                Ok(crate::intel::numbered(self, settings, moment, kinds))
+            }
             Command::Research(order) => {
                 if !self.players.contains_key(&order.player()) {
                     return Err(Refusal::UnknownPlayer);
@@ -379,8 +395,10 @@ impl World {
 
     /// Lets every tick that ends by `until` yield. A tick takes the numbers
     /// valid at its start; production is no event, it follows from the time.
-    /// What research has due in between is settled at its moment.
+    /// What research has due in between is settled at its moment; probes
+    /// due by `until` land first (okf/features/intel.md).
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
+        crate::intel::settle(self, settings, until);
         crate::research::sky::relight(&self.research, &mut self.universe, settings, self.settled);
         while let Some(moment_due) = self
             .research
@@ -396,7 +414,7 @@ impl World {
         self.produce(settings, until);
     }
 
-    fn produce(&mut self, settings: &Settings, until: GameMs) {
+    pub(crate) fn produce(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
             let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
@@ -630,7 +648,7 @@ impl World {
         )])
     }
 
-    fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
+    pub(crate) fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
         self.seq += 1;
         Event {
             seq: self.seq,
