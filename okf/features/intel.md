@@ -101,9 +101,14 @@ status: draft
   `SELECTION_PARTS` of the map (A2): a system offers „Erkunden“, a foreign
   world „Ausspähen“ and „Sternkarte stehlen“ with owner, age of the report
   and flight time.
-* [U] The mark „astro“ for the border of the known (ideas sections 34 and
-  66) goes into `chart::MARKS` with the next astronomy stage of B8; until
-  then grenze-des-bekannten stays on the red list.
+* [V] The border of the known (ideas sections 34 and 66) is the map mark
+  `astro:grenze` in `chart::MARKS` (`intel::border`): halfway between the
+  capital and the nearest system the realm does not know, in that system's
+  galaxy; none once the realm knows every system. Its selection names that
+  system, what the next level of Astronomie shows (B8's
+  `research::astronomy_stage`), its price, its duration (whole days from two
+  days on, else hours and minutes), the level after it, and the button
+  „Astronomie öffnen“ (`open astro`).
 * All numbers are guesses until the simulation; the KPI
   `intel-intercepts` (20 % to 50 % of the probes at guarded worlds caught)
   measures the Abwehr.
