@@ -60,7 +60,12 @@ impl System {
     pub fn built(self) -> bool {
         matches!(
             self,
-            System::Influence | System::Relations | System::Succession | System::Ordal | System::Gates
+            System::Influence
+                | System::Relations
+                | System::Succession
+                | System::Ordal
+                | System::Gates
+                | System::Research
         )
     }
 }
@@ -79,7 +84,8 @@ mod tests {
                 System::Relations,
                 System::Succession,
                 System::Ordal,
-                System::Gates
+                System::Gates,
+                System::Research
             ]
         );
     }

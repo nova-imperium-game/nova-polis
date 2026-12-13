@@ -1,0 +1,37 @@
+{
+    "_": "Test data of the research scenarios (server/src/game/seeds/research.rs): the realm of the study from universe.json, what it has researched and what stands in its sky. No numbers of the game.",
+    "forschung": {
+        "worlds": "mine-ausbauen",
+        "done": ["kommunikation-1", "machina-energetik", "lichtlanzen"],
+        "astronomy": 2,
+        "goal": "plasma"
+    },
+    "astronomie": {
+        "worlds": "mine-ausbauen",
+        "done": ["machina-energetik", "warp-theorie", "warp-antrieb", "dyson"],
+        "astronomy": 6,
+        "swarm": 1,
+        "stock": { "adamant": 2400000, "psikristall": 900000 }
+    },
+    "dyson-freigabe": {
+        "worlds": "mine-ausbauen",
+        "done": ["machina-energetik", "warp-theorie", "warp-antrieb", "dyson"],
+        "astronomy": 6,
+        "swarm": 2,
+        "neighbour": { "realm": "Kaltmark", "world": "Brandstatt" }
+    },
+    "astrophagen": {
+        "worlds": "mine-ausbauen",
+        "done": ["kommunikation-1"],
+        "astronomy": 1,
+        "blight": true
+    },
+    "schieber-universum": {
+        "worlds": "mine-ausbauen",
+        "astronomy": 1,
+        "blight": true,
+        "rival_swarm": { "realm": "Kaltmark", "level": 2 }
+    },
+    "erster-schritt": {},
+    "runde-und-zeit": { "worlds": "mine-ausbauen" }
+}

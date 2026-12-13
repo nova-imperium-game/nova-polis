@@ -174,7 +174,8 @@ mod tests {
                 System::Relations,
                 System::Succession,
                 System::Ordal,
-                System::Gates
+                System::Gates,
+                System::Research
             ]
         );
         assert_eq!(log.daily_quartz.len(), 30);

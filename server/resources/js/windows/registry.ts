@@ -4,6 +4,7 @@ import { houseWindows } from './Haeuser';
 import { mapWindows } from './Karte';
 import { accountWindows } from './Konto';
 import { coreWindows } from './Kern';
+import { researchWindows } from './Forschung';
 import { gateWindows } from './Tore';
 import type { WindowDef } from './types';
 import { worldWindows } from './Welt';
@@ -13,6 +14,7 @@ export const WINDOWS: WindowDef[] = [
     ...mapWindows,
     ...worldWindows,
     ...accountWindows,
+    ...researchWindows,
     ...houseWindows,
     ...gateWindows,
 ];

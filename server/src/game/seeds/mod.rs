@@ -10,6 +10,7 @@ use crate::game;
 
 pub mod gates;
 pub mod houses;
+pub mod research;
 pub mod shell;
 pub mod universe;
 
@@ -79,6 +80,7 @@ pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
     match id {
         id if shell::SCENARIOS.contains(&id) => Some(shell::seed(id, seed).await),
         id if universe::SCENARIOS.contains(&id) => Some(universe::seed(id, seed).await),
+        id if research::SCENARIOS.contains(&id) => Some(research::seed(id, seed).await),
         id if gates::SCENARIOS.contains(&id) => Some(gates::seed(id, seed).await),
         id if houses::SCENARIOS.contains(&id) => Some(houses::seed(id, seed).await),
         _ => None,

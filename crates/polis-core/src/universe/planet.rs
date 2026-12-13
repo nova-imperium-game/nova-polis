@@ -217,6 +217,19 @@ pub struct Planet {
     /// What the people of the world want per tick.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub wants: BTreeMap<Good, i64>,
+    /// The light the Sonnenkathedralen work with, in ‰: research, a Dyson
+    /// swarm and the astrophages change it (`polis_core::research::sky`).
+    #[serde(default = "full_light", skip_serializing_if = "is_full_light")]
+    pub light_permille: i64,
+}
+
+fn full_light() -> i64 {
+    PER_MILLE
+}
+
+#[expect(clippy::trivially_copy_pass_by_ref, reason = "the signature serde asks for")]
+fn is_full_light(light: &i64) -> bool {
+    *light == PER_MILLE
 }
 
 impl Planet {
@@ -233,6 +246,7 @@ impl Planet {
             facilities: BTreeMap::new(),
             workshops: Vec::new(),
             wants: BTreeMap::new(),
+            light_permille: PER_MILLE,
         }
     }
 
@@ -277,7 +291,9 @@ impl Planet {
     pub fn energy(&self, rates: &Rates) -> Energy {
         let made = rates
             .cathedral_energy
-            .saturating_mul(self.level(Facility::SunCathedral));
+            .saturating_mul(self.level(Facility::SunCathedral))
+            .saturating_mul(self.light_permille)
+            / PER_MILLE;
         let levels: i64 = Facility::ALL
             .iter()
             .filter(|facility| facility.mines().is_some())

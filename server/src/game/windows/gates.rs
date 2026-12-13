@@ -1199,6 +1199,7 @@ fn news(notice_key: String, sheet: Sheet, title: String, stake: String, happened
         happened: Some(happened),
         window: Some(window.to_owned()),
         category: Some("Herold".to_owned()),
+        ..Notice::default()
     }
 }
 
@@ -1275,6 +1276,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             happened: None,
             window: Some(ORDAL.to_owned()),
             category: Some("Ordal".to_owned()),
+            ..Notice::default()
         });
     }
     if mine && world.ordal.unrest >= milli(round.settings.value(Param::OrdalSeethe, moment)) {
@@ -1289,6 +1291,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             happened: None,
             window: Some(ORDAL.to_owned()),
             category: Some("Ordal".to_owned()),
+            ..Notice::default()
         });
     }
     for (id, gate) in &world.gates.gates {
@@ -1304,6 +1307,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
                 happened: None,
                 window: Some(GATES.to_owned()),
                 category: Some("Sprungtore".to_owned()),
+                ..Notice::default()
             });
         }
     }
@@ -1321,6 +1325,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             happened: None,
             window: Some(GATES.to_owned()),
             category: Some("Sprungtore".to_owned()),
+            ..Notice::default()
         });
     }
     found

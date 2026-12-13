@@ -12,6 +12,7 @@ pub mod gates;
 pub mod houses;
 pub mod influence;
 pub mod outside;
+pub mod research;
 pub mod universe;
 
 /// Who looks: the round as it stands and the seat of the player.
@@ -61,6 +62,11 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: universe::KEYS,
         view: universe::view,
         action: universe::action,
+    },
+    WindowSystem {
+        keys: research::KEYS,
+        view: research::view,
+        action: research::action,
     },
     WindowSystem {
         keys: gates::KEYS,
