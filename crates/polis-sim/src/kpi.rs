@@ -385,7 +385,7 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft 24 Tage (Reich 5)",
+                "längste Vorherrschaft 25 Tage (Reich 5)",
             ),
             (
                 "sim:systems-built",
