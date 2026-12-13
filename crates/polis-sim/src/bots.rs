@@ -56,12 +56,14 @@ impl Strategy {
         let systems = self.systems();
         let pick = usize::try_from(random.below(systems.len() as u64)).unwrap_or_default();
         let system = systems[pick];
-        crate::houses::decide(system, world, settings, moment, player, random).unwrap_or_else(|| {
-            Command::Act(Act {
-                system,
-                verb: "act".to_owned(),
+        crate::houses::decide(system, world, settings, moment, player, random)
+            .or_else(|| crate::gate_bots::decide(system, world, settings, moment, player, random))
+            .unwrap_or_else(|| {
+                Command::Act(Act {
+                    system,
+                    verb: "act".to_owned(),
+                })
             })
-        })
     }
 }
 

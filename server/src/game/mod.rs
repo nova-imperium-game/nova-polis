@@ -535,6 +535,8 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Gates(happening) => windows::gates::describe_gates(round, happening),
+        EventKind::Ordal(happening) => windows::gates::describe_ordal(round, happening),
         EventKind::Houses(happened) => crate::game::windows::houses::describe(round, happened),
         EventKind::Influence(happened) => crate::game::windows::influence::describe(round, happened),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
@@ -559,6 +561,8 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
+        EventKind::Gates(happening) => round.name_of(windows::gates::actor(happening)),
+        EventKind::Ordal(happening) => round.name_of(windows::gates::ordal_actor(happening)),
         EventKind::Houses(happened) => round.name_of(happened.player()),
         EventKind::Influence(happened) => round.name_of(match happened {
             polis_core::influence::InfluenceEvent::CorridorOpened { player, .. }

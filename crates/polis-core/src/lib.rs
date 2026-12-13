@@ -8,8 +8,10 @@
 pub mod chart;
 pub mod clock;
 pub mod economy;
+pub mod gates;
 pub mod houses;
 pub mod influence;
+pub mod ordal;
 pub mod outside;
 pub mod rewind;
 pub mod rng;

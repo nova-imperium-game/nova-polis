@@ -58,7 +58,10 @@ impl System {
     /// Whether the rules of the system exist yet.
     #[must_use]
     pub fn built(self) -> bool {
-        matches!(self, System::Influence | System::Relations | System::Succession)
+        matches!(
+            self,
+            System::Influence | System::Relations | System::Succession | System::Ordal | System::Gates
+        )
     }
 }
 
@@ -67,9 +70,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn houses_succession_and_influence_are_built() {
+    fn the_built_systems_are_known() {
         let built: Vec<System> = System::ALL.iter().copied().filter(|system| system.built()).collect();
-        assert_eq!(built, [System::Influence, System::Relations, System::Succession]);
+        assert_eq!(
+            built,
+            [
+                System::Influence,
+                System::Relations,
+                System::Succession,
+                System::Ordal,
+                System::Gates
+            ]
+        );
     }
 
     #[test]
