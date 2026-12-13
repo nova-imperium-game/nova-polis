@@ -66,6 +66,8 @@ impl System {
                 | System::Relations
                 | System::Supply
                 | System::Succession
+                | System::Ordal
+                | System::Gates
         )
     }
 }
@@ -75,7 +77,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn trade_houses_succession_and_influence_are_built() {
+    fn the_built_systems_are_known() {
         let built: Vec<System> = System::ALL.iter().copied().filter(|system| system.built()).collect();
         assert_eq!(
             built,
@@ -85,7 +87,9 @@ mod tests {
                 System::Influence,
                 System::Relations,
                 System::Supply,
-                System::Succession
+                System::Succession,
+                System::Ordal,
+                System::Gates
             ]
         );
     }

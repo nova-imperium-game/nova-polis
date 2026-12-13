@@ -9,7 +9,6 @@ e2e:scenarios.spec.ts: Szenario belagern: Welt belagern
 e2e:scenarios.spec.ts: Szenario bericht-lesen: Auspex-Bericht lesen
 e2e:scenarios.spec.ts: Szenario dyson-freigabe: Energie des Dyson-Schwarms freigeben
 e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
-e2e:scenarios.spec.ts: Szenario einfluss-system: Einfluss eines Systems von der Karte aus
 e2e:scenarios.spec.ts: Szenario erbstreit: Erbstreit droht
 e2e:scenarios.spec.ts: Szenario erkunden: System im Nebel erkunden
 e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt
@@ -24,12 +23,9 @@ e2e:scenarios.spec.ts: Szenario gilde-regeln: Gildenleitung: Regeln und Folgen s
 e2e:scenarios.spec.ts: Szenario gildenabgabe: Gildenabgabe ist fällig: wie viel abführen
 e2e:scenarios.spec.ts: Szenario grenze-des-bekannten: An der Grenze des Bekannten: weiter sehen
 e2e:scenarios.spec.ts: Szenario herrschersitz: Herrschersitz auf eine andere Welt verlegen
-e2e:scenarios.spec.ts: Szenario leuchtfeuer: Leuchtfeuer bauen
 e2e:scenarios.spec.ts: Szenario meldungen: Meldungen der Statthalter
 e2e:scenarios.spec.ts: Szenario mission: Mission entscheiden
 e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
-e2e:scenarios.spec.ts: Szenario ordal-preis: Den Preis für Richtquarz mit der Raumfahrergilde aushandeln
-e2e:scenarios.spec.ts: Szenario ordal: Ordal besetzen: wer die einzige Quelle von Richtquarz hält und was daraus folgt
 e2e:scenarios.spec.ts: Szenario rat: Vorschlag des Rates
 e2e:scenarios.spec.ts: Szenario reich-vergleich: Reich vergleichen: die Welt mit der schlechtesten Stimmung finden und auf der Karte zeigen
 e2e:scenarios.spec.ts: Szenario ring-ausbauen: Verteidigungsring von Nox ausbauen
@@ -46,20 +42,13 @@ e2e:scenarios.spec.ts: Szenario schlacht-befehl: Befehl für die nächste Runde 
 e2e:scenarios.spec.ts: Szenario schlacht-karte: Laufende Schlacht auf der Karte: zusehen oder verstärken
 e2e:scenarios.spec.ts: Szenario sektor-statthalter: Sektor: Statthalter und Schwerpunkt setzen
 e2e:scenarios.spec.ts: Szenario spur-eintragen: Spur teilen oder zurückhalten
-e2e:scenarios.spec.ts: Szenario sturm-von-aussen: Die Macht von außen auf der Karte
 e2e:scenarios.spec.ts: Szenario tagesbeginn-handy: Tagesbeginn am Handy
 e2e:scenarios.spec.ts: Szenario tagesbeginn: Tagesbeginn: was zuerst
 e2e:scenarios.spec.ts: Szenario thronfolge: Thronfolge regeln
-e2e:scenarios.spec.ts: Szenario tor-auftrag: Sprungtor: nutzen, warten oder in Auftrag geben
-e2e:scenarios.spec.ts: Szenario tor-sprung: Flotte durch ein Tor schicken oder im Marschflug fliegen
-e2e:scenarios.spec.ts: Szenario tor-verschleiss: Verschleiß der Brücke zwischen den Galaxien sehen und bei der Wartung helfen
-e2e:scenarios.spec.ts: Szenario tor-wartung: Wartung eines Tors übernehmen und Raumfahrer werden
 e2e:scenarios.spec.ts: Szenario verband: Verbandsangriff starten
-e2e:scenarios.spec.ts: Szenario weg-zwischen-galaxien: Weg in eine andere Galaxie finden
 e2e:scenarios.spec.ts: Szenario zeitleiste: Gildenabgabe wird fällig
 sim:catch-up
 sim:no-dead-strategy
 sim:no-runaway
-sim:richtquarz-concentration
 sim:systems-built
 sim:uprisings

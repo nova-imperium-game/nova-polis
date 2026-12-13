@@ -85,6 +85,10 @@ pub enum Command {
     },
     /// A command of trade, convoys, pirates and supply.
     Trade(TradeCommand),
+    /// A command of the jump gates.
+    Gates(crate::gates::Order),
+    /// A command of Ordal.
+    Ordal(crate::ordal::Order),
     /// A command of the houses and the succession (`houses`).
     Houses(crate::houses::HouseCommand),
     /// A command of influence (`influence`).
@@ -102,6 +106,8 @@ impl Command {
             Command::Houses(command) => Some(command.system()),
             Command::Influence(_) => Some(System::Influence),
             Command::Trade(command) => Some(command.system()),
+            Command::Gates(_) => Some(System::Gates),
+            Command::Ordal(_) => Some(System::Ordal),
             Command::Act(act) => Some(act.system),
             Command::Join { .. }
             | Command::Build { .. }
@@ -191,6 +197,10 @@ pub enum EventKind {
         /// The players with a seat at the cutoff.
         participants: u32,
     },
+    /// Something a command of the jump gates did.
+    Gates(crate::gates::Happening),
+    /// Something a command of Ordal did.
+    Ordal(crate::ordal::Happening),
     /// Houses and the succession.
     Houses(crate::houses::HouseEvent),
     /// Influence.
@@ -304,6 +314,9 @@ pub enum Refusal {
     /// The offer belongs to someone else.
     #[error("Dieses Angebot gehört dir nicht")]
     NotYourOffer,
+    /// A rule of a system forbids it; the text says which.
+    #[error("{0}")]
+    Forbidden(String),
     /// The houses refused.
     #[error(transparent)]
     Houses(#[from] crate::houses::HouseRefusal),
@@ -335,12 +348,21 @@ pub struct World {
     /// Trade, convoys, pirates and supply.
     #[serde(default)]
     pub trade: Trade,
+    /// The jump gates, the guilds of navigators and the streams.
+    #[serde(default)]
+    pub gates: crate::gates::Gates,
+    /// Ordal and the Richtquarz.
+    #[serde(default)]
+    pub ordal: crate::ordal::Ordal,
     /// The houses led by the game and the dynasties of the realms.
     #[serde(default)]
     pub houses: crate::houses::Houses,
     /// Corridors, beacons and the shares of powers.
     #[serde(default)]
     pub influence: crate::influence::Influence,
+    /// The power from outside, once it appeared (§43).
+    #[serde(default)]
+    pub storm: Option<crate::outside::Storm>,
 }
 
 impl World {
@@ -376,6 +398,20 @@ impl World {
                 Ok(done
                     .into_iter()
                     .map(|kind| self.event(settings, moment, EventKind::Trade(kind)))
+                    .collect())
+            }
+            Command::Gates(order) => {
+                let happened = crate::gates::orders::apply(self, settings, moment, order)?;
+                Ok(happened
+                    .into_iter()
+                    .map(|what| self.event(settings, moment, EventKind::Gates(what)))
+                    .collect())
+            }
+            Command::Ordal(order) => {
+                let happened = crate::ordal::apply(self, settings, moment, order)?;
+                Ok(happened
+                    .into_iter()
+                    .map(|what| self.event(settings, moment, EventKind::Ordal(what)))
                     .collect())
             }
             Command::Houses(order) => crate::houses::apply(self, settings, moment, order)
@@ -435,6 +471,7 @@ impl World {
                 planet.pass(&rates, ticks);
             }
             self.settled = GameMs(self.settled.0 + ticks * tick);
+            crate::gates::pass(self, settings, self.settled);
         }
     }
 
@@ -493,6 +530,7 @@ impl World {
             self.universe = Universe::generate(settings, moment);
             self.trade.draw_areas(&terms, &self.universe.systems);
         }
+        crate::gates::found(self, settings, moment);
         let capital = self
             .universe
             .found_realm(settings, moment, player)

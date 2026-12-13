@@ -81,6 +81,7 @@ pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 pub const SOURCES: &[SourceFn] = &[
     crate::game::windows::universe::notices,
     crate::game::windows::trade::notices,
+    crate::game::windows::gates::notices,
     crate::game::windows::houses::notices,
 ];
 
@@ -172,6 +173,12 @@ pub fn span_label(millis: i64) -> String {
 #[must_use]
 pub fn left_label(millis: i64) -> String {
     format!("noch {}", largest_unit(millis))
+}
+
+/// „in 2 T“.
+#[must_use]
+pub fn in_label(millis: i64) -> String {
+    format!("in {}", largest_unit(millis))
 }
 
 /// „vor 3 h“.

@@ -56,14 +56,14 @@ async fn a_scenario_seeds_lea_and_an_unknown_one_is_refused(app: Application) {
 async fn a_window_no_system_has_is_not_found(app: Application) {
     let seeded = seed(&app, "szenario-menue-finden").await;
     let player = account(&seeded, "spieler").await;
-    app.get("/fenster/tore").acting_as(&player).await.assert_not_found();
+    app.get("/fenster/nirgends").acting_as(&player).await.assert_not_found();
     app.get("/fenster/world:aur:bauen?a=x")
         .acting_as(&player)
         .await
         .assert_not_found();
     app.post("/handeln")
         .acting_as(&player)
-        .form([("window", "tore"), ("name", "go"), ("argument", "")])
+        .form([("window", "nirgends"), ("name", "go"), ("argument", "")])
         .await
         .assert_not_found();
 }
