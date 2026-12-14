@@ -642,13 +642,15 @@ pub fn selection(viewer: Viewer<'_>, object: &ChartObject) -> Option<Value> {
 /// decision), and the newest battle report per world.
 #[must_use]
 pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
-    let world = round.world_now();
+    // Fronts and reports change only by commands, never by the clock: the
+    // stored world tells them without the copy of `world_now`.
+    let world = &round.world;
     let mut found = Vec::new();
     for place in world.ground.fronts.keys() {
         let lord = world.universe.planets.get(place).and_then(|planet| planet.owner);
         let invaded = world.ground.on_field(*place).any(|(_, troops, _)| troops.owner != lord);
         if lord == Some(seat) && invaded {
-            let name = world_name(&world, *place);
+            let name = world_name(world, *place);
             found.push(Notice {
                 key: format!("landung:{place}"),
                 sheet: Sheet::Needs,
@@ -664,13 +666,13 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             });
         }
     }
-    for (place, report) in own_reports(&world, seat) {
+    for (place, report) in own_reports(world, seat) {
         found.push(Notice {
             key: format!("schlacht:{place}:{}", report.happened.0),
             sheet: Sheet::Reports,
             decision: false,
             urgent: false,
-            title: format!("Schlacht auf {}", world_name(&world, place)),
+            title: format!("Schlacht auf {}", world_name(world, place)),
             stake: report.text.clone(),
             deadline: None,
             happened: Some(report.happened),
