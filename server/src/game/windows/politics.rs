@@ -145,7 +145,7 @@ fn tabs(list: &[(&str, &str)], current: &str) -> Vec<Tab> {
 
 /// The politics of one player at the round's time.
 struct Court<'view> {
-    world: World,
+    world: std::sync::Arc<World>,
     settings: &'view Settings,
     moment: GameMs,
     player: PlayerId,
@@ -1861,7 +1861,7 @@ mod tests {
                         continue;
                     };
                     let command = outcome.unwrap_or_else(|error| panic!("{scenario} {key} {name}:{argument}: {error}"));
-                    let mut world = round.world_now();
+                    let mut world = World::clone(&round.world_now());
                     if let (true, Ok(events)) = (enabled, world.apply(&round.settings, GameMs(0), &command)) {
                         for event in &events {
                             if let EventKind::Politics { player, deed } = &event.kind {
