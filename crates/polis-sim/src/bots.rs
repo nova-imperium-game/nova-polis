@@ -1,7 +1,10 @@
 //! The strategies of the bots. Each bot picks a command of the systems its
 //! strategy cares about; a refusal of a system that is not built is counted.
 
+pub mod intel;
+
 use polis_config::{GameMs, Settings};
+use polis_core::research::{Order, Project, TREE, astronomy_stage};
 use polis_core::rng::Rng;
 use polis_core::{Act, Command, PlayerId, System, World};
 
@@ -37,8 +40,20 @@ impl Strategy {
         match self {
             Strategy::Builder => &[System::Research, System::Energy, System::Supply, System::MoodPolitics],
             Strategy::Trader => &[System::Trade, System::Gates, System::Pirates, System::Supply],
-            Strategy::Warlord => &[System::Fleets, System::Pirates, System::Missions, System::Relations],
-            Strategy::Diplomat => &[System::Influence, System::Relations, System::Court, System::Succession],
+            Strategy::Warlord => &[
+                System::Fleets,
+                System::Pirates,
+                System::Missions,
+                System::Relations,
+                System::Intel,
+            ],
+            Strategy::Diplomat => &[
+                System::Influence,
+                System::Relations,
+                System::Court,
+                System::Succession,
+                System::Intel,
+            ],
             Strategy::Miner => &[System::Ordal, System::Gates, System::Trade, System::Fleets],
         }
     }
@@ -56,18 +71,64 @@ impl Strategy {
         let systems = self.systems();
         let pick = usize::try_from(random.below(systems.len() as u64)).unwrap_or_default();
         let system = systems[pick];
+        if system == System::Research {
+            return research(player, world, settings, moment);
+        }
+        if system == System::Intel {
+            return intel::decide(world, player, moment, random).unwrap_or_else(|| {
+                Command::Act(Act {
+                    system,
+                    verb: "act".to_owned(),
+                })
+            });
+        }
         let ordered = if matches!(system, System::MoodPolitics | System::Court) {
             crate::politics::command(world, settings, moment, player, system, random)
         } else {
             crate::houses::decide(system, world, settings, moment, player, random)
         };
-        ordered.unwrap_or_else(|| {
-            Command::Act(Act {
-                system,
-                verb: "act".to_owned(),
+        ordered
+            .or_else(|| crate::gate_bots::decide(system, world, settings, moment, player, random))
+            .unwrap_or_else(|| {
+                Command::Act(Act {
+                    system,
+                    verb: "act".to_owned(),
+                })
             })
-        })
     }
+}
+
+/// A researcher: the first research of the tree that is ready, else the next
+/// level of Astronomie. While one runs or the capital cannot pay, the bot
+/// plans instead: it makes that research its goal, so that no order is
+/// refused.
+fn research(player: PlayerId, world: &World, settings: &Settings, moment: GameMs) -> Command {
+    let ready = TREE
+        .iter()
+        .map(|node| node.tech)
+        .find(|tech| world.research.ready(&world.universe, player, *tech).is_ok());
+    let (project, price) = if let Some(tech) = ready {
+        (Project::Tech(tech), Some(tech.price(settings, moment)))
+    } else {
+        let level = polis_core::research::astronomy(world, player) + 1;
+        let stage = astronomy_stage(settings, moment, level);
+        (Project::Astronomy(level), stage.map(|stage| stage.price))
+    };
+    let affordable = price.is_some_and(|price| {
+        world
+            .players
+            .get(&player)
+            .and_then(|seat| seat.capital)
+            .and_then(|capital| world.universe.planets.get(&capital))
+            .is_some_and(|planet| planet.affords(price))
+    });
+    let running = world.research.studies_of(player).running.is_some();
+    let order = if running || !affordable {
+        Order::Goal { player, tech: ready }
+    } else {
+        Order::Start { player, project }
+    };
+    Command::Research(order)
 }
 
 #[cfg(test)]
@@ -95,5 +156,66 @@ mod tests {
                 assert!(strategy.systems().contains(&command.system().unwrap()));
             }
         }
+    }
+
+    fn realm() -> (World, Settings) {
+        let settings = Settings::defaults();
+        let mut world = World::default();
+        world
+            .apply(&settings, GameMs(0), &Command::Join { name: "Lea".to_owned() })
+            .unwrap();
+        (world, settings)
+    }
+
+    fn fill(world: &mut World, amount: i64) {
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        let planet = world.universe.planets.get_mut(&capital).unwrap();
+        planet.stock.insert(polis_core::universe::Good::Adamant, amount);
+        planet.stock.insert(polis_core::universe::Good::Psikristall, amount);
+    }
+
+    #[test]
+    fn the_researcher_starts_when_it_can_and_plans_when_it_cannot() {
+        let (mut world, settings) = realm();
+        let lea = PlayerId(1);
+        fill(&mut world, 0);
+        let poor = research(lea, &world, &settings, GameMs(0));
+        assert!(
+            matches!(poor, Command::Research(Order::Goal { tech: Some(_), .. })),
+            "{poor:?}"
+        );
+        fill(&mut world, i64::MAX / 4);
+        let rich = research(lea, &world, &settings, GameMs(0));
+        assert!(
+            matches!(
+                rich,
+                Command::Research(Order::Start {
+                    project: Project::Tech(_),
+                    ..
+                })
+            ),
+            "{rich:?}"
+        );
+        world.apply(&settings, GameMs(0), &rich).unwrap();
+        let busy = research(lea, &world, &settings, GameMs(0));
+        assert!(matches!(busy, Command::Research(Order::Goal { .. })), "{busy:?}");
+    }
+
+    #[test]
+    fn with_the_tree_done_the_researcher_looks_further() {
+        let (mut world, settings) = realm();
+        let lea = PlayerId(1);
+        fill(&mut world, i64::MAX / 4);
+        let studies = world.research.realms.entry(lea).or_default();
+        studies.done.extend(TREE.iter().map(|node| node.tech));
+        studies.astronomy = 2;
+        let command = research(lea, &world, &settings, GameMs(0));
+        assert_eq!(
+            command,
+            Command::Research(Order::Start {
+                player: lea,
+                project: Project::Astronomy(3)
+            })
+        );
     }
 }

@@ -101,9 +101,59 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "catch-up" => catch_up(spec, logs),
         "no-dead-strategy" => no_dead_strategy(spec, logs),
         "uprisings" => uprisings(spec, logs),
-        "richtquarz-concentration" => Err(KpiError::NotMeasurable("Richtquarz gibt es in den Regeln noch nicht")),
+        "intel-intercepts" => intel_intercepts(spec, logs),
+        "richtquarz-concentration" => richtquarz_concentration(spec, logs),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
     }
+}
+
+/// The uprisings of each round: Ordal's and those of the politics.
+fn uprisings(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let per_round_min = spec.limit("per_round_min")?;
+    let per_round_max = spec.limit("per_round_max")?;
+    let zero_rounds_max = spec.limit("zero_rounds_max")?;
+    let counts: Vec<i64> = logs.iter().map(|round| i64::from(round.uprisings)).collect();
+    let zero = share(counts.iter().filter(|count| **count == 0).count(), counts.len());
+    let total: i64 = counts.iter().sum();
+    let rounds = i64::try_from(counts.len()).unwrap_or(i64::MAX).max(1);
+    let mean = total * PER_MILLE / rounds;
+    let passed = mean >= per_round_min * PER_MILLE && mean <= per_round_max * PER_MILLE && zero <= zero_rounds_max;
+    Ok((
+        passed,
+        format!("{mean} ‰ Aufstände je Runde, {zero} ‰ der Runden ohne Aufstand"),
+    ))
+}
+
+/// The longest run of days on which one holder had more than `share_max` of
+/// all Richtquarz, over every round.
+fn richtquarz_concentration(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let share_max = spec.limit("share_max")?;
+    let days_max = spec.limit("days_max")?;
+    let mut longest: (i64, String) = (0, String::new());
+    let mut measured = false;
+    for round in logs {
+        let mut runs: BTreeMap<&str, i64> = BTreeMap::new();
+        for shares in &round.daily_quartz {
+            measured |= !shares.is_empty();
+            runs.retain(|holder, _| shares.get(*holder).is_some_and(|held| *held > share_max));
+            for (holder, held) in shares {
+                if *held > share_max {
+                    let length = runs.entry(holder.as_str()).or_default();
+                    *length += 1;
+                    if *length > longest.0 {
+                        longest = (*length, holder.clone());
+                    }
+                }
+            }
+        }
+    }
+    if !measured {
+        return Err(KpiError::NotMeasurable("in keiner Runde gab es Richtquarz"));
+    }
+    Ok((
+        longest.0 <= days_max,
+        format!("längste Vorherrschaft {} Tage ({})", longest.0, longest.1),
+    ))
 }
 
 fn determinism(plan: &RunSpec) -> (bool, String) {
@@ -127,6 +177,23 @@ fn systems_built(logs: &[RoundLog]) -> (bool, String) {
         })
         .collect();
     (missing.is_empty(), format!("ohne angenommenen Befehl: {missing:?}"))
+}
+
+fn intel_intercepts(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let (share_min, share_max) = (spec.limit("share_min")?, spec.limit("share_max")?);
+    let caught: u64 = logs.iter().map(|round| round.intel_caught).sum();
+    let through: u64 = logs.iter().map(|round| round.intel_through_guard).sum();
+    if caught + through == 0 {
+        return Err(KpiError::NotMeasurable("kein Späher erreichte eine bewachte Welt"));
+    }
+    let measured = share(
+        usize::try_from(caught).unwrap_or(usize::MAX),
+        usize::try_from(caught + through).unwrap_or(usize::MAX),
+    );
+    Ok((
+        (share_min..=share_max).contains(&measured),
+        format!("{measured} ‰ abgefangen ({caught} von {})", caught + through),
+    ))
 }
 
 fn final_scores(logs: &[RoundLog]) -> Result<Vec<&BTreeMap<PlayerId, i64>>, KpiError> {
@@ -197,25 +264,6 @@ fn catch_up(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiErro
     Ok((measured >= rounds_min, format!("{measured} ‰ der Runden mit Aufholer")))
 }
 
-/// [V] Met when the mean uprisings per round lie within `per_round_min` and
-/// `per_round_max` and at most `zero_rounds_max` ‰ of the rounds stay without one.
-fn uprisings(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
-    let per_round_min = spec.limit("per_round_min")?;
-    let per_round_max = spec.limit("per_round_max")?;
-    let zero_rounds_max = spec.limit("zero_rounds_max")?;
-    let total: u64 = logs.iter().map(|round| round.uprisings).sum();
-    let rounds = i64::try_from(logs.len()).unwrap_or(i64::MAX).max(1);
-    let mean_per_mille = i64::try_from(total).unwrap_or(i64::MAX) * PER_MILLE / rounds;
-    let quiet = share(logs.iter().filter(|round| round.uprisings == 0).count(), logs.len());
-    let passed = mean_per_mille >= per_round_min * PER_MILLE
-        && mean_per_mille <= per_round_max * PER_MILLE
-        && quiet <= zero_rounds_max;
-    Ok((
-        passed,
-        format!("{mean_per_mille} ‰ Aufstände je Runde, {quiet} ‰ der Runden ohne"),
-    ))
-}
-
 fn no_dead_strategy(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
     let wins_min = spec.limit("wins_min")?;
     let finals = final_scores(logs)?;
@@ -269,6 +317,25 @@ mod tests {
     }
 
     #[test]
+    fn intercepts_are_measured_against_their_limits() {
+        let spec: KpiSpec = toml::from_str("title = \"I\"\nshare_min = 200\nshare_max = 500").unwrap();
+        let round = |caught, through| RoundLog {
+            intel_caught: caught,
+            intel_through_guard: through,
+            ..RoundLog::default()
+        };
+        assert_eq!(
+            intel_intercepts(&spec, &[round(1, 2)]).unwrap(),
+            (true, "333 ‰ abgefangen (1 von 3)".to_owned())
+        );
+        assert!(!intel_intercepts(&spec, &[round(0, 5)]).unwrap().0);
+        assert!(!intel_intercepts(&spec, &[round(3, 1)]).unwrap().0);
+        assert!(intel_intercepts(&spec, &[round(0, 0)]).is_err());
+        let partial: KpiSpec = toml::from_str("title = \"I\"").unwrap();
+        assert!(intel_intercepts(&partial, &[round(1, 1)]).is_err());
+    }
+
+    #[test]
     fn today_only_determinism_holds() {
         let results = evaluate(&file(2));
         assert!(result(&results, "sim:determinism").passed);
@@ -308,19 +375,28 @@ mod tests {
         let expected = [
             ("sim:catch-up", false, points),
             ("sim:determinism", true, "zwei Läufe gleich"),
+            (
+                "sim:intel-intercepts",
+                false,
+                "nicht messbar: kein Späher erreichte eine bewachte Welt",
+            ),
             ("sim:no-dead-strategy", false, points),
             ("sim:no-runaway", false, points),
             (
                 "sim:richtquarz-concentration",
                 false,
-                "nicht messbar: Richtquarz gibt es in den Regeln noch nicht",
+                "längste Vorherrschaft 11 Tage (Reich 5)",
             ),
             (
                 "sim:systems-built",
                 false,
-                "ohne angenommenen Befehl: [Trade, Pirates, Supply, Energy, Fleets, Missions, Ordal, Gates, Research]",
+                "ohne angenommenen Befehl: [Trade, Pirates, Supply, Energy, Fleets, Missions, Court]",
             ),
-            ("sim:uprisings", false, "0 ‰ Aufstände je Runde, 1000 ‰ der Runden ohne"),
+            (
+                "sim:uprisings",
+                false,
+                "0 ‰ Aufstände je Runde, 1000 ‰ der Runden ohne Aufstand",
+            ),
         ];
         let expected: Vec<(String, bool, String)> = expected
             .iter()
@@ -413,9 +489,69 @@ mod tests {
     }
 
     #[test]
-    fn uprisings_count_per_round_and_quiet_rounds() {
+    fn a_strategy_without_wins_is_dead() {
+        let limits = spec(&[("wins_min", 1)]);
+        let rounds: Vec<RoundLog> = (0..5).map(|_| log_with(vec![scores(&[9, 1, 1, 1, 1])])).collect();
+        let (passed, detail) = no_dead_strategy(&limits, &rounds).unwrap();
+        assert!(!passed);
+        assert_eq!(detail, "schwächste: Trader mit 0 ‰");
+    }
+
+    fn quartz_round(days: &[&[(&str, i64)]]) -> RoundLog {
+        RoundLog {
+            daily_quartz: days
+                .iter()
+                .map(|day| day.iter().map(|(holder, held)| ((*holder).to_owned(), *held)).collect())
+                .collect(),
+            ..RoundLog::default()
+        }
+    }
+
+    #[test]
+    fn richtquarz_concentration_counts_the_longest_run_above_the_share() {
+        let limits = spec(&[("share_max", 400), ("days_max", 2)]);
+        let round = quartz_round(&[
+            &[("A", 500), ("B", 500)],
+            &[("A", 401), ("B", 599)],
+            &[("A", 400), ("B", 600)],
+            &[("A", 900)],
+            &[("A", 900)],
+        ]);
+        assert_eq!(
+            richtquarz_concentration(&limits, std::slice::from_ref(&round)),
+            Ok((false, "längste Vorherrschaft 3 Tage (B)".to_owned()))
+        );
+        let tie = quartz_round(&[&[("A", 500)], &[("A", 500)], &[("B", 500)], &[("B", 500)]]);
+        assert_eq!(
+            richtquarz_concentration(&limits, &[tie]),
+            Ok((true, "längste Vorherrschaft 2 Tage (A)".to_owned())),
+            "the first of equal runs is named"
+        );
+        let level = quartz_round(&[&[("A", 400)], &[("A", 400)], &[("A", 400)], &[("A", 401)]]);
+        assert_eq!(
+            richtquarz_concentration(&limits, &[level]),
+            Ok((true, "längste Vorherrschaft 1 Tage (A)".to_owned())),
+            "exactly the share is not above it"
+        );
+        let short = quartz_round(&[&[("A", 900)], &[("A", 900)], &[("B", 900)]]);
+        assert_eq!(
+            richtquarz_concentration(&limits, &[short]),
+            Ok((true, "längste Vorherrschaft 2 Tage (A)".to_owned()))
+        );
+        assert_eq!(
+            richtquarz_concentration(&limits, &[quartz_round(&[&[]])]),
+            Err(KpiError::NotMeasurable("in keiner Runde gab es Richtquarz"))
+        );
+        assert_eq!(
+            richtquarz_concentration(&spec(&[("share_max", 400)]), &[round]),
+            Err(KpiError::MissingLimit("days_max".to_owned()))
+        );
+    }
+
+    #[test]
+    fn uprisings_need_one_to_three_per_round_and_few_quiet_rounds() {
         let limits = spec(&[("per_round_min", 1), ("per_round_max", 3), ("zero_rounds_max", 100)]);
-        let rounds = |counts: &[u64]| -> Vec<RoundLog> {
+        let rounds = |counts: &[u32]| -> Vec<RoundLog> {
             counts
                 .iter()
                 .map(|count| RoundLog {
@@ -424,31 +560,29 @@ mod tests {
                 })
                 .collect()
         };
-        let fine = rounds(&[1, 2, 3, 2, 1, 2, 3, 1, 2, 2]);
+        let quiet_share = "1000 ‰ Aufstände je Runde, 0 ‰ der Runden ohne Aufstand";
+        assert_eq!(uprisings(&limits, &rounds(&[1, 1])), Ok((true, quiet_share.to_owned())));
         assert_eq!(
-            uprisings(&limits, &fine),
-            Ok((true, "1900 ‰ Aufstände je Runde, 0 ‰ der Runden ohne".to_owned()))
+            uprisings(&limits, &rounds(&[3, 3])),
+            Ok((
+                true,
+                "3000 ‰ Aufstände je Runde, 0 ‰ der Runden ohne Aufstand".to_owned()
+            ))
         );
-        let quiet = rounds(&[0, 0, 3, 3, 3, 3, 3, 3, 3, 3]);
-        assert!(
-            !uprisings(&limits, &quiet).expect("measured").0,
-            "too many quiet rounds"
+        assert_eq!(uprisings(&limits, &rounds(&[4, 4])).map(|outcome| outcome.0), Ok(false));
+        assert_eq!(
+            uprisings(&limits, &rounds(&[2, 0])),
+            Ok((
+                false,
+                "1000 ‰ Aufstände je Runde, 500 ‰ der Runden ohne Aufstand".to_owned()
+            ))
         );
-        let steep = spec(&[("per_round_min", 2), ("per_round_max", 3), ("zero_rounds_max", 1000)]);
-        assert!(
-            !uprisings(&steep, &rounds(&[1, 2])).expect("measured").0,
-            "1,5 is below 2"
+        assert_eq!(uprisings(&limits, &rounds(&[0, 0])).map(|outcome| outcome.0), Ok(false));
+        let two = spec(&[("per_round_min", 2), ("per_round_max", 3), ("zero_rounds_max", 100)]);
+        assert_eq!(uprisings(&two, &rounds(&[1, 1])).map(|outcome| outcome.0), Ok(false));
+        assert_eq!(
+            uprisings(&spec(&[]), &rounds(&[1])),
+            Err(KpiError::MissingLimit("per_round_min".to_owned()))
         );
-        let wild = rounds(&[4; 10]);
-        assert!(!uprisings(&limits, &wild).expect("measured").0, "too many uprisings");
-    }
-
-    #[test]
-    fn a_strategy_without_wins_is_dead() {
-        let limits = spec(&[("wins_min", 1)]);
-        let rounds: Vec<RoundLog> = (0..5).map(|_| log_with(vec![scores(&[9, 1, 1, 1, 1])])).collect();
-        let (passed, detail) = no_dead_strategy(&limits, &rounds).unwrap();
-        assert!(!passed);
-        assert_eq!(detail, "schwächste: Trader mit 0 ‰");
     }
 }

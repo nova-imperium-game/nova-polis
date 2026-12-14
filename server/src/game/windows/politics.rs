@@ -1605,6 +1605,7 @@ pub fn notices(round: &Round, seat_player: PlayerId) -> Vec<Notice> {
                 happened: None,
                 window: Some(format!("aufstand:{handle}")),
                 category: Some("Politik".to_owned()),
+                ..Notice::default()
             }),
             Some(Situation::Demand { deadline, .. }) if stored.sector_of(place).is_none() => found.push(Notice {
                 key: format!("politik:forderung:{handle}"),
@@ -1620,6 +1621,7 @@ pub fn notices(round: &Round, seat_player: PlayerId) -> Vec<Notice> {
                 happened: None,
                 window: Some(format!("forderung:{handle}")),
                 category: Some("Politik".to_owned()),
+                ..Notice::default()
             }),
             _ => {}
         }
@@ -1644,6 +1646,7 @@ pub fn notices(round: &Round, seat_player: PlayerId) -> Vec<Notice> {
             happened: None,
             window: Some("reich:meldungen".to_owned()),
             category: Some("Politik".to_owned()),
+            ..Notice::default()
         });
     }
     let proposals = Office::ALL
@@ -1662,6 +1665,7 @@ pub fn notices(round: &Round, seat_player: PlayerId) -> Vec<Notice> {
             happened: None,
             window: Some("rat".to_owned()),
             category: Some("Politik".to_owned()),
+            ..Notice::default()
         });
     }
     found
