@@ -33,6 +33,11 @@ export const MENU: MenuGroup[] = [
         entries: [
             { key: 'ziele', title: 'Ziele', hint: 'Bekannte fremde Welten: angreifen, belagern, ausspähen' },
             {
+                key: 'aufklaerung',
+                title: 'Aufklärung',
+                hint: 'Abwehr gegen Späher, Sternkarte, Spähschädel unterwegs und Berichte',
+            },
+            {
                 key: 'flotten',
                 title: 'Flotten und Kommandeure',
                 hint: 'Haltung, Zielvorrang, Kommandeure und Nachschub',

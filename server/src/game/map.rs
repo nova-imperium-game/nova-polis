@@ -25,6 +25,7 @@ pub const SELECTION_PARTS: &[PartFn] = &[
     crate::game::windows::outside::selection,
     crate::game::windows::monuments::selection,
     crate::game::windows::gates::selection_part,
+    crate::game::windows::intel::selection,
 ];
 
 /// The map of `seat`; a guest sees every system in the fog. The numbers of
@@ -94,6 +95,7 @@ mod tests {
 
     fn round() -> Round {
         let mut round = Round::for_tests();
+        round.clock.frozen = Some(GameMs(0));
         round
             .world
             .apply(&round.settings, GameMs(0), &Command::Join { name: "Lea".to_owned() })

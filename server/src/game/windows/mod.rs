@@ -11,6 +11,7 @@ use crate::game::Round;
 pub mod gates;
 pub mod houses;
 pub mod influence;
+pub mod intel;
 pub mod monuments;
 pub mod outside;
 pub mod research;
@@ -63,6 +64,11 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: universe::KEYS,
         view: universe::view,
         action: universe::action,
+    },
+    WindowSystem {
+        keys: intel::KEYS,
+        view: intel::view,
+        action: intel::action,
     },
     WindowSystem {
         keys: research::KEYS,

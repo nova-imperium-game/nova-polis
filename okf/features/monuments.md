@@ -29,7 +29,8 @@ status: draft
   every swarm with at least one level done (register `chart::MARKS`); its
   path is the system `<g>:<s>`, its size `dyson.map_radius`.
 * The owner always sees it; another realm sees it once it knows the system
-  (`Universe::knows`). Espionage that makes systems known hooks in there.
+  (`Universe::knows`): by a probe that explores the system or a star chart
+  ([Scouting, espionage, star charts and traces](/features/intel.md)).
 * The window `auswahl` (`server/src/game/windows/monuments.rs`, register
   `SELECTION_PARTS`) names the builder and the level, says that no second
   monument can stand at the star, lists every owned world of the system
@@ -43,4 +44,3 @@ status: draft
   exist yet.
 * Selling a share of the release, and guilds and friends that the release
   feeds (`sky::bonded`), wait for trade (B1) and guilds (B6).
-* Whether a scan by a probe (B3) makes a system known the way this needs.

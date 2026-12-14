@@ -24,8 +24,8 @@ pub struct Yield {
 }
 
 /// Whether `viewer` sees the swarm at `system`: its own, or a system it
-/// knows. Espionage that makes more systems known hooks into the knowledge
-/// of the universe [U].
+/// knows; a probe that explores the system or a star chart makes it known
+/// (`crate::intel`).
 #[must_use]
 pub fn sees(world: &World, viewer: PlayerId, system: SystemRef) -> bool {
     world
@@ -177,6 +177,31 @@ mod tests {
         let marks = marks(&world, &settings, GameMs(0), Some(mira));
         assert_eq!(marks.len(), 1);
         assert!(!marks[0].owned);
+    }
+
+    #[test]
+    fn a_probe_that_explores_the_system_finds_the_swarm() {
+        use crate::intel::{IntelCommand, Target};
+        let (mut world, settings, capital, neighbour) = shared_star();
+        let system = capital.system_ref();
+        let mira = PlayerId(1 + 1);
+        world.universe.grant(neighbour, None);
+        world.universe.knowledge.entry(mira).or_default().remove(&system);
+        assert_eq!(marks(&world, &settings, GameMs(0), Some(mira)).len(), 0);
+        world
+            .apply(
+                &settings,
+                GameMs(0),
+                &Command::Intel(IntelCommand::Send {
+                    player: mira,
+                    target: Target::System(system),
+                }),
+            )
+            .unwrap();
+        let month = 30 * 24 * 60 * 60 * 1000;
+        world.advance(&settings, GameMs(month));
+        assert!(sees(&world, mira, system), "the probe made the system known");
+        assert_eq!(marks(&world, &settings, GameMs(month), Some(mira)).len(), 1);
     }
 
     #[test]
