@@ -87,7 +87,7 @@ status: draft
     design rules of `designregeln.js` (`D/D1` …) and the overview questions
     of `fragen.js` (`Frage/<id>`);
   * every line of `okf/features/v3-*.md` other than the ideas that opens
-    with an [E] (`E/<page>/<n>`, with the start of its text, so a moved
+    with an E mark of the owner (`E/<page>/<n>`, with the start of its text, so a moved
     list is noticed).
 * An entry names tests of `tests/inventory.txt` (e2e, simulation, load);
   a scenario of the study counts for the sections in its `req`. The state
@@ -99,7 +99,7 @@ status: draft
   with `grund`.
 * The check in the job „Format and update log“ fails on a requirement
   without entry, an entry without requirement, an unknown test, a status
-  without reason, a moved [E] line, and when the open count in
+  without reason, a moved decision line, and when the open count in
   `ratchets/study-open.txt` is not today's or is higher than on the base
   without the label `owner-review`. So the gate does not block the systems
   still being built; a new requirement needs a test written red, or a
