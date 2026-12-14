@@ -19,6 +19,7 @@ pub const SCENARIOS: &[&str] = &[
     "ausspaehen",
     "bericht-lesen",
     "erkunden",
+    "grenze-des-bekannten",
     "schieber-berichte",
     "spur-eintragen",
 ];
@@ -153,6 +154,8 @@ pub fn situation(world: &mut World, scenario: &str, data: &Data, other: PlayerId
                 },
             );
         }
+        // the realm alone: the border lies on its nearest unknown system
+        "grenze-des-bekannten" => {}
         "erkunden" => {
             if let Some(known) = world.universe.knowledge.get_mut(&lea_seat) {
                 known.remove(&data.fog_system);

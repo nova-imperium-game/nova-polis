@@ -5,11 +5,13 @@
 //! notices of reports for the sheet. The texts are German; the frontend only
 //! draws them.
 
-use laravel::time::SignedDuration;
+use laravel::time::{RoundMode, SignedDuration, Span, SpanRelativeTo, SpanRound, Unit};
 use polis_core::chart::{ChartObject, Kind};
+use polis_core::intel::border;
 use polis_core::intel::{
     self, Category, Finding, Freshness, Guard, IntelCommand, Report, Sight, TRACES, Target, TraceState,
 };
+use polis_core::research;
 use polis_core::universe::{Facility, Good};
 use polis_core::{Command, GameMs, Param, Place, PlayerId, SystemRef, World};
 use serde_json::{Value, json};
@@ -329,7 +331,66 @@ pub fn selection(viewer: Viewer<'_>, object: &ChartObject) -> Option<Value> {
     match object.kind {
         Kind::System => system_part(viewer, object.path.parse().ok()?),
         Kind::Planet => world_part(viewer, object.path.parse().ok()?),
+        Kind::Mark(ref art) if art == border::ART && object.path == border::PATH => border_part(viewer),
         _ => None,
+    }
+}
+
+/// The selection of the border of the known: what the next level of
+/// Astronomie shows, its price and its duration.
+fn border_part(viewer: Viewer<'_>) -> Option<Value> {
+    let round = viewer.round;
+    let world = round.world_now();
+    let moment = world.settled;
+    let system = border::nearest_unknown(&world, viewer.seat)?;
+    let level = research::astronomy(&world, viewer.seat);
+    let mut lines = vec![format!(
+        "Hinter System {system} liegt der Nebel. Was dort ist, zeigt erst die Astronomie."
+    )];
+    match research::astronomy_stage(&round.settings, moment, level + 1) {
+        Some(next) => {
+            lines.push(format!(
+                "Astronomie {} zeigt: {} ({})",
+                next.level, next.reveals, next.name
+            ));
+            lines.push(format!(
+                "Das kostet {} Adamant und {} Psikristall.",
+                grouped(next.price.adamant),
+                grouped(next.price.psikristall)
+            ));
+            lines.push(format!("Die Forschung dauert {}.", research_span(next.duration_ms)));
+            if let Some(after) = research::astronomy_stage(&round.settings, moment, next.level + 1) {
+                lines.push(format!(
+                    "Danach Astronomie {} ({}): {}",
+                    after.level,
+                    after.name,
+                    research_span(after.duration_ms)
+                ));
+            }
+        }
+        None => lines.push(format!("Astronomie {level} ist die höchste Stufe.")),
+    }
+    Some(json!({
+        "title": "Grenze des Bekannten",
+        "lines": lines,
+        "actions": [{ "n": "open", "a": "astro", "label": "Astronomie öffnen" }],
+    }))
+}
+
+/// A research time: whole days from two days on, else hours and minutes.
+fn research_span(millis: i64) -> String {
+    let rounding = SpanRound::new()
+        .largest(Unit::Day)
+        .smallest(Unit::Day)
+        .mode(RoundMode::Trunc)
+        .relative(SpanRelativeTo::days_are_24_hours());
+    let days = Span::try_from(SignedDuration::from_millis(millis.max(0)))
+        .and_then(|span| span.round(rounding))
+        .map_or(0, |span| i64::from(span.get_days()));
+    if days > 1 {
+        format!("{days} Tage")
+    } else {
+        super::gates::span_label(millis)
     }
 }
 
@@ -896,6 +957,56 @@ mod tests {
             owned: false,
             known: true,
         }
+    }
+
+    #[test]
+    fn the_border_shows_the_next_level_of_astronomy() {
+        let mut round = round("grenze-des-bekannten");
+        let mark = object(Kind::Mark(border::ART.to_owned()), border::PATH);
+        let shown = text(&selection(viewer(&round), &mark).unwrap());
+        let next = research::astronomy_stage(&round.settings, GameMs(0), 1).unwrap();
+        let after = research::astronomy_stage(&round.settings, GameMs(0), 2).unwrap();
+        let system = border::nearest_unknown(&round.world, PlayerId(1)).unwrap();
+        for fact in [
+            format!("Hinter System {system} liegt der Nebel"),
+            format!("Astronomie 1 zeigt: {} ({})", next.reveals, next.name),
+            format!(
+                "Das kostet {} Adamant und {} Psikristall.",
+                grouped(next.price.adamant),
+                grouped(next.price.psikristall)
+            ),
+            format!("Die Forschung dauert {}.", research_span(next.duration_ms)),
+            format!(
+                "Danach Astronomie 2 ({}): {}",
+                after.name,
+                research_span(after.duration_ms)
+            ),
+            "Grenze des Bekannten".to_owned(),
+            r#"{"n":"open","a":"astro","label":"Astronomie öffnen"}"#.to_owned(),
+        ] {
+            assert!(shown.contains(&fact), "{fact} in {shown}");
+        }
+        let elsewhere = object(Kind::Mark(border::ART.to_owned()), "anderswo");
+        assert_eq!(selection(viewer(&round), &elsewhere), None);
+        let foreign = object(Kind::Mark("thing".to_owned()), border::PATH);
+        assert_eq!(selection(viewer(&round), &foreign), None);
+        round.world.research.realms.entry(PlayerId(1)).or_default().astronomy = research::deepest();
+        let shown = text(&selection(viewer(&round), &mark).unwrap());
+        assert!(
+            shown.contains(&format!("Astronomie {} ist die höchste Stufe.", research::deepest())),
+            "{shown}"
+        );
+        assert!(!shown.contains("kostet"), "{shown}");
+    }
+
+    #[test]
+    fn research_times_read_in_days_from_two_days_on() {
+        let hour = 3_600_000;
+        assert_eq!(research_span(72 * hour + 5), "3 Tage");
+        assert_eq!(research_span(48 * hour), "2 Tage");
+        assert_eq!(research_span(47 * hour), "47 Std");
+        assert_eq!(research_span(24 * hour), "24 Std");
+        assert_eq!(research_span(hour + 30 * 60_000), "1 Std 30 Min");
     }
 
     #[test]
