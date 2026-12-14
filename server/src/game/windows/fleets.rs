@@ -1008,6 +1008,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
                 happened: None,
                 window: Some(format!("abwehr:{handle}")),
                 category: Some("Kampf".to_owned()),
+                ..Notice::default()
             });
         }
     }
@@ -1041,6 +1042,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             happened: Some(report.ended),
             window: Some("flotten".to_owned()),
             category: Some("Kampf".to_owned()),
+            ..Notice::default()
         });
     }
     for (id, found_design) in world.navy.designs.iter().filter(|(_, found)| found.owner == seat) {
@@ -1056,6 +1058,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
                 happened: Some(ready),
                 window: Some(format!("werft:{id}")),
                 category: Some("Werft".to_owned()),
+                ..Notice::default()
             });
         }
     }

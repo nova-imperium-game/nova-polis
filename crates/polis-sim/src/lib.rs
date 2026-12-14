@@ -3,5 +3,7 @@
 
 pub mod bots;
 pub mod fleets;
+pub mod gate_bots;
+pub mod houses;
 pub mod kpi;
 pub mod round;

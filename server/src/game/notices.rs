@@ -12,10 +12,11 @@ use serde::Serialize;
 use crate::game::Round;
 
 /// The tab of the sheet a notice belongs to.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Sheet {
     /// Decisions with a deadline („Braucht dich“).
+    #[default]
     Needs,
     /// What comes, by time („Zeitleiste“).
     Timeline,
@@ -27,8 +28,9 @@ pub enum Sheet {
     Universe,
 }
 
-/// One notice of a system.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+/// One notice of a system. Build it with `..Notice::default()`, so that a
+/// later field does not break the systems.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Notice {
     /// Stable key, unique in the round, e.g. `aufstand:golgatha`.
     pub key: String,
@@ -50,6 +52,11 @@ pub struct Notice {
     pub window: Option<String>,
     /// The kind inside its tab, e.g. „Kampf“ for reports.
     pub category: Option<String>,
+    /// What a click on the row unfolds: what happened and its consequences
+    /// (ideas section 51).
+    pub details: Vec<String>,
+    /// The label of the button that opens `window`; „Öffnen“ when `None`.
+    pub button: Option<String>,
 }
 
 /// The notices of one system for a player at the round's game time.
@@ -58,6 +65,10 @@ pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 /// Every system that tells players something. A system adds one line.
 pub const SOURCES: &[SourceFn] = &[
     crate::game::windows::universe::notices,
+    crate::game::windows::intel::notices,
+    crate::game::windows::research::notices,
+    crate::game::windows::gates::notices,
+    crate::game::windows::houses::notices,
     crate::game::windows::fleets::notices,
 ];
 
@@ -146,6 +157,12 @@ pub fn left_label(millis: i64) -> String {
     format!("noch {}", largest_unit(millis))
 }
 
+/// „in 2 T“.
+#[must_use]
+pub fn in_label(millis: i64) -> String {
+    format!("in {}", largest_unit(millis))
+}
+
 /// „vor 3 h“.
 #[must_use]
 pub fn ago_label(millis: i64) -> String {
@@ -204,6 +221,7 @@ mod tests {
             happened: None,
             window: None,
             category: None,
+            ..Notice::default()
         }
     }
 

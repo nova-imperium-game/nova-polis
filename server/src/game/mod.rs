@@ -14,6 +14,7 @@ pub mod accounts;
 pub mod audit;
 pub mod clock;
 pub mod fleets;
+pub mod intel;
 pub mod leader;
 pub mod map;
 pub mod notices;
@@ -536,6 +537,12 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Intel(intel) => crate::game::intel::describe(round, intel),
+        EventKind::Research(happened) => crate::game::windows::research::describe(round, happened),
+        EventKind::Gates(happening) => windows::gates::describe_gates(round, happening),
+        EventKind::Ordal(happening) => windows::gates::describe_ordal(round, happening),
+        EventKind::Houses(happened) => crate::game::windows::houses::describe(round, happened),
+        EventKind::Influence(happened) => crate::game::windows::influence::describe(round, happened),
         EventKind::Fleet(done) => fleets::describe(round, done),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
@@ -561,6 +568,17 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
+        EventKind::Intel(intel) => round.name_of(crate::game::intel::actor(intel)),
+        EventKind::Research(happened) => round.name_of(happened.player()),
+        EventKind::Gates(happening) => round.name_of(windows::gates::actor(happening)),
+        EventKind::Ordal(happening) => round.name_of(windows::gates::ordal_actor(happening)),
+        EventKind::Houses(happened) => round.name_of(happened.player()),
+        EventKind::Influence(happened) => round.name_of(match happened {
+            polis_core::influence::InfluenceEvent::CorridorOpened { player, .. }
+            | polis_core::influence::InfluenceEvent::BeaconBuilt { player, .. }
+            | polis_core::influence::InfluenceEvent::Escorted { player, .. }
+            | polis_core::influence::InfluenceEvent::Shifted { player, .. } => *player,
+        }),
         EventKind::Fleet(done) => round.name_of(done.player()),
         _ => String::new(),
     }

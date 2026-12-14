@@ -11,6 +11,7 @@ use polis_config::{GameMs, Param, Settings};
 use crate::economy::{Building, HomeWorld, ticks_between};
 use crate::fleets::design::Rules;
 use crate::fleets::{FleetCommand, FleetEvent, FleetRefusal, Navy, Stage};
+use crate::intel::{Intel, IntelCommand, IntelEvent, IntelRefusal};
 use crate::system::System;
 use crate::universe::{Facility, Good, Place, Price, Rates, Universe};
 
@@ -84,6 +85,18 @@ pub enum Command {
         /// What it made.
         good: Good,
     },
+    /// A command of scouting and espionage (okf/features/intel.md).
+    Intel(IntelCommand),
+    /// An order of research, Astronomie and the Dyson swarm.
+    Research(crate::research::Order),
+    /// A command of the jump gates.
+    Gates(crate::gates::Order),
+    /// A command of Ordal.
+    Ordal(crate::ordal::Order),
+    /// A command of the houses and the succession (`houses`).
+    Houses(crate::houses::HouseCommand),
+    /// A command of influence (`influence`).
+    Influence(crate::influence::InfluenceCommand),
     /// A command of the fleets (B2).
     Fleet(FleetCommand),
     /// A command of a system.
@@ -91,11 +104,17 @@ pub enum Command {
 }
 
 impl Command {
-    /// The system a command belongs to; `None` for the commands of the first
-    /// slice and the universe, which every round has.
+    /// The system a command belongs to, `None` for the commands of the frame
+    /// (join, home world, worlds).
     #[must_use]
     pub fn system(&self) -> Option<System> {
         match self {
+            Command::Houses(command) => Some(command.system()),
+            Command::Influence(_) => Some(System::Influence),
+            Command::Intel(_) => Some(System::Intel),
+            Command::Research(_) => Some(System::Research),
+            Command::Gates(_) => Some(System::Gates),
+            Command::Ordal(_) => Some(System::Ordal),
             Command::Fleet(_) => Some(System::Fleets),
             Command::Act(act) => Some(act.system),
             Command::Join { .. }
@@ -184,6 +203,18 @@ pub enum EventKind {
         /// The players with a seat at the cutoff.
         participants: u32,
     },
+    /// Scouting and espionage.
+    Intel(IntelEvent),
+    /// Research, Astronomie or the Dyson swarm.
+    Research(crate::research::Happened),
+    /// Something a command of the jump gates did.
+    Gates(crate::gates::Happening),
+    /// Something a command of Ordal did.
+    Ordal(crate::ordal::Happening),
+    /// Houses and the succession.
+    Houses(crate::houses::HouseEvent),
+    /// Influence.
+    Influence(crate::influence::InfluenceEvent),
     /// What a command of the fleets did (B2).
     Fleet(FleetEvent),
 }
@@ -237,6 +268,21 @@ pub enum Refusal {
     /// The stock does not pay the price.
     #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
     CannotPay(Price),
+    /// A rule of scouting and espionage.
+    #[error(transparent)]
+    Intel(IntelRefusal),
+    /// Research refused the order.
+    #[error("{0}")]
+    Research(#[from] crate::research::Denied),
+    /// A rule of a system forbids it; the text says which.
+    #[error("{0}")]
+    Forbidden(String),
+    /// The houses refused.
+    #[error(transparent)]
+    Houses(#[from] crate::houses::HouseRefusal),
+    /// Influence refused.
+    #[error(transparent)]
+    Influence(#[from] crate::influence::InfluenceRefusal),
     /// The fleets refused (B2).
     #[error(transparent)]
     Fleet(#[from] FleetRefusal),
@@ -262,6 +308,27 @@ pub struct World {
     /// The galaxies, systems and worlds; drawn when the first realm is founded.
     #[serde(default)]
     pub universe: Universe,
+    /// Probes, reports, Abwehr and the trace map (okf/features/intel.md).
+    #[serde(default)]
+    pub intel: Intel,
+    /// Research, Astronomie, the swarms and the astrophages.
+    #[serde(default)]
+    pub research: crate::research::Research,
+    /// The jump gates, the guilds of navigators and the streams.
+    #[serde(default)]
+    pub gates: crate::gates::Gates,
+    /// Ordal and the Richtquarz.
+    #[serde(default)]
+    pub ordal: crate::ordal::Ordal,
+    /// The houses led by the game and the dynasties of the realms.
+    #[serde(default)]
+    pub houses: crate::houses::Houses,
+    /// Corridors, beacons and the shares of powers.
+    #[serde(default)]
+    pub influence: crate::influence::Influence,
+    /// The power from outside, once it appeared (§43).
+    #[serde(default)]
+    pub storm: Option<crate::outside::Storm>,
     /// The fleets, shipyards, rings and battles (B2).
     #[serde(default)]
     pub navy: Navy,
@@ -276,7 +343,11 @@ impl World {
     /// that is not built yet.
     pub fn apply(&mut self, settings: &Settings, moment: GameMs, command: &Command) -> Result<Vec<Event>, Refusal> {
         self.advance(settings, moment);
-        match command {
+        let settled: Vec<Event> = crate::houses::settle(self, settings, moment)
+            .into_iter()
+            .map(|(happened, kind)| self.event(settings, happened, kind))
+            .collect();
+        let mut done = match command {
             Command::Join { name } => self.join(settings, moment, name),
             Command::Build { player, building } => self.build(settings, moment, *player, *building),
             Command::Raise {
@@ -290,9 +361,50 @@ impl World {
             Command::ClearWorkshop { player, world, good } => {
                 self.clear_workshop(settings, moment, *player, *world, *good)
             }
+            Command::Intel(intel) => {
+                let kinds = crate::intel::apply(self, settings, moment, intel)?;
+                Ok(crate::intel::numbered(self, settings, moment, kinds))
+            }
+            Command::Research(order) => {
+                if !self.players.contains_key(&order.player()) {
+                    return Err(Refusal::UnknownPlayer);
+                }
+                let happened = self.order_research(settings, moment, order)?;
+                Ok(vec![self.event(settings, moment, EventKind::Research(happened))])
+            }
+            Command::Gates(order) => {
+                let happened = crate::gates::orders::apply(self, settings, moment, order)?;
+                Ok(happened
+                    .into_iter()
+                    .map(|what| self.event(settings, moment, EventKind::Gates(what)))
+                    .collect())
+            }
+            Command::Ordal(order) => {
+                let happened = crate::ordal::apply(self, settings, moment, order)?;
+                Ok(happened
+                    .into_iter()
+                    .map(|what| self.event(settings, moment, EventKind::Ordal(what)))
+                    .collect())
+            }
+            Command::Houses(order) => crate::houses::apply(self, settings, moment, order)
+                .map(|events| self.events_of(settings, moment, events.into_iter().map(EventKind::Houses)))
+                .map_err(Refusal::from),
+            Command::Influence(order) => crate::influence::apply(self, settings, moment, order)
+                .map(|events| self.events_of(settings, moment, events.into_iter().map(EventKind::Influence)))
+                .map_err(Refusal::from),
             Command::Fleet(order) => self.fleet(settings, moment, order),
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
+        }?;
+        if settled.is_empty() {
+            return Ok(done);
         }
+        let mut every = settled;
+        every.append(&mut done);
+        Ok(every)
+    }
+
+    fn events_of(&mut self, settings: &Settings, moment: GameMs, kinds: impl Iterator<Item = EventKind>) -> Vec<Event> {
+        kinds.map(|kind| self.event(settings, moment, kind)).collect()
     }
 
     fn fleet(&mut self, settings: &Settings, moment: GameMs, order: &FleetCommand) -> Result<Vec<Event>, Refusal> {
@@ -314,7 +426,29 @@ impl World {
 
     /// Lets every tick that ends by `until` yield. A tick takes the numbers
     /// valid at its start; production is no event, it follows from the time.
+    /// What research has due in between is settled at its moment; probes
+    /// due by `until` land first (okf/features/intel.md).
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
+        crate::intel::settle(self, settings, until);
+        crate::research::sky::relight(&self.research, &mut self.universe, settings, self.settled);
+        while let Some(moment_due) = self
+            .research
+            .next_due(settings, self.settled)
+            .filter(|pending| *pending <= until)
+        {
+            self.pass_time(settings, moment_due);
+            self.settle_research(settings, moment_due);
+            if self.research.next_due(settings, self.settled) == Some(moment_due) {
+                break;
+            }
+        }
+        self.pass_time(settings, until);
+    }
+
+    /// Lets time pass up to `until`: production tick by tick, and in between
+    /// the yards, rings, arrivals and battle rounds of the fleets in the
+    /// order of their moments.
+    fn pass_time(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let pending = self.navy.next_due().filter(|moment| *moment <= until);
             let stop = pending.unwrap_or(until);
@@ -328,7 +462,7 @@ impl World {
     }
 
     /// Lets every tick of production that ends by `until` yield.
-    fn produce(&mut self, settings: &Settings, until: GameMs) {
+    pub(crate) fn produce(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
             let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
@@ -340,15 +474,17 @@ impl World {
                 player.home.ore = player.home.ore.saturating_add(gained);
             }
             let rates = Rates::valid_at(settings, self.settled);
-            for planet in self
+            let houses = &self.houses;
+            for (_, planet) in self
                 .universe
                 .planets
-                .values_mut()
-                .filter(|planet| planet.owner.is_some())
+                .iter_mut()
+                .filter(|(place, planet)| planet.owner.is_some() && !houses.is_lost(planet.owner, **place))
             {
                 planet.pass(&rates, ticks);
             }
             self.settled = GameMs(self.settled.0 + ticks * tick);
+            crate::gates::pass(self, settings, self.settled);
         }
     }
 
@@ -357,6 +493,7 @@ impl World {
     pub fn as_of(&self, settings: &Settings, moment: GameMs) -> Self {
         let mut later = self.clone();
         later.advance(settings, moment);
+        crate::houses::settle(&mut later, settings, moment);
         later
     }
 
@@ -404,6 +541,7 @@ impl World {
         if self.universe.planets.is_empty() {
             self.universe = Universe::generate(settings, moment);
         }
+        crate::gates::found(self, settings, moment);
         let capital = self
             .universe
             .found_realm(settings, moment, player)
@@ -558,7 +696,7 @@ impl World {
         )])
     }
 
-    fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
+    pub(crate) fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
         self.seq += 1;
         Event {
             seq: self.seq,

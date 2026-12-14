@@ -56,6 +56,7 @@ const MAP_STEPS = ['xy', 'hit', 'sys', 'ring', 'pt', 'n'];
 const MAP_TARGETS: Record<string, string> = {
   ausspaehen: 'planet:1:29:7',
   'eigene-welt-karte': 'heim',
+  'grenze-des-bekannten': 'astro:grenze',
   piratengebiet: 'piraten',
 };
 
@@ -82,7 +83,7 @@ async function mapStep(
   const target = hit
     ? hit.id
       ? `${hit.t}:${hit.id}`
-      : hit.t
+      : (MAP_TARGETS[scenario] ?? hit.t)
     : 'xy' in step || 'pt' in step
       ? MAP_TARGETS[scenario]
       : undefined;
@@ -130,7 +131,12 @@ async function perform(
   if (await mapStep(page, scenario, step)) return;
   if (step.prep) return; // the seed of the scenario builds the situation
   if (step.win) return openWindow(page, step.win);
-  if (step.row) return page.getByText(loose(step.row)).first().click();
+  if (step.row) {
+    // a row of the sheet: inside its place, so the band above is not hit
+    const scope = typeof step.in === 'string' ? place(step.in) : 'body';
+    if (!scope) throw new Error(`Schritt nicht portiert: in ${step.in}`);
+    return page.locator(scope).getByText(loose(step.row)).first().click();
+  }
   if (typeof step.c === 'string') {
     const scope = typeof step.in === 'string' ? place(step.in) : 'body';
     if (!scope) throw new Error(`Schritt nicht portiert: in ${step.in}`);
