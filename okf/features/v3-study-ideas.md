@@ -2975,9 +2975,17 @@ The owner's request of 2026-12-14. It builds on section 20 (trade after
   Frachtführer (more freighter capacity), Kreditgeber (letters of credit
   of section 90, given by the realm instead of the Hanse), Kunsthandwerk
   (items of the inventory, section 4, as goods).
-* **[V]** **Republic.** A ruler chosen by the houses (section 76) instead
-  of the heir; the mood of each house is its vote. **[U]** Whether the
-  republic is a form of rule of one world or a law of the whole realm.
+* **[E]** (owner, 2026-12-14) The republic is both: a form of rule of one
+  world and a law of the whole realm.
+* **[V]** **Republic of a world.** A fifth form of rule beside the four of
+  [Politics](/features/v3-politics.md): the houses with standing on the
+  world choose its governor; the world trades better (a lower toll for
+  its routes, a trading post costs less) and gains more from a festival.
+* **[V]** **Republic of the realm.** A law of the realm: when the ruler
+  dies, the houses (section 76) choose the next one instead of the heir;
+  the mood of each house is its vote, the player goes on with the chosen
+  ruler and his traits. The law counts for the flood of laws of section
+  87, and a will of section 90 has no force under it.
 * **[V]** **Festival.** A one-off spending on a world for a mood bonus that
   fades; a republic world gains more from it.
 * **[V]** **Mercenary cap.** Free captains (section 90) are capped per
