@@ -257,9 +257,8 @@
     },
     "§90/Succession": {},
     "Kat/Q-01": {
-      "luecken": [
-        "Frage an Peter: gilt Klassisch/Modern für das eigenständige Nova Polis noch? Bisher nur `round.ruleset` als Anzeige"
-      ]
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
     },
     "Kat/Q-02": {},
     "Kat/Q-03": {},
@@ -438,17 +437,15 @@
     "Kat/L-21": {},
     "Kat/L-22": {},
     "Kat/L-23": {
-      "luecken": [
-        "Frage an Peter: gilt Klassisch/Modern für das eigenständige Nova Polis noch? Bisher nur `round.ruleset` als Anzeige"
-      ]
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
     },
     "Kat/L-24": {},
     "Kat/L-25": {},
     "Kat/A1": {},
     "Kat/A2": {
-      "luecken": [
-        "Frage an Peter: gilt Klassisch/Modern für das eigenständige Nova Polis noch? Bisher nur `round.ruleset` als Anzeige"
-      ]
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
     },
     "Kat/A3": {},
     "Kat/A4": {},
@@ -461,9 +458,8 @@
     "Gap/G4": {},
     "Gap/G5": {},
     "Gap/G6": {
-      "luecken": [
-        "Frage an Peter: gilt Klassisch/Modern für das eigenständige Nova Polis noch? Bisher nur `round.ruleset` als Anzeige"
-      ]
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
     },
     "Gap/G7": {},
     "Gap/G8": {},
@@ -496,9 +492,8 @@
     "Gap/L5": {},
     "Gap/L6": {},
     "Gap/L7": {
-      "luecken": [
-        "Frage an Peter: gilt Klassisch/Modern für das eigenständige Nova Polis noch? Bisher nur `round.ruleset` als Anzeige"
-      ]
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
     },
     "Gap/L8": {},
     "Gap/L9": {},
@@ -1107,10 +1102,9 @@
       "text": "About five years at speed 1x until the clash with the powers"
     },
     "E/v3-mode-switch/1": {
-      "luecken": [
-        "Frage an Peter: gilt Klassisch/Modern für das eigenständige Nova Polis noch? Bisher nur `round.ruleset` als Anzeige"
-      ],
-      "text": "from round to round one must be able to switch"
+      "text": "from round to round one must be able to switch",
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
     },
     "E/v3-politics/1": {
       "status": "prozess",
@@ -1184,7 +1178,9 @@
       "text": "Line 13: the assembly of a ship sets its"
     },
     "E/v3-principles/5": {
-      "text": "Line 14: one must be able to switch between"
+      "text": "Line 14: one must be able to switch between",
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
     },
     "E/v3-principles/6": {
       "text": "Line 16: everything shall follow one design"
@@ -1229,6 +1225,11 @@
     },
     "E/v3-systemic-interplay/1": {
       "text": "politics works in systems as in"
+    },
+    "E/v3-mode-switch/2": {
+      "status": "prozess",
+      "grund": "Die Entscheidung, Klassisch/Modern für Nova Polis zu verwerfen",
+      "text": "Dropped for Nova Polis: the standalone"
     }
   }
 }

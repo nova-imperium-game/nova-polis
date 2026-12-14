@@ -60,6 +60,10 @@ test('an [E] line keeps a fingerprint without owner and date', () => {
     fingerprint('* **[E]** (owner, 2026-12-05) Politics comes into the game'),
     'Politics comes into the game',
   );
+  assert.equal(
+    fingerprint('**[E]** (owner, 2026-12-14, #141) Dropped'),
+    'Dropped',
+  );
   assert.deepEqual(
     decisionRequirements(
       '**[E]** Owner, 2026-12-06: one\nplain\n* **[E]** (owner, 2026-12-05) two\n| D1 | [E] in a table |',

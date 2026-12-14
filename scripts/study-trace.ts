@@ -92,7 +92,7 @@ export function fingerprint(line: string): string {
     line
       .replace(/^\*\s+/, '')
       .replace(/\*\*\[E\]\*\*\s*/, '')
-      .replace(/^\(?owner,? [\d-]+(?: and [\d-]+)?\)?:?\s*/i, ''),
+      .replace(/^\(?owner,? [\d-]+(?: and [\d-]+)?(?:, #\d+)?\)?:?\s*/i, ''),
   )
     .slice(0, FINGERPRINT)
     .trim();
