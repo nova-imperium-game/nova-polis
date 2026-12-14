@@ -347,6 +347,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
                 happened: None,
                 window: Some(format!("mis:{code}")),
                 category: Some("Missionen".to_owned()),
+                ..Notice::default()
             })
         })
         .collect()

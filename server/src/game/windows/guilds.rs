@@ -653,6 +653,7 @@ fn notice(notice_key: String, sheet: Sheet, decision: bool, title: String, stake
         happened: None,
         window: Some(window.to_owned()),
         category: Some("Gilde".to_owned()),
+        ..Notice::default()
     }
 }
 

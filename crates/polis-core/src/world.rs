@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use polis_config::{GameMs, Param, Settings};
 
 use crate::economy::{Building, HomeWorld, ticks_between};
+use crate::intel::{Intel, IntelCommand, IntelEvent, IntelRefusal};
 use crate::system::System;
 use crate::universe::{Facility, Good, Place, Price, Rates, Universe};
 
@@ -86,6 +87,14 @@ pub enum Command {
     Mission(crate::missions::Order),
     /// An order in or about a guild.
     Guild(crate::guilds::Order),
+    /// A command of scouting and espionage (okf/features/intel.md).
+    Intel(IntelCommand),
+    /// An order of research, Astronomie and the Dyson swarm.
+    Research(crate::research::Order),
+    /// A command of the jump gates.
+    Gates(crate::gates::Order),
+    /// A command of Ordal.
+    Ordal(crate::ordal::Order),
     /// A command of the houses and the succession (`houses`).
     Houses(crate::houses::HouseCommand),
     /// A command of influence (`influence`).
@@ -104,6 +113,10 @@ impl Command {
             Command::Influence(_) => Some(System::Influence),
             Command::Mission(_) => Some(System::Missions),
             Command::Guild(_) => Some(System::Guilds),
+            Command::Intel(_) => Some(System::Intel),
+            Command::Research(_) => Some(System::Research),
+            Command::Gates(_) => Some(System::Gates),
+            Command::Ordal(_) => Some(System::Ordal),
             Command::Act(act) => Some(act.system),
             Command::Join { .. }
             | Command::Build { .. }
@@ -195,6 +208,14 @@ pub enum EventKind {
     Mission(crate::missions::Happened),
     /// Something in a guild.
     Guild(crate::guilds::Happened),
+    /// Scouting and espionage.
+    Intel(IntelEvent),
+    /// Research, Astronomie or the Dyson swarm.
+    Research(crate::research::Happened),
+    /// Something a command of the jump gates did.
+    Gates(crate::gates::Happening),
+    /// Something a command of Ordal did.
+    Ordal(crate::ordal::Happening),
     /// Houses and the succession.
     Houses(crate::houses::HouseEvent),
     /// Influence.
@@ -253,6 +274,15 @@ pub enum Refusal {
     /// A rule of a system forbids it; the text says which.
     #[error("{0}")]
     NotAllowed(&'static str),
+    /// A rule of scouting and espionage.
+    #[error(transparent)]
+    Intel(IntelRefusal),
+    /// Research refused the order.
+    #[error("{0}")]
+    Research(#[from] crate::research::Denied),
+    /// A rule of a system forbids it; the text says which.
+    #[error("{0}")]
+    Forbidden(String),
     /// The houses refused.
     #[error(transparent)]
     Houses(#[from] crate::houses::HouseRefusal),
@@ -287,6 +317,18 @@ pub struct World {
     /// The guilds of the round.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub guilds: BTreeMap<crate::guilds::GuildId, crate::guilds::Guild>,
+    /// Probes, reports, Abwehr and the trace map (okf/features/intel.md).
+    #[serde(default)]
+    pub intel: Intel,
+    /// Research, Astronomie, the swarms and the astrophages.
+    #[serde(default)]
+    pub research: crate::research::Research,
+    /// The jump gates, the guilds of navigators and the streams.
+    #[serde(default)]
+    pub gates: crate::gates::Gates,
+    /// Ordal and the Richtquarz.
+    #[serde(default)]
+    pub ordal: crate::ordal::Ordal,
     /// The houses led by the game and the dynasties of the realms.
     #[serde(default)]
     pub houses: crate::houses::Houses,
@@ -333,6 +375,31 @@ impl World {
                 let kinds = crate::guilds::apply(self, settings, moment, order)?;
                 Ok(self.events_of(settings, moment, kinds.into_iter()))
             }
+            Command::Intel(intel) => {
+                let kinds = crate::intel::apply(self, settings, moment, intel)?;
+                Ok(crate::intel::numbered(self, settings, moment, kinds))
+            }
+            Command::Research(order) => {
+                if !self.players.contains_key(&order.player()) {
+                    return Err(Refusal::UnknownPlayer);
+                }
+                let happened = self.order_research(settings, moment, order)?;
+                Ok(vec![self.event(settings, moment, EventKind::Research(happened))])
+            }
+            Command::Gates(order) => {
+                let happened = crate::gates::orders::apply(self, settings, moment, order)?;
+                Ok(happened
+                    .into_iter()
+                    .map(|what| self.event(settings, moment, EventKind::Gates(what)))
+                    .collect())
+            }
+            Command::Ordal(order) => {
+                let happened = crate::ordal::apply(self, settings, moment, order)?;
+                Ok(happened
+                    .into_iter()
+                    .map(|what| self.event(settings, moment, EventKind::Ordal(what)))
+                    .collect())
+            }
             Command::Houses(order) => crate::houses::apply(self, settings, moment, order)
                 .map(|events| self.events_of(settings, moment, events.into_iter().map(EventKind::Houses)))
                 .map_err(Refusal::from),
@@ -354,11 +421,13 @@ impl World {
     }
 
     /// The next moment, at or before `until`, at which a system changes the
-    /// world by itself (a deadline, an announcement, the end of a wait).
+    /// world by itself (a deadline, an announcement, the end of a wait, a
+    /// research that falls due).
     fn next_rule(&self, settings: &Settings, until: GameMs) -> Option<GameMs> {
         [
             crate::missions::next_due(self, settings),
             crate::guilds::next_due(self, settings),
+            self.research.next_due(settings, self.settled),
         ]
         .into_iter()
         .flatten()
@@ -369,19 +438,28 @@ impl World {
     /// Lets every tick that ends by `until` yield and every rule that falls
     /// due by then act, in the order of time, so that how often the world is
     /// advanced does not change it. Neither is an event: both follow from
-    /// the time.
+    /// the time. Probes due by `until` land first (okf/features/intel.md).
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
+        crate::intel::settle(self, settings, until);
+        crate::research::sky::relight(&self.research, &mut self.universe, settings, self.settled);
         while let Some(moment) = self.next_rule(settings, until) {
+            let research_due = self.research.next_due(settings, self.settled) == Some(moment);
             self.produce(settings, moment);
+            if research_due {
+                self.settle_research(settings, moment);
+            }
             crate::missions::settle(self, settings, moment);
             crate::guilds::settle(self, settings, moment);
+            if self.next_rule(settings, until) == Some(moment) {
+                break;
+            }
         }
         self.produce(settings, until);
     }
 
     /// Lets every tick that ends by `until` yield. A tick takes the numbers
     /// valid at its start.
-    fn produce(&mut self, settings: &Settings, until: GameMs) {
+    pub(crate) fn produce(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
             let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
@@ -403,6 +481,7 @@ impl World {
                 planet.pass(&rates, ticks);
             }
             self.settled = GameMs(self.settled.0 + ticks * tick);
+            crate::gates::pass(self, settings, self.settled);
         }
     }
 
@@ -459,6 +538,7 @@ impl World {
         if self.universe.planets.is_empty() {
             self.universe = Universe::generate(settings, moment);
         }
+        crate::gates::found(self, settings, moment);
         let capital = self
             .universe
             .found_realm(settings, moment, player)
@@ -615,7 +695,7 @@ impl World {
         )])
     }
 
-    fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
+    pub(crate) fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
         self.seq += 1;
         Event {
             seq: self.seq,

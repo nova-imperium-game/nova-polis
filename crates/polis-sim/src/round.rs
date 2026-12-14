@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 use polis_config::{GameMs, Param, Settings};
 use polis_core::rng::Rng;
+use polis_core::universe::PER_MILLE;
 use polis_core::{Building, Command, Event, PlayerId, Refusal, System, World};
 
 use crate::bots::Strategy;
@@ -36,8 +37,45 @@ pub struct RoundLog {
     pub last_moment: GameMs,
     /// The commands each system refused as not built.
     pub not_built: BTreeMap<System, u64>,
+    /// The commands of built systems the rules refused.
+    pub refused: BTreeMap<System, u64>,
+    /// The steps in which the bot of a built system saw nothing to do.
+    pub idle: u64,
+    /// The probes caught by an Abwehr, and those that came back from a
+    /// guarded world (okf/features/intel.md).
+    pub intel_caught: u64,
+    /// See `intel_caught`.
+    pub intel_through_guard: u64,
     /// The mines the bots built.
     pub mines_built: u64,
+    /// The share (‰) of all Richtquarz each holder had at the end of each
+    /// day; a day without any Richtquarz is empty.
+    pub daily_quartz: Vec<BTreeMap<String, i64>>,
+    /// The uprisings of the round (Ordal's miners).
+    pub uprisings: u32,
+}
+
+/// The share (‰) of all Richtquarz that each realm and the Schürferbund
+/// hold. The guilds count into the whole but are not judged: they are game
+/// houses that burn Richtquarz in their gates (okf/features/gates-ordal.md).
+#[must_use]
+pub fn quartz_shares(world: &World) -> BTreeMap<String, i64> {
+    let mut held: BTreeMap<String, i64> = world
+        .ordal
+        .stock
+        .iter()
+        .map(|(player, amount)| (format!("Reich {}", player.0), *amount))
+        .collect();
+    held.insert("Schürferbund".to_owned(), world.ordal.bund);
+    let guilds: i64 = world.gates.guilds.values().map(|guild| guild.quartz.max(0)).sum();
+    let total: i64 = held.values().map(|amount| (*amount).max(0)).sum::<i64>() + guilds;
+    if total <= 0 {
+        return BTreeMap::new();
+    }
+    held.into_iter()
+        .filter(|(_, amount)| *amount > 0)
+        .map(|(holder, amount)| (holder, amount.saturating_mul(PER_MILLE) / total))
+        .collect()
 }
 
 const DAY_MS: i64 = 86_400_000;
@@ -64,6 +102,7 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
     }
     let days = settings.value(Param::RoundLengthDays, start);
     let step_ms = DAY_MS / i64::from(spec.steps_per_day.max(1));
+    let mut seen_reports = 0;
     for day_index in 0..days {
         for step in 0..i64::from(spec.steps_per_day) {
             let moment = GameMs(day_index * DAY_MS + step * step_ms);
@@ -79,16 +118,21 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                 }
                 let command = strategy.decide(&world, &settings, moment, player, &mut random);
                 let Some(system) = command.system() else { continue };
+                if matches!(&command, Command::Act(act) if act.system.built()) {
+                    record.idle += 1;
+                    continue;
+                }
                 match world.apply(&settings, moment, &command) {
                     Ok(events) => {
                         *record.accepted.entry(system).or_default() += 1;
                         record.events.extend(events);
                     }
                     Err(Refusal::NotBuilt(system)) => *record.not_built.entry(system).or_default() += 1,
-                    Err(_) => {}
+                    Err(_) => *record.refused.entry(system).or_default() += 1,
                 }
             }
         }
+        count_intel(&world, &mut record, &mut seen_reports);
         let scores: Option<BTreeMap<_, _>> = record
             .strategies
             .keys()
@@ -97,8 +141,31 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
         if let Some(scores) = scores {
             record.daily_scores.push(scores);
         }
+        record.daily_quartz.push(quartz_shares(&world));
     }
+    record.uprisings = world.ordal.uprisings;
     record
+}
+
+/// Counts the reports filed since `seen`: caught probes, and probes that
+/// came back from a world whose realm keeps an Abwehr.
+fn count_intel(world: &World, record: &mut RoundLog, seen: &mut u64) {
+    use polis_core::intel::{Finding, Guard};
+    for report in world.intel.reports.iter().filter(|report| report.id > *seen) {
+        match &report.finding {
+            Finding::Caught { .. } => record.intel_caught += 1,
+            Finding::Spied { holder, .. }
+                if holder.is_some_and(|holder| world.intel.guard_of(holder) != Guard::Off) =>
+            {
+                record.intel_through_guard += 1;
+            }
+            Finding::ChartStolen { holder, .. } if world.intel.guard_of(*holder) != Guard::Off => {
+                record.intel_through_guard += 1;
+            }
+            _ => {}
+        }
+    }
+    *seen = world.intel.last_id.max(*seen);
 }
 
 #[cfg(test)]
@@ -124,9 +191,14 @@ mod tests {
     #[test]
     fn every_command_is_counted() {
         let log = play(&SPEC, 1);
-        let total: u64 = log.accepted.values().chain(log.not_built.values()).sum();
-        // a built system may offer a bot nothing to do in a step
-        assert!(total <= 10 * 2 * 30 && total > 10 * 30, "{total}");
+        let total: u64 = log
+            .accepted
+            .values()
+            .chain(log.not_built.values())
+            .chain(log.refused.values())
+            .sum::<u64>()
+            + log.idle;
+        assert_eq!(total, 10 * 2 * 30);
         assert!(log.daily_scores.is_empty(), "no score exists yet");
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
         let built: Vec<System> = log.accepted.keys().copied().collect();
@@ -137,7 +209,11 @@ mod tests {
                 System::Relations,
                 System::Missions,
                 System::Guilds,
-                System::Succession
+                System::Succession,
+                System::Ordal,
+                System::Gates,
+                System::Research,
+                System::Intel
             ]
         );
         let guild_events = log
@@ -146,6 +222,35 @@ mod tests {
             .filter(|event| matches!(event.kind, polis_core::EventKind::Guild(_)))
             .count();
         assert_eq!(u64::try_from(guild_events).unwrap(), log.accepted[&System::Guilds]);
+        assert_eq!(log.daily_quartz.len(), 30);
+        assert!(log.daily_quartz.iter().any(|shares| !shares.is_empty()));
+    }
+
+    #[test]
+    fn quartz_shares_add_up_per_holder() {
+        let mut world = World::default();
+        assert_eq!(quartz_shares(&world), BTreeMap::new());
+        world.ordal.stock.insert(PlayerId(3), 3_000);
+        world.ordal.stock.insert(PlayerId(4), 0);
+        world.ordal.bund = 1_000;
+        let shares = quartz_shares(&world);
+        assert_eq!(shares["Reich 3"], 750);
+        assert_eq!(shares["Schürferbund"], 250);
+        assert_eq!(shares.len(), 2);
+        world.gates.guilds.insert(
+            polis_core::gates::guild::MAIN,
+            polis_core::gates::guild::Guild {
+                quartz: 4_000,
+                ..Default::default()
+            },
+        );
+        let shares = quartz_shares(&world);
+        assert_eq!(shares["Reich 3"], 375);
+        assert_eq!(shares["Schürferbund"], 125);
+        assert_eq!(shares.len(), 2);
+        world.ordal.stock.clear();
+        world.ordal.bund = 0;
+        assert_eq!(quartz_shares(&world), BTreeMap::new());
     }
 
     #[test]
@@ -164,5 +269,89 @@ mod tests {
     #[test]
     fn the_same_seed_plays_the_same_round() {
         assert_eq!(play(&SPEC, 9), play(&SPEC, 9));
+    }
+
+    #[test]
+    fn refusals_of_a_built_system_are_counted() {
+        let log = play(&SPEC, 1);
+        assert!(log.refused.values().sum::<u64>() > 0);
+    }
+
+    #[test]
+    fn caught_and_guarded_reports_are_counted_once() {
+        use polis_core::intel::{Finding, Guard, Report, Target};
+        use polis_core::{Place, SystemRef};
+        let (watched, open) = (PlayerId(2), PlayerId(3));
+        let place = Place {
+            galaxy: 1,
+            system: 1,
+            position: 1,
+        };
+        let mut world = World::default();
+        world.intel.guards.insert(watched, Guard::Watch);
+        let spied = |holder| Finding::Spied {
+            world: place,
+            holder,
+            stock: BTreeMap::new(),
+            facilities: BTreeMap::new(),
+            workshops: 0,
+            genuine: true,
+        };
+        let stolen = |holder| Finding::ChartStolen {
+            world: place,
+            holder,
+            systems: 0,
+        };
+        let findings = vec![
+            Finding::Caught {
+                world: place,
+                intruder: PlayerId(1),
+                deceived: false,
+            },
+            spied(Some(watched)),
+            spied(Some(watched)),
+            spied(Some(open)),
+            spied(None),
+            stolen(watched),
+            stolen(watched),
+            stolen(watched),
+            stolen(open),
+            Finding::Lost {
+                target: Target::System(SystemRef { galaxy: 1, system: 1 }),
+            },
+            Finding::Caught {
+                world: place,
+                intruder: PlayerId(1),
+                deceived: true,
+            },
+        ];
+        for (index, finding) in findings.into_iter().enumerate() {
+            let id = u64::try_from(index).unwrap() + 1;
+            world.intel.reports.push(Report {
+                id,
+                owner: PlayerId(1),
+                taken: GameMs(0),
+                finding,
+            });
+            world.intel.last_id = id;
+        }
+        let mut record = RoundLog::default();
+        let mut seen = 1;
+        count_intel(&world, &mut record, &mut seen);
+        assert_eq!(
+            (record.intel_caught, record.intel_through_guard),
+            (1, 5),
+            "the first was seen"
+        );
+        assert_eq!(seen, 11);
+        count_intel(&world, &mut record, &mut seen);
+        assert_eq!(
+            (record.intel_caught, record.intel_through_guard),
+            (1, 5),
+            "nothing twice"
+        );
+        let mut fresh = RoundLog::default();
+        count_intel(&world, &mut fresh, &mut 0);
+        assert_eq!(fresh.intel_caught, 2);
     }
 }

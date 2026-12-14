@@ -42,3 +42,8 @@ days_max = 3
 [kpi.no-dead-strategy]
 title = "Keine tote Strategie: jede gewinnt mindestens 5 % der Runden"
 wins_min = 50
+
+[kpi.intel-intercepts]
+title = "Abwehr wirkt, lähmt aber nicht: an bewachten Welten 20 % bis 50 % der Späher abgefangen"
+share_min = 200
+share_max = 500
