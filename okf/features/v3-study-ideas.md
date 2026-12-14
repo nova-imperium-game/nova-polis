@@ -2898,3 +2898,94 @@ reference games only show that a mechanic works.
   in which the court decides more by itself. Reference: Crusader Kings.
 
 * **[U]** Open, for the owner: see open point O50.
+
+## 91. Keeping complexity small after „Silk & Silver“
+
+The owner's request of 2026-12-14. It builds on section 20 (trade after
+„Silk & Silver“), section 90 and [Economy and trade in v3](/features/v3-economy-hansa.md).
+
+* **[E]** (owner, 2026-12-14) Look at how the Crusader Kings III expansion
+  „Silk & Silver“ keeps complexity small; the Hanse mechanic was taken
+  first, the other mechanics are interesting too. Find what fits, what
+  exists already and how it integrates, change the study and take it
+  straight into the game.
+* **[E]** (owner, 2026-12-14) Scope: the rules of complexity, the open
+  gaps of trade (monopoly, trading post, league, commission route, share
+  by competitiveness, expertise), a trading house with one of three
+  specialisations, and the republic (a ruler chosen by the houses, a
+  festival for the mood).
+* Research (2026-12-14): the developers name no explicit goal of low
+  complexity; they keep it small with the techniques below (developer
+  diaries 1, 2 and 5; Steam page; preview of after-strategy.com).
+
+### Rules of complexity
+
+* **[V]** **K1 Coarse, fixed markets.** One market per system, not per
+  world, fixed for the round (the expansion: one per duchy). A system
+  with several worlds shows one row in trade.
+* **[V]** **K2 Routes run by themselves.** A route is the unit of play;
+  once set it loads, flies, sells and books by itself (built in B1).
+* **[V]** **K3 Separate roles.** The automatic supply moves raw resources
+  between own worlds first, without profit and without a toll; profit
+  routes are a second, optional layer (built in B1).
+* **[V]** **K4 One number for competition.** Where routes of several
+  realms sell the same good in one market, one competitiveness per route
+  splits the amount the market takes; no bidding, no order book.
+* **[V]** **K5 One of three.** Wherever a player shapes a thing, he picks
+  one of at most three effects, shown with their consequences, instead
+  of sliders: specialisation of a trading house, effect of a trading
+  post.
+* **[V]** **K6 Binary rights.** A right is held or not held (an
+  exclusive right on a good in a market, a monopoly); no shares, no
+  levels.
+* **[V]** **K7 Contracts with a fixed term.** A commission route runs a
+  fixed term for money paid in advance; breaking it is a fact in
+  [The ledger](/features/v3-systemic-interplay.md).
+* **[V]** **K8 Progress on the house.** Expertise in a good belongs to the
+  realm and outlives the ruler (section 76); it grows slowly.
+* **[V]** **K9 Leave out.** What adds clicks without a choice is not
+  taken: a landless merchant (every player has a realm), a trader person
+  per route, laws about laws (they would feed the flood of laws of
+  section 87).
+
+### Mechanics
+
+* **[V]** **Exclusive right and monopoly.** The owner of a market grants
+  one realm the exclusive right on one good for a fixed term; only its
+  routes sell that good there. A monopoly is the exclusive right on the
+  good in every market of a sector; above a share of a good it raises the
+  unrest of the worlds it touches (section 20, [Politics](/features/v3-politics.md)).
+* **[V]** **Trading post.** A realm builds a post in a foreign system with
+  the consent of its owner. Effect, one of three: a better price for own
+  routes there; standing with the owner; supply for own fleets and troops
+  in that system (gap G15).
+* **[V]** **League.** A league is a guild with the doctrine Hanse. Its
+  cohesion rises with exclusive rights its members hold and falls when
+  members undercut each other in one market; at high cohesion members
+  share their rights.
+* **[V]** **Commission route.** A realm offers a mission: deliver a good to
+  a market for a term, paid in advance. Who takes it runs it as a route;
+  breaking it costs the advance and a fact.
+* **[V]** **Competitiveness.** Expertise in the good, the trading post in
+  the market and the standing with its owner add up to one number; it is
+  shown as a sum of its parts, as CK3 shows every modifier
+  ([Reference games](/features/v3-reference-games.md)).
+* **[V]** **Trading house.** A realm may found a trading house and picks
+  one of three specialisations, changeable only after a long lock:
+  Frachtführer (more freighter capacity), Kreditgeber (letters of credit
+  of section 90, given by the realm instead of the Hanse), Kunsthandwerk
+  (items of the inventory, section 4, as goods).
+* **[V]** **Republic.** A ruler chosen by the houses (section 76) instead
+  of the heir; the mood of each house is its vote. **[U]** Whether the
+  republic is a form of rule of one world or a law of the whole realm.
+* **[V]** **Festival.** A one-off spending on a world for a mood bonus that
+  fades; a republic world gains more from it.
+* **[V]** **Mercenary cap.** Free captains (section 90) are capped per
+  realm, so that money alone does not decide a war (the expansion caps
+  mercenaries in republics the same way).
+* **[V]** **Pattern for a long conflict.** A conflict between two blocks
+  runs in phases with a threshold of power and at most three endings
+  (the Guelphs and Ghibellines of the expansion); it is a pattern for the
+  dispute over the succession and the uprising of Ordal (section 89),
+  not a system of its own.
+* **[U]** Open, for the owner: see open point O70.
