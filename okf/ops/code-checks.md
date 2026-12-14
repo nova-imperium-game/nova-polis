@@ -28,6 +28,7 @@ All of them run in the CI and count for the CI Gate.
 | mutation tests | jobs Mutation tests (shard 0..7) joined by Mutation tests, `.cargo/mutants.toml` | cargo-mutants over `polis-config`, `polis-core`, `polis-sim` in eight shards, 60 s test time per mutant, so a run fits the hour of the merge queue [V]; a test of `polis-sim` stays well under a second; missed mutants per file in `ratchets/mutants-missed.txt` may only shrink (2 at the start: the count of accepted commands, as no system is built) |
 | frontend | job Frontend | `tsc`, `vp check` (lint and format of vite-plus), build, `npm audit` |
 | red list | jobs Simulation and E2E | [Tests first](/architecture/testing.md) |
+| study against the game | job Format and update log, `scripts/study-trace.ts`, `ratchets/study-open.txt` | every requirement of the V3 study has an entry; the open ones may only shrink ([Tests first](/architecture/testing.md)) |
 
 * **[V]** As in nova-imperium, a ratchet file is tight (a file has exactly
   the findings its line says), no line may be higher than on the base, and
