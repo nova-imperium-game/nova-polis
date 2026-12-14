@@ -80,6 +80,7 @@ pub const MARKS: &[MarkFn] = &[
     crate::gates::marks::gate_marks,
     crate::gates::marks::ordal_mark,
     crate::gates::marks::stream_marks,
+    crate::intel::border::marks,
 ];
 
 fn orbit_of(settings: &Settings, moment: GameMs, position: u32) -> i64 {

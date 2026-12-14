@@ -13,7 +13,6 @@ e2e:scenarios.spec.ts: Szenario gesetzesflut: Ein Gesetz erlassen und sehen, wie
 e2e:scenarios.spec.ts: Szenario gilde-mission: Gildenmission: beitragen oder nicht
 e2e:scenarios.spec.ts: Szenario gilde-regeln: Gildenleitung: Regeln und Folgen setzen
 e2e:scenarios.spec.ts: Szenario gildenabgabe: Gildenabgabe ist fällig: wie viel abführen
-e2e:scenarios.spec.ts: Szenario grenze-des-bekannten: An der Grenze des Bekannten: weiter sehen
 e2e:scenarios.spec.ts: Szenario herrschersitz: Herrschersitz auf eine andere Welt verlegen
 e2e:scenarios.spec.ts: Szenario meldungen: Meldungen der Statthalter
 e2e:scenarios.spec.ts: Szenario mission: Mission entscheiden
