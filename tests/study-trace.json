@@ -869,124 +869,215 @@
       ]
     },
     "D/D1": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D2": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D3": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D4": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D5": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D6": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D7": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D8": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D9": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D10": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D11": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D12": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D13": {
+      "tests": [
+        "e2e:ux-tempo.spec.ts: Zoom: kein Ziel der Karte springt in der Deckkraft"
       ]
     },
-    "D/D27": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+    "D/D14": {
+      "muster": ["e2e:ux-fenster.spec.ts: Barrierefreiheit "]
+    },
+    "D/D15": {
+      "muster": [
+        "e2e:ux-fenster.spec.ts: Barrierefreiheit ",
+        "e2e:ux-fenster.spec.ts: Designregeln "
       ]
+    },
+    "D/D16": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D17": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D18": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D19": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
+      "luecken": ["prefers-reduced-motion wird im Test nicht eingeschaltet"]
+    },
+    "D/D20": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
+    },
+    "D/D21": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
+    },
+    "D/D22": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
+    },
+    "D/D23": {
+      "muster": ["e2e:ux-fenster.spec.ts: Barrierefreiheit "]
+    },
+    "D/D24": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
+      "luecken": [
+        "Breite 320 px und Textabstände nach 1.4.12 werden nicht eingestellt (Handy 390 px)"
+      ]
+    },
+    "D/D25": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
     },
     "D/D26": {
       "tests": [
         "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 24 px groß und so weit trifft der Klick",
         "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
       ],
-      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung"
+      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung",
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D27": {
+      "luecken": [
+        "Regel liest den Rahmen der Studie (#top, .win in #wins) und findet im Spiel nichts, bis es dieselben Griffe trägt"
+      ],
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D28": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D30": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D31": {
       "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+        "Regel liest den Rahmen der Studie (#top, .win in #wins) und findet im Spiel nichts, bis es dieselben Griffe trägt"
+      ],
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "UX/UX1": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "]
+    },
+    "UX/UX2": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "]
+    },
+    "UX/UX3": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
+      "luecken": [
+        "geprüft im Zustand einer laufenden Runde mit einem Reich, nicht in Stufe 12"
       ]
     },
-    "D/D12": {
+    "UX/UX4": {
+      "muster": ["e2e:ux-fenster.spec.ts: Barrierefreiheit "]
+    },
+    "UX/UX5": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick "]
+    },
+    "UX/UX6": {
+      "tests": ["e2e:ux-tempo.spec.ts: Tempo: LCP, INP und CLS der Spielseite"],
       "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+        "nur eine Sitzung, ohne gedrosseltes Netz und gedrosselte CPU"
+      ]
+    },
+    "UX/UX7": {
+      "tests": [
+        "e2e:ux-tempo.spec.ts: Zoom: kein Ziel der Karte springt in der Deckkraft"
       ]
     },
     "Frage/militaer": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick militaer: "]
     },
     "Frage/hunger": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick hunger: "]
     },
     "Frage/wirtschaft": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick wirtschaft: "]
     },
     "Frage/gefahr": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick gefahr: "]
     },
     "Frage/stimmung": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick stimmung: "]
     },
     "Frage/naechste-stunden": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick naechste-stunden: "]
     },
     "Frage/leisten": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick leisten: "]
     },
     "Frage/golgatha": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick golgatha: "]
     },
     "Frage/einfluss": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick einfluss: "]
     },
     "Frage/seit-weg": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick seit-weg: "]
     },
     "Frage/handelswege": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick handelswege: "]
+    },
+    "E/design/click-paths/1": {
+      "text": "Whether the click paths are optimal is"
+    },
+    "E/design/click-paths/2": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "],
+      "text": "No action takes more than 4 clicks: the"
+    },
+    "E/design/click-paths/3": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "],
+      "text": "Shorter paths are for the most important"
+    },
+    "E/design/click-paths/4": {
+      "text": "Tabs: the overview of a window shows the"
+    },
+    "E/design/click-paths/5": {
+      "text": "„Mein Menü“: the menu shows the tabs of"
+    },
+    "E/design/click-paths/6": {
+      "text": "A player reaches a foreign system through"
+    },
+    "E/design/click-paths/7": {
+      "text": "Detail reports open in a window of their"
+    },
+    "E/design/click-paths/8": {
+      "text": "„Einfluss und Korridore“ is a menu entry"
+    },
+    "E/design/evaluation/1": {
+      "status": "prozess",
+      "grund": "Auftrag, die Bilder der Studie zu bewerten; die Regeln stehen als D1–D31",
+      "text": "Go through the images, evaluate them"
+    },
+    "E/design/evaluation/2": {
+      "text": "Whether the click paths are optimal is"
+    },
+    "E/design/inventory/1": {
+      "status": "prozess",
+      "grund": "Arbeitsweise: das Designsystem folgt bekannten Systemen; die Regeln stehen als D1–D31",
+      "text": "The design system follows established"
     },
     "E/v3-advisors-court/1": {
       "text": "advisors are unlocked by research as in"
@@ -1105,6 +1196,11 @@
       "text": "from round to round one must be able to switch",
       "status": "verworfen",
       "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
+    },
+    "E/v3-mode-switch/2": {
+      "status": "prozess",
+      "grund": "Die Entscheidung, Klassisch/Modern für Nova Polis zu verwerfen",
+      "text": "Dropped for Nova Polis: the standalone"
     },
     "E/v3-politics/1": {
       "status": "prozess",
@@ -1226,10 +1322,10 @@
     "E/v3-systemic-interplay/1": {
       "text": "politics works in systems as in"
     },
-    "E/v3-mode-switch/2": {
+    "E/design/ux-checks/1": {
       "status": "prozess",
-      "grund": "Die Entscheidung, Klassisch/Modern für Nova Polis zu verwerfen",
-      "text": "Dropped for Nova Polis: the standalone"
+      "grund": "Auftrag, die sieben UX-Maße zu bauen; die Maße selbst stehen als UX1–UX7",
+      "text": "All seven UX measures of the study"
     }
   }
 }

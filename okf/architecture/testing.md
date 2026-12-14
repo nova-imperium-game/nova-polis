@@ -90,12 +90,15 @@ status: draft
   * the catalogue `anforderungen/v3-anforderungen.md` (`Kat/Q-01` …,
     `Kat/A1` …) and [V3 gaps](/features/v3-gaps.md) (`Gap/G1` …);
   * the couplings of `studie-v3/metrik/zusammenspiel.js` (`Z/Z01` …), the
-    design rules of `designregeln.js` (`D/D1` …) and the overview questions
-    of `fragen.js` (`Frage/<id>`);
-  * every line of `okf/features/v3-*.md` other than the ideas that opens
+    design rules of [the design system](/features/v3-design-system.md)
+    (`D/D1` …), the overview questions of `fragen.js` (`Frage/<id>`) and
+    the [UX checks](/design/ux-checks.md) (`UX/UX1` …);
+  * every line of `okf/features/v3-*.md` (other than the ideas) and of
+    `okf/design/` that opens
     with an E mark of the owner (`E/<page>/<n>`, with the start of its text, so a moved
     list is noticed).
-* An entry names tests of `tests/inventory.txt` (e2e, simulation, load);
+* An entry names tests of `tests/inventory.txt` (e2e, simulation, load),
+  or prefixes in `muster` that take every test starting with them;
   a scenario of the study counts for the sections in its `req`. The state
   follows from the red list: offen (no test), rot, teilweise, grün. Grün
   needs `geprueft` (date and source): someone compared the whole
