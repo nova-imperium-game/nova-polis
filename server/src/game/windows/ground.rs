@@ -660,6 +660,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
                 happened: None,
                 window: Some(format!("{FIELD}{place}")),
                 category: Some("Bodenkrieg".to_owned()),
+                ..Notice::default()
             });
         }
     }
@@ -675,6 +676,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             happened: Some(report.happened),
             window: Some(format!("{FIELD}{place}")),
             category: Some("Kampf".to_owned()),
+            ..Notice::default()
         });
     }
     found

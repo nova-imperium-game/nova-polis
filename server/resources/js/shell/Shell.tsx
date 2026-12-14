@@ -44,9 +44,8 @@ export function Shell({ notices, header, map, children }: Props) {
                     {
                         preserveState: true,
                         preserveScroll: true,
-                        // The windows show what the action changed, even when
-                        // no notice of the band changed with it.
-                        onFinish: () => setVersion((count) => count + 1),
+                        // the own action changed the round: the windows read it again
+                        onSuccess: () => setVersion((count) => count + 1),
                     },
                 ),
             version,
@@ -69,6 +68,9 @@ export function Shell({ notices, header, map, children }: Props) {
                         onClick={() => setMenuOpen(!menuOpen)}
                     >
                         Menü
+                    </button>
+                    <button type="button" className="btn-small" data-n="open" data-a="astro">
+                        Horizont
                     </button>
                     {header}
                 </header>

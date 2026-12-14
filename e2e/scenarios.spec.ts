@@ -56,6 +56,7 @@ const MAP_STEPS = ['xy', 'hit', 'sys', 'ring', 'pt', 'n'];
 const MAP_TARGETS: Record<string, string> = {
   ausspaehen: 'planet:1:29:7',
   'eigene-welt-karte': 'heim',
+  'grenze-des-bekannten': 'astro:grenze',
   piratengebiet: 'piraten',
 };
 
@@ -82,7 +83,7 @@ async function mapStep(
   const target = hit
     ? hit.id
       ? `${hit.t}:${hit.id}`
-      : hit.t
+      : (MAP_TARGETS[scenario] ?? hit.t)
     : 'xy' in step || 'pt' in step
       ? MAP_TARGETS[scenario]
       : undefined;

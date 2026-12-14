@@ -34,6 +34,8 @@ pub enum System {
     Gates,
     /// Research and the stages of the first hours (v3-first-hours.md).
     Research,
+    /// Scouting, espionage, star charts and traces (intel.md).
+    Intel,
     /// Armies, the hex field and the battles on the ground (ground-war.md).
     GroundWar,
 }
@@ -55,6 +57,7 @@ impl System {
         System::Ordal,
         System::Gates,
         System::Research,
+        System::Intel,
         System::GroundWar,
     ];
 
@@ -63,7 +66,14 @@ impl System {
     pub fn built(self) -> bool {
         matches!(
             self,
-            System::Influence | System::Relations | System::Succession | System::GroundWar
+            System::Influence
+                | System::Relations
+                | System::Succession
+                | System::Ordal
+                | System::Gates
+                | System::Research
+                | System::Intel
+                | System::GroundWar
         )
     }
 }
@@ -81,6 +91,10 @@ mod tests {
                 System::Influence,
                 System::Relations,
                 System::Succession,
+                System::Ordal,
+                System::Gates,
+                System::Research,
+                System::Intel,
                 System::GroundWar
             ]
         );

@@ -8,9 +8,13 @@ use serde_json::Value;
 
 use crate::game::Round;
 
+pub mod gates;
 pub mod ground;
 pub mod houses;
 pub mod influence;
+pub mod intel;
+pub mod outside;
+pub mod research;
 pub mod universe;
 
 /// Who looks: the round as it stands and the seat of the player.
@@ -65,6 +69,21 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: ground::KEYS,
         view: ground::view,
         action: ground::action,
+    },
+    WindowSystem {
+        keys: intel::KEYS,
+        view: intel::view,
+        action: intel::action,
+    },
+    WindowSystem {
+        keys: research::KEYS,
+        view: research::view,
+        action: research::action,
+    },
+    WindowSystem {
+        keys: gates::KEYS,
+        view: gates::view,
+        action: gates::action,
     },
     WindowSystem {
         keys: houses::KEYS,

@@ -2,6 +2,7 @@
 //! and the KPIs say whether the rounds are good (okf/architecture/testing.md).
 
 pub mod bots;
+pub mod gate_bots;
 pub mod ground;
 pub mod houses;
 pub mod kpi;

@@ -52,3 +52,8 @@ title = "Keine tote Taktik: jede Taktik gewinnt 15 % bis 85 % der Schlachten, in
 wins_min = 150
 wins_max = 850
 battles_min = 20
+
+[kpi.intel-intercepts]
+title = "Abwehr wirkt, lähmt aber nicht: an bewachten Welten 20 % bis 50 % der Späher abgefangen"
+share_min = 200
+share_max = 500
