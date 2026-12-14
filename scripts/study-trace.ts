@@ -430,7 +430,8 @@ export function report(
           ? ['Tests grün, Anforderung nicht als Ganzes geprüft']
           : []),
       ];
-      const cell = (text: string): string => text.replace(/\|/g, '\\|');
+      const cell = (text: string): string =>
+        text.replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
       out.push(
         `| ${item.id} | ${cell(item.title)} | ${states.get(item.id) ?? '?'} | ${tests.length} | ${cell(gaps.join('; '))} |`,
       );

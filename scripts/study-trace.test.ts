@@ -174,5 +174,14 @@ test('the report names states, gaps and tests without a requirement', () => {
     /\| a \| a \| teilweise \| 1 \| Tests grün, Anforderung nicht als Ganzes geprüft \|/,
   );
   assert.match(text, /\| b \| b \| offen \| 0 \| fehlt \|/);
+  const escaped = report(
+    [requirement('c')],
+    [],
+    { entries: { c: { luecken: ['a|b\\c'] } } },
+    [],
+    new Set(),
+    new Map([['c', 'offen']]),
+  );
+  assert.ok(escaped.includes('a\\|b\\\\c'));
   assert.match(text, /## Tests ohne Anforderung \(1\)\n\n\* sim:y/);
 });
