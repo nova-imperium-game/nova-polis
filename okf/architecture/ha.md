@@ -74,7 +74,12 @@ status: draft
   players (`POST /api/test/seed` situation `lastlauf`), logs every player
   in, then for 60 s fires 100 actions/s (build a mine) and 20 reads/s of
   the game page over both nodes at random, after 5 s warm-up. After 30 s it
-  kills the first leader.
+  kills the first leader. It does all this three times (`run.runs`) and
+  judges the median run of each KPI; errors count in every run **[V]**
+  (2026-12-13). One run alone swung on the shared CI runners: the same code
+  gave p95 137 ms and 749 ms for the actions, and a local first run after
+  starting Postgres 2,210 ms against 86 and 57 ms for the next two. The
+  limits stay.
 
 | KPI | Limit | Measured 2026-12-12 (load tool and nodes on 2 cores) |
 |---|---|---|

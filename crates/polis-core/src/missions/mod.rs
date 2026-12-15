@@ -231,6 +231,26 @@ pub fn next_due(world: &World, settings: &Settings) -> Option<GameMs> {
     offers.chain(open).min()
 }
 
+/// Whether `player` has no mission open and none falls due to be offered by
+/// `until`: then nothing of the missions needs the world advanced to show.
+#[must_use]
+pub fn nothing_open(world: &World, settings: &Settings, player: PlayerId, until: GameMs) -> bool {
+    let Some(seat) = world.players.get(&player) else {
+        return true;
+    };
+    let journal = world.journals.get(&player);
+    if journal.is_some_and(|journal| !journal.open.is_empty()) {
+        return false;
+    }
+    !MISSIONS.iter().any(|mission| {
+        let known = journal.is_some_and(|journal| journal.done.contains_key(mission.code));
+        !known
+            && mission
+                .offer_after
+                .is_some_and(|param| seat.joined.0.saturating_add(settings.value(param, seat.joined)) <= until.0)
+    })
+}
+
 /// Lets everything due at `moment` happen: offers, ends of waits, and the
 /// safe choice of every step whose deadline passed.
 pub fn settle(world: &mut World, settings: &Settings, moment: GameMs) {
@@ -639,6 +659,46 @@ mod tests {
             choose(&mut world, &settings, DAY * 4, "lotse-x", 0),
             Err(Refusal::NotAllowed("Diese Mission ist nicht offen"))
         );
+    }
+
+    #[test]
+    fn nothing_is_open_before_the_first_offer_and_while_none_is() {
+        let mut world = World::default();
+        let settings = Settings::defaults();
+        world
+            .apply(&settings, GameMs(0), &Command::Join { name: "Lea".to_owned() })
+            .unwrap();
+        let offer = settings.value(Param::MissionsEisOfferMs, GameMs(0));
+        assert!(nothing_open(&world, &settings, PlayerId(1), GameMs(offer - 1)));
+        assert!(
+            !nothing_open(&world, &settings, PlayerId(1), GameMs(offer)),
+            "the offer is due"
+        );
+        assert!(
+            nothing_open(&world, &settings, PlayerId(9), GameMs(offer)),
+            "no such seat"
+        );
+        world.advance(&settings, GameMs(offer));
+        assert!(
+            !nothing_open(&world, &settings, PlayerId(1), GameMs(offer)),
+            "eis is open"
+        );
+        let journal = world.journals.get_mut(&PlayerId(1)).unwrap();
+        let open = journal.open.remove("eis").unwrap();
+        journal.done.insert(
+            "eis".to_owned(),
+            Done {
+                outcome: "fertig".to_owned(),
+                history: open.history,
+                ended: GameMs(offer),
+            },
+        );
+        let lotse = settings.value(Param::MissionsLotseOfferMs, GameMs(0));
+        assert!(
+            nothing_open(&world, &settings, PlayerId(1), GameMs(lotse - 1)),
+            "eis is done"
+        );
+        assert!(!nothing_open(&world, &settings, PlayerId(1), GameMs(lotse)));
     }
 
     #[test]

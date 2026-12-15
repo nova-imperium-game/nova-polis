@@ -163,6 +163,7 @@ export function compare(
   listed: Map<string, number>,
   base: Map<string, number> | null,
   labels: readonly string[],
+  partial = false,
 ): string[] {
   const findings: string[] = [];
   for (const file of new Set([...now.keys(), ...listed.keys()])) {
@@ -170,7 +171,7 @@ export function compare(
     const line = listed.get(file) ?? 0;
     if (count > line)
       findings.push(`${name}: ${file} hat ${count}, erlaubt sind ${line}`);
-    if (count < line)
+    if (count < line && !partial)
       findings.push(
         `${name}: ${file} hat nur noch ${count}, die Liste sagt ${line} (write senkt sie)`,
       );
@@ -216,6 +217,9 @@ function main(args: string[]): number {
       readCounts(readFileSync(file, 'utf8')),
       old === null ? null : readCounts(old),
       labels,
+      // The merge queue mutates only the changed lines (MUTANTS_IN_DIFF):
+      // fewer missed than listed is no shrink there, more still is a rise.
+      process.env.MUTANTS_IN_DIFF === '1',
     );
     for (const finding of findings) console.error(`::error::${finding}`);
     if (!findings.length) console.log('Mutations-Ratsche eingehalten.');
