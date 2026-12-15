@@ -213,6 +213,8 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: node scripts/ratchet.ts check "$BASE"
+      - name: Packages of the scripts (yaml for okf-check.ts)
+        run: npm ci
       - name: Tests of the scripts
         run: node --test scripts/*.test.ts
 
