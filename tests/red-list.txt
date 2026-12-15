@@ -7,12 +7,8 @@ e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
 e2e:scenarios.spec.ts: Szenario erbstreit: Erbstreit droht
 e2e:scenarios.spec.ts: Szenario flotte-haltung: Flotte: Haltung und Zielvorrang
 e2e:scenarios.spec.ts: Szenario gegenstand: Gegenstand einer Flotte geben
-e2e:scenarios.spec.ts: Szenario gilde-mission: Gildenmission: beitragen oder nicht
-e2e:scenarios.spec.ts: Szenario gilde-regeln: Gildenleitung: Regeln und Folgen setzen
-e2e:scenarios.spec.ts: Szenario gildenabgabe: Gildenabgabe ist fällig: wie viel abführen
 e2e:scenarios.spec.ts: Szenario kartenfilter: Karte auf Handel umstellen
 e2e:scenarios.spec.ts: Szenario konvoi: Eigenen Flug prüfen oder zurückrufen
-e2e:scenarios.spec.ts: Szenario mission: Mission entscheiden
 e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
 e2e:scenarios.spec.ts: Szenario nachschub-automatisch: Mindestbestand für den Nachschub festlegen
 e2e:scenarios.spec.ts: Szenario nachschub: Raubgeschwader ohne Nachschub
@@ -31,7 +27,6 @@ e2e:scenarios.spec.ts: Szenario schlacht-karte: Laufende Schlacht auf der Karte:
 e2e:scenarios.spec.ts: Szenario tagesbeginn-handy: Tagesbeginn am Handy
 e2e:scenarios.spec.ts: Szenario tagesbeginn: Tagesbeginn: was zuerst
 e2e:scenarios.spec.ts: Szenario verband: Verbandsangriff starten
-e2e:scenarios.spec.ts: Szenario zeitleiste: Gildenabgabe wird fällig
 sim:catch-up
 sim:no-dead-strategy
 sim:no-runaway

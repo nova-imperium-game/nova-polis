@@ -39,7 +39,13 @@ impl Strategy {
     pub fn systems(self) -> &'static [System] {
         match self {
             Strategy::Builder => &[System::Research, System::Energy, System::Supply, System::MoodPolitics],
-            Strategy::Trader => &[System::Trade, System::Gates, System::Pirates, System::Supply],
+            Strategy::Trader => &[
+                System::Trade,
+                System::Gates,
+                System::Pirates,
+                System::Supply,
+                System::Guilds,
+            ],
             Strategy::Warlord => &[
                 System::Fleets,
                 System::Pirates,
@@ -52,6 +58,7 @@ impl Strategy {
                 System::Relations,
                 System::Court,
                 System::Succession,
+                System::Guilds,
                 System::Intel,
             ],
             Strategy::Miner => &[System::Ordal, System::Gates, System::Trade, System::Fleets],
@@ -74,27 +81,22 @@ impl Strategy {
         if system == System::Research {
             return research(player, world, settings, moment);
         }
-        if system == System::Intel {
-            return intel::decide(world, player, moment, random).unwrap_or_else(|| {
-                Command::Act(Act {
-                    system,
-                    verb: "act".to_owned(),
-                })
-            });
-        }
-        let ordered = if matches!(system, System::MoodPolitics | System::Court) {
-            crate::politics::command(world, settings, moment, player, system, random)
-        } else {
-            crate::houses::decide(system, world, settings, moment, player, random)
+        let found = match system {
+            System::Missions => crate::guilds::mission(world, settings, moment, player, random),
+            System::Guilds => crate::guilds::guild(world, moment, player, random),
+            System::Intel => intel::decide(world, player, moment, random),
+            System::MoodPolitics | System::Court => {
+                crate::politics::command(world, settings, moment, player, system, random)
+            }
+            _ => crate::houses::decide(system, world, settings, moment, player, random)
+                .or_else(|| crate::gate_bots::decide(system, world, settings, moment, player, random)),
         };
-        ordered
-            .or_else(|| crate::gate_bots::decide(system, world, settings, moment, player, random))
-            .unwrap_or_else(|| {
-                Command::Act(Act {
-                    system,
-                    verb: "act".to_owned(),
-                })
+        found.unwrap_or_else(|| {
+            Command::Act(Act {
+                system,
+                verb: "act".to_owned(),
             })
+        })
     }
 }
 

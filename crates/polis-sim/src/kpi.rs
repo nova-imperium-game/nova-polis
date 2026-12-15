@@ -385,12 +385,12 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft 11 Tage (Reich 5)",
+                "längste Vorherrschaft 23 Tage (Reich 5)",
             ),
             (
                 "sim:systems-built",
                 false,
-                "ohne angenommenen Befehl: [Trade, Pirates, Supply, Energy, Fleets, Missions, Court]",
+                "ohne angenommenen Befehl: [Trade, Pirates, Supply, Energy, Fleets]",
             ),
             (
                 "sim:uprisings",

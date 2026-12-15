@@ -90,6 +90,10 @@ pub enum Command {
         /// What.
         order: crate::politics::Order,
     },
+    /// An order in a mission.
+    Mission(crate::missions::Order),
+    /// An order in or about a guild.
+    Guild(crate::guilds::Order),
     /// A command of scouting and espionage (okf/features/intel.md).
     Intel(IntelCommand),
     /// An order of research, Astronomie and the Dyson swarm.
@@ -115,6 +119,8 @@ impl Command {
             Command::Houses(command) => Some(command.system()),
             Command::Influence(_) => Some(System::Influence),
             Command::Politics { order, .. } => Some(order.system()),
+            Command::Mission(_) => Some(System::Missions),
+            Command::Guild(_) => Some(System::Guilds),
             Command::Intel(_) => Some(System::Intel),
             Command::Research(_) => Some(System::Research),
             Command::Gates(_) => Some(System::Gates),
@@ -213,6 +219,10 @@ pub enum EventKind {
         /// The players with a seat at the cutoff.
         participants: u32,
     },
+    /// Something in a mission.
+    Mission(crate::missions::Happened),
+    /// Something in a guild.
+    Guild(crate::guilds::Happened),
     /// Scouting and espionage.
     Intel(IntelEvent),
     /// Research, Astronomie or the Dyson swarm.
@@ -279,6 +289,9 @@ pub enum Refusal {
     /// The rules of politics do not allow it; the text says why.
     #[error("{0}")]
     Politics(String),
+    /// A rule of a system forbids it; the text says which.
+    #[error("{0}")]
+    NotAllowed(&'static str),
     /// A rule of scouting and espionage.
     #[error(transparent)]
     Intel(IntelRefusal),
@@ -320,6 +333,12 @@ pub struct World {
     /// the rulers (okf/features/politics.md).
     #[serde(default)]
     pub politics: crate::politics::Shared<crate::politics::Politics>,
+    /// The missions of each player.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub journals: BTreeMap<PlayerId, crate::missions::Journal>,
+    /// The guilds of the round.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub guilds: BTreeMap<crate::guilds::GuildId, crate::guilds::Guild>,
     /// Probes, reports, Abwehr and the trace map (okf/features/intel.md).
     #[serde(default)]
     pub intel: Intel,
@@ -373,6 +392,14 @@ impl World {
             Command::Politics { player, order } => {
                 crate::politics::orders::apply(self, settings, moment, *player, order)
             }
+            Command::Mission(order) => {
+                let kinds = crate::missions::apply(self, settings, moment, order)?;
+                Ok(self.events_of(settings, moment, kinds.into_iter()))
+            }
+            Command::Guild(order) => {
+                let kinds = crate::guilds::apply(self, settings, moment, order)?;
+                Ok(self.events_of(settings, moment, kinds.into_iter()))
+            }
             Command::Intel(intel) => {
                 let kinds = crate::intel::apply(self, settings, moment, intel)?;
                 Ok(crate::intel::numbered(self, settings, moment, kinds))
@@ -418,27 +445,45 @@ impl World {
         kinds.map(|kind| self.event(settings, moment, kind)).collect()
     }
 
-    /// Lets every tick that ends by `until` yield. A tick takes the numbers
-    /// valid at its start; production is no event, it follows from the time.
-    /// What research has due in between is settled at its moment; probes
-    /// due by `until` land first (okf/features/intel.md).
+    /// The next moment, at or before `until`, at which a system changes the
+    /// world by itself (a deadline, an announcement, the end of a wait, a
+    /// research that falls due).
+    fn next_rule(&self, settings: &Settings, until: GameMs) -> Option<GameMs> {
+        [
+            crate::missions::next_due(self, settings),
+            crate::guilds::next_due(self, settings),
+            self.research.next_due(settings, self.settled),
+        ]
+        .into_iter()
+        .flatten()
+        .filter(|moment| *moment <= until)
+        .min()
+    }
+
+    /// Lets every tick that ends by `until` yield and every rule that falls
+    /// due by then act, in the order of time, so that how often the world is
+    /// advanced does not change it. Neither is an event: both follow from
+    /// the time. Probes due by `until` land first (okf/features/intel.md).
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
         crate::intel::settle(self, settings, until);
         crate::research::sky::relight(&self.research, &mut self.universe, settings, self.settled);
-        while let Some(moment_due) = self
-            .research
-            .next_due(settings, self.settled)
-            .filter(|pending| *pending <= until)
-        {
-            self.produce(settings, moment_due);
-            self.settle_research(settings, moment_due);
-            if self.research.next_due(settings, self.settled) == Some(moment_due) {
+        while let Some(moment) = self.next_rule(settings, until) {
+            let research_due = self.research.next_due(settings, self.settled) == Some(moment);
+            self.produce(settings, moment);
+            if research_due {
+                self.settle_research(settings, moment);
+            }
+            crate::missions::settle(self, settings, moment);
+            crate::guilds::settle(self, settings, moment);
+            if self.next_rule(settings, until) == Some(moment) {
                 break;
             }
         }
         self.produce(settings, until);
     }
 
+    /// Lets every tick that ends by `until` yield. A tick takes the numbers
+    /// valid at its start.
     pub(crate) fn produce(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
@@ -543,6 +588,8 @@ impl World {
         );
         crate::politics::orders::found(self, settings, moment, player);
         let founded = self.event(settings, moment, EventKind::Founded { player, world: capital });
+        // what falls due at once for the new seat (a mission offered on joining)
+        self.advance(settings, moment);
         Ok(vec![joined, founded])
     }
 
@@ -694,6 +741,18 @@ mod tests {
 
     fn join(world: &mut World, settings: &Settings, name: &str) -> Result<Vec<Event>, Refusal> {
         world.apply(settings, GameMs(5), &Command::Join { name: name.to_owned() })
+    }
+
+    #[test]
+    fn a_command_names_its_system() {
+        let mission = Command::Mission(crate::missions::Order::Share {
+            player: PlayerId(1),
+            mission: "eis".to_owned(),
+        });
+        assert_eq!(mission.system(), Some(System::Missions));
+        let guild = Command::Guild(crate::guilds::Order::Leave { player: PlayerId(1) });
+        assert_eq!(guild.system(), Some(System::Guilds));
+        assert_eq!(Command::Join { name: "Lea".to_owned() }.system(), None);
     }
 
     #[test]

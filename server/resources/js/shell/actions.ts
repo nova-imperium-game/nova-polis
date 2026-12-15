@@ -16,7 +16,7 @@ export const HANDLERS: Record<string, Handler> = {
     p6wgo: (argument, shell) => shell.open(`world:${argument}`),
     // The window of a notice in the band (the study's `lgo`).
     lgo: (argument, shell) => shell.open(argument),
-    // A detail window, e.g. a law with every consequence (the study's `dtopen`).
+    // A decision or a detail in its own window, e.g. `mis:eis`, `ruf:1` or a law with every consequence (the study's `dtopen`).
     dtopen: (argument, shell) => shell.open(argument),
     // A target of the map in the window `auswahl`: `<art>:<path>`, e.g. `sys:1:39`.
     zeige: (argument, shell) => shell.open('auswahl', argument),
