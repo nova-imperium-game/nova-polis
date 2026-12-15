@@ -16,6 +16,8 @@ export const HANDLERS: Record<string, Handler> = {
     p6wgo: (argument, shell) => shell.open(`world:${argument}`),
     // The window of a notice in the band (the study's `lgo`).
     lgo: (argument, shell) => shell.open(argument),
+    // A decision in its own detail window, e.g. `mis:eis` or `ruf:1` (the study's `dtopen`).
+    dtopen: (argument, shell) => shell.open(argument),
     // A target of the map in the window `auswahl`: `<art>:<path>`, e.g. `sys:1:39`.
     zeige: (argument, shell) => shell.open('auswahl', argument),
     // The sheet of the band as a window of its own (the study's `ldet`).
@@ -45,8 +47,9 @@ export function runAction(target: Element, shell: Shell): boolean {
         handler(argument, shell);
         return true;
     }
-    const frame = element.closest<HTMLElement>('[data-window]');
-    if (!frame?.dataset.window) return false;
-    shell.act(frame.dataset.window, name, argument);
+    // A button outside a window (a row of the band) names its window itself.
+    const windowKey = element.dataset.w ?? element.closest<HTMLElement>('[data-window]')?.dataset.window;
+    if (!windowKey) return false;
+    shell.act(windowKey, name, argument);
     return true;
 }
