@@ -3,7 +3,6 @@ e2e:scenarios.spec.ts: Szenario angreifen: Feindwelt angreifen
 e2e:scenarios.spec.ts: Szenario angriff-abwehren: Feindflotte greift Nox an: Verteidigung bauen
 e2e:scenarios.spec.ts: Szenario belagern: Welt belagern
 e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
-e2e:scenarios.spec.ts: Szenario erbstreit: Erbstreit droht
 e2e:scenarios.spec.ts: Szenario flotte-haltung: Flotte: Haltung und Zielvorrang
 e2e:scenarios.spec.ts: Szenario gegenstand: Gegenstand einer Flotte geben
 e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
