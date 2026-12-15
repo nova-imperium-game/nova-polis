@@ -7,6 +7,7 @@ status: draft
 generated: { by: "agent:claude", at: "2026-12-15T09:19:46Z" }
 sources:
   - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
+  - { id: nova-polis-146, resource: "https://github.com/nova-imperium-game/nova-polis/issues/146" }
 ---
 
 # Decisions of the owner
