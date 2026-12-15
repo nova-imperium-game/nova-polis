@@ -1,0 +1,7 @@
+{
+  "$comment": "The cost check (scripts/cost.ts, okf/architecture/ha.md). The budget is a [V] of Claude (2026-12-15, issue #146): instructions per second of the load run's mix at the limit of the tick on the slowest runner measured (EPYC 7763), less 5 %. Derivation in ha.md.",
+  "load": "tests/load-kpis.json",
+  "requests": 10,
+  "first_port": 8200,
+  "mix_instructions_per_s_max": 8283000000
+}
