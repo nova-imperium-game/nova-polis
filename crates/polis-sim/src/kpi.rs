@@ -420,12 +420,12 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft im Median 25 Tage (Reich 5), je Lauf: 25, 25, 25, 7, 25",
+                "längste Vorherrschaft im Median 20 Tage (Reich 5), je Lauf: 7, 15, 21, 24, 20",
             ),
             (
                 "sim:systems-built",
                 false,
-                "ohne angenommenen Befehl: [MoodPolitics, Energy, Fleets, Missions, Court]",
+                "ohne angenommenen Befehl: [MoodPolitics, Energy, Fleets, Court]",
             ),
             (
                 "sim:uprisings",

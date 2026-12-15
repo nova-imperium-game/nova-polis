@@ -22,8 +22,10 @@ pub enum System {
     Energy,
     /// Fleets, squadrons, commanders, battles (v3-fleets-commanders.md).
     Fleets,
-    /// Missions and talks.
+    /// Missions and talks, inventory (ideas sections 4 and 55).
     Missions,
+    /// Guilds of players: doctrine, rules, fee, calls (sections 68 to 70).
+    Guilds,
     /// The council of advisors and the court (v3-advisors-court.md).
     Court,
     /// Succession and heirs.
@@ -50,6 +52,7 @@ impl System {
         System::Energy,
         System::Fleets,
         System::Missions,
+        System::Guilds,
         System::Court,
         System::Succession,
         System::Ordal,
@@ -68,6 +71,8 @@ impl System {
                 | System::Influence
                 | System::Relations
                 | System::Supply
+                | System::Missions
+                | System::Guilds
                 | System::Succession
                 | System::Ordal
                 | System::Gates
@@ -92,6 +97,8 @@ mod tests {
                 System::Influence,
                 System::Relations,
                 System::Supply,
+                System::Missions,
+                System::Guilds,
                 System::Succession,
                 System::Ordal,
                 System::Gates,

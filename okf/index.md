@@ -17,6 +17,7 @@ okf_version: "0.2"
 * [Scouting, espionage, star charts and traces](/features/intel.md) - probes, reports that age, Abwehr, star charts, the trace map
 * [Jump gates, Ordal and Richtquarz](/features/gates-ordal.md) - inner gates, bridges and exits, wear and upkeep, guilds of navigators, drift and conjunctions; Ordal with mining, unrest, uprising and the Richtquarz trade with the guild
 * [Universe and worlds](/features/universe-worlds.md) - galaxies, systems and worlds with owners, fog of the unknown; goods, store, facilities, workshops and energy per world; ticks in stretches
+* [Missions and guilds](/features/missions-guilds.md) - missions with steps, waits and a free safe choice, the inventory, guilds with doctrine, rules, fee, calls for help
 * [Research, Astronomie, the Dyson swarm and the stages](/features/research-astronomy.md) - the tree with goals, the levels of Astronomie and the fog, monuments, astrophages, stages, eras, star date, the next good step
 * [Houses, succession and the split of a realm](/features/houses-succession.md) - five houses led by the game, envoys, the ruler who dies, will and regency, the danger of a dispute and the split
 * [Influence along corridors](/features/influence.md) - influence flows along corridors, beacons, shares per system, control, say, contested, preview of every decision

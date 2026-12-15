@@ -9,9 +9,11 @@ use serde_json::Value;
 use crate::game::Round;
 
 pub mod gates;
+pub mod guilds;
 pub mod houses;
 pub mod influence;
 pub mod intel;
+pub mod missions;
 pub mod outside;
 pub mod research;
 pub mod trade;
@@ -70,6 +72,16 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: trade::KEYS,
         view: trade::view,
         action: trade::action,
+    },
+    WindowSystem {
+        keys: missions::KEYS,
+        view: missions::view,
+        action: missions::action,
+    },
+    WindowSystem {
+        keys: guilds::KEYS,
+        view: guilds::view,
+        action: guilds::action,
     },
     WindowSystem {
         keys: intel::KEYS,

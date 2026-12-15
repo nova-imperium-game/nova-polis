@@ -3,6 +3,7 @@
 
 pub mod bots;
 pub mod gate_bots;
+pub mod guilds;
 pub mod houses;
 pub mod kpi;
 pub mod round;
