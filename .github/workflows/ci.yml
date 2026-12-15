@@ -433,7 +433,12 @@ jobs:
           POSTGRES_DB: laravel
         ports:
           - 5432:5432
+        # The data lies in memory: the synced writes of the runner's disk
+        # stall now and then for up to 156 ms, and every action commits while
+        # it holds the round; such a stall, not the code, piled the run up to
+        # seconds (2026-12-15, okf/architecture/ha.md).
         options: >-
+          --tmpfs /var/lib/postgresql
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s
           --health-timeout 5s
@@ -464,6 +469,8 @@ jobs:
           cp .env.example .env
           ../target/release/polis-server key:generate -n
           ../target/release/polis-server migrate -n
+      - name: The runner's processor (the load run depends on it)
+        run: lscpu | grep -E '^(Model name|CPU\(s\))'
       - name: Load run (the red list judges the result)
         env:
           POLIS_SOCKET: sockudo
