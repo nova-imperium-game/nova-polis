@@ -32,7 +32,7 @@ the 73 scenarios in `studie-v3/metrik/szenarien.js`, counted by
   4th); the fast list has 2 (the action is the 3rd). Red for a scenario
   above the limit that is not listed under `offen`, for a listed one
   that now holds the limit, for a failed scenario and for a fast
-  scenario above 2. It runs in the CI job „Format and update log“ and
+  scenario above 2. It runs in the CI job „Format, update log and OKF v0.3“ and
   at the end of every full `messen.js` run.
 * **[V]** Proposed fast list (23 scenarios, all at 2 or less today): the
   day start (desktop, phone, new player), the attack on Nox, the band

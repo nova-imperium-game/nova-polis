@@ -3,7 +3,8 @@ name: CI
 # The checks of nova-polis, taken over from nova-imperium on 2026-12-09 so the
 # move of V3 keeps the same safeguards: secrets (gitleaks), dependencies
 # (npm audit), workflows (actionlint, zizmor), CodeQL, the format
-# (Prettier), the update log (scripts/okf-log.ts), the sources of every
+# (Prettier), the update log (scripts/okf-log.ts), OKF v0.3 of okf/
+# (scripts/okf-check.ts), the sources of every
 # [E] and a clarified issue per pull request (scripts/source-check.ts).
 # Since #94 also the game: Rust, ratchets, architecture and mutation tests,
 # the simulation, the frontend and the e2e tests with the red list.
@@ -105,7 +106,7 @@ jobs:
         run: node .github/scripts/codeql-gate.mjs sarif
 
   okf:
-    name: Format and update log
+    name: Format, update log and OKF v0.3
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
@@ -120,6 +121,8 @@ jobs:
       - run: npm run format:check
       - name: Update log entries well-formed
         run: node scripts/okf-log.ts check
+      - name: okf/ follows OKF v0.3 (scripts/okf-check.ts)
+        run: node scripts/okf-check.ts
       - name: Click limit of the study scenarios
         run: node studie-v3/metrik/klickgrenze.js
 
