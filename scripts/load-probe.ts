@@ -25,3 +25,13 @@ setInterval(() => {
     `${JSON.stringify({ t: Date.now(), cpu: used.user + used.system, wall: Math.round(took), sink: sink & 1 })}\n`,
   );
 }, PAUSE_MS);
+// Experiment: the latency of a synced write on the runner's disk.
+import { openSync, writeSync, fdatasyncSync } from 'node:fs';
+const fd = openSync(`${process.env.RUNNER_TEMP ?? '/tmp'}/probe-sync.bin`, 'w');
+const page = Buffer.alloc(8192, 7);
+setInterval(() => {
+  const begun = process.hrtime.bigint();
+  writeSync(fd, page, 0, page.length, 0);
+  fdatasyncSync(fd);
+  process.stdout.write(`${JSON.stringify({ t: Date.now(), sync: Number(process.hrtime.bigint() - begun) / 1000 })}\n`);
+}, 50);

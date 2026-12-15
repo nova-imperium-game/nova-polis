@@ -7,11 +7,12 @@ permissions:
   contents: read
 jobs:
   load:
-    name: Load probe ${{ matrix.n }}
+    name: Load probe ${{ matrix.pg }} ${{ matrix.n }}
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        n: [1, 2, 3, 4, 5, 6]
+        pg: ['disk', 'tmpfs']
     runs-on: ubuntu-latest
     services:
       sockudo:
@@ -30,6 +31,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
+          ${{ matrix.pg == 'tmpfs' && '--tmpfs /var/lib/postgresql' || '' }}
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s
           --health-timeout 5s

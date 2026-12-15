@@ -53,7 +53,7 @@ export interface KpiResult {
 const MS_PER_S = 1000;
 // --- experiment instrumentation (not for main) ---
 const SERIES: [number, number, number][] = [];
-const PROBE: { t: number; cpu: number; wall: number }[] = [];
+const PROBE: { t: number; cpu: number; wall: number; sync?: number }[] = [];
 const STAT: { t: number; v: number[] }[] = [];
 function statNow(): void {
   const line = readFileSync('/proc/stat', 'utf8').split('\n')[0]!;
@@ -61,21 +61,25 @@ function statNow(): void {
 }
 function report(begun: number, warm: number): void {
   const med = (a: number[]): number => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)] ?? NaN; };
-  const base = PROBE.filter((p) => p.t < begun);
+  const base = PROBE.filter((p) => p.t < begun && p.sync === undefined);
+  const sb = PROBE.filter((p) => p.t < begun && p.sync !== undefined).map((p) => p.sync!);
+  console.error(`PROBE sync baseline p50 ${med(sb)} us`);
   const b0 = med(base.slice(3).map((p) => p.cpu));
   console.error(`PROBE baseline cpu/chunk ${b0} us (${base.length} chunks)`);
   for (let w = 0; w < 70; w += 5) {
     const lo = begun + w * 1000, hi = lo + 5000;
     const lat = SERIES.filter(([at]) => at >= lo - begun && at < hi - begun).map(([, t]) => t).sort((x, y) => x - y);
-    const pr = PROBE.filter((p) => p.t >= lo && p.t < hi);
+    const pr = PROBE.filter((p) => p.t >= lo && p.t < hi && p.sync === undefined);
+    const sy = PROBE.filter((p) => p.t >= lo && p.t < hi && p.sync !== undefined).map((p) => p.sync!).sort((x, y) => x - y);
+    let iow = NaN;
     const st = STAT.filter((x) => x.t >= lo && x.t < hi);
     let busy = NaN, steal = NaN;
     if (st.length > 1) {
       const d = st.at(-1)!.v.map((v, i) => v - st[0]!.v[i]!);
       const tot = d.reduce((a, b) => a + b, 0);
-      busy = (100 * (tot - d[3]! - d[4]!)) / tot; steal = (100 * (d[7] ?? 0)) / tot;
+      busy = (100 * (tot - d[3]! - d[4]!)) / tot; iow = (100 * d[4]!) / tot; steal = (100 * (d[7] ?? 0)) / tot;
     }
-    console.error(`WIN ${w}s lat p50 ${Math.round(lat[Math.floor(lat.length / 2)] ?? NaN)} p95 ${Math.round(lat[Math.floor(lat.length * 0.95)] ?? NaN)} n ${lat.length} | probe cpu x${(med(pr.map((p) => p.cpu)) / b0).toFixed(2)} wall/cpu ${(med(pr.map((p) => p.wall / p.cpu))).toFixed(2)} | busy ${busy.toFixed(0)}% steal ${steal.toFixed(1)}%`);
+    console.error(`WIN ${w}s lat p50 ${Math.round(lat[Math.floor(lat.length / 2)] ?? NaN)} p95 ${Math.round(lat[Math.floor(lat.length * 0.95)] ?? NaN)} n ${lat.length} | probe cpu x${(med(pr.map((p) => p.cpu)) / b0).toFixed(2)} wall/cpu ${(med(pr.map((p) => p.wall / p.cpu))).toFixed(2)} | busy ${busy.toFixed(0)}% iowait ${iow.toFixed(0)}% steal ${steal.toFixed(1)}% | sync p50 ${Math.round(sy[Math.floor(sy.length / 2)] ?? NaN)} p95 ${Math.round(sy[Math.floor(sy.length * 0.95)] ?? NaN)} us`);
   }
 }
 
