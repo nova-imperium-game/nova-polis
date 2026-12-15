@@ -17,6 +17,7 @@ license: LicenseRef-UNLICENSED
 * [Every number in the admin panel](/architecture/config.md) - the registry of all numbers, live changes from now on, audit with before and after, no magic numbers
 * [Round end, Runden-Rewind and game time](/architecture/round-and-clock.md) - what is taken over from nova-imperium
 * [The first vertical slice](/architecture/first-slice.md) - game clock, home world with ore per tick, building a mine, numbers live, the log, Postgres and the websocket push
+* [Trade, convoys, pirates and supply](/features/trade-convoys-pirates.md) - Börse, routes with tolls and price memory, flights, pirate areas, escort, detour, insurance, automatic supply, consumers
 * [Scouting, espionage, star charts and traces](/features/intel.md) - probes, reports that age, Abwehr, star charts, the trace map
 * [Jump gates, Ordal and Richtquarz](/features/gates-ordal.md) - inner gates, bridges and exits, wear and upkeep, guilds of navigators, drift and conjunctions; Ordal with mining, unrest, uprising and the Richtquarz trade with the guild
 * [Universe and worlds](/features/universe-worlds.md) - galaxies, systems and worlds with owners, fog of the unknown; goods, store, facilities, workshops and energy per world; ticks in stretches

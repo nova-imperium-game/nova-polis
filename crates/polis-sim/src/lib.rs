@@ -7,3 +7,4 @@ pub mod guilds;
 pub mod houses;
 pub mod kpi;
 pub mod round;
+pub mod trade_bot;
