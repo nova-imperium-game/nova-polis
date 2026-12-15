@@ -6,6 +6,7 @@
 pub mod catalog;
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use polis_config::{GameMs, Param, Settings};
 
@@ -231,6 +232,13 @@ pub fn next_due(world: &World, settings: &Settings) -> Option<GameMs> {
     offers.chain(open).min()
 }
 
+/// The journal of `player`, created when missing and unshared before a
+/// change: a journal is shared between copies of the world until one of them
+/// changes it, so copying the world stays cheap (load run).
+fn journal_mut(world: &mut World, player: PlayerId) -> &mut Journal {
+    Arc::make_mut(world.journals.entry(player).or_default())
+}
+
 /// Whether `player` has no mission open and none falls due to be offered by
 /// `until`: then nothing of the missions needs the world advanced to show.
 #[must_use]
@@ -286,6 +294,7 @@ pub fn settle(world: &mut World, settings: &Settings, moment: GameMs) {
                 if let Some(entry) = world
                     .journals
                     .get_mut(&seat)
+                    .map(Arc::make_mut)
                     .and_then(|journal| journal.open.get_mut(&code))
                 {
                     entry.step = waiting.step;
@@ -303,7 +312,7 @@ pub fn settle(world: &mut World, settings: &Settings, moment: GameMs) {
 }
 
 fn offer(world: &mut World, player: PlayerId, mission: &Mission, moment: GameMs) {
-    let journal = world.journals.entry(player).or_default();
+    let journal = journal_mut(world, player);
     if journal.open.contains_key(mission.code) || journal.done.contains_key(mission.code) {
         return;
     }
@@ -336,7 +345,7 @@ pub fn current_step(world: &World, player: PlayerId, code: &str) -> Option<&'sta
 }
 
 fn close(world: &mut World, moment: GameMs, player: PlayerId, code: &str, outcome: &str) {
-    let Some(journal) = world.journals.get_mut(&player) else {
+    let Some(journal) = world.journals.get_mut(&player).map(Arc::make_mut) else {
         return;
     };
     if let Some(open) = journal.open.remove(code) {
@@ -370,14 +379,9 @@ fn take(
                 take_adamant(world, player, settings.value(*param, moment));
             }
             Effect::Flag(flag) => {
-                world
-                    .journals
-                    .entry(player)
-                    .or_default()
-                    .flags
-                    .insert((*flag).to_owned());
+                journal_mut(world, player).flags.insert((*flag).to_owned());
             }
-            Effect::Item(item) => world.journals.entry(player).or_default().items.push((*item).to_owned()),
+            Effect::Item(item) => journal_mut(world, player).items.push((*item).to_owned()),
             Effect::Standing(param) => {
                 crate::guilds::raise_standing(world, settings, moment, player, settings.value(*param, moment));
             }
@@ -386,7 +390,7 @@ fn take(
                     offer(world, player, woken, moment);
                 }
             }
-            Effect::Mark(head, text, harmful) => world.journals.entry(player).or_default().marks.insert(
+            Effect::Mark(head, text, harmful) => journal_mut(world, player).marks.insert(
                 0,
                 Mark {
                     title: (*head).to_owned(),
@@ -405,6 +409,7 @@ fn take(
     if let Some(open) = world
         .journals
         .get_mut(&player)
+        .map(Arc::make_mut)
         .and_then(|journal| journal.open.get_mut(code))
     {
         open.history.push(choice.label.to_owned());
@@ -484,6 +489,7 @@ pub fn apply(world: &mut World, settings: &Settings, moment: GameMs, order: &Ord
             let open = world
                 .journals
                 .get_mut(player)
+                .map(Arc::make_mut)
                 .and_then(|journal| journal.open.get_mut(code))
                 .ok_or(Refusal::NotAllowed("Diese Mission ist nicht offen"))?;
             open.shared = !open.shared;
@@ -683,7 +689,7 @@ mod tests {
             !nothing_open(&world, &settings, PlayerId(1), GameMs(offer)),
             "eis is open"
         );
-        let journal = world.journals.get_mut(&PlayerId(1)).unwrap();
+        let journal = world.journals.get_mut(&PlayerId(1)).map(Arc::make_mut).unwrap();
         let open = journal.open.remove("eis").unwrap();
         journal.done.insert(
             "eis".to_owned(),

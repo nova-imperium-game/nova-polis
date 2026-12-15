@@ -24,16 +24,18 @@ pub async fn seed(_scenario: &str, seed: &Seed) -> laravel::Result<()> {
     seed.edit(move |world| {
         furnish(world, player, &specs);
         if let Some(first) = MISSIONS.first() {
-            world.journals.entry(player).or_default().open.insert(
-                first.code.to_owned(),
-                Open {
-                    step: first.start.to_owned(),
-                    since: start,
-                    history: Vec::new(),
-                    waiting: None,
-                    shared: false,
-                },
-            );
+            std::sync::Arc::make_mut(world.journals.entry(player).or_default())
+                .open
+                .insert(
+                    first.code.to_owned(),
+                    Open {
+                        step: first.start.to_owned(),
+                        since: start,
+                        history: Vec::new(),
+                        waiting: None,
+                        shared: false,
+                    },
+                );
         }
     })
     .await
