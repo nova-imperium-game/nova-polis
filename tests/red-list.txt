@@ -2,21 +2,12 @@
 e2e:scenarios.spec.ts: Szenario angreifen: Feindwelt angreifen
 e2e:scenarios.spec.ts: Szenario angriff-abwehren: Feindflotte greift Nox an: Verteidigung bauen
 e2e:scenarios.spec.ts: Szenario belagern: Welt belagern
-e2e:scenarios.spec.ts: Szenario boerse: An der Börse tauschen
 e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
 e2e:scenarios.spec.ts: Szenario erbstreit: Erbstreit droht
 e2e:scenarios.spec.ts: Szenario flotte-haltung: Flotte: Haltung und Zielvorrang
 e2e:scenarios.spec.ts: Szenario gegenstand: Gegenstand einer Flotte geben
-e2e:scenarios.spec.ts: Szenario kartenfilter: Karte auf Handel umstellen
-e2e:scenarios.spec.ts: Szenario konvoi: Eigenen Flug prüfen oder zurückrufen
 e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
-e2e:scenarios.spec.ts: Szenario nachschub-automatisch: Mindestbestand für den Nachschub festlegen
-e2e:scenarios.spec.ts: Szenario nachschub: Raubgeschwader ohne Nachschub
-e2e:scenarios.spec.ts: Szenario piraten: Piraten plündern Konvois
-e2e:scenarios.spec.ts: Szenario piratengebiet: Piratengebiet auf der Karte entscheiden
 e2e:scenarios.spec.ts: Szenario ring-ausbauen: Verteidigungsring von Nox ausbauen
-e2e:scenarios.spec.ts: Szenario route-gepluendert: Aschenweg wird geplündert
-e2e:scenarios.spec.ts: Szenario route-neu: Neue Handelsroute ziehen
 e2e:scenarios.spec.ts: Szenario schieber-abloesen: Schieber: als Fenster ablösen und weiterarbeiten
 e2e:scenarios.spec.ts: Szenario schieber-handy: Schieber am Handy: was braucht mich
 e2e:scenarios.spec.ts: Szenario schieber-liste: Schieber: alles sehen, was mich braucht

@@ -38,6 +38,9 @@ zero_rounds_max = 100
 title = "Richtquarz: niemand hält über 40 % länger als 3 Spieltage"
 share_max = 400
 days_max = 3
+# The median over 5 runs without a common round: one run swung between 1 and
+# 7 days with the seed alone (O61, 2026-12-13).
+seeds = 5
 
 [kpi.no-dead-strategy]
 title = "Keine tote Strategie: jede gewinnt mindestens 5 % der Runden"

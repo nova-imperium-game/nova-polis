@@ -211,9 +211,12 @@ mod tests {
         assert_eq!(
             built,
             [
+                System::Trade,
+                System::Pirates,
                 System::Influence,
                 System::Relations,
                 System::MoodPolitics,
+                System::Supply,
                 System::Missions,
                 System::Guilds,
                 System::Court,

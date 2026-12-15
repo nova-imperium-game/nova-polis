@@ -66,9 +66,12 @@ impl System {
     pub fn built(self) -> bool {
         matches!(
             self,
-            System::Influence
+            System::Trade
+                | System::Pirates
+                | System::Influence
                 | System::Relations
                 | System::MoodPolitics
+                | System::Supply
                 | System::Missions
                 | System::Guilds
                 | System::Court
@@ -91,9 +94,12 @@ mod tests {
         assert_eq!(
             built,
             [
+                System::Trade,
+                System::Pirates,
                 System::Influence,
                 System::Relations,
                 System::MoodPolitics,
+                System::Supply,
                 System::Missions,
                 System::Guilds,
                 System::Court,

@@ -28,6 +28,20 @@ pub enum Sheet {
     Universe,
 }
 
+/// An action right in the row of a notice: a button with `data-n`/`data-a`
+/// that runs as if it sat in the window `window`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct NoticeAction {
+    /// The label.
+    pub label: String,
+    /// `data-n`.
+    pub name: String,
+    /// `data-a`.
+    pub argument: String,
+    /// The window whose system runs it.
+    pub window: String,
+}
+
 /// One notice of a system. Build it with `..Notice::default()`, so that a
 /// later field does not break the systems.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
@@ -57,6 +71,10 @@ pub struct Notice {
     pub details: Vec<String>,
     /// The label of the button that opens `window`; „Öffnen“ when `None`.
     pub button: Option<String>,
+    /// Buttons shown with the unfolded details; each runs as if it sat in
+    /// its window.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub actions: Vec<NoticeAction>,
 }
 
 /// The notices of one system for a player at the round's game time.
@@ -66,6 +84,7 @@ pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 pub const SOURCES: &[SourceFn] = &[
     crate::game::windows::universe::notices,
     crate::game::windows::politics::notices,
+    crate::game::windows::trade::notices,
     crate::game::windows::missions::notices,
     crate::game::windows::guilds::notices,
     crate::game::windows::intel::notices,
@@ -151,6 +170,12 @@ pub fn largest_unit(millis: i64) -> String {
     } else {
         format!("{} Min", span.get_minutes())
     }
+}
+
+/// A span of game time in its largest unit: „1 h“.
+#[must_use]
+pub fn span_label(millis: i64) -> String {
+    largest_unit(millis)
 }
 
 /// „noch 13 Min“.

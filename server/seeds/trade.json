@@ -1,0 +1,12 @@
+{
+    "eisenfall": { "adamant": 40000, "promethium": 20000, "tools": 6000 },
+    "nox": { "promethium": 2000, "tools": 300 },
+    "kestrel": { "tools": 8000, "cells": 9000 },
+    "offer": ["tools", 1000, "adamant", 2400],
+    "aschenweg": [4000, 700],
+    "werkzeugzug": [2000, 500],
+    "hours": [5, 2],
+    "flight": 12000,
+    "raider": [2, 7200],
+    "radius": 250
+}

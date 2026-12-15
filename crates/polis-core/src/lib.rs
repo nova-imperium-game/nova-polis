@@ -21,6 +21,7 @@ pub mod research;
 pub mod rewind;
 pub mod rng;
 pub mod system;
+pub mod trade;
 pub mod universe;
 pub mod world;
 

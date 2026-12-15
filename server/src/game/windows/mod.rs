@@ -17,6 +17,8 @@ pub mod missions;
 pub mod outside;
 pub mod politics;
 pub mod research;
+pub mod trade;
+pub mod trade_map;
 pub mod universe;
 
 /// Who looks: the round as it stands and the seat of the player.
@@ -71,6 +73,11 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: politics::KEYS,
         view: politics::view,
         action: politics::action,
+    },
+    WindowSystem {
+        keys: trade::KEYS,
+        view: trade::view,
+        action: trade::action,
     },
     WindowSystem {
         keys: missions::KEYS,

@@ -8,3 +8,4 @@ pub mod houses;
 pub mod kpi;
 pub mod politics;
 pub mod round;
+pub mod trade_bot;
