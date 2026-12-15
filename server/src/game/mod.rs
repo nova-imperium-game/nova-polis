@@ -536,6 +536,8 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Mission(happened) => ("Mission", windows::missions::describe(round, happened)),
+        EventKind::Guild(happened) => ("Gilde", windows::guilds::describe(round, happened)),
         EventKind::Intel(intel) => crate::game::intel::describe(round, intel),
         EventKind::Research(happened) => crate::game::windows::research::describe(round, happened),
         EventKind::Gates(happening) => windows::gates::describe_gates(round, happening),
@@ -564,6 +566,8 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
+        EventKind::Mission(happened) => round.name_of(windows::missions::actor(happened)),
+        EventKind::Guild(happened) => round.name_of(windows::guilds::actor(happened)),
         EventKind::Intel(intel) => round.name_of(crate::game::intel::actor(intel)),
         EventKind::Research(happened) => round.name_of(happened.player()),
         EventKind::Gates(happening) => round.name_of(windows::gates::actor(happening)),
