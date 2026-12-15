@@ -65,6 +65,13 @@ status: draft
   a node missed. The first version rebuilt from the snapshot on every miss:
   that gave p95 431 ms in one CI run and 8 ms in another, so the catch-up
   is part of the design, not an option.
+* The cache holds each world behind an `Arc`: the lock is held only to
+  take a handle, never to copy a world (a copy of 2,000 home worlds costs
+  milliseconds and serialised every request of a node). The game page
+  computes the world of its moment once (`Round::pinned`) and every view and
+  notice shares it (`Round::world_now` returns `Arc<World>`); before, each
+  of the six notice sources copied and advanced the world again. Measured
+  with 2 cores (2026-12-14, B4 #119): read p95 23 s before, 1.0 s after.
 
 # The load run **[V]**
 
@@ -112,8 +119,9 @@ status: draft
   540 to 1,437 ms on another and 43 ms on an EPYC 9V45. The cost check
   `server/tests/costs.rs` counts the copies of the whole world per request
   instead (20 players, warm): game page 7 before #132, 9 after it, 7 with
-  #148, 8 with #127 (the trade window reads the world once more, like every
-  window; the ratchet starts at 8); an action 2. The count is the same on every runner, so a rise is
+  #148, 8 with #127 (the trade window read the world once more, like every
+  window), 2 with #119 (`Round::pinned`: one copy out of memory, one world of
+  now shared by all windows); an action 2. The count is the same on every runner, so a rise is
   red at once (`ratchets/world-copies.txt`,
   [Code checks](/ops/code-checks.md)).
 * The cost check **[V]** (`scripts/cost.ts`, budget in

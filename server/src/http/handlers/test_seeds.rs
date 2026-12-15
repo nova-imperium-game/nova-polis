@@ -65,7 +65,7 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
         return Err(laravel::abort(StatusCode::NOT_FOUND));
     }
     if let Some(id) = form.situation.strip_prefix(SCENARIO) {
-        return scenario(id, &form.numbers).await;
+        return Box::pin(scenario(id, &form.numbers)).await;
     }
     let kind = Kind::named(&form.situation).ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))?;
     let round = game::start_round().await?;
