@@ -53,6 +53,9 @@ pub enum KpiError {
 
 const PER_MILLE: i64 = 1000;
 const PER_MILLE_COUNT: usize = 1000;
+/// A median sits after half of the sorted values (the upper middle of an
+/// even count).
+const HALVES: usize = 1 + 1;
 
 impl KpiSpec {
     fn limit(&self, name: &str) -> Result<i64, KpiError> {
@@ -102,7 +105,7 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "no-dead-strategy" => no_dead_strategy(spec, logs),
         "uprisings" => uprisings(spec, logs),
         "intel-intercepts" => intel_intercepts(spec, logs),
-        "richtquarz-concentration" => richtquarz_concentration(spec, logs),
+        "richtquarz-concentration" => richtquarz_concentration(spec, &runs_of(spec, plan, logs)?),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
     }
 }
@@ -124,11 +127,24 @@ fn uprisings(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiErr
     ))
 }
 
+/// Plays the further runs a KPI asks for with its limit `seeds`: run `k`
+/// starts at `seed + k × rounds`, so no two runs share a round. The first run
+/// is `logs`.
+fn runs_of(spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Result<Vec<Vec<RoundLog>>, KpiError> {
+    let seeds = u64::try_from(spec.limit("seeds")?.max(1)).unwrap_or(1);
+    let mut runs = vec![logs.to_vec()];
+    for further in 1..seeds {
+        runs.push(play_all(&RunSpec {
+            seed: plan.seed + further * u64::from(plan.rounds),
+            ..*plan
+        }));
+    }
+    Ok(runs)
+}
+
 /// The longest run of days on which one holder had more than `share_max` of
-/// all Richtquarz, over every round.
-fn richtquarz_concentration(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
-    let share_max = spec.limit("share_max")?;
-    let days_max = spec.limit("days_max")?;
+/// all Richtquarz, over every round of one run; `None` without Richtquarz.
+fn longest_reign(share_max: i64, logs: &[RoundLog]) -> Option<(i64, String)> {
     let mut longest: (i64, String) = (0, String::new());
     let mut measured = false;
     for round in logs {
@@ -147,12 +163,30 @@ fn richtquarz_concentration(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, 
             }
         }
     }
-    if !measured {
+    measured.then_some(longest)
+}
+
+/// The median over the runs of the longest reign above `share_max`. One run
+/// alone swung between 1 and 7 days with the seed (O61, 2026-12-13): its
+/// longest reign is one extreme round out of a hundred.
+fn richtquarz_concentration(spec: &KpiSpec, runs: &[Vec<RoundLog>]) -> Result<(bool, String), KpiError> {
+    let share_max = spec.limit("share_max")?;
+    let days_max = spec.limit("days_max")?;
+    let reigns: Vec<(i64, String)> = runs.iter().filter_map(|logs| longest_reign(share_max, logs)).collect();
+    let mut sorted = reigns.clone();
+    sorted.sort_by_key(|reign| reign.0);
+    let Some(median) = sorted.get(sorted.len() / HALVES) else {
         return Err(KpiError::NotMeasurable("in keiner Runde gab es Richtquarz"));
-    }
+    };
+    let each: Vec<String> = reigns.iter().map(|reign| reign.0.to_string()).collect();
     Ok((
-        longest.0 <= days_max,
-        format!("längste Vorherrschaft {} Tage ({})", longest.0, longest.1),
+        median.0 <= days_max,
+        format!(
+            "längste Vorherrschaft im Median {} Tage ({}), je Lauf: {}",
+            median.0,
+            median.1,
+            each.join(", ")
+        ),
     ))
 }
 
@@ -341,7 +375,8 @@ mod tests {
         assert!(result(&results, "sim:determinism").passed);
         let built = result(&results, "sim:systems-built");
         assert!(!built.passed);
-        assert!(built.detail.contains("Trade"));
+        assert!(built.detail.contains("Fleets"));
+        assert!(!built.detail.contains("Trade"));
         let runaway = result(&results, "sim:no-runaway");
         assert!(!runaway.passed);
         assert_eq!(runaway.detail, "nicht messbar: die Regeln kennen noch keine Punkte");
@@ -385,12 +420,12 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft 25 Tage (Reich 5)",
+                "längste Vorherrschaft im Median 20 Tage (Reich 5), je Lauf: 7, 15, 21, 24, 20",
             ),
             (
                 "sim:systems-built",
                 false,
-                "ohne angenommenen Befehl: [Trade, Pirates, MoodPolitics, Supply, Energy, Fleets, Missions, Court]",
+                "ohne angenommenen Befehl: [MoodPolitics, Energy, Fleets, Court]",
             ),
             (
                 "sim:uprisings",
@@ -517,34 +552,108 @@ mod tests {
             &[("A", 900)],
             &[("A", 900)],
         ]);
+        let once = |round: RoundLog| vec![vec![round]];
         assert_eq!(
-            richtquarz_concentration(&limits, std::slice::from_ref(&round)),
-            Ok((false, "längste Vorherrschaft 3 Tage (B)".to_owned()))
+            richtquarz_concentration(&limits, &once(round.clone())),
+            Ok((
+                false,
+                "längste Vorherrschaft im Median 3 Tage (B), je Lauf: 3".to_owned()
+            ))
         );
         let tie = quartz_round(&[&[("A", 500)], &[("A", 500)], &[("B", 500)], &[("B", 500)]]);
         assert_eq!(
-            richtquarz_concentration(&limits, &[tie]),
-            Ok((true, "längste Vorherrschaft 2 Tage (A)".to_owned())),
+            richtquarz_concentration(&limits, &once(tie)),
+            Ok((
+                true,
+                "längste Vorherrschaft im Median 2 Tage (A), je Lauf: 2".to_owned()
+            )),
             "the first of equal runs is named"
         );
         let level = quartz_round(&[&[("A", 400)], &[("A", 400)], &[("A", 400)], &[("A", 401)]]);
         assert_eq!(
-            richtquarz_concentration(&limits, &[level]),
-            Ok((true, "längste Vorherrschaft 1 Tage (A)".to_owned())),
+            richtquarz_concentration(&limits, &once(level)),
+            Ok((
+                true,
+                "längste Vorherrschaft im Median 1 Tage (A), je Lauf: 1".to_owned()
+            )),
             "exactly the share is not above it"
         );
         let short = quartz_round(&[&[("A", 900)], &[("A", 900)], &[("B", 900)]]);
         assert_eq!(
-            richtquarz_concentration(&limits, &[short]),
-            Ok((true, "längste Vorherrschaft 2 Tage (A)".to_owned()))
+            richtquarz_concentration(&limits, &once(short)),
+            Ok((
+                true,
+                "längste Vorherrschaft im Median 2 Tage (A), je Lauf: 2".to_owned()
+            ))
         );
         assert_eq!(
-            richtquarz_concentration(&limits, &[quartz_round(&[&[]])]),
+            richtquarz_concentration(&limits, &once(quartz_round(&[&[]]))),
             Err(KpiError::NotMeasurable("in keiner Runde gab es Richtquarz"))
         );
         assert_eq!(
-            richtquarz_concentration(&spec(&[("share_max", 400)]), &[round]),
+            richtquarz_concentration(&spec(&[("share_max", 400)]), &once(round)),
             Err(KpiError::MissingLimit("days_max".to_owned()))
+        );
+    }
+
+    #[test]
+    fn richtquarz_concentration_takes_the_median_of_the_runs() {
+        let limits = spec(&[("share_max", 400), ("days_max", 2)]);
+        let reign = |holder: &str, days: usize| {
+            let day: &[(&str, i64)] = &[(holder, 900)];
+            vec![quartz_round(&vec![day; days])]
+        };
+        let runs = vec![
+            reign("A", 7),
+            reign("B", 1),
+            reign("C", 2),
+            reign("D", 3),
+            reign("E", 2),
+        ];
+        assert_eq!(
+            richtquarz_concentration(&limits, &runs),
+            Ok((
+                true,
+                "längste Vorherrschaft im Median 2 Tage (E), je Lauf: 7, 1, 2, 3, 2".to_owned()
+            ))
+        );
+        let worse = vec![reign("A", 7), reign("B", 3), reign("C", 3), reign("D", 1)];
+        assert_eq!(
+            richtquarz_concentration(&limits, &worse),
+            Ok((
+                false,
+                "längste Vorherrschaft im Median 3 Tage (C), je Lauf: 7, 3, 3, 1".to_owned()
+            )),
+            "an even count takes the upper middle"
+        );
+        let quiet = vec![vec![quartz_round(&[&[]])], reign("A", 1)];
+        assert_eq!(
+            richtquarz_concentration(&limits, &quiet),
+            Ok((
+                true,
+                "längste Vorherrschaft im Median 1 Tage (A), je Lauf: 1".to_owned()
+            )),
+            "a run without Richtquarz does not count"
+        );
+    }
+
+    #[test]
+    fn further_runs_share_no_round() {
+        let plan = RunSpec {
+            rounds: 2,
+            players: 5,
+            steps_per_day: 1,
+            seed: 7,
+        };
+        let first = play_all(&plan);
+        let runs = runs_of(&spec(&[("seeds", 2)]), &plan, &first).unwrap();
+        assert_eq!(runs.len(), 2);
+        assert_eq!(runs[0], first);
+        assert_eq!(runs[1], play_all(&RunSpec { seed: 9, ..plan }));
+        assert_eq!(runs_of(&spec(&[("seeds", 0)]), &plan, &first).unwrap().len(), 1);
+        assert_eq!(
+            runs_of(&spec(&[]), &plan, &first),
+            Err(KpiError::MissingLimit("seeds".to_owned()))
         );
     }
 

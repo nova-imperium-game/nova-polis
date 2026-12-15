@@ -60,6 +60,14 @@ test('a ratchet is tight and only the owner raises it', () => {
     compare('m', now, readCounts('a.rs 2'), readCounts(''), ['owner-review']),
     [],
   );
+  assert.deepEqual(
+    compare('m', now, readCounts('a.rs 3'), null, [], true),
+    [],
+    'a partial run (merge queue) may show fewer than listed',
+  );
+  assert.deepEqual(compare('m', now, readCounts('a.rs'), null, [], true), [
+    'm: a.rs hat 2, erlaubt sind 1',
+  ]);
 });
 
 test('missed mutants are counted per file', () => {
