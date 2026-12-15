@@ -228,11 +228,7 @@ jobs:
         shard: [0, 1, 2, 3, 4, 5, 6, 7]
     env:
       CARGO_TERM_COLOR: always
-      # Each mutant changes one file and is built again: incremental builds
-      # and no debug info take the build from 8.6 s to 2.4 s per mutant with
-      # the same outcome (okf/ops/code-checks.md).
-      CARGO_INCREMENTAL: 1
-      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_INCREMENTAL: 0
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -263,7 +259,11 @@ jobs:
         if: steps.earlier.outputs.cache-hit != 'true'
         env:
           SHARD: ${{ matrix.shard }}
-        run: cargo mutants --timeout 60 -j 2 --shard "$SHARD/8" -p polis-config -p polis-core -p polis-sim || true
+        # Each mutant changes one file and is built again: incremental builds
+        # and no debug info take the build from 8.6 s to 2.4 s per mutant with
+        # the same outcome (okf/ops/code-checks.md). Set here, as rust-cache
+        # sets CARGO_INCREMENTAL=0 for the later steps of the job.
+        run: CARGO_INCREMENTAL=1 CARGO_PROFILE_DEV_DEBUG=0 cargo mutants --timeout 60 -j 2 --shard "$SHARD/8" -p polis-config -p polis-core -p polis-sim || true
       # Every mutant of the shard has an outcome; a run cut off midway (a
       # crash, a full disk) must neither pass nor be kept.
       - name: The shard wrote its whole outcome
