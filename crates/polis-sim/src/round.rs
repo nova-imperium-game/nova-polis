@@ -205,8 +205,13 @@ mod tests {
         assert_eq!(
             built,
             [
+                System::Trade,
+                System::Pirates,
                 System::Influence,
                 System::Relations,
+                System::Supply,
+                System::Missions,
+                System::Guilds,
                 System::Succession,
                 System::Ordal,
                 System::Gates,
@@ -214,6 +219,12 @@ mod tests {
                 System::Intel
             ]
         );
+        let guild_events = log
+            .events
+            .iter()
+            .filter(|event| matches!(event.kind, polis_core::EventKind::Guild(_)))
+            .count();
+        assert_eq!(u64::try_from(guild_events).unwrap(), log.accepted[&System::Guilds]);
         assert_eq!(log.daily_quartz.len(), 30);
         assert!(log.daily_quartz.iter().any(|shares| !shares.is_empty()));
     }

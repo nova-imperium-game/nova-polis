@@ -9,15 +9,18 @@ pub mod chart;
 pub mod clock;
 pub mod economy;
 pub mod gates;
+pub mod guilds;
 pub mod houses;
 pub mod influence;
 pub mod intel;
+pub mod missions;
 pub mod ordal;
 pub mod outside;
 pub mod research;
 pub mod rewind;
 pub mod rng;
 pub mod system;
+pub mod trade;
 pub mod universe;
 pub mod world;
 

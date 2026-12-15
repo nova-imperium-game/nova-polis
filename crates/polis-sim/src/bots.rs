@@ -39,7 +39,13 @@ impl Strategy {
     pub fn systems(self) -> &'static [System] {
         match self {
             Strategy::Builder => &[System::Research, System::Energy, System::Supply, System::MoodPolitics],
-            Strategy::Trader => &[System::Trade, System::Gates, System::Pirates, System::Supply],
+            Strategy::Trader => &[
+                System::Trade,
+                System::Gates,
+                System::Pirates,
+                System::Supply,
+                System::Guilds,
+            ],
             Strategy::Warlord => &[
                 System::Fleets,
                 System::Pirates,
@@ -52,6 +58,7 @@ impl Strategy {
                 System::Relations,
                 System::Court,
                 System::Succession,
+                System::Guilds,
                 System::Intel,
             ],
             Strategy::Miner => &[System::Ordal, System::Gates, System::Trade, System::Fleets],
@@ -74,22 +81,25 @@ impl Strategy {
         if system == System::Research {
             return research(player, world, settings, moment);
         }
-        if system == System::Intel {
-            return intel::decide(world, player, moment, random).unwrap_or_else(|| {
-                Command::Act(Act {
-                    system,
-                    verb: "act".to_owned(),
-                })
-            });
-        }
-        crate::houses::decide(system, world, settings, moment, player, random)
-            .or_else(|| crate::gate_bots::decide(system, world, settings, moment, player, random))
-            .unwrap_or_else(|| {
-                Command::Act(Act {
-                    system,
-                    verb: "act".to_owned(),
-                })
+        let found = match system {
+            System::Missions => crate::guilds::mission(world, settings, moment, player, random),
+            System::Guilds => crate::guilds::guild(world, moment, player, random),
+            System::Intel => intel::decide(world, player, moment, random),
+            // A miner keeps its Adamant for Ordal: trading it away let the
+            // first holder outmine every rival (sim:richtquarz-concentration,
+            // O61).
+            _ => (self != Strategy::Miner)
+                .then(|| crate::trade_bot::decide(world, settings, moment, player, system, random))
+                .flatten()
+                .or_else(|| crate::houses::decide(system, world, settings, moment, player, random))
+                .or_else(|| crate::gate_bots::decide(system, world, settings, moment, player, random)),
+        };
+        found.unwrap_or_else(|| {
+            Command::Act(Act {
+                system,
+                verb: "act".to_owned(),
             })
+        })
     }
 }
 
@@ -138,6 +148,30 @@ mod tests {
                 "{system:?} has no bot"
             );
         }
+    }
+
+    #[test]
+    fn a_miner_keeps_its_adamant_and_does_not_trade() {
+        let settings = Settings::defaults();
+        let mut world = World::default();
+        for name in ["Eins", "Zwei", "Drei"] {
+            world
+                .apply(&settings, GameMs(0), &Command::Join { name: name.to_owned() })
+                .unwrap();
+        }
+        for seed in 0..32 {
+            let mut random = Rng::new(seed);
+            let command = Strategy::Miner.decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
+            assert!(!matches!(command, Command::Trade(_)), "{command:?}");
+        }
+        let traded = (0..32).any(|seed| {
+            let mut random = Rng::new(seed);
+            matches!(
+                Strategy::Trader.decide(&world, &settings, GameMs(0), PlayerId(1), &mut random),
+                Command::Trade(_)
+            )
+        });
+        assert!(traded);
     }
 
     #[test]
