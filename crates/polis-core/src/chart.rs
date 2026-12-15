@@ -75,6 +75,7 @@ pub type MarkFn = fn(&World, &Settings, GameMs, Option<PlayerId>) -> Vec<ChartOb
 
 /// Every system that adds targets to the map: one line each.
 pub const MARKS: &[MarkFn] = &[
+    crate::trade::marks::marks,
     crate::outside::marks,
     crate::gates::marks::gate_marks,
     crate::gates::marks::ordal_mark,

@@ -871,7 +871,7 @@ mod tests {
         assert_eq!(Group::from_code("freunde"), Some(Group::Friends));
         assert_eq!(Group::from_code("gilde"), Some(Group::Guild));
         assert_eq!(Group::from_code("niemand"), None);
-        assert!(!System::Trade.built());
+        assert!(!System::Energy.built());
     }
 
     use crate::system::System;

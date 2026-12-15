@@ -151,7 +151,7 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
         return Ok(());
     }
     if scenario == "bodenkrieg-angriff" {
-        return attacked(seed, &data).await;
+        return Box::pin(attacked(seed, &data)).await;
     }
     let target = round.world.landing_targets(player).first().copied();
     let Some(target) = target else { return Ok(()) };
@@ -163,7 +163,7 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
     })
     .await?;
     let _ = seed.play(design(player, &data.design)).await?;
-    army(seed, player, capital, data.regiments).await?;
+    Box::pin(army(seed, player, capital, data.regiments)).await?;
     if scenario == "bodenkrieg-landung" {
         return Ok(());
     }
@@ -225,7 +225,7 @@ async fn attacked(seed: &Seed, data: &GroundSpec) -> laravel::Result<()> {
     seed.edit(move |world| world.universe.reveal(other, defended.system_ref()))
         .await?;
     let _ = seed.play(design(other, &data.design)).await?;
-    army(seed, other, home, data.regiments).await?;
+    Box::pin(army(seed, other, home, data.regiments)).await?;
     let round = game::load(seed.round).await?;
     if let Some(id) = first_army(&round.world, other) {
         let _ = seed
