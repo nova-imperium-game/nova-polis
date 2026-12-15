@@ -1,0 +1,68 @@
+# TEMPORARY experiment (thread Merge-Queue): ten load runs with the runner probe. Not for main.
+name: Load probe experiment
+on:
+  push:
+    branches: [claude/load-probe-exp]
+permissions:
+  contents: read
+jobs:
+  load:
+    name: Load probe ${{ matrix.n }}
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    runs-on: ubuntu-latest
+    services:
+      sockudo:
+        image: sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
+        env:
+          SOCKUDO_DEFAULT_APP_ID: polis-e2e
+          SOCKUDO_DEFAULT_APP_KEY: polis-e2e-key
+          SOCKUDO_DEFAULT_APP_SECRET: polis-e2e-pairing
+        ports:
+          - 6001:6001
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: laravel
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Toolchain of rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Frontend build
+        working-directory: server
+        run: npm ci && npm run build
+      - name: Release build, key and migrations
+        working-directory: server
+        run: |
+          cargo build --release -p polis-server
+          cp .env.example .env
+          ../target/release/polis-server key:generate -n
+          ../target/release/polis-server migrate -n
+      - name: Runner
+        run: lscpu | grep -E 'Model name|^CPU\(s\)|Thread'; nproc; free -g | head -2
+      - name: Load run (the red list judges the result)
+        env:
+          POLIS_SOCKET: sockudo
+        run: node scripts/load.ts target/release/polis-server tests/load-kpis.json reports/load.json
