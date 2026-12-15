@@ -1,4 +1,4 @@
 # Ratchet world-copies: copies of the whole world per request of the load run
 # (server/tests/costs.rs, warm state); may only shrink (scripts/ratchet.ts).
 action 2
-read 7
+read 8

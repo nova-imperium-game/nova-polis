@@ -112,7 +112,8 @@ status: draft
   540 to 1,437 ms on another and 43 ms on an EPYC 9V45. The cost check
   `server/tests/costs.rs` counts the copies of the whole world per request
   instead (20 players, warm): game page 7 before #132, 9 after it, 7 with
-  #148; an action 2. The count is the same on every runner, so a rise is
+  #148, 8 with #127 (the trade window reads the world once more, like every
+  window; the ratchet starts at 8); an action 2. The count is the same on every runner, so a rise is
   red at once (`ratchets/world-copies.txt`,
   [Code checks](/ops/code-checks.md)).
 * The cost check **[V]** (`scripts/cost.ts`, budget in
