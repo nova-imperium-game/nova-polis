@@ -44,6 +44,7 @@ const PLACES: [string, string][] = [
   ['#lage .lbody', '[data-lage-body]'],
   ['#lage', '[data-lage]'],
   ['#sel', '[data-window="auswahl"]'],
+  ['#tr', '[data-kartenfilter]'],
   ['.menu', '[data-menu-panel]'],
   ['#hz', '[data-n="open"][data-a="astro"]'],
 ];
