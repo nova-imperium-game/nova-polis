@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-12T11:20
-kind: Decision
-issues: [45]
+x-polis-date: 2026-12-12T11:20:00Z
+x-polis-kind: Decision
+x-polis-issues: [45]
 ---
 
 The owner (2026-12-12) confirmed that everything enacted counts for the flood of laws, the administrative laws included (issue #45).

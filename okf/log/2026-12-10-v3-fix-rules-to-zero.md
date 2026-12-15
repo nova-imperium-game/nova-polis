@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T10:50
-kind: Fix
+x-polis-date: 2026-12-10T10:50:00Z
+x-polis-kind: Fix
 ---
 
 Phase 5, all rules to zero, fourth block: D5, D6, D8, D10, D11, D16, D24. Every rule except D9 has no open case on any device; D9 has 3 per device **[U]**.

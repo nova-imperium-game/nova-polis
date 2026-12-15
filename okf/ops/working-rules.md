@@ -27,6 +27,12 @@ Taken over from the hand-over of the V3 interface study (owner, 2026-12-09).
   said himself, in the form `**[E]** (owner, YYYY-MM-DD)`, [V] for
   proposals, [U] for open points; every change gets an entry in `okf/log/`
   (owner, 2026-12-09).
+* **[E]** `okf/` follows the Open Knowledge Format v0.3
+  (<https://github.com/open-knowledge-format/open-knowledge-format>); the CI
+  checks it with `scripts/okf-check.ts`. A new page is listed in an
+  `index.md`; an own front matter key starts with `x-`; the update log stays
+  one file per entry with the keys `x-polis-date`, `x-polis-kind` and
+  `x-polis-issues` (owner, 2026-12-15, #150).
 * **[E]** Every scenario names a requirement (a section of the ideas page).
   Every design rule has a test. Every coupling between systems has an
   integration test (owner, 2026-12-09).
@@ -36,6 +42,7 @@ Taken over from the hand-over of the V3 interface study (owner, 2026-12-09).
 ```sh
 npx prettier --write .
 node scripts/okf-log.ts check
+node scripts/okf-check.ts
 node scripts/source-check.ts okf origin/main
 cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace            # the server tests need Postgres (DATABASE_URL)

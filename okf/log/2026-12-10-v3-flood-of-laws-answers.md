@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T05:50
-kind: Decision
+x-polis-date: 2026-12-10T05:50:00Z
+x-polis-kind: Decision
 ---
 
 The owner (2026-12-10) answered the open numbers of the flood of laws.
