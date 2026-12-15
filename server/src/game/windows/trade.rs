@@ -57,7 +57,7 @@ pub const SUPPLY: &str = "versorgen";
 /// Set a minimum stock (`data-a` = `good:amount`).
 pub const MINIMUM: &str = "minimum";
 
-fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
+pub(super) fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
     Button {
         label: label.into(),
         name: name.to_owned(),
@@ -66,7 +66,7 @@ fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, ena
     }
 }
 
-fn line(text: impl Into<String>, note: Option<String>) -> Line {
+pub(super) fn line(text: impl Into<String>, note: Option<String>) -> Line {
     Line {
         text: text.into(),
         note,
@@ -80,7 +80,7 @@ pub fn percent(permille: i64) -> String {
     format!("{} %", permille.saturating_mul(PERCENT) / PER_MILLE)
 }
 
-fn world_name(world: &World, place: Place) -> String {
+pub(super) fn world_name(world: &World, place: Place) -> String {
     world
         .universe
         .planets
@@ -88,7 +88,7 @@ fn world_name(world: &World, place: Place) -> String {
         .map_or_else(|| place.to_string(), |planet| planet.name.clone())
 }
 
-fn stock(world: &World, place: Place, good: Good) -> i64 {
+pub(super) fn stock(world: &World, place: Place, good: Good) -> i64 {
     world
         .universe
         .planets

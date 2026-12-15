@@ -17,6 +17,7 @@ const titled = (fallback: string) => (key: string, view: WindowView | null) =>
 export const tradeWindows: WindowDef[] = [
     { key: 'boerse', title: titled('Börse'), render: (view) => <TradeWindow view={view} /> },
     { key: 'handel', title: titled('Handel und Routen'), render: (view) => <TradeWindow view={view} /> },
+    { key: 'hanse', title: titled('Geld der Hanse'), render: (view) => <TradeWindow view={view} /> },
     { key: 'verwalt', title: titled('Reichsverwaltung'), render: (view) => <TradeWindow view={view} /> },
     { key: 'route:', prefix: true, title: titled(''), render: (view) => <TradeWindow view={view} /> },
     { key: 'nachschub:', prefix: true, title: titled(''), render: (view) => <TradeWindow view={view} /> },

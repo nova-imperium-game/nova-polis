@@ -1,7 +1,7 @@
 ---
 type: Specification
 title: Trade, convoys, pirates and supply
-description: The Börse of the Hanse and the offers of players, fixed routes run by convoys, one-off flights, pirate areas with escort, detour and convoy insurance, tolls and the price memory of markets, the automatic supply by a minimum stock and the consumers of fuel cells (issue #116, build plan B1).
+description: The Börse of the Hanse and the offers of players, fixed routes run by convoys, one-off flights, pirate areas with escort, detour and convoy insurance, tolls and the price memory of markets, the automatic supply by a minimum stock, the consumers of fuel cells, letters of credit and futures on Richtquarz (issues #116 and #154, build plan B1).
 tags: [game, trade, convoys, pirates, supply, boerse]
 status: draft
 ---
@@ -89,6 +89,48 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
   turned out to swing with the seed alone (see
   [Testing](/architecture/testing.md)).
 
+# Money of the Hanse **[V]** (#154)
+
+`polis_core::trade::money`, numbers `trade.credit_*` and `trade.future_*`.
+
+* **Letter of credit (Akkreditiv).** At most one per realm, up to
+  `trade.credit_max` Adamant and only what the store of the world holds.
+  It is paid back in `trade.credit_instalments` instalments every
+  `trade.credit_period_ms`, taken by themselves from the store of that
+  world: the part of the sum plus the interest on what is still owed. The
+  interest is fixed when the letter is given: `trade.credit_interest_permille`,
+  plus `trade.credit_missed_permille` for every instalment the realm missed
+  before (its standing with the Hanse), plus `trade.credit_mood_permille`
+  when the mean mood of its worlds is under `trade.credit_mood_low` (the
+  mood of `houses::mood`, the same everywhere until politics B4 leads it).
+  The Hanse lends, never a player, so accounts cannot lend to each other.
+* **Missed instalment and embargo.** The Hanse takes what lies there; the
+  rest is overdue plus `trade.credit_penalty_permille`. While anything is
+  overdue the realm is under embargo: exchange, offers and taking offers
+  at the Börse, futures and new routes to foreign markets are refused, and
+  a running route to a foreign market sells nothing and carries its cargo
+  home. „Tilgen“ pays the overdue part first; when it is paid the embargo
+  ends. Instalments and deliveries are no events, like trips
+  (`money::next_due`).
+* **Futures on Richtquarz (Termingeschäft).** A seller offers units for
+  delivery after `trade.future_term_ms` and sets
+  `trade.future_margin_permille` of their value aside in Adamant; a buyer
+  takes the offer at `ordal::spot_price` of that moment and pays at once
+  (the Hanse holds it). At the delivery `ordal::transfer` moves all or
+  nothing: delivered, the seller gets price and margin; not delivered, the
+  buyer gets the price back and the margin goes to the Hanse, not to the
+  buyer, so that no account moves Adamant to another by failing on
+  purpose. An offer nobody takes runs out after `trade.offer_ms`.
+* **Herold.** When the holder of Ordal is seller or buyer when the deal is
+  made, the Herold names it to every player (a notice and the window)
+  until it is delivered.
+* Window `hanse` („Geld der Hanse“, menu „Handel und Gilde“,
+  `server/src/game/windows/trade_money.rs`): the letter with its next
+  instalment, a warning when the store will not cover it, the overdue part
+  and the embargo; the price of the day, offers, own deals and what the
+  Herold names. Notices: the embargo (urgent, with „Überfälliges zahlen“),
+  a seller who lacks Richtquarz for a sold future, and the Herold.
+
 # Windows and notices **[V]**
 
 * `boerse` (Kurs, exchange with the Hanse, offers of others, own offers,
@@ -139,14 +181,19 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
 * Trade × worlds: routes and flights take from and put into the store of
   a world, capped by its store (`polis-core` tests, `server/tests/trade.rs`).
 * Trade × fleets (B2): consumers and letters of marque (patron of an area).
-* Trade × gates (B7): futures on Richtquarz at the Börse use
-  `ordal::spot_price` and `ordal::transfer` (agreed with B7, not built yet).
+* Trade × gates (B7): futures on Richtquarz use `ordal::spot_price` and
+  `ordal::transfer` (`polis-core` tests in `trade/tests/money.rs`).
+* Trade × houses and politics (B5, B4): the interest of a letter reads the
+  mood through `houses::mood`.
 
 # Open **[U]**
 
-* Not built yet: letters of credit, the right of salvage, futures on
-  Richtquarz (wait for B7), customs and papers of §36, trading posts,
-  monopolies and leagues of §20.
+* Not built yet: the right of salvage (needs the battles and salvage ships
+  of B2), customs and papers of §36, trading posts, monopolies and leagues
+  of §20.
+* The seizure of the next convoy after a missed instalment and the pause
+  of a letter in the vacation mode: the game knows no online state yet,
+  and gap L3 forbids taking an asset while a player is offline.
 * Clearing a nest with fighters (needs the fleets of B2), the cut of the
   raids by own influence nearby (needs the influence of B5) and the change
   of standing with the patron; the window names the fighters needed and

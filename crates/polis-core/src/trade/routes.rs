@@ -173,6 +173,9 @@ pub fn open(
     if cargo <= 0 {
         return Err(Refusal::NothingToCarry);
     }
+    if target_owner(world, &target) != Some(player) {
+        super::money::open_to(world, player)?;
+    }
     let freighters = terms.freighters_for(cargo);
     let free = world.trade.free_freighters(player);
     if free < freighters {
@@ -233,17 +236,23 @@ pub fn step(world: &mut World, terms: &Terms<'_>, id: u32) {
     let stage = match route.stage {
         Leg::Outbound { arrives, cargo } => {
             let trip = arrive(world, terms, &route, arrives, cargo);
-            let proceeds = trip.earned + trip.payout;
+            let (proceeds, unsold) = (trip.earned + trip.payout, trip.unsold);
             if let Some(stored) = world.trade.routes.get_mut(&id) {
                 stored.last = Some(trip);
             }
             Leg::Inbound {
                 returns: GameMs(arrives.0 + travel),
                 proceeds,
+                unsold,
             }
         }
-        Leg::Inbound { returns, proceeds } => {
+        Leg::Inbound {
+            returns,
+            proceeds,
+            unsold,
+        } => {
             unload(world, terms, route.from, Good::Adamant, proceeds);
+            unload(world, terms, route.from, route.good, unsold);
             let cargo = load(world, route.from, route.good, route.load);
             if route.insured {
                 let premium = premium(world, terms, &route, cargo);
@@ -301,6 +310,9 @@ fn arrive(world: &mut World, terms: &Terms<'_>, route: &Route, arrived: GameMs, 
     match &route.target {
         Target::World(place) if target_owner(world, &route.target) == Some(route.owner) => {
             unload(world, terms, *place, route.good, delivered);
+        }
+        Target::World(_) if super::money::embargoed(world, route.owner) => {
+            trip.unsold = delivered;
         }
         Target::World(place) => {
             let (revenue, toll, levy) = sale(world, terms, *place, route.good, delivered);

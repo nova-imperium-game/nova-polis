@@ -2886,6 +2886,96 @@ min = 0
 max = 1000
 default = 500
 live = true
+
+[trade.credit_max]
+label = "Höchstbetrag eines Akkreditivs der Hanse (Adamant)"
+system = "trade"
+unit = "count"
+min = 1
+max = 100000000
+default = 20000
+live = true
+
+[trade.credit_instalments]
+label = "Raten, in denen ein Akkreditiv zurückgezahlt wird"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 4
+live = true
+
+[trade.credit_period_ms]
+label = "Abstand der Raten eines Akkreditivs (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 31536000000
+default = 604800000
+live = true
+
+[trade.credit_interest_permille]
+label = "Grundzins eines Akkreditivs je Rate auf die Restschuld (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 30
+live = true
+
+[trade.credit_missed_permille]
+label = "Zinsaufschlag je früher verpasster Rate (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[trade.credit_mood_low]
+label = "Mittlere Stimmung der Welten, unter der die Hanse mehr Zins verlangt"
+system = "trade"
+unit = "count"
+min = 0
+max = 100
+default = 40
+live = true
+
+[trade.credit_mood_permille]
+label = "Zinsaufschlag bei schlechter Stimmung (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[trade.credit_penalty_permille]
+label = "Strafe auf eine verpasste Rate (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 100
+live = true
+
+[trade.future_term_ms]
+label = "Laufzeit eines Termingeschäfts auf Richtquarz bis zur Lieferung (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 31536000000
+default = 604800000
+live = true
+
+[trade.future_margin_permille]
+label = "Sicherheit des Verkäufers eines Termingeschäfts vom Wert (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
 # Research, astronomy, megastructures and the stages of the round
 # (okf/features/research-astronomy.md). All values are [V] first guesses.
 
