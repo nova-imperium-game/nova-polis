@@ -19,6 +19,8 @@ export interface Notice {
     details: string[];
     /** The label of the button that opens `window`, else „Öffnen“. */
     button: string | null;
+    /** Buttons with the unfolded details; each runs as if it sat in its window. */
+    actions?: { label: string; name: string; argument: string; window: string }[];
 }
 
 export const SHEETS: { key: Sheet; title: string }[] = [

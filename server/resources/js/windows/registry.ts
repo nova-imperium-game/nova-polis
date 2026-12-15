@@ -4,6 +4,7 @@ import { guildWindows, missionWindows } from './Gilde';
 import { intelWindows } from './Aufklaerung';
 import { houseWindows } from './Haeuser';
 import { mapWindows } from './Karte';
+import { tradeWindows } from './Handel';
 import { accountWindows } from './Konto';
 import { coreWindows } from './Kern';
 import { researchWindows } from './Forschung';
@@ -16,6 +17,7 @@ export const WINDOWS: WindowDef[] = [
     ...mapWindows,
     ...worldWindows,
     ...accountWindows,
+    ...tradeWindows,
     ...missionWindows,
     ...guildWindows,
     ...intelWindows,

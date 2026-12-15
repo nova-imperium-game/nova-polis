@@ -64,9 +64,15 @@ status: draft
 | no-runaway | the first has at most 1.5 times the points of the second in at least 80 % of the rounds |
 | catch-up | someone of the last quarter at day 7 ends in the upper half in at least 20 % of the rounds |
 | uprisings | 1 to 3 per round, none in at most 10 % of the rounds |
-| richtquarz-concentration | nobody holds more than 40 % of the Richtquarz for more than 3 game days |
+| richtquarz-concentration | nobody holds more than 40 % of the Richtquarz for more than 3 game days, as the median over 5 runs (`seeds`) |
 | no-dead-strategy | every strategy wins at least 5 % of the rounds |
 
+* `richtquarz-concentration` judges the median of 5 runs whose rounds do
+  not overlap (run k starts at seed + k × rounds) **[V]** (2026-12-13, O61).
+  Its value is the longest reign in one round out of a hundred, so a single
+  run swung with the seed: main gave 2, 1, 3, 7, 3 days over five runs, the
+  trade branch 4, 0, 2, 3, 6. Ordal stays as B7 built it; the median sits at
+  the limit (3); balancing Ordal is left open in O61.
 * The load KPIs over the API (`load:tick`, `load:actions`, `load:failover`)
   are measured by `scripts/load.ts` against the release build with limits in
   `tests/load-kpis.json` ([Load and high availability](/architecture/ha.md)).
