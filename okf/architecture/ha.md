@@ -85,6 +85,14 @@ status: draft
 * 100 actions/s is about three actions a minute for each of 2,000
   players, the upper end of the estimate in
   [System architecture](/architecture/system.md).
+* In the CI the data of Postgres lies in memory (tmpfs) **[V]**: with
+  data on the runner's disk a synced write stalled now and then for up to
+  156 ms (iowait up to 20 %); every action commits while it holds the
+  round, so the run piled up to seconds of p95 although the processors were
+  only 35 to 57 % busy (2026-12-15, 12 runs side by side, issue #146). With
+  tmpfs no such pile-up in 6 of 6 runs. The job names the runner's processor:
+  the p95 differs by type (Xeon 6975P about 35 ms, EPYC 9V74 about 50 ms,
+  EPYC 7763 80 to 111 ms for the same code).
 
 # Open **[U]**
 
@@ -94,5 +102,8 @@ status: draft
 * The headroom above 100 actions/s and the size of the world beyond the
   first slice (more systems make the world and the replay bigger) are to be
   measured again by every system thread.
+* The load run in the CI measures no disk: how long a commit under the
+  lock of the round may take on the disk of production is to be measured
+  with the first image.
 * The command log grows for the whole round; pruning before the oldest
   snapshot that is kept is not built.
