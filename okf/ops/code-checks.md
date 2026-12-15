@@ -4,6 +4,10 @@ title: Code checks, ratchets and architecture tests of the game
 description: The checks of the Rust workspace and the frontend that nova-polis takes over from nova-imperium - clippy, mutation tests, coverage floor, cargo-deny, cargo-machete, the ratchets of magic numbers and short names, the architecture tests (issue #94).
 tags: [ci, lint, ratchet, mutation, coverage, architecture]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-15T10:05:24Z" }
+sources:
+  - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
+  - { id: nova-polis-150, resource: "https://github.com/nova-imperium-game/nova-polis/issues/150" }
 ---
 
 # Decision of the owner

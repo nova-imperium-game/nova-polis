@@ -4,6 +4,9 @@ title: Evaluation of the v3 study against the design system (2026-12-09)
 description: Which tools check which rule, what is automatable and what stays manual, the measured findings per rule on desktop, tablet and phone, the findings from looking at the screenshots, and the conclusions for the tests.
 tags: [v3, design, testing, accessibility]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-11T02:00:24Z" }
+sources:
+  - { id: nova-polis-88, resource: "https://github.com/nova-imperium-game/nova-polis/issues/88" }
 ---
 
 # Evaluation of the v3 study against the design system

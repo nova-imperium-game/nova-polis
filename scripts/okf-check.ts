@@ -22,6 +22,10 @@
 //   allows broken links, this repository does not); no [[wikilinks]].
 // - §8    every concept is listed in an index.md, except the update log
 //   (one file per entry, owner 2026-12-15, #150; scripts/okf-log.ts).
+// - §5.2  every concept except the update log has `generated` with `by` and
+//   `at`: who made the current content and when it last changed
+//   meaningfully. Pages written with the assistant use "agent:claude";
+//   `verified` is only set when someone really checked a page (#150).
 //
 //   node scripts/okf-check.ts   the errors of okf/, exit 1 when there are any
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
@@ -454,6 +458,14 @@ export function checkBundle(root: string): string[] {
   for (const doc of docs)
     if (doc.concept && doc.fields?.type !== LOG_TYPE && !listed.has(doc.rel))
       errors.push(`${doc.rel}: the concept is listed in no index.md (§8)`);
+  for (const doc of docs)
+    if (doc.concept && doc.fields?.type !== LOG_TYPE) {
+      const g = doc.fields?.generated;
+      if (!isMap(g) || absent(g.by) || absent(g.at))
+        errors.push(
+          `${doc.rel}: the concept needs generated: { by, at }, the actor and time of its last meaningful change (§5.2)`,
+        );
+    }
   return errors;
 }
 

@@ -4,6 +4,7 @@ title: Fleets and commanders - formations and stances instead of per-ship orders
 description: How the battle and fleet ideas of the study (squadrons, capital ships, rounds, places on the map) become simple to operate in the manner of Homeworld, Sins and Heroes of Might and Magic - a commander as the carrier of command, three levels of command, a limited choice of skills, supply.
 tags: [v3, design, fleets, battle]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # Fleets and commanders

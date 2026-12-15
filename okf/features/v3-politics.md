@@ -4,6 +4,7 @@ title: Politics, peoples and vassals - ideas of the owner
 description: The owner's ideas of 2026-12-05 on politics inside an empire and between players - succession, democratisation, tyranny, native species, vassals - and on the kind of game this is meant to become. Collected, not yet designed.
 tags: [v3, design, politics]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # Politics, peoples and vassals

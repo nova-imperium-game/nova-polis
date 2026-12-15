@@ -4,6 +4,9 @@ title: Load and high availability
 description: How a round survives the loss of a node and carries 2,000 players - the command log instead of a world write per command, snapshots every N events, the world leader with lease and failover, the load run over the API and its measured values (issue A4).
 tags: [architecture, ha, scale, load, snapshot, leader, failover]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-15T09:19:46Z" }
+sources:
+  - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
 ---
 
 # Decisions of the owner

@@ -4,6 +4,7 @@ title: Advisors and court - the delegation ladder made into persons
 description: Proposal for the Rat (council of advisors) of v3 - advise, act, remember - the delegation ladder from advisor to policy to hand, seats and how they open, characters at court, schemes with a shown chance, and how it keeps the interface simple.
 tags: [v3, design, politics, advisors]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # Advisors and court

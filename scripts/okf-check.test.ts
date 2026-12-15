@@ -48,7 +48,8 @@ function bundle(files: Record<string, string>): string[] {
   }
 }
 
-const A = '---\ntype: Specification\n---\n\nText.\n';
+const A =
+  '---\ntype: Specification\ngenerated: { by: "agent:claude", at: "2026-12-15T10:00:00Z" }\n---\n\nText.\n';
 
 test('a minimal v0.3 bundle has no errors', () => {
   assert.deepEqual(bundle({ 'a.md': A }), []);
@@ -121,7 +122,7 @@ test('YAML 1.2 core: duplicate keys, no mapping and custom tags fail', () => {
 test('a key the spec does not define starts with x-, also nested', () => {
   const errors = bundle({
     'a.md':
-      '---\ntype: T\ndate: 2026-12-15\nx-polis-kind: Code\nsources:\n  - resource: https://e.org\n    weight: 3\n---\n',
+      '---\ntype: T\ngenerated: { by: agent:claude, at: 2026-12-15 }\ndate: 2026-12-15\nx-polis-kind: Code\nsources:\n  - resource: https://e.org\n    weight: 3\n---\n',
   });
   assert.deepEqual(errors, [
     'a.md: "date" is no OKF key; an extension starts with "x-" (§4.1)',
@@ -196,7 +197,7 @@ test('a bare verified mapping is one event (§5.2)', () => {
   assert.deepEqual(
     bundle({
       'a.md':
-        '---\ntype: T\nverified: { by: "human:Heiss", at: "2026-12-15T10:00:00Z" }\n---\n',
+        '---\ntype: T\ngenerated: { by: agent:claude, at: 2026-12-15 }\nverified: { by: "human:Heiss", at: "2026-12-15T10:00:00Z" }\n---\n',
     }),
     [],
   );
@@ -251,5 +252,15 @@ test('prose drops code, linkTargets finds inline links', () => {
     '/b.md',
     'd e.md',
     'g.md',
+  ]);
+});
+
+test('every concept but a log entry needs generated with by and at', () => {
+  const errors = bundle({
+    'a.md': '---\ntype: T\ngenerated: { by: "agent:claude" }\n---\n',
+    'log/2026-12-15-x.md': '---\ntype: log-entry\n---\n\nText.\n',
+  });
+  assert.deepEqual(errors, [
+    'a.md: the concept needs generated: { by, at }, the actor and time of its last meaningful change (§5.2)',
   ]);
 });

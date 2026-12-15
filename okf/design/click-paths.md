@@ -4,6 +4,7 @@ title: Click paths of the v3 study (2026-12-10)
 description: Whether the scenario click paths are optimal - how clicks and ideal clicks are counted, what was wrong in the measure, what was fixed, the gaps left and the questions to the owner.
 tags: [v3, design, ux, scenarios]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-10T11:29:54Z" }
 ---
 
 # Click paths of the v3 study

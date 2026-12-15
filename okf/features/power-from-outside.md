@@ -4,6 +4,7 @@ title: The power from outside
 description: Late in the round a power comes from beyond the border of the known, rolls on the galaxies from the east and grows with every fallen world; a target on the map with strength and arrival (study §43; build plan B5).
 tags: [game, map, endgame, outside]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-13T06:05:23Z" }
 ---
 
 # Decisions of the owner

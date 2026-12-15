@@ -4,6 +4,9 @@ title: Tests first - e2e, simulation and the red list
 description: The e2e tests and the bot simulation written red before the systems, the red list that keeps the CI Gate green and may only shrink, the study scenarios as acceptance tests, and the KPIs (issue #94).
 tags: [tests, e2e, simulation, kpi, red-list]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-12T15:11:11Z" }
+sources:
+  - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
 ---
 
 # Decisions of the owner
