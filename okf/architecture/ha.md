@@ -102,6 +102,14 @@ status: draft
 * The headroom above 100 actions/s and the size of the world beyond the
   first slice (more systems make the world and the replay bigger) are to be
   measured again by every system thread.
+* The p95 of the load run depends on the processor of the runner: on
+  2026-12-15 with tmpfs the same code took 80 to 111 ms on one EPYC 7763,
+  540 to 1,437 ms on another and 43 ms on an EPYC 9V45. The cost check
+  `server/tests/costs.rs` counts the copies of the whole world per request
+  instead (20 players, warm): game page 7 before #132, 9 after it, 7 with
+  #148; an action 2. The count is the same on every runner, so a rise is
+  red at once (`ratchets/world-copies.txt`,
+  [Code checks](/ops/code-checks.md)).
 * The load run in the CI measures no disk: how long a commit under the
   lock of the round may take on the disk of production is to be measured
   with the first image.

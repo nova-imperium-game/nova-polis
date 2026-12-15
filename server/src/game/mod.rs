@@ -23,6 +23,7 @@ pub mod seeds;
 pub mod windows;
 
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex, PoisonError};
 
 use laravel::db::{self, Transaction};
@@ -76,18 +77,39 @@ pub struct Round {
 /// The worlds this node holds in memory, by round, with their version.
 static WORLDS: LazyLock<Mutex<BTreeMap<String, (i64, World)>>> = LazyLock::new(|| Mutex::new(BTreeMap::new()));
 
+/// How often this node copied a whole world: held in memory, taken out of
+/// memory or brought to the present for a page. A copy costs milliseconds
+/// at 2,000 players; the cost check (server/tests/costs.rs) counts them per
+/// request, as a count does not depend on the speed of the machine.
+static WORLD_COPIES: AtomicU64 = AtomicU64::new(0);
+
+/// The worlds this node copied since it started (see [`WORLD_COPIES`]).
+#[must_use]
+pub fn world_copies() -> u64 {
+    WORLD_COPIES.load(Ordering::Relaxed)
+}
+
+fn copied() {
+    WORLD_COPIES.fetch_add(1, Ordering::Relaxed);
+}
+
 /// The world held in memory for a round, if it is not newer than `version`,
 /// with its own version: a node that missed some commands of other nodes
 /// replays only those.
 fn cached(round: &str, version: i64) -> Option<(i64, World)> {
     let worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
-    worlds.get(round).filter(|entry| entry.0 <= version).cloned()
+    let held = worlds.get(round).filter(|entry| entry.0 <= version).cloned();
+    if held.is_some() {
+        copied();
+    }
+    held
 }
 
 /// Keeps a committed world in memory, unless a newer one is there already.
 pub fn keep(round: &str, version: i64, world: &World) {
     let mut worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
     if worlds.get(round).is_none_or(|entry| entry.0 < version) {
+        copied();
         worlds.insert(round.to_owned(), (version, world.clone()));
     }
 }
@@ -126,6 +148,7 @@ impl Round {
     /// The world as it stands now.
     #[must_use]
     pub fn world_now(&self) -> World {
+        copied();
         self.world.as_of(&self.settings, self.game_time())
     }
 
