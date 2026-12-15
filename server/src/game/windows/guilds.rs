@@ -663,6 +663,11 @@ fn notice(notice_key: String, sheet: Sheet, decision: bool, title: String, stake
 #[must_use]
 #[expect(clippy::too_many_lines, reason = "one section after the other, as the window reads")]
 pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
+    // Only a command makes a member; without a guild there is nothing to
+    // show, and copying the world costs milliseconds at 2,000 players.
+    if guild_of(&round.world, seat).is_none() {
+        return Vec::new();
+    }
     let world = round.world_now();
     let Some((_, found)) = guild(&world, seat) else {
         return Vec::new();

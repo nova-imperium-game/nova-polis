@@ -81,7 +81,12 @@ status: draft
   players (`POST /api/test/seed` situation `lastlauf`), logs every player
   in, then for 60 s fires 100 actions/s (build a mine) and 20 reads/s of
   the game page over both nodes at random, after 5 s warm-up. After 30 s it
-  kills the first leader.
+  kills the first leader. It does all this three times (`run.runs`) and
+  judges the median run of each KPI; errors count in every run **[V]**
+  (2026-12-13). One run alone swung on the shared CI runners: the same code
+  gave p95 137 ms and 749 ms for the actions, and a local first run after
+  starting Postgres 2,210 ms against 86 and 57 ms for the next two. The
+  limits stay.
 
 | KPI | Limit | Measured 2026-12-12 (load tool and nodes on 2 cores) |
 |---|---|---|
@@ -92,6 +97,14 @@ status: draft
 * 100 actions/s is about three actions a minute for each of 2,000
   players, the upper end of the estimate in
   [System architecture](/architecture/system.md).
+* In the CI the data of Postgres lies in memory (tmpfs) **[V]**: with
+  data on the runner's disk a synced write stalled now and then for up to
+  156 ms (iowait up to 20 %); every action commits while it holds the
+  round, so the run piled up to seconds of p95 although the processors were
+  only 35 to 57 % busy (2026-12-15, 12 runs side by side, issue #146). With
+  tmpfs no such pile-up in 6 of 6 runs. The job names the runner's processor:
+  the p95 differs by type (Xeon 6975P about 35 ms, EPYC 9V74 about 50 ms,
+  EPYC 7763 80 to 111 ms for the same code).
 
 # Open **[U]**
 
@@ -101,5 +114,8 @@ status: draft
 * The headroom above 100 actions/s and the size of the world beyond the
   first slice (more systems make the world and the replay bigger) are to be
   measured again by every system thread.
+* The load run in the CI measures no disk: how long a commit under the
+  lock of the round may take on the disk of production is to be measured
+  with the first image.
 * The command log grows for the whole round; pruning before the oldest
   snapshot that is kept is not built.
