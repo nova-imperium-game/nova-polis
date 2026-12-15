@@ -85,6 +85,9 @@ impl Strategy {
             System::Missions => crate::guilds::mission(world, settings, moment, player, random),
             System::Guilds => crate::guilds::guild(world, moment, player, random),
             System::Intel => intel::decide(world, player, moment, random),
+            System::MoodPolitics | System::Court => {
+                crate::politics::command(world, settings, moment, player, system, random)
+            }
             // A miner keeps its Adamant for Ordal: trading it away let the
             // first holder outmine every rival (sim:richtquarz-concentration,
             // O61).

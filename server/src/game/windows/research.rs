@@ -79,7 +79,7 @@ fn price_text(price: Price) -> String {
 
 /// What a viewer reads: the world now, its numbers and the realm.
 struct Desk {
-    world: World,
+    world: std::sync::Arc<World>,
     settings: Settings,
     moment: GameMs,
     seat: PlayerId,

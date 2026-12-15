@@ -17,6 +17,7 @@ pub mod missions;
 pub mod monuments;
 pub mod ordal;
 pub mod outside;
+pub mod politics;
 pub mod research;
 pub mod rewind;
 pub mod rng;
