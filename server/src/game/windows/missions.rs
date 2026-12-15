@@ -326,6 +326,11 @@ pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, 
 /// The open missions as decisions of the band.
 #[must_use]
 pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
+    // Copying and advancing the world costs milliseconds at 2,000 players;
+    // the band of most players asks it on every read.
+    if missions::nothing_open(&round.world, &round.settings, seat, round.game_time()) {
+        return Vec::new();
+    }
     let world = round.world_now();
     let journal = journal(&world, seat);
     journal

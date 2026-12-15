@@ -3,7 +3,9 @@
 // leaders of a built server, seeds a round with the players of
 // tests/load-kpis.json, logs every player in, fires actions and state reads
 // at a fixed rate across the web nodes, kills the first leader half-way and
-// measures how fast the standby takes over. The results go to a report for
+// measures how fast the standby takes over; it does so `run.runs` times and
+// judges the median run of each KPI, because one run on a shared CI runner
+// swung from 137 to 749 ms (2026-12-13). The results go to a report for
 // scripts/red-list.ts (ids `load:<kpi>`); the exit code is 0 even when a KPI
 // fails: the red list judges.
 //
@@ -21,6 +23,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 export interface LoadFile {
   run: {
     players: number;
+    runs: number;
     web_nodes: number;
     warmup_s: number;
     duration_s: number;
@@ -51,38 +54,6 @@ export interface KpiResult {
 }
 
 const MS_PER_S = 1000;
-// --- experiment instrumentation (not for main) ---
-const SERIES: [number, number, number][] = [];
-const PROBE: { t: number; cpu: number; wall: number; sync?: number }[] = [];
-const STAT: { t: number; v: number[] }[] = [];
-function statNow(): void {
-  const line = readFileSync('/proc/stat', 'utf8').split('\n')[0]!;
-  STAT.push({ t: Date.now(), v: line.trim().split(/\s+/).slice(1).map(Number) });
-}
-function report(begun: number, warm: number): void {
-  const med = (a: number[]): number => { const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)] ?? NaN; };
-  const base = PROBE.filter((p) => p.t < begun && p.sync === undefined);
-  const sb = PROBE.filter((p) => p.t < begun && p.sync !== undefined).map((p) => p.sync!);
-  console.error(`PROBE sync baseline p50 ${med(sb)} us`);
-  const b0 = med(base.slice(3).map((p) => p.cpu));
-  console.error(`PROBE baseline cpu/chunk ${b0} us (${base.length} chunks)`);
-  for (let w = 0; w < 70; w += 5) {
-    const lo = begun + w * 1000, hi = lo + 5000;
-    const lat = SERIES.filter(([at]) => at >= lo - begun && at < hi - begun).map(([, t]) => t).sort((x, y) => x - y);
-    const pr = PROBE.filter((p) => p.t >= lo && p.t < hi && p.sync === undefined);
-    const sy = PROBE.filter((p) => p.t >= lo && p.t < hi && p.sync !== undefined).map((p) => p.sync!).sort((x, y) => x - y);
-    let iow = NaN;
-    const st = STAT.filter((x) => x.t >= lo && x.t < hi);
-    let busy = NaN, steal = NaN;
-    if (st.length > 1) {
-      const d = st.at(-1)!.v.map((v, i) => v - st[0]!.v[i]!);
-      const tot = d.reduce((a, b) => a + b, 0);
-      busy = (100 * (tot - d[3]! - d[4]!)) / tot; iow = (100 * d[4]!) / tot; steal = (100 * (d[7] ?? 0)) / tot;
-    }
-    console.error(`WIN ${w}s lat p50 ${Math.round(lat[Math.floor(lat.length / 2)] ?? NaN)} p95 ${Math.round(lat[Math.floor(lat.length * 0.95)] ?? NaN)} n ${lat.length} | probe cpu x${(med(pr.map((p) => p.cpu)) / b0).toFixed(2)} wall/cpu ${(med(pr.map((p) => p.wall / p.cpu))).toFixed(2)} | busy ${busy.toFixed(0)}% iowait ${iow.toFixed(0)}% steal ${steal.toFixed(1)}% | sync p50 ${Math.round(sy[Math.floor(sy.length / 2)] ?? NaN)} p95 ${Math.round(sy[Math.floor(sy.length * 0.95)] ?? NaN)} us`);
-  }
-}
-
 const P95 = 0.95;
 
 /** The p-quantile of the samples (nearest rank); NaN without samples. */
@@ -100,39 +71,66 @@ function limit(file: LoadFile, kpi: string, name: string): number {
   return value;
 }
 
-/** Judges the measures against the limits of the file. */
-export function judge(file: LoadFile, measures: Measures): KpiResult[] {
+/** The median of the values (the upper middle of an even count); NaN of none. */
+export function median(values: readonly number[]): number {
+  if (values.length === 0) return Number.NaN;
+  const sorted = [...values].sort((left, right) => left - right);
+  return sorted[Math.floor(sorted.length / 2)]!;
+}
+
+/**
+ * Judges the runs against the limits of the file: each latency is the median
+ * of the runs' p95, the errors count in every run (they are no noise), the
+ * takeover is the median of the runs (a run without one counts as endless).
+ */
+export function judge(file: LoadFile, runs: readonly Measures[]): KpiResult[] {
   const title = (kpi: string): string => String(file.kpi[kpi]?.title ?? kpi);
-  const tick = quantile(measures.reads, P95);
+  const ticks = runs.map((measures) => quantile(measures.reads, P95));
+  const actions = runs.map((measures) => quantile(measures.actions, P95));
+  const takeovers = runs.map(
+    (measures) => measures.takeoverMs ?? Number.POSITIVE_INFINITY,
+  );
+  const tick = median(ticks);
   const tickMax = limit(file, 'tick', 'p95_ms_max');
-  const action = quantile(measures.actions, P95);
+  const action = median(actions);
   const actionMax = limit(file, 'actions', 'p95_ms_max');
   const errorsMax = limit(file, 'actions', 'errors_max');
   const takeoverMax = limit(file, 'failover', 'takeover_ms_max');
-  const ms = (value: number): string =>
-    Number.isNaN(value) ? 'keine Messung' : `${Math.round(value)} ms`;
+  const errors = runs.reduce((sum, measures) => sum + measures.errors, 0);
+  const reads = runs.reduce((sum, measures) => sum + measures.reads.length, 0);
+  const fired = runs.reduce(
+    (sum, measures) => sum + measures.actions.length,
+    0,
+  );
+  const takeover = median(takeovers);
+  const ms = (value: number): string => {
+    if (Number.isNaN(value)) return 'keine Messung';
+    return Number.isFinite(value) ? `${Math.round(value)} ms` : 'keine';
+  };
+  const each = (values: number[]): string =>
+    runs.length > 1
+      ? ` im Median von ${runs.length} Läufen (${values.map(ms).join(', ')})`
+      : '';
   return [
     {
       id: 'load:tick',
       title: title('tick'),
       passed: tick <= tickMax,
-      detail: `p95 ${ms(tick)} bei ${measures.reads.length} Lesungen`,
+      detail: `p95 ${ms(tick)}${each(ticks)} bei ${reads} Lesungen`,
     },
     {
       id: 'load:actions',
       title: title('actions'),
-      passed: action <= actionMax && measures.errors <= errorsMax,
-      detail: `p95 ${ms(action)} bei ${measures.actions.length} Aktionen, ${measures.errors} Fehler`,
+      passed: action <= actionMax && errors <= errorsMax,
+      detail: `p95 ${ms(action)}${each(actions)} bei ${fired} Aktionen, ${errors} Fehler`,
     },
     {
       id: 'load:failover',
       title: title('failover'),
-      passed:
-        measures.takeoverMs !== null && measures.takeoverMs <= takeoverMax,
-      detail:
-        measures.takeoverMs === null
-          ? 'keine Übernahme gesehen'
-          : `Übernahme nach ${ms(measures.takeoverMs)}`,
+      passed: takeover <= takeoverMax,
+      detail: Number.isFinite(takeover)
+        ? `Übernahme nach ${ms(takeover)}${each(takeovers)}`
+        : 'keine Übernahme gesehen',
     },
   ];
 }
@@ -263,15 +261,6 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
     { length: plan.web_nodes },
     (_, index) => `http://127.0.0.1:${plan.first_port + index}`,
   );
-  const probe = spawn(process.execPath, ['scripts/load-probe.ts'], { stdio: ['ignore', 'pipe', 'inherit'] });
-  let rest = '';
-  probe.stdout!.on('data', (data: Buffer) => {
-    rest += data.toString();
-    const lines = rest.split('\n'); rest = lines.pop()!;
-    for (const line of lines) PROBE.push(JSON.parse(line));
-  });
-  const statTimer = setInterval(statNow, 1000);
-  await sleep(3000);
   const children: ChildProcess[] = bases.map((base, index) =>
     start(
       binary,
@@ -279,8 +268,20 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
       `web-${index + 1}`,
     ),
   );
-  const stop = (): void => {
-    for (const child of children) child.kill('SIGKILL');
+  // Waits until every process is gone, so that the next run finds its
+  // ports free.
+  const stop = async (): Promise<void> => {
+    await Promise.all(
+      children.map(
+        (child) =>
+          new Promise<void>((resolve) => {
+            if (child.exitCode !== null || child.signalCode !== null)
+              return resolve();
+            child.once('exit', () => resolve());
+            child.kill('SIGKILL');
+          }),
+      ),
+    );
   };
   try {
     await Promise.all(bases.map(waitUp));
@@ -353,7 +354,6 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
     ): void => {
       pending.push(
         work().then(([took, fine]) => {
-          SERIES.push([performance.now() - begun, took, 0]);
           if (!counting()) return;
           into.push(took);
           if (!fine) measures.errors++;
@@ -387,7 +387,6 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
       await sleep(5);
     }
     await Promise.all(pending);
-    report(Date.now() - (performance.now() - begun), warm);
     measures.takeoverMs = takeover ? await takeover : null;
     const snapshot = psql(
       `SELECT seq - snapshot_seq FROM rounds WHERE id = ${round}`,
@@ -395,9 +394,7 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
     console.error(`Ereignisse nach dem letzten Schnappschuss: ${snapshot}`);
     return measures;
   } finally {
-    clearInterval(statTimer);
-    probe.kill('SIGKILL');
-    stop();
+    await stop();
   }
 }
 
@@ -413,7 +410,12 @@ async function main(args: string[]): Promise<number> {
   const file = JSON.parse(readFileSync(input, 'utf8')) as LoadFile;
   let results: KpiResult[];
   try {
-    results = judge(file, await run(binary, file));
+    const runs: Measures[] = [];
+    for (let index = 0; index < Math.max(file.run.runs, 1); index++) {
+      console.error(`Lauf ${index + 1} von ${file.run.runs}`);
+      runs.push(await run(binary, file));
+    }
+    results = judge(file, runs);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     results = Object.entries(file.kpi).map(([name, spec]) => ({
