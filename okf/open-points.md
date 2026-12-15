@@ -4,7 +4,7 @@ title: Open points
 description: What the owner still decides or checks for the V3 interface study.
 tags: [open, review, v3]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-15T03:13:52Z" }
+generated: { by: "agent:claude", at: "2026-12-15T14:22:09Z" }
 sources:
   - { id: nova-polis-121, resource: "https://github.com/nova-imperium-game/nova-polis/issues/121" }
   - { id: nova-polis-130, resource: "https://github.com/nova-imperium-game/nova-polis/issues/130" }
@@ -13,6 +13,7 @@ sources:
   - { id: nova-polis-117, resource: "https://github.com/nova-imperium-game/nova-polis/issues/117" }
   - { id: nova-polis-106, resource: "https://github.com/nova-imperium-game/nova-polis/issues/106" }
   - { id: nova-polis-100, resource: "https://github.com/nova-imperium-game/nova-polis/issues/100" }
+  - { id: nova-polis-116, resource: "https://github.com/nova-imperium-game/nova-polis/issues/116" }
 ---
 
 The IDs keep the numbers they had in the repository nova-imperium, where they
