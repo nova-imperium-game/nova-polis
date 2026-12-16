@@ -92,7 +92,8 @@ sources:
   (Schildkuppel), Galaxie (Astronomie 3), Zwischen den Galaxien
   (Astronomie 4), Sektoren (`stage.sector_worlds` worlds), Monumente
   (Astronomie 6), Zeichen (the astrophages have come), Der Sturm (the power
-  from outside, not built **[U]**).
+  from outside has appeared, see
+  [The power from outside](/features/power-from-outside.md)).
 * Each stage belongs to an era: Wiege, Fahrt, Reiche, Weite, Monumente,
   Dämmerung, letzte Sterne (the study's `STE`).
 * The star date counts tenths, one per `stardate.ms_per_tenth` of game

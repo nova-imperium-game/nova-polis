@@ -5,7 +5,7 @@ use polis_config::{GameMs, Param};
 use super::firm::{self, Bent, Firm};
 use super::hanse::{HanseCommand, HanseEvent};
 use super::hanse_tests::hanse;
-use super::tests::{LEA, sample, set_stock, stock};
+use super::tests::{KALT, LEA, place, sample, set_stock, stock};
 use super::*;
 
 fn choose(bent: Bent) -> HanseCommand {
@@ -108,4 +108,51 @@ fn every_bent_has_its_code_and_text() {
     assert_ne!(Bent::Carrier.label(), Bent::Lender.label());
     assert_ne!(Bent::Craft.label(), Bent::Lender.label());
     assert_ne!(Bent::Carrier.text(), Bent::Craft.text());
+}
+
+#[test]
+fn a_house_of_craft_sells_made_goods_dearer() {
+    let (mut world, settings) = sample();
+    let terms = Terms::new(&settings, GameMs(0));
+    let craft = settings.value(Param::TradeFirmCraftPermille, GameMs(0));
+    assert_eq!(firm::sale_factor(&world, &terms, LEA, Good::Steel), 1000);
+    let mut route = Route {
+        owner: LEA,
+        name: "Stahl".to_owned(),
+        from: place(1),
+        target: Target::World(place(3)),
+        good: Good::Steel,
+        load: 1000,
+        freighters: 1,
+        escorted: false,
+        detour: false,
+        insured: false,
+        stage: Leg::Outbound {
+            arrives: GameMs(0),
+            cargo: 1000,
+        },
+        last: None,
+    };
+    let plain = routes::route_sale(&world, &terms, (None, &route), place(3), 1000);
+    for bent in [Bent::Carrier, Bent::Craft] {
+        world.trade.hanse.firms.insert(
+            LEA,
+            Firm {
+                bent,
+                chosen: GameMs(0),
+            },
+        );
+        let expected = if bent == Bent::Craft { craft } else { 1000 };
+        assert_eq!(firm::sale_factor(&world, &terms, LEA, Good::Steel), expected);
+        assert_eq!(firm::sale_factor(&world, &terms, LEA, Good::Adamant), 1000);
+        assert_eq!(firm::sale_factor(&world, &terms, KALT, Good::Steel), 1000);
+    }
+    let dear = routes::route_sale(&world, &terms, (None, &route), place(3), 1000);
+    assert!(plain.0 > 0);
+    assert_eq!(dear.0, scaled(plain.0, craft));
+    assert_eq!((dear.1, dear.2), (plain.1, plain.2));
+    route.good = Good::Adamant;
+    let raw = routes::route_sale(&world, &terms, (None, &route), place(3), 1000);
+    world.trade.hanse.firms.clear();
+    assert_eq!(raw, routes::route_sale(&world, &terms, (None, &route), place(3), 1000));
 }

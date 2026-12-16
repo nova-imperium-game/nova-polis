@@ -83,6 +83,7 @@ pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 /// Every system that tells players something. A system adds one line.
 pub const SOURCES: &[SourceFn] = &[
     crate::game::windows::universe::notices,
+    crate::game::windows::ground::notices,
     crate::game::windows::politics::notices,
     crate::game::windows::trade::notices,
     crate::game::windows::missions::notices,

@@ -19,7 +19,7 @@ pub async fn lead(console: &mut Console) -> laravel::Result<()> {
     let mut leading = BTreeSet::new();
     loop {
         let wall = laravel::now().timestamp().as_millisecond();
-        let (lines, pause) = leader::step_all(&node, wall, &mut leading).await?;
+        let (lines, pause) = Box::pin(leader::step_all(&node, wall, &mut leading)).await?;
         for line in lines {
             console.line(line);
         }

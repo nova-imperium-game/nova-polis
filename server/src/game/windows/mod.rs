@@ -12,6 +12,7 @@ pub mod battle;
 pub mod captains;
 pub mod fleets;
 pub mod gates;
+pub mod ground;
 pub mod guilds;
 pub mod hanse;
 pub mod houses;
@@ -76,6 +77,11 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: universe::KEYS,
         view: universe::view,
         action: universe::action,
+    },
+    WindowSystem {
+        keys: ground::KEYS,
+        view: ground::view,
+        action: ground::action,
     },
     WindowSystem {
         keys: politics::KEYS,

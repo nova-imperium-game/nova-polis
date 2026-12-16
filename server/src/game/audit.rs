@@ -85,7 +85,7 @@ pub async fn lines(round: i64, rows: i64) -> laravel::Result<Vec<Line>> {
     .select()
     .await?;
     let events = db::query!(
-        "SELECT seq, actor, action, detail, jsonb_path_query_first(payload, '$.*.player')::text AS seat, created_at, to_char(created_at, 'YYYYMMDDHH24MISSUS') AS instant
+        "SELECT seq, actor, action, detail, jsonb_path_query_first(payload, '$.**.player')::text AS seat, created_at, to_char(created_at, 'YYYYMMDDHH24MISSUS') AS instant
          FROM game_events WHERE round_id = {round} ORDER BY seq DESC LIMIT {rows}"
     )
     .select()
