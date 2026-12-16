@@ -9,8 +9,10 @@
 //! commands of the players are events.
 
 pub mod battle;
+pub mod captains;
 pub mod design;
 pub mod marks;
+pub mod marque;
 pub mod mother;
 pub mod orders;
 pub mod union;
@@ -23,7 +25,9 @@ use polis_config::{GameMs, Param, Settings};
 use crate::universe::{Good, PER_MILLE, Place, Price, Universe};
 use crate::world::PlayerId;
 use battle::{Class, Focus, Group};
+use captains::{Captain, CaptainCommand, CaptainEvent};
 use design::{Design, Hull, Part, Rules, Stats};
+use marque::{Marque, MarqueCommand, MarqueEvent};
 use mother::{Mother, MotherCommand, MotherEvent};
 use orders::Sheet;
 use union::{Union, UnionCommand, UnionEvent};
@@ -497,6 +501,12 @@ pub struct Navy {
     /// The mother ships.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub mothers: BTreeMap<u32, Mother>,
+    /// The letters of marque.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub marques: BTreeMap<u32, Marque>,
+    /// The free captains someone hired once, by their index in the pool.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub captains: BTreeMap<u32, Captain>,
 }
 
 /// A command of the fleets.
@@ -597,6 +607,10 @@ pub enum FleetCommand {
     Union(UnionCommand),
     /// A command of the mother ships.
     Mother(MotherCommand),
+    /// A command of the letters of marque.
+    Marque(MarqueCommand),
+    /// A command about free captains.
+    Captain(CaptainCommand),
 }
 
 impl FleetCommand {
@@ -616,6 +630,8 @@ impl FleetCommand {
             | FleetCommand::OrderBattle { player, .. } => *player,
             FleetCommand::Union(command) => command.player(),
             FleetCommand::Mother(command) => command.player(),
+            FleetCommand::Marque(command) => command.player(),
+            FleetCommand::Captain(command) => command.player(),
         }
     }
 }
@@ -739,6 +755,10 @@ pub enum FleetEvent {
     Union(UnionEvent),
     /// A mother ship changed.
     Mother(MotherEvent),
+    /// A letter of marque changed.
+    Marque(MarqueEvent),
+    /// A contract with a free captain changed.
+    Captain(CaptainEvent),
 }
 
 impl FleetEvent {
@@ -758,6 +778,8 @@ impl FleetEvent {
             | FleetEvent::BattleOrdered { player, .. } => *player,
             FleetEvent::Union(done) => done.player(),
             FleetEvent::Mother(done) => done.player(),
+            FleetEvent::Marque(done) => done.player(),
+            FleetEvent::Captain(done) => done.player(),
         }
     }
 }
@@ -828,6 +850,15 @@ pub enum FleetRefusal {
     /// The place is beyond the Astronomie of the realm.
     #[error("Diesen Ort kennt deine Astronomie noch nicht")]
     Unknown,
+    /// Another realm holds it already.
+    #[error("Das hält schon ein anderes Reich")]
+    Taken,
+    /// The opponent is much smaller than the realm.
+    #[error("Gegen ein viel kleineres Reich gibt es keinen Kaperbrief")]
+    TooWeak,
+    /// The realm holds as many as it may.
+    #[error("Mehr erlaubt das Reich nicht zugleich")]
+    TooMany,
 }
 
 /// Where the fleets act: the universe and the players, passed in by the world.
@@ -838,6 +869,8 @@ pub struct Stage<'world> {
     pub capitals: BTreeMap<PlayerId, Place>,
     /// The level of Astronomie of the player who commands.
     pub astronomy: i64,
+    /// The pirate areas of the trade.
+    pub areas: &'world BTreeMap<u32, crate::trade::PirateArea>,
 }
 
 impl Navy {
@@ -1053,6 +1086,8 @@ impl Navy {
             FleetCommand::OrderBattle { player, battle, sheet } => self.order_battle(*player, *battle, *sheet),
             FleetCommand::Union(order) => self.apply_union(stage, rules, order),
             FleetCommand::Mother(order) => self.apply_mother(stage, rules, order),
+            FleetCommand::Marque(order) => self.apply_marque(stage, rules, order),
+            FleetCommand::Captain(order) => self.apply_captain(stage, rules, order),
         }
     }
 
@@ -1364,7 +1399,11 @@ impl Navy {
             Task::Idle | Task::Battle(_) | Task::Carried(_) => None,
         });
         let rounds = self.battles.values().map(|fight| fight.next);
-        flights.chain(rounds).chain(self.mothers_due()).min()
+        flights
+            .chain(rounds)
+            .chain(self.mothers_due())
+            .chain(self.captains_due())
+            .min()
     }
 
     /// Lets the yards and the rings finish what is done by `moment`.
@@ -1442,7 +1481,7 @@ impl Navy {
             self.arrive(fleet, rules, universe);
             return;
         }
-        if self.mothers_happen(rules, universe) {
+        if self.mothers_happen(rules, universe) || self.captains_happen(rules, universe) {
             return;
         }
         let fighting = self

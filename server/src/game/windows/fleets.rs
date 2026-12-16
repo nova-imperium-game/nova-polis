@@ -508,6 +508,7 @@ fn fleets_view(look: &Look<'_>) -> Value {
                 },
                 supply,
             ];
+            lines.extend(super::captains::fleet_line(look, *id));
             lines.extend(commander_lines(fleet, rules));
             if matches!(&fleet.task, Task::Flight(flight) if flight.mission == Mission::Assault) {
                 lines.push(Line {
@@ -524,6 +525,7 @@ fn fleets_view(look: &Look<'_>) -> Value {
             vec![line("Du hast noch keine Schiffe. Baue sie in der Werft einer Welt.")],
         ));
     }
+    sections.push(super::captains::captains_section(look));
     json!({ "title": "Flotten und Kommandeure", "sections": sections })
 }
 

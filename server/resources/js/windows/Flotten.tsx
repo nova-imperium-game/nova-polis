@@ -1,9 +1,9 @@
 // The windows of the fleets (okf/features/fleets-battle.md): the
-// construction kit and its designs, the fleets with stance and commander, the
-// known targets, the attack on a world, the defence of an own world, the
-// joint attack and the mother ships. The server sends the German texts as
-// sections; this file only draws them. The shipyard of a world is a tab of
-// the world window (./Welt.tsx).
+// construction kit and its designs, the fleets with stance, commander and the
+// free captains, the known targets, the attack on a world, the defence of an
+// own world, the joint attack, the mother ships and the letters of marque.
+// The server sends the German texts as sections; this file only draws them.
+// The shipyard of a world is a tab of the world window (./Welt.tsx).
 import type { WindowDef, WindowView } from './types';
 import { Sections } from './Welt';
 
@@ -26,4 +26,5 @@ export const fleetWindows: WindowDef[] = [
     { key: 'abwehr:', prefix: true, title: titled('Abwehr'), render: drawn },
     { key: 'verband', title: titled('Verbandsangriff'), render: drawn },
     { key: 'mutter', title: titled('Mutterschiffe'), render: drawn },
+    { key: 'kaperbriefe', title: titled('Kaperbriefe'), render: drawn },
 ];

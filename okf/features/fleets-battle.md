@@ -4,7 +4,7 @@ title: Fleets, battle and ship building
 description: What is built of the fleets (build plan B2) - designs and their development, the shipyard of a world, fleets with stance, priority and commander, supply, the defence ring, flights, battles in rounds, plunder, reports and the forecast; windows, notices, seeds and bots (issue #114).
 tags: [game, fleets, battle, shipyard, designs, defence]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T14:47:32Z" }
+generated: { by: "agent:claude", at: "2026-12-16T15:20:00Z" }
 ---
 
 # Decision of the owner
@@ -186,10 +186,58 @@ generated: { by: "agent:claude", at: "2026-12-16T14:47:32Z" }
 * The window `mutter` shows each mother ship with place, yield per day,
   hold and one button per site with what it would bring there.
 
+# Letters of marque **[V]**
+
+* A realm issues a letter against one named rival in one pirate area of the
+  trade (B1). The letter costs `fleets.marque_price` Adamant of the capital
+  and runs `fleets.marque_term_ms`; it can be taken back earlier. A realm
+  holds at most `fleets.marque_letters_max` letters at once, one per area
+  and rival.
+* Only in an area that no other realm holds its hand over (the patron of
+  B1), and only against a realm that holds at least
+  `fleets.marque_min_size_permille` of the issuer's worlds: the same kind
+  of protection a small realm needs against an attack.
+* Effect: a route of the rival whose worst area is the letter's area loses,
+  after the pirates' share, `fleets.marque_raid_permille` of what is left.
+  An escort cuts that by `trade.escort_cut_permille`, a detour avoids it,
+  the insurance does not pay for it. The loot goes to the issuer's capital.
+* It counts as an act of the issuer, not of the captains: the rival's trip
+  names the issuer, and the window `kaperbriefe` shows the rival every
+  letter against it with its loot. There is no state of war yet, so the
+  act has no further consequence.
+* The window `kaperbriefe` lists per pirate area the rival realms whose
+  routes lose cargo there, each with a button to issue a letter.
+
+# Free captains **[V]**
+
+* A pool of `fleets.captains_pool` named captains offers itself, each with
+  `fleets.captain_frigates` frigates and `fleets.captain_hunters` hunters.
+* A realm hires a free captain for one term (`fleets.captain_term_ms`) for
+  `fleets.captain_wage` Adamant of its capital. The captain's ships become a
+  fleet of the realm at the capital, led by the captain.
+* Another realm bids for the next term: each bid lies
+  `fleets.captain_bid_step` above the best wage so far. The employer keeps
+  the captain by renewing at the best bid; then the bid is gone.
+* At the end of the term, and only when the fleet is idle (never in a
+  battle, on the way, on board or in a joint attack), the captain goes to
+  the bidder, who pays then, and the fleet changes owner where it stands.
+  Without a bid, or when the bidder cannot pay, the captain leaves with
+  what is left of the ships and offers itself again. A captain whose fleet
+  fell has nothing left to offer.
+* Cap per realm: `fleets.captains_max` contracts and bids together, so that
+  money alone does not decide a war (section 91).
+* The window `flotten` shows the cap, one button to hire the next free
+  captain, the own captains with their term and a rival's bid, and the
+  captains of other realms to bid for.
+
 # Open **[U]**
 
 * Still to build in B2: the siege (with B9), items for fleets and the
-  cutting beam (with B6), letters of marque and free captains (section 90).
+  cutting beam (with B6).
+* Letters of marque: a state of war that a letter triggers, letters by
+  guilds, letters at gate bridges (section 89), standing with the guild.
+  Free captains: traits and commanders of captains, houses, the nomads,
+  bots that hire them.
 * Joint attack: invitations and private lobbies, the limit of delay by late
   fleets, a chat. Mother ships: interceptors on board, the risk at the
   stream, support of a siege, the nomads, salvage of wrecks, bots that use

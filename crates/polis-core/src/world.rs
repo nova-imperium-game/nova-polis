@@ -549,6 +549,7 @@ impl World {
             universe: &mut self.universe,
             capitals,
             astronomy,
+            areas: &self.trade.areas,
         };
         let done = self.navy.apply(&mut stage, Rules { settings, moment }, order)?;
         Ok(vec![self.event(settings, moment, EventKind::Fleet(done))])

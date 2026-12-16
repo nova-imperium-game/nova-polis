@@ -2586,6 +2586,114 @@ max = 6
 default = 5
 live = true
 
+[fleets.marque_letters_max]
+label = "Kaperbriefe: höchstens je Reich zugleich"
+system = "fleets"
+unit = "count"
+min = 0
+max = 20
+default = 2
+live = true
+
+[fleets.marque_price]
+label = "Kaperbrief: Preis (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000000
+default = 3000
+live = true
+
+[fleets.marque_term_ms]
+label = "Kaperbrief: Laufzeit (ms)"
+system = "fleets"
+unit = "ms"
+min = 60000
+max = 7776000000
+default = 1209600000
+live = true
+
+[fleets.marque_raid_permille]
+label = "Kaperbrief: Anteil der Ladung, den die Kaperfahrer nehmen (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 150
+live = true
+
+[fleets.marque_min_size_permille]
+label = "Kaperbrief: Ziel braucht mindestens diesen Anteil der Welten des Ausstellers (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[fleets.captains_pool]
+label = "Freie Kapitäne: so viele bieten sich an"
+system = "fleets"
+unit = "count"
+min = 0
+max = 50
+default = 6
+live = true
+
+[fleets.captains_max]
+label = "Freie Kapitäne: höchstens je Reich (Verträge und Gebote)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 20
+default = 2
+live = true
+
+[fleets.captain_frigates]
+label = "Freier Kapitän: Fregatten zu Beginn"
+system = "fleets"
+unit = "count"
+min = 0
+max = 500
+default = 12
+live = true
+
+[fleets.captain_hunters]
+label = "Freier Kapitän: Jagdkreuzer zu Beginn"
+system = "fleets"
+unit = "count"
+min = 0
+max = 500
+default = 4
+live = true
+
+[fleets.captain_wage]
+label = "Freier Kapitän: Sold je Vertrag (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000000
+default = 6000
+live = true
+
+[fleets.captain_bid_step]
+label = "Freier Kapitän: ein Gebot liegt so viel über dem Sold (Adamant)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 1000000
+default = 1000
+live = true
+
+[fleets.captain_term_ms]
+label = "Freier Kapitän: Laufzeit eines Vertrags (ms)"
+system = "fleets"
+unit = "ms"
+min = 60000
+max = 7776000000
+default = 2419200000
+live = true
+
 # Sound of the device (okf/architecture/shell.md, „Sound“). Each device keeps
 # its own setting; these are the levels it chooses from.
 

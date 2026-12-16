@@ -1,6 +1,8 @@
 //! The German sentences of the events of the fleets for the Protokoll and
 //! the feed (okf/features/fleets-battle.md).
 
+use polis_core::fleets::captains::{CaptainEvent, name_of};
+use polis_core::fleets::marque::MarqueEvent;
 use polis_core::fleets::mother::MotherEvent;
 use polis_core::fleets::union::UnionEvent;
 use polis_core::fleets::{FleetEvent, Mission};
@@ -103,6 +105,8 @@ pub fn describe(round: &Round, event: &FleetEvent) -> (&'static str, String) {
         ),
         FleetEvent::Union(done) => ("Verband", union_sentence(round, &actor, done, &fleet_name)),
         FleetEvent::Mother(done) => ("Mutterschiff", mother_sentence(round, &actor, done)),
+        FleetEvent::Marque(done) => ("Kaperbrief", marque_sentence(round, &actor, done)),
+        FleetEvent::Captain(done) => ("Freier Kapitän", captain_sentence(round, &actor, done)),
     }
 }
 
@@ -195,6 +199,55 @@ fn mother_sentence(round: &Round, actor: &str, done: &MotherEvent) -> String {
             "{actor} lässt {} Flotten von {} in den Orbit",
             fleets.len(),
             name(mother)
+        ),
+    }
+}
+
+fn marque_sentence(round: &Round, actor: &str, done: &MarqueEvent) -> String {
+    match done {
+        MarqueEvent::Issued {
+            area,
+            target,
+            until,
+            cost,
+            ..
+        } => format!(
+            "{actor} stellt einen Kaperbrief gegen {} im Gebiet {} aus, gültig {}, für {cost} Adamant",
+            round.name_of(*target),
+            round
+                .world
+                .trade
+                .areas
+                .get(area)
+                .map_or_else(|| format!("Gebiet {area}"), |found| found.name.clone()),
+            largest_unit(until.0 - round.world.settled.0)
+        ),
+        MarqueEvent::Revoked { marque, .. } => format!("{actor} zieht den Kaperbrief {marque} zurück"),
+    }
+}
+
+fn captain_sentence(round: &Round, actor: &str, done: &CaptainEvent) -> String {
+    let left = |until: &GameMs| largest_unit(until.0 - round.world.settled.0);
+    match done {
+        CaptainEvent::Hired {
+            captain, wage, until, ..
+        } => format!(
+            "{actor} heuert {} für {wage} Adamant an, Vertrag {}",
+            name_of(*captain),
+            left(until)
+        ),
+        CaptainEvent::Bid { captain, wage, .. } => {
+            format!(
+                "{actor} bietet {} {wage} Adamant für den nächsten Vertrag",
+                name_of(*captain)
+            )
+        }
+        CaptainEvent::Renewed {
+            captain, wage, until, ..
+        } => format!(
+            "{actor} verlängert mit {} für {wage} Adamant, Vertrag {}",
+            name_of(*captain),
+            left(until)
         ),
     }
 }
@@ -527,6 +580,76 @@ mod tests {
             let (_, said) = describe(&fixture.round, &event);
             assert_eq!(said, sentence);
         }
+    }
+
+    #[test]
+    fn the_events_of_letters_and_captains_read_as_sentences() {
+        let fixture = fixture();
+        let player = fixture.player;
+        let hour = 3_600_000;
+        let cases = vec![
+            (
+                FleetEvent::Marque(MarqueEvent::Issued {
+                    player,
+                    marque: 3,
+                    area: 77,
+                    target: player,
+                    until: GameMs(2 * hour),
+                    cost: 30,
+                }),
+                "Lea stellt einen Kaperbrief gegen Lea im Gebiet Gebiet 77 aus, gültig 2 h, für 30 Adamant".to_owned(),
+            ),
+            (
+                FleetEvent::Marque(MarqueEvent::Revoked { player, marque: 3 }),
+                "Lea zieht den Kaperbrief 3 zurück".to_owned(),
+            ),
+            (
+                FleetEvent::Captain(CaptainEvent::Hired {
+                    player,
+                    captain: 0,
+                    fleet: 9,
+                    wage: 60,
+                    until: GameMs(3 * hour),
+                }),
+                "Lea heuert Vask Orrin für 60 Adamant an, Vertrag 3 h".to_owned(),
+            ),
+            (
+                FleetEvent::Captain(CaptainEvent::Bid {
+                    player,
+                    captain: 1,
+                    wage: 70,
+                }),
+                "Lea bietet Mira Teld 70 Adamant für den nächsten Vertrag".to_owned(),
+            ),
+            (
+                FleetEvent::Captain(CaptainEvent::Renewed {
+                    player,
+                    captain: 1,
+                    wage: 80,
+                    until: GameMs(hour),
+                }),
+                "Lea verlängert mit Mira Teld für 80 Adamant, Vertrag 1 h".to_owned(),
+            ),
+        ];
+        check(&fixture, cases);
+        let area = *fixture
+            .round
+            .world
+            .trade
+            .areas
+            .keys()
+            .next()
+            .expect("a join draws pirate areas");
+        let event = FleetEvent::Marque(MarqueEvent::Issued {
+            player,
+            marque: 3,
+            area,
+            target: player,
+            until: GameMs(hour),
+            cost: 30,
+        });
+        let sentence = describe(&fixture.round, &event).1;
+        assert!(sentence.contains(&fixture.round.world.trade.areas[&area].name));
     }
 
     #[test]

@@ -351,10 +351,39 @@ pub fn premium(world: &World, terms: &Terms<'_>, route: &Route, cargo: i64) -> i
     scaled(expected, terms.value(Param::TradeInsurancePremiumPermille))
 }
 
+/// The raid of a letter of marque (B2) against the owner of `route` in
+/// `area`: its captains take `fleets.marque_raid_permille` of what the
+/// pirates `left`, an escort cuts that like the pirates' share, and the loot
+/// goes to the issuer, who is named on the trip.
+fn raid(
+    world: &mut World,
+    terms: &Terms<'_>,
+    route: &Route,
+    area: Option<u32>,
+    (arrived, left): (GameMs, i64),
+) -> (i64, Option<PlayerId>) {
+    let Some((marque, issuer)) = area
+        .and_then(|id| world.navy.letter_against(id, route.owner, arrived))
+        .and_then(|marque| world.navy.marques.get(&marque).map(|letter| (marque, letter.issuer)))
+    else {
+        return (0, None);
+    };
+    let mut seized = scaled(left, terms.value(Param::FleetsMarqueRaidPermille));
+    if route.escorted {
+        seized -= scaled(seized, terms.value(Param::TradeEscortCutPermille));
+    }
+    world.navy.book_raid(marque, seized);
+    if let Some(capital) = world.players.get(&issuer).and_then(|seat| seat.capital) {
+        unload(world, terms, capital, route.good, seized);
+    }
+    (seized, Some(issuer))
+}
+
 fn arrive(world: &mut World, terms: &Terms<'_>, (id, route): (u32, &Route), arrived: GameMs, cargo: i64) -> Trip {
     let (danger, area) = route_risk(world, terms, route);
     let lost = scaled(cargo, danger);
-    let delivered = cargo - lost;
+    let (seized, privateer) = raid(world, terms, route, area, (arrived, cargo - lost));
+    let delivered = cargo - lost - seized;
     // the patron's share of the loot (nothing when nothing was lost)
     if let Some(patron) = area
         .and_then(|id| world.trade.areas.get(&id))
@@ -378,7 +407,9 @@ fn arrive(world: &mut World, terms: &Terms<'_>, (id, route): (u32, &Route), arri
         delivered,
         lost,
         payout,
-        area: (lost > 0).then_some(area).flatten(),
+        area: (lost > 0 || seized > 0).then_some(area).flatten(),
+        seized,
+        privateer,
         ..Trip::default()
     };
     match &route.target {

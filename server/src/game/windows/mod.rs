@@ -9,6 +9,7 @@ use serde_json::Value;
 use crate::game::Round;
 
 pub mod battle;
+pub mod captains;
 pub mod fleets;
 pub mod gates;
 pub mod guilds;
@@ -16,6 +17,7 @@ pub mod hanse;
 pub mod houses;
 pub mod influence;
 pub mod intel;
+pub mod marque;
 pub mod missions;
 pub mod monuments;
 pub mod mother;
@@ -139,6 +141,16 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: mother::KEYS,
         view: mother::view,
         action: mother::action,
+    },
+    WindowSystem {
+        keys: captains::KEYS,
+        view: captains::view,
+        action: captains::action,
+    },
+    WindowSystem {
+        keys: marque::KEYS,
+        view: marque::view,
+        action: marque::action,
     },
 ];
 
