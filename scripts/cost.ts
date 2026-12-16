@@ -117,6 +117,8 @@ async function run(
       body: JSON.stringify({
         situation: 'lastlauf',
         players: load.run.players,
+        guild_members: load.run.guild_members ?? 0,
+        guild_size: load.run.guild_size ?? 0,
         numbers: load.run.numbers,
       }),
     });
