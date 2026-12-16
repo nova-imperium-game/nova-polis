@@ -1,0 +1,208 @@
+{
+    "_": "Test data of the scenarios of politics (B4): the realm of the study and per scenario the politics of its worlds. Not numbers of the game.",
+    "realm": [
+        {
+            "name": "Aurelia",
+            "capital": true,
+            "kind": "normal",
+            "slots": 5,
+            "stock": {
+                "adamant": 184200,
+                "psikristall": 96400,
+                "promethium": 41900
+            },
+            "facilities": {
+                "adamant-drill": 12,
+                "psi-quarry": 8,
+                "promethium-refinery": 4,
+                "sun-cathedral": 18,
+                "vault": 4
+            },
+            "workshops": ["food", "lenses"]
+        },
+        {
+            "name": "Kestrel",
+            "kind": "gas",
+            "slots": 2,
+            "stock": {
+                "adamant": 9000,
+                "psikristall": 3100,
+                "promethium": 30000
+            },
+            "facilities": {
+                "promethium-refinery": 3,
+                "sun-cathedral": 2
+            }
+        },
+        {
+            "name": "Nox",
+            "kind": "arid",
+            "slots": 3,
+            "stock": {
+                "adamant": 62000,
+                "psikristall": 48800,
+                "promethium": 9800
+            },
+            "facilities": {
+                "adamant-drill": 4,
+                "sun-cathedral": 2,
+                "vault": 1
+            }
+        },
+        {
+            "name": "Golgatha",
+            "kind": "arid",
+            "slots": 3,
+            "stock": {
+                "adamant": 41000,
+                "psikristall": 12000,
+                "promethium": 8000
+            },
+            "facilities": {
+                "adamant-drill": 3,
+                "sun-cathedral": 3
+            }
+        },
+        {
+            "name": "Vesper",
+            "kind": "normal",
+            "slots": 3,
+            "stock": {
+                "adamant": 22000,
+                "psikristall": 9000,
+                "promethium": 4000
+            },
+            "facilities": {
+                "psi-quarry": 2,
+                "sun-cathedral": 2
+            }
+        }
+    ],
+    "people": {
+        "Aurelia": 4200000,
+        "Kestrel": 380000,
+        "Nox": 1250000,
+        "Golgatha": 2100000,
+        "Vesper": 640000
+    },
+    "traits": {
+        "Golgatha": ["defiant"],
+        "Vesper": ["envious"],
+        "Nox": ["mercantile"]
+    },
+    "scenarios": {
+        "aufstand": {
+            "worlds": {
+                "Golgatha": {
+                    "mood": 24,
+                    "uprising_hours": 40,
+                    "strength": 3400,
+                    "garrison": 1500
+                }
+            }
+        },
+        "forderung": {
+            "worlds": {
+                "Golgatha": {
+                    "mood": 38,
+                    "demand_hours": 30
+                }
+            }
+        },
+        "gesetzesflut": {
+            "laws": {
+                "zoll": 1,
+                "wehr": 1
+            },
+            "worlds": {
+                "Kestrel": {
+                    "form": "stand"
+                }
+            }
+        },
+        "gesetz-verwaltung": {},
+        "rat": {
+            "worlds": {
+                "Nox": {
+                    "facilities": {
+                        "adamant-drill": 12,
+                        "sun-cathedral": 1
+                    }
+                }
+            }
+        },
+        "sektor-statthalter": {
+            "sectors": [
+                {
+                    "name": "Randmark",
+                    "worlds": ["Golgatha", "Vesper", "Nox"]
+                }
+            ],
+            "worlds": {
+                "Golgatha": {
+                    "form": "tyr"
+                },
+                "Vesper": {
+                    "form": "tyr"
+                }
+            }
+        },
+        "herrschersitz": {},
+        "reich-vergleich": {
+            "worlds": {
+                "Golgatha": {
+                    "mood": 31
+                },
+                "Vesper": {
+                    "mood": 52
+                }
+            }
+        },
+        "meldungen": {
+            "sectors": [
+                {
+                    "name": "Randmark",
+                    "worlds": ["Golgatha", "Vesper"]
+                }
+            ],
+            "worlds": {
+                "Vesper": {
+                    "mood": 35,
+                    "demand_hours": 40
+                }
+            }
+        },
+        "schieber-spaeter": {
+            "worlds": {
+                "Vesper": {
+                    "mood": 22,
+                    "uprising_hours": 5,
+                    "strength": 2200
+                },
+                "Golgatha": {
+                    "mood": 24,
+                    "uprising_hours": 30,
+                    "strength": 3400
+                }
+            }
+        },
+        "schieber-liste": {
+            "worlds": {
+                "Golgatha": {
+                    "mood": 24,
+                    "uprising_hours": 30,
+                    "strength": 3400
+                }
+            }
+        },
+        "schieber-handy": {
+            "worlds": {
+                "Golgatha": {
+                    "mood": 24,
+                    "uprising_hours": 30,
+                    "strength": 3400
+                }
+            }
+        }
+    }
+}

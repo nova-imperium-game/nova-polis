@@ -87,6 +87,13 @@ pub enum Command {
     },
     /// An order of the ground war.
     Ground(GroundOrder),
+    /// An order of politics (okf/features/politics.md).
+    Politics {
+        /// Who orders.
+        player: PlayerId,
+        /// What.
+        order: crate::politics::Order,
+    },
     /// A command of trade, convoys, pirates and supply.
     Trade(TradeCommand),
     /// An order in a mission.
@@ -118,6 +125,7 @@ impl Command {
             Command::Houses(command) => Some(command.system()),
             Command::Influence(_) => Some(System::Influence),
             Command::Ground(_) => Some(System::GroundWar),
+            Command::Politics { order, .. } => Some(order.system()),
             Command::Trade(command) => Some(command.system()),
             Command::Mission(_) => Some(System::Missions),
             Command::Guild(_) => Some(System::Guilds),
@@ -206,6 +214,13 @@ pub enum EventKind {
         stock: i64,
         /// The mines at the cutoff.
         mines: i64,
+    },
+    /// Something happened in politics.
+    Politics {
+        /// Whose realm.
+        player: PlayerId,
+        /// What.
+        deed: crate::politics::Deed,
     },
     /// Something of trade, convoys, pirates or supply.
     Trade(TradeEvent),
@@ -341,6 +356,9 @@ pub enum Refusal {
     /// The target is the player's own.
     #[error("Eigene Truppen greifst du nicht an")]
     OwnTroops,
+    /// The rules of politics do not allow it; the text says why.
+    #[error("{0}")]
+    Politics(String),
     /// Start and target are the same world.
     #[error("Start und Ziel sind dieselbe Welt")]
     SameWorld,
@@ -442,6 +460,10 @@ pub struct World {
     /// Designs, armies and battlefields of the ground war.
     #[serde(default, skip_serializing_if = "Ground::is_empty")]
     pub ground: Ground,
+    /// The forms of rule, traits and memories of the worlds, the seats of
+    /// the rulers (okf/features/politics.md).
+    #[serde(default)]
+    pub politics: crate::politics::Shared<crate::politics::Politics>,
     /// Trade, convoys, pirates and supply.
     #[serde(default)]
     pub trade: Trade,
@@ -502,6 +524,9 @@ impl World {
                 self.clear_workshop(settings, moment, *player, *world, *good)
             }
             Command::Ground(order) => self.ground_order(settings, moment, order),
+            Command::Politics { player, order } => {
+                crate::politics::orders::apply(self, settings, moment, *player, order)
+            }
             Command::Trade(command) => {
                 let terms = Terms::new(settings, moment);
                 let done = trade::command::apply(self, &terms, command)?;
@@ -629,7 +654,7 @@ impl World {
             let tick = settings.value(Param::ClockTickMs, self.settled);
             let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
             if ticks == 0 {
-                return;
+                break;
             }
             for player in self.players.values_mut() {
                 let gained = player.home.output(settings, self.settled).saturating_mul(ticks);
@@ -648,6 +673,7 @@ impl World {
             self.settled = GameMs(self.settled.0 + ticks * tick);
             crate::gates::pass(self, settings, self.settled);
         }
+        crate::politics::orders::settle(self, settings, until);
     }
 
     /// The world as it stands at `moment`, without changing this one.
@@ -728,6 +754,7 @@ impl World {
                 name: name.to_owned(),
             },
         );
+        crate::politics::orders::found(self, settings, moment, player);
         let founded = self.event(settings, moment, EventKind::Founded { player, world: capital });
         // what falls due at once for the new seat (a mission offered on joining)
         self.advance(settings, moment);

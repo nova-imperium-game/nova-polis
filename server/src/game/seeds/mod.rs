@@ -14,6 +14,7 @@ pub mod guilds;
 pub mod houses;
 pub mod intel;
 pub mod missions;
+pub mod politics;
 pub mod research;
 pub mod shell;
 pub mod trade;
@@ -86,6 +87,7 @@ pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
         id if shell::SCENARIOS.contains(&id) => Some(Box::pin(shell::seed(id, seed)).await),
         id if universe::SCENARIOS.contains(&id) => Some(Box::pin(universe::seed(id, seed)).await),
         id if ground::SCENARIOS.contains(&id) => Some(Box::pin(ground::seed(id, seed)).await),
+        id if politics::SCENARIOS.contains(&id) => Some(Box::pin(politics::seed(id, seed)).await),
         id if trade::SCENARIOS.contains(&id) => Some(Box::pin(trade::seed(id, seed)).await),
         id if missions::SCENARIOS.contains(&id) => Some(Box::pin(missions::seed(id, seed)).await),
         id if guilds::SCENARIOS.contains(&id) => Some(Box::pin(guilds::seed(id, seed)).await),

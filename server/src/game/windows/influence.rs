@@ -55,7 +55,7 @@ fn section(heading: &str, lines: Vec<Line>) -> Section {
 }
 
 struct Sight<'view> {
-    world: World,
+    world: std::sync::Arc<World>,
     round: &'view Round,
     seat: PlayerId,
     moment: GameMs,

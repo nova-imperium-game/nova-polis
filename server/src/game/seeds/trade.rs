@@ -167,21 +167,21 @@ async fn plunder(
     numbers: Data,
     (aurelia, kestrel, nox_world, eisen): (Place, Place, Place, Place),
 ) -> laravel::Result<()> {
-    let aschenweg = open(
+    let aschenweg = Box::pin(open(
         seed,
         aurelia,
         Target::World(eisen),
         Good::Promethium,
         numbers.aschenweg.0,
-    )
+    ))
     .await?;
-    let tools = open(
+    let tools = Box::pin(open(
         seed,
         kestrel,
         Target::World(nox_world),
         Good::Tools,
         numbers.werkzeugzug.0,
-    )
+    ))
     .await?;
     let (late, soon) = numbers.hours;
     let (ash_next, tools_next) = if scenario == "piraten" {

@@ -16,6 +16,7 @@ pub mod influence;
 pub mod intel;
 pub mod missions;
 pub mod outside;
+pub mod politics;
 pub mod research;
 pub mod trade;
 pub mod trade_map;
@@ -73,6 +74,11 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: ground::KEYS,
         view: ground::view,
         action: ground::action,
+    },
+    WindowSystem {
+        keys: politics::KEYS,
+        view: politics::view,
+        action: politics::action,
     },
     WindowSystem {
         keys: trade::KEYS,

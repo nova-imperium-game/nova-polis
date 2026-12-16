@@ -46,7 +46,7 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<Page> {
     let Some(round_id) = user.as_ref().and_then(|user| user.round_id) else {
         return Ok(inertia::render("Spiel", props! { systems => systems }));
     };
-    let round = game::load(round_id).await?;
+    let round = game::load(round_id).await?.pinned();
     let user_id = user.as_ref().map(|user| user.id);
     let seat = user
         .and_then(|user| user.seat)

@@ -73,9 +73,11 @@ impl System {
                 | System::Pirates
                 | System::Influence
                 | System::Relations
+                | System::MoodPolitics
                 | System::Supply
                 | System::Missions
                 | System::Guilds
+                | System::Court
                 | System::Succession
                 | System::Ordal
                 | System::Gates
@@ -100,9 +102,11 @@ mod tests {
                 System::Pirates,
                 System::Influence,
                 System::Relations,
+                System::MoodPolitics,
                 System::Supply,
                 System::Missions,
                 System::Guilds,
+                System::Court,
                 System::Succession,
                 System::Ordal,
                 System::Gates,
