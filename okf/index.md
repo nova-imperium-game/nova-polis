@@ -23,6 +23,7 @@ okf_version: "0.2"
 * [Houses, succession and the split of a realm](/features/houses-succession.md) - five houses led by the game, envoys, the ruler who dies, will and regency, the danger of a dispute and the split
 * [Influence along corridors](/features/influence.md) - influence flows along corridors, beacons, shares per system, control, say, contested, preview of every decision
 * [The power from outside](/features/power-from-outside.md) - late in the round it rolls in from beyond the border of the known and grows with every fallen world; a target on the map
+* [Monuments on the map](/features/monuments.md) - a Dyson swarm is a target at its star and says who built it and where its energy goes
 * [The map](/architecture/map.md) - React and WebGL2: seamless zoom, hand camera, hit test, rule D26, handles for the tests, fog, registers for marks and the window auswahl
 * [The shell of the game](/architecture/shell.md) - menu, windows, the band „Braucht dich“, the handles data-n/data-a and the registers every system adds one line to
 * [Building the whole V3 study](/architecture/build-plan.md) - which system builds which scenarios, in which phase and thread
