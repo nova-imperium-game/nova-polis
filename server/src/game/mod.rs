@@ -13,6 +13,7 @@ pub mod account;
 pub mod accounts;
 pub mod audit;
 pub mod clock;
+pub mod fleets;
 pub mod intel;
 pub mod leader;
 pub mod map;
@@ -565,7 +566,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             format!(
                 "{} gründet ein Reich auf {}",
                 round.name_of(*player),
-                world_name(round, *world)
+                describe_world(round, *world)
             ),
         ),
         EventKind::Raised {
@@ -580,7 +581,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
                 "{} baut {} auf {} aus (Stufe {level}) für {} Adamant und {} Psikristall",
                 round.name_of(*player),
                 facility.label(),
-                world_name(round, *world),
+                describe_world(round, *world),
                 price.adamant,
                 price.psikristall
             ),
@@ -595,7 +596,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             format!(
                 "{} baut auf {} eine {} für {} ({cost} Adamant)",
                 round.name_of(*player),
-                world_name(round, *world),
+                describe_world(round, *world),
                 good.workshop().unwrap_or_default(),
                 good.label()
             ),
@@ -605,7 +606,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             format!(
                 "{} baut auf {} die {} für {} ab",
                 round.name_of(*player),
-                world_name(round, *world),
+                describe_world(round, *world),
                 good.workshop().unwrap_or_default(),
                 good.label()
             ),
@@ -631,6 +632,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
         EventKind::Ordal(happening) => windows::gates::describe_ordal(round, happening),
         EventKind::Houses(happened) => crate::game::windows::houses::describe(round, happened),
         EventKind::Influence(happened) => crate::game::windows::influence::describe(round, happened),
+        EventKind::Fleet(done) => fleets::describe(round, done),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -657,7 +659,10 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
             )
         }
         TradeEvent::TollSet { world, percent, .. } => {
-            format!("{who} setzt den Zoll auf {} auf {percent} %", world_name(round, *world))
+            format!(
+                "{who} setzt den Zoll auf {} auf {percent} %",
+                describe_world(round, *world)
+            )
         }
         TradeEvent::Shipped { good, amount, .. } => format!("{who} verschickt {amount} {}", good.label()),
         TradeEvent::Recalled { flight, .. } => format!("{who} ruft den Flug {flight} zurück"),
@@ -680,7 +685,7 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
         TradeEvent::FreighterBuilt { world, cost, .. } => {
             format!(
                 "{who} baut auf {} einen Frachtläufer für {cost} Adamant",
-                world_name(round, *world)
+                describe_world(round, *world)
             )
         }
         TradeEvent::MinimumSet { good, amount, .. } => {
@@ -689,7 +694,9 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
     }
 }
 
-fn world_name(round: &Round, place: polis_core::Place) -> String {
+/// The name of a world, or its place.
+#[must_use]
+pub fn describe_world(round: &Round, place: polis_core::Place) -> String {
     round
         .world
         .universe
@@ -722,6 +729,7 @@ fn actor_of(round: &Round, event: &Event) -> String {
             | polis_core::influence::InfluenceEvent::Escorted { player, .. }
             | polis_core::influence::InfluenceEvent::Shifted { player, .. } => *player,
         }),
+        EventKind::Fleet(done) => round.name_of(done.player()),
         _ => String::new(),
     }
 }

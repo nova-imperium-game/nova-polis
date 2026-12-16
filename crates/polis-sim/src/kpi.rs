@@ -375,7 +375,8 @@ mod tests {
         assert!(result(&results, "sim:determinism").passed);
         let built = result(&results, "sim:systems-built");
         assert!(!built.passed);
-        assert!(built.detail.contains("Fleets"));
+        assert!(built.detail.contains("Energy"));
+        assert!(!built.detail.contains("Fleets"));
         assert!(!built.detail.contains("Trade"));
         let runaway = result(&results, "sim:no-runaway");
         assert!(!runaway.passed);
@@ -420,9 +421,9 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft im Median 15 Tage (Reich 5), je Lauf: 14, 15, 15, 19, 25",
+                "längste Vorherrschaft im Median 24 Tage (Reich 5), je Lauf: 24, 24, 24, 25, 23",
             ),
-            ("sim:systems-built", false, "ohne angenommenen Befehl: [Energy, Fleets]"),
+            ("sim:systems-built", false, "ohne angenommenen Befehl: [Energy]"),
             (
                 "sim:uprisings",
                 false,
