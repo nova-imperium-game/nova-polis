@@ -77,6 +77,7 @@ pub type MarkFn = fn(&World, &Settings, GameMs, Option<PlayerId>) -> Vec<ChartOb
 pub const MARKS: &[MarkFn] = &[
     crate::trade::marks::marks,
     crate::outside::marks,
+    crate::monuments::marks,
     crate::gates::marks::gate_marks,
     crate::gates::marks::ordal_mark,
     crate::gates::marks::stream_marks,
