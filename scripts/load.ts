@@ -23,6 +23,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 export interface LoadFile {
   run: {
     players: number;
+    /** How many players are in a guild, and how large each guild is. */
+    guild_members?: number;
+    guild_size?: number;
     runs: number;
     web_nodes: number;
     warmup_s: number;
@@ -291,6 +294,8 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
       body: JSON.stringify({
         situation: 'lastlauf',
         players: plan.players,
+        guild_members: plan.guild_members ?? 0,
+        guild_size: plan.guild_size ?? 0,
         numbers: plan.numbers,
       }),
     });

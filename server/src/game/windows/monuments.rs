@@ -1,0 +1,201 @@
+//! Monuments in the window `auswahl` of the map (§12,
+//! okf/features/monuments.md): who built the swarm, that no second one can
+//! stand at the star, where its energy goes and to whom it is released.
+
+use polis_core::chart::{ChartObject, Kind};
+use polis_core::monuments::{self, Yield};
+use polis_core::research::sky::{Group, Swarm};
+use serde_json::{Value, json};
+
+use super::Viewer;
+use super::research::percent;
+use crate::game::Round;
+
+/// The window where the owner raises the swarm and releases its energy.
+const ASTRONOMY: &str = "astro";
+
+/// What the window `auswahl` says about a monument.
+#[must_use]
+pub fn selection(viewer: Viewer<'_>, object: &ChartObject) -> Option<Value> {
+    if object.kind != Kind::Mark(monuments::ART.to_owned()) {
+        return None;
+    }
+    let round = viewer.round;
+    let world = &round.world;
+    let (system, swarm) = world
+        .research
+        .swarms
+        .iter()
+        .find(|(system, _)| system.to_string() == object.path)?;
+    if !monuments::sees(world, viewer.seat, *system) {
+        return None;
+    }
+    let mine = swarm.owner == viewer.seat;
+    let builder = if mine {
+        format!("Dein Monument, Stufe {}.", swarm.level)
+    } else {
+        format!("Gebaut von {}, Stufe {}.", round.name_of(swarm.owner), swarm.level)
+    };
+    let mut lines = vec![builder, "Um diese Sonne kann kein zweites Monument stehen.".to_owned()];
+    lines.extend(
+        monuments::yields(world, &round.settings, round.game_time(), *system)
+            .iter()
+            .map(|given| yield_line(round, given)),
+    );
+    lines.push(released(swarm));
+    let actions: Vec<Value> = if mine {
+        vec![json!({ "n": "open", "a": ASTRONOMY, "label": "Freigabe ändern" })]
+    } else {
+        Vec::new()
+    };
+    Some(json!({
+        "title": "Dyson-Schwarm",
+        "lines": lines,
+        "actions": actions,
+    }))
+}
+
+fn yield_line(round: &Round, given: &Yield) -> String {
+    let name = round
+        .world
+        .universe
+        .planets
+        .get(&given.place)
+        .map_or_else(|| given.place.to_string(), |planet| planet.name.clone());
+    let owner = round.name_of(given.owner);
+    if given.permille < 0 {
+        format!(
+            "{name} ({owner}): im Schatten, −{} % Solarenergie",
+            percent(-given.permille)
+        )
+    } else {
+        format!("{name} ({owner}): +{} % Energie", percent(given.permille))
+    }
+}
+
+fn released(swarm: &Swarm) -> String {
+    let groups: Vec<&str> = [(Group::Guild, "der Gilde"), (Group::Friends, "den Freunden")]
+        .into_iter()
+        .filter(|(group, _)| swarm.shares(*group))
+        .map(|(_, label)| label)
+        .collect();
+    if groups.is_empty() {
+        "Die Energie bekommen nur die eigenen Welten.".to_owned()
+    } else {
+        format!("Freigegeben auch {}.", groups.join(" und "))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use polis_core::universe::{Place, PlanetKind};
+    use polis_core::{Command, GameMs, Planet, PlayerId};
+
+    fn round_with_swarm() -> (Round, Place) {
+        let mut round = Round::for_tests();
+        round.clock.frozen = Some(GameMs(0));
+        for name in ["Lea", "Mira"] {
+            round
+                .world
+                .apply(&round.settings, GameMs(0), &Command::Join { name: name.to_owned() })
+                .unwrap();
+        }
+        let capital = round.world.players[&PlayerId(1)].capital.unwrap();
+        let neighbour = Place {
+            position: 98,
+            ..capital
+        };
+        round.world.universe.planets.insert(
+            neighbour,
+            Planet::unclaimed("Brandstatt".to_owned(), PlanetKind::Normal, 0, 0),
+        );
+        round.world.universe.grant(neighbour, Some(PlayerId(2)));
+        let mut swarm = Swarm::new(PlayerId(1));
+        swarm.level = 2;
+        swarm.guild = true;
+        round.world.research.swarms.insert(capital.system_ref(), swarm);
+        (round, capital)
+    }
+
+    fn part(round: &Round, seat: u32) -> Option<String> {
+        let chart = crate::game::map::chart_of(round, Some(PlayerId(seat)));
+        let mark = chart
+            .objects
+            .iter()
+            .find(|object| object.kind == Kind::Mark(monuments::ART.to_owned()))?;
+        selection(
+            Viewer {
+                round,
+                seat: PlayerId(seat),
+            },
+            mark,
+        )
+        .map(|part| part.to_string())
+    }
+
+    #[test]
+    fn the_owner_sees_where_the_energy_goes() {
+        let (round, _) = round_with_swarm();
+        let part = part(&round, 1).unwrap();
+        for wanted in [
+            "Dyson-Schwarm",
+            "Dein Monument, Stufe 2.",
+            "kein zweites Monument",
+            "(Lea): +",
+            "Brandstatt (Mira): im Schatten, −",
+            "Freigegeben auch der Gilde.",
+            "Freigabe ändern",
+        ] {
+            assert!(part.contains(wanted), "{wanted} in {part}");
+        }
+    }
+
+    #[test]
+    fn a_neighbour_who_knows_the_system_sees_the_builder_and_no_switch() {
+        let (mut round, capital) = round_with_swarm();
+        let system = capital.system_ref();
+        round
+            .world
+            .universe
+            .knowledge
+            .entry(PlayerId(2))
+            .or_default()
+            .insert(system);
+        let part = part(&round, 2).unwrap();
+        assert!(part.contains("Gebaut von Lea, Stufe 2."), "{part}");
+        assert!(!part.contains("Freigabe ändern"), "{part}");
+        round
+            .world
+            .universe
+            .knowledge
+            .entry(PlayerId(2))
+            .or_default()
+            .remove(&system);
+        assert_eq!(super::tests::part(&round, 2), None, "not without knowing the system");
+    }
+
+    #[test]
+    fn other_targets_and_unshared_swarms() {
+        let (mut round, capital) = round_with_swarm();
+        let chart = crate::game::map::chart_of(&round, Some(PlayerId(1)));
+        let star = chart.objects.iter().find(|object| object.kind == Kind::System).unwrap();
+        assert_eq!(
+            selection(
+                Viewer {
+                    round: &round,
+                    seat: PlayerId(1)
+                },
+                star
+            ),
+            None
+        );
+        let swarm = round.world.research.swarms.get_mut(&capital.system_ref()).unwrap();
+        swarm.guild = false;
+        assert!(part(&round, 1).unwrap().contains("nur die eigenen Welten"));
+        let swarm = round.world.research.swarms.get_mut(&capital.system_ref()).unwrap();
+        swarm.friends = true;
+        swarm.guild = true;
+        assert!(part(&round, 1).unwrap().contains("der Gilde und den Freunden"));
+    }
+}

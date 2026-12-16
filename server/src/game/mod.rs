@@ -346,6 +346,17 @@ async fn world_of(transaction: &mut Transaction<'_>, round: &Round) -> laravel::
 /// Fails when the store does or a stored command no longer applies.
 pub async fn rebuild(transaction: &mut Transaction<'_>, round: &Round) -> laravel::Result<World> {
     let id = round.id;
+    let snapshot = db::query!(
+        transaction,
+        "SELECT world, version FROM round_snapshots WHERE round_id = {id}"
+    )
+    .select_one()
+    .await?;
+    if let Some(record) = snapshot {
+        let world: World = json(&record, "world")?;
+        let from: i64 = record.try_get("version")?;
+        return catch_up(transaction, round, from, world).await;
+    }
     let record = db::query!(
         transaction,
         "SELECT world, snapshot_version FROM rounds WHERE id = {id}"
@@ -433,7 +444,10 @@ pub async fn replace_world(transaction: &mut Transaction<'_>, round: &mut Round)
     snapshot(transaction, round).await
 }
 
-/// Writes the world of a locked round as its snapshot.
+/// Writes the world of a round at its version as its snapshot, unless a
+/// newer one is there already. The round itself needs no lock: the world goes
+/// to its own table, and only the two snapshot counters touch the row of the
+/// round, at the very end (load run, okf/architecture/ha.md).
 ///
 /// # Errors
 ///
@@ -445,7 +459,18 @@ pub async fn snapshot(transaction: &mut Transaction<'_>, round: &Round) -> larav
     let last_event = round.last_event;
     db::query!(
         transaction,
-        "UPDATE rounds SET world = {world}, snapshot_version = {version}, snapshot_seq = {last_event} WHERE id = {id}"
+        "INSERT INTO round_snapshots (round_id, version, seq, world, updated_at)
+         VALUES ({id}, {version}, {last_event}, {world}, now())
+         ON CONFLICT (round_id) DO UPDATE
+         SET version = EXCLUDED.version, seq = EXCLUDED.seq, world = EXCLUDED.world, updated_at = now()
+         WHERE round_snapshots.version < EXCLUDED.version"
+    )
+    .insert()
+    .await?;
+    db::query!(
+        transaction,
+        "UPDATE rounds SET snapshot_version = {version}, snapshot_seq = {last_event}
+         WHERE id = {id} AND snapshot_version < {version}"
     )
     .update()
     .await?;

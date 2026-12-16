@@ -34,7 +34,7 @@ const OPEN: &str = "open";
 /// ‰ in one per cent: a unit, not a number of the game.
 const PERMILLE_PER_PERCENT: i64 = 10;
 
-fn percent(permille: i64) -> i64 {
+pub(crate) fn percent(permille: i64) -> i64 {
     permille / PERMILLE_PER_PERCENT
 }
 

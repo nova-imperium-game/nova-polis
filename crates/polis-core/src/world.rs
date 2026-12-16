@@ -412,7 +412,7 @@ pub struct World {
     pub trade: Trade,
     /// The missions of each player.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub journals: BTreeMap<PlayerId, crate::missions::Journal>,
+    pub journals: BTreeMap<PlayerId, std::sync::Arc<crate::missions::Journal>>,
     /// The guilds of the round.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub guilds: BTreeMap<crate::guilds::GuildId, crate::guilds::Guild>,
