@@ -4,6 +4,7 @@ title: V3 overall concept - one game from many systems, kept simple to operate
 description: The overall concept of v3 drawn from reference games (Homeworld, Stellaris, Heroes of Might and Magic, Crusader Kings 3, trade simulations, Dwarf Fortress, Civilization) - principles, layers of the interface, the delegation ladder, focus-driven disclosure, the two switches classic/modern, and the hand-over to the design study and to the requirements.
 tags: [v3, design, concept, proposal]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # V3 overall concept

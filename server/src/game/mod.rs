@@ -24,6 +24,7 @@ pub mod seeds;
 pub mod windows;
 
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use laravel::db::{self, Transaction};
@@ -86,6 +87,22 @@ static WORLDS: LazyLock<Mutex<Held>> = LazyLock::new(|| Mutex::new(BTreeMap::new
 /// The worlds in memory by round key: version and world.
 type Held = BTreeMap<String, (i64, Arc<World>)>;
 
+/// How often this node copied a whole world: held in memory, taken out of
+/// memory or brought to the present for a page. A copy costs milliseconds
+/// at 2,000 players; the cost check (server/tests/costs.rs) counts them per
+/// request, as a count does not depend on the speed of the machine.
+static WORLD_COPIES: AtomicU64 = AtomicU64::new(0);
+
+/// The worlds this node copied since it started (see [`WORLD_COPIES`]).
+#[must_use]
+pub fn world_copies() -> u64 {
+    WORLD_COPIES.load(Ordering::Relaxed)
+}
+
+fn copied() {
+    WORLD_COPIES.fetch_add(1, Ordering::Relaxed);
+}
+
 /// The world held in memory for a round, if it is not newer than `version`,
 /// with its own version: a node that missed some commands of other nodes
 /// replays only those.
@@ -94,7 +111,10 @@ fn cached(round: &str, version: i64) -> Option<(i64, World)> {
         let worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
         worlds.get(round).filter(|entry| entry.0 <= version).cloned()
     };
-    held.map(|(held_version, world)| (held_version, Arc::unwrap_or_clone(world)))
+    held.map(|(held_version, world)| {
+        copied();
+        (held_version, Arc::unwrap_or_clone(world))
+    })
 }
 
 /// Keeps a committed world in memory, unless a newer one is there already.
@@ -103,6 +123,7 @@ pub fn keep(round: &str, version: i64, world: &World) {
     if !newer(&WORLDS.lock().unwrap_or_else(PoisonError::into_inner)) {
         return;
     }
+    copied();
     let copy = Arc::new(world.clone());
     let mut worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
     if newer(&worlds) {
@@ -148,7 +169,10 @@ impl Round {
     #[must_use]
     pub fn world_now(&self) -> Arc<World> {
         self.present.as_ref().map_or_else(
-            || Arc::new(self.world.as_of(&self.settings, self.game_time())),
+            || {
+                copied();
+                Arc::new(self.world.as_of(&self.settings, self.game_time()))
+            },
             |(_, world)| Arc::clone(world),
         )
     }
@@ -160,6 +184,7 @@ impl Round {
     #[must_use]
     pub fn pinned(mut self) -> Self {
         let moment = self.game_time();
+        copied();
         self.present = Some((moment, Arc::new(self.world.as_of(&self.settings, moment))));
         self
     }

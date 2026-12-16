@@ -4,6 +4,7 @@ title: Fleets, battle and ship building
 description: What is built of the fleets (build plan B2) - designs and their development, the shipyard of a world, fleets with stance, priority and commander, supply, the defence ring, flights, battles in rounds, plunder, reports and the forecast; windows, notices, seeds and bots (issue #114).
 tags: [game, fleets, battle, shipyard, designs, defence]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-16T05:08:43Z" }
 ---
 
 # Decision of the owner

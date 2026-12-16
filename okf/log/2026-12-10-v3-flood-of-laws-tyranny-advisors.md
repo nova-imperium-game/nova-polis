@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-10T09:20
-kind: Decision
-issues: [70]
+x-polis-date: 2026-12-10T09:20:00Z
+x-polis-kind: Decision
+x-polis-issues: [70]
 ---
 
 The owner (2026-12-10) decided how advisors behave under tyranny, recorded in #70.

@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-10T13:30
-kind: Decision
-issues: [80]
+x-polis-date: 2026-12-10T13:30:00Z
+x-polis-kind: Decision
+x-polis-issues: [80]
 ---
 
 Slim frame with side docks (owner, 2026-12-10 **[E]** (#80): frame only top and bottom, world strip and lexicon tab go, docks left and right with stacked windows like Obsidian, minimised windows in the docks; the owner took every recommendation of the review). Built in `studie-v3/quellen/jsP6dock.txt`, see [side dock](/design/components/side-dock.md).

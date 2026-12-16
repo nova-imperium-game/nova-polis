@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-10T12:00
-kind: Decision
-issues: [66]
+x-polis-date: 2026-12-10T12:00:00Z
+x-polis-kind: Decision
+x-polis-issues: [66]
 ---
 
 The owner (2026-12-10) answered the two open points of the flood of laws, recorded in #66.

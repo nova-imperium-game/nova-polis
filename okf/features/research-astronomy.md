@@ -4,6 +4,9 @@ title: Research, Astronomie, the Dyson swarm and the stages of a round
 description: The research tree and how a goal leads through it, Astronomie as the gate of the stages and the fog, the Dyson swarm as a monument with energy and shadow, the astrophages, the next good step of a new realm, the stages and eras, and the star date (issue #121, build plan B8).
 tags: [game, research, astronomy, dyson, astrophage, first-hours, stages]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-13T10:03:16Z" }
+sources:
+  - { id: nova-polis-121, resource: "https://github.com/nova-imperium-game/nova-polis/issues/121" }
 ---
 
 # Decision of the owner

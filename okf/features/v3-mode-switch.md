@@ -4,6 +4,9 @@ title: Classic and modern - two switches, rule set per round, interface per play
 description: Proposal of how a player moves between the classic and the modern game from round to round - the rule set is per round, the interface is per player and changes any time, every modern feature has a list form, presets for the feature switches, and what carries over between rounds.
 tags: [v3, design, rules, interface]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-15T21:28:20Z" }
+sources:
+  - { id: nova-polis-141, resource: "https://github.com/nova-imperium-game/nova-polis/issues/141" }
 ---
 
 # Classic and modern

@@ -3,7 +3,8 @@ name: CI
 # The checks of nova-polis, taken over from nova-imperium on 2026-12-09 so the
 # move of V3 keeps the same safeguards: secrets (gitleaks), dependencies
 # (npm audit), workflows (actionlint, zizmor), CodeQL, the format
-# (Prettier), the update log (scripts/okf-log.ts), the sources of every
+# (Prettier), the update log (scripts/okf-log.ts), OKF v0.3 of okf/
+# (scripts/okf-check.ts), the sources of every
 # [E] and a clarified issue per pull request (scripts/source-check.ts).
 # Since #94 also the game: Rust, ratchets, architecture and mutation tests,
 # the simulation, the frontend and the e2e tests with the red list; since
@@ -106,7 +107,7 @@ jobs:
         run: node .github/scripts/codeql-gate.mjs sarif
 
   okf:
-    name: Format and update log
+    name: Format, update log and OKF v0.3
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     steps:
@@ -122,6 +123,8 @@ jobs:
       - run: npm run format:check
       - name: Update log entries well-formed
         run: node scripts/okf-log.ts check
+      - name: okf/ follows OKF v0.3 (scripts/okf-check.ts)
+        run: node scripts/okf-check.ts
       - name: Click limit of the study scenarios
         run: node studie-v3/metrik/klickgrenze.js
       # Every requirement of the V3 study has an entry in
@@ -222,6 +225,8 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: node scripts/ratchet.ts check "$BASE"
+      - name: Packages of the scripts (yaml for okf-check.ts)
+        run: npm ci
       - name: Tests of the scripts
         run: node --test scripts/*.test.ts
 
@@ -531,6 +536,14 @@ jobs:
           cp .env.example .env
           ../target/release/polis-server key:generate -n
           ../target/release/polis-server migrate -n
+      # The instructions of the requests of the load run do not depend on the
+      # runner; their budget holds where the p95 of the load run swings with
+      # the processor (scripts/cost.ts, tests/cost-budget.json).
+      - name: Cost check (callgrind; the red list judges the result with the load run)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends valgrind > /dev/null
+          node scripts/cost.ts target/release/polis-server tests/cost-budget.json reports/cost.json
       - name: The runner's processor (the load run depends on it)
         run: lscpu | grep -E '^(Model name|CPU\(s\))'
       - name: Load run (the red list judges the result)
@@ -541,7 +554,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: node scripts/red-list.ts check "$BASE" reports/load.json
+        run: node scripts/red-list.ts check "$BASE" reports/load.json reports/cost.json
 
   # The single required status check of main; a skipped job counts only
   # where the event expects it.

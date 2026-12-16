@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T00:45
-kind: Code
+x-polis-date: 2026-12-10T00:45:00Z
+x-polis-kind: Code
 ---
 
 Phase 5 of the design work (the owner, 2026-12-09: generic tests first, then fixes): every automatable rule of the [design system](/features/v3-design-system.md) is now a test over all views of the screenshot manifest.

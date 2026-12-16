@@ -4,6 +4,7 @@ title: The ledger - how the systems of v3 act on each other
 description: Proposal for the shared record of facts that missions, court, politics, economy, fleets and energy write and that rules read (the Dwarf Fortress and Crusader Kings idea), the event director, the "Warum?" chain, the matrix of couplings between systems and the rules that keep it from becoming chaos.
 tags: [v3, design, systems, politics]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # The ledger: systems that act on each other

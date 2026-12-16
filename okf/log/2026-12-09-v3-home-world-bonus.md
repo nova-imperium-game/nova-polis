@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-09T15:30
-kind: Decision
-issues: [351]
+x-polis-date: 2026-12-09T15:30:00Z
+x-polis-kind: Decision
+x-polis-issues: [351]
 ---
 
 The owner (2026-12-09) decided that home worlds get a bonus on the mood, because the ruler perceives them in a special way (tracking issue #351).
