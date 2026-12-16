@@ -28,7 +28,8 @@ sources:
 * **Every node holds the world in memory**, keyed by the version of the
   round. A command locks the record of the round (`FOR UPDATE`, without the
   world column), takes the world from memory when the version matches and
-  otherwise rebuilds it: the snapshot in `rounds.world` plus every command
+  otherwise rebuilds it: the snapshot in `round_snapshots` (older rounds:
+  `rounds.world`) plus every command
   after it, each applied with the settings of its own version
   (`Settings::until_version`), so a change of a number made later at the same
   game time (paused clock) does not alter the replay. The rules are
@@ -38,6 +39,15 @@ sources:
   admin panel. The world leader writes it, not the command, so no player
   waits for the big write. A rebuild replays at most N commands plus what
   came while no leader was alive.
+* **The snapshot holds no lock of the round** (2026-12-15, B6 follow-up,
+  issue #123). The leader builds the world of the version it read without
+  locking (cache plus catch-up), writes it to its own table
+  `round_snapshots` (one row per round, only ever a newer version) and only
+  then moves `rounds.snapshot_version`/`snapshot_seq`, a write of
+  milliseconds. Before, it locked the round and wrote the 2 MB world into
+  `rounds.world`: about 130 ms under the lock every one to two seconds, and
+  every action queued behind it (realistic load run: actions p95 294 ms,
+  after 31 ms).
 * Admin changes of the clock and the numbers write clock and settings only.
 * The close of a round (`World::close`) and a seed that edits the world
   outside the rules (test data,
@@ -83,7 +93,10 @@ sources:
 * `node scripts/load.ts target/release/polis-server` (CI job „Load run and
   failover“, limits in `tests/load-kpis.json`): two web nodes of the
   release build, Sockudo, two world leaders; seeds a round with 2,000
-  players (`POST /api/test/seed` situation `lastlauf`), logs every player
+  players (`POST /api/test/seed` situation `lastlauf`), a realistic round
+  **[V]** (2026-12-15, issue #123): every player has a mission open from the
+  start (`missions.eis_offer_ms` 0) and half of them are in guilds of 20
+  (`run.guild_members`, `run.guild_size`); logs every player
   in, then for 60 s fires 100 actions/s (build a mine) and 20 reads/s of
   the game page over both nodes at random, after 5 s warm-up. After 30 s it
   kills the first leader. It does all this three times (`run.runs`) and
@@ -98,6 +111,13 @@ sources:
 | `load:tick` p95 of the game page (settles every tick of the 2,000 home worlds) | 100 ms | 7 ms over 1,200 reads |
 | `load:actions` p95 of the actions, no error | 200 ms | 9 ms over 6,000 actions, 0 errors |
 | `load:failover` the standby leads after the leader died | 4,000 ms (lease + 2 steps) | 3,139 ms |
+
+Realistic round, 2026-12-15 (4 local cores, median of 3 runs): tick
+p95 34 ms, actions p95 31 ms, failover 3,455 ms. On the way there: the
+mission journals of all players doubled the cost of a world copy (1.6 to
+3.5 ms at 2,000 players); they are now shared between copies
+(`Arc<Journal>`, copied on write), which took the tick p95 from 1,947 to
+130 ms; the snapshot without a lock (above) did the rest.
 
 * 100 actions/s is about three actions a minute for each of 2,000
   players, the upper end of the estimate in

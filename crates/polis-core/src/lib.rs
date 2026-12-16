@@ -14,6 +14,7 @@ pub mod houses;
 pub mod influence;
 pub mod intel;
 pub mod missions;
+pub mod monuments;
 pub mod ordal;
 pub mod outside;
 pub mod politics;
