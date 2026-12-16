@@ -291,5 +291,8 @@ export async function openBuiltWindow(
   expect(await frame.innerText(), 'Fenster gebaut').not.toContain(
     'noch nicht gebaut',
   );
+  // The probes of the study only look at what is on screen; a window below
+  // the fold would be measured in one run and skipped in the next.
+  await frame.evaluate((element) => element.scrollIntoView({ block: 'start' }));
   return selector;
 }
