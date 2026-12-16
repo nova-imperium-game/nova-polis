@@ -4,9 +4,10 @@ title: How the work on Nova Polis is organised
 description: Work loop, which model does what, mutation run, conflict hotspots, weekly audits, dependency updates, admin port, cost of permanent mechanics - the owner's rules of 2026-12-16.
 tags: [ops, rules, ci, process]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T22:00:00Z" }
+generated: { by: "agent:claude", at: "2026-12-16T22:20:00Z" }
 sources:
   - { id: nova-polis-172, resource: "https://github.com/nova-imperium-game/nova-polis/issues/172" }
+  - { id: nova-polis-173, resource: "https://github.com/nova-imperium-game/nova-polis/issues/173" }
 ---
 
 # How the work is organised
@@ -37,11 +38,29 @@ The general rules (language, markers, checks before a commit) stay in
 * **[E]** The full mutation run runs once a day and can be started by hand. A
   release is only allowed on a commit whose full mutation run passed green, as
   in nova-imperium (owner, 2026-12-16).
+* **[E]** The other heavy checks also run only once a day, as part of that
+  daily run (owner, 2026-12-16, #172). **[V]** Heavy means the load run and
+  CodeQL besides the mutants; a release needs the daily run green (#172).
 * **[E]** No local pre-check before the merge queue (rejected by the owner,
   2026-12-16).
 * **[E]** Conflict hotspots (files every system touches) are split into one
   file per system. A ratchet limits the run time of the CI (owner,
   2026-12-16).
+
+## Review before the merge queue
+
+* **[E]** Before a pull request goes into the merge queue, Opus reviews it
+  with the review skills (code review and security review) against the code
+  quality standards of the game. This makes security and code quality checks
+  happen on every pull request, not only in the weekly audits, so that the
+  game can iterate faster (owner, 2026-12-16, #172).
+* **[E]** About 1,500 changed lines is a soft mark: above it the check only
+  warns, so that a review stays manageable (owner, 2026-12-16, #173).
+* **[E]** Changes of the documentation come in their own pull requests that
+  touch only `okf/`, apart from the commits that implement, so that they make
+  no merge conflicts with the work itself (owner, 2026-12-16, #173).
+* **[V]** The update log is generated, so that such pull requests do not
+  collide with each other (#172).
 
 ## Weekly audits
 
