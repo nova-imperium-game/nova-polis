@@ -180,7 +180,7 @@ async fn scenario(id: &str, numbers: &BTreeMap<String, i64>) -> laravel::Result<
         round,
         player: PlayerId(1),
     };
-    seeds::scenario(id, &seed)
+    Box::pin(seeds::scenario(id, &seed))
         .await
         .ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))??;
     let logins = BTreeMap::from([("admin", link(&admin)), ("spieler", link(&player))]);
