@@ -4,6 +4,9 @@ title: Ground war
 description: Troops from a construction kit, regiments and armies, the landing on a foreign world, the field of hexes with terrain, turns, stances and tactics, the battle in rounds, the fortress and the taking of a world (issue #128, build plan B9, study sections 11, 24, 81, 82).
 tags: [game, war, ground, battle, conquest]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-16T05:15:00Z" }
+sources:
+  - { id: nova-polis-128, resource: "https://github.com/nova-imperium-game/nova-polis/issues/128" }
 ---
 
 # Decision of the owner
