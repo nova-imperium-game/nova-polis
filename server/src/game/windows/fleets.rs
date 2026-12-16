@@ -48,14 +48,14 @@ const PLUS: &str = "plus";
 const MINUS: &str = "minus";
 
 /// What the windows read: the world now, its numbers and the viewer.
-struct Look<'view> {
-    world: std::sync::Arc<World>,
-    round: &'view Round,
-    seat: PlayerId,
+pub(super) struct Look<'view> {
+    pub(super) world: std::sync::Arc<World>,
+    pub(super) round: &'view Round,
+    pub(super) seat: PlayerId,
 }
 
 impl Look<'_> {
-    fn new(viewer: Viewer<'_>) -> Look<'_> {
+    pub(super) fn new(viewer: Viewer<'_>) -> Look<'_> {
         Look {
             world: viewer.round.world_now(),
             round: viewer.round,
@@ -63,22 +63,22 @@ impl Look<'_> {
         }
     }
 
-    fn rules(&self) -> Rules<'_> {
+    pub(super) fn rules(&self) -> Rules<'_> {
         Rules {
             settings: &self.round.settings,
             moment: self.round.game_time(),
         }
     }
 
-    fn navy(&self) -> &Navy {
+    pub(super) fn navy(&self) -> &Navy {
         &self.world.navy
     }
 
-    fn moment(&self) -> i64 {
+    pub(super) fn moment(&self) -> i64 {
         self.round.game_time().0
     }
 
-    fn world_name(&self, place: Place) -> String {
+    pub(super) fn world_name(&self, place: Place) -> String {
         self.world
             .universe
             .planets
@@ -86,7 +86,7 @@ impl Look<'_> {
             .map_or_else(|| place.to_string(), |planet| planet.name.clone())
     }
 
-    fn owner_name(&self, owner: Option<PlayerId>) -> String {
+    pub(super) fn owner_name(&self, owner: Option<PlayerId>) -> String {
         owner.map_or_else(|| "niemandem".to_owned(), |seat| self.round.name_of(seat))
     }
 
@@ -120,14 +120,14 @@ impl Look<'_> {
     }
 }
 
-fn line(text: impl Into<String>) -> Line {
+pub(super) fn line(text: impl Into<String>) -> Line {
     Line {
         text: text.into(),
         ..Line::default()
     }
 }
 
-fn noted(text: impl Into<String>, note: impl Into<String>) -> Line {
+pub(super) fn noted(text: impl Into<String>, note: impl Into<String>) -> Line {
     Line {
         text: text.into(),
         note: Some(note.into()),
@@ -135,7 +135,7 @@ fn noted(text: impl Into<String>, note: impl Into<String>) -> Line {
     }
 }
 
-fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
+pub(super) fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
     Button {
         label: label.into(),
         name: name.to_owned(),
@@ -145,14 +145,14 @@ fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, ena
     }
 }
 
-fn section(heading: &str, lines: Vec<Line>) -> Section {
+pub(super) fn section(heading: &str, lines: Vec<Line>) -> Section {
     Section {
         heading: heading.to_owned(),
         lines,
     }
 }
 
-fn price_label(price: Price) -> String {
+pub(super) fn price_label(price: Price) -> String {
     format!(
         "{} Adamant und {} Psikristall",
         grouped(price.adamant),
@@ -160,12 +160,12 @@ fn price_label(price: Price) -> String {
     )
 }
 
-fn hours(millis: i64) -> i64 {
+pub(super) fn hours(millis: i64) -> i64 {
     let hour = i64::try_from(SignedDuration::from_hours(1).as_millis()).unwrap_or(i64::MAX);
     millis.saturating_add(hour - 1) / hour
 }
 
-fn outcome_label(outcome: Outcome) -> &'static str {
+pub(super) fn outcome_label(outcome: Outcome) -> &'static str {
     match outcome {
         Outcome::AttackerWon => "Sieg",
         Outcome::DefenderHeld => "Niederlage",
@@ -331,7 +331,7 @@ fn plural(part: Part) -> &'static str {
 
 /// A share in per mille written as percent with at most one decimal:
 /// 300 is "30 %", 125 is "12,5 %". The decimal point moves by one digit.
-fn percent(per_mille: i64) -> String {
+pub(super) fn percent(per_mille: i64) -> String {
     let digits = per_mille.abs().to_string();
     let sign = if per_mille < 0 { "−" } else { "" };
     let (whole, tenth) = digits.split_at(digits.len() - 1);

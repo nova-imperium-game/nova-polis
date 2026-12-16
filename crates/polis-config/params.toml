@@ -2376,6 +2376,96 @@ max = 1000
 default = 20
 live = true
 
+[fleets.order_forward_damage]
+label = "Befehl „Vorgeschoben“: mehr Schaden (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[fleets.order_forward_exposure]
+label = "Befehl „Vorgeschoben“: mehr Treffer auf die eigenen Schiffe (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 300
+live = true
+
+[fleets.order_back_damage]
+label = "Befehl „Zurückgenommen“: weniger Schaden (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[fleets.order_back_cover]
+label = "Befehl „Zurückgenommen“: weniger Treffer auf die eigenen Schiffe (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 900
+default = 400
+live = true
+
+[fleets.order_weapons_damage]
+label = "Befehl „Auf die Waffen“: mehr Schaden (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 300
+live = true
+
+[fleets.order_weapons_shield]
+label = "Befehl „Auf die Waffen“: Schilde in ‰ der gebauten"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[fleets.order_shields_damage]
+label = "Befehl „Auf die Schilde“: weniger Schaden (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[fleets.order_shields_shield]
+label = "Befehl „Auf die Schilde“: Schilde in ‰ der gebauten"
+system = "fleets"
+unit = "permille"
+min = 1000
+max = 5000
+default = 2500
+live = true
+
+[fleets.ring_mark_turn]
+label = "Karte: Verteidigungsring neben seiner Welt, versetzt um ‰ einer Bahnrunde"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 60
+live = true
+
+[fleets.battle_mark_offset]
+label = "Karte: Schlacht neben ihrem Stern, Abstand (Karteneinheiten)"
+system = "fleets"
+unit = "units"
+min = 0
+max = 1000000
+default = 24
+live = true
+
 # Sound of the device (okf/architecture/shell.md, „Sound“). Each device keeps
 # its own setting; these are the levels it chooses from.
 

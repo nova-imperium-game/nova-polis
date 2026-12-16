@@ -96,6 +96,17 @@ pub fn describe(round: &Round, event: &FleetEvent) -> (&'static str, String) {
                 price.psikristall
             ),
         ),
+        FleetEvent::BattleOrdered { battle, sheet, .. } => (
+            "Schlacht",
+            format!(
+                "{actor} befiehlt in Schlacht {battle} ab Runde {}: {}, {}, {}{}",
+                sheet.from,
+                sheet.position.label(),
+                sheet.focus.label(),
+                sheet.energy.label(),
+                if sheet.hold { ", auf Gedeih und Verderb" } else { "" }
+            ),
+        ),
     }
 }
 
@@ -212,7 +223,7 @@ mod tests {
                     fleet: 7,
                     focus: Focus::Large,
                 },
-                "Lea gibt Flotte 7 den Zielvorrang Große zuerst".to_owned(),
+                "Lea gibt Flotte 7 den Zielvorrang Großkampfschiffe zuerst".to_owned(),
             ),
         ];
         check(&fixture, cases);
@@ -268,6 +279,19 @@ mod tests {
                     ready: GameMs(9),
                 },
                 format!("Lea baut den Verteidigungsring von {name} auf Stufe 2 für 5 Adamant und 2 Psikristall"),
+            ),
+            (
+                FleetEvent::BattleOrdered {
+                    player,
+                    battle: 4,
+                    sheet: polis_core::fleets::orders::Sheet {
+                        from: 3,
+                        hold: true,
+                        ..polis_core::fleets::orders::Sheet::default()
+                    },
+                },
+                "Lea befiehlt in Schlacht 4 ab Runde 3: In der Linie, Jäger zuerst, Ausgeglichen, auf Gedeih und Verderb"
+                    .to_owned(),
             ),
         ];
         check(&fixture, cases);
