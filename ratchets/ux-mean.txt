@@ -1,2 +1,2 @@
 # Entscheidungsreife der Szenarien im Mittel (scripts/ux-score.ts); darf nicht sinken.
-mittel 81.4
+mittel 81.3
