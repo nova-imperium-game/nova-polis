@@ -49,7 +49,7 @@ pub async fn index(auth: Auth<User>) -> laravel::Result<Page> {
 /// 404 for a round the reader may not open; fails when the store does.
 pub async fn rewind(auth: Auth<User>, Params(round_id): Params<i64>) -> laravel::Result<Page> {
     let (user, _) = reader(&auth).await?;
-    let (round, cards) = rounds::rewind_of(&user, round_id)
+    let (round, cards) = Box::pin(rounds::rewind_of(&user, round_id))
         .await?
         .ok_or_else(|| laravel::abort(StatusCode::NOT_FOUND))?;
     let cards: Vec<serde_json::Value> = cards.iter().map(rounds::card_view).collect();

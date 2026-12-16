@@ -10,6 +10,7 @@ use crate::game;
 
 pub mod fleets;
 pub mod gates;
+pub mod ground;
 pub mod guilds;
 pub mod hanse;
 pub mod houses;
@@ -48,14 +49,15 @@ impl Seed {
     /// Fails when the store does.
     pub async fn edit(&self, change: impl FnOnce(&mut World) + Send) -> laravel::Result<()> {
         let id = self.round;
-        db::transaction(async |transaction| {
+        // Boxed: the round lives across the awaits; callers keep a pointer.
+        Box::pin(db::transaction(async |transaction| {
             let mut round = game::lock(transaction, id).await?;
             let moment = round.game_time();
             round.world.advance(&round.settings, moment);
             change(&mut round.world);
             round.world.houses.quiet.forget();
             game::replace_world(transaction, &mut round).await
-        })
+        }))
         .await
     }
 
@@ -69,14 +71,15 @@ impl Seed {
         change: impl FnOnce(&mut World, &polis_core::Settings, polis_core::GameMs) + Send,
     ) -> laravel::Result<()> {
         let id = self.round;
-        db::transaction(async |transaction| {
+        // Boxed: the round lives across the awaits; callers keep a pointer.
+        Box::pin(db::transaction(async |transaction| {
             let mut round = game::lock(transaction, id).await?;
             let moment = round.game_time();
             round.world.advance(&round.settings, moment);
             change(&mut round.world, &round.settings, moment);
             round.world.houses.quiet.forget();
             game::replace_world(transaction, &mut round).await
-        })
+        }))
         .await
     }
 }
@@ -87,6 +90,7 @@ pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
     match id {
         id if shell::SCENARIOS.contains(&id) => Some(Box::pin(shell::seed(id, seed)).await),
         id if universe::SCENARIOS.contains(&id) => Some(Box::pin(universe::seed(id, seed)).await),
+        id if ground::SCENARIOS.contains(&id) => Some(Box::pin(ground::seed(id, seed)).await),
         id if politics::SCENARIOS.contains(&id) => Some(Box::pin(politics::seed(id, seed)).await),
         id if trade::SCENARIOS.contains(&id) => Some(Box::pin(trade::seed(id, seed)).await),
         id if hanse::SCENARIOS.contains(&id) => Some(Box::pin(hanse::seed(id, seed)).await),

@@ -166,7 +166,9 @@ async fn the_load_run_seeds_many_seated_players(app: Application) {
 async fn a_node_steps_through_every_running_round(app: Application) {
     let round = round(&app, 1, 5_000).await;
     let mut leading = std::collections::BTreeSet::new();
-    let (lines, pause) = leader::step_all("knoten-c", 0, &mut leading).await.expect("the store");
+    let (lines, pause) = Box::pin(leader::step_all("knoten-c", 0, &mut leading))
+        .await
+        .expect("the store");
     assert!(leading.contains(&round));
     assert!(
         lines.contains(&format!("Runde {round}: Leader (Epoche 1)")),
@@ -178,11 +180,11 @@ async fn a_node_steps_through_every_running_round(app: Application) {
     );
     assert_eq!(pause, Param::HaStepMs.spec().default);
     let mut of_d = std::collections::BTreeSet::new();
-    leader::step_all("knoten-d", 10_000, &mut of_d)
+    Box::pin(leader::step_all("knoten-d", 10_000, &mut of_d))
         .await
         .expect("the store");
     assert!(of_d.contains(&round), "the lease of knoten-c ran out");
-    let (lines, _) = leader::step_all("knoten-c", 10_001, &mut leading)
+    let (lines, _) = Box::pin(leader::step_all("knoten-c", 10_001, &mut leading))
         .await
         .expect("the store");
     assert!(!leading.contains(&round));

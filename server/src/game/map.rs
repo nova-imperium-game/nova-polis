@@ -27,6 +27,7 @@ pub const SELECTION_PARTS: &[PartFn] = &[
     crate::game::windows::monuments::selection,
     crate::game::windows::gates::selection_part,
     crate::game::windows::intel::selection,
+    crate::game::windows::ground::selection,
     crate::game::windows::battle::selection,
 ];
 

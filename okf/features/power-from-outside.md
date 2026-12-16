@@ -15,9 +15,15 @@ generated: { by: "agent:claude", at: "2026-12-13T06:05:23Z" }
 # Rules **[V]**
 
 * `polis_core::outside`, `World.storm: Option<Storm { appeared, fallen }>`.
-  Until it appears nothing of it exists. What makes it appear (the admin's
-  „Endzeit einläuten“ in the study) is not built; the scenario
-  `sturm-von-aussen` sets it.
+  Until it appears nothing of it exists.
+* In a real round it appears once at `outside.onset_ms` of game time
+  (default 27 days: 90 % of the round of 30 days that stardate and politics
+  assume, the share of epoch 6 in [The long game](/features/v3-long-game.md);
+  three days after the astrophages); `outside::arrive` runs at the end of every `World::advance`.
+  The study's admin button „Endzeit einläuten“ is not built: the admin moves
+  the onset in the panel (the number is live). A seeded storm (scenario
+  `sturm-von-aussen`) stays as it is. Its appearance opens the last stage
+  „Der Sturm“ for every player.
 * Its front starts `outside.distance` map units east of the border of the
   known (the east edge of the easternmost galaxy) and moves
   `outside.step_units` every `outside.step_ms` towards the west.
@@ -38,6 +44,7 @@ generated: { by: "agent:claude", at: "2026-12-13T06:05:23Z" }
 
 # Open **[U]**
 
-* What makes it appear in a real round and whether worlds really fall to it
-  (fleets, B2; missions and the eye of the universe, B6).
+* What a fallen world loses (owner, production, mood); today it only makes
+  the power stronger. Fighting it with fleets (B2) and the missions against
+  it (B6).
 * Whether it moves only from the east or from the nearest edge.
