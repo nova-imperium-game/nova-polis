@@ -292,6 +292,16 @@ mod tests {
     fn a_letter_costs_adamant_and_a_realm_holds_only_a_few() {
         let (mut world, settings, lea, tom) = realms();
         areas(&mut world, tom);
+        let price = value(&settings, Param::FleetsMarquePrice);
+        let adamant = |world: &mut World, amount| {
+            world.universe.planets.get_mut(&lea).unwrap().stock.insert(Good::Adamant, amount);
+        };
+        adamant(&mut world, price - 1);
+        assert!(matches!(
+            letter(&mut world, &settings, 0, issue(LEA, 1, TOM)),
+            Err(Refusal::Fleet(FleetRefusal::CannotPay(_)))
+        ));
+        adamant(&mut world, price * 3);
         let before = stock(&world, lea, Good::Adamant);
         let Ok(MarqueEvent::Issued {
             marque, until, cost, ..
@@ -309,10 +319,13 @@ mod tests {
             Err(Refusal::Fleet(FleetRefusal::Taken)),
             "one letter per area and opponent"
         );
+        adamant(&mut world, price);
         assert!(
             letter(&mut world, &settings, 0, issue(LEA, 3, TOM)).is_ok(),
-            "its own area"
+            "its own area, with the last Adamant"
         );
+        assert_eq!(stock(&world, lea, Good::Adamant), 0);
+        adamant(&mut world, price);
         assert_eq!(
             letter(&mut world, &settings, 0, issue(LEA, 2, TOM)),
             Err(Refusal::Fleet(FleetRefusal::TooMany))
@@ -331,6 +344,13 @@ mod tests {
             Err(Refusal::Fleet(FleetRefusal::BadTarget))
         );
         assert_eq!(world.navy.letters_against(TOM, GameMs(0)).count(), 2);
+        assert_eq!(world.navy.letters_against(LEA, GameMs(0)).count(), 0, "only against the target");
+        assert_eq!(world.navy.letters_against(TOM, until).count(), 0, "not at its end");
+        assert_eq!(
+            letter(&mut world, &settings, until.0, MarqueCommand::Revoke { player: LEA, marque }),
+            Err(Refusal::Fleet(FleetRefusal::BadTarget)),
+            "an ended letter cannot be taken back"
+        );
         // at its end a letter is gone and makes room
         assert_eq!(world.navy.letters_of(LEA, until).count(), 0);
         assert!(letter(&mut world, &settings, until.0, issue(LEA, 2, TOM)).is_ok());
@@ -424,5 +444,32 @@ mod tests {
         let cut = raided * value(&settings, Param::TradeEscortCutPermille) / 1000;
         assert_eq!(escorted.seized, raided - cut);
         assert_eq!(world.navy.marques[&marque].taken, trip.seized + escorted.seized);
+    }
+
+    #[test]
+    fn a_letter_raids_even_where_the_pirates_take_nothing() {
+        let (mut world, settings, lea, tom) = realms();
+        areas(&mut world, tom);
+        world.trade.areas.retain(|id, _| *id == 1);
+        world.trade.areas.get_mut(&1).unwrap().pressure = 0;
+        letter(&mut world, &settings, 0, issue(TOM, 1, LEA)).unwrap();
+        let open = TradeCommand::OpenRoute {
+            player: LEA,
+            from: lea,
+            target: Target::World(tom),
+            good: Good::Promethium,
+            cargo: 4000,
+        };
+        world.apply(&settings, GameMs(0), &Command::Trade(open)).unwrap();
+        let route = *world.trade.routes.keys().next().unwrap();
+        let mut moment = 0;
+        while world.trade.routes[&route].last.is_none() {
+            moment += 60_000;
+            world.advance(&settings, GameMs(moment));
+        }
+        let trip = world.trade.routes[&route].last.clone().unwrap();
+        assert_eq!(trip.lost, 0);
+        assert!(trip.seized > 0);
+        assert_eq!(trip.area, Some(1), "the raid names the area");
     }
 }

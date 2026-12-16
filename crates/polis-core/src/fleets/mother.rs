@@ -280,21 +280,7 @@ impl Navy {
             MotherCommand::BuildFreighter { mother, .. } => {
                 let home = self.own_mother(player, *mother)?.home;
                 let cost = rules.value(Param::FleetsMotherFreighterPrice);
-                let planet = stage
-                    .universe
-                    .planets
-                    .get_mut(&home)
-                    .filter(|planet| planet.owner == Some(player))
-                    .ok_or(FleetRefusal::BadTarget)?;
-                if planet.stock_of(Good::Adamant) < cost {
-                    return Err(FleetRefusal::CannotPay(crate::universe::Price {
-                        adamant: cost,
-                        psikristall: 0,
-                    }));
-                }
-                planet
-                    .stock
-                    .insert(Good::Adamant, planet.stock_of(Good::Adamant) - cost);
+                super::marque::pay_adamant(stage.universe, player, home, cost)?;
                 let found = self.own_mother(player, *mother)?;
                 found.freighters = found.freighters.saturating_add(1);
                 MotherEvent::FreighterBuilt {
@@ -669,6 +655,15 @@ mod tests {
             mother(&mut world, &settings, 0, build.clone()),
             Err(Refusal::Fleet(FleetRefusal::CannotPay(_)))
         ));
+        world
+            .universe
+            .planets
+            .get_mut(&lea)
+            .unwrap()
+            .stock
+            .insert(Good::Adamant, price);
+        assert!(mother(&mut world, &settings, 0, build.clone()).is_ok(), "the last Adamant pays");
+        assert_eq!(stock(&world, lea, Good::Adamant), 0);
         world.universe.grant(lea, Some(TOM));
         assert_eq!(
             mother(&mut world, &settings, 0, build),

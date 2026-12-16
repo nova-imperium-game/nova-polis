@@ -263,9 +263,6 @@ impl Navy {
         if name.is_empty() || length > rules.value(Param::FleetsDesignNameMaxChars) {
             return Err(FleetRefusal::BadName);
         }
-        if rules.value(Param::FleetsUnionFleetsMax) < 1 {
-            return Err(FleetRefusal::UnionFull);
-        }
         self.fit_for(stage, player, fleet, target)?;
         let union = self.take_id();
         let member = Member {
@@ -845,5 +842,86 @@ mod tests {
         ));
         assert_eq!(stock(&world, lea, Good::Promethium), before);
         assert_eq!(world.navy.fleets[&first].task, Task::Idle);
+    }
+
+    #[test]
+    fn the_edges_of_forming_joining_and_starting() {
+        let (mut world, settings, lea, tom, kal) = three();
+        let first = station(&mut world, LEA, lea, Hull::Frigate, 10);
+        let empty = station(&mut world, LEA, lea, Hull::Frigate, 0);
+        let there = station(&mut world, LEA, kal, Hull::Frigate, 3);
+        let form = |name: &str, fleet| UnionCommand::Form {
+            player: LEA,
+            name: name.to_owned(),
+            target: kal,
+            fleet,
+        };
+        assert_eq!(
+            union(&mut world, &settings, 0, form("Hammer", empty)),
+            refused(FleetRefusal::Busy),
+            "a fleet without ships"
+        );
+        assert_eq!(
+            union(&mut world, &settings, 0, form("Hammer", there)),
+            refused(FleetRefusal::BadTarget),
+            "a fleet already at the target"
+        );
+        let most = usize::try_from(settings.value(Param::FleetsDesignNameMaxChars, GameMs(0))).unwrap();
+        assert_eq!(
+            union(&mut world, &settings, 0, form(&"H".repeat(most + 1), first)),
+            refused(FleetRefusal::BadName)
+        );
+        let Ok(UnionEvent::Formed { union: id, .. }) = union(&mut world, &settings, 0, form(&"H".repeat(most), first))
+        else {
+            panic!("a name of the longest length");
+        };
+        // an existing member adds a fleet even when no new player fits
+        let mut pair = settings.clone();
+        pair.change(Param::FleetsUnionPlayersMax, 2, GameMs(0), false).unwrap();
+        let second = station(&mut world, TOM, tom, Hull::Frigate, 5);
+        let third = station(&mut world, TOM, tom, Hull::Frigate, 5);
+        let join = |fleet| UnionCommand::Join {
+            player: TOM,
+            union: id,
+            fleet,
+        };
+        union(&mut world, &pair, 0, join(second)).unwrap();
+        assert!(union(&mut world, &pair, 0, join(third)).is_ok());
+        for player in [LEA, TOM] {
+            union(
+                &mut world,
+                &settings,
+                0,
+                UnionCommand::Ready {
+                    player,
+                    union: id,
+                    ready: true,
+                },
+            )
+            .unwrap();
+        }
+        assert_eq!(world.navy.union_of_arrival(first), None, "still gathering");
+        // a fleet that lost its ships holds the start
+        let ships = world.navy.fleets[&third].ships.clone();
+        world.navy.fleets.get_mut(&third).unwrap().ships.clear();
+        let start = UnionCommand::Start { player: LEA, union: id };
+        assert_eq!(
+            union(&mut world, &settings, 0, start.clone()),
+            refused(FleetRefusal::Busy)
+        );
+        world.navy.fleets.get_mut(&third).unwrap().ships = ships;
+        // exactly the fuel each tank needs is enough
+        let mut trial = world.clone();
+        let tanks = [lea, tom];
+        let before: Vec<i64> = tanks.iter().map(|tank| stock(&trial, *tank, Good::Promethium)).collect();
+        union(&mut trial, &settings, 0, start.clone()).unwrap();
+        for (tank, held) in tanks.iter().zip(before) {
+            let needed = held - stock(&trial, *tank, Good::Promethium);
+            world.universe.planets.get_mut(tank).unwrap().stock.insert(Good::Promethium, needed);
+        }
+        assert!(union(&mut world, &settings, 0, start).is_ok());
+        assert_eq!(stock(&world, tom, Good::Promethium), 0);
+        assert_eq!(world.navy.union_of_arrival(there), None, "not part of it");
+        assert!(world.navy.union_of_arrival(first).is_some());
     }
 }

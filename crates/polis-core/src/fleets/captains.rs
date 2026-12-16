@@ -582,6 +582,14 @@ mod tests {
         let term = value(&settings, Param::FleetsCaptainTermMs);
         assert_eq!(world.navy.next_due(), Some(GameMs(term)));
         let before = stock(&world, tom, Good::Adamant);
+        let early = Rules {
+            settings: &settings,
+            moment: GameMs(term - 1),
+        };
+        assert!(
+            !world.navy.captains_happen(early, &mut world.universe),
+            "an idle fleet waits for the end"
+        );
         world.advance(&settings, GameMs(term - 1));
         assert_eq!(world.navy.fleets[&fleet].owner, LEA, "never before the end");
         world.advance(&settings, GameMs(term));
