@@ -140,11 +140,18 @@ async fn invitations(round: i64, admin: &User) -> laravel::Result<Json<serde_jso
         let account = accounts::open(round, name, &address, role, invited)
             .await?
             .map_err(laravel::Error::msg)?;
-        let token = auth::links::issue(account.id, Purpose::Invite, Param::AccountInviteHours.spec().default.hours()).await?;
+        let token = auth::links::issue(
+            account.id,
+            Purpose::Invite,
+            Param::AccountInviteHours.spec().default.hours(),
+        )
+        .await?;
         links.insert(seat, format!("/konto/passwort/{token}"));
         emails.insert(seat, address);
     }
-    Ok(Json(json!({ "round": round, "logins": { "admin": link(admin) }, "links": links, "emails": emails })))
+    Ok(Json(
+        json!({ "round": round, "logins": { "admin": link(admin) }, "links": links, "emails": emails }),
+    ))
 }
 
 /// Puts the first `members` seats into guilds of `size`: the first seat of
