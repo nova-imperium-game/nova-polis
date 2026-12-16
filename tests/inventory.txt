@@ -26,6 +26,7 @@ e2e:hanse.spec.ts: Ein Monopol in mehreren Märkten macht die berührten Welten 
 e2e:hanse.spec.ts: Ein System mit zwei fremden Welten ist ein Markt mit einer Zeile
 e2e:hanse.spec.ts: Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt
 e2e:hanse.spec.ts: Eine Hanse-Gilde ist eine Liga mit Zusammenhalt
+e2e:hanse.spec.ts: Eine Republik handelt besser: weniger Zoll, billigerer Handelsposten
 e2e:hanse.spec.ts: Eine Welt als Republik: die Häuser wählen den Statthalter
 e2e:hanse.spec.ts: Expertise in einer Ware überdauert den Herrscher
 e2e:hanse.spec.ts: Freie Kapitäne sind je Reich begrenzt

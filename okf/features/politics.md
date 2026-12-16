@@ -4,7 +4,7 @@ title: Politics - mood, forms of rule, laws, council, sectors
 description: How the game models the mood of each world, its form of rule, traits and memories, the seat of the ruler, and (in later steps) laws and their flood, the council of advisors, demands, uprisings and sectors (issue #115, build plan B4).
 tags: [game, politics, mood, laws, council, sectors]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T06:30:00Z" }
+generated: { by: "agent:claude", at: "2026-12-16T15:00:00Z" }
 sources:
   - { id: nova-polis-115, resource: "https://github.com/nova-imperium-game/nova-polis/issues/115" }
   - { id: nova-polis-144, resource: "https://github.com/nova-imperium-game/nova-polis/issues/144" }
@@ -92,9 +92,11 @@ sources:
   `politics.republic_feast_share` ‰ of `politics.feast_mood`. The window
   Welten shows the running feast: „Fest: Stimmung +N, klingt ab in …“; it
   fades with every memory over `politics.memory_fade_weeks`.
-* Open: a republic world trades better (lower toll for its routes, a cheaper
-  trading post); trade reads `republic::is_republic` for that (trade thread
-  of §91).
+* A republic world trades better: its routes pay
+  `trade.republic_toll_permille` ‰ of the toll, a trading post in its
+  market costs `trade.republic_post_cost_permille` ‰ (see
+  [Trade](/features/trade-convoys-pirates.md); decided by Claude on the
+  owner's word to decide on what exists, 2026-12-16).
 
 # Council **[V]**
 

@@ -3816,6 +3816,24 @@ max = 100000000
 default = 20000
 live = true
 
+[trade.republic_post_cost_permille]
+label = "Ein Handelsposten im Markt einer Republik kostet so viel (‰ der Kosten)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 10000
+default = 750
+live = true
+
+[trade.republic_toll_permille]
+label = "Routen von einer Republik zahlen so viel Zoll (‰ des Zolls)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 10000
+default = 500
+live = true
+
 [trade.post_competitiveness]
 label = "Wettbewerbskraft eines Handelspostens im Markt"
 system = "trade"

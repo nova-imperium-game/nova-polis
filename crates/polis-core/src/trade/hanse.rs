@@ -642,6 +642,18 @@ pub fn apply(world: &mut World, terms: &Terms<'_>, command: &HanseCommand) -> Re
     }
 }
 
+/// What a trading post in `market` costs: less where the seat of the
+/// market is a republic, which welcomes merchants (§91).
+#[must_use]
+pub fn post_cost(world: &World, terms: &Terms<'_>, market: SystemRef) -> i64 {
+    let cost = terms.value(Param::TradePostCostAdamant);
+    if seat(world, market).is_some_and(|place| crate::republic::is_republic(world, place)) {
+        scaled(cost, terms.value(Param::TradeRepublicPostCostPermille))
+    } else {
+        cost
+    }
+}
+
 fn build_post(
     world: &mut World,
     terms: &Terms<'_>,
@@ -662,7 +674,7 @@ fn build_post(
     if post(world, player, market).is_some() {
         return Err(Refusal::NotAllowed("Hier steht schon dein Handelsposten"));
     }
-    charge(world, player, terms.value(Param::TradePostCostAdamant))?;
+    charge(world, player, post_cost(world, terms, market))?;
     world.trade.hanse.posts.push(Post {
         owner: player,
         market,
