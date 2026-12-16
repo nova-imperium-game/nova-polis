@@ -362,17 +362,23 @@
     "§91/Republic of a world": {
       "tests": [
         "e2e:hanse.spec.ts: Eine Welt als Republik: die Häuser wählen den Statthalter"
+      ],
+      "geprueft": "2026-12-16, Republik und Fest gegen §91 abgeglichen",
+      "luecken": [
+        "niedrigerer Zoll für Routen einer Republik und billigerer Handelsposten fehlen noch: der Handel (polis_core::trade) liest dafür republic::is_republic"
       ]
     },
     "§91/Republic of the realm": {
       "tests": [
         "e2e:hanse.spec.ts: Unter dem Gesetz Republik wählen die Häuser den nächsten Herrscher"
-      ]
+      ],
+      "geprueft": "2026-12-16, Republik und Fest gegen §91 abgeglichen"
     },
     "§91/Festival": {
       "tests": [
         "e2e:hanse.spec.ts: Ein Fest hebt die Stimmung einer Welt, in einer Republik mehr"
-      ]
+      ],
+      "geprueft": "2026-12-16, Republik und Fest gegen §91 abgeglichen"
     },
     "§91/Mercenary cap": {
       "tests": ["e2e:hanse.spec.ts: Freie Kapitäne sind je Reich begrenzt"],
