@@ -148,6 +148,13 @@
             }
         },
         "herrschersitz": {},
+        "fest": {
+            "worlds": {
+                "Nox": {
+                    "form": "rep"
+                }
+            }
+        },
         "reich-vergleich": {
             "worlds": {
                 "Golgatha": {
