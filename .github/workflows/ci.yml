@@ -29,6 +29,37 @@ permissions:
   contents: read
 
 jobs:
+  # A pull request or group that changes only okf/ (the specification) runs
+  # the light checks only: secrets, format, update log, OKF, sources; every
+  # heavy job is skipped and the CI Gate counts that as passed (owner,
+  # 2026-12-16, #173). A push and the nightly run always run everything.
+  changes:
+    name: What changed
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Only okf/ or more
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ] || [ "$EVENT" = merge_group ]; then
+            files=$(git diff --name-only "$BASE" HEAD)
+            if [ -n "$files" ] && ! grep -qv '^okf/' <<< "$files"; then
+              code=false
+              echo "::notice title=Only okf/::The heavy jobs are skipped (#173)."
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   static:
     name: Secrets, dependencies and workflows
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
@@ -87,7 +118,8 @@ jobs:
 
   codeql:
     name: CodeQL
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     env:
       CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
@@ -190,7 +222,8 @@ jobs:
   # tests of the scripts.
   rust:
     name: Rust, ratchets and architecture tests
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -250,7 +283,8 @@ jobs:
   # commit (scripts/mutation-proof.ts).
   mutants:
     name: Mutation tests
-    if: github.event_name == 'merge_group'
+    needs: changes
+    if: github.event_name == 'merge_group' && needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/mutants.yml # zizmor: ignore[self-repository] (actionlint 1.7.12 knows only ./)
     with:
       base: ${{ github.event.merge_group.base_sha }}
@@ -259,7 +293,8 @@ jobs:
   # tests/red-list.txt (scripts/red-list.ts).
   simulation:
     name: Simulation KPIs
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     env:
       CARGO_TERM_COLOR: always
@@ -287,7 +322,8 @@ jobs:
   # format (vite-plus), build.
   frontend:
     name: Frontend
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -313,7 +349,8 @@ jobs:
   # pair the service with the test server (e2e/playwright.config.ts).
   e2e:
     name: E2E tests
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     services:
       sockudo:
@@ -380,7 +417,8 @@ jobs:
   # tests/red-list.txt (scripts/load.ts, scripts/red-list.ts).
   load:
     name: Load run and failover
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     services:
       sockudo:
@@ -460,6 +498,7 @@ jobs:
     name: CI Gate
     needs:
       [
+        changes,
         static,
         codeql,
         okf,
@@ -487,13 +526,22 @@ jobs:
           E2E: ${{ needs.e2e.result }}
           LOAD: ${{ needs.load.result }}
           EVENT: ${{ github.event_name }}
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
         run: |
           fail=0
-          for pair in "static:$STATIC" "codeql:$CODEQL" "okf:$OKF" "rust:$RUST" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E" "load:$LOAD"; do
+          [ "$CHANGES" = success ] || { echo "::error::changes must succeed (result: $CHANGES)"; fail=1; }
+          for pair in "static:$STATIC" "okf:$OKF"; do
             [ "${pair#*:}" = success ] || { echo "::error::${pair%%:*} must succeed (result: ${pair#*:})"; fail=1; }
           done
-          # The mutants run in the merge queue only (#173).
-          if [ "$EVENT" = merge_group ]; then
+          # Only okf/ changed: every heavy job is skipped (#173).
+          heavy=success
+          [ "$CODE" = true ] || heavy=skipped
+          for pair in "codeql:$CODEQL" "rust:$RUST" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E" "load:$LOAD"; do
+            [ "${pair#*:}" = "$heavy" ] || { echo "::error::${pair%%:*} must be $heavy (result: ${pair#*:})"; fail=1; }
+          done
+          # The mutants run in the merge queue only (#173), and only for code.
+          if [ "$EVENT" = merge_group ] && [ "$CODE" = true ]; then
             [ "$MUTANTS" = success ] || { echo "::error::mutants must succeed (result: $MUTANTS)"; fail=1; }
           elif [ "$MUTANTS" != skipped ]; then
             echo "::error::mutants must be skipped outside the merge queue (result: $MUTANTS)"; fail=1
