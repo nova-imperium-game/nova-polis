@@ -21,7 +21,9 @@ use crate::world::{PlayerId, Refusal, World};
 
 pub mod command;
 pub mod exchange;
+pub mod firm;
 pub mod hanse;
+pub mod league;
 pub mod marks;
 pub mod routes;
 
@@ -677,4 +679,8 @@ pub fn seated(world: &World, player: PlayerId) -> Result<(), Refusal> {
 mod tests;
 
 #[cfg(test)]
+mod firm_tests;
+#[cfg(test)]
 mod hanse_tests;
+#[cfg(test)]
+mod league_tests;

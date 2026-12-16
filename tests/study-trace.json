@@ -285,7 +285,7 @@
         "e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen",
         "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen"
       ],
-      "luecken": ["Handelshaus fehlt noch (Folge-PR)"]
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::{league,firm} (#144)"
     },
     "§91/K6 Binary rights": {
       "tests": [
@@ -334,7 +334,8 @@
     "§91/League": {
       "tests": [
         "e2e:hanse.spec.ts: Eine Hanse-Gilde ist eine Liga mit Zusammenhalt"
-      ]
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::{league,firm} (#144)"
     },
     "§91/Commission route": {
       "tests": [
@@ -351,6 +352,11 @@
     "§91/Trading house": {
       "tests": [
         "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen"
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::{league,firm} (#144)",
+      "luecken": [
+        "Kreditgeber wirkt erst mit den Kreditbriefen (#154/#155)",
+        "Kunsthandwerk ohne Wirkung, Entscheidung des Besitzers offen"
       ]
     },
     "§91/Republic of a world": {

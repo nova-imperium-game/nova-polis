@@ -3,6 +3,7 @@
 //! competitiveness of own routes, monopolies, trading posts, commissions and
 //! expertise; and the line of `verwalt` that the supply comes first.
 
+use polis_core::trade::firm::{self, Bent};
 use polis_core::trade::hanse::{self, Effect, HanseCommand, HanseEvent};
 use polis_core::trade::routes::{target_name, waits_for_supply};
 use polis_core::trade::{Leg, Target, Terms};
@@ -10,7 +11,7 @@ use polis_core::{Good, Param, Place, PlayerId, SystemRef, World};
 
 use super::universe::{Button, Line, Section, grouped};
 use crate::game::Round;
-use crate::game::notices::left_label;
+use crate::game::notices::{in_label, left_label};
 
 /// Grant an exclusive right (`data-a` = `g:s:good:player`).
 pub const GRANT: &str = "recht";
@@ -23,8 +24,11 @@ pub const TAKE: &str = "auftrag-annehmen";
 /// Break a commission (`data-a` = its number).
 pub const BREAK: &str = "auftrag-brechen";
 
+/// Found the trading house or change its bent (`data-a` = the bent).
+pub const BENT: &str = "ausrichtung";
+
 /// The names of the actions of this part.
-pub const ACTIONS: &[&str] = &[GRANT, POST, OFFER, TAKE, BREAK];
+pub const ACTIONS: &[&str] = &[GRANT, POST, OFFER, TAKE, BREAK, BENT];
 
 fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
     Button {
@@ -418,6 +422,59 @@ impl Part<'_> {
         found
     }
 
+    /// The window `handelshaus`: the bent of the trading house, one of
+    /// three, and when it may change.
+    #[must_use]
+    pub fn firm(&self) -> Vec<Section> {
+        let terms = self.terms();
+        let current = firm::firm(self.world, self.seat);
+        let (head, open) = if let Some(found) = current {
+            let left = firm::free_at(&terms, found).0 - terms.moment().0;
+            let when = if left > 0 { in_label(left) } else { "jetzt".to_owned() };
+            let shown = line(
+                format!("Ausrichtung {}, wechselbar {when}", found.bent.label()),
+                Some(found.bent.text().to_owned()),
+                false,
+                Vec::new(),
+            );
+            (shown, left <= 0)
+        } else {
+            let shown = line(
+                "Dein Reich hat kein Handelshaus",
+                Some(format!(
+                    "Gründung {} Adamant; danach ist die Ausrichtung gesperrt für {}",
+                    grouped(terms.value(Param::TradeFirmCostAdamant)),
+                    crate::game::notices::span_label(terms.value(Param::TradeFirmLockMs))
+                )),
+                false,
+                Vec::new(),
+            );
+            (shown, true)
+        };
+        let choices = Bent::ALL
+            .iter()
+            .map(|bent| {
+                let enabled = open && current.is_none_or(|found| found.bent != *bent);
+                line(
+                    bent.label(),
+                    Some(bent.text().to_owned()),
+                    false,
+                    vec![button(bent.label(), BENT, bent.code(), enabled)],
+                )
+            })
+            .collect();
+        vec![
+            Section {
+                heading: "HANDELSHAUS".to_owned(),
+                lines: vec![head],
+            },
+            Section {
+                heading: "AUSRICHTUNG (EINE VON DREI)".to_owned(),
+                lines: choices,
+            },
+        ]
+    }
+
     /// The lines of `verwalt`: the supply comes first.
     #[must_use]
     pub fn supply_first(&self) -> Vec<Line> {
@@ -440,6 +497,49 @@ impl Part<'_> {
         }
         lines
     }
+}
+
+/// The lines of the league for the window of a guild with the doctrine
+/// Hanse: its cohesion, its parts and the shared rights; none for another
+/// guild.
+#[must_use]
+pub fn league(world: &World, round: &Round, seat: PlayerId) -> Vec<Line> {
+    let Some(id) = polis_core::trade::league::league_of(world, seat) else {
+        return Vec::new();
+    };
+    let terms = Terms::new(&round.settings, round.game_time());
+    let cohesion = polis_core::trade::league::cohesion(world, &terms, id);
+    let most = terms.value(Param::TradeLeagueCohesionMax);
+    let from = terms.value(Param::TradeLeagueShareCohesion);
+    let shared = if cohesion.shared { cohesion.rights } else { 0 };
+    let mut lines = vec![
+        line(
+            format!("Zusammenhalt {} von {most}", cohesion.value),
+            Some(format!(
+                "Exklusivrechte der Mitglieder {} · Märkte mit Unterbieten {}",
+                cohesion.rights, cohesion.undercuts
+            )),
+            false,
+            Vec::new(),
+        ),
+        line(
+            format!("geteilte Exklusivrechte {shared}"),
+            Some(format!(
+                "Ab Zusammenhalt {from} teilen die Mitglieder ihre Exklusivrechte."
+            )),
+            false,
+            Vec::new(),
+        ),
+    ];
+    for (market, good) in polis_core::trade::league::undercut(world, id) {
+        lines.push(line(
+            format!("Mitglieder unterbieten sich: {} in {market}", good.label()),
+            None,
+            true,
+            Vec::new(),
+        ));
+    }
+    lines
 }
 
 /// The command of an action of this part.
@@ -488,6 +588,10 @@ pub fn command(
             player,
             commission: id.parse().map_err(|_| format!("Kein Auftrag: {id}"))?,
         },
+        (BENT, [code]) => HanseCommand::Choose {
+            player,
+            bent: Bent::from_code(code).ok_or_else(|| format!("Keine Ausrichtung: {code}"))?,
+        },
         _ => return Err(format!("Unbekannte Handlung: {name}")),
     })
 }
@@ -520,5 +624,12 @@ pub fn describe(round: &Round, happened: &HanseEvent) -> String {
             grouped(*advance)
         ),
         HanseEvent::Broken { commission, .. } => format!("{actor} bricht den Auftrag {commission}"),
+        HanseEvent::Chosen { bent, founded, .. } => {
+            if *founded {
+                format!("{actor} gründet ein Handelshaus: {}", bent.label())
+            } else {
+                format!("{actor} richtet das Handelshaus neu aus: {}", bent.label())
+            }
+        }
     }
 }

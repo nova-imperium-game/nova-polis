@@ -24,6 +24,7 @@ pub const KEYS: &[&str] = &[
     "boerse",
     "handel",
     "verwalt",
+    "handelshaus",
     "route:",
     "nachschub:",
     crate::game::map::SELECTION,
@@ -666,7 +667,7 @@ impl Look<'_> {
             .collect();
         markets.sort();
         let rows = usize::try_from(self.round.value(Param::TradeMarketRows)).unwrap_or(usize::MAX);
-        let needed = terms.freighters_for(cargo);
+        let needed = polis_core::trade::firm::freighters_for(&self.world, terms, self.seat, cargo);
         let mut draw = Vec::new();
         for (_, place) in markets.into_iter().take(rows) {
             let target = Target::World(place);
@@ -949,6 +950,7 @@ pub fn view(viewer: Viewer<'_>, window_key: &str, _argument: Option<&str>) -> Op
         "boerse" => ("Börse".to_owned(), shown.boerse()),
         "handel" => ("Handel und Routen".to_owned(), shown.handel()),
         "verwalt" => ("Reichsverwaltung".to_owned(), shown.verwalt()),
+        "handelshaus" => ("Handelshaus".to_owned(), shown.hanse().firm()),
         key => {
             if let Some(number) = key.strip_prefix("route:") {
                 let id: u32 = number.parse().ok()?;

@@ -22,6 +22,9 @@ pub struct Hanse {
     /// The trading posts in foreign systems.
     #[serde(default)]
     pub posts: Vec<Post>,
+    /// The trading house of each realm that founded one.
+    #[serde(default)]
+    pub firms: BTreeMap<PlayerId, super::firm::Firm>,
     /// The commissions by number.
     #[serde(default)]
     pub commissions: BTreeMap<u32, Commission>,
@@ -180,6 +183,13 @@ pub enum HanseCommand {
         /// Which.
         commission: u32,
     },
+    /// Founds the trading house of a realm or changes its bent.
+    Choose {
+        /// Who.
+        player: PlayerId,
+        /// The bent, one of three.
+        bent: super::firm::Bent,
+    },
 }
 
 impl HanseCommand {
@@ -191,7 +201,8 @@ impl HanseCommand {
             | HanseCommand::BuildPost { player, .. }
             | HanseCommand::Offer { player, .. }
             | HanseCommand::Take { player, .. }
-            | HanseCommand::Break { player, .. } => *player,
+            | HanseCommand::Break { player, .. }
+            | HanseCommand::Choose { player, .. } => *player,
         }
     }
 }
@@ -243,7 +254,8 @@ pub fn right(world: &World, terms: &Terms<'_>, market: SystemRef, good: Good) ->
 /// Whether a route of `player` may sell `good` in `market`.
 #[must_use]
 pub fn may_sell(world: &World, terms: &Terms<'_>, player: PlayerId, market: SystemRef, good: Good) -> bool {
-    right(world, terms, market, good).is_none_or(|found| found.holder == player)
+    right(world, terms, market, good)
+        .is_none_or(|found| found.holder == player || super::league::shares_with(world, terms, player, found.holder))
 }
 
 /// The markets in which `player` holds the exclusive right on `good`.
@@ -498,6 +510,15 @@ pub enum HanseEvent {
         /// Its number.
         commission: u32,
     },
+    /// A trading house was founded or changed its bent.
+    Chosen {
+        /// Who.
+        player: PlayerId,
+        /// The bent.
+        bent: super::firm::Bent,
+        /// Whether it was founded now.
+        founded: bool,
+    },
 }
 
 impl HanseEvent {
@@ -509,9 +530,29 @@ impl HanseEvent {
             | HanseEvent::PostBuilt { player, .. }
             | HanseEvent::Offered { player, .. }
             | HanseEvent::Taken { player, .. }
-            | HanseEvent::Broken { player, .. } => *player,
+            | HanseEvent::Broken { player, .. }
+            | HanseEvent::Chosen { player, .. } => *player,
         }
     }
+}
+
+/// Takes `cost` Adamant from the capital of `player`.
+///
+/// # Errors
+///
+/// Without a capital, or when it holds less.
+pub(super) fn charge(world: &mut World, player: PlayerId, cost: i64) -> Result<(), Refusal> {
+    let home = capital(world, player)?;
+    let stock = world
+        .universe
+        .planets
+        .get(&home)
+        .map_or(0, |planet| planet.stock_of(Good::Adamant));
+    if stock < cost {
+        return Err(Refusal::TooLittle { needed: cost, stock });
+    }
+    load(world, home, Good::Adamant, cost);
+    Ok(())
 }
 
 fn capital(world: &World, player: PlayerId) -> Result<Place, Refusal> {
@@ -559,6 +600,7 @@ pub fn apply(world: &mut World, terms: &Terms<'_>, command: &HanseCommand) -> Re
             holder,
         } => grant(world, terms, *player, *market, *good, *holder),
         HanseCommand::BuildPost { player, market, effect } => build_post(world, terms, *player, *market, *effect),
+        HanseCommand::Choose { player, bent } => super::firm::choose(world, terms, *player, *bent),
         HanseCommand::Offer {
             player,
             destination,
@@ -620,17 +662,7 @@ fn build_post(
     if post(world, player, market).is_some() {
         return Err(Refusal::NotAllowed("Hier steht schon dein Handelsposten"));
     }
-    let home = capital(world, player)?;
-    let cost = terms.value(Param::TradePostCostAdamant);
-    let stock = world
-        .universe
-        .planets
-        .get(&home)
-        .map_or(0, |planet| planet.stock_of(Good::Adamant));
-    if stock < cost {
-        return Err(Refusal::TooLittle { needed: cost, stock });
-    }
-    load(world, home, Good::Adamant, cost);
+    charge(world, player, terms.value(Param::TradePostCostAdamant))?;
     world.trade.hanse.posts.push(Post {
         owner: player,
         market,

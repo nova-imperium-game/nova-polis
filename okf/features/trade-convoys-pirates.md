@@ -132,6 +132,22 @@ of `handel`). Rules of complexity K1–K8 of
   the issuer. A running commission pays no toll; closing it early is a
   breach and lowers standing. Ended commissions are tidied in `settle`.
 
+* **League.** A guild with the doctrine Hanse is a league
+  (`polis_core::trade::league`). Its cohesion follows from the state:
+  `trade.league_cohesion_base` plus `trade.league_cohesion_per_right` per
+  live exclusive right of a member, less `trade.league_cohesion_per_undercut`
+  per market and good in which two members or more sell, between 0 and
+  `trade.league_cohesion_max`. From `trade.league_share_cohesion` on, a
+  member may sell under the exclusive right of another member. Shown in
+  the window `gilde` (section LIGA).
+* **Trading house (K5).** A realm founds one for `trade.firm_cost_adamant`
+  and picks one of three bents (`polis_core::trade::firm`, window
+  `handelshaus`); a change waits `trade.firm_lock_ms` and costs nothing.
+  Frachtführer: a freighter of an own route carries
+  `trade.firm_carrier_permille` of its load (flights and the Börse keep the
+  normal load). Kreditgeber gets its effect with the letters of credit
+  (#154); Kunsthandwerk has no effect yet (decision of the owner open).
+
 # Windows and notices **[V]**
 
 * `boerse` (Kurs, exchange with the Hanse, offers of others, own offers,
@@ -188,9 +204,8 @@ of `handel`). Rules of complexity K1–K8 of
 # Open **[U]**
 
 * Not built yet: letters of credit and futures on Richtquarz (part 3,
-  #154), the right of salvage, customs and papers of §36, the
-  league (Hanse guild with shared rights) and the trading house of §91
-  (follow-up of #144).
+  #154), the right of salvage, customs and papers of §36; the effects of
+  the bents Kreditgeber and Kunsthandwerk.
 * A republic world trades better (lower toll, cheaper post): waits for
   the republic of §91.
 * Clearing a nest with fighters (needs the fleets of B2), the cut of the

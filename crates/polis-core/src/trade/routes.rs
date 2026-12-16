@@ -232,7 +232,7 @@ pub fn open(
     if cargo <= 0 {
         return Err(Refusal::NothingToCarry);
     }
-    let freighters = terms.freighters_for(cargo);
+    let freighters = super::firm::freighters_for(world, terms, player, cargo);
     let free = world.trade.free_freighters(player);
     if free < freighters {
         return Err(Refusal::FewFreighters {

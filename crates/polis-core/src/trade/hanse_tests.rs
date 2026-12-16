@@ -10,9 +10,9 @@ use crate::politics::Cause;
 use crate::universe::{Planet, PlanetKind};
 use crate::world::{EventKind, Player};
 
-const VOSS: PlayerId = PlayerId(3);
+pub(super) const VOSS: PlayerId = PlayerId(3);
 
-fn second(system: u32) -> Place {
+pub(super) fn second(system: u32) -> Place {
     Place {
         galaxy: 1,
         system,
@@ -21,7 +21,7 @@ fn second(system: u32) -> Place {
 }
 
 /// The sample with a third realm, Voss, on a second world of 1:4.
-fn three() -> (World, Settings) {
+pub(super) fn three() -> (World, Settings) {
     let (mut world, settings) = sample();
     let mut planet = Planet::unclaimed("Vossheim".to_owned(), PlanetKind::Normal, 0, 4);
     planet.owner = Some(VOSS);
@@ -40,15 +40,20 @@ fn three() -> (World, Settings) {
     (world, settings)
 }
 
-fn hanse(world: &mut World, settings: &Settings, moment: i64, command: HanseCommand) -> Result<HanseEvent, Refusal> {
+pub(super) fn hanse(
+    world: &mut World,
+    settings: &Settings,
+    moment: i64,
+    command: HanseCommand,
+) -> Result<HanseEvent, Refusal> {
     let events = play(world, settings, moment, TradeCommand::Hanse(command))?;
-    match &events[0].kind {
-        EventKind::Trade(TradeEvent::Hanse(event)) => Ok(event.clone()),
+    match events.last().map(|event| &event.kind) {
+        Some(EventKind::Trade(TradeEvent::Hanse(event))) => Ok(event.clone()),
         other => panic!("{other:?}"),
     }
 }
 
-fn route(world: &mut World, settings: &Settings, player: PlayerId, from: Place, to: Place) -> u32 {
+pub(super) fn route(world: &mut World, settings: &Settings, player: PlayerId, from: Place, to: Place) -> u32 {
     let events = play(
         world,
         settings,
@@ -68,7 +73,7 @@ fn route(world: &mut World, settings: &Settings, player: PlayerId, from: Place, 
     }
 }
 
-fn system(number: u32) -> SystemRef {
+pub(super) fn system(number: u32) -> SystemRef {
     SystemRef {
         galaxy: 1,
         system: number,

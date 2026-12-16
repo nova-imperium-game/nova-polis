@@ -2707,6 +2707,78 @@ max = 2592000000
 default = 604800000
 live = true
 
+[trade.league_cohesion_base]
+label = "Zusammenhalt einer Liga (Hanse-Gilde) ohne Rechte und ohne Unterbieten"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 40
+live = true
+
+[trade.league_cohesion_max]
+label = "Höchster Zusammenhalt einer Liga"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[trade.league_cohesion_per_right]
+label = "Zusammenhalt je Exklusivrecht, das ein Mitglied der Liga hält"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[trade.league_cohesion_per_undercut]
+label = "Zusammenhaltsverlust je Markt und Ware, in dem sich Mitglieder unterbieten"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 15
+live = true
+
+[trade.league_share_cohesion]
+label = "Zusammenhalt, ab dem Mitglieder einer Liga ihre Exklusivrechte teilen"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 60
+live = true
+
+[trade.firm_cost_adamant]
+label = "Adamant, das die Gründung eines Handelshauses kostet"
+system = "trade"
+unit = "adamant"
+min = 0
+max = 100000000
+default = 50000
+live = true
+
+[trade.firm_lock_ms]
+label = "Sperre, bis ein Handelshaus seine Ausrichtung wechseln darf"
+system = "trade"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 1209600000
+live = true
+
+[trade.firm_carrier_permille]
+label = "Ladung je Frachtläufer eines Frachtführers (‰ der normalen)"
+system = "trade"
+unit = "permille"
+min = 1000
+max = 10000
+default = 1500
+live = true
+
 [trade.monopoly_markets]
 label = "Märkte mit Exklusivrecht auf eine Ware, ab denen ein Monopol gilt"
 system = "trade"

@@ -7,6 +7,8 @@ use polis_core::trade::hanse::{HanseCommand, Right};
 use polis_core::trade::{Leg, Route, Target, TradeCommand};
 use polis_core::{Command, GameMs, Good, Param, Place, PlayerId, SystemRef, World};
 
+use polis_core::guilds::{Doctrine, Order};
+
 use super::Seed;
 
 /// The scenarios of the Hanse.
@@ -19,6 +21,8 @@ pub const SCENARIOS: &[&str] = &[
     "handelsposten",
     "auftragsroute",
     "expertise-erbe",
+    "liga",
+    "handelshaus",
 ];
 
 /// Kaltmark: the second seat.
@@ -271,9 +275,51 @@ async fn more(scenario: &str, seed: &Seed, numbers: Data) -> laravel::Result<()>
             })
             .await?;
         }
+        "liga" => Box::pin(league(seed)).await?,
+        "handelshaus" => {
+            seed.edit(move |world| {
+                let home = capital(world, player);
+                enrich(world, home, numbers.rich);
+            })
+            .await?;
+        }
         _ => {}
     }
     Ok(())
+}
+
+/// A league: the player leads a guild of the Hanse with Voss, and holds
+/// two exclusive rights in the market of Kaltmark, so the league shares
+/// them.
+async fn league(seed: &Seed) -> laravel::Result<()> {
+    let player = seed.player;
+    Box::pin(join_voss(seed)).await?;
+    let found = Order::Found {
+        player,
+        name: "Hanse von Eisenfall".to_owned(),
+        sigil: "HVE".to_owned(),
+        doctrine: Doctrine::Hanse,
+    };
+    let _ = seed.play(Command::Guild(found)).await?;
+    let round = crate::game::load(seed.round).await?;
+    if let Some(guild) = polis_core::guilds::guild_of(&round.world, player) {
+        let _ = seed.play(Command::Guild(Order::Join { player: VOSS, guild })).await?;
+    }
+    seed.edit_with(move |world, settings, moment| {
+        let term = settings.value(Param::TradeRightMs, moment);
+        let Some(market) = eisenfall(world).map(Place::system_ref) else {
+            return;
+        };
+        for good in [Good::Adamant, Good::Promethium] {
+            world.trade.hanse.rights.push(Right {
+                market,
+                good,
+                holder: player,
+                until: GameMs(moment.0 + term),
+            });
+        }
+    })
+    .await
 }
 
 #[cfg(test)]
