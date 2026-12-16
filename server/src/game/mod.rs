@@ -686,6 +686,7 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
         TradeEvent::MinimumSet { good, amount, .. } => {
             format!("{who} setzt den Mindestbestand von {} auf {amount}", good.label())
         }
+        TradeEvent::Hanse(event) => windows::trade::describe_hanse(round, event),
     }
 }
 

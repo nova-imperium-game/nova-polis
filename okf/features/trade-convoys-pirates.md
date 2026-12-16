@@ -4,9 +4,10 @@ title: Trade, convoys, pirates and supply
 description: The Börse of the Hanse and the offers of players, fixed routes run by convoys, one-off flights, pirate areas with escort, detour and convoy insurance, tolls and the price memory of markets, the automatic supply by a minimum stock and the consumers of fuel cells (issue #116, build plan B1).
 tags: [game, trade, convoys, pirates, supply, boerse]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-15T14:22:09Z" }
+generated: { by: "agent:claude", at: "2026-12-16T05:45:00Z" }
 sources:
   - { id: nova-polis-116, resource: "https://github.com/nova-imperium-game/nova-polis/issues/116" }
+  - { id: nova-polis-144, resource: "https://github.com/nova-imperium-game/nova-polis/issues/144" }
 ---
 
 # Decision of the owner
@@ -92,6 +93,45 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
   turned out to swing with the seed alone (see
   [Testing](/architecture/testing.md)).
 
+# Markets, rights, posts and commissions after §91 **[V]**
+
+`polis_core::trade::hanse` (state `World.trade.hanse`), commands
+`TradeCommand::Hanse`, windows `server/src/game/windows/hanse.rs` (sections
+of `handel`). Rules of complexity K1–K8 of
+[Ideas](/features/v3-study-ideas.md) §91, owner's scope 2026-12-14 [E] (#144).
+
+* **One market per system (K1).** Market memory, toll and saturation are
+  keyed by the system. The market seat is the realm with the most worlds in
+  the system (ties: the first world); only it sets and gets the toll.
+* **Supply first (K3).** A profit route leaves the minimum stock of the
+  realm in its world and waits while it would cut into it; `verwalt` shows
+  „Versorgung geht vor Gewinn“. A realm with a Nachschub post in a system
+  supplies its consumers there.
+* **Competitiveness (K4).** One number per seller and good: expertise +
+  post + standing. Sellers of one good in one market share it by that
+  number; the price factor is share × sellers (at most 1), times the post
+  price bonus (`trade.post_price_permille`). Standing is
+  `trade.standing_base` less `trade.standing_breach` per broken commission
+  plus `trade.post_standing` with an Ansehen post.
+* **Expertise (K8).** Every `trade.expertise_per_units` sold of a good
+  adds one point, at most `trade.expertise_max`; it stays with the realm,
+  not with a person or route.
+* **Exclusive rights (K6, K7).** The market seat grants one realm the sole
+  right to sell a good in its market for `trade.right_ms`; cargo of others
+  turns back unsold (`Trip.barred`, `Leg::Inbound.returned`). Rights in at
+  least `trade.monopoly_markets` markets make a monopoly: every foreign
+  world in those systems remembers `Cause::Monopoly` once per holder and
+  good (mood −`trade.monopoly_unrest`).
+* **Trading post (K5).** One per system and realm, costs
+  `trade.post_cost_adamant`, one of three effects chosen when built:
+  Preis, Ansehen or Nachschub (`trade.post_competitiveness` adds to the
+  number in any case).
+* **Commission routes (K7).** A realm offers a commission (destination,
+  good, cargo, `trade.commission_ms`); who takes it opens a route and gets
+  `trade.commission_advance_permille` of the cargo value in advance from
+  the issuer. A running commission pays no toll; closing it early is a
+  breach and lowers standing. Ended commissions are tidied in `settle`.
+
 # Windows and notices **[V]**
 
 * `boerse` (Kurs, exchange with the Hanse, offers of others, own offers,
@@ -147,9 +187,12 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
 
 # Open **[U]**
 
-* Not built yet: letters of credit, the right of salvage, futures on
-  Richtquarz (wait for B7), customs and papers of §36, trading posts,
-  monopolies and leagues of §20.
+* Not built yet: letters of credit and futures on Richtquarz (part 3,
+  #154), the right of salvage, customs and papers of §36, the
+  league (Hanse guild with shared rights) and the trading house of §91
+  (follow-up of #144).
+* A republic world trades better (lower toll, cheaper post): waits for
+  the republic of §91.
 * Clearing a nest with fighters (needs the fleets of B2), the cut of the
   raids by own influence nearby (needs the influence of B5) and the change
   of standing with the patron; the window names the fighters needed and

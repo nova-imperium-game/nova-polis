@@ -10,6 +10,7 @@ use crate::game::Round;
 
 pub mod gates;
 pub mod guilds;
+pub mod hanse;
 pub mod houses;
 pub mod influence;
 pub mod intel;

@@ -2,7 +2,8 @@
 
 use polis_config::{GameMs, Param};
 
-use super::{Errand, Leg, Target, Terms, exchange, load, routes, unload};
+use super::hanse::{self, HanseCommand, HanseEvent};
+use super::{Errand, Target, Terms, exchange, load, routes};
 use crate::universe::{Good, Place};
 use crate::world::{PlayerId, Refusal, World};
 
@@ -137,6 +138,8 @@ pub enum TradeCommand {
         /// Where.
         world: Place,
     },
+    /// Rights, posts and commissions (§91).
+    Hanse(HanseCommand),
     /// Sets the minimum stock of a good that the automatic supply keeps on
     /// every own world; zero switches it off.
     SetMinimum {
@@ -153,6 +156,8 @@ pub enum TradeCommand {
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum TradeEvent {
+    /// Something of rights, posts or commissions (§91).
+    Hanse(HanseEvent),
     /// A route was opened.
     RouteOpened {
         /// Who.
@@ -304,6 +309,7 @@ impl TradeEvent {
             | TradeEvent::OfferWithdrawn { player, .. }
             | TradeEvent::FreighterBuilt { player, .. }
             | TradeEvent::MinimumSet { player, .. } => *player,
+            TradeEvent::Hanse(event) => event.player(),
         }
     }
 }
@@ -324,6 +330,7 @@ fn own_route(world: &World, player: PlayerId, route: u32) -> Result<(), Refusal>
 /// Refuses what the rules of trade do not allow.
 pub fn apply(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Result<Vec<TradeEvent>, Refusal> {
     let event = match command {
+        TradeCommand::Hanse(asked) => TradeEvent::Hanse(hanse::apply(world, terms, asked)?),
         TradeCommand::OpenRoute {
             player,
             from,
@@ -347,12 +354,19 @@ pub fn apply(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Re
         }
         TradeCommand::CloseRoute { player, route } => {
             own_route(world, *player, *route)?;
-            if let Some(closed) = world.trade.routes.remove(route) {
-                match closed.stage {
-                    Leg::Outbound { cargo, .. } => unload(world, terms, closed.from, closed.good, cargo),
-                    Leg::Inbound { proceeds, .. } => unload(world, terms, closed.from, Good::Adamant, proceeds),
-                };
+            // closing the route of a running commission breaks it (§91 K7)
+            if let Some((commission, _)) = hanse::commission_of(world, terms, *route) {
+                let broken = hanse::apply(
+                    world,
+                    terms,
+                    &HanseCommand::Break {
+                        player: *player,
+                        commission,
+                    },
+                )?;
+                return Ok(vec![TradeEvent::Hanse(broken)]);
             }
+            hanse::close(world, terms, *route);
             TradeEvent::RouteClosed {
                 player: *player,
                 route: *route,
@@ -395,11 +409,14 @@ fn market(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Resul
         } => {
             super::seated(world, *player)?;
             routes::owned_by(world, *player, *place)?;
+            if hanse::owner(world, place.system_ref()) != Some(*player) {
+                return Err(Refusal::NotAllowed("Den Zoll setzt der Besitzer des Markts"));
+            }
             let highest = terms.value(Param::TradeTollMaxPercent);
             if !(0..=highest).contains(percent) {
                 return Err(Refusal::TollTooHigh(highest));
             }
-            world.trade.markets.entry(*place).or_default().toll = Some(*percent);
+            world.trade.markets.entry(place.system_ref()).or_default().toll = Some(*percent);
             TradeEvent::TollSet {
                 player: *player,
                 world: *place,

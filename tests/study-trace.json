@@ -259,7 +259,8 @@
     "§91/K1 Coarse, fixed markets": {
       "tests": [
         "e2e:hanse.spec.ts: Ein System mit zwei fremden Welten ist ein Markt mit einer Zeile"
-      ]
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
     },
     "§91/K2 Routes run by themselves": {
       "tests": [
@@ -270,33 +271,42 @@
     "§91/K3 Separate roles": {
       "tests": [
         "e2e:hanse.spec.ts: Die Versorgung eigener Welten geht vor Gewinnrouten"
-      ]
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
     },
     "§91/K4 One number for competition": {
       "tests": [
         "e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft"
-      ]
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
     },
     "§91/K5 One of three": {
       "tests": [
         "e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen",
         "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen"
-      ]
+      ],
+      "luecken": ["Handelshaus fehlt noch (Folge-PR)"]
     },
     "§91/K6 Binary rights": {
       "tests": [
         "e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware"
-      ]
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
     },
     "§91/K7 Contracts with a fixed term": {
       "tests": [
         "e2e:hanse.spec.ts: Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt"
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)",
+      "luecken": [
+        "Bruch nur als Zähler am Reich (Ansehen), das Ledger der Fakten (v3-systemic-interplay) gibt es noch nicht"
       ]
     },
     "§91/K8 Progress on the house": {
       "tests": [
         "e2e:hanse.spec.ts: Expertise in einer Ware überdauert den Herrscher"
-      ]
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
     },
     "§91/K9 Leave out": {
       "status": "prozess",
@@ -305,12 +315,20 @@
     "§91/Exclusive right and monopoly": {
       "tests": [
         "e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware",
-        "e2e:hanse.spec.ts: Ein Monopol in einem Sektor macht die berührten Welten unruhig"
+        "e2e:hanse.spec.ts: Ein Monopol in mehreren Märkten macht die berührten Welten unruhig"
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)",
+      "luecken": [
+        "Monopol [V] = Exklusivrecht in mindestens trade.monopoly_markets Märkten, nicht „alle Märkte eines Sektors“ über einer Anteilsschwelle"
       ]
     },
     "§91/Trading post": {
       "tests": [
         "e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen"
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)",
+      "luecken": [
+        "Zustimmung des Marktbesitzers fehlt: jedes Reich baut ohne Zustimmung"
       ]
     },
     "§91/League": {
@@ -321,12 +339,14 @@
     "§91/Commission route": {
       "tests": [
         "e2e:hanse.spec.ts: Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt"
-      ]
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
     },
     "§91/Competitiveness": {
       "tests": [
         "e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft"
-      ]
+      ],
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
     },
     "§91/Trading house": {
       "tests": [
