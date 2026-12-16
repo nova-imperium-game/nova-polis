@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-10T06:30
-kind: Decision
-issues: [60]
+x-polis-date: 2026-12-10T06:30:00Z
+x-polis-kind: Decision
+x-polis-issues: [60]
 ---
 
 The owner set the click limit on 2026-12-10 (issue #60): no action takes more than 4 clicks, menu, overview, detail view, action; shorter paths only for the most important and frequent actions **[E]**. See [click paths](/design/click-paths.md).

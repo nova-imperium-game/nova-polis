@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-10T00:30
-kind: Fix
-issues: [34]
+x-polis-date: 2026-12-10T00:30:00Z
+x-polis-kind: Fix
+x-polis-issues: [34]
 ---
 
 The owner (2026-12-10) did not find the empire overview in the menu of the phone (issue #34).

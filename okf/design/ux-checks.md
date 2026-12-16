@@ -4,6 +4,7 @@ title: UX checks of the game
 description: The seven measures of the V3 study that the game checks as e2e tests - click limit, decision readiness, design rules, accessibility, overview questions, speed and zoom opacity - with their limits and ratchets (issue #143).
 tags: [ux, usability, e2e, ratchet, accessibility, performance]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-14T23:30:00Z" }
 ---
 
 # Decision of the owner

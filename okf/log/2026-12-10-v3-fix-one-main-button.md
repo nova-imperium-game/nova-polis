@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T02:00
-kind: Fix
+x-polis-date: 2026-12-10T02:00:00Z
+x-polis-kind: Fix
 ---
 
 Phase 5, fix 1c (finding S7, rule D4 of the [design system](/features/v3-design-system.md)): lists where every row had a red main button „Öffnen“ („Was dich braucht“, „Missionen“, „Häuser“, „Der Rat“, guild lists) no longer hide the most urgent one.

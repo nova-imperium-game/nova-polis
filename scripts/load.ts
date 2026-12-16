@@ -23,6 +23,9 @@ import { setTimeout as sleep } from 'node:timers/promises';
 export interface LoadFile {
   run: {
     players: number;
+    /** How many players are in a guild, and how large each guild is. */
+    guild_members?: number;
+    guild_size?: number;
     runs: number;
     web_nodes: number;
     warmup_s: number;
@@ -155,7 +158,7 @@ interface Session {
 
 const SERVER_DIR = 'server';
 
-function environment(): NodeJS.ProcessEnv {
+export function environment(): NodeJS.ProcessEnv {
   const sockudo = process.env.POLIS_SOCKET === 'sockudo';
   return {
     ...process.env,
@@ -182,7 +185,7 @@ function start(binary: string, args: string[], node: string): ChildProcess {
   return child;
 }
 
-async function waitUp(base: string): Promise<void> {
+export async function waitUp(base: string): Promise<void> {
   for (let attempt = 0; attempt < 600; attempt++) {
     try {
       if ((await fetch(`${base}/up`)).ok) return;
@@ -291,6 +294,8 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
       body: JSON.stringify({
         situation: 'lastlauf',
         players: plan.players,
+        guild_members: plan.guild_members ?? 0,
+        guild_size: plan.guild_size ?? 0,
         numbers: plan.numbers,
       }),
     });

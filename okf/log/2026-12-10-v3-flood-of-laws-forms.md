@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T06:10
-kind: Decision
+x-polis-date: 2026-12-10T06:10:00Z
+x-polis-kind: Decision
 ---
 
 The owner (2026-12-10) gave a guideline for each form of government for the flood of laws.

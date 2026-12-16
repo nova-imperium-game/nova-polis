@@ -11,7 +11,7 @@ use std::collections::BTreeSet;
 use laravel::db::{self, Transaction};
 use polis_core::{GameMs, Param, Settings};
 
-use super::{ENDED, audit, keep, lock, peek, snapshot};
+use super::{ENDED, audit, keep, peek, snapshot, world_of};
 
 /// The role of the log entries the leader writes.
 pub const ROLE_SYSTEM: &str = "system";
@@ -96,7 +96,8 @@ pub async fn step(round_id: i64, node: &str, wall: i64) -> laravel::Result<Lead>
         if !lead.leader || head.last_event - head.snapshot_seq < head.value(Param::HaSnapshotEvents) {
             return Ok((lead, None));
         }
-        let mut round = lock(transaction, round_id).await?;
+        let mut round = head;
+        round.world = world_of(transaction, &round).await?;
         snapshot(transaction, &round).await?;
         round.snapshot_version = round.version;
         round.snapshot_seq = round.last_event;

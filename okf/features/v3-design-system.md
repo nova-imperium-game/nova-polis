@@ -4,6 +4,9 @@ title: Design system of v3 - rules with a deterministic test each
 description: Entry page of the v3 design system - structure (tokens, components, catalogue), sources, the rules D1 to D26 with their deterministic tests, and the result of the tests on the v3 study.
 tags: [v3, design, interface, testing]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-11T02:00:24Z" }
+sources:
+  - { id: nova-polis-88, resource: "https://github.com/nova-imperium-game/nova-polis/issues/88" }
 ---
 
 # Design system of v3: every rule comes with a test

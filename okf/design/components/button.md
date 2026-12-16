@@ -4,6 +4,7 @@ title: Component Button
 description: The button of the v3 interface - purpose, anatomy, variants, states, tokens, accessibility, rules and what the study has today.
 tags: [v3, design, component, atom]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-10T01:54:44Z" }
 ---
 
 # Button

@@ -4,6 +4,7 @@ title: The shell of the game
 description: The frame every system hangs into - menu, windows, the band „Braucht dich“ with its sheet, the stable handles data-n/data-a, and the registers a system adds one line to (seeds, windows, actions, notices).
 tags: [architecture, shell, frontend, windows, band, seeds, e2e]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-13T10:03:16Z" }
 ---
 
 # Decision of the owner

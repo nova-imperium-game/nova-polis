@@ -4,6 +4,7 @@ title: Influence along corridors
 description: Influence flows from the capital along the corridors of a realm and loses points per jump; beacons, shares of several powers per system, control, say and presence, contested systems, the preview of every decision (ideas §83; build plan B5).
 tags: [game, influence, beacons, politics]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-13T06:05:23Z" }
 ---
 
 # Decisions of the owner

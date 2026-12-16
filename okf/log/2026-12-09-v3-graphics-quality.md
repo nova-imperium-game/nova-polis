@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-09T07:39
-kind: Decision
-issues: [904]
+x-polis-date: 2026-12-09T07:39:00Z
+x-polis-kind: Decision
+x-polis-issues: [904]
 ---
 
 Issue #904. The owner (2026-12-09): the planet build view of the V3 study is terrible on a phone, with graphics glitches and stutter; reduce quality and effects on weak devices.

@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-09T13:40
-kind: Decision
-issues: [351]
+x-polis-date: 2026-12-09T13:40:00Z
+x-polis-kind: Decision
+x-polis-issues: [351]
 ---
 
 The owner (2026-12-09) asked to bring the work on the v3 interface study to an end and to write the state into the OKF or a GitHub issue, because the account changes (tracking issue #351).

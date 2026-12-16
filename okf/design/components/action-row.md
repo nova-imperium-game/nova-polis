@@ -4,6 +4,7 @@ title: Component Action row
 description: The action row of the v3 interface - purpose, anatomy, variants, states, tokens, accessibility, rules and what the study has today.
 tags: [v3, design, component, molecule]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T21:36:58Z" }
 ---
 
 # Action row

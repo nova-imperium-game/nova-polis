@@ -23,6 +23,7 @@ pub mod seeds;
 pub mod windows;
 
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use laravel::db::{self, Transaction};
@@ -85,6 +86,22 @@ static WORLDS: LazyLock<Mutex<Held>> = LazyLock::new(|| Mutex::new(BTreeMap::new
 /// The worlds in memory by round key: version and world.
 type Held = BTreeMap<String, (i64, Arc<World>)>;
 
+/// How often this node copied a whole world: held in memory, taken out of
+/// memory or brought to the present for a page. A copy costs milliseconds
+/// at 2,000 players; the cost check (server/tests/costs.rs) counts them per
+/// request, as a count does not depend on the speed of the machine.
+static WORLD_COPIES: AtomicU64 = AtomicU64::new(0);
+
+/// The worlds this node copied since it started (see [`WORLD_COPIES`]).
+#[must_use]
+pub fn world_copies() -> u64 {
+    WORLD_COPIES.load(Ordering::Relaxed)
+}
+
+fn copied() {
+    WORLD_COPIES.fetch_add(1, Ordering::Relaxed);
+}
+
 /// The world held in memory for a round, if it is not newer than `version`,
 /// with its own version: a node that missed some commands of other nodes
 /// replays only those.
@@ -93,7 +110,10 @@ fn cached(round: &str, version: i64) -> Option<(i64, World)> {
         let worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
         worlds.get(round).filter(|entry| entry.0 <= version).cloned()
     };
-    held.map(|(held_version, world)| (held_version, Arc::unwrap_or_clone(world)))
+    held.map(|(held_version, world)| {
+        copied();
+        (held_version, Arc::unwrap_or_clone(world))
+    })
 }
 
 /// Keeps a committed world in memory, unless a newer one is there already.
@@ -102,6 +122,7 @@ pub fn keep(round: &str, version: i64, world: &World) {
     if !newer(&WORLDS.lock().unwrap_or_else(PoisonError::into_inner)) {
         return;
     }
+    copied();
     let copy = Arc::new(world.clone());
     let mut worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
     if newer(&worlds) {
@@ -147,7 +168,10 @@ impl Round {
     #[must_use]
     pub fn world_now(&self) -> Arc<World> {
         self.present.as_ref().map_or_else(
-            || Arc::new(self.world.as_of(&self.settings, self.game_time())),
+            || {
+                copied();
+                Arc::new(self.world.as_of(&self.settings, self.game_time()))
+            },
             |(_, world)| Arc::clone(world),
         )
     }
@@ -159,6 +183,7 @@ impl Round {
     #[must_use]
     pub fn pinned(mut self) -> Self {
         let moment = self.game_time();
+        copied();
         self.present = Some((moment, Arc::new(self.world.as_of(&self.settings, moment))));
         self
     }
@@ -345,6 +370,17 @@ async fn world_of(transaction: &mut Transaction<'_>, round: &Round) -> laravel::
 /// Fails when the store does or a stored command no longer applies.
 pub async fn rebuild(transaction: &mut Transaction<'_>, round: &Round) -> laravel::Result<World> {
     let id = round.id;
+    let snapshot = db::query!(
+        transaction,
+        "SELECT world, version FROM round_snapshots WHERE round_id = {id}"
+    )
+    .select_one()
+    .await?;
+    if let Some(record) = snapshot {
+        let world: World = json(&record, "world")?;
+        let from: i64 = record.try_get("version")?;
+        return catch_up(transaction, round, from, world).await;
+    }
     let record = db::query!(
         transaction,
         "SELECT world, snapshot_version FROM rounds WHERE id = {id}"
@@ -432,7 +468,10 @@ pub async fn replace_world(transaction: &mut Transaction<'_>, round: &mut Round)
     snapshot(transaction, round).await
 }
 
-/// Writes the world of a locked round as its snapshot.
+/// Writes the world of a round at its version as its snapshot, unless a
+/// newer one is there already. The round itself needs no lock: the world goes
+/// to its own table, and only the two snapshot counters touch the row of the
+/// round, at the very end (load run, okf/architecture/ha.md).
 ///
 /// # Errors
 ///
@@ -444,7 +483,18 @@ pub async fn snapshot(transaction: &mut Transaction<'_>, round: &Round) -> larav
     let last_event = round.last_event;
     db::query!(
         transaction,
-        "UPDATE rounds SET world = {world}, snapshot_version = {version}, snapshot_seq = {last_event} WHERE id = {id}"
+        "INSERT INTO round_snapshots (round_id, version, seq, world, updated_at)
+         VALUES ({id}, {version}, {last_event}, {world}, now())
+         ON CONFLICT (round_id) DO UPDATE
+         SET version = EXCLUDED.version, seq = EXCLUDED.seq, world = EXCLUDED.world, updated_at = now()
+         WHERE round_snapshots.version < EXCLUDED.version"
+    )
+    .insert()
+    .await?;
+    db::query!(
+        transaction,
+        "UPDATE rounds SET snapshot_version = {version}, snapshot_seq = {last_event}
+         WHERE id = {id} AND snapshot_version < {version}"
     )
     .update()
     .await?;

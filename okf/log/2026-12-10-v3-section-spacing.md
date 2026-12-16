@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-10T18:10
-kind: Fix
-issues: [84]
+x-polis-date: 2026-12-10T18:10:00Z
+x-polis-kind: Fix
+x-polis-issues: [84]
 ---
 
 Space before section headings, stock rows, maximised windows.

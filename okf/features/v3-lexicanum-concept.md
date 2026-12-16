@@ -4,6 +4,7 @@ title: Lexicanum for V3 - layered explanations generated from the rules
 description: How the Lexicanum is prepared for v3 - three layers (hint, article, derivation), article types for things, rules, traits, means, laws, advisors and guides, stubs for what is not opened, generation from data, nested tooltips, coverage tests, and what changes in the existing Lexicanum.
 tags: [v3, design, lexicanum]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # Lexicanum for V3

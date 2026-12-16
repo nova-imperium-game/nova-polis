@@ -4,6 +4,9 @@ title: System architecture of the game Nova Polis
 description: The crates, the determinism of the rules, Laravel for Rust as the shell, Postgres, realtime, HA from 10 to 2,000 players and hosting (issue #94).
 tags: [architecture, rust, laravel, ha, scale]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-12T15:11:11Z" }
+sources:
+  - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
 ---
 
 # Decisions of the owner

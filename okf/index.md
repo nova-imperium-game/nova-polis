@@ -1,11 +1,15 @@
 ---
-okf_version: "0.2"
+okf_version: "0.3"
+title: Nova Polis
+description: Decisions, architecture, features, design system and update log of the space strategy game Nova Polis and its V3 study. Use it for any question on how the game is built or why.
+license: LicenseRef-UNLICENSED
 ---
 
 # Overview
 
 * [Overview and legend](/overview.md) - what nova-polis is, where it came from, legend of the markers (E/V/U)
 * [Open points](/open-points.md) - what the owner still decides or checks
+* [Working rules of nova-polis](/ops/working-rules.md) - How the study and the OKF are changed - language, markers, checks before a commit, publishing, tests per rule and coupling.
 
 # The game Nova Polis
 
@@ -23,6 +27,7 @@ okf_version: "0.2"
 * [Houses, succession and the split of a realm](/features/houses-succession.md) - five houses led by the game, envoys, the ruler who dies, will and regency, the danger of a dispute and the split
 * [Influence along corridors](/features/influence.md) - influence flows along corridors, beacons, shares per system, control, say, contested, preview of every decision
 * [The power from outside](/features/power-from-outside.md) - late in the round it rolls in from beyond the border of the known and grows with every fallen world; a target on the map
+* [Monuments on the map](/features/monuments.md) - a Dyson swarm is a target at its star and says who built it and where its energy goes
 * [The map](/architecture/map.md) - React and WebGL2: seamless zoom, hand camera, hit test, rule D26, handles for the tests, fog, registers for marks and the window auswahl
 * [The shell of the game](/architecture/shell.md) - menu, windows, the band „Braucht dich“, the handles data-n/data-a and the registers every system adds one line to
 * [Building the whole V3 study](/architecture/build-plan.md) - which system builds which scenarios, in which phase and thread
@@ -47,6 +52,8 @@ okf_version: "0.2"
 * [Design system of v3](/features/v3-design-system.md) - entry page: structure, sources, rules D1 to D25 each with a deterministic test, the places found on the study
 * [Design tokens of v3](/design/tokens.md) - DTCG 2025.10 format, tiers, values and contrast, how they reach the code
 * [Component inventory of v3](/design/inventory.md) - Atomic Design levels, one page per component, measured inventory of the study
+* [Components of v3](/design/components/) - one page per component, by Atomic Design level
+* [Justified exceptions to the v3 design rules](/design/exceptions.md) - Every place where a design rule of v3 does not apply, why, and how the measure skips it.
 * [Evaluation of the v3 study against the design system](/design/evaluation.md) - tooling (automatable or manual), measured findings per rule on desktop, tablet and phone, findings from the screenshots, conclusions
 * [Click paths of the v3 study](/design/click-paths.md) - how scenario clicks are counted, fixes of 2026-12-10, gaps left, questions to the owner
 * [UX checks of the game](/design/ux-checks.md) - click limit, decision readiness, design rules, accessibility, overview questions, speed and zoom as e2e tests and ratchets

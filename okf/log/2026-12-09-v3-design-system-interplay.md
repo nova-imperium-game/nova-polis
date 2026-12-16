@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-09T13:05
-kind: Decision
-issues: [351]
+x-polis-date: 2026-12-09T13:05:00Z
+x-polis-kind: Decision
+x-polis-issues: [351]
 ---
 
 The owner (2026-12-09) asked for a design system document in which every rule comes with a deterministic test that is applied to the v3 study, for scenarios that each name a requirement and a test of the coverage, for map lines by kind with pirate areas and a smooth opacity over the zoom, and for a matrix of the interplay of the systems with integration tests and conclusions (tracking issue #351).

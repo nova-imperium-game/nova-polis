@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T02:30
-kind: Fix
+x-polis-date: 2026-12-10T02:30:00Z
+x-polis-kind: Fix
 ---
 
 Phase 5, last part of fix 1 (common components, [the evaluation](/design/evaluation.md) §4): the 76 option buttons in `.pof` (40 places in politics, laws, offices, trade and inventory) belonged to no component ([inventory](/design/inventory.md)).
