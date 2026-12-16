@@ -1,0 +1,50 @@
+# The weekly play-test rounds (issue #182, okf/architecture/testing.md).
+# Claude chooses the focuses and the bot strategies [V]; change them freely
+# from week to week. Shares are per mille (‰).
+#   cargo run --release -p polis-sim -- testrunde crates/polis-sim/playtests.toml reports/testrunde
+
+[limits]
+# A system that refuses more of the bots' commands than this is stuck.
+refusal_share_max = 500
+# A strategy that finds nothing to do in more of its steps than this is stuck.
+idle_share_max = 500
+# A strategy that wins more than twice its fair share (seats) dominates.
+dominance_factor = 2000
+# A winner above three times the median of its round is an outlier, and
+# outliers in more than a fifth of the rounds point to a hole in the rules.
+outlier_factor = 3000
+outlier_rounds_max = 200
+# A seat whose score stays the same for this many days is stuck.
+stagnation_days = 5
+# The most frequent refusals listed per focus.
+reasons_shown = 10
+
+[focus.gemischt]
+title = "Gemischte Runde"
+question = "Wie spielen die fünf Strategien gegeneinander, wenn jede gleich oft sitzt?"
+seats = []
+run = { rounds = 20, players = 20, steps_per_day = 24, seed = 20261217 }
+
+[focus.kriegsherren-mehrheit]
+title = "Kriegsherren in der Mehrheit"
+question = "Kommen Baumeister und Händler voran, wenn drei von fünf Sitzen Krieg führen?"
+seats = ["warlord", "warlord", "warlord", "builder", "trader"]
+run = { rounds = 10, players = 15, steps_per_day = 24, seed = 20261218 }
+
+[focus.quarzrausch]
+title = "Quarzrausch"
+question = "Kippt Ordal, wenn die Hälfte der Sitze um Richtquarz schürft?"
+seats = ["miner", "miner", "trader", "warlord"]
+run = { rounds = 10, players = 16, steps_per_day = 24, seed = 20261219 }
+
+[focus.nur-diplomaten]
+title = "Nur Diplomaten"
+question = "Kommt eine Runde ohne Krieg und Handel voran, oder steht sie still?"
+seats = ["diplomat"]
+run = { rounds = 5, players = 10, steps_per_day = 24, seed = 20261220 }
+
+[focus.grosse-runde]
+title = "Große Runde"
+question = "Was ändert sich mit 200 Sitzen statt 20?"
+seats = []
+run = { rounds = 2, players = 200, steps_per_day = 6, seed = 20261221 }
