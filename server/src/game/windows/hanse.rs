@@ -238,7 +238,7 @@ impl Part<'_> {
 
     /// Own posts and the markets a post could stand in, one of three.
     fn posts(&self, terms: &Terms<'_>) -> Vec<Line> {
-        let cost = terms.value(Param::TradePostCostAdamant);
+        let full = terms.value(Param::TradePostCostAdamant);
         let stock = self
             .world
             .universe
@@ -267,9 +267,18 @@ impl Part<'_> {
             if hanse::post(self.world, self.seat, market).is_some() {
                 continue;
             }
+            let cost = hanse::post_cost(self.world, terms, market);
+            let cheaper = if cost < full {
+                format!(" (Republik: statt {})", grouped(full))
+            } else {
+                String::new()
+            };
             lines.push(line(
                 format!("Handelsposten in {market}"),
-                Some(format!("Kostet {} Adamant · eine Wirkung, für immer", grouped(cost))),
+                Some(format!(
+                    "Kostet {} Adamant{cheaper} · eine Wirkung, für immer",
+                    grouped(cost)
+                )),
                 false,
                 Effect::ALL
                     .iter()
