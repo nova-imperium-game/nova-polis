@@ -483,6 +483,12 @@ pub async fn snapshot(transaction: &mut Transaction<'_>, round: &Round) -> larav
 ///
 /// Fails when the store does.
 pub async fn play(round_id: i64, command: Command) -> laravel::Result<Result<Vec<Event>, Refusal>> {
+    // The round with its world lives across the awaits below; boxed, every
+    // caller holds a pointer instead of the whole world (clippy large_futures).
+    Box::pin(play_boxed(round_id, command)).await
+}
+
+async fn play_boxed(round_id: i64, command: Command) -> laravel::Result<Result<Vec<Event>, Refusal>> {
     let outcome = db::transaction(async |transaction| {
         let mut round = lock(transaction, round_id).await?;
         let moment = round.game_time();
