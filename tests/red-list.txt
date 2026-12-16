@@ -36,8 +36,6 @@ e2e:ux-fenster.spec.ts: Barrierefreiheit news (Desktop): Neuigkeiten
 e2e:ux-fenster.spec.ts: Barrierefreiheit news (Handy): Neuigkeiten
 e2e:ux-fenster.spec.ts: Barrierefreiheit profil (Desktop): Profil und Logo
 e2e:ux-fenster.spec.ts: Barrierefreiheit profil (Handy): Profil und Logo
-e2e:ux-fenster.spec.ts: Barrierefreiheit soziales (Desktop): Soziales
-e2e:ux-fenster.spec.ts: Barrierefreiheit soziales (Handy): Soziales
 e2e:ux-fenster.spec.ts: Barrierefreiheit spuren (Desktop): Spurenkarte
 e2e:ux-fenster.spec.ts: Barrierefreiheit spuren (Handy): Spurenkarte
 e2e:ux-fenster.spec.ts: Barrierefreiheit tabellen (Handy): Reichsübersicht
@@ -78,6 +76,9 @@ e2e:ux-fenster.spec.ts: Designregeln handel (Tablet): Handel und Routen
 e2e:ux-fenster.spec.ts: Designregeln handelshaus (Desktop): Handelshaus
 e2e:ux-fenster.spec.ts: Designregeln handelshaus (Handy): Handelshaus
 e2e:ux-fenster.spec.ts: Designregeln handelshaus (Tablet): Handelshaus
+e2e:ux-fenster.spec.ts: Designregeln hanse (Desktop): Geld der Hanse
+e2e:ux-fenster.spec.ts: Designregeln hanse (Handy): Geld der Hanse
+e2e:ux-fenster.spec.ts: Designregeln hanse (Tablet): Geld der Hanse
 e2e:ux-fenster.spec.ts: Designregeln herold (Desktop): Imperialer Herold
 e2e:ux-fenster.spec.ts: Designregeln herold (Handy): Imperialer Herold
 e2e:ux-fenster.spec.ts: Designregeln herold (Tablet): Imperialer Herold
