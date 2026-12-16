@@ -192,7 +192,11 @@ pub struct Step {
 /// the stage of the first flight; `None` after.
 #[must_use]
 pub fn guide(world: &World, player: PlayerId, settings: &Settings, moment: GameMs) -> Option<Step> {
-    if stage(world, player, settings, moment) > STAGES.iter().position(|stage| stage.name == "Erster Flug")? {
+    let first_flight = STAGES.iter().position(|stage| stage.name == "Erster Flug")?;
+    let reached = stage(world, player, settings, moment);
+    // A guild alone (a friend's invitation) does not end the guide.
+    let only_a_guild = reached == first_flight + 1 && !super::knows(world, player, Tech::Communication3);
+    if reached > first_flight && !only_a_guild {
         return None;
     }
     let capital: Place = world.players.get(&player)?.capital?;
@@ -207,14 +211,22 @@ pub fn guide(world: &World, player: PlayerId, settings: &Settings, moment: GameM
             window: format!("world:{handle}:bauen"),
         });
     }
-    if studies.astronomy == 0 && !running {
+    let coordinates = settings.value(Param::StageCoordinatesAstronomy, moment);
+    if running {
         return Some(Step {
-            what: "Erforsche Astronomie 1".to_owned(),
+            what: format!("Baue derweil auf der Erzader von {} weiter aus", planet.name),
+            reason: "Deine Forschung läuft; mehr Adamant verkürzt die nächste.",
+            window: format!("world:{handle}:bauen"),
+        });
+    }
+    if studies.astronomy < coordinates {
+        return Some(Step {
+            what: format!("Erforsche Astronomie {coordinates}"),
             reason: "Damit siehst du die Systeme um deine Heimat und deine Nachbarn.",
             window: "astro".to_owned(),
         });
     }
-    if !studies.knows(Tech::Communication1) && !running {
+    if !studies.knows(Tech::Communication1) {
         return Some(Step {
             what: "Erforsche Kommunikation 1".to_owned(),
             reason: "Sie bringt dir die erste Raumfahrt, damit deine Schiffe fliegen.",

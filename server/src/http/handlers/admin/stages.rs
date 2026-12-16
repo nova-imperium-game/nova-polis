@@ -63,10 +63,7 @@ pub async fn jump(auth: Auth<User>, Valid(form): Valid<Jump>) -> laravel::Result
         Err(_) => Outcome::Refused(format!("„{}“ ist keine Stufe", form.stufe)),
     };
     if let Outcome::Refused(message) = outcome {
-        inertia::flash(
-            "refused",
-            json!({ "code": Param::StageFloor.spec().code, "message": message }),
-        )?;
+        inertia::flash("refused", message)?;
     }
     Ok(Redirect::to("/admin/stufen"))
 }
