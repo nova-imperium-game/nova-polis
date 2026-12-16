@@ -23,28 +23,28 @@ reasons_shown = 10
 title = "Gemischte Runde"
 question = "Wie spielen die fünf Strategien gegeneinander, wenn jede gleich oft sitzt?"
 seats = []
-run = { rounds = 20, players = 20, steps_per_day = 24, seed = 20261217 }
+run = { rounds = 100, players = 20, steps_per_day = 24, seed = 20261217 }
 
 [focus.kriegsherren-mehrheit]
 title = "Kriegsherren in der Mehrheit"
 question = "Kommen Baumeister und Händler voran, wenn drei von fünf Sitzen Krieg führen?"
 seats = ["warlord", "warlord", "warlord", "builder", "trader"]
-run = { rounds = 10, players = 15, steps_per_day = 24, seed = 20261218 }
+run = { rounds = 40, players = 15, steps_per_day = 24, seed = 20261218 }
 
 [focus.quarzrausch]
 title = "Quarzrausch"
 question = "Kippt Ordal, wenn die Hälfte der Sitze um Richtquarz schürft?"
 seats = ["miner", "miner", "trader", "warlord"]
-run = { rounds = 10, players = 16, steps_per_day = 24, seed = 20261219 }
+run = { rounds = 40, players = 16, steps_per_day = 24, seed = 20261219 }
 
 [focus.nur-diplomaten]
 title = "Nur Diplomaten"
 question = "Kommt eine Runde ohne Krieg und Handel voran, oder steht sie still?"
 seats = ["diplomat"]
-run = { rounds = 5, players = 10, steps_per_day = 24, seed = 20261220 }
+run = { rounds = 20, players = 10, steps_per_day = 24, seed = 20261220 }
 
 [focus.grosse-runde]
 title = "Große Runde"
 question = "Was ändert sich mit 200 Sitzen statt 20?"
 seats = []
-run = { rounds = 2, players = 200, steps_per_day = 6, seed = 20261221 }
+run = { rounds = 5, players = 200, steps_per_day = 6, seed = 20261221 }

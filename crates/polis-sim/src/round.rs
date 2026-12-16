@@ -325,7 +325,7 @@ mod tests {
         assert_eq!(log.refusals.values().sum::<u64>(), log.refused.values().sum::<u64>());
         for ((system, reason), count) in &log.refusals {
             assert!(*count <= log.refused[system], "{reason}");
-            assert!(!reason.is_empty());
+            assert_ne!(reason, "");
         }
     }
 
