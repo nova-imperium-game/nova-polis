@@ -21,14 +21,15 @@ pub struct Seat {
 ///
 /// # Errors
 ///
-/// 403 without a round or with a seat; fails when the store does.
+/// 403 without a round, with a seat or for a game master or an admin, who
+/// never play (#168); fails when the store does.
 pub async fn store(auth: Auth<User>, Valid(form): Valid<Seat>) -> laravel::Result<Redirect> {
     let user = auth
         .user()
         .await?
         .ok_or_else(|| laravel::abort(StatusCode::FORBIDDEN))?;
     let round = user.round_id.ok_or_else(|| laravel::abort(StatusCode::FORBIDDEN))?;
-    if user.seat.is_some() {
+    if user.seat.is_some() || user.is_master() {
         return Err(laravel::abort(StatusCode::FORBIDDEN));
     }
     if let Err(refusal) = join(&user, round, &form.name).await? {

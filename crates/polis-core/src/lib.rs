@@ -11,6 +11,7 @@ pub mod economy;
 pub mod fleets;
 pub mod friends;
 pub mod gates;
+pub mod gm;
 pub mod ground;
 pub mod guilds;
 pub mod houses;

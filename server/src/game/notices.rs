@@ -93,6 +93,7 @@ pub const SOURCES: &[SourceFn] = &[
     crate::game::windows::gates::notices,
     crate::game::windows::houses::notices,
     crate::game::windows::fleets::notices,
+    crate::game::master::notices,
 ];
 
 /// A notice as the browser gets it: with the remaining time as text and

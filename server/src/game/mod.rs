@@ -17,6 +17,7 @@ pub mod fleets;
 pub mod intel;
 pub mod leader;
 pub mod map;
+pub mod master;
 pub mod notices;
 pub mod numbers;
 pub mod rounds;
@@ -643,6 +644,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
         EventKind::Influence(happened) => crate::game::windows::influence::describe(round, happened),
         EventKind::Fleet(done) => fleets::describe(round, done),
         EventKind::Friends(happened) => windows::social::describe(round, happened),
+        EventKind::Gm(happened) => (master::ACTION, master::describe(round, happened)),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -747,6 +749,7 @@ fn actor_of(round: &Round, event: &Event) -> String {
             | polis_core::influence::InfluenceEvent::Shifted { player, .. } => *player,
         }),
         EventKind::Fleet(done) => round.name_of(done.player()),
+        EventKind::Gm(_) => master::ACTION.to_owned(),
         _ => String::new(),
     }
 }

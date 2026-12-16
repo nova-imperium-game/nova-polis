@@ -14,7 +14,7 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
-    /// `admin` or `spieler`.
+    /// `admin`, `gm` or `spieler`.
     #[default]
     pub role: String,
     /// The round the account plays or administers.
@@ -25,6 +25,8 @@ pub struct User {
     pub invited_name: Option<String>,
     #[serde(skip)]
     pub login_token: Option<String>,
+    /// The realm a game master looks at, as its player sees it.
+    pub viewing_seat: Option<i64>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -35,10 +37,25 @@ impl User {
     pub fn is_admin(&self) -> bool {
         self.role == ROLE_ADMIN
     }
+
+    /// Whether the account is a game master (invited as one, never a player).
+    #[must_use]
+    pub fn is_gm(&self) -> bool {
+        self.role == ROLE_GM
+    }
+
+    /// Whether the account may use the game-master tools in the game: a game
+    /// master or an admin (#168).
+    #[must_use]
+    pub fn is_master(&self) -> bool {
+        self.is_gm() || self.is_admin()
+    }
 }
 
 /// The role of an operator.
 pub const ROLE_ADMIN: &str = "admin";
+/// The role of a game master: no realm, invisible to the players (#168).
+pub const ROLE_GM: &str = "gm";
 /// The role of a player.
 pub const ROLE_PLAYER: &str = "spieler";
 

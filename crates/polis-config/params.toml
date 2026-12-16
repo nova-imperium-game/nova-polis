@@ -6874,3 +6874,30 @@ min = 0
 max = 500
 default = 60
 live = true
+
+[gm.notes_kept]
+label = "Hinweise der Spielleitung, die ein Reich behält"
+system = "gm"
+unit = "count"
+min = 1
+max = 500
+default = 20
+live = true
+
+[gm.action_rows]
+label = "Aktionen eines Reichs im Fenster Spielleitung"
+system = "gm"
+unit = "count"
+min = 1
+max = 1000
+default = 50
+live = true
+
+[gm.reason_max_chars]
+label = "Längster Grund eines Eingriffs der Spielleitung (Zeichen)"
+system = "gm"
+unit = "count"
+min = 1
+max = 5000
+default = 500
+live = true

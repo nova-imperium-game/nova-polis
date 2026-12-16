@@ -7,7 +7,8 @@ use laravel::prelude::*;
 use crate::http::handlers::seats;
 use crate::models::User;
 
-/// Logs the account of `token` in and opens the game.
+/// Logs the account of `token` in and opens the game; a game master opens
+/// its surface, an admin the admin panel.
 ///
 /// # Errors
 ///
@@ -19,6 +20,13 @@ pub async fn show(auth: Auth<User>, Params(token): Params<String>) -> laravel::R
         .await?
         .ok_or_else(|| laravel::abort(StatusCode::NOT_FOUND))?;
     auth.login(&user).await?;
+    // Admins and game masters never take a seat; each has its own surface (#168).
+    if user.is_gm() {
+        return Ok(Redirect::to("/gm"));
+    }
+    if user.is_admin() {
+        return Ok(Redirect::to("/admin"));
+    }
     if let (None, Some(name), Some(round)) = (user.seat, user.invited_name.clone(), user.round_id) {
         // A refused name leaves the join form to the player...
         let _ = seats::join(&user, round, &name).await?;
