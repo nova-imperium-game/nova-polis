@@ -1830,10 +1830,10 @@ impl Navy {
             .filter(|(_, fleet)| fleet.task == Task::Battle(id))
             .map(|(fleet, found)| (*fleet, found.owner))
             .collect();
-        let attacking: Vec<u32> = involved
+        let attacking: Vec<(u32, PlayerId)> = involved
             .iter()
             .filter(|(_, owner)| fight.attacks(*owner))
-            .map(|(fleet, _)| *fleet)
+            .copied()
             .collect();
         let mut shares = share_loot(&loot, &attacking, &fight.start);
         let involved_owners: Vec<PlayerId> = involved.iter().map(|(_, owner)| *owner).collect();
@@ -1903,25 +1903,34 @@ impl Navy {
     }
 }
 
-/// The loot of a won battle split among the attacking fleets by the ships
-/// each brought into it; the first one takes what the division leaves.
+/// The loot of a won battle split among the attacking players by the ships
+/// each brought into it (a joint attack); each player's part goes home with
+/// the first of its fleets, and the first player takes what the division
+/// leaves.
 fn share_loot(
     loot: &BTreeMap<Good, i64>,
-    fleets: &[u32],
+    fleets: &[(u32, PlayerId)],
     start: &BTreeMap<u32, i64>,
 ) -> BTreeMap<u32, BTreeMap<Good, i64>> {
-    let weight = |fleet: &u32| start.get(fleet).copied().unwrap_or_default().max(1);
-    let total: i64 = fleets.iter().map(weight).sum();
+    let mut players: Vec<(u32, PlayerId, i64)> = Vec::new();
+    for (fleet, owner) in fleets {
+        let ships = start.get(fleet).copied().unwrap_or_default().max(1);
+        match players.iter_mut().find(|(_, player, _)| player == owner) {
+            Some(found) => found.2 = found.2.saturating_add(ships),
+            None => players.push((*fleet, *owner, ships)),
+        }
+    }
+    let total: i64 = players.iter().map(|(_, _, ships)| *ships).sum();
     let mut shares: BTreeMap<u32, BTreeMap<Good, i64>> = BTreeMap::new();
     for (good, amount) in loot {
         let mut left = *amount;
-        for fleet in fleets.iter().skip(1) {
-            let part = amount.saturating_mul(weight(fleet)) / total.max(1);
+        for (carrier, _, ships) in players.iter().skip(1) {
+            let part = amount.saturating_mul(*ships) / total.max(1);
             left -= part;
-            shares.entry(*fleet).or_default().insert(*good, part);
+            shares.entry(*carrier).or_default().insert(*good, part);
         }
-        if let Some(first) = fleets.first() {
-            shares.entry(*first).or_default().insert(*good, left);
+        if let Some((carrier, _, _)) = players.first() {
+            shares.entry(*carrier).or_default().insert(*good, left);
         }
     }
     shares
@@ -2116,6 +2125,28 @@ mod tests {
 
     pub(super) fn stock(world: &World, place: Place, good: Good) -> i64 {
         world.universe.planets[&place].stock_of(good)
+    }
+
+    #[test]
+    fn loot_goes_to_the_players_by_their_ships_and_home_with_their_first_fleet() {
+        let loot = BTreeMap::from([(Good::Adamant, 1000), (Good::Promethium, 10)]);
+        let start = BTreeMap::from([(4, 30), (5, 10), (6, 60)]);
+        let alone = share_loot(&loot, &[(4, LEA), (5, LEA)], &start);
+        assert_eq!(alone.len(), 1, "one player: its first fleet carries all");
+        assert_eq!(alone[&4], loot);
+        let joint = share_loot(&loot, &[(4, LEA), (5, LEA), (6, TOM)], &start);
+        assert_eq!(joint[&6][&Good::Adamant], 600);
+        assert_eq!(joint[&4][&Good::Adamant], 400);
+        assert_eq!(joint[&6][&Good::Promethium], 6);
+        assert_eq!(joint[&4][&Good::Promethium], 4);
+        assert!(!joint.contains_key(&5));
+        let unknown = share_loot(&loot, &[(7, LEA), (8, TOM)], &start);
+        assert_eq!(
+            unknown[&8][&Good::Adamant],
+            500,
+            "a fleet without a start counts one ship"
+        );
+        assert!(share_loot(&loot, &[], &start).is_empty());
     }
 
     #[test]

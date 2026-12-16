@@ -82,7 +82,13 @@ pub fn decide(
             }));
         }
     }
-    let hull = Hull::ALL[usize::try_from(random.below(Hull::ALL.len() as u64)).unwrap_or_default()];
+    // warships only: a mother ship is a base, not a fighter
+    let warships: Vec<Hull> = Hull::ALL
+        .iter()
+        .copied()
+        .filter(|hull| *hull != Hull::Mothership)
+        .collect();
+    let hull = warships[usize::try_from(random.below(warships.len() as u64)).unwrap_or_default()];
     Some(Command::Fleet(FleetCommand::OrderShips {
         player,
         world: capital,

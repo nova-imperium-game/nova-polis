@@ -158,8 +158,8 @@ generated: { by: "agent:claude", at: "2026-12-16T15:20:00Z" }
 * All fleets arrive together, at the moment of the slowest, and fight as one
   side: the battle runs under the leader's name with the others as allies
   (`Battle.allies`); each player's orders and doctrine still count for its
-  own fleets. The loot of a won battle is split by the ships each fleet
-  brought into it. The joint attack ends when its last fleet arrives; the
+  own fleets. The loot of a won battle is split by the ships each player
+  brought into it; each part flies home with the player's first fleet. The joint attack ends when its last fleet arrives; the
   leader leaving ends it before.
 * A fleet in a joint attack cannot fly alone or go on board.
 * The window shows who sends what with attack and share, the own strength,
