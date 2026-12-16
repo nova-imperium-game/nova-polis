@@ -642,6 +642,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
         EventKind::Houses(happened) => crate::game::windows::houses::describe(round, happened),
         EventKind::Influence(happened) => crate::game::windows::influence::describe(round, happened),
         EventKind::Fleet(done) => fleets::describe(round, done),
+        EventKind::Friends(happened) => windows::social::describe(round, happened),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -700,6 +701,22 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
         TradeEvent::MinimumSet { good, amount, .. } => {
             format!("{who} setzt den Mindestbestand von {} auf {amount}", good.label())
         }
+        TradeEvent::Borrowed { amount, interest, .. } => format!(
+            "{who} nimmt ein Akkreditiv der Hanse über {amount} Adamant, {} Zins je Rate",
+            windows::trade::percent(*interest)
+        ),
+        TradeEvent::Repaid { amount, settled, .. } => format!(
+            "{who} zahlt {amount} Adamant an die Hanse zurück{}",
+            if *settled { ", das Akkreditiv ist getilgt" } else { "" }
+        ),
+        TradeEvent::FutureOffered { deal, amount, .. } => {
+            format!("{who} bietet {amount} Richtquarz auf Termin an (Geschäft {deal})")
+        }
+        TradeEvent::FutureTaken { deal, price, named, .. } => format!(
+            "{who} nimmt das Termingeschäft {deal} zu {price} Adamant je Einheit an{}",
+            if *named { ", der Herold nennt es" } else { "" }
+        ),
+        TradeEvent::FutureWithdrawn { deal, .. } => format!("{who} zieht das Termingeschäft {deal} zurück"),
         TradeEvent::Hanse(event) => windows::trade::describe_hanse(round, event),
     }
 }
@@ -724,7 +741,10 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. }
-        | EventKind::Politics { player, .. } => round.name_of(*player),
+        | EventKind::Politics { player, .. }
+        | EventKind::Friends(
+            polis_core::friends::Happened::Named { player, .. } | polis_core::friends::Happened::Dropped { player, .. },
+        ) => round.name_of(*player),
         EventKind::Ground(ground) => {
             windows::ground::actor(ground).map_or_else(String::new, |player| round.name_of(player))
         }

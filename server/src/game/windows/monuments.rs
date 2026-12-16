@@ -4,12 +4,88 @@
 
 use polis_core::chart::{ChartObject, Kind};
 use polis_core::monuments::{self, Yield};
-use polis_core::research::sky::{Group, Swarm};
+use polis_core::research::Order;
+use polis_core::research::sky::{Bonds, Group, Swarm};
+use polis_core::universe::SystemRef;
+use polis_core::{Command, Param, PlayerId};
 use serde_json::{Value, json};
 
-use super::Viewer;
 use super::research::percent;
+use super::universe::grouped;
+use super::{Action, Viewer, WindowSystem};
 use crate::game::Round;
+use crate::game::map::SELECTION;
+use crate::game::notices::{largest_unit, left_label};
+
+/// Buy a share of the swarm (`data-a` = its system `g:s`).
+pub const BUY: &str = "anteil";
+
+/// The actions of monuments in the window `auswahl`; the map draws it.
+pub const WINDOWS: WindowSystem = WindowSystem {
+    keys: &[SELECTION],
+    view: no_view,
+    action,
+};
+
+fn no_view(_viewer: Viewer<'_>, _window: &str, _argument: Option<&str>) -> Option<serde_json::Value> {
+    None
+}
+
+/// The command of buying a share.
+#[must_use]
+pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, String>> {
+    if action.name != BUY {
+        return None;
+    }
+    Some(
+        action
+            .argument
+            .parse::<SystemRef>()
+            .map(|system| {
+                Command::Research(Order::Buy {
+                    player: viewer.seat,
+                    system,
+                })
+            })
+            .map_err(|_| format!("Unbekanntes System: {}", action.argument)),
+    )
+}
+
+/// What a realm with a world in the system reads about buying a share,
+/// and the button.
+fn sale(round: &Round, seat: PlayerId, system: SystemRef, swarm: &Swarm) -> (Vec<String>, Vec<Value>) {
+    let world = &round.world;
+    let moment = round.game_time();
+    let settled = world
+        .universe
+        .worlds_of(seat)
+        .any(|(place, _)| place.system_ref() == system);
+    if swarm.owner == seat || !settled {
+        return (Vec::new(), Vec::new());
+    }
+    let running = Bonds::within(world, moment).bought(system, seat);
+    let mut lines: Vec<String> = running
+        .map(|until| format!("Dein Anteil läuft {}.", left_label(until.0 - moment.0)))
+        .into_iter()
+        .collect();
+    if !swarm.shares(Group::Sale) {
+        return (lines, Vec::new());
+    }
+    lines.push(format!(
+        "Anteil: {} Adamant für {} Energie für deine Welten hier.",
+        grouped(swarm.share_price(&round.settings, moment).adamant),
+        largest_unit(round.settings.value(Param::DysonShareMs, moment))
+    ));
+    let label = if running.is_some() {
+        "Anteil verlängern"
+    } else {
+        "Anteil kaufen"
+    };
+    (
+        lines,
+        vec![json!({ "n": BUY, "a": system.to_string(), "label": label })],
+    )
+}
 
 /// The window where the owner raises the swarm and releases its energy.
 const ASTRONOMY: &str = "astro";
@@ -43,10 +119,12 @@ pub fn selection(viewer: Viewer<'_>, object: &ChartObject) -> Option<Value> {
             .map(|given| yield_line(round, given)),
     );
     lines.push(released(swarm));
+    let (offer, buttons) = sale(round, viewer.seat, *system, swarm);
+    lines.extend(offer);
     let actions: Vec<Value> = if mine {
         vec![json!({ "n": "open", "a": ASTRONOMY, "label": "Freigabe ändern" })]
     } else {
-        Vec::new()
+        buttons
     };
     Some(json!({
         "title": "Dyson-Schwarm",
@@ -74,11 +152,15 @@ fn yield_line(round: &Round, given: &Yield) -> String {
 }
 
 fn released(swarm: &Swarm) -> String {
-    let groups: Vec<&str> = [(Group::Guild, "der Gilde"), (Group::Friends, "den Freunden")]
-        .into_iter()
-        .filter(|(group, _)| swarm.shares(*group))
-        .map(|(_, label)| label)
-        .collect();
+    let groups: Vec<&str> = [
+        (Group::Guild, "der Gilde"),
+        (Group::Friends, "den Freunden"),
+        (Group::Sale, "den Käufern von Anteilen"),
+    ]
+    .into_iter()
+    .filter(|(group, _)| swarm.shares(*group))
+    .map(|(_, label)| label)
+    .collect();
     if groups.is_empty() {
         "Die Energie bekommen nur die eigenen Welten.".to_owned()
     } else {
@@ -197,5 +279,98 @@ mod tests {
         swarm.friends = true;
         swarm.guild = true;
         assert!(part(&round, 1).unwrap().contains("der Gilde und den Freunden"));
+    }
+
+    #[test]
+    fn a_neighbour_buys_a_share_on_the_card() {
+        let (mut round, capital) = round_with_swarm();
+        let system = capital.system_ref();
+        round
+            .world
+            .universe
+            .knowledge
+            .entry(PlayerId(2))
+            .or_default()
+            .insert(system);
+        let neighbour = |round: &Round| part(round, 2).unwrap();
+        assert!(!neighbour(&round).contains("Anteil"), "not for sale");
+        round.world.research.swarms.get_mut(&system).unwrap().sale = true;
+        let offered = neighbour(&round);
+        let price = round.settings.value(Param::DysonShareAdamant, GameMs(0)) * 2;
+        for wanted in [
+            format!("Anteil: {} Adamant für ", grouped(price)),
+            "Anteil kaufen".to_owned(),
+            format!("\"a\":\"{system}\""),
+        ] {
+            assert!(offered.contains(&wanted), "{wanted} in {offered}");
+        }
+        assert!(part(&round, 1).unwrap().contains("den Käufern von Anteilen"));
+        assert!(!part(&round, 1).unwrap().contains("Anteil kaufen"), "not the owner");
+        let viewer = Viewer {
+            round: &round,
+            seat: PlayerId(2),
+        };
+        let bought = Action {
+            window: SELECTION,
+            name: BUY,
+            argument: &system.to_string(),
+        };
+        let command = action(viewer, bought).unwrap().unwrap();
+        assert_eq!(
+            command,
+            Command::Research(Order::Buy {
+                player: PlayerId(2),
+                system
+            })
+        );
+        let other = Action { name: "open", ..bought };
+        assert!(action(viewer, other).is_none());
+        let wrong = Action {
+            argument: "x",
+            ..bought
+        };
+        assert!(action(viewer, wrong).unwrap().is_err());
+        assert_eq!(no_view(viewer, SELECTION, None), None);
+        let capital_of_mira = round.world.players[&PlayerId(2)].capital.unwrap();
+        round
+            .world
+            .universe
+            .planets
+            .get_mut(&capital_of_mira)
+            .unwrap()
+            .stock
+            .insert(polis_core::Good::Adamant, price);
+        let settings = round.settings.clone();
+        round.world.apply(&settings, GameMs(0), &command).unwrap();
+        let running = neighbour(&round);
+        assert!(
+            running.contains("Dein Anteil läuft noch") && running.contains("Anteil verlängern"),
+            "{running}"
+        );
+        assert!(running.contains("Brandstatt (Mira): +"), "{running}");
+        round.world.research.swarms.get_mut(&system).unwrap().sale = false;
+        let closed = neighbour(&round);
+        assert!(
+            closed.contains("Dein Anteil läuft noch") && !closed.contains("verlängern"),
+            "{closed}"
+        );
+        round.world.research.swarms.get_mut(&system).unwrap().sale = true;
+        let brandstatt = Place {
+            position: 98,
+            ..capital
+        };
+        round.world.universe.grant(brandstatt, None);
+        assert!(!neighbour(&round).contains("Anteil:"), "no world there, nothing to buy");
+    }
+
+    #[test]
+    fn no_change_in_light_reads_as_no_shadow() {
+        let (round, capital) = round_with_swarm();
+        let given = Yield {
+            place: capital,
+            owner: PlayerId(1),
+            permille: 0,
+        };
+        assert!(yield_line(&round, &given).ends_with("(Lea): +0 % Energie"));
     }
 }

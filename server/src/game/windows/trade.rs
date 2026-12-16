@@ -59,7 +59,7 @@ pub const SUPPLY: &str = "versorgen";
 /// Set a minimum stock (`data-a` = `good:amount`).
 pub const MINIMUM: &str = "minimum";
 
-fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
+pub(super) fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
     Button {
         label: label.into(),
         name: name.to_owned(),
@@ -69,7 +69,7 @@ fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, ena
     }
 }
 
-fn line(text: impl Into<String>, note: Option<String>) -> Line {
+pub(super) fn line(text: impl Into<String>, note: Option<String>) -> Line {
     Line {
         text: text.into(),
         note,
@@ -83,7 +83,7 @@ pub fn percent(permille: i64) -> String {
     format!("{} %", permille.saturating_mul(PERCENT) / PER_MILLE)
 }
 
-fn world_name(world: &World, place: Place) -> String {
+pub(super) fn world_name(world: &World, place: Place) -> String {
     world
         .universe
         .planets
@@ -91,7 +91,7 @@ fn world_name(world: &World, place: Place) -> String {
         .map_or_else(|| place.to_string(), |planet| planet.name.clone())
 }
 
-fn stock(world: &World, place: Place, good: Good) -> i64 {
+pub(super) fn stock(world: &World, place: Place, good: Good) -> i64 {
     world
         .universe
         .planets
@@ -715,8 +715,9 @@ impl Look<'_> {
                     )
                 },
                 note: Some(format!(
-                    "bringt etwa +{} Adamant je Tag · {risk} · Frachter nötig: {needed}",
-                    grouped(per_day)
+                    "bringt etwa +{} Adamant je Tag · {risk} · Frachter nötig: {needed}{}",
+                    grouped(per_day),
+                    republic_note(&self.world, terms, self.capital, foreign)
                 )),
                 warn: danger > 0,
                 buttons: vec![button(
@@ -1282,6 +1283,16 @@ fn consumer_notices(round: &Round, shown: &Look<'_>, found: &mut Vec<Notice>) {
             category: Some("Handel".to_owned()),
             ..Notice::default()
         });
+    }
+}
+
+/// What a republic world pays of the toll of a foreign market (§91).
+fn republic_note(world: &World, terms: &Terms<'_>, from: Place, foreign: bool) -> String {
+    let share = routes::republic_toll(world, terms, from);
+    if foreign && share < PER_MILLE {
+        format!(" · als Republik zahlt die Route {share} ‰ des Zolls")
+    } else {
+        String::new()
     }
 }
 

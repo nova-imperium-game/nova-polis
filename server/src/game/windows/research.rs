@@ -4,7 +4,7 @@
 //! the player needs for the decision; the frontend only draws them.
 
 use polis_core::research::{
-    self, Group, Happened, Order, Project, STAGES, Studies, Swarm, TREE, Tech, astronomy_stage, deepest,
+    self, Group, Happened, Order, Project, STAGES, Studies, Swarm, TREE, Tech, astronomy_stage, deepest, sky::Bonds,
 };
 use polis_core::universe::{Price, SystemRef};
 use polis_core::{Command, GameMs, Param, PlayerId, Settings, World};
@@ -343,13 +343,14 @@ impl Desk {
     }
 
     fn flows(&self, system: SystemRef, swarm: Swarm) -> Vec<Line> {
+        let bonds = Bonds::within(&self.world, self.moment);
         let (fed, dark): (Vec<_>, Vec<_>) = self
             .world
             .universe
             .planets
             .iter()
             .filter(|(place, planet)| place.system_ref() == system && planet.owner.is_some())
-            .partition(|(_, planet)| planet.owner.is_some_and(|owner| swarm.feeds(owner)));
+            .partition(|(_, planet)| planet.owner.is_some_and(|owner| swarm.feeds(system, owner, &bonds)));
         let label = |planet: &polis_core::Planet| match planet.owner {
             Some(owner) if owner == self.seat => format!("{} (du)", planet.name),
             Some(owner) => format!("{} ({})", planet.name, self.name_of(owner)),
@@ -396,6 +397,23 @@ impl Desk {
                     button("Gilde beliefern", SHARE, Group::Guild.code(), true),
                     button("Freunde beliefern", SHARE, Group::Friends.code(), true),
                 ],
+            },
+            Line {
+                text: format!(
+                    "Anteile verkaufen: {}",
+                    if swarm.shares(Group::Sale) {
+                        "angeboten"
+                    } else {
+                        "nicht angeboten"
+                    }
+                ),
+                note: Some(format!(
+                    "Wer eine Welt im System hat, kauft die Energie für {} und zahlt dir {} Adamant.",
+                    largest_unit(self.settings.value(Param::DysonShareMs, self.moment)),
+                    grouped(swarm.share_price(&self.settings, self.moment).adamant)
+                )),
+                warn: false,
+                buttons: vec![button("Anteile anbieten", SHARE, Group::Sale.code(), true)],
             },
             line(receivers),
             line("Einzigartig: Um diese Sonne kann es nur ein Monument geben. Wer das System erobert, erobert es mit."),
@@ -647,6 +665,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
     }
     let gain = desk.settings.value(Param::DysonEnergyPermille, desk.moment);
     let shadow = desk.settings.value(Param::DysonShadowPermille, desk.moment);
+    let bonds = Bonds::within(world, desk.moment);
     for (system, swarm) in &world.research.swarms {
         if swarm.level == 0 || !world.universe.knows(seat, *system) {
             continue;
@@ -655,7 +674,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             .universe
             .worlds_of(seat)
             .any(|(place, _)| place.system_ref() == *system);
-        let meaning = if swarm.feeds(seat) && mine {
+        let meaning = if swarm.feeds(*system, seat, &bonds) && mine {
             format!(
                 "Deine Welten dort bekommen +{} % Energie.",
                 percent(gain.saturating_mul(swarm.level))
@@ -719,7 +738,18 @@ pub fn describe(round: &Round, happened: &Happened) -> (&'static str, String) {
                 match group {
                     Group::Guild => "die Gilde",
                     Group::Friends => "die Freunde",
+                    Group::Sale => "den Verkauf",
                 }
+            ),
+        ),
+        Happened::Bought {
+            system, owner, price, ..
+        } => (
+            "Monument",
+            format!(
+                "{actor} kauft einen Anteil am Dyson-Schwarm bei {system} von {} für {}",
+                round.name_of(*owner),
+                price_text(*price)
             ),
         ),
     }

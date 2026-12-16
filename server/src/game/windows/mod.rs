@@ -22,8 +22,10 @@ pub mod monuments;
 pub mod outside;
 pub mod politics;
 pub mod research;
+pub mod social;
 pub mod trade;
 pub mod trade_map;
+pub mod trade_money;
 pub mod universe;
 
 /// Who looks: the round as it stands and the seat of the player.
@@ -68,6 +70,7 @@ pub struct WindowSystem {
 /// Every system with windows. A system adds one line.
 pub const SYSTEMS: &[WindowSystem] = &[
     crate::game::map::WINDOWS,
+    monuments::WINDOWS,
     crate::game::account::WINDOWS,
     WindowSystem {
         keys: universe::KEYS,
@@ -88,6 +91,11 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: trade::KEYS,
         view: trade::view,
         action: trade::action,
+    },
+    WindowSystem {
+        keys: trade_money::KEYS,
+        view: trade_money::view,
+        action: trade_money::action,
     },
     WindowSystem {
         keys: missions::KEYS,
@@ -123,6 +131,11 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: influence::KEYS,
         view: influence::view,
         action: influence::action,
+    },
+    WindowSystem {
+        keys: social::KEYS,
+        view: social::view,
+        action: social::action,
     },
     WindowSystem {
         keys: fleets::KEYS,
