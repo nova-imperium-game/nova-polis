@@ -11,6 +11,7 @@ use crate::game;
 pub mod fleets;
 pub mod gates;
 pub mod guilds;
+pub mod hanse;
 pub mod houses;
 pub mod intel;
 pub mod missions;
@@ -88,6 +89,7 @@ pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
         id if universe::SCENARIOS.contains(&id) => Some(universe::seed(id, seed).await),
         id if politics::SCENARIOS.contains(&id) => Some(politics::seed(id, seed).await),
         id if trade::SCENARIOS.contains(&id) => Some(Box::pin(trade::seed(id, seed)).await),
+        id if hanse::SCENARIOS.contains(&id) => Some(Box::pin(hanse::seed(id, seed)).await),
         id if missions::SCENARIOS.contains(&id) => Some(missions::seed(id, seed).await),
         id if guilds::SCENARIOS.contains(&id) => Some(guilds::seed(id, seed).await),
         id if intel::SCENARIOS.contains(&id) => Some(intel::seed(id, seed).await),

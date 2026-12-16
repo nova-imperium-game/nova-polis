@@ -3690,6 +3690,195 @@ max = 604800000
 default = 3600000
 live = true
 
+[trade.right_ms]
+label = "Laufzeit eines Exklusivrechts (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 2592000000
+default = 604800000
+live = true
+
+[trade.league_cohesion_base]
+label = "Zusammenhalt einer Liga (Hanse-Gilde) ohne Rechte und ohne Unterbieten"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 40
+live = true
+
+[trade.league_cohesion_max]
+label = "Höchster Zusammenhalt einer Liga"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[trade.league_cohesion_per_right]
+label = "Zusammenhalt je Exklusivrecht, das ein Mitglied der Liga hält"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[trade.league_cohesion_per_undercut]
+label = "Zusammenhaltsverlust je Markt und Ware, in dem sich Mitglieder unterbieten"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 15
+live = true
+
+[trade.league_share_cohesion]
+label = "Zusammenhalt, ab dem Mitglieder einer Liga ihre Exklusivrechte teilen"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 60
+live = true
+
+[trade.firm_cost_adamant]
+label = "Adamant, das die Gründung eines Handelshauses kostet"
+system = "trade"
+unit = "adamant"
+min = 0
+max = 100000000
+default = 50000
+live = true
+
+[trade.firm_lock_ms]
+label = "Sperre, bis ein Handelshaus seine Ausrichtung wechseln darf"
+system = "trade"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 1209600000
+live = true
+
+[trade.firm_carrier_permille]
+label = "Ladung je Frachtläufer eines Frachtführers (‰ der normalen)"
+system = "trade"
+unit = "permille"
+min = 1000
+max = 10000
+default = 1500
+live = true
+
+[trade.monopoly_markets]
+label = "Märkte mit Exklusivrecht auf eine Ware, ab denen ein Monopol gilt"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 3
+live = true
+
+[trade.monopoly_unrest]
+label = "Stimmung, die ein fremdes Monopol jeder berührten Welt kostet"
+system = "trade"
+unit = "count"
+min = 0
+max = 100
+default = 5
+live = true
+
+[trade.post_cost_adamant]
+label = "Kosten eines Handelspostens (Adamant)"
+system = "trade"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[trade.post_competitiveness]
+label = "Wettbewerbskraft eines Handelspostens im Markt"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 4
+live = true
+
+[trade.post_standing]
+label = "Ansehen, das ein Handelsposten „Ansehen beim Besitzer“ dazugibt"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 3
+live = true
+
+[trade.post_price_permille]
+label = "Preis eines Handelspostens „Besserer Preis“ (‰ des Preises)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 10000
+default = 1100
+live = true
+
+[trade.standing_base]
+label = "Ansehen eines Reichs in einem Markt ohne Vertragsbruch"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 3
+live = true
+
+[trade.standing_breach]
+label = "Ansehen, das ein Vertragsbruch kostet"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 2
+live = true
+
+[trade.expertise_per_units]
+label = "Verkaufte Menge einer Ware je Punkt Expertise"
+system = "trade"
+unit = "count"
+min = 1
+max = 100000000
+default = 10000
+live = true
+
+[trade.expertise_max]
+label = "Höchste Expertise in einer Ware"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[trade.commission_ms]
+label = "Laufzeit einer Auftragsroute (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 2592000000
+default = 604800000
+live = true
+
+[trade.commission_advance_permille]
+label = "Vorschuss einer Auftragsroute (‰ des Werts einer Ladung)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 100000
+default = 2000
+live = true
+
 [trade.offer_ms]
 label = "Laufzeit eines Angebots an der Börse (ms)"
 system = "trade"
