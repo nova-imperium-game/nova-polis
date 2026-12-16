@@ -618,7 +618,8 @@ pub fn trait_factor(settings: &Settings, moment: GameMs, traits: &[Trait]) -> i6
 }
 
 /// What `memory` weighs at `moment` for a holder with `traits`: its weight
-/// times the traits, shrinking evenly to nothing over the fading time.
+/// times the traits, shrinking evenly to nothing over the fading time and
+/// rounded to the nearest point.
 #[must_use]
 pub fn weight_now(settings: &Settings, moment: GameMs, traits: &[Trait], memory: &Memory) -> i64 {
     let fade = settings
@@ -631,7 +632,10 @@ pub fn weight_now(settings: &Settings, moment: GameMs, traits: &[Trait], memory:
     }
     let weighed =
         i128::from(memory.weight) * i128::from(trait_factor(settings, moment, traits)) / i128::from(PER_MILLE);
-    let left = weighed * i128::from(fade - elapsed) / i128::from(fade);
+    let span = i128::from(fade);
+    // Rounded to the nearest whole point, so what a decision shows beforehand
+    // is what it brings a moment later (a fresh −3 stays −3).
+    let left = (weighed * i128::from(fade - elapsed) * 2 + weighed.signum() * span) / (2 * span);
     i64::try_from(left).unwrap_or(0)
 }
 
@@ -726,6 +730,25 @@ mod tests {
             1,
             "the faded one is dropped"
         );
+    }
+
+    #[test]
+    fn a_fresh_memory_keeps_its_weight_to_the_nearest_point() {
+        let (_, settings, _) = realm();
+        let week = settings.value(Param::PoliticsWeekMs, GameMs(0));
+        let fade = settings.value(Param::PoliticsMemoryFadeWeeks, GameMs(0)) * week;
+        let memory = Memory {
+            cause: Cause::Law,
+            weight: -3,
+            since: GameMs(0),
+        };
+        let weigh = |moment| weight_now(&settings, GameMs(moment), &[], &memory);
+        assert_eq!(weigh(0), -3);
+        assert_eq!(weigh(1), -3, "a moment later it still weighs the same");
+        assert_eq!(weigh(fade / 2), -2, "half faded rounds to the nearest point");
+        assert_eq!(weigh(fade - 1), 0);
+        let gain = Memory { weight: 3, ..memory };
+        assert_eq!(weight_now(&settings, GameMs(1), &[], &gain), 3);
     }
 
     #[test]

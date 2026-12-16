@@ -187,6 +187,37 @@ pub struct Temper {
     pub window_weeks: i64,
     /// How a repeal counts: 1 like any law, −1 calms (takes one out), 2 twice.
     pub repeal: i64,
+    /// More laws than this and the people remember the flood longer.
+    pub long_after: i64,
+    /// How long a law counts in a long flood, in weeks.
+    pub long_weeks: i64,
+}
+
+/// How strongly a world of `world` form murmurs about a flood when the seat
+/// stands under `seat` form, in ‰ of the displeasure (§87, owner 2026-12-10:
+/// democracies love democracy). The republic counts as the people here [V].
+#[must_use]
+pub fn flood_affect(world: Form, seat: Form, settings: &Settings, moment: GameMs) -> i64 {
+    let plain = |form| if form == Form::Republic { Form::People } else { form };
+    let param = match (plain(world), plain(seat)) {
+        (Form::People, Form::People) => Param::PoliticsFloodAffPeoplePeople,
+        (Form::People, Form::Estates) => Param::PoliticsFloodAffPeopleEstates,
+        (Form::People, Form::Governor) => Param::PoliticsFloodAffPeopleGovernor,
+        (Form::People, Form::Tyranny) => Param::PoliticsFloodAffPeopleTyranny,
+        (Form::Estates, Form::People) => Param::PoliticsFloodAffEstatesPeople,
+        (Form::Estates, Form::Estates) => Param::PoliticsFloodAffEstatesEstates,
+        (Form::Estates, Form::Governor) => Param::PoliticsFloodAffEstatesGovernor,
+        (Form::Estates, Form::Tyranny) => Param::PoliticsFloodAffEstatesTyranny,
+        (Form::Governor, Form::People) => Param::PoliticsFloodAffGovernorPeople,
+        (Form::Governor, Form::Estates) => Param::PoliticsFloodAffGovernorEstates,
+        (Form::Governor, Form::Governor) => Param::PoliticsFloodAffGovernorGovernor,
+        (Form::Governor, Form::Tyranny) => Param::PoliticsFloodAffGovernorTyranny,
+        (Form::Tyranny, Form::People) => Param::PoliticsFloodAffTyrannyPeople,
+        (Form::Tyranny, Form::Estates) => Param::PoliticsFloodAffTyrannyEstates,
+        (Form::Tyranny, Form::Governor) => Param::PoliticsFloodAffTyrannyGovernor,
+        (Form::Tyranny | Form::Republic, _) | (_, Form::Republic) => Param::PoliticsFloodAffTyrannyTyranny,
+    };
+    settings.value(param, moment)
 }
 
 impl Temper {
@@ -231,7 +262,17 @@ impl Temper {
             ],
         };
         let [free, step, rise, window, repeal] = params.map(|param| settings.value(param, moment));
+        let (long_after, long_weeks) = if form == Form::People {
+            (
+                settings.value(Param::PoliticsFloodPeopleLongAfter, moment),
+                settings.value(Param::PoliticsFloodPeopleLongWindowWeeks, moment),
+            )
+        } else {
+            (i64::MAX, window)
+        };
         Self {
+            long_after,
+            long_weeks,
             free,
             step,
             rise,
@@ -249,6 +290,20 @@ impl Temper {
             return 0;
         }
         (0..beyond).map(|index| self.step + self.rise * index).sum()
+    }
+
+    /// This temper, stretched to the long window when more laws than
+    /// `long_after` count in the usual one.
+    #[must_use]
+    pub fn stretched(self, enacted: &[Enactment], moment: GameMs, week_ms: i64) -> Self {
+        if self.count(enacted, moment) <= self.long_after || self.long_weeks <= self.window_weeks {
+            return self;
+        }
+        Self {
+            window_ms: self.long_weeks.saturating_mul(week_ms),
+            window_weeks: self.long_weeks,
+            ..self
+        }
     }
 
     /// How many laws count at `moment`.
@@ -279,6 +334,52 @@ mod tests {
         assert_eq!(costs(Form::People), vec![0, 0, 0, 2, 5]);
         assert_eq!(costs(Form::Tyranny), vec![0, 0, 0, 0, 3]);
         assert_eq!(costs(Form::Republic), vec![0, 0, 3, 7, 12]);
+    }
+
+    #[test]
+    fn the_people_remember_a_long_flood_longer() {
+        let settings = Settings::defaults();
+        let week = settings.value(Param::PoliticsWeekMs, GameMs(0));
+        let done = |index: i64| Enactment {
+            statute: Law::Taxes,
+            option: 0,
+            moment: GameMs(index * week),
+            cost: 0,
+            repeal: false,
+        };
+        let people = Temper::under(Form::People, &settings, GameMs(0));
+        let long = people.long_after;
+        let laws = |count: i64| (0..count).map(done).collect::<Vec<_>>();
+        let later = GameMs(people.window_weeks * week + 2 * week);
+        let short = people.stretched(&laws(long), later, week);
+        assert_eq!(short.window_weeks, people.window_weeks, "five laws are not a flood");
+        let flood = laws(long + 1);
+        let stretched = people.stretched(&flood, GameMs(week), week);
+        assert_eq!(stretched.window_weeks, people.long_weeks);
+        assert_eq!(stretched.window_ms, people.long_weeks * week);
+        assert!(stretched.count(&flood, later) > people.count(&flood, later));
+        let governor = Temper::under(Form::Governor, &settings, GameMs(0));
+        assert_eq!(
+            governor.stretched(&laws(long + 9), GameMs(week), week).window_weeks,
+            governor.window_weeks
+        );
+    }
+
+    #[test]
+    fn a_world_measures_the_flood_by_its_form_against_the_seat() {
+        let settings = Settings::defaults();
+        let affect = |world, seat| flood_affect(world, seat, &settings, GameMs(0));
+        assert_eq!(affect(Form::Governor, Form::Governor), 0);
+        assert!(affect(Form::People, Form::Governor) > 0);
+        assert!(affect(Form::Estates, Form::Governor) > 0);
+        assert!(affect(Form::People, Form::People) < affect(Form::People, Form::Estates));
+        assert_eq!(
+            affect(Form::Republic, Form::Republic),
+            affect(Form::People, Form::People)
+        );
+        for seat in Form::ALL {
+            assert_eq!(affect(Form::Tyranny, *seat), 0, "a tyranny does not murmur");
+        }
     }
 
     #[test]

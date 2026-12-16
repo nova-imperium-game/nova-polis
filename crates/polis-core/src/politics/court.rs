@@ -260,7 +260,8 @@ pub fn output_share(standing: Option<Standing>, seat_form: Form, settings: &Sett
         Some(Standing::Loyal) => full,
         Some(Standing::Grumbling) => full - value(Param::PoliticsOutputMalus),
         Some(Standing::Blocking) if seat_form == Form::Tyranny => full - value(Param::PoliticsOutputMalus),
-        Some(Standing::Blocking | Standing::Leaving) | None => full - value(Param::PoliticsSabotageMalus),
+        Some(Standing::Blocking | Standing::Leaving) => full - value(Param::PoliticsSabotageMalus),
+        None => full - value(Param::PoliticsEmptySeatMalus),
     }
 }
 
@@ -318,7 +319,7 @@ mod tests {
             900,
             "nobody sabotages a tyrant"
         );
-        assert_eq!(output_share(None, Form::Governor, &settings, GameMs(0)), 750);
+        assert_eq!(output_share(None, Form::Governor, &settings, GameMs(0)), 800);
     }
 
     #[test]

@@ -439,7 +439,14 @@ fn laws_page(court: &Court<'_>) -> Vec<Section> {
         .filter(|statute| statute.administrative())
         .map(|statute| {
             let holds = stored.option_of(*statute) == 1;
-            let blocked = orders::blocked(&court.world, court.settings, court.moment, court.player, *statute);
+            let blocked = orders::blocked(
+                &court.world,
+                court.settings,
+                court.moment,
+                court.player,
+                *statute,
+                1 - stored.option_of(*statute),
+            );
             let state = if holds { "GILT" } else { "AUS" };
             let note = match &blocked {
                 Some(reason) => format!("{} Stand: {state}. {reason}.", statute.gains()[0]),
@@ -483,12 +490,13 @@ fn who_minds(court: &Court<'_>, cost: i64) -> Vec<Line> {
     }
     for place in court.worlds() {
         let entry = polity(&court.world, place);
-        if entry.form == Form::Estates {
+        let minds = orders::world_minds(&court.world, court.settings, court.moment, court.player, place, cost);
+        if minds > 0 {
             let today = court.mood(place);
             let factor = polis_core::politics::trait_factor(court.settings, court.moment, &entry.traits);
-            let after = today - cost * factor / polis_core::universe::PER_MILLE;
+            let after = today - minds * factor / polis_core::universe::PER_MILLE;
             lines.push(line(
-                format!("{}: Ständerat", court.name(place)),
+                format!("{}: {}", court.name(place), entry.form.label()),
                 Some(format!(
                     "Stimmung heute {today}, danach {after}: {}",
                     if after < court.value(Param::PoliticsDemandMood) {
@@ -520,7 +528,6 @@ fn law_page(court: &Court<'_>, statute: Law) -> Vec<Section> {
     let stored = realm(&court.world, court.player);
     let current = stored.option_of(statute);
     let (temper, laws, next) = orders::flood(&court.world, court.settings, court.moment, court.player);
-    let blocked = orders::blocked(&court.world, court.settings, court.moment, court.player, statute);
     let head = line(
         format!(
             "gilt: {} · Gesetze in {} Wochen: {laws}",
@@ -535,6 +542,7 @@ fn law_page(court: &Court<'_>, statute: Law) -> Vec<Section> {
         if index == current {
             continue;
         }
+        let blocked = orders::blocked(&court.world, court.settings, court.moment, court.player, statute, index);
         let effect = orders::law_effect(&court.world, court.settings, court.moment, court.player, statute, index);
         let moods = court
             .worlds()
@@ -1515,7 +1523,7 @@ fn halves(court: &Court<'_>, value: i64) -> String {
 }
 
 fn table(court: &Court<'_>) -> Value {
-    let rates = Rates::valid_at(court.settings, court.moment);
+    let valid = Rates::valid_at(court.settings, court.moment);
     let seat_place = court.seat();
     let rows: Vec<Value> = court
         .worlds()
@@ -1523,7 +1531,8 @@ fn table(court: &Court<'_>) -> Value {
         .filter_map(|place| {
             let planet = court.world.universe.planets.get(&place)?;
             let entry = polity(&court.world, place);
-            let tick = planet.clone().step(&rates);
+            let kept = polis_core::politics::output_share(&court.world, court.settings, court.moment, place);
+            let tick = planet.clone().step(&valid.kept(kept));
             let rate = |good: Good| court.per_hour(tick.made.get(&good).copied().unwrap_or(0));
             Some(json!({
                 "name": planet.name,

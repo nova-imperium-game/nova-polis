@@ -118,6 +118,8 @@ pub struct Rates {
     pub workshop_output: i64,
     /// Units of each input one made good uses.
     pub workshop_input: i64,
+    /// What the world keeps of its extractors' yield, in ‰ (1000 = all).
+    pub kept: i64,
 }
 
 impl Rates {
@@ -136,6 +138,17 @@ impl Rates {
             goods_store: value(Param::WorldsGoodsStore),
             workshop_output: value(Param::WorldsWorkshopOutput),
             workshop_input: value(Param::WorldsWorkshopInput),
+            kept: PER_MILLE,
+        }
+    }
+
+    /// These numbers when a world keeps `share` ‰ of what its extractors
+    /// yield (the council and the sector decide it, §48, §87).
+    #[must_use]
+    pub fn kept(&self, share: i64) -> Self {
+        Self {
+            kept: share.clamp(0, PER_MILLE),
+            ..*self
         }
     }
 
@@ -317,7 +330,10 @@ impl Planet {
     /// What the extractor of `good` mines per tick with the energy there is.
     #[must_use]
     pub fn output(&self, good: Good, rates: &Rates) -> i64 {
-        self.full_output(good, rates).saturating_mul(self.energy(rates).share) / PER_MILLE
+        self.full_output(good, rates)
+            .saturating_mul(self.energy(rates).share)
+            .saturating_mul(rates.kept)
+            / (PER_MILLE * PER_MILLE)
     }
 
     /// One tick; returns what it did.

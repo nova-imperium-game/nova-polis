@@ -719,7 +719,16 @@ impl World {
     fn advance_ticks(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
-            let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
+            // A stretch ends at the next change of a number or the next week:
+            // what a world keeps of its output moves with loyalty and mood.
+            let week = self
+                .settled
+                .0
+                .saturating_add(settings.value(Param::PoliticsWeekMs, self.settled).max(tick));
+            let change = settings
+                .next_change_after(self.settled)
+                .map_or(GameMs(week), |next| GameMs(next.0.min(week)));
+            let ticks = ticks_between(self.settled, until, Some(change), tick);
             if ticks == 0 {
                 break;
             }
@@ -729,13 +738,22 @@ impl World {
             }
             let rates = Rates::valid_at(settings, self.settled);
             let houses = &self.houses;
-            for (_, planet) in self
+            let kept: Vec<(Place, i64)> = self
                 .universe
                 .planets
-                .iter_mut()
+                .iter()
                 .filter(|(place, planet)| planet.owner.is_some() && !houses.is_lost(planet.owner, **place))
-            {
-                planet.pass(&rates, ticks);
+                .map(|(place, _)| {
+                    (
+                        *place,
+                        crate::politics::output_share(self, settings, self.settled, *place),
+                    )
+                })
+                .collect();
+            for (place, share) in kept {
+                if let Some(planet) = self.universe.planets.get_mut(&place) {
+                    planet.pass(&rates.kept(share), ticks);
+                }
             }
             self.settled = GameMs(self.settled.0 + ticks * tick);
             crate::gates::pass(self, settings, self.settled);

@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use laravel::time::SignedDuration;
-use polis_core::politics::{self, Advisor, Enactment, Focus, Form, Law, Sector, Situation, Trait};
+use polis_core::politics::{self, Advisor, Enactment, Focus, Form, Law, Office, Sector, Situation, Trait};
 use polis_core::universe::Facility;
 use polis_core::{GameMs, Param, Place, PlayerId, Settings, World};
 use serde::Deserialize;
@@ -30,6 +30,17 @@ pub const SCENARIOS: &[&str] = &[
     "schieber-spaeter",
     "schieber-liste",
     "schieber-handy",
+    "flut-rat",
+    "flut-leer",
+    "rat-blockiert",
+    "rat-faellt-ab",
+    "rat-aufruhr",
+    "rat-erholt",
+    "flut-volk",
+    "flut-staende",
+    "flut-tyrannei",
+    "tyrannei",
+    "volk-flut",
 ];
 
 /// The data of every scenario.
@@ -41,6 +52,8 @@ struct Data {
     realm: Vec<WorldSpec>,
     people: BTreeMap<String, i64>,
     traits: BTreeMap<String, Vec<Trait>>,
+    /// The traits of the study's council, for the scenarios that name one.
+    council: BTreeMap<Office, SeatSpec>,
     scenarios: BTreeMap<String, Scenario>,
 }
 
@@ -53,6 +66,15 @@ struct Scenario {
     laws: BTreeMap<String, usize>,
     #[serde(default)]
     sectors: Vec<SectorSpec>,
+    /// The study's council with these changes, drawn otherwise.
+    council: Option<BTreeMap<Office, SeatSpec>>,
+}
+
+/// A seat of the council in a scenario.
+#[derive(Clone, Debug, Default, Deserialize)]
+struct SeatSpec {
+    loyalty: Option<i64>,
+    traits: Option<Vec<Trait>>,
 }
 
 /// The politics of one world in a scenario.
@@ -161,6 +183,9 @@ fn shape(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerI
             (None, None) => None,
         };
     }
+    if let Some(changes) = &scenario.council {
+        seat_council(world, moment, player, &data.council, changes);
+    }
     for spec in &scenario.sectors {
         let worlds: Vec<Place> = spec
             .worlds
@@ -187,6 +212,33 @@ fn shape(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerI
     for (name, spec) in &scenario.worlds {
         if let (Some(place), Some(target)) = (by_name(world, player, name), spec.mood) {
             tune(world, settings, moment, place, target);
+        }
+    }
+}
+
+/// Draws the council of `player` and gives each seat the traits of the
+/// study, then the loyalty and traits of `changes`.
+fn seat_council(
+    world: &mut World,
+    moment: GameMs,
+    player: PlayerId,
+    study: &BTreeMap<Office, SeatSpec>,
+    changes: &BTreeMap<Office, SeatSpec>,
+) {
+    let entry = world.politics.make_mut().realms.entry(player).or_default();
+    entry.draw(player);
+    for spec in [study, changes] {
+        for (office, seat) in spec {
+            let Some(advisor) = entry.council.get_mut(office) else {
+                continue;
+            };
+            if let Some(traits) = &seat.traits {
+                advisor.traits.clone_from(traits);
+            }
+            if let Some(loyalty) = seat.loyalty {
+                advisor.loyalty = loyalty;
+                advisor.since = moment;
+            }
         }
     }
 }
@@ -237,7 +289,6 @@ pub fn round_for_tests(scenario: &str) -> crate::game::Round {
 #[cfg(test)]
 mod tests {
     use polis_core::Command;
-    use polis_core::politics::Office;
     use polis_core::politics::orders::{self, Proposed};
 
     use super::*;
@@ -294,6 +345,17 @@ mod tests {
         let aurelia = place(&world, "Aurelia");
         let price = orders::seat_price(&settings, GameMs(0));
         assert!(world.universe.planets[&aurelia].affords(price));
+    }
+
+    #[test]
+    fn a_scenario_seats_the_council_of_the_study() {
+        let (world, settings) = seeded("flut-tyrannei");
+        let council = politics::realm(&world, PlayerId(1)).council;
+        let treasurer = &council[&Office::Treasurer];
+        assert_eq!(treasurer.traits, [Trait::Thorough]);
+        assert!(treasurer.loyalty_at(&settings, GameMs(0)) < treasurer.base);
+        assert_eq!(council[&Office::Spymaster].traits, [Trait::Ambitious]);
+        assert_eq!(politics::seat_form(&world, PlayerId(1)), Form::Tyranny);
     }
 
     #[test]

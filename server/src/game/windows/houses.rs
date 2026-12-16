@@ -103,13 +103,18 @@ impl Court<'_> {
     }
 
     fn adamant_per_hour(&self, places: &[polis_core::Place]) -> i64 {
-        let rates = Rates::valid_at(&self.round.settings, self.moment);
+        let valid = Rates::valid_at(&self.round.settings, self.moment);
         let tick = self.value(Param::ClockTickMs).max(1);
         let hour = i64::try_from(SignedDuration::from_hours(1).as_millis()).unwrap_or(i64::MAX);
         places
             .iter()
-            .filter_map(|place| self.world.universe.planets.get(place))
-            .map(|planet| planet.output(Good::Adamant, &rates).saturating_mul(hour / tick))
+            .filter_map(|place| Some((place, self.world.universe.planets.get(place)?)))
+            .map(|(place, planet)| {
+                let kept = polis_core::politics::output_share(&self.world, &self.round.settings, self.moment, *place);
+                planet
+                    .output(Good::Adamant, &valid.kept(kept))
+                    .saturating_mul(hour / tick)
+            })
             .sum()
     }
 

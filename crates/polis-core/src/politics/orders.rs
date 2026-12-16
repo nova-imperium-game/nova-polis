@@ -555,9 +555,17 @@ fn sector_of(world: &mut World, player: PlayerId, index: usize) -> Result<&mut S
         .ok_or_else(|| refuse("Diesen Sektor gibt es nicht"))
 }
 
-/// Why `law` cannot be set now, if it cannot.
+/// Why `statute` cannot be set to `option` now, if it cannot. A repeal (back
+/// to the start) is never blocked by the houses of an estates council.
 #[must_use]
-pub fn blocked(world: &World, settings: &Settings, moment: GameMs, player: PlayerId, statute: Law) -> Option<String> {
+pub fn blocked(
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    statute: Law,
+    option: usize,
+) -> Option<String> {
     let form = seat_form(world, player);
     let stored = realm(world, player);
     if form != Form::Tyranny {
@@ -572,7 +580,7 @@ pub fn blocked(world: &World, settings: &Settings, moment: GameMs, player: Playe
             }
         }
     }
-    if statute.touches_estates() {
+    if statute.touches_estates() && option != statute.start() {
         let limit = settings.value(Param::PoliticsEstatesBlockMood, moment);
         for place in worlds_of(world, player) {
             if polity(world, place).form == Form::Estates && mood(world, settings, moment, place) < limit {
@@ -587,11 +595,34 @@ pub fn blocked(world: &World, settings: &Settings, moment: GameMs, player: Playe
     None
 }
 
+/// How much a flood law that costs `cost` takes from the mood of `place`,
+/// before the traits weigh it: each world measures it by its own form
+/// against the form of the seat world; the seat world itself is spared.
+#[must_use]
+pub fn world_minds(
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    place: Place,
+    cost: i64,
+) -> i64 {
+    if seat(world, player) == Some(place) {
+        return 0;
+    }
+    let affect = super::laws::flood_affect(polity(world, place).form, seat_form(world, player), settings, moment);
+    (cost * affect + PER_MILLE / 2) / PER_MILLE
+}
+
 /// The number of laws that count now and what the next one costs.
 #[must_use]
 pub fn flood(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> (Temper, i64, i64) {
-    let temper = Temper::under(seat_form(world, player), settings, moment);
     let stored = realm(world, player);
+    let temper = Temper::under(seat_form(world, player), settings, moment).stretched(
+        &stored.enacted,
+        moment,
+        settings.value(Param::PoliticsWeekMs, moment),
+    );
     let count = temper.count(&stored.enacted, moment);
     (temper, count, temper.cost(count + 1))
 }
@@ -631,7 +662,7 @@ fn enact(
             statute.options()[option]
         )));
     }
-    if let Some(reason) = blocked(world, settings, moment, player, statute) {
+    if let Some(reason) = blocked(world, settings, moment, player, statute, option) {
         return Err(refuse(reason));
     }
     let (temper, _count, next) = flood(world, settings, moment, player);
@@ -643,8 +674,9 @@ fn enact(
         if effect != 0 {
             remember(world, settings, *place, Cause::Law, effect, moment);
         }
-        if cost > 0 && polity(world, *place).form == Form::Estates {
-            remember(world, settings, *place, Cause::Law, -cost, moment);
+        let minds = world_minds(world, settings, moment, player, *place, cost);
+        if minds > 0 {
+            remember(world, settings, *place, Cause::Law, -minds, moment);
         }
     }
     let entry = world.politics.make_mut().realms.entry(player).or_default();
@@ -1328,6 +1360,43 @@ mod tests {
     }
 
     #[test]
+    fn an_empty_seat_costs_a_share_of_the_yield_of_every_world() {
+        let (ticks, deep) = (3, 40);
+        let yielded = |vacant: bool| {
+            let mut realm = realm3();
+            if vacant {
+                crate::politics::realm_mut(&mut realm.world, LEA)
+                    .council
+                    .remove(&Office::Treasurer);
+            }
+            let aurelia = realm.aurelia;
+            let planet = realm.world.universe.planets.get_mut(&aurelia).unwrap();
+            planet.stock.insert(Good::Adamant, 0);
+            planet.facilities.insert(Facility::AdamantDrill, deep);
+            planet.facilities.insert(Facility::SunCathedral, deep);
+            let tick = realm.settings.value(Param::ClockTickMs, GameMs(0));
+            realm.world.advance(&realm.settings, GameMs(tick * ticks));
+            let stock = |place: Place| {
+                realm.world.universe.planets[&place]
+                    .stock
+                    .get(&Good::Adamant)
+                    .copied()
+                    .unwrap_or(0)
+            };
+            (stock(realm.aurelia), 0)
+        };
+        let (full, _) = yielded(false);
+        let (less, _) = yielded(true);
+        let malus = realm3().settings.value(Param::PoliticsEmptySeatMalus, GameMs(0));
+        assert!(less < full, "the world yields less: {full} against {less}");
+        assert!(
+            (full - less) * PER_MILLE >= full * (malus - malus / 4)
+                && (full - less) * PER_MILLE <= full * (malus + malus / 4),
+            "about the malus of the seat: {full} against {less}"
+        );
+    }
+
+    #[test]
     fn a_new_realm_has_a_full_council() {
         let realm = realm3();
         let stored = super::realm(&realm.world, LEA);
@@ -1952,13 +2021,20 @@ mod tests {
         let mut realm = realm3();
         let (_, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
         let line = value(&realm, Param::PoliticsEstatesBlockMood);
-        let blocked_now = |realm: &Realm3| blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Taxes).is_some();
+        let harsher = 1 - Law::Taxes.start();
+        let blocked_now =
+            |realm: &Realm3| blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Taxes, harsher).is_some();
         set_mood(&mut realm, nox, line - 1);
         assert!(!blocked_now(&realm), "a governor world does not block");
         realm.world.politics.make_mut().worlds.entry(nox).or_default().form = Form::Estates;
         set_mood(&mut realm, nox, line - 1);
         assert!(blocked_now(&realm));
-        assert!(blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Peoples).is_none());
+        let repeal = Law::Taxes.start();
+        assert!(
+            blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Taxes, repeal).is_none(),
+            "a repeal is never blocked by the houses"
+        );
+        assert!(blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Peoples, 1).is_none());
         set_mood(&mut realm, nox, line);
         assert!(!blocked_now(&realm));
         set_mood(&mut realm, nox, line + 1);
