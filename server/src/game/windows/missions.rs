@@ -78,7 +78,7 @@ fn first_sentence(text: &str) -> String {
         .to_owned()
 }
 
-fn journal(world: &World, seat: PlayerId) -> Journal {
+fn journal(world: &World, seat: PlayerId) -> std::sync::Arc<Journal> {
     world.journals.get(&seat).cloned().unwrap_or_default()
 }
 
