@@ -15,6 +15,10 @@ per feature, only the core supports both ([v3](https://github.com/nova-imperium-
 features belong to „Modern“, and whether the interface V3 is also offered
 with the classic rule set. This page answers both by recommendation.
 
+**[E]** (owner, 2026-12-14, #141) Dropped for Nova Polis: the standalone
+game has no switch between classic and modern from round to round; the
+classic game goes on in nova-imperium. This page stays as history.
+
 ## 1. Two switches
 
 **[V]** What „classic“ and „modern“ mean is two different questions that
