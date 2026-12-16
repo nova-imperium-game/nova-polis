@@ -284,6 +284,106 @@
       ]
     },
     "§90/Succession": {},
+    "§91/K1 Coarse, fixed markets": {
+      "tests": [
+        "e2e:hanse.spec.ts: Ein System mit zwei fremden Welten ist ein Markt mit einer Zeile"
+      ]
+    },
+    "§91/K2 Routes run by themselves": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario route-neu: Neue Handelsroute ziehen"
+      ],
+      "luecken": ["Regel als Ganzes nicht eigens geprüft"]
+    },
+    "§91/K3 Separate roles": {
+      "tests": [
+        "e2e:hanse.spec.ts: Die Versorgung eigener Welten geht vor Gewinnrouten"
+      ]
+    },
+    "§91/K4 One number for competition": {
+      "tests": [
+        "e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft"
+      ]
+    },
+    "§91/K5 One of three": {
+      "tests": [
+        "e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen",
+        "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen"
+      ]
+    },
+    "§91/K6 Binary rights": {
+      "tests": [
+        "e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware"
+      ]
+    },
+    "§91/K7 Contracts with a fixed term": {
+      "tests": [
+        "e2e:hanse.spec.ts: Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt"
+      ]
+    },
+    "§91/K8 Progress on the house": {
+      "tests": [
+        "e2e:hanse.spec.ts: Expertise in einer Ware überdauert den Herrscher"
+      ]
+    },
+    "§91/K9 Leave out": {
+      "status": "prozess",
+      "grund": "Regel, was nicht gebaut wird (Händler ohne Land, Händler je Route, Gesetze über Gesetze)"
+    },
+    "§91/Exclusive right and monopoly": {
+      "tests": [
+        "e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware",
+        "e2e:hanse.spec.ts: Ein Monopol in einem Sektor macht die berührten Welten unruhig"
+      ]
+    },
+    "§91/Trading post": {
+      "tests": [
+        "e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen"
+      ]
+    },
+    "§91/League": {
+      "tests": [
+        "e2e:hanse.spec.ts: Eine Hanse-Gilde ist eine Liga mit Zusammenhalt"
+      ]
+    },
+    "§91/Commission route": {
+      "tests": [
+        "e2e:hanse.spec.ts: Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt"
+      ]
+    },
+    "§91/Competitiveness": {
+      "tests": [
+        "e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft"
+      ]
+    },
+    "§91/Trading house": {
+      "tests": [
+        "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen"
+      ]
+    },
+    "§91/Republic of a world": {
+      "tests": [
+        "e2e:hanse.spec.ts: Eine Welt als Republik: die Häuser wählen den Statthalter"
+      ]
+    },
+    "§91/Republic of the realm": {
+      "tests": [
+        "e2e:hanse.spec.ts: Unter dem Gesetz Republik wählen die Häuser den nächsten Herrscher"
+      ]
+    },
+    "§91/Festival": {
+      "tests": [
+        "e2e:hanse.spec.ts: Ein Fest hebt die Stimmung einer Welt, in einer Republik mehr"
+      ]
+    },
+    "§91/Mercenary cap": {
+      "tests": ["e2e:hanse.spec.ts: Freie Kapitäne sind je Reich begrenzt"],
+      "luecken": ["wartet auf freie Kapitäne (§90) und Flotten (B2)"]
+    },
+    "§91/Pattern for a long conflict": {
+      "status": "prozess",
+      "grund": "Muster für Erbstreit (§76) und Ordal-Aufstand (§89), kein eigenes System"
+    },
     "Kat/Q-01": {
       "status": "verworfen",
       "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"

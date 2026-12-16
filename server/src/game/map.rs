@@ -28,6 +28,7 @@ pub const SELECTION_PARTS: &[PartFn] = &[
     crate::game::windows::gates::selection_part,
     crate::game::windows::intel::selection,
     crate::game::windows::ground::selection,
+    crate::game::windows::battle::selection,
 ];
 
 /// The map of `seat`; a guest sees every system in the fog. The numbers of

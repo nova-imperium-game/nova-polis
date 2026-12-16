@@ -9,6 +9,7 @@ import { mapWindows } from './Karte';
 import { tradeWindows } from './Handel';
 import { accountWindows } from './Konto';
 import { coreWindows } from './Kern';
+import { battleWindows } from './Schlacht';
 import { politicsWindows } from './Politik';
 import { researchWindows } from './Forschung';
 import { gateWindows } from './Tore';
@@ -30,6 +31,7 @@ export const WINDOWS: WindowDef[] = [
     ...houseWindows,
     ...gateWindows,
     ...fleetWindows,
+    ...battleWindows,
 ];
 
 /** The window registered for a key: exact, else the longest prefix. */

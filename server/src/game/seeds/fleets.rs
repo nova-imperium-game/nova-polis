@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use laravel::time::SignedDuration;
 use polis_core::fleets::battle::Focus;
 use polis_core::fleets::design::{Design, Hull, Parts};
-use polis_core::fleets::{Commander, Fleet, Flight, Mission, Model, Ring, Sighting, Stance, Task};
+use polis_core::fleets::{Battle, Commander, Fleet, Flight, Losses, Mission, Model, Ring, Sighting, Stance, Task};
 use polis_core::universe::{Good, PlanetKind, StarSystem};
 use polis_core::{Command, GameMs, Place, Planet, PlayerId, World};
 use serde::Deserialize;
@@ -25,7 +25,13 @@ pub const SCENARIOS: &[&str] = &[
     "tagesbeginn",
     "tagesbeginn-handy",
     "angreifen",
+    "ring-ausbauen",
+    "schlacht-karte",
+    "schlacht-befehl",
 ];
+
+/// The scenarios with a running battle at the world of an ally.
+const IN_BATTLE: &[&str] = &["schlacht-karte", "schlacht-befehl"];
 
 /// The scenarios with a hostile fleet on its way to Nox.
 const UNDER_ATTACK: &[&str] = &["angriff-abwehren", "tagesbeginn", "tagesbeginn-handy"];
@@ -73,15 +79,42 @@ struct AttackSpec {
     flown_hours: i64,
 }
 
+/// A fleet in the running battle.
+#[derive(Clone, Debug, Deserialize)]
+struct FighterSpec {
+    name: String,
+    ships: BTreeMap<String, i64>,
+    start: i64,
+    focus: Focus,
+}
+
+/// The running battle at the world of an ally.
+#[derive(Clone, Debug, Deserialize)]
+struct BattleSpec {
+    ally: String,
+    world: String,
+    place: Place,
+    kind: PlanetKind,
+    ring: i64,
+    round: i64,
+    next_minutes: i64,
+    lost: Losses,
+    attacker: FighterSpec,
+    ally_fleet: FighterSpec,
+    own_fleet: FighterSpec,
+}
+
 /// Everything of the scenarios.
 #[derive(Clone, Debug, Deserialize)]
 pub(crate) struct Data {
     realm: Vec<WorldSpec>,
+    places: BTreeMap<String, Place>,
     rings: BTreeMap<String, i64>,
     fleets: Vec<FleetSpec>,
     design: DesignSpec,
     enemy: EnemySpec,
     attack: AttackSpec,
+    battle: BattleSpec,
 }
 
 pub(crate) fn data() -> laravel::Result<Data> {
@@ -99,6 +132,19 @@ fn ships(codes: &BTreeMap<String, i64>) -> BTreeMap<Model, i64> {
         .collect()
 }
 
+/// Moves the own world `name` to the place the study gives it.
+fn settle_at(world: &mut World, player: PlayerId, name: &str, target: Place) {
+    let Some(from) = place_of(world, player, name) else {
+        return;
+    };
+    let star = world.universe.systems.get(&from.system_ref()).copied();
+    if let (Some(planet), Some(star)) = (world.universe.planets.remove(&from), star) {
+        world.universe.systems.entry(target.system_ref()).or_insert(star);
+        world.universe.planets.insert(target, planet);
+        world.universe.reveal(player, target.system_ref());
+    }
+}
+
 fn place_of(world: &World, player: PlayerId, name: &str) -> Option<Place> {
     world
         .universe
@@ -110,6 +156,9 @@ fn place_of(world: &World, player: PlayerId, name: &str) -> Option<Place> {
 /// Builds the situation of the fleets for `player` against `enemy`.
 pub(crate) fn stage(world: &mut World, player: PlayerId, enemy: PlayerId, data: &Data, attacked: bool) {
     furnish(world, player, &data.realm);
+    for (name, target) in &data.places {
+        settle_at(world, player, name, *target);
+    }
     let moment = world.settled;
     for (name, level) in &data.rings {
         if let Some(place) = place_of(world, player, name) {
@@ -236,6 +285,92 @@ fn attack(world: &mut World, player: PlayerId, enemy: PlayerId, data: &Data, mom
     });
 }
 
+/// The battle of Kaltmark against the world of the ally, where a fleet of
+/// the realm helps to defend.
+pub(crate) fn battle(world: &mut World, player: PlayerId, enemy: PlayerId, ally: PlayerId, data: &Data) {
+    let spec = &data.battle;
+    let moment = world.settled;
+    if let Some(star) = world
+        .players
+        .get(&player)
+        .and_then(|seat| seat.capital)
+        .and_then(|capital| world.universe.systems.get(&capital.system_ref()).copied())
+    {
+        world.universe.systems.entry(spec.place.system_ref()).or_insert(star);
+    }
+    world
+        .universe
+        .planets
+        .insert(spec.place, Planet::unclaimed(spec.world.clone(), spec.kind, 0, 1));
+    world.universe.grant(spec.place, Some(ally));
+    world.universe.reveal(player, spec.place.system_ref());
+    world.navy.rings.insert(
+        spec.place,
+        Ring {
+            level: spec.ring,
+            lost: 0,
+            raising: None,
+        },
+    );
+    let id = world.navy.take_id();
+    let mut start = BTreeMap::new();
+    for (owner, fighter) in [
+        (enemy, &spec.attacker),
+        (ally, &spec.ally_fleet),
+        (player, &spec.own_fleet),
+    ] {
+        let fleet = world.navy.add_fleet(Fleet {
+            owner,
+            name: fighter.name.clone(),
+            home: spec.place,
+            place: spec.place,
+            ships: ships(&fighter.ships),
+            stance: Stance::Hold,
+            focus: fighter.focus,
+            commander: None,
+            task: Task::Battle(id),
+        });
+        start.insert(fleet, fighter.start);
+    }
+    let minute = i64::try_from(SignedDuration::from_mins(1).as_millis()).unwrap_or(i64::MAX);
+    let settings = polis_core::Settings::defaults();
+    let rules = polis_core::fleets::design::Rules {
+        settings: &settings,
+        moment,
+    };
+    let lances = world.navy.rings.get(&spec.place).map_or(0, |ring| ring.lances(rules));
+    world.navy.battles.insert(
+        id,
+        Battle {
+            place: spec.place,
+            attacker: enemy,
+            defender: Some(ally),
+            begun: GameMs(moment.0 - hours(spec.round)),
+            round: spec.round,
+            next: GameMs(moment.0 + spec.next_minutes * minute),
+            start,
+            lances,
+            wear: BTreeMap::new(),
+            lost: spec.lost,
+            orders: BTreeMap::new(),
+        },
+    );
+}
+
+async fn join(seed: &Seed, name: &str) -> laravel::Result<PlayerId> {
+    let joined = seed
+        .play(Command::Join { name: name.to_owned() })
+        .await?
+        .map_err(|refusal| laravel::Error::msg(refusal.to_string()))?;
+    joined
+        .iter()
+        .find_map(|event| match &event.kind {
+            polis_core::EventKind::Joined { player, .. } => Some(*player),
+            _ => None,
+        })
+        .ok_or_else(|| laravel::Error::msg(format!("{name} took no seat")))
+}
+
 /// Seeds `scenario`.
 ///
 /// # Errors
@@ -243,23 +378,21 @@ fn attack(world: &mut World, player: PlayerId, enemy: PlayerId, data: &Data, mom
 /// Fails when the data or the store does.
 pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
     let data = data()?;
-    let joined = seed
-        .play(Command::Join {
-            name: data.enemy.name.clone(),
-        })
-        .await?
-        .map_err(|refusal| laravel::Error::msg(refusal.to_string()))?;
-    let enemy = joined
-        .iter()
-        .find_map(|event| match &event.kind {
-            polis_core::EventKind::Joined { player, .. } => Some(*player),
-            _ => None,
-        })
-        .ok_or_else(|| laravel::Error::msg("the enemy took no seat"))?;
+    let enemy = join(seed, &data.enemy.name).await?;
+    let ally = if IN_BATTLE.contains(&scenario) {
+        Some(join(seed, &data.battle.ally).await?)
+    } else {
+        None
+    };
     let player = seed.player;
     let attacked = UNDER_ATTACK.contains(&scenario);
-    seed.edit(move |world| stage(world, player, enemy, &data, attacked))
-        .await
+    seed.edit(move |world| {
+        stage(world, player, enemy, &data, attacked);
+        if let Some(ally) = ally {
+            battle(world, player, enemy, ally, &data);
+        }
+    })
+    .await
 }
 
 #[cfg(test)]

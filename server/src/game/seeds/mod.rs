@@ -48,14 +48,15 @@ impl Seed {
     /// Fails when the store does.
     pub async fn edit(&self, change: impl FnOnce(&mut World) + Send) -> laravel::Result<()> {
         let id = self.round;
-        db::transaction(async |transaction| {
+        // Boxed: the round lives across the awaits; callers keep a pointer.
+        Box::pin(db::transaction(async |transaction| {
             let mut round = game::lock(transaction, id).await?;
             let moment = round.game_time();
             round.world.advance(&round.settings, moment);
             change(&mut round.world);
             round.world.houses.quiet.forget();
             game::replace_world(transaction, &mut round).await
-        })
+        }))
         .await
     }
 
@@ -69,14 +70,15 @@ impl Seed {
         change: impl FnOnce(&mut World, &polis_core::Settings, polis_core::GameMs) + Send,
     ) -> laravel::Result<()> {
         let id = self.round;
-        db::transaction(async |transaction| {
+        // Boxed: the round lives across the awaits; callers keep a pointer.
+        Box::pin(db::transaction(async |transaction| {
             let mut round = game::lock(transaction, id).await?;
             let moment = round.game_time();
             round.world.advance(&round.settings, moment);
             change(&mut round.world, &round.settings, moment);
             round.world.houses.quiet.forget();
             game::replace_world(transaction, &mut round).await
-        })
+        }))
         .await
     }
 }
