@@ -17,9 +17,10 @@ on:
     branches: [main]
   merge_group:
     types: [checks_requested]
-  # Every night the whole history is scanned for secrets.
-  schedule:
-    - cron: '17 1 * * *'
+  # The daily complete run (daily.yml) calls this workflow with everything:
+  # CodeQL, the load run with failover, the whole history for secrets
+  # (#173).
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && github.run_id || github.ref }}
@@ -119,7 +120,9 @@ jobs:
   codeql:
     name: CodeQL
     needs: changes
-    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    # On main and daily, not in the pull request or the merge queue; a
+    # release needs a green daily run on its commit (owner, 2026-12-16, #173).
+    if: needs.changes.outputs.code == 'true' && github.event_name != 'pull_request' && github.event_name != 'merge_group'
     runs-on: ubuntu-latest
     env:
       CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
@@ -279,7 +282,7 @@ jobs:
   # (mutants.yml). Since #173 (owner, 2026-12-16) the pull request runs none
   # and the merge queue only the lines that differ from the base of the group
   # (`--in-diff`); the complete run is daily and on demand
-  # (mutation-daily.yml), and a release needs a green complete run on its
+  # (daily.yml), and a release needs a green complete run on its
   # commit (scripts/mutation-proof.ts).
   mutants:
     name: Mutation tests
@@ -416,7 +419,7 @@ jobs:
   # of which the first is killed half-way; a red KPI must be on
   # tests/red-list.txt (scripts/load.ts, scripts/red-list.ts).
   load:
-    name: Load run and failover
+    name: Costs; load run and failover on main and daily
     needs: changes
     if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
@@ -450,6 +453,9 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+      # The load run itself: on main and daily, not in pull requests or the
+      # merge queue (#173).
+      FULL: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -480,9 +486,13 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends valgrind > /dev/null
           node scripts/cost.ts target/release/polis-server tests/cost-budget.json reports/cost.json
+      # The load run (p95 and failover) on main and daily only; the cost
+      # check above stays in every run (owner, 2026-12-16, #173).
       - name: The runner's processor (the load run depends on it)
+        if: env.FULL == 'true'
         run: lscpu | grep -E '^(Model name|CPU\(s\))'
       - name: Load run (the red list judges the result)
+        if: env.FULL == 'true'
         env:
           POLIS_SOCKET: sockudo
         run: node scripts/load.ts target/release/polis-server tests/load-kpis.json reports/load.json
@@ -490,7 +500,12 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: node scripts/red-list.ts check "$BASE" reports/load.json reports/cost.json
+        run: |
+          if [ "$FULL" = true ]; then
+            node scripts/red-list.ts check "$BASE" reports/load.json reports/cost.json
+          else
+            node scripts/red-list.ts check "$BASE" reports/cost.json
+          fi
 
   # The single required status check of main; a skipped job counts only
   # where the event expects it.
@@ -537,9 +552,13 @@ jobs:
           # Only okf/ changed: every heavy job is skipped (#173).
           heavy=success
           [ "$CODE" = true ] || heavy=skipped
-          for pair in "codeql:$CODEQL" "rust:$RUST" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E" "load:$LOAD"; do
+          for pair in "rust:$RUST" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E" "load:$LOAD"; do
             [ "${pair#*:}" = "$heavy" ] || { echo "::error::${pair%%:*} must be $heavy (result: ${pair#*:})"; fail=1; }
           done
+          # CodeQL on main and daily only (#173).
+          codeql=$heavy
+          if [ "$EVENT" = pull_request ] || [ "$EVENT" = merge_group ]; then codeql=skipped; fi
+          [ "$CODEQL" = "$codeql" ] || { echo "::error::codeql must be $codeql (result: $CODEQL)"; fail=1; }
           # The mutants run in the merge queue only (#173), and only for code.
           if [ "$EVENT" = merge_group ] && [ "$CODE" = true ]; then
             [ "$MUTANTS" = success ] || { echo "::error::mutants must succeed (result: $MUTANTS)"; fail=1; }

@@ -11,7 +11,7 @@ const green: Run = {
   conclusion: 'success',
   head_sha: SHA,
   head_branch: 'main',
-  path: '.github/workflows/mutation-daily.yml',
+  path: '.github/workflows/daily.yml',
   html_url: 'https://github.com/x/runs/7',
   head_repository: { full_name: REPO },
 };

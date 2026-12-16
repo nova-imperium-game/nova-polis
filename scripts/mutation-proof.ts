@@ -1,6 +1,6 @@
 // The proof of a complete mutation run for a commit of main (owner,
 // 2026-12-16, #173): a release is allowed only when a complete run of
-// mutation-daily.yml passed green on exactly the commit that is released.
+// daily.yml (mutants, CodeQL, load run, all CI) passed green on exactly the commit that is released.
 // Pull requests no longer run the mutants, the merge queue only the changed
 // lines; the complete run is daily and on demand ("Run workflow").
 //
@@ -11,7 +11,7 @@
 // branch or workflow, a fork or an error of the API prove nothing.
 import { execFileSync } from 'node:child_process';
 
-export const WORKFLOW = '.github/workflows/mutation-daily.yml';
+export const WORKFLOW = '.github/workflows/daily.yml';
 const EVENTS = new Set(['schedule', 'workflow_dispatch']);
 
 export interface Run {
@@ -59,7 +59,7 @@ function main(args: string[]): number {
       'gh',
       [
         'api',
-        `repos/${repo}/actions/workflows/mutation-daily.yml/runs?head_sha=${sha}&per_page=100`,
+        `repos/${repo}/actions/workflows/daily.yml/runs?head_sha=${sha}&per_page=100`,
       ],
       { encoding: 'utf8' },
     );
@@ -71,7 +71,7 @@ function main(args: string[]): number {
   const run = proof(runs, sha, repo);
   if (!run) {
     console.error(
-      `::error::Kein grüner vollständiger Mutationslauf auf ${sha}: kein Release (#173). Starte „Mutation tests (daily)“ mit „Run workflow“ auf main.`,
+      `::error::Kein grüner vollständiger Mutationslauf auf ${sha}: kein Release (#173). Starte „Daily complete run“ mit „Run workflow“ auf main.`,
     );
     return 1;
   }

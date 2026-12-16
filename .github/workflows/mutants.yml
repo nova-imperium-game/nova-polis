@@ -7,7 +7,7 @@ name: Mutation tests
 #
 # Called by ci.yml in the merge queue with the base of the group: only the
 # lines that differ from it (`--in-diff`, #138). Called by
-# mutation-daily.yml without a base: the complete run, which a release needs
+# daily.yml without a base: the complete run, which a release needs
 # on its commit (owner, 2026-12-16, #173; scripts/mutation-proof.ts). The
 # pull request runs no mutants since #173. The outcome of a complete shard
 # for the same inputs is taken over (#146: same mutants, same result).
