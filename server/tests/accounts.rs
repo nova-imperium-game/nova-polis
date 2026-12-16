@@ -11,7 +11,12 @@ use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
 use laravel::time::ToSpan;
 
-const PASSWORD: &str = "lange-genug-und-geheim";
+/// A password made at run time (no secret in the source): `length` characters.
+fn secret(length: usize) -> String {
+    app::auth::fresh_token().chars().take(length).collect()
+}
+
+static PASSWORD: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| secret(22));
 
 fn test_instance() -> Application {
     app::testing::configure()
@@ -96,7 +101,7 @@ async fn an_invitation_mails_a_link_that_sets_the_password_and_joins(app: Applic
         .assert_inertia()
         .component("Konto/Passwort")
         .equals("email", "mara@example.org");
-    let done = set_password(&app, &link, PASSWORD).await;
+    let done = set_password(&app, &link, PASSWORD.as_str()).await;
     let mara = by_email("mara@example.org").await.expect("the account");
     done.assert_redirect_to("/").assert_authenticated_as(&mara);
     assert!(mara.email_verified_at.is_some(), "the mail proved the address");
@@ -112,12 +117,14 @@ async fn an_invitation_link_works_once_and_expires(app: Application) {
     let seeded = seed(&app, "laufende-runde").await;
     let admin = account(&seeded, "admin").await;
     let link = invite(&app, &admin, "Mara", "mara@example.org").await;
-    set_password(&app, &link, PASSWORD).await.assert_redirect_to("/");
+    set_password(&app, &link, PASSWORD.as_str())
+        .await
+        .assert_redirect_to("/");
     app.get(&link).await.assert_inertia().component("Konto/LinkUngueltig");
     let later = invite(&app, &admin, "Tom", "tom@example.org").await;
     app.travel(73.hours());
     app.get(&later).await.assert_inertia().component("Konto/LinkUngueltig");
-    set_password(&app, &later, PASSWORD).await.assert_guest();
+    set_password(&app, &later, PASSWORD.as_str()).await.assert_guest();
 }
 
 #[laravel::test(app = test_instance)]
@@ -141,7 +148,7 @@ async fn a_weak_or_too_long_password_is_refused(app: Application) {
     let seeded = seed(&app, "laufende-runde").await;
     let admin = account(&seeded, "admin").await;
     let link = invite(&app, &admin, "Mara", "mara@example.org").await;
-    set_password(&app, &link, "kurz")
+    set_password(&app, &link, &secret(4))
         .await
         .assert_guest()
         .assert_invalid(&["password"]);
@@ -151,13 +158,15 @@ async fn a_weak_or_too_long_password_is_refused(app: Application) {
         .assert_invalid(&["password"]);
     app.post(&link)
         .form([
-            ("password", PASSWORD),
-            ("password_confirmation", "anders-und-lang-genug"),
+            ("password", PASSWORD.as_str()),
+            ("password_confirmation", secret(21).as_str()),
         ])
         .await
         .assert_guest()
         .assert_invalid(&["password"]);
-    set_password(&app, &link, PASSWORD).await.assert_redirect_to("/");
+    set_password(&app, &link, PASSWORD.as_str())
+        .await
+        .assert_redirect_to("/");
 }
 
 #[laravel::test(app = test_instance)]
@@ -165,16 +174,16 @@ async fn a_player_logs_in_with_email_and_password(app: Application) {
     let seeded = seed(&app, "laufende-runde").await;
     let admin = account(&seeded, "admin").await;
     let link = invite(&app, &admin, "Mara", "mara@example.org").await;
-    set_password(&app, &link, PASSWORD).await;
+    set_password(&app, &link, PASSWORD.as_str()).await;
     let mara = by_email("mara@example.org").await.expect("the account");
     app.get("/anmelden").await.assert_inertia().component("Konto/Anmelden");
     app.post("/anmelden")
-        .form([("email", "mara@example.org"), ("password", "falsch-falsch-falsch")])
+        .form([("email", "mara@example.org"), ("password", secret(20).as_str())])
         .await
         .assert_guest()
         .assert_invalid(&["email"]);
     app.post("/anmelden")
-        .form([("email", "Mara@Example.org"), ("password", PASSWORD)])
+        .form([("email", "Mara@Example.org"), ("password", PASSWORD.as_str())])
         .await
         .assert_redirect_to("/")
         .assert_authenticated_as(&mara);
@@ -183,7 +192,7 @@ async fn a_player_logs_in_with_email_and_password(app: Application) {
     assert!(actions.contains(&"login".to_owned()));
     let logged_in = app
         .post("/anmelden")
-        .form([("email", "mara@example.org"), ("password", PASSWORD)])
+        .form([("email", "mara@example.org"), ("password", PASSWORD.as_str())])
         .await;
     app.post("/abmelden")
         .with_cookies_from(&logged_in)
@@ -197,21 +206,21 @@ async fn failed_logins_are_throttled(app: Application) {
     let seeded = seed(&app, "laufende-runde").await;
     let admin = account(&seeded, "admin").await;
     let link = invite(&app, &admin, "Mara", "mara@example.org").await;
-    set_password(&app, &link, PASSWORD).await;
+    set_password(&app, &link, PASSWORD.as_str()).await;
     for _ in 0..5 {
         app.post("/anmelden")
-            .form([("email", "mara@example.org"), ("password", "falsch-falsch-falsch")])
+            .form([("email", "mara@example.org"), ("password", secret(20).as_str())])
             .await
             .assert_invalid(&["email"]);
     }
     app.post("/anmelden")
-        .form([("email", "mara@example.org"), ("password", PASSWORD)])
+        .form([("email", "mara@example.org"), ("password", PASSWORD.as_str())])
         .await
         .assert_status(StatusCode::TOO_MANY_REQUESTS)
         .assert_guest();
     app.travel(61.seconds());
     app.post("/anmelden")
-        .form([("email", "mara@example.org"), ("password", PASSWORD)])
+        .form([("email", "mara@example.org"), ("password", PASSWORD.as_str())])
         .await
         .assert_redirect_to("/");
 }
@@ -236,8 +245,8 @@ async fn sign_up_is_closed_until_the_admin_opens_it(app: Application) {
         .form([
             ("name", "Nia"),
             ("email", "nia@example.org"),
-            ("password", PASSWORD),
-            ("password_confirmation", PASSWORD),
+            ("password", PASSWORD.as_str()),
+            ("password_confirmation", PASSWORD.as_str()),
         ])
         .await
         .assert_redirect_to("/anmelden")
@@ -245,7 +254,7 @@ async fn sign_up_is_closed_until_the_admin_opens_it(app: Application) {
     let sent = outbox.sent::<VerifyMail>();
     assert_eq!(sent.len(), 1);
     app.post("/anmelden")
-        .form([("email", "nia@example.org"), ("password", PASSWORD)])
+        .form([("email", "nia@example.org"), ("password", PASSWORD.as_str())])
         .await
         .assert_guest()
         .assert_invalid(&["email"]);
@@ -255,7 +264,7 @@ async fn sign_up_is_closed_until_the_admin_opens_it(app: Application) {
     let nia = by_email("nia@example.org").await.expect("the account");
     assert!(nia.email_verified_at.is_some());
     app.post("/anmelden")
-        .form([("email", "nia@example.org"), ("password", PASSWORD)])
+        .form([("email", "nia@example.org"), ("password", PASSWORD.as_str())])
         .await
         .assert_redirect_to("/")
         .assert_authenticated_as(&nia);
@@ -285,8 +294,8 @@ async fn a_sign_up_with_a_known_address_tells_nothing_but_mails_the_owner(app: A
         .form([
             ("name", "Fremd"),
             ("email", "mara@example.org"),
-            ("password", PASSWORD),
-            ("password_confirmation", PASSWORD),
+            ("password", PASSWORD.as_str()),
+            ("password_confirmation", PASSWORD.as_str()),
         ])
         .await
         .assert_redirect_to("/anmelden");
@@ -307,7 +316,7 @@ async fn a_forgotten_password_is_reset_by_mail(app: Application) {
     let seeded = seed(&app, "laufende-runde").await;
     let admin = account(&seeded, "admin").await;
     let link = invite(&app, &admin, "Mara", "mara@example.org").await;
-    set_password(&app, &link, PASSWORD).await;
+    set_password(&app, &link, PASSWORD.as_str()).await;
     let outbox = mail::fake();
     let unknown = app
         .post("/passwort-vergessen")
@@ -322,11 +331,9 @@ async fn a_forgotten_password_is_reset_by_mail(app: Application) {
     let sent = outbox.sent::<ResetMail>();
     assert_eq!(sent.len(), 1);
     let reset = path_of(&sent[0].mailable().link);
-    set_password(&app, &reset, "ein-ganz-neues-passwort")
-        .await
-        .assert_redirect_to("/");
+    set_password(&app, &reset, &secret(23)).await.assert_redirect_to("/");
     app.post("/anmelden")
-        .form([("email", "mara@example.org"), ("password", PASSWORD)])
+        .form([("email", "mara@example.org"), ("password", PASSWORD.as_str())])
         .await
         .assert_guest();
     app.post("/anmelden")
@@ -342,16 +349,14 @@ async fn a_reset_link_expires(app: Application) {
     let seeded = seed(&app, "laufende-runde").await;
     let admin = account(&seeded, "admin").await;
     let link = invite(&app, &admin, "Mara", "mara@example.org").await;
-    set_password(&app, &link, PASSWORD).await;
+    set_password(&app, &link, PASSWORD.as_str()).await;
     let outbox = mail::fake();
     app.post("/passwort-vergessen")
         .form([("email", "mara@example.org")])
         .await;
     let reset = path_of(&outbox.sent::<ResetMail>()[0].mailable().link);
     app.travel(61.minutes());
-    set_password(&app, &reset, "ein-ganz-neues-passwort")
-        .await
-        .assert_guest();
+    set_password(&app, &reset, &secret(23)).await.assert_guest();
 }
 
 #[laravel::test]
@@ -364,7 +369,7 @@ async fn the_first_admin_sets_a_password_and_must_set_up_a_second_factor(app: Ap
     outbox.assert_sent_times::<InviteMail>(1);
     let link = path_of(&outbox.sent::<InviteMail>()[0].mailable().link);
     let ada = by_email("ada@example.org").await.expect("the admin");
-    let set = set_password(&app, &link, PASSWORD).await;
+    let set = set_password(&app, &link, PASSWORD.as_str()).await;
     set.assert_redirect_to("/konto/zweiter-faktor").assert_guest();
     let page = app.get("/konto/zweiter-faktor").with_cookies_from(&set).await;
     let setup = page.assert_inertia();
@@ -410,7 +415,7 @@ async fn the_first_admin_sets_a_password_and_must_set_up_a_second_factor(app: Ap
     // A later login asks for the code, refuses it twice in one step, takes a recovery code once.
     let password_ok = app
         .post("/anmelden")
-        .form([("email", "ada@example.org"), ("password", PASSWORD)])
+        .form([("email", "ada@example.org"), ("password", PASSWORD.as_str())])
         .await;
     password_ok.assert_redirect_to("/anmelden/code").assert_guest();
     app.post("/anmelden/code")
@@ -429,7 +434,7 @@ async fn the_first_admin_sets_a_password_and_must_set_up_a_second_factor(app: Ap
         .assert_authenticated_as(&ada);
     let again = app
         .post("/anmelden")
-        .form([("email", "ada@example.org"), ("password", PASSWORD)])
+        .form([("email", "ada@example.org"), ("password", PASSWORD.as_str())])
         .await;
     app.post("/anmelden/code")
         .with_cookies_from(&again)
@@ -439,7 +444,7 @@ async fn the_first_admin_sets_a_password_and_must_set_up_a_second_factor(app: Ap
         .assert_authenticated_as(&ada);
     let once_more = app
         .post("/anmelden")
-        .form([("email", "ada@example.org"), ("password", PASSWORD)])
+        .form([("email", "ada@example.org"), ("password", PASSWORD.as_str())])
         .await;
     app.post("/anmelden/code")
         .with_cookies_from(&once_more)
@@ -474,7 +479,7 @@ async fn the_code_is_throttled(app: Application) {
     let outbox = mail::fake();
     app.command("polis:start Ada ada@example.org").await;
     let link = path_of(&outbox.sent::<InviteMail>()[0].mailable().link);
-    let set = set_password(&app, &link, PASSWORD).await;
+    let set = set_password(&app, &link, PASSWORD.as_str()).await;
     let setup = app.get("/konto/zweiter-faktor").with_cookies_from(&set).await;
     let secret = setup
         .assert_inertia()
@@ -491,7 +496,7 @@ async fn the_code_is_throttled(app: Application) {
     app.travel(30.seconds());
     let pending = app
         .post("/anmelden")
-        .form([("email", "ada@example.org"), ("password", PASSWORD)])
+        .form([("email", "ada@example.org"), ("password", PASSWORD.as_str())])
         .await;
     for _ in 0..5 {
         app.post("/anmelden/code")
@@ -538,7 +543,7 @@ async fn the_admin_resets_a_lost_second_factor_by_a_mail_link(app: Application) 
         .await
         .expect("the store");
     app.freeze_second();
-    let set = set_password(&app, &invited, PASSWORD).await;
+    let set = set_password(&app, &invited, PASSWORD.as_str()).await;
     set.assert_redirect_to("/konto/zweiter-faktor");
     let (_, confirmed) = set_up_factor(&app, &set).await;
     let mara = by_email("mara@example.org").await.expect("the account");
@@ -562,7 +567,7 @@ async fn the_admin_resets_a_lost_second_factor_by_a_mail_link(app: Application) 
 
     // The password alone sets up no new factor, neither does the old session.
     app.post("/anmelden")
-        .form([("email", "mara@example.org"), ("password", PASSWORD)])
+        .form([("email", "mara@example.org"), ("password", PASSWORD.as_str())])
         .await
         .assert_redirect_to("/anmelden")
         .assert_guest();
@@ -575,7 +580,7 @@ async fn the_admin_resets_a_lost_second_factor_by_a_mail_link(app: Application) 
         .form([("email", "mara@example.org")])
         .await;
     let reset = path_of(&forgot.sent::<ResetMail>()[0].mailable().link);
-    set_password(&app, &reset, PASSWORD)
+    set_password(&app, &reset, PASSWORD.as_str())
         .await
         .assert_redirect_to("/anmelden")
         .assert_guest();
@@ -583,11 +588,11 @@ async fn the_admin_resets_a_lost_second_factor_by_a_mail_link(app: Application) 
     // The link and the password together lead to the setup.
     app.get(&link).await.assert_inertia().component("Konto/FaktorNeu");
     app.post(&link)
-        .form([("password", "falsch-falsch-falsch")])
+        .form([("password", secret(20).as_str())])
         .await
         .assert_guest()
         .assert_invalid(&["password"]);
-    let opened = app.post(&link).form([("password", PASSWORD)]).await;
+    let opened = app.post(&link).form([("password", PASSWORD.as_str())]).await;
     opened.assert_redirect_to("/konto/zweiter-faktor").assert_guest();
     app.travel(30.seconds());
     let (_, again) = set_up_factor(&app, &opened).await;
@@ -610,7 +615,7 @@ async fn a_player_whose_factor_was_reset_logs_in_with_the_password(app: Applicat
     let seeded = seed(&app, "laufende-runde").await;
     let admin = account(&seeded, "admin").await;
     let link = invite(&app, &admin, "Mara", "mara@example.org").await;
-    let set = set_password(&app, &link, PASSWORD).await;
+    let set = set_password(&app, &link, PASSWORD.as_str()).await;
     app.freeze_second();
     set_up_factor(&app, &set).await;
     let mara = by_email("mara@example.org").await.expect("the account");
@@ -624,7 +629,7 @@ async fn a_player_whose_factor_was_reset_logs_in_with_the_password(app: Applicat
     let mara = by_email("mara@example.org").await.expect("the account");
     assert!(mara.second_factor_at.is_none());
     app.post("/anmelden")
-        .form([("email", "mara@example.org"), ("password", PASSWORD)])
+        .form([("email", "mara@example.org"), ("password", PASSWORD.as_str())])
         .await
         .assert_redirect_to("/")
         .assert_authenticated_as(&mara);
@@ -663,7 +668,9 @@ async fn the_admin_sends_an_invitation_again_with_a_new_link(app: Application) {
         .assert_redirect_to("/admin/einladungen");
     let again = path_of(&outbox.sent::<InviteMail>()[0].mailable().link);
     assert_ne!(again, first);
-    set_password(&app, &again, PASSWORD).await.assert_redirect_to("/");
+    set_password(&app, &again, PASSWORD.as_str())
+        .await
+        .assert_redirect_to("/");
     app.get("/admin/einladungen")
         .acting_as(&admin)
         .await
@@ -687,7 +694,7 @@ async fn a_player_removes_the_optional_second_factor_an_admin_cannot(app: Applic
     let seeded = seed(&app, "laufende-runde").await;
     let admin = account(&seeded, "admin").await;
     let link = invite(&app, &admin, "Mara", "mara@example.org").await;
-    let set = set_password(&app, &link, PASSWORD).await;
+    let set = set_password(&app, &link, PASSWORD.as_str()).await;
     let secret = app
         .get("/konto/zweiter-faktor")
         .with_cookies_from(&set)
@@ -740,7 +747,7 @@ async fn a_pending_second_step_runs_out(app: Application) {
     let outbox = mail::fake();
     app.command("polis:start Ada ada@example.org").await;
     let link = path_of(&outbox.sent::<InviteMail>()[0].mailable().link);
-    let set = set_password(&app, &link, PASSWORD).await;
+    let set = set_password(&app, &link, PASSWORD.as_str()).await;
     app.travel(6.minutes());
     app.get("/konto/zweiter-faktor")
         .with_cookies_from(&set)

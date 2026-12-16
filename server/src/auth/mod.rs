@@ -160,6 +160,11 @@ pub async fn record(user: &User, action: &str, detail: &str) -> laravel::Result<
 mod tests {
     use super::*;
 
+    /// A password made at run time (no secret in the source).
+    fn sample(length: usize) -> String {
+        fresh_token().chars().take(length).collect()
+    }
+
     #[test]
     fn an_address_is_stored_trimmed_and_in_lower_case() {
         assert_eq!(normalize_email("  Mara@Example.ORG "), "mara@example.org");
@@ -167,13 +172,18 @@ mod tests {
 
     #[test]
     fn a_password_needs_length_fits_bcrypt_and_matches() {
-        assert!(password_problem("kurz", "kurz", 12, 72).is_some());
-        assert!(password_problem("zwölf-zeichen", "zwölf-zeichen", 12, 72).is_none());
+        let short = sample(4);
+        assert!(password_problem(&short, &short, 12, 72).is_some());
+        let twelve = format!("{}ö", sample(11));
+        assert!(
+            password_problem(&twelve, &twelve, 12, 72).is_none(),
+            "characters, not bytes"
+        );
         let long = "ä".repeat(37);
         assert!(password_problem(&long, &long, 12, 72).is_some(), "74 bytes");
         let fits = "a".repeat(72);
         assert!(password_problem(&fits, &fits, 12, 72).is_none());
-        assert!(password_problem("lang-genug-und-geheim", "lang-genug-und-anders", 12, 72).is_some());
+        assert!(password_problem(&sample(21), &sample(21), 12, 72).is_some());
         let exact = "a".repeat(12);
         assert!(
             password_problem(&exact, &exact, 12, 72).is_none(),
