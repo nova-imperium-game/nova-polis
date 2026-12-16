@@ -154,7 +154,9 @@ export function Band({ notices }: { notices: Notice[] }) {
                     ) : head ? (
                         <>
                             <span className="text-xs">{bandTag}</span>
-                            <b>{head.title}</b>
+                            <b data-n={head.window ? 'lgo' : undefined} data-a={head.window ?? undefined}>
+                                {head.title}
+                            </b>
                             {head.stake && <span className="text-sm">{head.stake}</span>}
                             {head.left && <span>{head.left}</span>}
                         </>

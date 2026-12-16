@@ -86,6 +86,13 @@ pub enum Command {
         /// What it made.
         good: Good,
     },
+    /// An order of politics (okf/features/politics.md).
+    Politics {
+        /// Who orders.
+        player: PlayerId,
+        /// What.
+        order: crate::politics::Order,
+    },
     /// A command of trade, convoys, pirates and supply.
     Trade(TradeCommand),
     /// An order in a mission.
@@ -118,6 +125,7 @@ impl Command {
         match self {
             Command::Houses(command) => Some(command.system()),
             Command::Influence(_) => Some(System::Influence),
+            Command::Politics { order, .. } => Some(order.system()),
             Command::Trade(command) => Some(command.system()),
             Command::Mission(_) => Some(System::Missions),
             Command::Guild(_) => Some(System::Guilds),
@@ -208,6 +216,13 @@ pub enum EventKind {
         /// The mines at the cutoff.
         mines: i64,
     },
+    /// Something happened in politics.
+    Politics {
+        /// Whose realm.
+        player: PlayerId,
+        /// What.
+        deed: crate::politics::Deed,
+    },
     /// Something of trade, convoys, pirates or supply.
     Trade(TradeEvent),
     /// The admin closed the round; the game goes on until the next round.
@@ -284,6 +299,9 @@ pub enum Refusal {
     /// The stock does not pay the price.
     #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
     CannotPay(Price),
+    /// The rules of politics do not allow it; the text says why.
+    #[error("{0}")]
+    Politics(String),
     /// Start and target are the same world.
     #[error("Start und Ziel sind dieselbe Welt")]
     SameWorld,
@@ -385,6 +403,10 @@ pub struct World {
     /// The galaxies, systems and worlds; drawn when the first realm is founded.
     #[serde(default)]
     pub universe: Universe,
+    /// The forms of rule, traits and memories of the worlds, the seats of
+    /// the rulers (okf/features/politics.md).
+    #[serde(default)]
+    pub politics: crate::politics::Shared<crate::politics::Politics>,
     /// Trade, convoys, pirates and supply.
     #[serde(default)]
     pub trade: Trade,
@@ -447,6 +469,9 @@ impl World {
             }
             Command::ClearWorkshop { player, world, good } => {
                 self.clear_workshop(settings, moment, *player, *world, *good)
+            }
+            Command::Politics { player, order } => {
+                crate::politics::orders::apply(self, settings, moment, *player, order)
             }
             Command::Trade(command) => {
                 let terms = Terms::new(settings, moment);
@@ -600,7 +625,7 @@ impl World {
             let tick = settings.value(Param::ClockTickMs, self.settled);
             let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
             if ticks == 0 {
-                return;
+                break;
             }
             for player in self.players.values_mut() {
                 let gained = player.home.output(settings, self.settled).saturating_mul(ticks);
@@ -619,6 +644,7 @@ impl World {
             self.settled = GameMs(self.settled.0 + ticks * tick);
             crate::gates::pass(self, settings, self.settled);
         }
+        crate::politics::orders::settle(self, settings, until);
     }
 
     /// The world as it stands at `moment`, without changing this one.
@@ -699,6 +725,7 @@ impl World {
                 name: name.to_owned(),
             },
         );
+        crate::politics::orders::found(self, settings, moment, player);
         let founded = self.event(settings, moment, EventKind::Founded { player, world: capital });
         // what falls due at once for the new seat (a mission offered on joining)
         self.advance(settings, moment);

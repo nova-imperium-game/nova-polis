@@ -110,7 +110,7 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
     }
 }
 
-/// The uprisings of each round (today Ordal's; the politics add theirs).
+/// The uprisings of each round: Ordal's and those of the politics.
 fn uprisings(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
     let per_round_min = spec.limit("per_round_min")?;
     let per_round_max = spec.limit("per_round_max")?;
@@ -375,7 +375,7 @@ mod tests {
         assert!(result(&results, "sim:determinism").passed);
         let built = result(&results, "sim:systems-built");
         assert!(!built.passed);
-        assert!(built.detail.contains("Court"));
+        assert!(built.detail.contains("Energy"));
         assert!(!built.detail.contains("Fleets"));
         assert!(!built.detail.contains("Trade"));
         let runaway = result(&results, "sim:no-runaway");
@@ -421,13 +421,9 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft im Median 24 Tage (Reich 5), je Lauf: 16, 24, 24, 25, 18",
+                "längste Vorherrschaft im Median 24 Tage (Reich 5), je Lauf: 24, 24, 24, 25, 23",
             ),
-            (
-                "sim:systems-built",
-                false,
-                "ohne angenommenen Befehl: [MoodPolitics, Energy, Court]",
-            ),
+            ("sim:systems-built", false, "ohne angenommenen Befehl: [Energy]"),
             (
                 "sim:uprisings",
                 false,

@@ -17,6 +17,7 @@ pub mod intel;
 pub mod missions;
 pub mod ordal;
 pub mod outside;
+pub mod politics;
 pub mod research;
 pub mod rewind;
 pub mod rng;

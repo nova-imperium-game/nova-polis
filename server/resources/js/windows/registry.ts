@@ -8,6 +8,7 @@ import { mapWindows } from './Karte';
 import { tradeWindows } from './Handel';
 import { accountWindows } from './Konto';
 import { coreWindows } from './Kern';
+import { politicsWindows } from './Politik';
 import { researchWindows } from './Forschung';
 import { gateWindows } from './Tore';
 import type { WindowDef } from './types';
@@ -18,6 +19,7 @@ export const WINDOWS: WindowDef[] = [
     ...mapWindows,
     ...worldWindows,
     ...accountWindows,
+    ...politicsWindows,
     ...tradeWindows,
     ...missionWindows,
     ...guildWindows,

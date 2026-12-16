@@ -49,7 +49,7 @@ const MINUS: &str = "minus";
 
 /// What the windows read: the world now, its numbers and the viewer.
 struct Look<'view> {
-    world: World,
+    world: std::sync::Arc<World>,
     round: &'view Round,
     seat: PlayerId,
 }

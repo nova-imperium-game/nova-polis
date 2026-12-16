@@ -72,7 +72,7 @@ fn section(heading: &str, lines: Vec<Line>) -> Section {
 
 /// What a viewer needs from the round, read once.
 struct Court<'view> {
-    world: World,
+    world: std::sync::Arc<World>,
     round: &'view Round,
     seat: PlayerId,
     moment: GameMs,

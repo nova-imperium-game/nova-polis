@@ -107,7 +107,7 @@ fn days_label(millis: i64) -> String {
 
 /// What the player sees of the gates and Ordal now.
 struct Look<'view> {
-    world: World,
+    world: std::sync::Arc<World>,
     round: &'view Round,
     seat: PlayerId,
     moment: GameMs,

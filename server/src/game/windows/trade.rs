@@ -99,7 +99,7 @@ fn stock(world: &World, place: Place, good: Good) -> i64 {
 
 /// What a viewer sees of trade at the round's time.
 struct Look<'view> {
-    world: World,
+    world: std::sync::Arc<World>,
     round: &'view Round,
     seat: PlayerId,
     capital: Place,

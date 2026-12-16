@@ -6,7 +6,8 @@ name: CI
 # (Prettier), the update log (scripts/okf-log.ts), the sources of every
 # [E] and a clarified issue per pull request (scripts/source-check.ts).
 # Since #94 also the game: Rust, ratchets, architecture and mutation tests,
-# the simulation, the frontend and the e2e tests with the red list.
+# the simulation, the frontend and the e2e tests with the red list; since
+# #141 the matrix of the V3 study against the game (scripts/study-trace.ts).
 # "CI Gate" is the one required check of main.
 on:
   pull_request:
@@ -112,6 +113,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
@@ -122,6 +124,16 @@ jobs:
         run: node scripts/okf-log.ts check
       - name: Click limit of the study scenarios
         run: node studie-v3/metrik/klickgrenze.js
+      # Every requirement of the V3 study has an entry in
+      # tests/study-trace.json; the open ones may only shrink
+      # (ratchets/study-open.txt). The gap report goes to the summary.
+      - name: Study against the game (scripts/study-trace.ts)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          node scripts/study-trace.ts report "$GITHUB_STEP_SUMMARY"
+          node scripts/study-trace.ts check "$BASE"
 
   # Every new or changed [E] in okf/ names its source, and every pull request
   # links an issue with a „Geklärt“ comment, except Renovate and the label
@@ -236,16 +248,36 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Toolchain of rust-toolchain.toml
-        run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+      # The outcome of a full shard depends only on the mutated crates, the
+      # build settings and this workflow: an earlier run on the same inputs
+      # (on main or this branch) gave it already, so it is taken over.
+      - name: Outcome of the same inputs
+        id: earlier
+        if: github.event_name != 'merge_group'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          tool: cargo-mutants
+          path: |
+            mutants.out/outcomes.json
+            mutants.out/missed.txt
+          key: mutants-v1-shard-${{ matrix.shard }}-${{ hashFiles('crates/polis-config/**', 'crates/polis-core/**', 'crates/polis-sim/**', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/**', '.github/workflows/ci.yml') }}
+      - name: Toolchain of rust-toolchain.toml
+        if: steps.earlier.outputs.cache-hit != 'true'
+        run: rustup show active-toolchain || rustup toolchain install
+      - if: steps.earlier.outputs.cache-hit != 'true'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - if: steps.earlier.outputs.cache-hit != 'true'
+        uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: cargo-mutants@27.1.0
       - name: cargo mutants (.cargo/mutants.toml), one shard of eight
+        if: steps.earlier.outputs.cache-hit != 'true'
         env:
           SHARD: ${{ matrix.shard }}
           QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
+        # Each mutant changes one file and is built again: incremental builds
+        # and no debug info take the build from 8.6 s to 2.4 s per mutant with
+        # the same outcome (okf/ops/code-checks.md). Set here, as rust-cache
+        # sets CARGO_INCREMENTAL=0 for the later steps of the job.
         run: |
           scope=()
           if [ -n "$QUEUE_BASE" ]; then
@@ -254,11 +286,16 @@ jobs:
             cargo mutants "${scope[@]}" --list -p polis-config -p polis-core -p polis-sim > queue-mutants.txt
             echo "Merge queue: $(wc -l < queue-mutants.txt) mutants on the lines that differ from $QUEUE_BASE"
           fi
-          cargo mutants "${scope[@]}" --timeout 60 -j 2 --shard "$SHARD/8" -p polis-config -p polis-core -p polis-sim || true
-      - name: The shard wrote its outcome
+          CARGO_INCREMENTAL=1 CARGO_PROFILE_DEV_DEBUG=0 cargo mutants "${scope[@]}" --timeout 60 -j 2 --shard "$SHARD/8" -p polis-config -p polis-core -p polis-sim || true
+      # Every mutant of the shard has an outcome; a run cut off midway (a
+      # crash, a full disk) must neither pass nor be kept.
+      - name: The shard wrote its whole outcome
         run: |
           if [ ! -f queue-mutants.txt ]; then
             test -f mutants.out/outcomes.json || { echo "::error::cargo mutants wrote no outcome"; exit 1; }
+            jq -e '.total_mutants == .caught + .missed + .timeout + .unviable' mutants.out/outcomes.json > /dev/null \
+              || { echo "::error::cargo mutants tested only part of the shard"; exit 1; }
+            jq -r '"\(.total_mutants) mutants: \(.caught) caught, \(.missed) missed, \(.timeout) timeout, \(.unviable) unviable"' mutants.out/outcomes.json
           elif [ -s queue-mutants.txt ]; then
             # A shard without a mutant of the diff writes no outcomes.json.
             test -d mutants.out || { echo "::error::cargo mutants wrote no outcome"; exit 1; }
@@ -272,6 +309,14 @@ jobs:
           path: mutants.out/missed.txt
           if-no-files-found: error
           retention-days: 7
+      - name: Keep the outcome for the same inputs
+        if: github.event_name != 'merge_group' && steps.earlier.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            mutants.out/outcomes.json
+            mutants.out/missed.txt
+          key: ${{ steps.earlier.outputs.cache-primary-key }}
 
   mutants:
     name: Mutation tests
