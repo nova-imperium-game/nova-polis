@@ -17,10 +17,7 @@ e2e:scenarios.spec.ts: Entscheidungsreife belagern: Welt belagern
 e2e:scenarios.spec.ts: Entscheidungsreife eigene-welt-karte: Eigene Welt auf der Karte
 e2e:scenarios.spec.ts: Entscheidungsreife gegenstand: Gegenstand einer Flotte geben
 e2e:scenarios.spec.ts: Entscheidungsreife mutterschiff: Mutterschiff verlegen
-e2e:scenarios.spec.ts: Entscheidungsreife ring-ausbauen: Verteidigungsring von Nox ausbauen
 e2e:scenarios.spec.ts: Entscheidungsreife schieber-abloesen: Schieber: als Fenster ablösen und weiterarbeiten
-e2e:scenarios.spec.ts: Entscheidungsreife schlacht-befehl: Befehl für die nächste Runde der Schlacht
-e2e:scenarios.spec.ts: Entscheidungsreife schlacht-karte: Laufende Schlacht auf der Karte: zusehen oder verstärken
 e2e:scenarios.spec.ts: Entscheidungsreife verband: Verbandsangriff starten
 e2e:scenarios.spec.ts: Szenario belagern: Welt belagern
 e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
