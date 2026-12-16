@@ -642,6 +642,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
         EventKind::Houses(happened) => crate::game::windows::houses::describe(round, happened),
         EventKind::Influence(happened) => crate::game::windows::influence::describe(round, happened),
         EventKind::Fleet(done) => fleets::describe(round, done),
+        EventKind::Friends(happened) => windows::social::describe(round, happened),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -724,7 +725,10 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. }
-        | EventKind::Politics { player, .. } => round.name_of(*player),
+        | EventKind::Politics { player, .. }
+        | EventKind::Friends(
+            polis_core::friends::Happened::Named { player, .. } | polis_core::friends::Happened::Dropped { player, .. },
+        ) => round.name_of(*player),
         EventKind::Ground(ground) => {
             windows::ground::actor(ground).map_or_else(String::new, |player| round.name_of(player))
         }

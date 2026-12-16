@@ -4259,6 +4259,33 @@ max = 31536000000
 default = 259200000
 live = true
 
+[dyson.mark_offset]
+label = "Karte: Dyson-Schwarm westlich neben seinem Stern, Abstand (Karteneinheiten)"
+system = "dyson"
+unit = "units"
+min = 0
+max = 1000000
+default = 24
+live = true
+
+[dyson.share_adamant]
+label = "Anteil an einem Dyson-Schwarm: Adamant je Stufe für eine Laufzeit"
+system = "dyson"
+unit = "count"
+min = 0
+max = 100000000
+default = 40000
+live = true
+
+[dyson.share_ms]
+label = "Anteil an einem Dyson-Schwarm: Laufzeit (ms Spielzeit)"
+system = "dyson"
+unit = "ms"
+min = 1
+max = 31536000000
+default = 604800000
+live = true
+
 [dyson.map_radius]
 label = "Halbmesser des Dyson-Schwarms auf der Karte (Karteneinheiten)"
 system = "dyson"

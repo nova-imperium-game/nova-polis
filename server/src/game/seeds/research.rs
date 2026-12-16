@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use polis_core::research::{Blight, Swarm, Tech};
+use polis_core::research::{Blight, Group, Swarm, Tech};
 use polis_core::universe::{Good, Planet, PlanetKind};
 use polis_core::{Command, Place, PlayerId, World};
 use serde::Deserialize;
@@ -21,6 +21,8 @@ pub const SCENARIOS: &[&str] = &[
     "schieber-universum",
     "erster-schritt",
     "runde-und-zeit",
+    "freunde",
+    "schwarm-anteil",
 ];
 
 const DATA: &str = include_str!("../../../seeds/research.json");
@@ -61,6 +63,16 @@ struct Situation {
     blight: bool,
     #[serde(default)]
     rival_swarm: Option<RivalSwarm>,
+    /// The neighbour has named the player as a friend.
+    #[serde(default)]
+    befriended: bool,
+    /// The groups the player's swarm is released to.
+    #[serde(default)]
+    released: Vec<String>,
+    /// The neighbour's swarm of this level around the player's sun, its
+    /// shares for sale.
+    #[serde(default)]
+    neighbour_swarm: Option<i64>,
 }
 
 fn situation(scenario: &str) -> laravel::Result<Situation> {
@@ -155,6 +167,26 @@ fn set_up(world: &mut World, player: PlayerId, wanted: &Situation, done: Vec<Tec
             Planet::unclaimed(neighbour.world.clone(), PlanetKind::Normal, 0, 0),
         );
         world.universe.grant(place, Some(rival));
+    }
+    if wanted.befriended {
+        world.friends.named.entry(rival).or_default().insert(player);
+    }
+    if let Some(swarm) = world.research.swarms.get_mut(&system) {
+        for code in &wanted.released {
+            if let Some(group) = Group::from_code(code) {
+                swarm.set_share(group, true);
+            }
+        }
+    }
+    if let Some(level) = wanted.neighbour_swarm {
+        world.research.swarms.insert(
+            system,
+            Swarm {
+                level,
+                sale: true,
+                ..Swarm::new(rival)
+            },
+        );
     }
     if wanted.blight {
         world.research.struck = true;

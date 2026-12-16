@@ -22,6 +22,7 @@ pub mod monuments;
 pub mod outside;
 pub mod politics;
 pub mod research;
+pub mod social;
 pub mod trade;
 pub mod trade_map;
 pub mod universe;
@@ -68,6 +69,7 @@ pub struct WindowSystem {
 /// Every system with windows. A system adds one line.
 pub const SYSTEMS: &[WindowSystem] = &[
     crate::game::map::WINDOWS,
+    monuments::WINDOWS,
     crate::game::account::WINDOWS,
     WindowSystem {
         keys: universe::KEYS,
@@ -123,6 +125,11 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: influence::KEYS,
         view: influence::view,
         action: influence::action,
+    },
+    WindowSystem {
+        keys: social::KEYS,
+        view: social::view,
+        action: social::action,
     },
     WindowSystem {
         keys: fleets::KEYS,
