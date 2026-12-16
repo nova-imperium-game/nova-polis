@@ -4,9 +4,10 @@ title: Tests first - e2e, simulation and the red list
 description: The e2e tests and the bot simulation written red before the systems, the red list that keeps the CI Gate green and may only shrink, the study scenarios as acceptance tests, and the KPIs (issue #94).
 tags: [tests, e2e, simulation, kpi, red-list]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-15T14:22:09Z" }
+generated: { by: "agent:claude", at: "2026-12-15T21:28:20Z" }
 sources:
   - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
+  - { id: nova-polis-141, resource: "https://github.com/nova-imperium-game/nova-polis/issues/141" }
 ---
 
 # Decisions of the owner
@@ -15,6 +16,8 @@ sources:
   systems are built until more and more is green (owner, 2026-12-11, #94).
 * **[E]** The KPIs of the simulation are Claude's to decide (owner,
   2026-12-11, #94).
+* **[E]** The whole V3 study is compared with the game, checkable in the
+  CI Gate, so nothing is forgotten (owner, 2026-12-14, #141).
 * **[E]** A red list of expected failures that may only shrink; one e2e
   test per system plus the 76 scenarios of the study as acceptance tests;
   the simulation on two levels (bots against the rules for balance, a load
@@ -79,3 +82,38 @@ sources:
 * The load KPIs over the API (`load:tick`, `load:actions`, `load:failover`)
   are measured by `scripts/load.ts` against the release build with limits in
   `tests/load-kpis.json` ([Load and high availability](/architecture/ha.md)).
+
+# The study against the game **[V]**
+
+* `tests/study-trace.json` holds one entry per requirement of the V3 study
+  (#141). `scripts/study-trace.ts` reads the requirements from their
+  sources, so a new one cannot be missed:
+  * sections 1 to 89 of [the ideas](/features/v3-study-ideas.md) (`§N`) and
+    the mechanics of section 90 that were taken (`§90/<name>`; the dropped
+    and deferred ones are not in the section as mechanics);
+  * the catalogue `anforderungen/v3-anforderungen.md` (`Kat/Q-01` …,
+    `Kat/A1` …) and [V3 gaps](/features/v3-gaps.md) (`Gap/G1` …);
+  * the couplings of `studie-v3/metrik/zusammenspiel.js` (`Z/Z01` …), the
+    design rules of `designregeln.js` (`D/D1` …) and the overview questions
+    of `fragen.js` (`Frage/<id>`);
+  * every line of `okf/features/v3-*.md` other than the ideas that opens
+    with an E mark of the owner (`E/<page>/<n>`, with the start of its text, so a moved
+    list is noticed).
+* An entry names tests of `tests/inventory.txt` (e2e, simulation, load);
+  a scenario of the study counts for the sections in its `req`. The state
+  follows from the red list: offen (no test), rot, teilweise, grün. Grün
+  needs `geprueft` (date and source): someone compared the whole
+  requirement with the game, because a scenario checks only one decision.
+  What is missing or deviates goes into `luecken`. By hand only
+  `verworfen`, `ersetzt` or `prozess` (no requirement of the game), always
+  with `grund`.
+* The check in the job „Format, update log and OKF v0.3“ fails on a requirement
+  without entry, an entry without requirement, an unknown test, a status
+  without reason, a moved decision line, and when the open count in
+  `ratchets/study-open.txt` is not today's or is higher than on the base
+  without the label `owner-review`. So the gate does not block the systems
+  still being built; a new requirement needs a test written red, or a
+  status with a reason. `node scripts/study-trace.ts write` lowers the
+  file, `report` writes the gap report (also in the summary of the job).
+* A system thread that turns a test green maps it to its requirements,
+  compares them with the study and sets `geprueft` or `luecken`.

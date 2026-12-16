@@ -1,0 +1,1235 @@
+{
+  "entries": {
+    "§1": {
+      "luecken": [
+        "Felder auf der Weltoberfläche fehlen (universe-worlds.md, Offen): keine Makropole, keine Grube, kein Zusammenwachsen",
+        "Verschmutzung, Wolkendecke, Schildtor-Ring nicht gebaut"
+      ]
+    },
+    "§2": {},
+    "§3": {
+      "luecken": [
+        "Ausbreitung der Astrophagen, Suche des Gegenmittels per Expedition, Energie anderer stehlen: [U] in research-astronomy.md",
+        "alte Dyson-Sphären in neuen Galaxien: Tiefer Raum hat keine Systeme"
+      ]
+    },
+    "§4": {},
+    "§5": {},
+    "§6": {
+      "tests": [
+        "e2e:karte.spec.ts: Ein Klick auf ein System öffnet seine Auswahl",
+        "e2e:karte.spec.ts: Ein Klick ins Leere wählt nichts"
+      ],
+      "luecken": [
+        "Aktionen „Angreifen“, „Im Verband angreifen“, „Belagern“, „Rohstoffe schicken“ wartet auf B2/B1"
+      ]
+    },
+    "§7": {
+      "luecken": [
+        "Sektoren mit Fokus wartet auf B4",
+        "Missionsketten wartet auf B6",
+        "NPC-Mächte, Wandel des Universums (Schlund leer, Galaxien verschmelzen), Hunderte Galaxien (Vorgabe 3 Galaxien), erzeugte Inhalte: nicht gebaut"
+      ]
+    },
+    "§8": {},
+    "§9": {},
+    "§10": {},
+    "§11": {},
+    "§12": {
+      "luecken": [
+        "ein Werk je Schwarzes Loch, Nebel, Asteroidengürtel fehlt; nur Dyson-Schwarm",
+        "Freigabe an Gilde/Freunde speist niemanden (sky::bonded, [U])",
+        "Anteil verkaufen fehlt"
+      ]
+    },
+    "§13": {
+      "luecken": [
+        "Kartenlegende und gestrichelte, verblassende Zeichnung auf der Karte fehlen (Karte hat noch keine Flottenzeichen)"
+      ]
+    },
+    "§14": {},
+    "§15": {},
+    "§16": {
+      "luecken": [
+        "Transportschiffe, die eine Flotte tragen",
+        "Route als Ware (Passage, Karte) wartet auf B1/§90 Sternkarten",
+        "Blockaden im interstellaren Raum"
+      ]
+    },
+    "§17": {},
+    "§18": {},
+    "§19": {
+      "luecken": [
+        "Auge des Universums, zweites (Täuschungs-)Signal, letzte Frage, alte Texte als handelbare Fragmente, verlöschende Sterne: nicht gebaut; nur Spurenkarte und Sternzeit"
+      ]
+    },
+    "§20": {},
+    "§21": {
+      "status": "prozess",
+      "grund": "Sammelabschnitt ohne eigene Festlegung (studie-v3/metrik/anforderungen.json)"
+    },
+    "§22": {},
+    "§23": {
+      "status": "prozess",
+      "grund": "Liste eingebauter Module; die Module haben eigene Abschnitte"
+    },
+    "§24": {},
+    "§25": {},
+    "§26": {},
+    "§27": {},
+    "§28": {},
+    "§29": {},
+    "§30": {
+      "luecken": [
+        "Sprung als Szene in vier Schritten (Nahansicht) fehlt",
+        "Material in zwei Konvois als Routen wartet auf B1",
+        "Duldung durch den Besitzer am anderen Ende, Schließen durch den Spieler fehlen"
+      ]
+    },
+    "§31": {},
+    "§32": {},
+    "§33": {},
+    "§34": {
+      "luecken": ["ferne Galaxien auf Größe von Galaxie 1 gestreckt: kein Test"]
+    },
+    "§35": {
+      "luecken": [
+        "Animation der Flugabschnitte und Nahansicht des Sprungs fehlen",
+        "Konvois nach derselben Regel wartet auf B1"
+      ]
+    },
+    "§36": {},
+    "§37": {
+      "tests": [
+        "e2e:gates.spec.ts: Hilfe bei der Wartung bringt eine Seite der Brücke um 10 zurück",
+        "e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer"
+      ],
+      "luecken": [
+        "Wrack mit Mutterschiff bergen wartet auf B2",
+        "Zeitraffer des Verfalls fehlt"
+      ]
+    },
+    "§38": {
+      "luecken": [
+        "Wurmloch und Schwerkraftschleuder am Schwarzen Loch als Wege fehlen; nur Ströme dunkler Materie"
+      ]
+    },
+    "§39": {
+      "luecken": [
+        "Ladering „lädt n %“ und Abkühlen auf der Karte fehlen (Karte zeigt noch keine Flotten)"
+      ]
+    },
+    "§40": {
+      "tests": [
+        "e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer"
+      ],
+      "luecken": [
+        "andere Laufbahnen (Militär, Handel, Abenteurer), Hinweise zur Laufbahn, Verfall der Dinge bei vernachlässigter Laufbahn, KI-Torhüter: nicht gebaut"
+      ]
+    },
+    "§41": {
+      "tests": [
+        "e2e:karte.spec.ts: Die Karte zoomt nahtlos vom Universum bis zu den Welten"
+      ],
+      "luecken": ["Nahansicht aus der Pose der Karte (3D) fehlt"]
+    },
+    "§42": {},
+    "§43": {
+      "luecken": [
+        "was die Macht erscheinen lässt, fallende Welten wartet auf B2",
+        "Auge auf der Gegenseite fehlt"
+      ]
+    },
+    "§44": {},
+    "§45": {
+      "status": "prozess",
+      "grund": "Abgleich der Anforderungen, ein Arbeitsschritt der Studie"
+    },
+    "§46": {
+      "status": "prozess",
+      "grund": "Liste aus dem Abgleich; die Punkte haben eigene Abschnitte"
+    },
+    "§47": {},
+    "§48": {},
+    "§49": {},
+    "§50": {},
+    "§51": {
+      "luecken": [
+        "Folgen für Handel, Politik, Flotten im Aufklappen wartet auf B1/B2/B4",
+        "welche Ereignisse ein Spieler sieht: [U]"
+      ]
+    },
+    "§52": {
+      "luecken": [
+        "Rundgang springt nicht durch die Zeit und fragt keine Entscheidung je Stufe; kein Rückblick am Ende"
+      ]
+    },
+    "§53": {},
+    "§54": {},
+    "§55": {},
+    "§56": {
+      "luecken": [
+        "Reiter Anzeige/Karte, Anmeldung, Benachrichtigungen, Aktivität, Hilfe nicht geprüft"
+      ]
+    },
+    "§57": {},
+    "§58": {},
+    "§59": {
+      "luecken": ["Kacheln der Kommandozentrale ohne Lücken: kein Test"]
+    },
+    "§60": {},
+    "§61": {},
+    "§62": {},
+    "§63": {},
+    "§64": {},
+    "§65": {},
+    "§66": {},
+    "§67": {
+      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung"
+    },
+    "§68": {},
+    "§69": {},
+    "§70": {},
+    "§71": {},
+    "§72": {},
+    "§73": {},
+    "§74": {},
+    "§75": {},
+    "§76": {},
+    "§77": {},
+    "§78": {},
+    "§79": {
+      "luecken": [
+        "Kopfleiste in Gruppen ab acht Einträgen, Weltenliste als Leiste oder abgelöstes Fenster: kein Test",
+        "Stände steigen und zahlen Tribut wartet auf B4",
+        "vier Konvoilinien wartet auf B1",
+        "neutrales Haus kauft Überschuss fehlt"
+      ]
+    },
+    "§80": {},
+    "§81": {},
+    "§82": {},
+    "§83": {
+      "luecken": [
+        "umstrittenes System kostet Stimmung wartet auf B4",
+        "frischere Berichte, billigere Konvois, weniger Piraten, treuere Statthalter wartet auf B1/B3/B4 (influence.md, Offen)"
+      ]
+    },
+    "§84": {},
+    "§85": {},
+    "§86": {},
+    "§87": {},
+    "§88": {},
+    "§89": {
+      "tests": [
+        "e2e:gates.spec.ts: Ein Preis über dem gerechten bringt ein Gegenangebot, das sich annehmen lässt",
+        "e2e:gates.spec.ts: Hilfe bei der Wartung bringt eine Seite der Brücke um 10 zurück",
+        "e2e:gates.spec.ts: Ordal besetzen macht Lea zum Herrn der Welt und die Schürfer unruhiger",
+        "e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer",
+        "sim:richtquarz-concentration",
+        "sim:uprisings"
+      ],
+      "luecken": [
+        "Welle von Aufständen auf Welten mit schlechter Stimmung wartet auf B4, sechstes Haus wartet auf B5",
+        "Belagerung von Ordal nur ein Zeitgeber wartet auf B2"
+      ]
+    },
+    "§90/Letters of credit of the Hanse": {},
+    "§90/Convoy insurance": {},
+    "§90/Futures on Richtquarz": {},
+    "§90/Letters of marque": {},
+    "§90/Free captains": {},
+    "§90/Right of salvage": {},
+    "§90/Star charts as goods": {
+      "luecken": [
+        "Karte stehlen gebaut (kein e2e-Test), Karte als Ware an der Börse wartet auf B1, veraltete Torkoordinaten nach Drift fehlen"
+      ]
+    },
+    "§90/Counter-espionage": {
+      "tests": ["sim:intel-intercepts"],
+      "luecken": ["Abwehr ist noch kein Sitz am Hof (intel.md [U])"]
+    },
+    "§90/Strike of the guild": {},
+    "§90/Drift conjunctions": {
+      "luecken": [
+        "in polis_core::gates gebaut, nur Kerntests; kein e2e- oder Sim-Test"
+      ]
+    },
+    "§90/Succession": {},
+    "Kat/Q-01": {
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
+    },
+    "Kat/Q-02": {},
+    "Kat/Q-03": {},
+    "Kat/Q-04": {},
+    "Kat/Q-05": {},
+    "Kat/Q-06": {},
+    "Kat/Q-07": {},
+    "Kat/Q-08": {},
+    "Kat/Q-09": {},
+    "Kat/Q-10": {},
+    "Kat/Q-11": {
+      "tests": ["sim:determinism"],
+      "luecken": ["Freigabe generierter Inhalte (L-13) fehlt"]
+    },
+    "Kat/Q-12": {},
+    "Kat/Q-13": {
+      "tests": [
+        "e2e:karte.spec.ts: Tastatur: ein Ziel der Karte lässt sich ohne Maus wählen",
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 24 px groß und so weit trifft der Klick",
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
+      ],
+      "luecken": [
+        "Reduced Motion, zweiter Kanal statt Farbe für die Alterung: kein Test"
+      ]
+    },
+    "Kat/Q-14": {},
+    "Kat/S-01": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt",
+        "e2e:scenarios.spec.ts: Szenario forschung: Forschung wählen",
+        "e2e:scenarios.spec.ts: Szenario astronomie: Dyson-Schwarm: nächste Stufe bauen"
+      ],
+      "luecken": [
+        "Option „alles zeigen“ und Admin-Sprung zwischen Stufen fehlen"
+      ]
+    },
+    "Kat/S-02": {
+      "tests": [
+        "e2e:karte.spec.ts: Die Karte zeigt das Universum mit WebGL und nennt ihre Ziele",
+        "e2e:karte.spec.ts: Die Karte zoomt nahtlos vom Universum bis zu den Welten",
+        "e2e:karte.spec.ts: Ein Klick auf ein System öffnet seine Auswahl",
+        "e2e:scenarios.spec.ts: Szenario erkunden: System im Nebel erkunden",
+        "e2e:scenarios.spec.ts: Szenario ausspaehen: Feindwelt ausspähen",
+        "e2e:scenarios.spec.ts: Szenario bericht-lesen: Auspex-Bericht lesen",
+        "e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte"
+      ]
+    },
+    "Kat/S-03": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario mine-ausbauen: Mine auf Aurelia ausbauen",
+        "e2e:scenarios.spec.ts: Szenario energie: Energiemangel erkennen und beheben"
+      ],
+      "luecken": ["Makropole/Grube und Verschmutzung fehlen (§1)"]
+    },
+    "Kat/S-04": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario boerse: An der Börse tauschen",
+        "e2e:scenarios.spec.ts: Szenario route-neu: Neue Handelsroute ziehen",
+        "e2e:scenarios.spec.ts: Szenario route-gepluendert: Aschenweg wird geplündert",
+        "e2e:scenarios.spec.ts: Szenario konvoi: Eigenen Flug prüfen oder zurückrufen",
+        "e2e:scenarios.spec.ts: Szenario piraten: Piraten plündern Konvois"
+      ]
+    },
+    "Kat/S-05": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario aufstand: Aufstand auf Golgatha",
+        "e2e:scenarios.spec.ts: Szenario forderung: Forderung einer Welt",
+        "e2e:scenarios.spec.ts: Szenario gesetzesflut: Ein Gesetz erlassen und sehen, wie Rat, Hof und Ständerat es aufnehmen",
+        "e2e:scenarios.spec.ts: Szenario erbstreit: Erbstreit droht",
+        "e2e:scenarios.spec.ts: Szenario thronfolge: Thronfolge regeln",
+        "e2e:scenarios.spec.ts: Szenario haus-bittet: Glutsippe Askar bittet etwas"
+      ]
+    },
+    "Kat/S-06": {
+      "tests": ["e2e:scenarios.spec.ts: Szenario rat: Vorschlag des Rates"]
+    },
+    "Kat/S-07": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario mission: Mission entscheiden",
+        "e2e:scenarios.spec.ts: Szenario gilde-mission: Gildenmission: beitragen oder nicht"
+      ]
+    },
+    "Kat/S-08": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario gegenstand: Gegenstand einer Flotte geben"
+      ]
+    },
+    "Kat/S-09": {},
+    "Kat/S-10": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario schlacht-karte: Laufende Schlacht auf der Karte: zusehen oder verstärken",
+        "e2e:scenarios.spec.ts: Szenario schlacht-befehl: Befehl für die nächste Runde der Schlacht"
+      ]
+    },
+    "Kat/S-11": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen"
+      ]
+    },
+    "Kat/S-12": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario sektor-statthalter: Sektor: Statthalter und Schwerpunkt setzen",
+        "e2e:scenarios.spec.ts: Szenario meldungen: Meldungen der Statthalter"
+      ]
+    },
+    "Kat/S-13": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario dyson-freigabe: Energie des Dyson-Schwarms freigeben"
+      ],
+      "luecken": ["nur der Dyson-Schwarm als Monument (§12)"]
+    },
+    "Kat/S-14": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario astrophagen: Astrophagen verdunkeln die Sonne",
+        "e2e:scenarios.spec.ts: Szenario sturm-von-aussen: Die Macht von außen auf der Karte",
+        "e2e:scenarios.spec.ts: Szenario weg-zwischen-galaxien: Weg in eine andere Galaxie finden"
+      ],
+      "luecken": ["Ende der Runde als Geschichte (§19) fehlt"]
+    },
+    "Kat/S-15": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario ton-leiser: Musik leiser stellen"
+      ],
+      "luecken": ["Lautstärke je Kanal: nur Musik geprüft"]
+    },
+    "Kat/S-16": {},
+    "Kat/L-01": {},
+    "Kat/L-02": {},
+    "Kat/L-03": {},
+    "Kat/L-04": {},
+    "Kat/L-05": {},
+    "Kat/L-06": {},
+    "Kat/L-07": {},
+    "Kat/L-08": {
+      "tests": [
+        "e2e:round.spec.ts: „Runde abschließen“ archiviert die Runde, das Spiel läuft bis „Neue Runde“",
+        "e2e:round.spec.ts: „Neue Runde“ schließt die alte automatisch ab"
+      ],
+      "luecken": ["Epochen-Endphase, Chronik und „letzte Frage“ fehlen"]
+    },
+    "Kat/L-09": {
+      "tests": ["sim:catch-up"],
+      "luecken": [
+        "Raids mit Mindestgröße, Belagerungsschutz, NPC-Skalierung fehlen"
+      ]
+    },
+    "Kat/L-10": {},
+    "Kat/L-11": {
+      "tests": [
+        "sim:no-runaway",
+        "sim:catch-up",
+        "sim:no-dead-strategy",
+        "sim:uprisings"
+      ],
+      "luecken": ["Balancing-Bericht je Epoche fehlt"]
+    },
+    "Kat/L-12": {},
+    "Kat/L-13": {},
+    "Kat/L-14": {},
+    "Kat/L-15": {},
+    "Kat/L-16": {
+      "tests": ["load:tick", "load:actions"],
+      "luecken": ["Sektorberechnung nur mit Ausnahmen wartet auf B4"]
+    },
+    "Kat/L-17": {},
+    "Kat/L-18": {},
+    "Kat/L-19": {},
+    "Kat/L-20": {
+      "tests": [
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
+      ],
+      "luecken": [
+        "zwei Bedienvarianten je Stufe, 3D mit Leistungsstufen: kein Test"
+      ]
+    },
+    "Kat/L-21": {},
+    "Kat/L-22": {},
+    "Kat/L-23": {
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
+    },
+    "Kat/L-24": {},
+    "Kat/L-25": {},
+    "Kat/A1": {},
+    "Kat/A2": {
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
+    },
+    "Kat/A3": {},
+    "Kat/A4": {},
+    "Kat/A5": {},
+    "Kat/A6": {},
+    "Kat/A7": {},
+    "Gap/G1": {},
+    "Gap/G2": {},
+    "Gap/G3": {},
+    "Gap/G4": {},
+    "Gap/G5": {},
+    "Gap/G6": {
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
+    },
+    "Gap/G7": {},
+    "Gap/G8": {},
+    "Gap/G9": {
+      "tests": [
+        "e2e:round.spec.ts: „Runde abschließen“ archiviert die Runde, das Spiel läuft bis „Neue Runde“"
+      ],
+      "luecken": ["Archiv hält keine Chronik der Fakten des Hauptbuchs"]
+    },
+    "Gap/G10": {
+      "tests": [
+        "e2e:karte.spec.ts: Tastatur: ein Ziel der Karte lässt sich ohne Maus wählen",
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
+      ],
+      "luecken": ["Listenform jedes modernen Features fehlt"]
+    },
+    "Gap/G11": {},
+    "Gap/G12": {
+      "tests": ["sim:determinism", "sim:systems-built", "sim:no-runaway"]
+    },
+    "Gap/G13": {},
+    "Gap/G14": {},
+    "Gap/G15": {},
+    "Gap/G16": {},
+    "Gap/G17": {},
+    "Gap/L1": {},
+    "Gap/L2": {},
+    "Gap/L3": {},
+    "Gap/L4": {},
+    "Gap/L5": {},
+    "Gap/L6": {},
+    "Gap/L7": {
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
+    },
+    "Gap/L8": {},
+    "Gap/L9": {},
+    "Gap/L10": {},
+    "Gap/L11": {},
+    "Gap/L12": {},
+    "Gap/L13": {},
+    "Gap/L14": {},
+    "Gap/L15": {},
+    "Gap/L16": {},
+    "Gap/L17": {},
+    "Gap/A1": {},
+    "Gap/A2": {},
+    "Gap/A3": {},
+    "Gap/A4": {},
+    "Gap/A5": {},
+    "Gap/A6": {},
+    "Gap/A7": {},
+    "Gap/A8": {},
+    "Z/Z01": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z02": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z03": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z04": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z05": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z06": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z07": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z08": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z09": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z10": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z11": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z12": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z13": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z14": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z15": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z16": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z17": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z18": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z19": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z20": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z21": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z22": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z23": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z24": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z25": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z26": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z27": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z28": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z29": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z30": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z31": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z32": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z33": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z34": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z35": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z36": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z37": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z38": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z39": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z40": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z41": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z42": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z52": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z43": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z44": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z45": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z46": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z47": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z48": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z49": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z50": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z51": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z53": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z54": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z55": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z56": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z57": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z58": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z59": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z60": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z61": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z62": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z63": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z64": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z65": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z66": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z67": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z68": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z69": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z70": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z71": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "D/D1": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D2": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D3": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D4": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D5": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D6": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D7": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D8": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D9": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D10": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D11": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D27": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D26": {
+      "tests": [
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 24 px groß und so weit trifft der Klick",
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
+      ],
+      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung"
+    },
+    "D/D28": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D30": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D31": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "D/D12": {
+      "luecken": [
+        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      ]
+    },
+    "Frage/militaer": {
+      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+    },
+    "Frage/hunger": {
+      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+    },
+    "Frage/wirtschaft": {
+      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+    },
+    "Frage/gefahr": {
+      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+    },
+    "Frage/stimmung": {
+      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+    },
+    "Frage/naechste-stunden": {
+      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+    },
+    "Frage/leisten": {
+      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+    },
+    "Frage/golgatha": {
+      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+    },
+    "Frage/einfluss": {
+      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+    },
+    "Frage/seit-weg": {
+      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+    },
+    "Frage/handelswege": {
+      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+    },
+    "E/v3-advisors-court/1": {
+      "text": "advisors are unlocked by research as in"
+    },
+    "E/v3-concept/1": {
+      "status": "prozess",
+      "grund": "Auftrag zum Gesamtkonzept, keine Spielanforderung",
+      "text": "Peter asked on 2026-12-06 (thread „V3-Gesamtkonzept aus Vorb"
+    },
+    "E/v3-design-system/1": {
+      "status": "prozess",
+      "grund": "Auftrag, ein Designsystem-Dokument anzulegen",
+      "text": "A design system document is created for the"
+    },
+    "E/v3-design-system/2": {
+      "status": "prozess",
+      "grund": "Auftrag, deterministische Prüfungen zu suchen; die Regeln stehen als D1–D31",
+      "text": "Deterministic tests are researched and named"
+    },
+    "E/v3-design-system/3": {
+      "text": "Spacing, the arrangement of buttons and"
+    },
+    "E/v3-design-system/4": {
+      "text": "The same information must not stand twice in"
+    },
+    "E/v3-design-system/5": {
+      "text": "Lines on the star map scale their opacity"
+    },
+    "E/v3-design-system/6": {
+      "status": "prozess",
+      "grund": "Arbeitsweise: das Designsystem folgt bekannten Systemen; die Regeln stehen als D1–D31",
+      "text": "The design system follows established"
+    },
+    "E/v3-economy-hansa/1": {
+      "text": "trade on fixed routes with the guild of"
+    },
+    "E/v3-first-hours/1": {
+      "status": "prozess",
+      "grund": "Einleitung des Abschnitts; die Festlegungen folgen als eigene Zeilen",
+      "text": "The owner's ideas of 2026-12-05 (thread of the interface stu"
+    },
+    "E/v3-first-hours/2": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt",
+        "e2e:scenarios.spec.ts: Szenario astronomie: Dyson-Schwarm: nächste Stufe bauen"
+      ],
+      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung",
+      "text": "Astronomie unlocks, as its very first level, the coordinate"
+    },
+    "E/v3-first-hours/3": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt"
+      ],
+      "luecken": [
+        "Satelliten, Nachrichten und Gilde als Freischaltung von Kommunikation: kein Test"
+      ],
+      "text": "Communication technology unlocks first the first space fligh"
+    },
+    "E/v3-first-hours/4": {
+      "text": "The systems of the game open slowly, and the interface is"
+    },
+    "E/v3-first-hours/5": {
+      "luecken": ["Option „alles zeigen“ fehlt"],
+      "text": "In the options this can be switched off: then everything is"
+    },
+    "E/v3-first-hours/6": {
+      "text": "This is at the same time a kind of tutorial with the hints."
+    },
+    "E/v3-first-hours/7": {
+      "text": "Perhaps the first planet can be built on only in a small par"
+    },
+    "E/v3-first-hours/8": {
+      "text": "The star map is limited to the own system at the beginning."
+    },
+    "E/v3-first-hours/9": {
+      "text": "Some star systems have asteroid belts that can be mined late"
+    },
+    "E/v3-first-hours/10": {
+      "luecken": ["Admin-Sprung zwischen Stufen fehlt"],
+      "text": "For trying it out the study gets a switch in an admin window"
+    },
+    "E/v3-fleets-commanders/1": {
+      "text": "battles of many rounds, squadrons with traits,"
+    },
+    "E/v3-gaps/1": {
+      "status": "prozess",
+      "grund": "Auftrag, Lücken zu benennen; die Lücken stehen als Gap/G, Gap/L, Gap/A",
+      "text": "name the missing concepts, useful additions and"
+    },
+    "E/v3-interplay-matrix/1": {
+      "text": "A consequence like clearing a pirate nest"
+    },
+    "E/v3-interplay-matrix/2": {
+      "text": "Such complexity can be checked by tests:"
+    },
+    "E/v3-interplay-matrix/3": {
+      "status": "prozess",
+      "grund": "Auftrag, die Matrix anzulegen; die Kopplungen stehen als Z01–Z71",
+      "text": "A matrix is created which system interacts"
+    },
+    "E/v3-interplay-matrix/4": {
+      "text": "Close the missing couplings L01 to L06 and"
+    },
+    "E/v3-lexicanum-concept/1": {
+      "text": "the Lexicanum must be prepared for the new"
+    },
+    "E/v3-long-game/1": {
+      "status": "prozess",
+      "grund": "Einleitung des Abschnitts (Frage des Eigentümers)",
+      "text": "The owner asked on 2026-12-05 (thread of the interface study"
+    },
+    "E/v3-long-game/2": {
+      "text": "About five years at speed 1x until the clash with the powers"
+    },
+    "E/v3-mode-switch/1": {
+      "text": "from round to round one must be able to switch",
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
+    },
+    "E/v3-politics/1": {
+      "status": "prozess",
+      "grund": "Einleitung des Abschnitts; die Festlegungen folgen als eigene Zeilen",
+      "text": "The owner's ideas of 2026-12-05 (thread of the interface stu"
+    },
+    "E/v3-politics/2": {
+      "text": "Politics comes into the game: with benefits, drawbacks and"
+    },
+    "E/v3-politics/3": {
+      "text": "Intrigue and politics can be influenced through the"
+    },
+    "E/v3-politics/4": {
+      "text": "On worlds that a player takes there are in part already"
+    },
+    "E/v3-politics/5": {
+      "text": "Between players this does not work as such, but a player can"
+    },
+    "E/v3-politics/6": {
+      "text": "Asteroid belts in some systems, mined by salvage ship or liv"
+    },
+    "E/v3-politics/7": {
+      "text": "The owner's words for the whole: „a turn-based 4X building"
+    },
+    "E/v3-politics/8": {
+      "text": "Politics works in systems as in Dwarf Fortress and is not"
+    },
+    "E/v3-politics/9": {
+      "text": "The model for politics is Crusader Kings; the model for miss"
+    },
+    "E/v3-politics/10": {
+      "text": "The form of rule is set per world. In addition there is gene"
+    },
+    "E/v3-politics/11": {
+      "text": "When the player changes things in the whole realm or passes"
+    },
+    "E/v3-politics/12": {
+      "text": "The commander really dies, and the player goes on with the h"
+    },
+    "E/v3-politics/13": {
+      "text": "An advisor who defects takes real knowledge with him: only"
+    },
+    "E/v3-politics/14": {
+      "text": "Advisors, heirs and governors are game characters only. Play"
+    },
+    "E/v3-politics/15": {
+      "text": "Marriages and dynasties: as much as needed, not „lean“ for i"
+    },
+    "E/v3-politics/16": {
+      "text": "The player may start intrigues against other players (bribe"
+    },
+    "E/v3-politics/17": {
+      "text": "Time: one to three political decisions a day. Essential ones"
+    },
+    "E/v3-politics/18": {
+      "text": "When the player is not online, things can develop a dynamic"
+    },
+    "E/v3-politics/19": {
+      "text": "Missions and events on planets must"
+    },
+    "E/v3-principles/1": {
+      "text": "The rule shall be „show, don't tell“:"
+    },
+    "E/v3-principles/2": {
+      "text": "Line 5: a click on a system must offer by"
+    },
+    "E/v3-principles/3": {
+      "text": "Line 10: missions and events on planets and"
+    },
+    "E/v3-principles/4": {
+      "text": "Line 13: the assembly of a ship sets its"
+    },
+    "E/v3-principles/5": {
+      "text": "Line 14: one must be able to switch between",
+      "status": "verworfen",
+      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
+    },
+    "E/v3-principles/6": {
+      "text": "Line 16: everything shall follow one design"
+    },
+    "E/v3-principles/7": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario tor-auftrag: Sprungtor: nutzen, warten oder in Auftrag geben"
+      ],
+      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung",
+      "text": "Line 18: new jump gates are built by the"
+    },
+    "E/v3-principles/8": {
+      "text": "Line 19: one should be able to zoom"
+    },
+    "E/v3-principles/9": {
+      "text": "Line 20: the proportions must fit; fighters"
+    },
+    "E/v3-principles/10": {
+      "text": "Line 21: the border of the known must match"
+    },
+    "E/v3-principles/11": {
+      "text": "Line 22: slow in the system, fast between"
+    },
+    "E/v3-principles/12": {
+      "text": "Line 23: systems interlock; a customs policy"
+    },
+    "E/v3-principles/13": {
+      "tests": [
+        "e2e:gates.spec.ts: Hilfe bei der Wartung bringt eine Seite der Brücke um 10 zurück",
+        "e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer"
+      ],
+      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung",
+      "text": "Line 24: gates need maintenance by the"
+    },
+    "E/v3-progressive-disclosure/1": {
+      "text": "the systems open slowly, the"
+    },
+    "E/v3-study-status/1": {
+      "status": "prozess",
+      "grund": "Übergabe der Studie, keine Spielanforderung",
+      "text": "The work is brought to an end and the state"
+    },
+    "E/v3-systemic-interplay/1": {
+      "text": "politics works in systems as in"
+    },
+    "E/v3-mode-switch/2": {
+      "status": "prozess",
+      "grund": "Die Entscheidung, Klassisch/Modern für Nova Polis zu verwerfen",
+      "text": "Dropped for Nova Polis: the standalone"
+    }
+  }
+}

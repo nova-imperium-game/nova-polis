@@ -4,10 +4,11 @@ title: Load and high availability
 description: How a round survives the loss of a node and carries 2,000 players - the command log instead of a world write per command, snapshots every N events, the world leader with lease and failover, the load run over the API and its measured values (issue A4).
 tags: [architecture, ha, scale, load, snapshot, leader, failover]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-15T11:35:02Z" }
+generated: { by: "agent:claude", at: "2026-12-15T19:01:25Z" }
 sources:
   - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
   - { id: nova-polis-146, resource: "https://github.com/nova-imperium-game/nova-polis/issues/146" }
+  - { id: nova-polis-119, resource: "https://github.com/nova-imperium-game/nova-polis/issues/119" }
 ---
 
 # Decisions of the owner
@@ -69,6 +70,13 @@ sources:
   a node missed. The first version rebuilt from the snapshot on every miss:
   that gave p95 431 ms in one CI run and 8 ms in another, so the catch-up
   is part of the design, not an option.
+* The cache holds each world behind an `Arc`: the lock is held only to
+  take a handle, never to copy a world (a copy of 2,000 home worlds costs
+  milliseconds and serialised every request of a node). The game page
+  computes the world of its moment once (`Round::pinned`) and every view and
+  notice shares it (`Round::world_now` returns `Arc<World>`); before, each
+  of the six notice sources copied and advanced the world again. Measured
+  with 2 cores (2026-12-14, B4 #119): read p95 23 s before, 1.0 s after.
 
 # The load run **[V]**
 
