@@ -1,14 +1,15 @@
 //! The trading house of ideas section 91 (#144): a realm founds one and
 //! picks one of three bents (rule K5); it may change the bent only after
 //! `trade.firm_lock_ms`. Frachtführer: each freighter of a route carries
-//! `trade.firm_carrier_permille` of its load. Kreditgeber and Kunsthandwerk
-//! wait for the letters of credit (#154) and a decision of the owner.
+//! `trade.firm_carrier_permille` of its load. Kunsthandwerk: made goods sell
+//! on own routes for `trade.firm_craft_permille` (owner, 2026-12-16).
+//! Kreditgeber waits for the letters of credit (#154).
 
 use polis_config::{GameMs, Param};
 
 use super::Terms;
 use super::hanse::{HanseEvent, charge};
-use crate::universe::PER_MILLE;
+use crate::universe::{Good, PER_MILLE};
 use crate::world::{PlayerId, Refusal, World};
 
 /// The bent of a trading house, one of three.
@@ -42,7 +43,7 @@ impl Bent {
         match self {
             Bent::Carrier => "Jeder Frachtläufer deiner Routen trägt mehr.",
             Bent::Lender => "Dein Reich gibt Kreditbriefe statt der Hanse (folgt mit den Kreditbriefen).",
-            Bent::Craft => "Kunsthandwerk als Ware (Wirkung folgt).",
+            Bent::Craft => "Hergestellte Waren bringen auf deinen Routen mehr.",
         }
     }
 
@@ -122,4 +123,16 @@ pub fn freighters_for(world: &World, terms: &Terms<'_>, player: PlayerId, amount
     }
     let capacity = capacity.max(1);
     (amount.max(0) + capacity - 1) / capacity
+}
+
+/// The factor (‰) on what a route of `player` earns with `good`: a house of
+/// Kunsthandwerk sells made goods dearer; else 1000.
+#[must_use]
+pub fn sale_factor(world: &World, terms: &Terms<'_>, player: PlayerId, good: Good) -> i64 {
+    let crafted = firm(world, player).is_some_and(|found| found.bent == Bent::Craft);
+    if crafted && !good.inputs().is_empty() {
+        terms.value(Param::TradeFirmCraftPermille)
+    } else {
+        PER_MILLE
+    }
 }

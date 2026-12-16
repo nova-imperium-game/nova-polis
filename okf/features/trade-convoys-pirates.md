@@ -4,7 +4,7 @@ title: Trade, convoys, pirates and supply
 description: The Börse of the Hanse and the offers of players, fixed routes run by convoys, one-off flights, pirate areas with escort, detour and convoy insurance, tolls and the price memory of markets, the automatic supply by a minimum stock and the consumers of fuel cells (issue #116, build plan B1).
 tags: [game, trade, convoys, pirates, supply, boerse]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T05:45:00Z" }
+generated: { by: "agent:claude", at: "2026-12-16T10:30:00Z" }
 sources:
   - { id: nova-polis-116, resource: "https://github.com/nova-imperium-game/nova-polis/issues/116" }
   - { id: nova-polis-144, resource: "https://github.com/nova-imperium-game/nova-polis/issues/144" }
@@ -146,7 +146,8 @@ of `handel`). Rules of complexity K1–K8 of
   Frachtführer: a freighter of an own route carries
   `trade.firm_carrier_permille` of its load (flights and the Börse keep the
   normal load). Kreditgeber gets its effect with the letters of credit
-  (#154); Kunsthandwerk has no effect yet (decision of the owner open).
+  (#154). Kunsthandwerk: made goods earn `trade.firm_craft_permille` on
+  own routes (owner's choice 2026-12-16 [E]).
 
 # Windows and notices **[V]**
 
@@ -204,8 +205,8 @@ of `handel`). Rules of complexity K1–K8 of
 # Open **[U]**
 
 * Not built yet: letters of credit and futures on Richtquarz (part 3,
-  #154), the right of salvage, customs and papers of §36; the effects of
-  the bents Kreditgeber and Kunsthandwerk.
+  #154), the right of salvage, customs and papers of §36; the effect of
+  the bent Kreditgeber.
 * A republic world trades better (lower toll, cheaper post): waits for
   the republic of §91.
 * Clearing a nest with fighters (needs the fleets of B2), the cut of the
