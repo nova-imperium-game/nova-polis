@@ -4,7 +4,7 @@ title: How the work on Nova Polis is organised
 description: Work loop, which model does what, mutation run, conflict hotspots, weekly audits, dependency updates, admin port, cost of permanent mechanics - the owner's rules of 2026-12-16.
 tags: [ops, rules, ci, process]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T22:20:00Z" }
+generated: { by: "agent:claude", at: "2026-12-16T22:25:00Z" }
 sources:
   - { id: nova-polis-172, resource: "https://github.com/nova-imperium-game/nova-polis/issues/172" }
   - { id: nova-polis-173, resource: "https://github.com/nova-imperium-game/nova-polis/issues/173" }
@@ -54,6 +54,11 @@ The general rules (language, markers, checks before a commit) stay in
   quality standards of the game. This makes security and code quality checks
   happen on every pull request, not only in the weekly audits, so that the
   game can iterate faster (owner, 2026-12-16, #172).
+* **[E]** In addition one more Opus call looks at everything merged since the
+  last such check together. It looks only at the interplay of the changes,
+  not at single lines of code (owner, 2026-12-16, #172). **[V]** It runs
+  daily after the nightly run, as a security review and a code quality
+  review; the weekly Fable runs over the whole repository stay (#172).
 * **[E]** About 1,500 changed lines is a soft mark: above it the check only
   warns, so that a review stays manageable (owner, 2026-12-16, #173).
 * **[E]** Changes of the documentation come in their own pull requests that
