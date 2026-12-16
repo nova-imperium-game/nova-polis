@@ -140,6 +140,37 @@ mission journals of all players doubled the cost of a world copy (1.6 to
 * The headroom above 100 actions/s and the size of the world beyond the
   first slice (more systems make the world and the replay bigger) are to be
   measured again by every system thread.
+* The p95 of the load run depends on the processor of the runner: on
+  2026-12-15 with tmpfs the same code took 80 to 111 ms on one EPYC 7763,
+  540 to 1,437 ms on another and 43 ms on an EPYC 9V45. The cost check
+  `server/tests/costs.rs` counts the copies of the whole world per request
+  instead (20 players, warm): game page 7 before #132, 9 after it, 7 with
+  #148, 8 with #127 (the trade window read the world once more, like every
+  window), 2 with #119 (`Round::pinned`: one copy out of memory, one world of
+  now shared by all windows); an action 2. The count is the same on every runner, so a rise is
+  red at once (`ratchets/world-copies.txt`,
+  [Code checks](/ops/code-checks.md)).
+* The cost check **[V]** (`scripts/cost.ts`, budget in
+  `tests/cost-budget.json`, red list id `cost:mix`, in the job „Load run and
+  failover“): a second web node runs under callgrind and counts the
+  instructions of 10 game pages and 10 actions of the load run's round
+  (2,000 players), after two warm requests of each. Two runs of the same
+  binary differed by 0.02 %. The KPI is the mix of the load run:
+  20 reads/s × instructions per game page + 100 actions/s × instructions
+  per action. Derivation of the budget (2026-12-15):
+
+  | Code | per game page | per action | mix per s | tick p95 on EPYC 7763 |
+  |---|---|---|---|---|
+  | #127 (754cbef) | 358 M | 16.4 M | 8,806 M | 101 ms (queue run, limit 100) |
+  | main 2b8df78 | 335 M | 15.5 M | 8,247 M | — |
+  | main after #148 | 299 M | 15.6 M | 7,535 M | — |
+  | with #153 (map) | 179 M | 16.9 M | 5,269 M | — |
+
+  #127 sat at the limit of the tick on the slowest runner measured, so the
+  mix at the limit is 8,806 M × 100 / 101 = 8,719 M/s; less 5 % for the
+  spread of runners of that class the budget is **8,283 M/s**. It assumes
+  the p95 scales with the mix near the limit and leaves out the leader and
+  Postgres. #127 is red against it, main after #148 green.
 * The load run in the CI measures no disk: how long a commit under the
   lock of the round may take on the disk of production is to be measured
   with the first image.
