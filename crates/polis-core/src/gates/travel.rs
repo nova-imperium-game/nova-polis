@@ -4,8 +4,9 @@
 
 use polis_config::{GameMs, Param, Settings};
 
-use super::{Gate, drift, milli, share_of};
+use super::{Gate, GateId, Gates, drift, milli, share_of};
 use crate::universe::{PER_MILLE, SystemRef, Universe};
+use crate::world::PlayerId;
 
 /// The legs of a passage through a gate, in ms of game time.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -71,4 +72,104 @@ pub fn passage(
         jump,
         cooldown: value(Param::GatesCooldownMs),
     })
+}
+
+/// A way between two galaxies.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Way {
+    /// A bridge that carries `player`; `hacked` when the lock was broken.
+    Bridge {
+        /// The bridge.
+        gate: GateId,
+        /// Whether `player` passes by a hacked lock.
+        hacked: bool,
+    },
+    /// A stream of dark matter between the galaxies.
+    Stream {
+        /// The smaller galaxy.
+        first: u32,
+        /// The other.
+        second: u32,
+    },
+}
+
+/// The ways between the galaxies `first` and `second` that `player` may use:
+/// open bridges (a locked one only for its guild or after a hack) and streams
+/// that still carry; a collapsed bridge or a dry stream is no way.
+#[must_use]
+pub fn ways(gates: &Gates, first: u32, second: u32, player: PlayerId) -> Vec<Way> {
+    let pair = (first.min(second), first.max(second));
+    let mut found: Vec<Way> = gates
+        .gates
+        .iter()
+        .filter(|(_, gate)| gate.span.needs_quartz() && gate.is_open() && gate.galaxies() == pair)
+        .filter_map(|(id, gate)| {
+            let member = gates
+                .guilds
+                .get(&gate.keeper)
+                .is_some_and(|kept| kept.members.contains(&player));
+            let hacked = gate.locked && gate.hackers.contains(&player);
+            (!gate.locked || member || hacked).then_some(Way::Bridge {
+                gate: *id,
+                hacked: hacked && !member,
+            })
+        })
+        .collect();
+    found.extend(
+        gates
+            .streams
+            .iter()
+            .filter(|stream| {
+                stream.carries() && (stream.first.min(stream.second), stream.first.max(stream.second)) == pair
+            })
+            .map(|_| Way::Stream {
+                first: pair.0,
+                second: pair.1,
+            }),
+    );
+    found
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::gates::tests::{LEA, TOM, fixture};
+
+    #[test]
+    fn a_dry_stream_and_a_collapsed_or_locked_bridge_are_no_way() {
+        let (mut world, _) = fixture();
+        let bridge = world
+            .gates
+            .gates
+            .iter()
+            .find(|(_, gate)| gate.span.needs_quartz())
+            .map(|(id, gate)| (*id, gate.galaxies()))
+            .unwrap();
+        let (id, (first, second)) = bridge;
+        assert!(ways(&world.gates, first, second, LEA).contains(&Way::Bridge {
+            gate: id,
+            hacked: false
+        }));
+        world.gates.gates.get_mut(&id).unwrap().locked = true;
+        assert!(!ways(&world.gates, first, second, LEA).contains(&Way::Bridge {
+            gate: id,
+            hacked: false
+        }));
+        world.gates.gates.get_mut(&id).unwrap().hackers.insert(TOM);
+        assert!(ways(&world.gates, second, first, TOM).contains(&Way::Bridge { gate: id, hacked: true }));
+        world.gates.gates.get_mut(&id).unwrap().stage = crate::gates::Stage::Wreck;
+        assert!(
+            ways(&world.gates, first, second, TOM)
+                .iter()
+                .all(|way| !matches!(way, Way::Bridge { .. }))
+        );
+        world.gates.streams.push(crate::gates::Stream {
+            first: 1,
+            second: 3,
+            matter: 1,
+        });
+        assert_eq!(ways(&world.gates, 3, 1, LEA), vec![Way::Stream { first: 1, second: 3 }]);
+        world.gates.streams[0].matter = 0;
+        assert_eq!(ways(&world.gates, 1, 3, LEA), Vec::new());
+    }
 }

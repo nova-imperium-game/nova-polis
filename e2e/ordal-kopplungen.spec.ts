@@ -58,6 +58,7 @@ function route(window: Locator, pair: string): Locator {
 
 /** The first number of the text that `pattern` captures („4.000“ → 4000). */
 async function captured(window: Locator, pattern: RegExp): Promise<number> {
+  await expect(window).toContainText(pattern);
   const found = pattern.exec((await window.textContent()) ?? '');
   expect(found, `${pattern}`).toBeTruthy();
   return Number(found![1]!.replaceAll('.', ''));
@@ -338,7 +339,7 @@ test('Z69: Andere helfen mit Adamant um höchstens 10 je Woche; ohne Quarz verdo
   });
   await help.click();
   await expect(window).toContainText(
-    'Seite 1:27 (Richtung 2:11): verschlissen (60 von 100)',
+    'Seite 1:27 (Richtung 2:11): gewartet (60 von 100)',
   );
   await expect(help).toBeDisabled();
   await expect(

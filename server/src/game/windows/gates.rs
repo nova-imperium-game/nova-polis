@@ -3,6 +3,8 @@
 //! from the window (`auswahl` with `tor:<id>:<from>`). The texts are German
 //! and name what the player needs for the decision; the frontend draws them.
 
+use std::fmt::Write;
+
 use laravel::time::{RoundMode, SignedDuration, Span as TimeSpan, SpanRelativeTo, SpanRound, Unit};
 use polis_core::chart::{ChartObject, Kind};
 use polis_core::gates::chronicle::What;
@@ -344,6 +346,26 @@ impl Look<'_> {
         }
     }
 
+    /// Freight, wear and what a worn side does to the jumps.
+    fn side_note(&self, gate: &Gate, condition: i64, week: i64) -> String {
+        let mut note = format!(
+            "Fracht {} t je Woche, {} je Woche",
+            grouped(week),
+            signed(-self.weekly_wear(gate, week))
+        );
+        if condition < milli(self.value(Param::GatesSlowBelow)) {
+            note.push_str(" · Sprünge werden langsamer");
+        }
+        if condition < milli(self.value(Param::GatesRiskyBelow)) {
+            let _ = write!(
+                note,
+                " · Sprünge können Schiffe kosten ({})",
+                percent(self.value(Param::GatesLossChance))
+            );
+        }
+        note
+    }
+
     fn bridge_lines(&self, id: GateId, gate: &Gate) -> Vec<Line> {
         let ends: Vec<SystemRef> = gate.sides.iter().map(|side| side.from).collect();
         let name = ends.iter().map(ToString::to_string).collect::<Vec<_>>().join("–");
@@ -399,22 +421,47 @@ impl Look<'_> {
                     can_help,
                 ));
             }
+            let note = self.side_note(gate, side.condition, week);
             lines.push(Line {
                 text: format!(
                     "Seite {} (Richtung {toward}): {}",
                     side.from,
                     self.state(gate, side.condition)
                 ),
-                note: Some(format!(
-                    "Fracht {} t je Woche, {} je Woche",
-                    grouped(week),
-                    signed(-self.weekly_wear(gate, week))
-                )),
+                note: Some(note),
                 warn: side.condition < milli(self.value(Param::GatesSlowBelow)),
                 buttons,
             });
         }
+        let wear: i64 = gate
+            .sides
+            .iter()
+            .map(|side| self.weekly_wear(gate, side.week_freight()))
+            .sum();
+        let per_quartz = self.value(Param::GatesQuartzPoints).max(1);
+        lines.push(line(format!(
+            "{kind} {name}: Wartung braucht {} Richtquarz je Woche",
+            (wear + per_quartz - 1) / per_quartz
+        )));
         lines.extend(self.lock_line(id, gate));
+        if gate.hackers.contains(&self.seat) {
+            lines.push(Line {
+                text: format!("Gehackt: Sprünge dauern {} so lang.", {
+                    let times = self.value(Param::GatesHackSlowdown) / PER_MILLE;
+                    usize::try_from(times)
+                        .ok()
+                        .and_then(|count| count.checked_sub(1))
+                        .and_then(|index| {
+                            ["einfach", "doppelt", "dreifach"]
+                                .get(index)
+                                .map(|word| (*word).to_owned())
+                        })
+                        .unwrap_or_else(|| format!("{times}-mal"))
+                }),
+                warn: true,
+                ..Line::default()
+            });
+        }
         if gate.span == Span::Bridge {
             lines.extend(self.exit_lines(id, &ends));
         }
@@ -465,7 +512,8 @@ impl Look<'_> {
                 grouped(limit)
             ),
             format!(
-                "Ein Fünftel des mittleren Abstands der Galaxien; halbe Kosten, {}-facher Verschleiß.",
+                "Ein Fünftel des mittleren Abstands der Galaxien ({}); halbe Kosten, {}-facher Verschleiß.",
+                grouped(polis_core::gates::mean_neighbour_distance(&self.world.universe)),
                 self.value(Param::GatesExitWear) / PER_MILLE
             ),
         )];
@@ -544,6 +592,28 @@ impl Look<'_> {
         section("BRÜCKEN ZWISCHEN DEN GALAXIEN", lines)
     }
 
+    /// The flight order between two galaxies: the ways the seat may use.
+    fn route_text(&self, first: u32, second: u32) -> String {
+        let ways = travel::ways(&self.world.gates, first, second, self.seat);
+        let named: Vec<String> = ways
+            .iter()
+            .filter_map(|step| match step {
+                travel::Way::Bridge { gate, .. } => {
+                    let found = self.world.gates.gates.get(gate)?;
+                    let ends: Vec<String> = found.sides.iter().map(|side| side.from.to_string()).collect();
+                    Some(format!("Brücke {}", ends.join("–")))
+                }
+                travel::Way::Stream { first, second } => Some(format!("Dunkle-Materie-Strom Galaxie {first}–{second}")),
+            })
+            .collect();
+        let text = if named.is_empty() {
+            "Marschflug".to_owned()
+        } else {
+            named.join(", ")
+        };
+        format!("Flugauftrag Galaxie {first} → {second}: {text}")
+    }
+
     fn streams_section(&self) -> Section {
         let pilot_fee = percent(self.value(Param::GatesPilotFee));
         let mut lines = Vec::new();
@@ -578,6 +648,12 @@ impl Look<'_> {
                 )],
             });
         }
+        let galaxies: Vec<u32> = self.world.universe.galaxies.keys().copied().collect();
+        for (at, first) in galaxies.iter().enumerate() {
+            for second in &galaxies[at + 1..] {
+                lines.push(line(self.route_text(*first, *second)));
+            }
+        }
         if let Some(near) = drift::known(&self.world.universe, &self.round.settings, self.moment) {
             let when = if near.is_on(self.moment) {
                 format!(
@@ -593,9 +669,9 @@ impl Look<'_> {
                     near.first, near.second
                 ),
                 format!(
-                    "Dann braucht eine Brücke zwischen ihnen {} weniger Richtquarz, und der Preis sinkt um {}.",
-                    percent(self.value(Param::GatesConjunctionSaving)),
-                    percent(self.value(Param::GatesConjunctionPriceCut))
+                    "Dann verschleißt eine Brücke zwischen ihnen {saving} weniger und braucht {saving} weniger Richtquarz, und der Preis sinkt um {cut}.",
+                    saving = percent(self.value(Param::GatesConjunctionSaving)),
+                    cut = percent(self.value(Param::GatesConjunctionPriceCut))
                 ),
             ));
         }
@@ -786,6 +862,11 @@ impl Look<'_> {
                 warn: true,
                 buttons: Vec::new(),
             });
+            world_lines.push(Line {
+                text: "Kein Richtquarz fließt; die Brücken verlieren ihre Ausrichtung.".to_owned(),
+                warn: true,
+                ..Line::default()
+            });
         }
         if !mine {
             let siege = state.siege;
@@ -825,8 +906,16 @@ impl Look<'_> {
                 percent(self.value(Param::OrdalHoardDecay))
             )),
             line(format!(
-                "Die Raumfahrergilde hält {} Adamant je Einheit für gerecht.",
-                grouped(spot)
+                "Die Raumfahrergilde hält {} Adamant je Einheit für gerecht{}.",
+                grouped(spot),
+                if drift::current(&self.world.universe, &self.round.settings, self.moment).is_some() {
+                    format!(
+                        " (Driftkonjunktion −{})",
+                        percent(self.value(Param::GatesConjunctionPriceCut))
+                    )
+                } else {
+                    String::new()
+                }
             )),
             line(format!("Dein Lager: {stock} Richtquarz")),
         ];
@@ -879,6 +968,13 @@ impl Look<'_> {
             (None, Some(counter)) => format!("Gegenangebot der Gilde: {} Adamant je Einheit.", grouped(counter)),
             (None, None) => "Noch kein Vertrag mit der Raumfahrergilde.".to_owned(),
         };
+        let delivery = state.delivered.map(|(amount, paid)| {
+            line(format!(
+                "Letzte Lieferung an die Gilde: {} Richtquarz für {} Adamant",
+                Self::units(amount),
+                grouped(paid)
+            ))
+        });
         let offers = [
             Param::OrdalOfferLow,
             Param::OrdalOfferFair,
@@ -934,6 +1030,7 @@ impl Look<'_> {
                 buttons: prices,
             },
         ];
+        lines.extend(delivery);
         if let Some(counter) = state.counter {
             lines.push(Line {
                 text: format!("Gegenangebot annehmen: {} Adamant je Einheit", grouped(counter)),

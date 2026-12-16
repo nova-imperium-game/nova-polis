@@ -180,6 +180,10 @@ pub struct Ordal {
     pub stock: BTreeMap<PlayerId, i64>,
     /// Richtquarz of the Schürferbund (milli-units).
     pub bund: i64,
+    /// The last delivery to the main guild under contract: milli-units of
+    /// Richtquarz and the Adamant paid for them.
+    #[serde(default)]
+    pub delivered: Option<(i64, i64)>,
     /// A siege under way.
     pub siege: Option<Siege>,
     /// Uprisings so far.
@@ -405,7 +409,11 @@ pub fn restock(world: &mut World, settings: &Settings, moment: GameMs, buyer: Gu
         let held = world.ordal.stock.get(&seller).copied().unwrap_or(0);
         let bought = purchase(world, buyer, wanted.min(held), price);
         *world.ordal.stock.entry(seller).or_default() -= bought;
-        purse::credit(world, seller, Good::Adamant, bought.saturating_mul(price) / PER_MILLE);
+        let paid = bought.saturating_mul(price) / PER_MILLE;
+        purse::credit(world, seller, Good::Adamant, paid);
+        if bought > 0 {
+            world.ordal.delivered = Some((bought, paid));
+        }
         return;
     }
     if world.ordal.holder == Holder::Bund {
@@ -767,6 +775,15 @@ fn calm(
     }
     let full = milli(settings.value(Param::GatesFull, moment));
     ordal.unrest = (ordal.unrest + milli(change)).clamp(0, full);
+    if means == Means::Guild && ordal.rising.take().is_some() {
+        world.gates.tell(
+            settings,
+            Entry {
+                happened: moment,
+                what: What::Calmed,
+            },
+        );
+    }
     Ok(vec![Happening::Calmed {
         player,
         means,
