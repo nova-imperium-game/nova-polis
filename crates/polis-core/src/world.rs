@@ -664,6 +664,7 @@ impl World {
             }
         }
         self.pass_time(settings, until);
+        crate::outside::arrive(self, settings, until);
     }
 
     /// Lets time pass up to `until`: production tick by tick, and in between
