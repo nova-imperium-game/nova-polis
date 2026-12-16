@@ -146,6 +146,18 @@ mod tests {
         assert!(has(|event| matches!(event, GroundEvent::Landed { .. })));
         assert!(has(|event| matches!(event, GroundEvent::Marched { .. })));
         assert!(has(|event| matches!(event, GroundEvent::BattleFought { .. })));
+        // The first landing waits for a full garrison.
+        let first_landing = kinds
+            .iter()
+            .position(|kind| matches!(kind, EventKind::Ground(GroundEvent::Landed { .. })))
+            .unwrap();
+        let raised = kinds[..first_landing]
+            .iter()
+            .filter(|kind| matches!(kind, EventKind::Ground(GroundEvent::RegimentRaised { .. })))
+            .count();
+        let full = settings.value(Param::GroundArmyRegimentsMax, GameMs(0));
+        assert!(full > 1);
+        assert_eq!(i64::try_from(raised).unwrap(), full);
     }
 
     #[test]
