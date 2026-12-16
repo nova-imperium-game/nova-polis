@@ -56,7 +56,7 @@ pub async fn close(auth: Auth<User>) -> laravel::Result<Redirect> {
 /// 403 for anyone but an admin; fails when the store does.
 pub async fn next(auth: Auth<User>) -> laravel::Result<Redirect> {
     let (user, round) = admin(&auth).await?;
-    if let Err(refusal) = rounds::next(&user, round).await? {
+    if let Err(refusal) = Box::pin(rounds::next(&user, round)).await? {
         inertia::flash("refused", refusal)?;
     }
     Ok(Redirect::to("/admin/runden"))

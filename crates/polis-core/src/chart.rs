@@ -83,6 +83,7 @@ pub const MARKS: &[MarkFn] = &[
     crate::gates::marks::ordal_mark,
     crate::gates::marks::stream_marks,
     crate::intel::border::marks,
+    crate::ground::marks::fronts,
 ];
 
 /// The orbit of the world at `position` around its star (map units).

@@ -38,6 +38,8 @@ pub enum System {
     Research,
     /// Scouting, espionage, star charts and traces (intel.md).
     Intel,
+    /// Armies, the hex field and the battles on the ground (ground-war.md).
+    GroundWar,
 }
 
 impl System {
@@ -59,6 +61,7 @@ impl System {
         System::Gates,
         System::Research,
         System::Intel,
+        System::GroundWar,
     ];
 
     /// Whether the rules of the system exist yet.
@@ -81,6 +84,7 @@ impl System {
                 | System::Gates
                 | System::Research
                 | System::Intel
+                | System::GroundWar
         )
     }
 }
@@ -109,7 +113,8 @@ mod tests {
                 System::Ordal,
                 System::Gates,
                 System::Research,
-                System::Intel
+                System::Intel,
+                System::GroundWar
             ]
         );
     }

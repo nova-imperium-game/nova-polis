@@ -333,7 +333,9 @@ pub async fn lock(transaction: &mut Transaction<'_>, id: i64) -> laravel::Result
         .await?
         .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
     let mut round = decode(&record)?;
-    round.world = world_of(transaction, &round).await?;
+    // Boxed: catching up the world is the largest future of a request, and
+    // every transaction that locks a round would carry it (large_futures).
+    round.world = Box::pin(world_of(transaction, &round)).await?;
     Ok(round)
 }
 
@@ -509,6 +511,12 @@ pub async fn snapshot(transaction: &mut Transaction<'_>, round: &Round) -> larav
 ///
 /// Fails when the store does.
 pub async fn play(round_id: i64, command: Command) -> laravel::Result<Result<Vec<Event>, Refusal>> {
+    // The round with its world lives across the awaits below; boxed, every
+    // caller holds a pointer instead of the whole world (clippy large_futures).
+    Box::pin(play_boxed(round_id, command)).await
+}
+
+async fn play_boxed(round_id: i64, command: Command) -> laravel::Result<Result<Vec<Event>, Refusal>> {
     let outcome = db::transaction(async |transaction| {
         let mut round = lock(transaction, round_id).await?;
         let moment = round.game_time();
@@ -622,6 +630,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Ground(ground) => ("Bodenkrieg", windows::ground::describe(round, ground)),
         EventKind::Politics { player, deed } => windows::politics::describe(round, *player, deed),
         EventKind::Trade(happened) => ("Handel", trade_sentence(round, happened)),
         EventKind::Mission(happened) => ("Mission", windows::missions::describe(round, happened)),
@@ -716,6 +725,9 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::WorkshopPlaced { player, .. }
         | EventKind::WorkshopCleared { player, .. }
         | EventKind::Politics { player, .. } => round.name_of(*player),
+        EventKind::Ground(ground) => {
+            windows::ground::actor(ground).map_or_else(String::new, |player| round.name_of(player))
+        }
         EventKind::Trade(happened) => round.name_of(happened.player()),
         EventKind::Mission(happened) => round.name_of(windows::missions::actor(happened)),
         EventKind::Guild(happened) => round.name_of(windows::guilds::actor(happened)),

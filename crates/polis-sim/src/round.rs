@@ -225,7 +225,8 @@ mod tests {
                 System::Ordal,
                 System::Gates,
                 System::Research,
-                System::Intel
+                System::Intel,
+                System::GroundWar
             ]
         );
         let guild_events = log
