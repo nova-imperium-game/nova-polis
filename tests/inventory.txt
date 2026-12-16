@@ -22,6 +22,7 @@ e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware
 e2e:hanse.spec.ts: Ein Fest hebt die Stimmung einer Welt, in einer Republik mehr
 e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen
 e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen
+e2e:hanse.spec.ts: Ein Kreditgeber-Haus leiht statt der Hanse
 e2e:hanse.spec.ts: Ein Monopol in mehreren Märkten macht die berührten Welten unruhig
 e2e:hanse.spec.ts: Ein System mit zwei fremden Welten ist ein Markt mit einer Zeile
 e2e:hanse.spec.ts: Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt
@@ -50,6 +51,8 @@ e2e:landkrieg.spec.ts: Landung: eine Armee landet auf einer fremden Welt, das Sc
 e2e:landkrieg.spec.ts: Truppen-Baukasten: ein Regiment entwerfen und auf einer Welt ausheben
 e2e:landkrieg.spec.ts: Vor der Schlacht: Kräfte, Gelände, Taktik des Gegners und vier Taktiken mit ihrem Ausgang
 e2e:landkrieg.spec.ts: Wer die Festung nimmt, hat die Welt
+e2e:monumente.spec.ts: Ein Nachbar wird Freund und bekommt die freigegebene Energie
+e2e:monumente.spec.ts: Ein Reich kauft einen Anteil am fremden Schwarm auf der Karte
 e2e:realtime.spec.ts: Ein Beitritt erscheint beim anderen Spieler ohne Neuladen
 e2e:realtime.spec.ts: Eine Zahl, die der Admin ändert, erreicht den Spieler ohne Neuladen
 e2e:round.spec.ts: Die laufende Runde hat keinen Rewind

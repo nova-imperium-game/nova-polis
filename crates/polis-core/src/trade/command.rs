@@ -158,6 +158,10 @@ pub enum TradeCommand {
         world: Place,
         /// How much.
         amount: i64,
+        /// A realm with a trading house of the bent Kreditgeber that lends
+        /// instead of the Hanse (§91).
+        #[serde(default)]
+        lender: Option<PlayerId>,
     },
     /// Pays back a letter of credit: the overdue part first.
     Repay {
@@ -669,8 +673,9 @@ fn credit(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Resul
             player,
             world: place,
             amount,
+            lender,
         } => {
-            let interest = money::borrow(world, terms, *player, *place, *amount)?;
+            let interest = money::borrow(world, terms, (*player, *lender), *place, *amount)?;
             TradeEvent::Borrowed {
                 player: *player,
                 amount: *amount,
@@ -678,7 +683,7 @@ fn credit(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Resul
             }
         }
         TradeCommand::Repay { player, amount } => {
-            let paid = money::repay(world, *player, *amount)?;
+            let paid = money::repay(world, terms, *player, *amount)?;
             TradeEvent::Repaid {
                 player: *player,
                 amount: paid,

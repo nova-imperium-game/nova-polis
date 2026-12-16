@@ -4,7 +4,7 @@ title: Trade, convoys, pirates and supply
 description: The Börse of the Hanse and the offers of players, fixed routes run by convoys, one-off flights, pirate areas with escort, detour and convoy insurance, tolls and the price memory of markets, the automatic supply by a minimum stock, the consumers of fuel cells, letters of credit and futures on Richtquarz (issues #116 and #154, build plan B1).
 tags: [game, trade, convoys, pirates, supply, boerse]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T15:00:00Z" }
+generated: { by: "agent:claude", at: "2026-12-16T22:00:00Z" }
 sources:
   - { id: nova-polis-116, resource: "https://github.com/nova-imperium-game/nova-polis/issues/116" }
   - { id: nova-polis-144, resource: "https://github.com/nova-imperium-game/nova-polis/issues/144" }
@@ -192,8 +192,10 @@ of `handel`). Rules of complexity K1–K8 of
   `handelshaus`); a change waits `trade.firm_lock_ms` and costs nothing.
   Frachtführer: a freighter of an own route carries
   `trade.firm_carrier_permille` of its load (flights and the Börse keep the
-  normal load). Kreditgeber gets its effect with the letters of credit
-  (#154). Kunsthandwerk: made goods earn `trade.firm_craft_permille` on
+  normal load). Kreditgeber: the realm lends letters of credit instead of
+  the Hanse, from its capital, at the same interest and terms; the
+  instalments and payments go to its capital; the embargo of a missed
+  instalment stays the Hanse's (window `hanse`, „Bei … leihen“). Kunsthandwerk: made goods earn `trade.firm_craft_permille` on
   own routes (owner's choice 2026-12-16 [E]).
 
 # Windows and notices **[V]**
@@ -257,8 +259,9 @@ of `handel`). Rules of complexity K1–K8 of
 # Open **[U]**
 
 * Not built yet: the right of salvage (the battles of B2 are in, the
-  salvage ships are missing), customs and papers of §36; the effect of
-  the bent Kreditgeber on letters of credit.
+  salvage ships are missing), customs and papers of §36.
+* Whether a realm as Kreditgeber may set its own interest, and whether a
+  missed instalment to a realm should start the embargo of the Hanse.
 * The seizure of the next convoy after a missed instalment and the pause
   of a letter in the vacation mode: the game knows no online state yet,
   and gap L3 forbids taking an asset while a player is offline.
