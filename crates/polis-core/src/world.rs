@@ -11,6 +11,7 @@ use polis_config::{GameMs, Param, Settings};
 use crate::economy::{Building, HomeWorld, ticks_between};
 use crate::fleets::design::Rules;
 use crate::fleets::{FleetCommand, FleetEvent, FleetRefusal, Navy, Stage};
+use crate::ground::{Ground, GroundEvent, GroundOrder};
 use crate::intel::{Intel, IntelCommand, IntelEvent, IntelRefusal};
 use crate::system::System;
 use crate::trade::{self, Terms, Trade, TradeCommand, TradeEvent};
@@ -86,6 +87,8 @@ pub enum Command {
         /// What it made.
         good: Good,
     },
+    /// An order of the ground war.
+    Ground(GroundOrder),
     /// An order of politics (okf/features/politics.md).
     Politics {
         /// Who orders.
@@ -125,6 +128,7 @@ impl Command {
         match self {
             Command::Houses(command) => Some(command.system()),
             Command::Influence(_) => Some(System::Influence),
+            Command::Ground(_) => Some(System::GroundWar),
             Command::Politics { order, .. } => Some(order.system()),
             Command::Trade(command) => Some(command.system()),
             Command::Mission(_) => Some(System::Missions),
@@ -230,6 +234,8 @@ pub enum EventKind {
         /// The players with a seat at the cutoff.
         participants: u32,
     },
+    /// Something of the ground war.
+    Ground(GroundEvent),
     /// Something in a mission.
     Mission(crate::missions::Happened),
     /// Something in a guild.
@@ -299,6 +305,64 @@ pub enum Refusal {
     /// The stock does not pay the price.
     #[error("Zu teuer: {} Adamant und {} Psikristall nötig", .0.adamant, .0.psikristall)]
     CannotPay(Price),
+    /// The army does not exist.
+    #[error("Diese Armee gibt es nicht")]
+    UnknownArmy,
+    /// The army belongs to someone else.
+    #[error("Diese Armee gehört dir nicht")]
+    NotYourArmy,
+    /// The design does not exist or is not the player's.
+    #[error("Diesen Entwurf gibt es nicht")]
+    UnknownDesign,
+    /// The army stands on another world.
+    #[error("Die Armee steht auf einer anderen Welt")]
+    ElsewhereArmy,
+    /// The army has as many regiments as allowed.
+    #[error("Die Armee hat keinen Platz für ein weiteres Regiment")]
+    ArmyFull,
+    /// The army is in garrison, not on a battlefield.
+    #[error("Die Armee steht auf keinem Schlachtfeld")]
+    NotInField,
+    /// The army is on a battlefield already.
+    #[error("Die Armee steht schon im Feld")]
+    InField,
+    /// The player owns the world.
+    #[error("Das ist deine eigene Welt")]
+    OwnWorld,
+    /// The player does not know the system of the world.
+    #[error("Diese Welt kennst du nicht")]
+    UnknownTarget,
+    /// A capital cannot be attacked.
+    #[error("Eine Hauptwelt lässt sich nicht erobern")]
+    Capital,
+    /// No hex of the battlefield is free.
+    #[error("Auf dem Schlachtfeld ist kein Feld mehr frei")]
+    NoRoom,
+    /// The Promethium of the transport does not reach.
+    #[error("Zu wenig Promethium für die Landung: {needed} nötig, {stock} da")]
+    NoFuel {
+        /// What it costs.
+        needed: i64,
+        /// What is in store.
+        stock: i64,
+    },
+    /// The steps do not reach.
+    #[error("Dorthin reichen die Schritte nicht")]
+    OutOfReach,
+    /// The stance changes only before the first step.
+    #[error("Die Haltung wechselst du vor dem ersten Schritt")]
+    StanceLocked,
+    /// The command points do not reach.
+    #[error("Zu wenig Befehlspunkte: {needed} nötig, {left} da")]
+    NoPoints {
+        /// What it costs.
+        needed: i64,
+        /// What is left.
+        left: i64,
+    },
+    /// The target is the player's own.
+    #[error("Eigene Truppen greifst du nicht an")]
+    OwnTroops,
     /// The rules of politics do not allow it; the text says why.
     #[error("{0}")]
     Politics(String),
@@ -403,6 +467,9 @@ pub struct World {
     /// The galaxies, systems and worlds; drawn when the first realm is founded.
     #[serde(default)]
     pub universe: Universe,
+    /// Designs, armies and battlefields of the ground war.
+    #[serde(default, skip_serializing_if = "Ground::is_empty")]
+    pub ground: Ground,
     /// The forms of rule, traits and memories of the worlds, the seats of
     /// the rulers (okf/features/politics.md).
     #[serde(default)]
@@ -470,6 +537,7 @@ impl World {
             Command::ClearWorkshop { player, world, good } => {
                 self.clear_workshop(settings, moment, *player, *world, *good)
             }
+            Command::Ground(order) => self.ground_order(settings, moment, order),
             Command::Politics { player, order } => {
                 crate::politics::orders::apply(self, settings, moment, *player, order)
             }
@@ -572,6 +640,15 @@ impl World {
     /// advanced does not change it. Neither is an event: both follow from
     /// the time. Probes due by `until` land first (okf/features/intel.md).
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
+        if !self.ground.fronts.is_empty() {
+            let lords = self
+                .ground
+                .fronts
+                .keys()
+                .map(|place| (*place, self.universe.planets.get(place).and_then(|planet| planet.owner)))
+                .collect();
+            self.ground.advance(settings, until, &lords);
+        }
         crate::intel::settle(self, settings, until);
         crate::research::sky::relight(&self.research, &mut self.universe, settings, self.settled);
         while let Some(moment) = self.next_rule(settings, until) {
@@ -587,6 +664,7 @@ impl World {
             }
         }
         self.pass_time(settings, until);
+        crate::outside::arrive(self, settings, until);
     }
 
     /// Lets time pass up to `until`: production tick by tick, and in between
@@ -1338,5 +1416,21 @@ mod tests {
         assert!(text.len() < 400_000, "{} bytes", text.len());
         assert!(serde_json::from_str::<Place>("\"1:2\"").is_err());
         assert!(serde_json::from_str::<crate::universe::SystemRef>("\"1:2:3\"").is_err());
+    }
+
+    #[test]
+    fn a_ground_order_names_its_system() {
+        let ground = Command::Ground(crate::ground::GroundOrder::SetTactic {
+            player: PlayerId(1),
+            army: crate::ground::ArmyId(1),
+            tactic: crate::ground::Tactic::Hold,
+        });
+        assert_eq!(ground.system(), Some(System::GroundWar));
+        let act = Command::Act(Act {
+            system: System::Pirates,
+            verb: "kapern".to_owned(),
+        });
+        assert_eq!(act.system(), Some(System::Pirates));
+        assert_eq!(Command::Join { name: "Lea".to_owned() }.system(), None);
     }
 }

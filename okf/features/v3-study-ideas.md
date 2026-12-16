@@ -4,7 +4,7 @@ title: Ideas of the interface study V3
 description: What the owner asked for in the thread of the interface study V3 on 2026-12-05 - macropolis and open-pit mine, star and galaxy types, black holes and dark matter, risky routes, the Dyson sphere and the astrophage, missions, inventory, equipment and experience, the game that opens up step by step to wars between galaxies - with the proposals of the study marked [V].
 tags: [v3, study, ideas]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T05:15:00Z" }
+generated: { by: "agent:claude", at: "2026-12-16T10:30:00Z" }
 sources:
   - { id: nova-polis-83, resource: "https://github.com/nova-imperium-game/nova-polis/issues/83" }
   - { id: nova-polis-144, resource: "https://github.com/nova-imperium-game/nova-polis/issues/144" }
@@ -2978,7 +2978,9 @@ The owner's request of 2026-12-14. It builds on section 20 (trade after
   one of three specialisations, changeable only after a long lock:
   Frachtführer (more freighter capacity), Kreditgeber (letters of credit
   of section 90, given by the realm instead of the Hanse), Kunsthandwerk
-  (items of the inventory, section 4, as goods).
+  (made goods sell dearer on own routes).
+* **[E]** (owner, 2026-12-16) Kunsthandwerk makes made goods dearer on own
+  routes, not items of the inventory as goods (there is only one item).
 * **[E]** (owner, 2026-12-14) The republic is both: a form of rule of one
   world and a law of the whole realm.
 * **[V]** **Republic of a world.** A fifth form of rule beside the four of
