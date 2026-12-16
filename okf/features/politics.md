@@ -3,7 +3,10 @@ type: Specification
 title: Politics - mood, forms of rule, laws, council, sectors
 description: How the game models the mood of each world, its form of rule, traits and memories, the seat of the ruler, and (in later steps) laws and their flood, the council of advisors, demands, uprisings and sectors (issue #115, build plan B4).
 tags: [game, politics, mood, laws, council, sectors]
-status: active
+status: draft
+generated: { by: "agent:claude", at: "2026-12-15T19:01:25Z" }
+sources:
+  - { id: nova-polis-115, resource: "https://github.com/nova-imperium-game/nova-polis/issues/115" }
 ---
 
 # Decisions of the owner

@@ -4,6 +4,10 @@ title: The first vertical slice
 description: The foundation every system builds on - game clock, home world with ore per tick, building a mine, numbers live in the admin panel, the log, Postgres and the websocket push; how it is built and what is left open (issue #100).
 tags: [architecture, slice, clock, economy, admin, audit, realtime]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-12T15:11:11Z" }
+sources:
+  - { id: nova-polis-100, resource: "https://github.com/nova-imperium-game/nova-polis/issues/100" }
+  - { id: nova-polis-102, resource: "https://github.com/nova-imperium-game/nova-polis/issues/102" }
 ---
 
 # Decision of the owner

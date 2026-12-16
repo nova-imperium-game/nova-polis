@@ -4,6 +4,9 @@ title: Houses, succession and the split of a realm
 description: The five houses led by the game, stance and standing per realm, envoys and their pleas, the ruler who ages and dies, the will and the regency, the danger of a dispute and the split of a realm, and the ways back (ideas §76, §90; build plan B5).
 tags: [game, houses, succession, politics]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-13T00:40:37Z" }
+sources:
+  - { id: nova-polis-97, resource: "https://github.com/nova-imperium-game/nova-polis/issues/97" }
 ---
 
 # Decisions of the owner

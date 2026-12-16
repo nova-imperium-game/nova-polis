@@ -19,6 +19,9 @@
 //                  (cargo llvm-cov --fail-under-lines); it may only rise.
 //   mutants-missed the mutants cargo-mutants misses per file
 //                  (mutants.out/missed.txt); checked by the mutation job.
+//   world-copies   copies of the whole world per request of the load run;
+//                  the test server/tests/costs.rs holds the file tight, the
+//                  check here keeps a line from rising.
 //
 //   node scripts/ratchet.ts check <base-ref>
 //   node scripts/ratchet.ts mutants <base-ref> <missed.txt>
@@ -258,6 +261,17 @@ function main(args: string[]): number {
       labels,
     );
   });
+  const copies = readCounts(readFileSync('ratchets/world-copies.txt', 'utf8'));
+  const oldCopies = gitShow(base, 'ratchets/world-copies.txt');
+  findings.push(
+    ...compare(
+      'world-copies',
+      copies,
+      copies,
+      oldCopies === null ? null : readCounts(oldCopies),
+      labels,
+    ),
+  );
   const floor = Number(readFileSync('ratchets/coverage-floor.txt', 'utf8'));
   const oldFloor = Number(gitShow(base, 'ratchets/coverage-floor.txt') ?? 0);
   if (floor < oldFloor && !labels.includes(OWNER_LABEL))

@@ -158,7 +158,7 @@ interface Session {
 
 const SERVER_DIR = 'server';
 
-function environment(): NodeJS.ProcessEnv {
+export function environment(): NodeJS.ProcessEnv {
   const sockudo = process.env.POLIS_SOCKET === 'sockudo';
   return {
     ...process.env,
@@ -185,7 +185,7 @@ function start(binary: string, args: string[], node: string): ChildProcess {
   return child;
 }
 
-async function waitUp(base: string): Promise<void> {
+export async function waitUp(base: string): Promise<void> {
   for (let attempt = 0; attempt < 600; attempt++) {
     try {
       if ((await fetch(`${base}/up`)).ok) return;

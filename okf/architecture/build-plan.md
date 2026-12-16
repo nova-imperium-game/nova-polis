@@ -4,6 +4,7 @@ title: Building the whole V3 study
 description: The inventory of 2026-12-12 - which system builds which scenarios, KPIs and ideas sections, in which phase and thread, and what depends on what.
 tags: [architecture, plan, systems, scenarios, threads]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-12T14:24:06Z" }
 ---
 
 # Decision of the owner

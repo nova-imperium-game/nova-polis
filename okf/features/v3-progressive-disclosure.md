@@ -4,6 +4,7 @@ title: Progressive disclosure - stage and focus decide what the player sees
 description: How the functions of v3 are activated step by step so that nobody is overwhelmed - stage gates, focus-driven depth (Glance, Manage, Master), triggers, the concept budget per stage, the rule that nothing harmful is hidden, and how it works with the existing stage table.
 tags: [v3, design, onboarding, interface]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # Progressive disclosure

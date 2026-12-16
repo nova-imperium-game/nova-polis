@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T12:35
-kind: Decision
+x-polis-date: 2026-12-10T12:35:00Z
+x-polis-kind: Decision
 ---
 
 Own limit for the app frame, and new screenshots of all views.

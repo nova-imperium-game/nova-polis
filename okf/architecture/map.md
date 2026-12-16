@@ -4,6 +4,9 @@ title: The map
 description: The map of the game in React and WebGL2 - seamless zoom, hand camera, flights, the hit test, rule D26, the stable handles for the tests the universe with fog and the registers of the systems (issue #108).
 tags: [architecture, map, webgl, frontend, tests]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-15T14:22:09Z" }
+sources:
+  - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
 ---
 
 # Decisions of the owner

@@ -4,6 +4,10 @@ title: Tests first - e2e, simulation and the red list
 description: The e2e tests and the bot simulation written red before the systems, the red list that keeps the CI Gate green and may only shrink, the study scenarios as acceptance tests, and the KPIs (issue #94).
 tags: [tests, e2e, simulation, kpi, red-list]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-15T21:28:20Z" }
+sources:
+  - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
+  - { id: nova-polis-141, resource: "https://github.com/nova-imperium-game/nova-polis/issues/141" }
 ---
 
 # Decisions of the owner
@@ -103,7 +107,7 @@ status: draft
   What is missing or deviates goes into `luecken`. By hand only
   `verworfen`, `ersetzt` or `prozess` (no requirement of the game), always
   with `grund`.
-* The check in the job „Format and update log“ fails on a requirement
+* The check in the job „Format, update log and OKF v0.3“ fails on a requirement
   without entry, an entry without requirement, an unknown test, a status
   without reason, a moved decision line, and when the open count in
   `ratchets/study-open.txt` is not today's or is higher than on the base

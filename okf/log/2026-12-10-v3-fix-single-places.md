@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T04:20
-kind: Fix
+x-polis-date: 2026-12-10T04:20:00Z
+x-polis-kind: Fix
 ---
 
 Phase 5, fix 3 (single places, [the evaluation](/design/evaluation.md) §4):
