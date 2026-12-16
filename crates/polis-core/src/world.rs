@@ -612,9 +612,12 @@ impl World {
             .iter()
             .filter_map(|(seat, player)| player.capital.map(|capital| (*seat, capital)))
             .collect();
+        let astronomy = crate::research::astronomy(self, order.player());
         let mut stage = Stage {
             universe: &mut self.universe,
             capitals,
+            astronomy,
+            areas: &self.trade.areas,
         };
         let done = self.navy.apply(&mut stage, Rules { settings, moment }, order)?;
         Ok(vec![self.event(settings, moment, EventKind::Fleet(done))])
@@ -675,7 +678,7 @@ impl World {
             let pending = self.navy.next_due().filter(|moment| *moment <= until);
             let stop = pending.unwrap_or(until);
             self.produce(settings, stop);
-            self.navy.catch_up(&self.universe, stop);
+            self.navy.catch_up(settings, &self.universe, stop);
             match pending {
                 Some(moment) => self.navy.happen(settings, moment, &mut self.universe),
                 None => return,

@@ -470,7 +470,7 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft im Median 17 Tage (Reich 5), je Lauf: 12, 18, 22, 15, 17",
+                "längste Vorherrschaft im Median 18 Tage (Reich 5), je Lauf: 12, 18, 22, 15, 22",
             ),
             ("sim:systems-built", false, "ohne angenommenen Befehl: [Energy]"),
             (

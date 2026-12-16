@@ -3,12 +3,17 @@
 //! enemy Haus Kaltmark on its world 1:29:7. The data are test data in
 //! `server/seeds/fleets.json`, not numbers of the game.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use laravel::time::SignedDuration;
 use polis_core::fleets::battle::Focus;
+use polis_core::fleets::captains::Contract;
 use polis_core::fleets::design::{Design, Hull, Parts};
+use polis_core::fleets::marque::Marque;
+use polis_core::fleets::mother::{Mother, Site};
+use polis_core::fleets::union::{Member, Union};
 use polis_core::fleets::{Battle, Commander, Fleet, Flight, Losses, Mission, Model, Ring, Sighting, Stance, Task};
+use polis_core::trade::{Leg, PirateArea, Route, Target};
 use polis_core::universe::{Good, PlanetKind, StarSystem};
 use polis_core::{Command, GameMs, Place, Planet, PlayerId, World};
 use serde::Deserialize;
@@ -28,7 +33,24 @@ pub const SCENARIOS: &[&str] = &[
     "ring-ausbauen",
     "schlacht-karte",
     "schlacht-befehl",
+    "verband",
+    "mutterschiff",
+    "freie-kapitaene",
+    "kaperbrief",
 ];
+
+/// The scenario where the realm holds as many captains as it may.
+const CAPTAINS: &str = "freie-kapitaene";
+
+/// The scenario with a pirate area to issue a letter in, and a letter
+/// against the realm.
+const MARQUE: &str = "kaperbrief";
+
+/// The scenario with a joint attack ready to start.
+const UNION: &str = "verband";
+
+/// The scenario with two mother ships.
+const MOTHERS: &str = "mutterschiff";
 
 /// The scenarios with a running battle at the world of an ally.
 const IN_BATTLE: &[&str] = &["schlacht-karte", "schlacht-befehl"];
@@ -104,6 +126,65 @@ struct BattleSpec {
     own_fleet: FighterSpec,
 }
 
+/// A fleet of the joint attack.
+#[derive(Clone, Debug, Deserialize)]
+struct ShipsSpec {
+    name: String,
+    ships: BTreeMap<String, i64>,
+}
+
+/// The joint attack on the enemy's world, with an ally.
+#[derive(Clone, Debug, Deserialize)]
+struct UnionSpec {
+    ally: String,
+    lead: ShipsSpec,
+    ally_fleet: ShipsSpec,
+}
+
+/// A mother ship of the realm.
+#[derive(Clone, Debug, Deserialize)]
+struct MotherSpec {
+    name: String,
+    site: Site,
+    salvage: i64,
+    freighters: i64,
+    carries: Option<ShipsSpec>,
+}
+
+/// Who has hired which captains of the pool.
+#[derive(Clone, Debug, Deserialize)]
+struct CaptainsSpec {
+    own: Vec<u32>,
+    enemy: Vec<u32>,
+}
+
+/// A pirate area of the scenario.
+#[derive(Clone, Debug, Deserialize)]
+struct AreaSpec {
+    name: String,
+    radius: i64,
+    pressure: i64,
+    #[serde(default)]
+    taken: i64,
+}
+
+/// A route of the enemy through the free area.
+#[derive(Clone, Debug, Deserialize)]
+struct RouteSpec {
+    name: String,
+    load: i64,
+    freighters: i64,
+    hours: i64,
+}
+
+/// The letters of marque of the scenario.
+#[derive(Clone, Debug, Deserialize)]
+struct MarqueSpec {
+    free: AreaSpec,
+    hostile: AreaSpec,
+    route: RouteSpec,
+}
+
 /// Everything of the scenarios.
 #[derive(Clone, Debug, Deserialize)]
 pub(crate) struct Data {
@@ -115,6 +196,10 @@ pub(crate) struct Data {
     enemy: EnemySpec,
     attack: AttackSpec,
     battle: BattleSpec,
+    union: UnionSpec,
+    mothers: Vec<MotherSpec>,
+    captains: CaptainsSpec,
+    marque: MarqueSpec,
 }
 
 pub(crate) fn data() -> laravel::Result<Data> {
@@ -353,6 +438,185 @@ pub(crate) fn battle(world: &mut World, player: PlayerId, enemy: PlayerId, ally:
             wear: BTreeMap::new(),
             lost: spec.lost,
             orders: BTreeMap::new(),
+            allies: BTreeSet::new(),
+        },
+    );
+}
+
+fn idle(owner: PlayerId, spec: &ShipsSpec, home: Place, task: Task) -> Fleet {
+    Fleet {
+        owner,
+        name: spec.name.clone(),
+        home,
+        place: home,
+        ships: ships(&spec.ships),
+        stance: Stance::Hold,
+        focus: Focus::Small,
+        commander: None,
+        task,
+    }
+}
+
+/// The joint attack of the realm and the ally on the enemy's world: both
+/// sent a fleet and reported ready, the player leads.
+pub(crate) fn union(world: &mut World, player: PlayerId, ally: PlayerId, data: &Data) {
+    let homes = (
+        world.players.get(&player).and_then(|seat| seat.capital),
+        world.players.get(&ally).and_then(|seat| seat.capital),
+    );
+    let (Some(home), Some(ally_home)) = homes else {
+        return;
+    };
+    let spec = &data.union;
+    let ours = world.navy.add_fleet(idle(player, &spec.lead, home, Task::Idle));
+    let theirs = world
+        .navy
+        .add_fleet(idle(ally, &spec.ally_fleet, ally_home, Task::Idle));
+    let ready = |fleet| Member {
+        fleets: BTreeSet::from([fleet]),
+        ready: true,
+    };
+    let id = world.navy.take_id();
+    world.navy.unions.insert(
+        id,
+        Union {
+            name: format!("Sturm auf {}", data.enemy.world),
+            leader: player,
+            target: data.enemy.place,
+            members: BTreeMap::from([(player, ready(ours)), (ally, ready(theirs))]),
+            arrive: None,
+        },
+    );
+}
+
+/// The mother ships of the realm, one waiting in the orbit, one mining; the
+/// realm knows the deep sites.
+pub(crate) fn mothers(world: &mut World, player: PlayerId, data: &Data) {
+    let Some(home) = world.players.get(&player).and_then(|seat| seat.capital) else {
+        return;
+    };
+    let settings = polis_core::Settings::defaults();
+    let deep = settings.value(polis_core::Param::FleetsMotherAstronomyDeep, world.settled);
+    world.research.realms.entry(player).or_default().astronomy = deep;
+    let span = settings.value(polis_core::Param::FleetsMotherDeliveryMs, world.settled);
+    for spec in &data.mothers {
+        let id = world.navy.take_id();
+        world.navy.mothers.insert(
+            id,
+            Mother {
+                owner: player,
+                name: spec.name.clone(),
+                home,
+                site: spec.site,
+                salvage: spec.salvage,
+                freighters: spec.freighters,
+                moving: None,
+                next: (spec.site != Site::Orbit).then(|| GameMs(world.settled.0 + span)),
+            },
+        );
+        if let Some(carried) = &spec.carries {
+            world.navy.add_fleet(idle(player, carried, home, Task::Carried(id)));
+        }
+    }
+}
+
+/// The captains of the pool that the realm and the enemy hired at the start
+/// of the round; their fleets wait at the capitals.
+pub(crate) fn captains(world: &mut World, player: PlayerId, enemy: PlayerId, data: &Data) {
+    let settings = polis_core::Settings::defaults();
+    let rules = polis_core::fleets::design::Rules {
+        settings: &settings,
+        moment: world.settled,
+    };
+    let offers = world.navy.offers(rules);
+    let wage = rules.value(polis_core::Param::FleetsCaptainWage);
+    let until = GameMs(world.settled.0 + rules.value(polis_core::Param::FleetsCaptainTermMs));
+    let hires = data.captains.own.iter().map(|index| (player, *index));
+    for (owner, index) in hires.chain(data.captains.enemy.iter().map(|index| (enemy, *index))) {
+        let home = world.players.get(&owner).and_then(|seat| seat.capital);
+        let (Some(home), Some((_, offer))) = (home, offers.iter().find(|(found, _)| *found == index)) else {
+            continue;
+        };
+        let mut captain = offer.clone();
+        let spec = ShipsSpec {
+            name: format!("Kompanie {}", captain.name),
+            ships: BTreeMap::new(),
+        };
+        let mut fleet = idle(owner, &spec, home, Task::Idle);
+        fleet.ships = std::mem::take(&mut captain.ships);
+        let fleet = world.navy.add_fleet(fleet);
+        captain.contract = Some(Contract {
+            player: owner,
+            fleet,
+            until,
+            wage,
+        });
+        world.navy.captains.insert(index, captain);
+    }
+}
+
+fn pirate_area(world: &mut World, spec: &AreaSpec, centre: Place) -> u32 {
+    let id = world.trade.next_id();
+    world.trade.areas.insert(
+        id,
+        PirateArea {
+            name: spec.name.clone(),
+            centre: centre.system_ref(),
+            radius: spec.radius,
+            pressure: spec.pressure,
+            patron: None,
+        },
+    );
+    id
+}
+
+/// Two pirate areas instead of the drawn ones: a free one on the realm's
+/// capital, which a route of the enemy ends in, and one on the enemy's
+/// capital, where the enemy's letter raids the realm.
+pub(crate) fn marque(world: &mut World, player: PlayerId, enemy: PlayerId, data: &Data) {
+    let homes = (
+        world.players.get(&player).and_then(|seat| seat.capital),
+        world.players.get(&enemy).and_then(|seat| seat.capital),
+    );
+    let (Some(home), Some(enemy_home)) = homes else {
+        return;
+    };
+    let spec = &data.marque;
+    world.trade.areas.clear();
+    pirate_area(world, &spec.free, home);
+    let hostile = pirate_area(world, &spec.hostile, enemy_home);
+    let route = world.trade.next_id();
+    world.trade.routes.insert(
+        route,
+        Route {
+            owner: enemy,
+            name: spec.route.name.clone(),
+            from: enemy_home,
+            target: Target::World(home),
+            good: Good::Promethium,
+            load: spec.route.load,
+            freighters: spec.route.freighters,
+            escorted: false,
+            detour: false,
+            insured: false,
+            stage: Leg::Outbound {
+                arrives: GameMs(world.settled.0 + hours(spec.route.hours)),
+                cargo: spec.route.load,
+            },
+            last: None,
+        },
+    );
+    let settings = polis_core::Settings::defaults();
+    let term = settings.value(polis_core::Param::FleetsMarqueTermMs, world.settled);
+    let letter = world.navy.take_id();
+    world.navy.marques.insert(
+        letter,
+        Marque {
+            issuer: enemy,
+            area: hostile,
+            target: player,
+            until: GameMs(world.settled.0 + term),
+            taken: spec.hostile.taken,
         },
     );
 }
@@ -384,12 +648,31 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
     } else {
         None
     };
+    let partner = if scenario == UNION {
+        Some(join(seed, &data.union.ally).await?)
+    } else {
+        None
+    };
     let player = seed.player;
     let attacked = UNDER_ATTACK.contains(&scenario);
+    let carriers = scenario == MOTHERS;
+    let (hired, letters) = (scenario == CAPTAINS, scenario == MARQUE);
     Box::pin(seed.edit(move |world| {
         stage(world, player, enemy, &data, attacked);
         if let Some(ally) = ally {
             battle(world, player, enemy, ally, &data);
+        }
+        if let Some(partner) = partner {
+            union(world, player, partner, &data);
+        }
+        if carriers {
+            mothers(world, player, &data);
+        }
+        if hired {
+            captains(world, player, enemy, &data);
+        }
+        if letters {
+            marque(world, player, enemy, &data);
         }
     }))
     .await
@@ -451,5 +734,38 @@ mod tests {
             .unwrap();
         assert_eq!(flying, (PlayerId(2), nox, GameMs(hours(5))));
         assert_eq!(world.navy.rings[&nox].level, 2);
+    }
+
+    #[test]
+    fn the_captains_and_the_letters_of_the_scenarios() {
+        let data = data().unwrap();
+        let mut world = staged(false);
+        captains(&mut world, PlayerId(1), PlayerId(2), &data);
+        assert_eq!(world.navy.engaged(PlayerId(1)), 2);
+        assert_eq!(world.navy.engaged(PlayerId(2)), 1);
+        let led = world.navy.captains[&0].contract.clone().unwrap();
+        assert_eq!(world.navy.fleets[&led.fleet].name, "Kompanie Vask Orrin");
+        assert!(world.navy.captains[&0].ships.is_empty());
+        let mut world = staged(false);
+        marque(&mut world, PlayerId(1), PlayerId(2), &data);
+        let names: Vec<&str> = world.trade.areas.values().map(|area| area.name.as_str()).collect();
+        assert_eq!(names, ["Aschennest", "Rostgürtel"]);
+        assert_eq!(world.trade.routes.len(), 1);
+        let letter = world.navy.marques.values().next().unwrap();
+        assert_eq!(
+            (letter.issuer, letter.target, letter.taken),
+            (PlayerId(2), PlayerId(1), 840)
+        );
+        let settings = Settings::defaults();
+        let rules = polis_core::fleets::design::Rules {
+            settings: &settings,
+            moment: world.settled,
+        };
+        assert!(polis_core::fleets::marque::fair_target(
+            &world.universe,
+            rules,
+            PlayerId(1),
+            PlayerId(2)
+        ));
     }
 }

@@ -45,6 +45,7 @@ export const MENU: MenuGroup[] = [
             { key: 'werft', title: 'Flottenbaukasten', hint: 'Schiffe aus Rumpf und Teilen bauen' },
             { key: 'verband', title: 'Verbandsangriff', hint: 'Gemeinsame Angriffe planen und beitreten' },
             { key: 'mutter', title: 'Mutterschiffe', hint: 'Bewegliche Stützpunkte deiner Flotte' },
+            { key: 'kaperbriefe', title: 'Kaperbriefe', hint: 'Piraten gegen die Routen eines Gegners' },
             { key: 'tore', title: 'Sprungtore', hint: 'Wie ein Sprung abläuft und wie die Gilde ein Tor baut' },
             {
                 key: 'ord',

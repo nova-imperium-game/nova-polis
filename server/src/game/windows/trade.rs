@@ -767,6 +767,19 @@ impl Look<'_> {
                     }),
                 ));
             }
+            if let Some(privateer) = trip.privateer {
+                last.push(Line {
+                    text: format!(
+                        "Kaperbrief von {}: {} {} genommen",
+                        self.round.name_of(privateer),
+                        grouped(trip.seized),
+                        route.good.label()
+                    ),
+                    note: Some("Das ist eine Tat dieses Reichs, nicht der Piraten.".to_owned()),
+                    warn: true,
+                    buttons: Vec::new(),
+                });
+            }
             if trip.lost > 0
                 && owner == Some(self.seat)
                 && let Some(estate) = route.good.wanted_by()
@@ -1430,6 +1443,8 @@ mod tests {
             lost: 2800,
             delivered: 1200,
             area: Some(1),
+            seized: 180,
+            privateer: Some(KALT),
             ..Trip::default()
         });
         let handel = texts(&view(viewer(&round), "handel", None).unwrap());
@@ -1449,6 +1464,7 @@ mod tests {
         for fact in [
             "Verlust heute 70 %",
             "Kaltmark hält die Hand darüber",
+            "Kaperbrief von Kaltmark: 180 Promethium genommen",
             "auf 21 %",
             "130 %",
             "100 %",

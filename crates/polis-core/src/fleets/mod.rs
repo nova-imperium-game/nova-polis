@@ -9,11 +9,15 @@
 //! commands of the players are events.
 
 pub mod battle;
+pub mod captains;
 pub mod design;
 pub mod marks;
+pub mod marque;
+pub mod mother;
 pub mod orders;
+pub mod union;
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use polis_config::{GameMs, Param, Settings};
@@ -21,8 +25,12 @@ use polis_config::{GameMs, Param, Settings};
 use crate::universe::{Good, PER_MILLE, Place, Price, Universe};
 use crate::world::PlayerId;
 use battle::{Class, Focus, Group};
+use captains::{Captain, CaptainCommand, CaptainEvent};
 use design::{Design, Hull, Part, Rules, Stats};
+use marque::{Marque, MarqueCommand, MarqueEvent};
+use mother::{Mother, MotherCommand, MotherEvent};
 use orders::Sheet;
+use union::{Union, UnionCommand, UnionEvent};
 
 /// A model of ship: the standard design of a hull or a developed design.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
@@ -248,6 +256,8 @@ pub enum Task {
     Flight(Flight),
     /// Fights in the battle with this id.
     Battle(u32),
+    /// Is carried by the mother ship with this id.
+    Carried(u32),
 }
 
 /// A fleet: all ships of a realm under one name at one place.
@@ -375,9 +385,18 @@ pub struct Battle {
     /// The orders of the players, each from its round on.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub orders: BTreeMap<PlayerId, Sheet>,
+    /// The players who attack with the attacker (a joint attack).
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub allies: BTreeSet<PlayerId>,
 }
 
 impl Battle {
+    /// Whether `player` fights on the attacking side.
+    #[must_use]
+    pub fn attacks(&self, player: PlayerId) -> bool {
+        player == self.attacker || self.allies.contains(&player)
+    }
+
     /// The round the next exchange of fire is: the first that a new order
     /// holds for.
     #[must_use]
@@ -476,6 +495,18 @@ pub struct Navy {
     /// What each realm last saw of foreign worlds.
     #[serde(default)]
     pub sightings: BTreeMap<PlayerId, BTreeMap<Place, Sighting>>,
+    /// The joint attacks, gathering or on their way.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub unions: BTreeMap<u32, Union>,
+    /// The mother ships.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub mothers: BTreeMap<u32, Mother>,
+    /// The letters of marque.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub marques: BTreeMap<u32, Marque>,
+    /// The free captains someone hired once, by their index in the pool.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub captains: BTreeMap<u32, Captain>,
 }
 
 /// A command of the fleets.
@@ -572,6 +603,14 @@ pub enum FleetCommand {
         /// The orders; `from` is set by the rules.
         sheet: Sheet,
     },
+    /// A command of a joint attack.
+    Union(UnionCommand),
+    /// A command of the mother ships.
+    Mother(MotherCommand),
+    /// A command of the letters of marque.
+    Marque(MarqueCommand),
+    /// A command about free captains.
+    Captain(CaptainCommand),
 }
 
 impl FleetCommand {
@@ -589,6 +628,10 @@ impl FleetCommand {
             | FleetCommand::Recall { player, .. }
             | FleetCommand::RaiseRing { player, .. }
             | FleetCommand::OrderBattle { player, .. } => *player,
+            FleetCommand::Union(command) => command.player(),
+            FleetCommand::Mother(command) => command.player(),
+            FleetCommand::Marque(command) => command.player(),
+            FleetCommand::Captain(command) => command.player(),
         }
     }
 }
@@ -708,6 +751,14 @@ pub enum FleetEvent {
         /// The orders, with the round they hold from.
         sheet: Sheet,
     },
+    /// A joint attack changed.
+    Union(UnionEvent),
+    /// A mother ship changed.
+    Mother(MotherEvent),
+    /// A letter of marque changed.
+    Marque(MarqueEvent),
+    /// A contract with a free captain changed.
+    Captain(CaptainEvent),
 }
 
 impl FleetEvent {
@@ -725,6 +776,10 @@ impl FleetEvent {
             | FleetEvent::Recalled { player, .. }
             | FleetEvent::RingRaising { player, .. }
             | FleetEvent::BattleOrdered { player, .. } => *player,
+            FleetEvent::Union(done) => done.player(),
+            FleetEvent::Mother(done) => done.player(),
+            FleetEvent::Marque(done) => done.player(),
+            FleetEvent::Captain(done) => done.player(),
         }
     }
 }
@@ -777,6 +832,33 @@ pub enum FleetRefusal {
     /// The Promethium does not reach.
     #[error("Zu wenig Promethium: {0} nötig")]
     NoFuel(i64),
+    /// The joint attack does not exist or the player is not part of it.
+    #[error("Diesen Verband gibt es nicht")]
+    UnknownUnion,
+    /// The joint attack is on its way.
+    #[error("Der Verband ist schon unterwegs")]
+    UnionStarted,
+    /// The joint attack has no room for another player or fleet.
+    #[error("Der Verband ist voll")]
+    UnionFull,
+    /// Only the leader starts a joint attack.
+    #[error("Nur die Leitung startet den Verband")]
+    NotLeader,
+    /// Not every player of the joint attack is ready.
+    #[error("Erst wenn alle Teilnehmer bereit sind")]
+    NotReady,
+    /// The place is beyond the Astronomie of the realm.
+    #[error("Diesen Ort kennt deine Astronomie noch nicht")]
+    Unknown,
+    /// Another realm holds it already.
+    #[error("Das hält schon ein anderes Reich")]
+    Taken,
+    /// The opponent is much smaller than the realm.
+    #[error("Gegen ein viel kleineres Reich gibt es keinen Kaperbrief")]
+    TooWeak,
+    /// The realm holds as many as it may.
+    #[error("Mehr erlaubt das Reich nicht zugleich")]
+    TooMany,
 }
 
 /// Where the fleets act: the universe and the players, passed in by the world.
@@ -785,6 +867,10 @@ pub struct Stage<'world> {
     pub universe: &'world mut Universe,
     /// The capitals of the players.
     pub capitals: BTreeMap<PlayerId, Place>,
+    /// The level of Astronomie of the player who commands.
+    pub astronomy: i64,
+    /// The pirate areas of the trade.
+    pub areas: &'world BTreeMap<u32, crate::trade::PirateArea>,
 }
 
 impl Navy {
@@ -998,6 +1084,10 @@ impl Navy {
             FleetCommand::Recall { player, fleet } => self.recall(*player, *fleet, rules),
             FleetCommand::RaiseRing { player, world } => self.raise_ring(stage, *player, *world, rules),
             FleetCommand::OrderBattle { player, battle, sheet } => self.order_battle(*player, *battle, *sheet),
+            FleetCommand::Union(order) => self.apply_union(stage, rules, order),
+            FleetCommand::Mother(order) => self.apply_mother(stage, rules, order),
+            FleetCommand::Marque(order) => self.apply_marque(stage, rules, order),
+            FleetCommand::Captain(order) => self.apply_captain(stage, rules, order),
         }
     }
 
@@ -1189,7 +1279,7 @@ impl Navy {
     ) -> Result<FleetEvent, FleetRefusal> {
         let found = self.fleets.get(&fleet).filter(|found| found.owner == player);
         let found = found.ok_or(FleetRefusal::UnknownFleet)?;
-        if found.task != Task::Idle || found.size() <= 0 {
+        if found.task != Task::Idle || found.size() <= 0 || self.in_union(fleet) {
             return Err(FleetRefusal::Busy);
         }
         let owner = stage
@@ -1306,14 +1396,18 @@ impl Navy {
     pub fn next_due(&self) -> Option<GameMs> {
         let flights = self.fleets.values().filter_map(|fleet| match &fleet.task {
             Task::Flight(flight) => Some(flight.arrive),
-            Task::Idle | Task::Battle(_) => None,
+            Task::Idle | Task::Battle(_) | Task::Carried(_) => None,
         });
         let rounds = self.battles.values().map(|fight| fight.next);
-        flights.chain(rounds).min()
+        flights
+            .chain(rounds)
+            .chain(self.mothers_due())
+            .chain(self.captains_due())
+            .min()
     }
 
     /// Lets the yards and the rings finish what is done by `moment`.
-    pub fn catch_up(&mut self, universe: &Universe, moment: GameMs) {
+    pub fn catch_up(&mut self, settings: &Settings, universe: &Universe, moment: GameMs) {
         let mut deliveries = Vec::new();
         for order in &mut self.orders {
             let done = order.done_by(moment);
@@ -1323,7 +1417,14 @@ impl Navy {
             }
         }
         self.orders.retain(|order| order.delivered < order.count);
+        let rules = Rules { settings, moment };
         for (owner, world, model, many) in deliveries {
+            if self.hull(model) == Some(Hull::Mothership) {
+                for _ in 0..many {
+                    self.commission(owner, world, rules);
+                }
+                continue;
+            }
             let fleet = self.orbit_fleet(owner, world, universe);
             if let Some(fleet) = self.fleets.get_mut(&fleet) {
                 *fleet.ships.entry(model).or_default() += many;
@@ -1374,10 +1475,13 @@ impl Navy {
         let rules = Rules { settings, moment };
         let arriving = self.fleets.iter().find_map(|(id, fleet)| match &fleet.task {
             Task::Flight(flight) if flight.arrive <= moment => Some(*id),
-            Task::Idle | Task::Battle(_) | Task::Flight(_) => None,
+            Task::Idle | Task::Battle(_) | Task::Flight(_) | Task::Carried(_) => None,
         });
         if let Some(fleet) = arriving {
             self.arrive(fleet, rules, universe);
+            return;
+        }
+        if self.mothers_happen(rules, universe) || self.captains_happen(rules, universe) {
             return;
         }
         let fighting = self
@@ -1430,7 +1534,7 @@ impl Navy {
         let running = self
             .battles
             .iter_mut()
-            .find(|(_, fight)| fight.place == place && fight.attacker != owner && stance.defends());
+            .find(|(_, fight)| fight.place == place && !fight.attacks(owner) && stance.defends());
         if let Some((id, fight)) = running {
             fight.start.insert(fleet, size);
             let id = *id;
@@ -1443,19 +1547,25 @@ impl Navy {
     fn join_battle(&mut self, fleet: u32, place: Place, rules: Rules<'_>, universe: &Universe) {
         let attacker = self.fleets.get(&fleet).map(|found| found.owner);
         let defender = universe.planets.get(&place).and_then(|planet| planet.owner);
-        let (Some(attacker), size) = (attacker, self.fleets.get(&fleet).map_or(0, Fleet::size)) else {
+        let (Some(owner), size) = (attacker, self.fleets.get(&fleet).map_or(0, Fleet::size)) else {
             return;
         };
+        let (attacker, allies) = self
+            .union_of_arrival(fleet)
+            .map_or((owner, BTreeSet::new()), |(leader, members)| {
+                (leader, members.into_iter().filter(|member| *member != leader).collect())
+            });
         let running = self
             .battles
             .iter()
-            .find(|(_, fight)| fight.place == place && fight.attacker == attacker)
+            .find(|(_, fight)| fight.place == place && fight.attacks(owner))
             .map(|(id, _)| *id);
         let id = running.unwrap_or_else(|| {
             let id = self.take_id();
             let mut start = BTreeMap::new();
             let held: Vec<(u32, i64)> = self
                 .guards(place, attacker)
+                .filter(|(_, found)| !allies.contains(&found.owner))
                 .map(|(held, found)| (*held, found.size()))
                 .collect();
             for (held, ships) in held {
@@ -1479,6 +1589,7 @@ impl Navy {
                     wear: BTreeMap::new(),
                     lost: Losses::default(),
                     orders: BTreeMap::new(),
+                    allies,
                 },
             );
             id
@@ -1494,7 +1605,7 @@ impl Navy {
     fn side(&self, id: u32, fight: &Battle, attacking: bool, rules: Rules<'_>) -> Vec<(u32, Group)> {
         self.fleets
             .iter()
-            .filter(|(_, fleet)| fleet.task == Task::Battle(id) && (fleet.owner == fight.attacker) == attacking)
+            .filter(|(_, fleet)| fleet.task == Task::Battle(id) && fight.attacks(fleet.owner) == attacking)
             .flat_map(|(fleet_id, fleet)| {
                 let sheet = fight.sheet(fleet.owner);
                 fleet.ships.iter().map(move |(model, many)| {
@@ -1525,7 +1636,7 @@ impl Navy {
     /// owner of the world), else of any player of the side, else the
     /// priority of the leader's fleets, else of any fleet of the side.
     fn focus_of(&self, id: u32, fight: &Battle, attacking: bool) -> Focus {
-        let ours = |owner: PlayerId| (owner == fight.attacker) == attacking;
+        let ours = |owner: PlayerId| fight.attacks(owner) == attacking;
         let leader = if attacking {
             Some(fight.attacker)
         } else {
@@ -1626,7 +1737,7 @@ impl Navy {
         let attack_left = self
             .fleets
             .values()
-            .any(|fleet| fleet.owner == fight.attacker && fleet.task == Task::Battle(id));
+            .any(|fleet| fight.attacks(fleet.owner) && fleet.task == Task::Battle(id));
         let defence_left = defence_groups.iter().any(|group| group.count > 0);
         let outcome = if !attack_left {
             Some(Outcome::DefenderHeld)
@@ -1663,13 +1774,11 @@ impl Navy {
     }
 
     fn retreat(&mut self, id: u32, fight: &Battle, rules: Rules<'_>, universe: &Universe) {
-        if fight.sheet(fight.attacker).is_some_and(|sheet| sheet.hold) {
-            return;
-        }
         let leaving: Vec<u32> = self
             .fleets
             .iter()
-            .filter(|(_, fleet)| fleet.owner == fight.attacker && fleet.task == Task::Battle(id))
+            .filter(|(_, fleet)| fight.attacks(fleet.owner) && fleet.task == Task::Battle(id))
+            .filter(|(_, fleet)| !fight.sheet(fleet.owner).is_some_and(|sheet| sheet.hold))
             .filter(|(fleet, found)| {
                 let start = fight.start.get(fleet).copied().unwrap_or_default().max(1);
                 let lost = (start - found.size()).max(0).saturating_mul(PER_MILLE) / start;
@@ -1721,14 +1830,19 @@ impl Navy {
             .filter(|(_, fleet)| fleet.task == Task::Battle(id))
             .map(|(fleet, found)| (*fleet, found.owner))
             .collect();
-        let mut carried = Some(loot.clone());
+        let attacking: Vec<(u32, PlayerId)> = involved
+            .iter()
+            .filter(|(_, owner)| fight.attacks(*owner))
+            .copied()
+            .collect();
+        let mut shares = share_loot(&loot, &attacking, &fight.start);
         let involved_owners: Vec<PlayerId> = involved.iter().map(|(_, owner)| *owner).collect();
         for (fleet, owner) in involved {
             if let Some(commander) = self.fleets.get_mut(&fleet).and_then(|found| found.commander.as_mut()) {
                 commander.renown = commander.renown.saturating_add(renown);
             }
-            if owner == fight.attacker {
-                self.send_home(fleet, carried.take().unwrap_or_default(), rules, universe);
+            if fight.attacks(owner) {
+                self.send_home(fleet, shares.remove(&fleet).unwrap_or_default(), rules, universe);
             } else if let Some(found) = self.fleets.get_mut(&fleet) {
                 found.task = Task::Idle;
             }
@@ -1787,6 +1901,39 @@ impl Navy {
         }
         hulls
     }
+}
+
+/// The loot of a won battle split among the attacking players by the ships
+/// each brought into it (a joint attack); each player's part goes home with
+/// the first of its fleets, and the first player takes what the division
+/// leaves.
+fn share_loot(
+    loot: &BTreeMap<Good, i64>,
+    fleets: &[(u32, PlayerId)],
+    start: &BTreeMap<u32, i64>,
+) -> BTreeMap<u32, BTreeMap<Good, i64>> {
+    let mut players: Vec<(u32, PlayerId, i64)> = Vec::new();
+    for (fleet, owner) in fleets {
+        let ships = start.get(fleet).copied().unwrap_or_default().max(1);
+        match players.iter_mut().find(|(_, player, _)| player == owner) {
+            Some(found) => found.2 = found.2.saturating_add(ships),
+            None => players.push((*fleet, *owner, ships)),
+        }
+    }
+    let total: i64 = players.iter().map(|(_, _, ships)| *ships).sum();
+    let mut shares: BTreeMap<u32, BTreeMap<Good, i64>> = BTreeMap::new();
+    for (good, amount) in loot {
+        let mut left = *amount;
+        for (carrier, _, ships) in players.iter().skip(1) {
+            let part = amount.saturating_mul(*ships) / total.max(1);
+            left -= part;
+            shares.entry(*carrier).or_default().insert(*good, part);
+        }
+        if let Some((carrier, _, _)) = players.first() {
+            shares.entry(*carrier).or_default().insert(*good, left);
+        }
+    }
+    shares
 }
 
 /// What a battle would bring, from what is known.
@@ -1904,23 +2051,23 @@ mod tests {
     use crate::universe::StarSystem;
     use crate::world::{Command, EventKind, Refusal, World};
 
-    fn settings() -> Settings {
+    pub(super) fn settings() -> Settings {
         Settings::defaults()
     }
 
-    fn rules(settings: &Settings, moment: i64) -> Rules<'_> {
+    pub(super) fn rules(settings: &Settings, moment: i64) -> Rules<'_> {
         Rules {
             settings,
             moment: GameMs(moment),
         }
     }
 
-    const LEA: PlayerId = PlayerId(1);
-    const TOM: PlayerId = PlayerId(2);
+    pub(super) const LEA: PlayerId = PlayerId(1);
+    pub(super) const TOM: PlayerId = PlayerId(2);
 
     /// Two realms; their capitals hold no facilities (no production) and a
     /// known stock, so prices and loot can be read exactly.
-    fn realms() -> (World, Settings, Place, Place) {
+    pub(super) fn realms() -> (World, Settings, Place, Place) {
         let settings = settings();
         let mut world = World::default();
         for name in ["Lea", "Tom"] {
@@ -1944,7 +2091,7 @@ mod tests {
         (world, settings, lea, tom)
     }
 
-    fn fleet(
+    pub(super) fn fleet(
         world: &mut World,
         settings: &Settings,
         moment: i64,
@@ -1959,7 +2106,7 @@ mod tests {
     }
 
     /// Puts a fleet of `ships` standard `hull`s of `owner` at `place`.
-    fn station(world: &mut World, owner: PlayerId, place: Place, hull: Hull, ships: i64) -> u32 {
+    pub(super) fn station(world: &mut World, owner: PlayerId, place: Place, hull: Hull, ships: i64) -> u32 {
         let id = world.navy.last_id + 1;
         let added = world.navy.add_fleet(Fleet {
             owner,
@@ -1976,8 +2123,30 @@ mod tests {
         id
     }
 
-    fn stock(world: &World, place: Place, good: Good) -> i64 {
+    pub(super) fn stock(world: &World, place: Place, good: Good) -> i64 {
         world.universe.planets[&place].stock_of(good)
+    }
+
+    #[test]
+    fn loot_goes_to_the_players_by_their_ships_and_home_with_their_first_fleet() {
+        let loot = BTreeMap::from([(Good::Adamant, 1000), (Good::Promethium, 10)]);
+        let start = BTreeMap::from([(4, 30), (5, 10), (6, 60)]);
+        let alone = share_loot(&loot, &[(4, LEA), (5, LEA)], &start);
+        assert_eq!(alone.len(), 1, "one player: its first fleet carries all");
+        assert_eq!(alone[&4], loot);
+        let joint = share_loot(&loot, &[(4, LEA), (5, LEA), (6, TOM)], &start);
+        assert_eq!(joint[&6][&Good::Adamant], 600);
+        assert_eq!(joint[&4][&Good::Adamant], 400);
+        assert_eq!(joint[&6][&Good::Promethium], 6);
+        assert_eq!(joint[&4][&Good::Promethium], 4);
+        assert!(!joint.contains_key(&5));
+        let unknown = share_loot(&loot, &[(7, LEA), (8, TOM)], &start);
+        assert_eq!(
+            unknown[&8][&Good::Adamant],
+            500,
+            "a fleet without a start counts one ship"
+        );
+        assert!(share_loot(&loot, &[], &start).is_empty());
     }
 
     #[test]
@@ -3359,6 +3528,7 @@ mod tests {
             wear: BTreeMap::new(),
             lost: Losses::default(),
             orders: BTreeMap::new(),
+            allies: std::collections::BTreeSet::new(),
         };
         world.navy.retreat(7, &fight, rules(&settings, 0), &world.universe);
         let tasks: Vec<bool> = [light, defender, elsewhere, beaten]
@@ -3586,6 +3756,7 @@ mod tests {
             wear: BTreeMap::new(),
             lost: Losses::default(),
             orders: BTreeMap::new(),
+            allies: std::collections::BTreeSet::new(),
         };
         let later = Sheet {
             from: 4,
@@ -3685,6 +3856,7 @@ mod tests {
             wear: BTreeMap::new(),
             lost: Losses::default(),
             orders: BTreeMap::new(),
+            allies: std::collections::BTreeSet::new(),
         };
         let navy = &world.navy;
         assert_eq!(navy.focus_of(5, &fight, true), Focus::Large);
@@ -3737,6 +3909,7 @@ mod tests {
             wear: BTreeMap::new(),
             lost: Losses::default(),
             orders: BTreeMap::new(),
+            allies: std::collections::BTreeSet::new(),
         };
         fight.orders.insert(
             LEA,
@@ -3786,6 +3959,7 @@ mod tests {
             wear: BTreeMap::new(),
             lost: Losses::default(),
             orders: BTreeMap::new(),
+            allies: std::collections::BTreeSet::new(),
         };
         assert_eq!(world.navy.focus_of(5, &fight, false), Focus::Towers);
     }
