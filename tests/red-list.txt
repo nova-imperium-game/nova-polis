@@ -28,8 +28,6 @@ e2e:ux-fenster.spec.ts: Barrierefreiheit hof (Desktop): Hof und Lagen
 e2e:ux-fenster.spec.ts: Barrierefreiheit hof (Handy): Hof und Lagen
 e2e:ux-fenster.spec.ts: Barrierefreiheit lagebild (Desktop): Was dich braucht
 e2e:ux-fenster.spec.ts: Barrierefreiheit lagebild (Handy): Was dich braucht
-e2e:ux-fenster.spec.ts: Barrierefreiheit landkrieg (Desktop): Bodenkrieg
-e2e:ux-fenster.spec.ts: Barrierefreiheit landkrieg (Handy): Bodenkrieg
 e2e:ux-fenster.spec.ts: Barrierefreiheit lex (Desktop): Lexikon
 e2e:ux-fenster.spec.ts: Barrierefreiheit lex (Handy): Lexikon
 e2e:ux-fenster.spec.ts: Barrierefreiheit mutter (Desktop): Mutterschiffe
