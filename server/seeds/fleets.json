@@ -1,0 +1,86 @@
+{
+    "_": "Test data of the scenarios of the fleets (server/src/game/seeds/fleets.rs): the realm of the study with its fleets, the enemy Haus Kaltmark and its world at 1:29:7. No numbers of the game.",
+    "realm": [
+        {
+            "name": "Aurelia",
+            "capital": true,
+            "kind": "normal",
+            "slots": 5,
+            "stock": { "adamant": 184200, "psikristall": 96400, "promethium": 41900 },
+            "facilities": {
+                "adamant-drill": 12,
+                "psi-quarry": 8,
+                "promethium-refinery": 4,
+                "sun-cathedral": 18,
+                "vault": 4
+            }
+        },
+        {
+            "name": "Kestrel",
+            "kind": "gas",
+            "slots": 2,
+            "stock": { "adamant": 9000, "psikristall": 3100, "promethium": 30000 },
+            "facilities": { "promethium-refinery": 3, "sun-cathedral": 2 }
+        },
+        {
+            "name": "Nox",
+            "kind": "arid",
+            "slots": 3,
+            "stock": { "adamant": 62000, "psikristall": 48800, "promethium": 9800 },
+            "facilities": { "adamant-drill": 4, "sun-cathedral": 2, "vault": 1 }
+        }
+    ],
+    "rings": { "Nox": 2, "Aurelia": 3 },
+    "fleets": [
+        {
+            "name": "Heimatflotte",
+            "world": "Aurelia",
+            "ships": { "aj": 24, "fr": 10 },
+            "stance": "hold",
+            "focus": "small",
+            "commander": {
+                "name": "Ysolde Karn",
+                "doctrine": "cautious",
+                "character": "loyal",
+                "level": 3,
+                "renown": 55,
+                "facts": [
+                    { "text": "Du hast sie nach dem Sieg bei 1:29 befördert", "weight": 6 },
+                    { "text": "Ihre Flotte bekam neue Schilde", "weight": 3 },
+                    { "text": "Sie steht seit Wochen ohne Auftrag", "weight": -2 }
+                ]
+            }
+        },
+        {
+            "name": "Wachgeschwader",
+            "world": "Kestrel",
+            "ships": { "fr": 8, "jk": 4 },
+            "stance": "escort",
+            "focus": "large",
+            "commander": {
+                "name": "Varek Sunde",
+                "doctrine": "bold",
+                "character": "ehrgeizig",
+                "level": 2,
+                "renown": 92,
+                "facts": [
+                    { "text": "Du hast Ysolde Karn ihm vorgezogen", "weight": -6 },
+                    { "text": "Sein Geschwader hält Kestrel", "weight": 4 },
+                    { "text": "Er wurde nie belohnt", "weight": -3 }
+                ]
+            }
+        }
+    ],
+    "design": { "name": "Stachelschwein", "hull": "interceptor", "parts": { "blaster": 20, "drive": 1 } },
+    "enemy": {
+        "name": "Haus Kaltmark",
+        "world": "Kaltmark",
+        "place": "1:29:7",
+        "kind": "arid",
+        "stock": { "adamant": 40000, "psikristall": 22000, "promethium": 12000 },
+        "ring": 1,
+        "ships": { "fr": 6 },
+        "seen_hours_ago": 3
+    },
+    "attack": { "target": "Nox", "ships": { "fr": 24 }, "left_hours": 5, "flown_hours": 1 }
+}

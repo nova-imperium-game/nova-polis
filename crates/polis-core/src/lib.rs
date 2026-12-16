@@ -8,6 +8,7 @@
 pub mod chart;
 pub mod clock;
 pub mod economy;
+pub mod fleets;
 pub mod gates;
 pub mod guilds;
 pub mod houses;
