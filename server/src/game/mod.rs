@@ -23,7 +23,7 @@ pub mod seeds;
 pub mod windows;
 
 use std::collections::BTreeMap;
-use std::sync::{LazyLock, Mutex, PoisonError};
+use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use laravel::db::{self, Transaction};
 use laravel::time::{SignedDuration, Span, SpanRelativeTo, SpanRound, Unit};
@@ -72,24 +72,40 @@ pub struct Round {
     pub snapshot_version: i64,
     /// The number of the last event in the stored snapshot.
     pub snapshot_seq: i64,
+    /// The game time and the world held for a page that
+    /// reads it many times (`Round::pinned`); `None` computes it per call.
+    pub present: Option<(GameMs, Arc<World>)>,
 }
 
 /// The worlds this node holds in memory, by round, with their version.
-static WORLDS: LazyLock<Mutex<BTreeMap<String, (i64, World)>>> = LazyLock::new(|| Mutex::new(BTreeMap::new()));
+/// Shared, so that the lock is held only to take a handle, never to copy a
+/// world (load run).
+static WORLDS: LazyLock<Mutex<Held>> = LazyLock::new(|| Mutex::new(BTreeMap::new()));
+
+/// The worlds in memory by round key: version and world.
+type Held = BTreeMap<String, (i64, Arc<World>)>;
 
 /// The world held in memory for a round, if it is not newer than `version`,
 /// with its own version: a node that missed some commands of other nodes
 /// replays only those.
 fn cached(round: &str, version: i64) -> Option<(i64, World)> {
-    let worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
-    worlds.get(round).filter(|entry| entry.0 <= version).cloned()
+    let held = {
+        let worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
+        worlds.get(round).filter(|entry| entry.0 <= version).cloned()
+    };
+    held.map(|(held_version, world)| (held_version, Arc::unwrap_or_clone(world)))
 }
 
 /// Keeps a committed world in memory, unless a newer one is there already.
 pub fn keep(round: &str, version: i64, world: &World) {
+    let newer = |worlds: &Held| worlds.get(round).is_none_or(|entry| entry.0 < version);
+    if !newer(&WORLDS.lock().unwrap_or_else(PoisonError::into_inner)) {
+        return;
+    }
+    let copy = Arc::new(world.clone());
     let mut worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
-    if worlds.get(round).is_none_or(|entry| entry.0 < version) {
-        worlds.insert(round.to_owned(), (version, world.clone()));
+    if newer(&worlds) {
+        worlds.insert(round.to_owned(), (version, copy));
     }
 }
 
@@ -121,13 +137,30 @@ impl Round {
     /// The game time now; a paused clock needs no wall time.
     #[must_use]
     pub fn game_time(&self) -> GameMs {
+        if let Some((moment, _)) = &self.present {
+            return *moment;
+        }
         self.clock.frozen.unwrap_or_else(|| self.clock.game_time(self.wall()))
     }
 
     /// The world as it stands now.
     #[must_use]
-    pub fn world_now(&self) -> World {
-        self.world.as_of(&self.settings, self.game_time())
+    pub fn world_now(&self) -> Arc<World> {
+        self.present.as_ref().map_or_else(
+            || Arc::new(self.world.as_of(&self.settings, self.game_time())),
+            |(_, world)| Arc::clone(world),
+        )
+    }
+
+    /// The round with its game time held at now and the world of
+    /// that moment computed once: every view and notice of one page then
+    /// shares it instead of copying and advancing the world again (load run,
+    /// okf/architecture/ha.md). Only for reading: the stored world stays.
+    #[must_use]
+    pub fn pinned(mut self) -> Self {
+        let moment = self.game_time();
+        self.present = Some((moment, Arc::new(self.world.as_of(&self.settings, moment))));
+        self
     }
 
     /// The value of a number now.
@@ -155,6 +188,7 @@ impl Round {
             last_event: 0,
             snapshot_version: 0,
             snapshot_seq: 0,
+            present: None,
         }
     }
 
@@ -537,6 +571,7 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Politics { player, deed } => windows::politics::describe(round, *player, deed),
         EventKind::Trade(happened) => ("Handel", trade_sentence(round, happened)),
         EventKind::Mission(happened) => ("Mission", windows::missions::describe(round, happened)),
         EventKind::Guild(happened) => ("Gilde", windows::guilds::describe(round, happened)),
@@ -637,7 +672,8 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Founded { player, .. }
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
-        | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
+        | EventKind::WorkshopCleared { player, .. }
+        | EventKind::Politics { player, .. } => round.name_of(*player),
         EventKind::Trade(happened) => round.name_of(happened.player()),
         EventKind::Mission(happened) => round.name_of(windows::missions::actor(happened)),
         EventKind::Guild(happened) => round.name_of(windows::guilds::actor(happened)),
@@ -728,6 +764,7 @@ fn decode(record: &db::Row) -> laravel::Result<Round> {
         last_event: record.try_get("seq")?,
         snapshot_version: record.try_get("snapshot_version")?,
         snapshot_seq: record.try_get("snapshot_seq")?,
+        present: None,
     })
 }
 
@@ -739,6 +776,18 @@ fn json<T: DeserializeOwned>(record: &db::Row, column: &str) -> laravel::Result<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pinned_round_shares_one_world_of_its_moment() {
+        let mut round = Round::for_tests();
+        round.clock.frozen = Some(GameMs(5_000));
+        let fresh = round.world_now();
+        assert!(!Arc::ptr_eq(&fresh, &round.world_now()), "unpinned: computed per call");
+        let pinned = round.pinned();
+        assert_eq!(pinned.game_time(), GameMs(5_000));
+        assert!(Arc::ptr_eq(&pinned.world_now(), &pinned.world_now()));
+        assert_eq!(pinned.world_now().settled, fresh.settled);
+    }
 
     #[test]
     fn game_time_reads_in_days_hours_minutes_and_seconds() {

@@ -110,7 +110,7 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
     }
 }
 
-/// The uprisings of each round (today Ordal's; the politics add theirs).
+/// The uprisings of each round: Ordal's and those of the politics.
 fn uprisings(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
     let per_round_min = spec.limit("per_round_min")?;
     let per_round_max = spec.limit("per_round_max")?;
@@ -420,13 +420,9 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft im Median 20 Tage (Reich 5), je Lauf: 7, 15, 21, 24, 20",
+                "längste Vorherrschaft im Median 15 Tage (Reich 5), je Lauf: 14, 15, 15, 19, 25",
             ),
-            (
-                "sim:systems-built",
-                false,
-                "ohne angenommenen Befehl: [MoodPolitics, Energy, Fleets, Court]",
-            ),
+            ("sim:systems-built", false, "ohne angenommenen Befehl: [Energy, Fleets]"),
             (
                 "sim:uprisings",
                 false,
