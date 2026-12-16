@@ -174,6 +174,15 @@ jobs:
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/source-check.ts pr
+      # In the queue at the latest 24 h after the first commit, else split
+      # (red, label owner-review excepted); more than 1,500 lines only warn
+      # (owner, 2026-12-16, #173).
+      - name: The pull request is young enough, its size is named
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/pr-shape.ts "$PR_BASE" "$PR_HEAD"
 
   # The Rust workspace (okf/architecture/system.md, okf/ops/code-checks.md):
   # format, clippy, dependencies, unused crates, tests with the coverage floor

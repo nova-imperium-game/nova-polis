@@ -1,0 +1,37 @@
+name: Pull request age
+
+# A pull request is in the merge queue at the latest 24 hours after its first
+# commit, else it is split (owner, 2026-12-16, #173). The check in ci.yml
+# turns red on its next run; this daily run reminds open pull requests that
+# did not run since, with one comment per pull request.
+on:
+  schedule:
+    - cron: '7 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  remind:
+    name: Remind old pull requests
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Comment on pull requests whose first commit is older than 24 h
+        run: |
+          marker='<!-- pr-age-24h -->'
+          limit=$(( $(date +%s) - 86400 ))
+          for number in $(gh api "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | select(.draft | not) | .number'); do
+            first=$(gh api "repos/$REPO/pulls/$number/commits?per_page=100" --jq '[.[] | select(.parents | length == 1) | .commit.committer.date] | min // empty')
+            [ -n "$first" ] || continue
+            [ "$(date -d "$first" +%s)" -lt "$limit" ] || continue
+            if gh api "repos/$REPO/issues/$number/comments?per_page=100" --jq '.[].body' | grep -qF "$marker"; then continue; fi
+            gh api "repos/$REPO/issues/$number/comments" -f body="$marker
+          Der erste Commit dieses PRs ist älter als 24 h ($first). Regel (#173): in die Queue oder in Teil-PRs mit „Part of #N“ teilen; die Prüfung im CI wird beim nächsten Lauf rot (Ausnahme: Label owner-review)."
+          done
