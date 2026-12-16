@@ -662,7 +662,10 @@ mod tests {
             .unwrap()
             .stock
             .insert(Good::Adamant, price);
-        assert!(mother(&mut world, &settings, 0, build.clone()).is_ok(), "the last Adamant pays");
+        assert!(
+            mother(&mut world, &settings, 0, build.clone()).is_ok(),
+            "the last Adamant pays"
+        );
         assert_eq!(stock(&world, lea, Good::Adamant), 0);
         world.universe.grant(lea, Some(TOM));
         assert_eq!(

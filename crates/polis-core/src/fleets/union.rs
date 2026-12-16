@@ -913,11 +913,20 @@ mod tests {
         // exactly the fuel each tank needs is enough
         let mut trial = world.clone();
         let tanks = [lea, tom];
-        let before: Vec<i64> = tanks.iter().map(|tank| stock(&trial, *tank, Good::Promethium)).collect();
+        let before: Vec<i64> = tanks
+            .iter()
+            .map(|tank| stock(&trial, *tank, Good::Promethium))
+            .collect();
         union(&mut trial, &settings, 0, start.clone()).unwrap();
         for (tank, held) in tanks.iter().zip(before) {
             let needed = held - stock(&trial, *tank, Good::Promethium);
-            world.universe.planets.get_mut(tank).unwrap().stock.insert(Good::Promethium, needed);
+            world
+                .universe
+                .planets
+                .get_mut(tank)
+                .unwrap()
+                .stock
+                .insert(Good::Promethium, needed);
         }
         assert!(union(&mut world, &settings, 0, start).is_ok());
         assert_eq!(stock(&world, tom, Good::Promethium), 0);

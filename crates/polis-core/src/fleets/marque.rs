@@ -294,7 +294,13 @@ mod tests {
         areas(&mut world, tom);
         let price = value(&settings, Param::FleetsMarquePrice);
         let adamant = |world: &mut World, amount| {
-            world.universe.planets.get_mut(&lea).unwrap().stock.insert(Good::Adamant, amount);
+            world
+                .universe
+                .planets
+                .get_mut(&lea)
+                .unwrap()
+                .stock
+                .insert(Good::Adamant, amount);
         };
         adamant(&mut world, price - 1);
         assert!(matches!(
@@ -344,10 +350,19 @@ mod tests {
             Err(Refusal::Fleet(FleetRefusal::BadTarget))
         );
         assert_eq!(world.navy.letters_against(TOM, GameMs(0)).count(), 2);
-        assert_eq!(world.navy.letters_against(LEA, GameMs(0)).count(), 0, "only against the target");
+        assert_eq!(
+            world.navy.letters_against(LEA, GameMs(0)).count(),
+            0,
+            "only against the target"
+        );
         assert_eq!(world.navy.letters_against(TOM, until).count(), 0, "not at its end");
         assert_eq!(
-            letter(&mut world, &settings, until.0, MarqueCommand::Revoke { player: LEA, marque }),
+            letter(
+                &mut world,
+                &settings,
+                until.0,
+                MarqueCommand::Revoke { player: LEA, marque }
+            ),
             Err(Refusal::Fleet(FleetRefusal::BadTarget)),
             "an ended letter cannot be taken back"
         );
