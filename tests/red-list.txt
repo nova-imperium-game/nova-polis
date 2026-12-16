@@ -12,7 +12,6 @@ e2e:hanse.spec.ts: Freie Kapitäne sind je Reich begrenzt
 e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft
 e2e:scenarios.spec.ts: Szenario belagern: Welt belagern
 e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
-e2e:scenarios.spec.ts: Szenario erbstreit: Erbstreit droht
 e2e:scenarios.spec.ts: Szenario gegenstand: Gegenstand einer Flotte geben
 e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
 e2e:scenarios.spec.ts: Szenario schieber-abloesen: Schieber: als Fenster ablösen und weiterarbeiten
