@@ -286,7 +286,7 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
             .await?;
         }
         "route-gepluendert" | "piraten" | "piratengebiet" | "kartenfilter" => {
-            plunder(seed, scenario, numbers, (aurelia, kestrel, nox_world, eisen)).await?;
+            Box::pin(plunder(seed, scenario, numbers, (aurelia, kestrel, nox_world, eisen))).await?;
         }
         "konvoi" => {
             let _ = seed

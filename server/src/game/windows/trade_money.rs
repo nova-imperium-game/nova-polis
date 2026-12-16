@@ -34,7 +34,7 @@ pub const TAKE: &str = "termin-kaufen";
 pub const WITHDRAW: &str = "termin-zurueck";
 
 struct Look<'view> {
-    world: World,
+    world: std::sync::Arc<World>,
     round: &'view Round,
     seat: PlayerId,
     capital: Place,
