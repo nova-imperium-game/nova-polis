@@ -12,6 +12,7 @@ pub mod battle;
 pub mod fleets;
 pub mod gates;
 pub mod guilds;
+pub mod hanse;
 pub mod houses;
 pub mod influence;
 pub mod intel;

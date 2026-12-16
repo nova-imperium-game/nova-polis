@@ -386,12 +386,12 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
     };
     let player = seed.player;
     let attacked = UNDER_ATTACK.contains(&scenario);
-    seed.edit(move |world| {
+    Box::pin(seed.edit(move |world| {
         stage(world, player, enemy, &data, attacked);
         if let Some(ally) = ally {
             battle(world, player, enemy, ally, &data);
         }
-    })
+    }))
     .await
 }
 

@@ -183,7 +183,7 @@ impl Seen<'_> {
                 ),
                 format!("Verlust auf dem Weg: {}.", percent(risk)),
             ],
-            Leg::Inbound { returns, proceeds } => vec![format!(
+            Leg::Inbound { returns, proceeds, .. } => vec![format!(
                 "Auf dem Rückweg von {target} mit {proceeds} Adamant, zurück {}.",
                 left_label(returns.0 - current)
             )],

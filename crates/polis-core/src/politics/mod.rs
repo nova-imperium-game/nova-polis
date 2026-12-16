@@ -232,6 +232,8 @@ pub enum Cause {
     Overload,
     /// Something done elsewhere in the realm, heard of here.
     Heard,
+    /// A foreign realm holds a monopoly on a good in the system (§91).
+    Monopoly,
 }
 
 impl Cause {
@@ -251,6 +253,7 @@ impl Cause {
             Cause::Garrison => "Garnison",
             Cause::Overload => "Überlasteter Sektor",
             Cause::Heard => "Gehört aus dem Reich",
+            Cause::Monopoly => "Fremdes Monopol",
         }
     }
 }
@@ -784,6 +787,7 @@ mod tests {
             Cause::Garrison,
             Cause::Overload,
             Cause::Heard,
+            Cause::Monopoly,
         ];
         distinct(causes.iter().map(|cause| cause.label()).collect());
         for answer in Answer::ALL {
