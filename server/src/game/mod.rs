@@ -333,7 +333,9 @@ pub async fn lock(transaction: &mut Transaction<'_>, id: i64) -> laravel::Result
         .await?
         .ok_or_else(|| laravel::abort(laravel::prelude::StatusCode::NOT_FOUND))?;
     let mut round = decode(&record)?;
-    round.world = world_of(transaction, &round).await?;
+    // Boxed: catching up the world is the largest future of a request, and
+    // every transaction that locks a round would carry it (large_futures).
+    round.world = Box::pin(world_of(transaction, &round)).await?;
     Ok(round)
 }
 
@@ -698,6 +700,7 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
         TradeEvent::MinimumSet { good, amount, .. } => {
             format!("{who} setzt den Mindestbestand von {} auf {amount}", good.label())
         }
+        TradeEvent::Hanse(event) => windows::trade::describe_hanse(round, event),
     }
 }
 

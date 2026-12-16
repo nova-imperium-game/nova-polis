@@ -23,7 +23,10 @@ test('Ein System mit zwei fremden Welten ist ein Markt mit einer Zeile', async (
   request,
 }) => {
   const window = await start(page, request, 'markt-system', 'handel');
-  await expect(window.getByText(/^Markt 1:22 · Zoll \d+ %/)).toHaveCount(1);
+  await expect(
+    window.getByText(/^Markt \d+:\d+ · Zoll \d+ % · Eisenfall/),
+  ).toHaveCount(1);
+  await expect(window.getByText(/Eisenhafen/)).toHaveCount(0);
 });
 
 test('Die Versorgung eigener Welten geht vor Gewinnrouten', async ({
@@ -32,9 +35,7 @@ test('Die Versorgung eigener Welten geht vor Gewinnrouten', async ({
 }) => {
   const window = await start(page, request, 'versorgung-zuerst', 'verwalt');
   await expect(window).toContainText('Versorgung geht vor Gewinn');
-  await expect(window).toContainText(
-    /Route .* wartet: Ware geht in die Versorgung/,
-  );
+  await expect(window).toContainText(/wartet: Ware geht in die Versorgung/);
 });
 
 test('Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft', async ({
@@ -42,7 +43,7 @@ test('Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft', async 
   request,
 }) => {
   const window = await start(page, request, 'wettbewerb', 'handel');
-  await expect(window).toContainText(/Anteil \d+ % gegen Kaltmark \d+ %/);
+  await expect(window).toContainText(/Anteil \d+ % gegen Voss \d+ %/);
   await expect(window).toContainText(
     /Wettbewerbskraft \d+ = Expertise \d+ \+ Posten \d+ \+ Ansehen \d+/,
   );
@@ -53,20 +54,23 @@ test('Ein Exklusivrecht sperrt fremde Routen für eine Ware', async ({
   request,
 }) => {
   const window = await start(page, request, 'exklusivrecht', 'handel');
-  await window.getByRole('button', { name: /^Exklusivrecht vergeben/ }).click();
+  await window
+    .getByRole('button', { name: /^Exklusivrecht vergeben an Kaltmark/ })
+    .first()
+    .click();
   await expect(window).toContainText(
-    /Exklusivrecht Adamant in 1:22: Kaltmark, noch \d+/,
+    /Exklusivrecht Adamant in \d+:\d+: Kaltmark, noch/,
   );
-  await expect(window).toContainText(/Route .* gesperrt: Exklusivrecht/);
+  await expect(window).toContainText(/Voss .*gesperrt: Exklusivrecht/);
 });
 
-test('Ein Monopol in einem Sektor macht die berührten Welten unruhig', async ({
+test('Ein Monopol in mehreren Märkten macht die berührten Welten unruhig', async ({
   page,
   request,
 }) => {
   const window = await start(page, request, 'monopol', 'handel');
-  await expect(window).toContainText(/Monopol Adamant im Sektor .*: Kaltmark/);
-  await expect(window).toContainText(/Unruhe \+\d+ auf \d+ Welten/);
+  await expect(window).toContainText(/Dein Monopol auf Adamant in \d+ Märkten/);
+  await expect(window).toContainText(/Unruhe \+\d+ auf \d+ fremden Welten/);
 });
 
 test('Ein Handelsposten wählt eine von drei Wirkungen', async ({
@@ -74,13 +78,16 @@ test('Ein Handelsposten wählt eine von drei Wirkungen', async ({
   request,
 }) => {
   const window = await start(page, request, 'handelsposten', 'handel');
-  await window
-    .getByRole('button', { name: /^Handelsposten in 1:22 bauen/ })
-    .click();
   for (const effect of ['Besserer Preis', 'Ansehen beim Besitzer', 'Nachschub'])
-    await expect(window.getByRole('button', { name: effect })).toBeVisible();
-  await window.getByRole('button', { name: 'Besserer Preis' }).click();
-  await expect(window).toContainText(/Handelsposten 1:22: Besserer Preis/);
+    await expect(
+      window.getByRole('button', {
+        name: new RegExp(`^Handelsposten in \\d+:\\d+: ${effect}`),
+      }),
+    ).toBeVisible();
+  await window
+    .getByRole('button', { name: /^Handelsposten in \d+:\d+: Besserer Preis/ })
+    .click();
+  await expect(window).toContainText(/Handelsposten \d+:\d+: Besserer Preis/);
 });
 
 test('Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt', async ({

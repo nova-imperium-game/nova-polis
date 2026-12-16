@@ -10,11 +10,11 @@ use crate::economy::HomeWorld;
 use crate::universe::{Planet, PlanetKind, StarSystem};
 use crate::world::{Command, EventKind, Player};
 
-const HOUR: i64 = 3_600_000;
-const LEA: PlayerId = PlayerId(1);
-const KALT: PlayerId = PlayerId(2);
+pub(super) const HOUR: i64 = 3_600_000;
+pub(super) const LEA: PlayerId = PlayerId(1);
+pub(super) const KALT: PlayerId = PlayerId(2);
 
-fn place(system: u32) -> Place {
+pub(super) fn place(system: u32) -> Place {
     Place {
         galaxy: 1,
         system,
@@ -25,7 +25,7 @@ fn place(system: u32) -> Place {
 /// Aurelia (1:1) and Kestrel (1:2) of Lea, Eisenfall (1:3) and Ferne (1:4)
 /// of Kaltmark; systems 600 apart in a row, 1:4 far off. A pirate area sits
 /// on 1:2 with 70 %.
-fn sample() -> (World, Settings) {
+pub(super) fn sample() -> (World, Settings) {
     let settings = Settings::defaults();
     let mut world = World::default();
     for (system, east, south) in [(1, 0, 0), (2, 600, 0), (3, 1200, 0), (4, 3000, 3000)] {
@@ -87,7 +87,7 @@ fn sample() -> (World, Settings) {
     (world, settings)
 }
 
-fn play(
+pub(super) fn play(
     world: &mut World,
     settings: &Settings,
     moment: i64,
@@ -96,7 +96,7 @@ fn play(
     world.apply(settings, GameMs(moment), &Command::Trade(command))
 }
 
-fn stock(world: &World, system: u32, good: Good) -> i64 {
+pub(super) fn stock(world: &World, system: u32, good: Good) -> i64 {
     world.universe.planets[&place(system)].stock_of(good)
 }
 
@@ -795,11 +795,11 @@ fn a_flight_on_the_map_moves_and_turns_back_when_recalled() {
 
 // ---- the edges of every rule, so that no mutant of them survives ----
 
-fn freighters(world: &mut World, player: PlayerId, count: i64) {
+pub(super) fn freighters(world: &mut World, player: PlayerId, count: i64) {
     world.trade.realms.get_mut(&player).unwrap().freighters = count;
 }
 
-fn set_stock(world: &mut World, system: u32, good: Good, amount: i64) {
+pub(super) fn set_stock(world: &mut World, system: u32, good: Good, amount: i64) {
     world
         .universe
         .planets
@@ -1147,7 +1147,8 @@ fn a_trip_keeps_its_time_and_the_next_leg_starts_from_it() {
         found.stage,
         Leg::Inbound {
             returns: GameMs(2 * way),
-            proceeds: trip.earned + trip.payout
+            proceeds: trip.earned + trip.payout,
+            returned: 0
         }
     );
     world.advance(&settings, GameMs(2 * way));
