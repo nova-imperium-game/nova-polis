@@ -833,13 +833,11 @@ pub struct Side {
     pub follows: Option<HouseId>,
 }
 
-/// The mood of a world as the houses read it.
-///
-/// The mood belongs to the politics of the game (B4, `politics::mood`). Until
-/// it is in, every world has the same mood (`houses.mood_start`).
+/// The mood of a world as the houses read it: the mood of the politics of
+/// the game (B4, [`crate::politics::mood`]).
 #[must_use]
-pub fn mood(_world: &World, settings: &Settings, moment: GameMs, _place: Place) -> i64 {
-    settings.value(Param::HousesMoodStart, moment)
+pub fn mood(world: &World, settings: &Settings, moment: GameMs, place: Place) -> i64 {
+    crate::politics::mood(world, settings, moment, place)
 }
 
 /// The house that would back a rival heir: met, with a claim, not allied, the
@@ -1525,6 +1523,13 @@ fn reunite(
     }
     let realm = world.houses.realms.get_mut(&player).ok_or(HouseRefusal::Unknown)?;
     let worlds: Vec<Place> = std::mem::take(&mut realm.seceded).into_keys().collect();
+    if reunion == Reunion::Voice {
+        // §76: the citizens were heard; every world that comes back remembers.
+        let weight = settings.value(Param::HousesVoiceWeight, moment);
+        for place in &worlds {
+            crate::politics::remember(world, settings, *place, crate::politics::Cause::Heeded, weight, moment);
+        }
+    }
     Ok(vec![HouseEvent::Reunited {
         player,
         reunion,
@@ -1536,6 +1541,16 @@ fn reunite(
 mod tests {
     use super::*;
     use crate::world::Command;
+
+    /// Sets the lasting base of the mood at `place` so that it reads `target`.
+    fn feel_as(world: &mut World, settings: &Settings, place: Place, target: i64) {
+        let now = crate::politics::mood(world, settings, GameMs(0), place);
+        let polity = world.politics.make_mut().worlds.entry(place).or_default();
+        let base = polity
+            .base
+            .unwrap_or_else(|| settings.value(Param::PoliticsBaseMood, GameMs(0)));
+        polity.base = Some(base + target - now);
+    }
 
     const HOUR: i64 = 3_600_000;
 
@@ -1923,7 +1938,7 @@ mod tests {
         let capital = world.players[&PlayerId(1)].capital.unwrap();
         assert_eq!(
             mood(&world, &settings, GameMs(0), capital),
-            settings.value(Param::HousesMoodStart, GameMs(0))
+            crate::politics::mood(&world, &settings, GameMs(0), capital)
         );
     }
 
@@ -2139,7 +2154,6 @@ mod tests {
             for (param, value) in [
                 (Param::HousesLifespanYears, start + 1),
                 (Param::HousesNephewYears, majority + heir_years - 1),
-                (Param::HousesMoodStart, start_mood),
             ] {
                 settings.change(param, value, GameMs(0), false).unwrap();
             }
@@ -2157,6 +2171,7 @@ mod tests {
                 .collect();
             for place in &free {
                 world.universe.grant(*place, Some(PlayerId(1)));
+                feel_as(&mut world, &settings, *place, start_mood);
             }
             settle(&mut world, &settings, GameMs(0));
             world.houses.realms.get_mut(&PlayerId(1)).unwrap().heir = heir;
@@ -2402,8 +2417,14 @@ mod tests {
         };
         assert!(reunite(&mut world, Reunion::Voice).is_err(), "nothing split yet");
         split(&mut world);
+        let untouched = crate::politics::mood(&world, &settings, GameMs(0), other);
         reunite(&mut world, Reunion::Contract).unwrap();
         assert_eq!(relation(&world, HouseId::Nekh).stance, Stance::Ally);
+        assert_eq!(
+            crate::politics::mood(&world, &settings, GameMs(0), other),
+            untouched,
+            "a contract asks nobody"
+        );
         split(&mut world);
         assert!(reunite(&mut world, Reunion::Contract).is_err(), "no claimant left");
         let capital = world.players[&PlayerId(1)].capital.unwrap();
@@ -2419,6 +2440,15 @@ mod tests {
         assert!(world.houses.realms[&PlayerId(1)].seceded.is_empty());
         split(&mut world);
         assert!(reunite(&mut world, Reunion::Force).is_err(), "the Adamant is spent");
+        let feeling = |world: &World| crate::politics::mood(world, &settings, GameMs(0), other);
+        let before = feeling(&world);
+        reunite(&mut world, Reunion::Voice).unwrap();
+        assert_eq!(
+            feeling(&world),
+            before + settings.value(Param::HousesVoiceWeight, GameMs(0)),
+            "the citizens were heard"
+        );
+        assert!(world.houses.realms[&PlayerId(1)].seceded.is_empty());
     }
 
     #[test]

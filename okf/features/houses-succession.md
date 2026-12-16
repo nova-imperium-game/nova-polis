@@ -71,8 +71,10 @@ sources:
   claiming house if that house claims it or its mood is below
   `houses.mood_follow_claimant`, else an own lord. A seceded world keeps its
   owner (gap L3: nothing offline removes an asset) but delivers nothing.
-* Ways back: a say for the citizens (the worlds return; mood via
-  `politics::remember`), a contract of inheritance (the claimant becomes an
+* The mood the houses read is the mood of the politics (`politics::mood`,
+  B4).
+* Ways back: a say for the citizens (the worlds return; each remembers it
+  with `politics::Cause::Heeded` and `houses.voice_weight`), a contract of inheritance (the claimant becomes an
   ally), or force (`houses.force_adamant`, every house loses standing).
 
 # Windows **[V]**

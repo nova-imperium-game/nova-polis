@@ -24,10 +24,13 @@ const IDEAS = [
   '* **[V]** **Convoy insurance.** The Hanse insures.',
   '### Succession: an extension',
   '* **[V]** Section 76 already has more.',
-  '## 91. Later',
+  '## 91. Smaller',
+  '### Rules',
+  '* **[V]** **K1 Coarse markets.** One per system.',
+  '## 92. Later',
 ].join('\n');
 
-test('reads the sections and splits section 90 into its mechanics', () => {
+test('reads the sections and splits sections 90 and 91 into their mechanics', () => {
   assert.deepEqual(
     ideasRequirements(IDEAS).map((item) => item.id),
     [
@@ -35,7 +38,8 @@ test('reads the sections and splits section 90 into its mechanics', () => {
       '§90/Letters of credit',
       '§90/Convoy insurance',
       '§90/Succession',
-      '§91',
+      '§91/K1 Coarse markets',
+      '§92',
     ],
   );
 });

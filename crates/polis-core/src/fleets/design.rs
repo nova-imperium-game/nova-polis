@@ -91,7 +91,7 @@ impl Hull {
         Hull::ALL.iter().copied().find(|hull| hull.code() == code)
     }
 
-    /// Whether it is a capital ship (target of „Große zuerst“, carrier of
+    /// Whether it is a capital ship (target of „Großkampfschiffe zuerst“, carrier of
     /// rare items such as the cutting beam).
     #[must_use]
     pub fn is_capital(self) -> bool {

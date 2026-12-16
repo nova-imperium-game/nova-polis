@@ -38,6 +38,7 @@ const PLACES: [string, string][] = [
   ['#lage', '[data-lage]'],
   ['#sel', '[data-window="auswahl"]'],
   ['#tr', '[data-kartenfilter]'],
+  ['#bt', '[data-window^="schlacht:"]'],
   ['.menu', '[data-menu-panel]'],
   ['#hz', '[data-n="open"][data-a="astro"]'],
 ];

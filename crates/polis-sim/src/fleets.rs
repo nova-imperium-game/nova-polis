@@ -5,6 +5,7 @@
 
 use polis_config::{GameMs, Settings};
 use polis_core::fleets::design::{Hull, Rules};
+use polis_core::fleets::orders::{Energy, Sheet};
 use polis_core::fleets::{FleetCommand, Mission, Model, Task};
 use polis_core::rng::Rng;
 use polis_core::{Command, PlayerId, World};
@@ -21,6 +22,27 @@ pub fn decide(
     let rules = Rules { settings, moment };
     let capital = world.players.get(&player).and_then(|seat| seat.capital)?;
     let navy = &world.navy;
+    let unordered = navy.fleets_of(player).find_map(|(_, fleet)| match fleet.task {
+        Task::Battle(battle)
+            if navy
+                .battles
+                .get(&battle)
+                .is_some_and(|fight| !fight.orders.contains_key(&player)) =>
+        {
+            Some(battle)
+        }
+        Task::Battle(_) | Task::Idle | Task::Flight(_) => None,
+    });
+    if let Some(battle) = unordered {
+        return Some(Command::Fleet(FleetCommand::OrderBattle {
+            player,
+            battle,
+            sheet: Sheet {
+                energy: Energy::Weapons,
+                ..Sheet::default()
+            },
+        }));
+    }
     let threatened = navy.fleets.values().find_map(|fleet| match &fleet.task {
         Task::Flight(flight)
             if fleet.owner != player
@@ -246,5 +268,58 @@ mod tests {
         let mut random = Rng::new(4);
         let command = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
         assert!(orders_ships(command.as_ref()), "{command:?}");
+    }
+
+    #[test]
+    fn a_fighting_bot_gives_its_orders_once() {
+        let (mut world, settings) = two();
+        let id = idle_fleet(
+            &mut world,
+            PlayerId(1),
+            BTreeMap::from([(Model::Standard(Hull::Interceptor), 5)]),
+        );
+        world.navy.fleets.get_mut(&id).unwrap().task = Task::Battle(9);
+        let place = world.players[&PlayerId(2)].capital.unwrap();
+        world.navy.battles.insert(
+            9,
+            polis_core::fleets::Battle {
+                place,
+                attacker: PlayerId(1),
+                defender: Some(PlayerId(2)),
+                begun: GameMs(0),
+                round: 1,
+                next: GameMs(0),
+                start: BTreeMap::new(),
+                lances: 0,
+                wear: BTreeMap::new(),
+                lost: polis_core::fleets::Losses::default(),
+                orders: BTreeMap::new(),
+            },
+        );
+        let mut random = Rng::new(6);
+        let order = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
+        assert_eq!(
+            order,
+            Some(Command::Fleet(FleetCommand::OrderBattle {
+                player: PlayerId(1),
+                battle: 9,
+                sheet: Sheet {
+                    energy: Energy::Weapons,
+                    ..Sheet::default()
+                }
+            }))
+        );
+        world
+            .navy
+            .battles
+            .get_mut(&9)
+            .unwrap()
+            .orders
+            .insert(PlayerId(1), Sheet::default());
+        let next = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
+        assert!(orders_ships(next.as_ref()), "{next:?}");
+        world.navy.battles.clear();
+        let lost = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
+        assert!(orders_ships(lost.as_ref()), "a battle that is over: {lost:?}");
     }
 }
