@@ -4,6 +4,7 @@ title: State of the v3 interface study - hand-over of 2026-12-09
 description: Where the v3 interface study stands at the hand-over of 2026-12-09 - the live version, where sources and tests are kept, the last measured values, the open findings and the next steps in order.
 tags: [v3, study, status]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-11T16:07:23Z" }
 ---
 
 # State of the v3 interface study (hand-over of 2026-12-09)

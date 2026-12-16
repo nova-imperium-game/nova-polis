@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T11:10
-kind: Fix
+x-polis-date: 2026-12-10T11:10:00Z
+x-polis-kind: Fix
 ---
 
 Phase 5, all rules to zero, last block: the three D9 cases per device are fixed, so no design rule has an open case on any device.

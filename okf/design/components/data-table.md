@@ -4,6 +4,7 @@ title: Component Data table
 description: The data table of the v3 interface - purpose, anatomy, variants, states, tokens, accessibility, rules and where the study uses it.
 tags: [v3, design, component, organism]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T23:20:57Z" }
 ---
 
 # Data table

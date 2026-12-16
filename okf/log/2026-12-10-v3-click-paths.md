@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-10T06:20
-kind: Update
-issues: [57]
+x-polis-date: 2026-12-10T06:20:00Z
+x-polis-kind: Update
+x-polis-issues: [57]
 ---
 
 Review of the scenario click paths (issue #57), as the owner asked; report in [click paths](/design/click-paths.md).

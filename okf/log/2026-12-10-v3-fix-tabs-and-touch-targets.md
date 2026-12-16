@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T01:30
-kind: Fix
+x-polis-date: 2026-12-10T01:30:00Z
+x-polis-kind: Fix
 ---
 
 First fixes of phase 5 (the owner, 2026-12-09: tests first, then fixes; order from [the evaluation](/design/evaluation.md) §4), measured with `studie-v3/metrik/regeltest.js` over all views.

@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T06:30
-kind: Decision and code
+x-polis-date: 2026-12-10T06:30:00Z
+x-polis-kind: Decision and code
 ---
 
 The owner decided on 2026-12-10 that on touch devices a map starts larger and can be zoomed and moved with the finger, so that its fields reach 44 pixels (rule D26 of the [design system](/features/v3-design-system.md)) **[E]**.

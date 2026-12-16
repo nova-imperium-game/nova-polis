@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T08:20
-kind: Fix
+x-polis-date: 2026-12-10T08:20:00Z
+x-polis-kind: Fix
 ---
 
 Phase 5, all rules to zero, second block: duplicated information D9 and type D12.

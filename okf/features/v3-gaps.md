@@ -4,6 +4,7 @@ title: V3 gaps - missing concepts, useful additions and holes in the logic
 description: The list the owner asked for on 2026-12-06 - concepts the ideas of v3 do not yet have (G), holes in the logic where two decided ideas contradict or leave a loophole (L), and useful additions (A), each with the assistant's recommendation as the starting point.
 tags: [v3, design, gaps, requirements]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # V3 gaps

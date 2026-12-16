@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-10T00:45
-kind: Decision
-issues: [45]
+x-polis-date: 2026-12-10T00:45:00Z
+x-polis-kind: Decision
+x-polis-issues: [45]
 ---
 
 The owner (2026-12-10) decided that what holds for the whole realm is called a law, not a rule, chose to merge the former rules into the laws of „Hof und Politik“, and asked that it does not become too much or hard to survey (issue #45).

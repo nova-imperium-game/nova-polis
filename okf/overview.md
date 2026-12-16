@@ -4,6 +4,7 @@ title: Nova Polis - overview and legend
 description: What this repository holds, where it came from and the legend of the markers.
 tags: [v3, study]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # Purpose

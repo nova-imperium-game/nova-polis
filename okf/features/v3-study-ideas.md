@@ -4,6 +4,9 @@ title: Ideas of the interface study V3
 description: What the owner asked for in the thread of the interface study V3 on 2026-12-05 - macropolis and open-pit mine, star and galaxy types, black holes and dark matter, risky routes, the Dyson sphere and the astrophage, missions, inventory, equipment and experience, the game that opens up step by step to wars between galaxies - with the proposals of the study marked [V].
 tags: [v3, study, ideas]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-12T11:23:44Z" }
+sources:
+  - { id: nova-polis-83, resource: "https://github.com/nova-imperium-game/nova-polis/issues/83" }
 ---
 
 # Ideas of the interface study V3

@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T03:30
-kind: Fix
+x-polis-date: 2026-12-10T03:30:00Z
+x-polis-kind: Fix
 ---
 
 Phase 5, fix 2 (phone layout, [the evaluation](/design/evaluation.md) §4 and findings S1, S2):

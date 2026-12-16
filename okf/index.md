@@ -1,11 +1,15 @@
 ---
-okf_version: "0.2"
+okf_version: "0.3"
+title: Nova Polis
+description: Decisions, architecture, features, design system and update log of the space strategy game Nova Polis and its V3 study. Use it for any question on how the game is built or why.
+license: LicenseRef-UNLICENSED
 ---
 
 # Overview
 
 * [Overview and legend](/overview.md) - what nova-polis is, where it came from, legend of the markers (E/V/U)
 * [Open points](/open-points.md) - what the owner still decides or checks
+* [Working rules of nova-polis](/ops/working-rules.md) - How the study and the OKF are changed - language, markers, checks before a commit, publishing, tests per rule and coupling.
 
 # The game Nova Polis
 
@@ -48,6 +52,8 @@ okf_version: "0.2"
 * [Design system of v3](/features/v3-design-system.md) - entry page: structure, sources, rules D1 to D25 each with a deterministic test, the places found on the study
 * [Design tokens of v3](/design/tokens.md) - DTCG 2025.10 format, tiers, values and contrast, how they reach the code
 * [Component inventory of v3](/design/inventory.md) - Atomic Design levels, one page per component, measured inventory of the study
+* [Components of v3](/design/components/) - one page per component, by Atomic Design level
+* [Justified exceptions to the v3 design rules](/design/exceptions.md) - Every place where a design rule of v3 does not apply, why, and how the measure skips it.
 * [Evaluation of the v3 study against the design system](/design/evaluation.md) - tooling (automatable or manual), measured findings per rule on desktop, tablet and phone, findings from the screenshots, conclusions
 * [Click paths of the v3 study](/design/click-paths.md) - how scenario clicks are counted, fixes of 2026-12-10, gaps left, questions to the owner
 * [Economy and trade in v3](/features/v3-economy-hansa.md) - three depths of trade, price memory, convoys, couplings, the loops to close

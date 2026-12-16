@@ -4,6 +4,9 @@ title: Trade, convoys, pirates and supply
 description: The Börse of the Hanse and the offers of players, fixed routes run by convoys, one-off flights, pirate areas with escort, detour and convoy insurance, tolls and the price memory of markets, the automatic supply by a minimum stock and the consumers of fuel cells (issue #116, build plan B1).
 tags: [game, trade, convoys, pirates, supply, boerse]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-15T14:22:09Z" }
+sources:
+  - { id: nova-polis-116, resource: "https://github.com/nova-imperium-game/nova-polis/issues/116" }
 ---
 
 # Decision of the owner

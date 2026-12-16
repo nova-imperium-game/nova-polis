@@ -4,6 +4,7 @@ title: Component Side dock
 description: The side docks of the v3 interface - purpose, anatomy, variants, states, accessibility, rules and what the study has today.
 tags: [v3, design, component, organism]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-10T15:40:24Z" }
 ---
 
 # Side dock
