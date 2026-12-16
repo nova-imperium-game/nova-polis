@@ -1447,6 +1447,15 @@ max = 31536000000
 default = 86400000
 live = true
 
+[outside.onset_ms]
+label = "Die Macht von außen erscheint ab (ms Spielzeit seit Rundenstart)"
+system = "outside"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 2332800000
+live = true
+
 [outside.radius]
 label = "Größe der Macht von außen auf der Karte (Karteneinheiten)"
 system = "outside"
