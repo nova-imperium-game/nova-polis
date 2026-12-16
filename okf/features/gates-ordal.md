@@ -4,6 +4,10 @@ title: Jump gates, Ordal and Richtquarz
 description: The rules of the jump gates (inner gates, bridges, exits), their wear and upkeep, the guilds of navigators, drift and conjunctions, and Ordal with its Richtquarz, mining, unrest, uprising and trade with the guild (build plan B7).
 tags: [game, gates, ordal, richtquarz, guild, drift]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-13T07:22:46Z" }
+sources:
+  - { id: nova-polis-130, resource: "https://github.com/nova-imperium-game/nova-polis/issues/130" }
+  - { id: nova-polis-83, resource: "https://github.com/nova-imperium-game/nova-polis/issues/83" }
 ---
 
 # Decisions of the owner

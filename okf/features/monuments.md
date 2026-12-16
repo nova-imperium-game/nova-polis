@@ -4,6 +4,7 @@ title: Monuments on the map
 description: A Dyson swarm is a target on the map at its star, seen by its owner and by whoever knows the system, and says who built it, that no second one can stand there, where its energy goes and to whom it is released (study §12; build plan B5).
 tags: [game, map, monument, dyson]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-16T01:15:03Z" }
 ---
 
 # Decisions of the owner

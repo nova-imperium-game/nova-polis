@@ -4,6 +4,9 @@ title: Universe and worlds
 description: The galaxies, star systems and worlds of a round, who holds them, the fog of the unknown, and per world the goods in stock, the store, the facilities, the workshop slots and the energy; how a tick runs and how it is fast-forwarded (issue #106, build plan A1).
 tags: [game, universe, worlds, economy, energy, fog]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-12T16:03:29Z" }
+sources:
+  - { id: nova-polis-106, resource: "https://github.com/nova-imperium-game/nova-polis/issues/106" }
 ---
 
 # Decision of the owner

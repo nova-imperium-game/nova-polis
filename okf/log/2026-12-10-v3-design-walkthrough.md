@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T17:00
-kind: Fix
+x-polis-date: 2026-12-10T17:00:00Z
+x-polis-kind: Fix
 ---
 
 Design walk-through on the slim frame, eight places fixed, new rule D28.

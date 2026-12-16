@@ -4,6 +4,9 @@ title: Round end, Runden-Rewind and game time
 description: What Nova Polis takes over from nova-imperium - closing a round, the round archive, the Runden-Rewind and the game clock that can be paused (issue #94).
 tags: [architecture, round, clock, rewind]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-12T14:47:42Z" }
+sources:
+  - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
 ---
 
 # Decision of the owner

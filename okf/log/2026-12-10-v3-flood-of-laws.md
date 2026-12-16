@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T01:30
-kind: Decision
+x-polis-date: 2026-12-10T01:30:00Z
+x-polis-kind: Decision
 ---
 
 The owner (2026-12-10) asked that councils and advisors dislike it the more laws a ruler brings, while every system still respects the laws.

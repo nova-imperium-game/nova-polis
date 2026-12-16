@@ -4,6 +4,9 @@ title: Realtime - Sockudo as the websocket server
 description: Which websocket server carries the push to the browsers in production (Sockudo), why, how it scales to 2,000 players with HA, and where Reverb of the framework is still used (issue #102).
 tags: [architecture, realtime, websocket, sockudo, ha]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-12T12:52:10Z" }
+sources:
+  - { id: nova-polis-102, resource: "https://github.com/nova-imperium-game/nova-polis/issues/102" }
 ---
 
 # Decision of the owner

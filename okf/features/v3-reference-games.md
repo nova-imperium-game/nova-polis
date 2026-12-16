@@ -4,6 +4,7 @@ title: Reference games for V3 - what each one teaches
 description: Research note on the games that mix into the owner's description of v3 (Homeworld, Stellaris, Heroes of Might and Magic, Crusader Kings 3, Hansa-style trade simulations, Dwarf Fortress, Civilization) and a few close neighbours, with what to take, what to avoid and where the concept uses it.
 tags: [v3, research, design]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # Reference games for V3

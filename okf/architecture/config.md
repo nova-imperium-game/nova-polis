@@ -4,6 +4,9 @@ title: Every number in the admin panel
 description: The registry of all tunable numbers (params.toml), changes during a running round from now on, audit with before and after, and the ratchet against magic numbers (issue #94).
 tags: [architecture, config, admin, audit]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-12T11:53:36Z" }
+sources:
+  - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
 ---
 
 # Decisions of the owner

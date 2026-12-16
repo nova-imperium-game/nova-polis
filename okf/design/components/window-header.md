@@ -4,6 +4,7 @@ title: Component Window header
 description: The window header of the v3 interface - purpose, anatomy, variants, states, tokens, accessibility, rules and what the study has today.
 tags: [v3, design, component, molecule]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-10T15:40:24Z" }
 ---
 
 # Window header

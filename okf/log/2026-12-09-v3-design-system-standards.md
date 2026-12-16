@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-09T21:45
-kind: Decision and code
+x-polis-date: 2026-12-09T21:45:00Z
+x-polis-kind: Decision and code
 ---
 
 The owner (2026-12-09) chose to bring the design system of v3 to established practice in full, and to write generic tests per rule before the study is fixed.

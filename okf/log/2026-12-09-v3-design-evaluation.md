@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-09T23:00
-kind: Decision and code
+x-polis-date: 2026-12-09T23:00:00Z
+x-polis-kind: Decision and code
 ---
 
 The study was evaluated against the design system on all 452 views of the screenshots (desktop, tablet, phone), as the owner asked (2026-12-09).

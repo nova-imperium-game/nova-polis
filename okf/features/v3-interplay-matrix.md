@@ -4,6 +4,7 @@ title: Interplay matrix of v3 - which system acts on which, tested
 description: The matrix of the systems of the v3 study (trade, pirates, influence, relations, mood and politics, supply, energy, fleets, missions and talks, the band, map and 3D view), the state of every coupling (works and is tested, only shown, missing), the integration tests behind it and the conclusions for requirements, talks, decisions and missions.
 tags: [v3, design, systems, testing]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-11T23:07:12Z" }
 ---
 
 # Interplay matrix: which system acts on which

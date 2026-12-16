@@ -4,6 +4,9 @@ title: Working rules of nova-polis
 description: How the study and the OKF are changed - language, markers, checks before a commit, publishing, tests per rule and coupling.
 tags: [ops, rules]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-15T11:02:03Z" }
+sources:
+  - { id: nova-polis-150, resource: "https://github.com/nova-imperium-game/nova-polis/issues/150" }
 ---
 
 # Working rules
@@ -27,6 +30,20 @@ Taken over from the hand-over of the V3 interface study (owner, 2026-12-09).
   said himself, in the form `**[E]** (owner, YYYY-MM-DD)`, [V] for
   proposals, [U] for open points; every change gets an entry in `okf/log/`
   (owner, 2026-12-09).
+* **[E]** `okf/` follows the Open Knowledge Format v0.3
+  (<https://github.com/open-knowledge-format/open-knowledge-format>); the CI
+  checks it with `scripts/okf-check.ts`. A new page is listed in an
+  `index.md`; an own front matter key starts with `x-`; the update log stays
+  one file per entry with the keys `x-polis-date`, `x-polis-kind` and
+  `x-polis-issues` (owner, 2026-12-15, #150).
+* **[V]** Every page except the update log carries
+  `generated: { by, at }`: `by` is `agent:claude` for pages written with the
+  assistant (every commit so far), `human:<login>` for a page a person wrote
+  alone; `at` is the UTC time of the last meaningful change, kept when only
+  the format changes. `sources` lists the nova-polis issues a page cites
+  (a `#N` from before 2026-12-10 is an issue of nova-imperium and is not
+  listed). `verified` is set only when someone really checked the page
+  (#150; decided by the assistant on the owner's word, 2026-12-15).
 * **[E]** Every scenario names a requirement (a section of the ideas page).
   Every design rule has a test. Every coupling between systems has an
   integration test (owner, 2026-12-09).
@@ -36,6 +53,7 @@ Taken over from the hand-over of the V3 interface study (owner, 2026-12-09).
 ```sh
 npx prettier --write .
 node scripts/okf-log.ts check
+node scripts/okf-check.ts
 node scripts/source-check.ts okf origin/main
 cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace            # the server tests need Postgres (DATABASE_URL)
