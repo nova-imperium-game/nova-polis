@@ -531,6 +531,14 @@ jobs:
           cp .env.example .env
           ../target/release/polis-server key:generate -n
           ../target/release/polis-server migrate -n
+      # The instructions of the requests of the load run do not depend on the
+      # runner; their budget holds where the p95 of the load run swings with
+      # the processor (scripts/cost.ts, tests/cost-budget.json).
+      - name: Cost check (callgrind; the red list judges the result with the load run)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends valgrind > /dev/null
+          node scripts/cost.ts target/release/polis-server tests/cost-budget.json reports/cost.json
       - name: The runner's processor (the load run depends on it)
         run: lscpu | grep -E '^(Model name|CPU\(s\))'
       - name: Load run (the red list judges the result)
@@ -541,7 +549,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: node scripts/red-list.ts check "$BASE" reports/load.json
+        run: node scripts/red-list.ts check "$BASE" reports/load.json reports/cost.json
 
   # The single required status check of main; a skipped job counts only
   # where the event expects it.
