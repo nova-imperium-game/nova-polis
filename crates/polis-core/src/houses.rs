@@ -796,6 +796,9 @@ pub enum HouseRefusal {
     /// The heir is already named.
     #[error("Diese Wahl gilt schon")]
     AlreadyNamed,
+    /// Under the law „Republik“ the houses elect the heir (§91).
+    #[error("Unter der Republik wählen die Häuser; ein Testament gilt nicht")]
+    Republic,
 }
 
 /// How near a dispute is.
@@ -931,7 +934,8 @@ fn danger_by(
     };
     let mut total = 0;
     let mut reasons = Vec::new();
-    if realm.heir.is_none() {
+    // §91: under the law „Republik“ the houses elect; the succession is not open.
+    if realm.heir.is_none() && !crate::republic::elects_ruler(world, player) {
         total += value(Param::HousesDangerOpen);
         reasons.push("Die Thronfolge ist offen".to_owned());
     }
@@ -1263,13 +1267,15 @@ fn succeed(world: &mut World, settings: &Settings, seat: PlayerId, moment: GameM
     } else {
         Vec::new()
     };
+    // §91: under the law „Republik“ the houses elect the heir; a will has no force.
+    let chosen = crate::republic::elects_ruler(world, seat).then(|| crate::republic::elected(world, seat).0);
     let Some(realm) = world.houses.realms.get_mut(&seat) else {
         return HouseEvent::RegencyEnded { player: seat };
     };
-    let candidate = match realm.heir {
+    let candidate = chosen.unwrap_or(match realm.heir {
         Some(Candidate::Council) | None => Candidate::Nephew,
         Some(named) => named,
-    };
+    });
     let successor = realm.candidate_name(seat, candidate);
     let years = realm.candidate_years(settings, moment, candidate).unwrap_or_default();
     let ruler = std::mem::replace(
@@ -1478,6 +1484,9 @@ fn name_heir(
     player: PlayerId,
     candidate: Candidate,
 ) -> Result<Vec<HouseEvent>, HouseRefusal> {
+    if crate::republic::elects_ruler(world, player) {
+        return Err(HouseRefusal::Republic);
+    }
     let realm = world.houses.realms.get_mut(&player).ok_or(HouseRefusal::Unknown)?;
     if realm.heir == Some(candidate) {
         return Err(HouseRefusal::AlreadyNamed);

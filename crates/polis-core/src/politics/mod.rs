@@ -38,11 +38,19 @@ pub enum Form {
     Governor,
     /// „Tyrannei“: no unrest, armament, less research.
     Tyranny,
+    /// „Republik“: the houses choose the governor; a feast counts more (§91).
+    Republic,
 }
 
 impl Form {
     /// Every form, in a fixed order.
-    pub const ALL: &[Form] = &[Form::People, Form::Estates, Form::Governor, Form::Tyranny];
+    pub const ALL: &[Form] = &[
+        Form::People,
+        Form::Estates,
+        Form::Governor,
+        Form::Tyranny,
+        Form::Republic,
+    ];
 
     /// The German name.
     #[must_use]
@@ -52,6 +60,7 @@ impl Form {
             Form::Estates => "Ständerat",
             Form::Governor => "Statthalter",
             Form::Tyranny => "Tyrannei",
+            Form::Republic => "Republik",
         }
     }
 
@@ -63,6 +72,7 @@ impl Form {
             Form::Estates => "stand",
             Form::Governor => "statt",
             Form::Tyranny => "tyr",
+            Form::Republic => "rep",
         }
     }
 
@@ -76,7 +86,7 @@ impl Form {
     /// world is under `seat` (§87, answers of 2026-12-10).
     #[must_use]
     pub fn fitness(self, seat: Form) -> Param {
-        use Form::{Estates, Governor, People, Tyranny};
+        use Form::{Estates, Governor, People, Republic, Tyranny};
         match (self, seat) {
             (People, People) => Param::PoliticsFitPeoplePeople,
             (People, Estates) => Param::PoliticsFitPeopleEstates,
@@ -94,6 +104,15 @@ impl Form {
             (Tyranny, Estates) => Param::PoliticsFitTyrannyEstates,
             (Tyranny, Governor) => Param::PoliticsFitTyrannyGovernor,
             (Tyranny, Tyranny) => Param::PoliticsFitTyrannyTyranny,
+            (Republic, People) => Param::PoliticsFitRepublicPeople,
+            (Republic, Estates) => Param::PoliticsFitRepublicEstates,
+            (Republic, Governor) => Param::PoliticsFitRepublicGovernor,
+            (Republic, Tyranny) => Param::PoliticsFitRepublicTyranny,
+            (Republic, Republic) => Param::PoliticsFitRepublicRepublic,
+            (People, Republic) => Param::PoliticsFitPeopleRepublic,
+            (Estates, Republic) => Param::PoliticsFitEstatesRepublic,
+            (Governor, Republic) => Param::PoliticsFitGovernorRepublic,
+            (Tyranny, Republic) => Param::PoliticsFitTyrannyRepublic,
         }
     }
 }

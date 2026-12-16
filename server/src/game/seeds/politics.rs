@@ -24,6 +24,7 @@ pub const SCENARIOS: &[&str] = &[
     "rat",
     "sektor-statthalter",
     "herrschersitz",
+    "fest",
     "reich-vergleich",
     "meldungen",
     "schieber-spaeter",

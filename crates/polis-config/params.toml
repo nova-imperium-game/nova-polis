@@ -3811,6 +3811,87 @@ max = 100
 default = 5
 live = true
 
+[politics.fit_republic_people]
+label = "Stimmung: Welt unter Republik, Herrschersitz unter Volksherrschaft"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 5
+live = true
+
+[politics.fit_republic_estates]
+label = "Stimmung: Welt unter Republik, Herrschersitz unter Ständerat"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 4
+live = true
+
+[politics.fit_republic_governor]
+label = "Stimmung: Welt unter Republik, Herrschersitz unter Statthalter"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_republic_tyranny]
+label = "Stimmung: Welt unter Republik, Herrschersitz unter Tyrannei"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -8
+live = true
+
+[politics.fit_republic_republic]
+label = "Stimmung: Welt unter Republik, Herrschersitz unter Republik"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 7
+live = true
+
+[politics.fit_people_republic]
+label = "Stimmung: Welt unter Volksherrschaft, Herrschersitz unter Republik"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 5
+live = true
+
+[politics.fit_estates_republic]
+label = "Stimmung: Welt unter Ständerat, Herrschersitz unter Republik"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 4
+live = true
+
+[politics.fit_governor_republic]
+label = "Stimmung: Welt unter Statthalter, Herrschersitz unter Republik"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_tyranny_republic]
+label = "Stimmung: Welt unter Tyrannei, Herrschersitz unter Republik"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -3
+live = true
+
 [politics.trait_loyal]
 label = "Gewicht einer Erinnerung bei der Eigenschaft „treu“ (‰)"
 system = "politics"
@@ -4099,6 +4180,51 @@ max = 2
 default = 2
 live = true
 
+[politics.flood_republic_free]
+label = "Gesetzesflut unter Republik: Gesetze ohne Unmut"
+system = "politics"
+unit = "count"
+min = 0
+max = 50
+default = 2
+live = true
+
+[politics.flood_republic_step]
+label = "Gesetzesflut unter Republik: Unmut je weiteres Gesetz"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[politics.flood_republic_rise]
+label = "Gesetzesflut unter Republik: Unmut wächst je weiteres Gesetz zusätzlich um"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[politics.flood_republic_window_weeks]
+label = "Gesetzesflut unter Republik: ein Gesetz zählt (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 10
+live = true
+
+[politics.flood_republic_repeal_weight]
+label = "Gesetzesflut unter Republik: ein Aufheben zählt wie so viele Gesetze (−1 beruhigt)"
+system = "politics"
+unit = "count"
+min = -1
+max = 2
+default = 1
+live = true
+
 [politics.law_taxes_mood]
 label = "Stimmung je Stufe Verschärfung: Steuern"
 system = "politics"
@@ -4133,6 +4259,15 @@ unit = "count"
 min = -100
 max = 100
 default = 0
+live = true
+
+[politics.law_republic_mood]
+label = "Stimmung je Stufe Verschärfung: Republik (Wahl der Häuser statt Erbfolge)"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 2
 live = true
 
 [politics.estates_block_mood]
@@ -4430,6 +4565,15 @@ unit = "count"
 min = 0
 max = 100000000
 default = 20000
+live = true
+
+[politics.republic_feast_share]
+label = "Wirkung eines Festes auf einer Republik (‰ der Stimmung eines Festes)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1500
 live = true
 
 [politics.taxgift_mood]

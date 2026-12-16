@@ -61,6 +61,11 @@ sources:
 * An heir younger than `houses.majority_years` rules under a regency for
   `houses.regency_ms` (§90). The court deciding more by itself waits for
   the court of B4.
+* Under the law „Republik“ of politics (§91, `polis_core::republic`) the
+  houses elect the heir with their standing, a will is refused and the
+  succession does not count as open; the throne window shows the votes
+  („Nachfolge: Wahl der Häuser“, „Vorn liegt … mit … Stimmen“). See
+  [Politics](/features/politics.md).
 * Danger of a dispute: open succession, every world below
   `houses.mood_loyal` (the mood of B4), every house with a claim below
   `houses.claim_below`, every doubting vassal; capped; 25 people talk, 50 a
