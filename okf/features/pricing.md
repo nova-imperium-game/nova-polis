@@ -27,7 +27,7 @@ sources:
 # Rules **[V]**
 
 * `polis_core::pricing`, `World.pricing`. Every `pricing.sample_ms` of game
-  time (a rule moment of `World::advance`, so how often the world is
+  time, at its moment wherever time passes (`World::produce`), so how often the world is
   advanced does not change a price) the world measures:
   * the money of the median realm: the Adamant in its stores (worlds of a
     split realm that are lost do not count);

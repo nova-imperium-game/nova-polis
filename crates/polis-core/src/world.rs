@@ -649,7 +649,6 @@ impl World {
             crate::missions::next_due(self, settings),
             crate::guilds::next_due(self, settings),
             self.research.next_due(settings, self.settled),
-            Some(crate::pricing::next_due(self, settings)),
         ]
         .into_iter()
         .flatten()
@@ -675,13 +674,9 @@ impl World {
         crate::research::sky::relight(self, settings, self.settled);
         while let Some(moment) = self.next_rule(settings, until) {
             let research_due = self.research.next_due(settings, self.settled) == Some(moment);
-            let pricing_due = crate::pricing::next_due(self, settings) == moment;
             self.pass_time(settings, moment);
             if research_due {
                 self.settle_research(settings, moment);
-            }
-            if pricing_due {
-                crate::pricing::measure(self, settings, moment);
             }
             crate::missions::settle(self, settings, moment);
             crate::guilds::settle(self, settings, moment);
@@ -709,16 +704,24 @@ impl World {
         }
     }
 
-    /// Lets every tick that ends by `until` yield, with trade settling in
-    /// between. A tick takes the numbers valid at its start.
+    /// Lets every tick that ends by `until` yield, with trade settling and
+    /// the prices measuring (#167) in between. A tick takes the numbers
+    /// valid at its start. Every move of time passes here, so a measurement
+    /// falls on its moment however the world is advanced.
     pub(crate) fn produce(&mut self, settings: &Settings, until: GameMs) {
         loop {
-            match trade::next_due(self, settings).filter(|next| *next <= until) {
-                Some(next) => {
-                    self.advance_ticks(settings, next);
-                    trade::settle(self, settings, next);
-                }
-                None => return self.advance_ticks(settings, until),
+            let trading = trade::next_due(self, settings);
+            let measuring = crate::pricing::next_due(self, settings);
+            let next = trading.map_or(measuring, |moment| moment.min(measuring));
+            if next > until {
+                return self.advance_ticks(settings, until);
+            }
+            self.advance_ticks(settings, next);
+            if trading == Some(next) {
+                trade::settle(self, settings, next);
+            }
+            if measuring == next {
+                crate::pricing::measure(self, settings, next);
             }
         }
     }

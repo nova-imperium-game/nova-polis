@@ -2,9 +2,9 @@
 //! okf/features/pricing.md): base × inflation index × realm factor, never
 //! below the base.
 //!
-//! The world measures every `pricing.sample_ms` of game time, as a rule
-//! moment of [`World::advance`], so how often the world is advanced does not
-//! change the prices:
+//! The world measures every `pricing.sample_ms` of game time, at its moment
+//! wherever time passes (`World::produce`), so how often the world is
+//! advanced does not change the prices:
 //!
 //! * the money of the median realm: the Adamant in its stores (a new player
 //!   or a few hoarders do not move it);
