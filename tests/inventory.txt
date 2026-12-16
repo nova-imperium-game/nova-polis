@@ -50,6 +50,8 @@ e2e:landkrieg.spec.ts: Landung: eine Armee landet auf einer fremden Welt, das Sc
 e2e:landkrieg.spec.ts: Truppen-Baukasten: ein Regiment entwerfen und auf einer Welt ausheben
 e2e:landkrieg.spec.ts: Vor der Schlacht: Kräfte, Gelände, Taktik des Gegners und vier Taktiken mit ihrem Ausgang
 e2e:landkrieg.spec.ts: Wer die Festung nimmt, hat die Welt
+e2e:monumente.spec.ts: Ein Nachbar wird Freund und bekommt die freigegebene Energie
+e2e:monumente.spec.ts: Ein Reich kauft einen Anteil am fremden Schwarm auf der Karte
 e2e:realtime.spec.ts: Ein Beitritt erscheint beim anderen Spieler ohne Neuladen
 e2e:realtime.spec.ts: Eine Zahl, die der Admin ändert, erreicht den Spieler ohne Neuladen
 e2e:round.spec.ts: Die laufende Runde hat keinen Rewind
@@ -132,6 +134,15 @@ e2e:scenarios.spec.ts: Szenario ware-fehlt: Werkzeug fehlt
 e2e:scenarios.spec.ts: Szenario weg-zwischen-galaxien: Weg in eine andere Galaxie finden
 e2e:scenarios.spec.ts: Szenario werkstatt-bauen: Freien Werkplatz belegen
 e2e:scenarios.spec.ts: Szenario zeitleiste: Gildenabgabe wird fällig
+e2e:spielleitung.spec.ts: Der Admin lädt einen GM ein, der GM hat kein Reich
+e2e:spielleitung.spec.ts: Der GM gleicht eine Aktion des Spielers obendrauf aus
+e2e:spielleitung.spec.ts: Der GM schreibt dem Spieler eine Nachricht
+e2e:spielleitung.spec.ts: Der GM schreibt mit Grund gut, der Spieler sieht den Hinweis
+e2e:spielleitung.spec.ts: Der GM sieht das Spiel wie der Spieler, nur ansehen und bewegen
+e2e:spielleitung.spec.ts: Ein Admin wechselt zwischen Verwaltung und Spielleitung
+e2e:spielleitung.spec.ts: Ein stiller Abzug zeigt dem Spieler nichts, steht aber im Protokoll
+e2e:spielleitung.spec.ts: GM und Admin treten nicht bei, Spieler kommen nicht in die Spielleitung
+e2e:spielleitung.spec.ts: Ohne Grund und unter null lehnt die Spielleitung ab
 load:actions
 load:failover
 load:tick
