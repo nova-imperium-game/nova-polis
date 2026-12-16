@@ -19,6 +19,7 @@ export const tradeWindows: WindowDef[] = [
     { key: 'handel', title: titled('Handel und Routen'), render: (view) => <TradeWindow view={view} /> },
     { key: 'hanse', title: titled('Geld der Hanse'), render: (view) => <TradeWindow view={view} /> },
     { key: 'verwalt', title: titled('Reichsverwaltung'), render: (view) => <TradeWindow view={view} /> },
+    { key: 'handelshaus', title: titled('Handelshaus'), render: (view) => <TradeWindow view={view} /> },
     { key: 'route:', prefix: true, title: titled(''), render: (view) => <TradeWindow view={view} /> },
     { key: 'nachschub:', prefix: true, title: titled(''), render: (view) => <TradeWindow view={view} /> },
 ];

@@ -132,17 +132,25 @@ fn overview(world: &World, round: &Round, seat: PlayerId) -> Value {
             )
         })
         .collect();
+    let mut sections = vec![
+        section(
+            "GILDE",
+            vec![Line {
+                buttons: vec![press("Austreten", "gleave", "", true)],
+                ..head(round, found, seat)
+            }],
+        ),
+        section("RUFE AN DICH", open_calls(round, found, seat)),
+        section("MITGLIEDER", members),
+    ];
+    let league = super::hanse::league(world, round, seat);
+    if !league.is_empty() {
+        sections.push(section("LIGA", league));
+    }
     json!({
         "title": format!("Gilde [{}]", found.sigil),
         "tabs": tabs(TABS, "gilde"),
-        "sections": [
-            section("GILDE", vec![Line {
-                buttons: vec![press("Austreten", "gleave", "", true)],
-                ..head(round, found, seat)
-            }]),
-            section("RUFE AN DICH", open_calls(round, found, seat)),
-            section("MITGLIEDER", members),
-        ],
+        "sections": sections,
     })
 }
 

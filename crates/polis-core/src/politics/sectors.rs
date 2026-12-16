@@ -132,7 +132,7 @@ pub fn world_load(form: Form, unruly: bool, settings: &Settings, moment: GameMs)
     let base = match form {
         Form::People => value(Param::PoliticsLoadPeople),
         Form::Tyranny => value(Param::PoliticsLoadTyranny),
-        Form::Estates | Form::Governor => value(Param::PoliticsLoadWorld),
+        Form::Estates | Form::Governor | Form::Republic => value(Param::PoliticsLoadWorld),
     };
     base + if unruly { value(Param::PoliticsLoadUnruly) } else { 0 }
 }

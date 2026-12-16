@@ -61,6 +61,11 @@ sources:
 * An heir younger than `houses.majority_years` rules under a regency for
   `houses.regency_ms` (§90). The court deciding more by itself waits for
   the court of B4.
+* Under the law „Republik“ of politics (§91, `polis_core::republic`) the
+  houses elect the heir with their standing, a will is refused and the
+  succession does not count as open; the throne window shows the votes
+  („Nachfolge: Wahl der Häuser“, „Vorn liegt … mit … Stimmen“). See
+  [Politics](/features/politics.md).
 * Danger of a dispute: open succession, every world below
   `houses.mood_loyal` (the mood of B4), every house with a claim below
   `houses.claim_below`, every doubting vassal; capped; 25 people talk, 50 a
@@ -71,8 +76,10 @@ sources:
   claiming house if that house claims it or its mood is below
   `houses.mood_follow_claimant`, else an own lord. A seceded world keeps its
   owner (gap L3: nothing offline removes an asset) but delivers nothing.
-* Ways back: a say for the citizens (the worlds return; mood via
-  `politics::remember`), a contract of inheritance (the claimant becomes an
+* The mood the houses read is the mood of the politics (`politics::mood`,
+  B4).
+* Ways back: a say for the citizens (the worlds return; each remembers it
+  with `politics::Cause::Heeded` and `houses.voice_weight`), a contract of inheritance (the claimant becomes an
   ally), or force (`houses.force_adamant`, every house loses standing).
 
 # Windows **[V]**

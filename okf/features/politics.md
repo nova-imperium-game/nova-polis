@@ -4,9 +4,10 @@ title: Politics - mood, forms of rule, laws, council, sectors
 description: How the game models the mood of each world, its form of rule, traits and memories, the seat of the ruler, and (in later steps) laws and their flood, the council of advisors, demands, uprisings and sectors (issue #115, build plan B4).
 tags: [game, politics, mood, laws, council, sectors]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-15T19:01:25Z" }
+generated: { by: "agent:claude", at: "2026-12-16T06:30:00Z" }
 sources:
   - { id: nova-polis-115, resource: "https://github.com/nova-imperium-game/nova-polis/issues/115" }
+  - { id: nova-polis-144, resource: "https://github.com/nova-imperium-game/nova-polis/issues/144" }
 ---
 
 # Decisions of the owner
@@ -42,8 +43,8 @@ sources:
 
 # Laws and their flood **[V]**
 
-* Eight laws (`politics::Law`): taxes, conscription, trade, rights of
-  peoples, and four administrative laws (promethium to shipyards, wake on
+* Nine laws (`politics::Law`): taxes, conscription, trade, rights of
+  peoples, the republic (§91, see below), and four administrative laws (promethium to shipyards, wake on
   attack, build by focus, quiet salvage). Each has options; the first is
   in force at the start. A law's mood effect is
   `politics.law_<law>_mood` per step away from the start option, on every
@@ -64,6 +65,36 @@ sources:
   locks it for `politics.seat_lock_weeks`. An occupied seat world gets the
   bonus negated.
 * Changing the form of a world leaves a memory `politics.form_change_mood`.
+
+# Republic and feast (§91) **[V]**
+
+* **[E]** The republic is both a form of rule of one world and a law of the
+  whole realm (owner, 2026-12-14, #144).
+* `Form::Republic` („Republik“, code `rep`) is a fifth form beside the four.
+  Its fit to the form of the seat is `politics.fit_republic_<seat>` and
+  `politics.fit_<form>_republic`; under a republic seat the flood follows
+  `politics.flood_republic_*` (two free laws, then 3, 4, 5, … in 10 weeks).
+  Its load in a sector is that of an ordinary world.
+* On a republic world the houses the realm met vote with their standing
+  (`polis_core::republic`); the house with the most votes names the governor,
+  on a tie the house met first. A brood without a court (Skarr) does not
+  vote. Without a voting house the citizens elect with their mood. The
+  election is read from the world as it stands, so it shows the votes of the
+  moment, not a stored result.
+* The law `Law::Republic` („Republik“: Erbfolge, Wahl der Häuser, code
+  `republik`) guarded by the herald: when the ruler dies, the houses elect
+  the heir instead of the will. Veyr and Thal vote for the merchant (nephew),
+  Askar and Nekh-Amun for the general (daughter); on a tie the merchant
+  follows. A will is refused while the law holds, and the succession is not
+  open (no `houses.danger_open`). The law counts for the flood like every
+  law; `politics.law_republic_mood` per step on every world.
+* A feast (measure „Fest“, existing since B4) on a republic world gives
+  `politics.republic_feast_share` ‰ of `politics.feast_mood`. The window
+  Welten shows the running feast: „Fest: Stimmung +N, klingt ab in …“; it
+  fades with every memory over `politics.memory_fade_weeks`.
+* Open: a republic world trades better (lower toll for its routes, a cheaper
+  trading post); trade reads `republic::is_republic` for that (trade thread
+  of §91).
 
 # Council **[V]**
 
@@ -122,7 +153,9 @@ sources:
   tabs Thronfolge and Häuser belong to B5), `gz:<law>`, `gz:flut`, `rat`,
   `rat:<office>`, `reich`, `reich:meldungen`, `reich:sektoren`,
   `forderung:<world>`, `aufstand:<world>`, the sortable table `tabellen`.
-* Seeds in `server/seeds/politics.json` for the twelve scenarios of B4.
+* Seeds in `server/seeds/politics.json` for the twelve scenarios of B4 and
+  `fest` (§91); `republik-welt` and `republik-reich` are seeded with the
+  houses of the study in `server/src/game/seeds/houses.rs`.
   `schieber-liste` and `schieber-handy` stay red: they need the fleet
   warning of B2.
 

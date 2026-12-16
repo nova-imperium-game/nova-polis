@@ -8,8 +8,10 @@ use polis_core::{Command, Event, PlayerId, Refusal, World};
 
 use crate::game;
 
+pub mod fleets;
 pub mod gates;
 pub mod guilds;
+pub mod hanse;
 pub mod houses;
 pub mod intel;
 pub mod missions;
@@ -80,19 +82,21 @@ impl Seed {
 }
 
 /// Seeds the scenario `id`; `None` when no system has it yet. A system adds
-/// one arm.
+/// one arm; every arm is boxed, as the world makes each seed future large.
 pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
     match id {
-        id if shell::SCENARIOS.contains(&id) => Some(shell::seed(id, seed).await),
-        id if universe::SCENARIOS.contains(&id) => Some(universe::seed(id, seed).await),
-        id if politics::SCENARIOS.contains(&id) => Some(politics::seed(id, seed).await),
+        id if shell::SCENARIOS.contains(&id) => Some(Box::pin(shell::seed(id, seed)).await),
+        id if universe::SCENARIOS.contains(&id) => Some(Box::pin(universe::seed(id, seed)).await),
+        id if politics::SCENARIOS.contains(&id) => Some(Box::pin(politics::seed(id, seed)).await),
         id if trade::SCENARIOS.contains(&id) => Some(Box::pin(trade::seed(id, seed)).await),
-        id if missions::SCENARIOS.contains(&id) => Some(missions::seed(id, seed).await),
-        id if guilds::SCENARIOS.contains(&id) => Some(guilds::seed(id, seed).await),
-        id if intel::SCENARIOS.contains(&id) => Some(intel::seed(id, seed).await),
-        id if research::SCENARIOS.contains(&id) => Some(research::seed(id, seed).await),
-        id if gates::SCENARIOS.contains(&id) => Some(gates::seed(id, seed).await),
-        id if houses::SCENARIOS.contains(&id) => Some(houses::seed(id, seed).await),
+        id if hanse::SCENARIOS.contains(&id) => Some(Box::pin(hanse::seed(id, seed)).await),
+        id if missions::SCENARIOS.contains(&id) => Some(Box::pin(missions::seed(id, seed)).await),
+        id if guilds::SCENARIOS.contains(&id) => Some(Box::pin(guilds::seed(id, seed)).await),
+        id if intel::SCENARIOS.contains(&id) => Some(Box::pin(intel::seed(id, seed)).await),
+        id if research::SCENARIOS.contains(&id) => Some(Box::pin(research::seed(id, seed)).await),
+        id if gates::SCENARIOS.contains(&id) => Some(Box::pin(gates::seed(id, seed)).await),
+        id if houses::SCENARIOS.contains(&id) => Some(Box::pin(houses::seed(id, seed)).await),
+        id if fleets::SCENARIOS.contains(&id) => Some(Box::pin(fleets::seed(id, seed)).await),
         _ => None,
     }
 }

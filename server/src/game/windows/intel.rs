@@ -142,6 +142,7 @@ fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, ena
         name: name.to_owned(),
         argument: argument.into(),
         enabled,
+        amount: None,
     }
 }
 

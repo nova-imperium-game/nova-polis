@@ -4,7 +4,7 @@ title: The map
 description: The map of the game in React and WebGL2 - seamless zoom, hand camera, flights, the hit test, rule D26, the stable handles for the tests the universe with fog and the registers of the systems (issue #108).
 tags: [architecture, map, webgl, frontend, tests]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-15T14:22:09Z" }
+generated: { by: "agent:claude", at: "2026-12-16T06:28:48Z" }
 sources:
   - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
 ---
@@ -62,15 +62,19 @@ sources:
   there and, in a galaxy, two neighbouring systems are a D26 field apart, so
   every system can be hit.
 * **Hit test.** Of all targets whose hit radius holds the point, the
-  deepest wins (a world before its system), then the nearest. The hit
-  radius is the drawn radius, at least half the D26 field
-  (`map.hit_min_px`, `map.hit_min_touch_px` for touch).
+  deepest wins (a world before its system), then the nearest. A mark of a
+  system (a battle, a ring) lies beside the stars and worlds and wins
+  against them only where it is the nearer one, whatever its depth
+  **[V]** (B2, 2026-12-12, #114). The hit radius is the drawn radius, at
+  least half the D26 field (`map.hit_min_px`, `map.hit_min_touch_px` for
+  touch).
 * **Names** are drawn on a 2D canvas above the WebGL canvas (part of the
   map, not an overlay of the interface): deepest and largest first, none
   overlapping another, at most `map.labels_max`.
 * **Keyboard and screen readers.** The map is focusable: arrows pan, `+`
   and `−` zoom, Escape clears the choice. Every target on screen (at most
-  `map.targets_max`) has an invisible button that Tab reaches; Enter picks
+  `map.targets_max`, the marks of the systems first **[V]**) has an
+  invisible button that Tab reaches; Enter picks
   it, and the map draws a focus ring around it.
 * **Choice.** A click on a target opens the detail window `auswahl` (the
   `#sel` of the study) through the shell ([The shell of the game](/architecture/shell.md)):

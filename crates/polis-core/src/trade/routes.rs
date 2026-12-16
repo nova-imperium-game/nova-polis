@@ -2,7 +2,7 @@
 
 use polis_config::{GameMs, Param};
 
-use super::{Errand, Flight, Leg, PERCENT, Route, Target, Terms, Trip, load, scaled, share, travel_ms, unload};
+use super::{Errand, Flight, Leg, PERCENT, Route, Target, Terms, Trip, hanse, load, scaled, share, travel_ms, unload};
 use crate::universe::{Good, PER_MILLE, Place, SystemRef};
 use crate::world::{PlayerId, Refusal, World};
 
@@ -146,6 +146,68 @@ pub fn sale(world: &World, terms: &Terms<'_>, place: Place, good: Good, amount: 
     (revenue, toll, levy)
 }
 
+/// What a sale of a route brings: the price after its share in the market
+/// (§91 K4), no toll on a commission it serves.
+#[must_use]
+pub fn route_sale(
+    world: &World,
+    terms: &Terms<'_>,
+    (serving, route): (Option<u32>, &Route),
+    place: Place,
+    amount: i64,
+) -> (i64, i64, i64) {
+    let (revenue, toll, levy) = sale(world, terms, place, route.good, amount);
+    let factor = hanse::price_factor(world, terms, route.owner, place.system_ref(), route.good);
+    let revenue = scaled(
+        scaled(revenue, factor),
+        super::firm::sale_factor(world, terms, route.owner, route.good),
+    );
+    let toll = if serving.is_some_and(|id| hanse::commission_of(world, terms, id).is_some()) {
+        0
+    } else {
+        scaled(toll, factor)
+    };
+    (revenue, toll, scaled(levy, factor))
+}
+
+/// What a route loads at home: the automatic supply comes first (§91 K3),
+/// so a route to a foreign market leaves the minimum stock of its good.
+#[must_use]
+pub fn loadable(world: &World, route: &Route) -> i64 {
+    let profit = match &route.target {
+        Target::World(place) => target_owner(world, &Target::World(*place)) != Some(route.owner),
+        Target::Consumer(_) => false,
+    };
+    if !profit {
+        return route.load;
+    }
+    let minimum = world
+        .trade
+        .ledger(route.owner)
+        .minimum
+        .get(&route.good)
+        .copied()
+        .unwrap_or(0);
+    let stock = world
+        .universe
+        .planets
+        .get(&route.from)
+        .map_or(0, |planet| planet.stock_of(route.good));
+    route.load.min((stock - minimum).max(0))
+}
+
+/// Whether a route waits because the supply keeps its good (§91 K3).
+#[must_use]
+pub fn waits_for_supply(world: &World, route: &Route) -> bool {
+    loadable(world, route) < route.load
+        && world
+            .trade
+            .ledger(route.owner)
+            .minimum
+            .get(&route.good)
+            .is_some_and(|minimum| *minimum > 0)
+}
+
 /// Opens a route of `player`.
 ///
 /// # Errors
@@ -176,7 +238,7 @@ pub fn open(
     if target_owner(world, &target) != Some(player) {
         super::money::open_to(world, player)?;
     }
-    let freighters = terms.freighters_for(cargo);
+    let freighters = super::firm::freighters_for(world, terms, player, cargo);
     let free = world.trade.free_freighters(player);
     if free < freighters {
         return Err(Refusal::FewFreighters {
@@ -185,7 +247,24 @@ pub fn open(
         });
     }
     let travel = leg_ms(world, terms, from, &target, false).ok_or(Refusal::UnknownWorld)?;
-    let loaded = load(world, from, good, cargo);
+    let probe = Route {
+        owner: player,
+        name: String::new(),
+        from,
+        target: target.clone(),
+        good,
+        load: cargo,
+        freighters,
+        escorted: false,
+        detour: false,
+        insured: false,
+        stage: Leg::Outbound {
+            arrives: terms.moment(),
+            cargo,
+        },
+        last: None,
+    };
+    let loaded = load(world, from, good, loadable(world, &probe));
     let name = format!("Route nach {}", target_name(world, &target));
     let id = world.trade.next_id();
     world.trade.routes.insert(
@@ -235,25 +314,26 @@ pub fn step(world: &mut World, terms: &Terms<'_>, id: u32) {
         .max(1);
     let stage = match route.stage {
         Leg::Outbound { arrives, cargo } => {
-            let trip = arrive(world, terms, &route, arrives, cargo);
-            let (proceeds, unsold) = (trip.earned + trip.payout, trip.unsold);
+            let trip = arrive(world, terms, (id, &route), arrives, cargo);
+            let proceeds = trip.earned + trip.payout;
+            let returned = if trip.barred { trip.delivered } else { trip.unsold };
             if let Some(stored) = world.trade.routes.get_mut(&id) {
                 stored.last = Some(trip);
             }
             Leg::Inbound {
                 returns: GameMs(arrives.0 + travel),
                 proceeds,
-                unsold,
+                returned,
             }
         }
         Leg::Inbound {
             returns,
             proceeds,
-            unsold,
+            returned,
         } => {
             unload(world, terms, route.from, Good::Adamant, proceeds);
-            unload(world, terms, route.from, route.good, unsold);
-            let cargo = load(world, route.from, route.good, route.load);
+            unload(world, terms, route.from, route.good, returned);
+            let cargo = load(world, route.from, route.good, loadable(world, &route));
             if route.insured {
                 let premium = premium(world, terms, &route, cargo);
                 load(world, route.from, Good::Adamant, premium);
@@ -277,7 +357,7 @@ pub fn premium(world: &World, terms: &Terms<'_>, route: &Route, cargo: i64) -> i
     scaled(expected, terms.value(Param::TradeInsurancePremiumPermille))
 }
 
-fn arrive(world: &mut World, terms: &Terms<'_>, route: &Route, arrived: GameMs, cargo: i64) -> Trip {
+fn arrive(world: &mut World, terms: &Terms<'_>, (id, route): (u32, &Route), arrived: GameMs, cargo: i64) -> Trip {
     let (danger, area) = route_risk(world, terms, route);
     let lost = scaled(cargo, danger);
     let delivered = cargo - lost;
@@ -314,10 +394,16 @@ fn arrive(world: &mut World, terms: &Terms<'_>, route: &Route, arrived: GameMs, 
         Target::World(_) if super::money::embargoed(world, route.owner) => {
             trip.unsold = delivered;
         }
+        Target::World(place) if !hanse::may_sell(world, terms, route.owner, place.system_ref(), route.good) => {
+            trip.barred = true;
+        }
         Target::World(place) => {
-            let (revenue, toll, levy) = sale(world, terms, *place, route.good, delivered);
-            unload(world, terms, *place, Good::Adamant, toll);
+            let (revenue, toll, levy) = route_sale(world, terms, (Some(id), route), *place, delivered);
+            if let Some(seat) = hanse::seat(world, place.system_ref()) {
+                unload(world, terms, seat, Good::Adamant, toll);
+            }
             world.trade.sate(terms, *place, route.good, delivered);
+            hanse::practise(world, terms, route.owner, route.good, delivered);
             trip.toll = toll;
             trip.earned = revenue - toll - levy;
         }
@@ -481,7 +567,7 @@ pub fn expected_per_day(world: &World, terms: &Terms<'_>, route: &Route, cargo: 
     let arriving = cargo - scaled(cargo, danger);
     let per_trip = match &route.target {
         Target::World(place) if target_owner(world, &route.target) != Some(route.owner) => {
-            let (revenue, toll, levy) = sale(world, terms, *place, route.good, arriving);
+            let (revenue, toll, levy) = route_sale(world, terms, (None, route), *place, arriving);
             revenue - toll - levy
         }
         _ => terms.worth_of(route.good, arriving),

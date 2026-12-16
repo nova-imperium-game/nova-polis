@@ -46,8 +46,8 @@ const GAPS = 'okf/features/v3-gaps.md';
 const FEATURES = 'okf/features';
 const METRIK = 'studie-v3/metrik';
 const SCENARIO_FILE = 'e2e:scenarios.spec.ts';
-/** The section of the ideas that is split into its mechanics. */
-const SPLIT_SECTION = 90;
+/** The sections of the ideas that are split into their mechanics. */
+const SPLIT_SECTIONS: ReadonlySet<number> = new Set([90, 91]);
 /** Characters of an [E] line kept as its fingerprint. */
 const FINGERPRINT = 60;
 
@@ -106,10 +106,10 @@ export function ideasRequirements(text: string): Requirement[] {
   let sub = '';
   let subHasMechanic = false;
   const closeSub = (): void => {
-    if (section === SPLIT_SECTION && sub && !subHasMechanic)
+    if (SPLIT_SECTIONS.has(section) && sub && !subHasMechanic)
       result.push({
-        id: `§${SPLIT_SECTION}/${sub}`,
-        group: `§${SPLIT_SECTION}`,
+        id: `§${section}/${sub}`,
+        group: `§${section}`,
         title: sub,
         source: IDEAS,
       });
@@ -120,7 +120,7 @@ export function ideasRequirements(text: string): Requirement[] {
       closeSub();
       section = Number(head[1]);
       sub = '';
-      if (section !== SPLIT_SECTION)
+      if (!SPLIT_SECTIONS.has(section))
         result.push({
           id: `§${section}`,
           group: 'Abschnitte',
@@ -129,7 +129,7 @@ export function ideasRequirements(text: string): Requirement[] {
         });
       continue;
     }
-    if (section !== SPLIT_SECTION) continue;
+    if (!SPLIT_SECTIONS.has(section)) continue;
     const third = /^### (.+?)(?::.*)?$/.exec(line);
     if (third) {
       closeSub();
@@ -141,8 +141,8 @@ export function ideasRequirements(text: string): Requirement[] {
     if (mechanic && sub) {
       subHasMechanic = true;
       result.push({
-        id: `§${SPLIT_SECTION}/${mechanic[1].trim()}`,
-        group: `§${SPLIT_SECTION}`,
+        id: `§${section}/${mechanic[1].trim()}`,
+        group: `§${section}`,
         title: mechanic[1].trim(),
         source: IDEAS,
       });

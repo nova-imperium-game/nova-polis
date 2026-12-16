@@ -32,7 +32,9 @@ generated: { by: "agent:claude", at: "2026-12-13T06:05:23Z" }
   powers led by the game; scaled to 100 % when they add up to more. Control
   from `influence.control`, a say from `influence.say`, presence from
   `influence.presence`. Two sides at `influence.contested` or more make the
-  system contested; allied powers count as one side.
+  system contested; allied powers count as one side. A command that makes a
+  system contested costs every owned world there `influence.contested_weight`
+  of mood (`politics::Cause::Contested`, once; it fades as every memory).
 * Beacons need a say, one per system: Astropathenchor, Relais,
   Navigatorhaus, prices in `[influence.*]`.
 * Fleets fly faster by `influence.speed_permille_of_share` of the own share,
@@ -53,8 +55,6 @@ with the shell's handle `zeige` (`data-a="sys:<g:s>"`).
 
 # Open **[U]**
 
-* A contested system costs mood (`influence.contested_weight`,
-  `politics::Cause::Contested`) once the politics of B4 are in main.
 * Where the powers led by the game hold shares in a real round; today only
   the scenarios set them. Whether shares of powers move.
 * Fresher reports, cheaper convoys, fewer pirates and more loyal governors

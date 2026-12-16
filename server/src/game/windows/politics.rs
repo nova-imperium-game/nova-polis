@@ -10,9 +10,10 @@ use laravel::time::SignedDuration;
 use polis_core::politics::orders::{self, Proposal, Proposed};
 use polis_core::politics::{
     Answer, Cause, Deed, Focus, Form, Law, Measure, Office, Order, Situation, Standing, mood, polity, realm, reasons,
-    seat,
+    seat, weight_now,
 };
-use polis_core::universe::{Facility, Good, Rates};
+use polis_core::republic;
+use polis_core::universe::{Facility, Good, PER_MILLE, Rates};
 use polis_core::{Command, GameMs, Param, Place, PlayerId, Settings, World};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -20,7 +21,7 @@ use serde_json::{Value, json};
 use super::universe::{Button, Line, Section, grouped};
 use super::{Action, Viewer};
 use crate::game::Round;
-use crate::game::notices::{Notice, Sheet, left_label};
+use crate::game::notices::{Notice, Sheet, in_label, left_label};
 
 /// The windows of politics.
 pub const KEYS: &[&str] = &[
@@ -69,6 +70,7 @@ fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, ena
         name: name.to_owned(),
         argument: argument.into(),
         enabled,
+        amount: None,
     }
 }
 
@@ -697,6 +699,9 @@ fn worlds_page(court: &Court<'_>) -> Vec<Section> {
                 .map(|form| button(form.label(), FORM, format!("{handle}:{}", form.code()), true))
                 .collect(),
         ));
+        if entry.form == Form::Republic {
+            lines.push(elected_line(court, place));
+        }
         if place == seat_place {
             lines.push(line(
                 if occupied {
@@ -743,13 +748,56 @@ fn worlds_page(court: &Court<'_>) -> Vec<Section> {
                 )],
             ));
         }
-        lines.push(measures_line(court, &handle, seat_place));
+        lines.push(measures_line(court, &handle, &name, seat_place));
+        lines.extend(feast_line(court, place));
         sections.push(section(&name.to_uppercase(), lines));
     }
     sections
 }
 
-fn measures_line(court: &Court<'_>, handle: &str, seat_place: Place) -> Line {
+/// Who governs a republic world: the house with the most votes (§91).
+fn elected_line(court: &Court<'_>, place: Place) -> Line {
+    let (electors, votes) = republic::governor(&court.world, court.player).map_or_else(
+        || ("den Bürgern".to_owned(), court.mood(place)),
+        |vote| (vote.house.name().to_owned(), vote.votes),
+    );
+    line(
+        format!("Statthalter gewählt von {electors} ({votes} Stimmen)"),
+        Some(
+            "Jedes Haus, das dein Reich kennt, stimmt mit seinem Ansehen ab; das Haus mit den meisten Stimmen bestimmt den Statthalter. Solange kein Haus abstimmt, wählen die Bürger mit ihrer Stimmung."
+                .to_owned(),
+        ),
+        Vec::new(),
+    )
+}
+
+/// The last feast of a world while it still counts (§91).
+fn feast_line(court: &Court<'_>, place: Place) -> Option<Line> {
+    let entry = polity(&court.world, place);
+    let memory = entry
+        .memories
+        .iter()
+        .rev()
+        .find(|memory| memory.cause == Cause::Feast)?;
+    let current = weight_now(court.settings, court.moment, &entry.traits, memory);
+    if current <= 0 {
+        return None;
+    }
+    let fade = court
+        .value(Param::PoliticsMemoryFadeWeeks)
+        .saturating_mul(court.value(Param::PoliticsWeekMs));
+    let ends = memory.since.0.saturating_add(fade) - court.moment.0;
+    Some(line(
+        format!("Fest: Stimmung {}, klingt ab {}", signed(current), in_label(ends)),
+        Some(format!(
+            "Ein Fest wirkt einmal und verblasst dann gleichmäßig über {} Wochen.",
+            court.value(Param::PoliticsMemoryFadeWeeks)
+        )),
+        Vec::new(),
+    ))
+}
+
+fn measures_line(court: &Court<'_>, handle: &str, name: &str, seat_place: Place) -> Line {
     let measures = Measure::ALL
         .iter()
         .map(|measure| {
@@ -760,8 +808,13 @@ fn measures_line(court: &Court<'_>, handle: &str, seat_place: Place) -> Line {
                 .planets
                 .get(&seat_place)
                 .is_some_and(|planet| planet.affords(cost));
+            let label = if *measure == Measure::Feast {
+                format!("Fest auf {name} ausrichten")
+            } else {
+                measure.label().to_owned()
+            };
             button(
-                measure.label(),
+                label,
                 MEASURE,
                 format!("{handle}:{}", measure_code(*measure)),
                 affordable,
@@ -771,9 +824,10 @@ fn measures_line(court: &Court<'_>, handle: &str, seat_place: Place) -> Line {
     line(
         "Maßnahmen",
         Some(format!(
-            "Fest: {} Stimmung für {} Psikristall. Steuergeschenk: {} Stimmung für {} Adamant, neidische Welten {}. Garnison: +{} Stärke für {} Adamant, {} Stimmung.",
+            "Fest: {} Stimmung für {} Psikristall, auf einer Republik {}. Steuergeschenk: {} Stimmung für {} Adamant, neidische Welten {}. Garnison: +{} Stärke für {} Adamant, {} Stimmung.",
             signed(court.value(Param::PoliticsFeastMood)),
             grouped(court.value(Param::PoliticsFeastCost)),
+            signed(court.value(Param::PoliticsFeastMood) * court.value(Param::PoliticsRepublicFeastShare) / PER_MILLE),
             signed(court.value(Param::PoliticsTaxgiftMood)),
             grouped(court.value(Param::PoliticsTaxgiftCost)),
             signed(court.value(Param::PoliticsTaxgiftEnvy)),
@@ -797,6 +851,7 @@ fn form_note(court: &Court<'_>, form: Form) -> String {
             Form::Estates => "Handel, treue Berater; die Häuser wollen gefragt werden",
             Form::Governor => "schneller bauen; Tribut weckt Unruhe",
             Form::Tyranny => "keine Unruhe aus Angst, Rüstung; freie Welten wenden sich ab",
+            Form::Republic => "die Häuser wählen den Statthalter; ein Fest wirkt stärker",
         },
         signed(court.value(Param::PoliticsFormChangeMood))
     )
@@ -1902,6 +1957,46 @@ mod tests {
         );
         let round = round_for_tests("gesetzesflut");
         assert!(text(&round, "gz:flut").contains("Gesetz"));
+    }
+
+    #[test]
+    fn a_republic_world_shows_its_elected_governor_and_a_feast_that_fades() {
+        let mut round = round_for_tests("fest");
+        let court = court_of(viewer(&round));
+        let nox = court
+            .worlds()
+            .into_iter()
+            .find(|place| court.name(*place) == "Nox")
+            .unwrap();
+        let handle = court.handle(nox);
+        drop(court);
+        let shown = text(&round, "politik:welten");
+        assert!(shown.contains("Herrschaftsform: Republik"), "{shown}");
+        assert!(shown.contains("Statthalter gewählt von den Bürgern ("), "{shown}");
+        assert!(shown.contains("Fest auf Nox ausrichten"), "{shown}");
+        assert!(!shown.contains("klingt ab"), "{shown}");
+        let pressed = action(
+            viewer(&round),
+            Action {
+                window: "politik:welten",
+                name: MEASURE,
+                argument: &format!("{handle}:fest"),
+            },
+        );
+        let Some(Ok(command)) = pressed else {
+            panic!("{pressed:?}")
+        };
+        let settings = round.settings.clone();
+        round.world.apply(&settings, GameMs(0), &command).unwrap();
+        let weight = orders::feast_weight(&round.world, &settings, GameMs(0), nox);
+        assert!(weight > settings.value(Param::PoliticsFeastMood, GameMs(0)));
+        let shown = text(&round, "politik:welten");
+        let fade = settings.value(Param::PoliticsMemoryFadeWeeks, GameMs(0))
+            * settings.value(Param::PoliticsWeekMs, GameMs(0));
+        assert!(shown.contains("Fest: Stimmung +"), "{shown}");
+        assert!(shown.contains(&format!("klingt ab {}", in_label(fade))), "{shown}");
+        round.clock.frozen = Some(GameMs(fade));
+        assert!(!text(&round, "politik:welten").contains("klingt ab"), "faded");
     }
 
     #[test]

@@ -4,9 +4,10 @@ title: Trade, convoys, pirates and supply
 description: The Börse of the Hanse and the offers of players, fixed routes run by convoys, one-off flights, pirate areas with escort, detour and convoy insurance, tolls and the price memory of markets, the automatic supply by a minimum stock, the consumers of fuel cells, letters of credit and futures on Richtquarz (issues #116 and #154, build plan B1).
 tags: [game, trade, convoys, pirates, supply, boerse]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-15T14:22:09Z" }
+generated: { by: "agent:claude", at: "2026-12-16T10:30:00Z" }
 sources:
   - { id: nova-polis-116, resource: "https://github.com/nova-imperium-game/nova-polis/issues/116" }
+  - { id: nova-polis-144, resource: "https://github.com/nova-imperium-game/nova-polis/issues/144" }
 ---
 
 # Decision of the owner
@@ -134,6 +135,62 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
   Herold names. Notices: the embargo (urgent, with „Überfälliges zahlen“),
   a seller who lacks Richtquarz for a sold future, and the Herold.
 
+# Markets, rights, posts and commissions after §91 **[V]**
+
+`polis_core::trade::hanse` (state `World.trade.hanse`), commands
+`TradeCommand::Hanse`, windows `server/src/game/windows/hanse.rs` (sections
+of `handel`). Rules of complexity K1–K8 of
+[Ideas](/features/v3-study-ideas.md) §91, owner's scope 2026-12-14 [E] (#144).
+
+* **One market per system (K1).** Market memory, toll and saturation are
+  keyed by the system. The market seat is the realm with the most worlds in
+  the system (ties: the first world); only it sets and gets the toll.
+* **Supply first (K3).** A profit route leaves the minimum stock of the
+  realm in its world and waits while it would cut into it; `verwalt` shows
+  „Versorgung geht vor Gewinn“. A realm with a Nachschub post in a system
+  supplies its consumers there.
+* **Competitiveness (K4).** One number per seller and good: expertise +
+  post + standing. Sellers of one good in one market share it by that
+  number; the price factor is share × sellers (at most 1), times the post
+  price bonus (`trade.post_price_permille`). Standing is
+  `trade.standing_base` less `trade.standing_breach` per broken commission
+  plus `trade.post_standing` with an Ansehen post.
+* **Expertise (K8).** Every `trade.expertise_per_units` sold of a good
+  adds one point, at most `trade.expertise_max`; it stays with the realm,
+  not with a person or route.
+* **Exclusive rights (K6, K7).** The market seat grants one realm the sole
+  right to sell a good in its market for `trade.right_ms`; cargo of others
+  turns back unsold (`Trip.barred`, `Leg::Inbound.returned`). Rights in at
+  least `trade.monopoly_markets` markets make a monopoly: every foreign
+  world in those systems remembers `Cause::Monopoly` once per holder and
+  good (mood −`trade.monopoly_unrest`).
+* **Trading post (K5).** One per system and realm, costs
+  `trade.post_cost_adamant`, one of three effects chosen when built:
+  Preis, Ansehen or Nachschub (`trade.post_competitiveness` adds to the
+  number in any case).
+* **Commission routes (K7).** A realm offers a commission (destination,
+  good, cargo, `trade.commission_ms`); who takes it opens a route and gets
+  `trade.commission_advance_permille` of the cargo value in advance from
+  the issuer. A running commission pays no toll; closing it early is a
+  breach and lowers standing. Ended commissions are tidied in `settle`.
+
+* **League.** A guild with the doctrine Hanse is a league
+  (`polis_core::trade::league`). Its cohesion follows from the state:
+  `trade.league_cohesion_base` plus `trade.league_cohesion_per_right` per
+  live exclusive right of a member, less `trade.league_cohesion_per_undercut`
+  per market and good in which two members or more sell, between 0 and
+  `trade.league_cohesion_max`. From `trade.league_share_cohesion` on, a
+  member may sell under the exclusive right of another member. Shown in
+  the window `gilde` (section LIGA).
+* **Trading house (K5).** A realm founds one for `trade.firm_cost_adamant`
+  and picks one of three bents (`polis_core::trade::firm`, window
+  `handelshaus`); a change waits `trade.firm_lock_ms` and costs nothing.
+  Frachtführer: a freighter of an own route carries
+  `trade.firm_carrier_permille` of its load (flights and the Börse keep the
+  normal load). Kreditgeber gets its effect with the letters of credit
+  (#154). Kunsthandwerk: made goods earn `trade.firm_craft_permille` on
+  own routes (owner's choice 2026-12-16 [E]).
+
 # Windows and notices **[V]**
 
 * `boerse` (Kurs, exchange with the Hanse, offers of others, own offers,
@@ -191,12 +248,14 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
 
 # Open **[U]**
 
-* Not built yet: the right of salvage (needs the battles and salvage ships
-  of B2), customs and papers of §36, trading posts, monopolies and leagues
-  of §20.
+* Not built yet: the right of salvage (the battles of B2 are in, the
+  salvage ships are missing), customs and papers of §36; the effect of
+  the bent Kreditgeber on letters of credit.
 * The seizure of the next convoy after a missed instalment and the pause
   of a letter in the vacation mode: the game knows no online state yet,
   and gap L3 forbids taking an asset while a player is offline.
+* A republic world trades better (lower toll, cheaper post): waits for
+  the republic of §91.
 * Clearing a nest with fighters (needs the fleets of B2), the cut of the
   raids by own influence nearby (needs the influence of B5) and the change
   of standing with the patron; the window names the fighters needed and

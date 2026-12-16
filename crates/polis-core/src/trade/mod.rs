@@ -21,6 +21,9 @@ use crate::world::{PlayerId, Refusal, World};
 
 pub mod command;
 pub mod exchange;
+pub mod firm;
+pub mod hanse;
+pub mod league;
 pub mod marks;
 pub mod money;
 pub mod routes;
@@ -48,9 +51,9 @@ pub struct Trade {
     /// The Kurs of the Hanse per raw resource.
     #[serde(default)]
     pub kurs: BTreeMap<Good, Kurs>,
-    /// The markets that have a toll or a memory.
+    /// The markets that have a toll or a memory: one per system (§91 K1).
     #[serde(default)]
-    pub markets: BTreeMap<Place, Market>,
+    pub markets: BTreeMap<SystemRef, Market>,
     /// The pirate areas by number.
     #[serde(default)]
     pub areas: BTreeMap<u32, PirateArea>,
@@ -69,6 +72,9 @@ pub struct Trade {
     /// The last check of the automatic supply.
     #[serde(default)]
     pub checked: GameMs,
+    /// Rights, posts, commissions and expertise (§91).
+    #[serde(default)]
+    pub hanse: Box<hanse::Hanse>,
 }
 
 /// The trade of one realm.
@@ -115,9 +121,9 @@ pub enum Leg {
         returns: GameMs,
         /// The Adamant it brings: sale and payout of the insurance.
         proceeds: i64,
-        /// The cargo a market under embargo did not buy.
+        /// The cargo it brings back unsold (an exclusive right of another, an embargo).
         #[serde(default)]
-        unsold: i64,
+        returned: i64,
     },
 }
 
@@ -140,6 +146,9 @@ pub struct Trip {
     pub payout: i64,
     /// The pirate area it lost cargo in.
     pub area: Option<u32>,
+    /// Whether an exclusive right of another realm kept it from selling.
+    #[serde(default)]
+    pub barred: bool,
     /// What the market did not buy because of an embargo.
     #[serde(default)]
     pub unsold: i64,
@@ -242,7 +251,7 @@ pub struct Kurs {
     pub moved: GameMs,
 }
 
-/// A market: a world that sets a toll and remembers what it gets.
+/// A market: a system whose owner sets a toll; it remembers what it gets.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Market {
     /// The toll in %, if the owner set one.
@@ -458,20 +467,24 @@ impl Trade {
         }
     }
 
-    /// The toll of the market on `place` in %.
+    /// The toll of the market of the system of `place` in %.
     #[must_use]
     pub fn toll(&self, terms: &Terms<'_>, place: Place) -> i64 {
         self.markets
-            .get(&place)
+            .get(&place.system_ref())
             .and_then(|market| market.toll)
             .unwrap_or_else(|| terms.value(Param::TradeTollDefaultPercent))
     }
 
-    /// How sated the market on `place` is with `good` (‰ off the price) at
+    /// How sated the market of the system of `place` is with `good` (‰ off the price) at
     /// the moment of `terms`.
     #[must_use]
     pub fn saturation(&self, terms: &Terms<'_>, place: Place, good: Good) -> i64 {
-        let Some((level, since)) = self.markets.get(&place).and_then(|market| market.saturation.get(&good)) else {
+        let Some((level, since)) = self
+            .markets
+            .get(&place.system_ref())
+            .and_then(|market| market.saturation.get(&good))
+        else {
             return 0;
         };
         let hours = hours_between(*since, terms.moment());
@@ -484,7 +497,7 @@ impl Trade {
         let rise = delivered.saturating_mul(terms.value(Param::TradeSaturationPerLoad)) / capacity;
         let level = (current + rise).min(terms.value(Param::TradeSaturationMaxPermille));
         self.markets
-            .entry(place)
+            .entry(place.system_ref())
             .or_default()
             .saturation
             .insert(good, (level, terms.moment()));
@@ -631,6 +644,7 @@ pub fn settle(world: &mut World, settings: &Settings, moment: GameMs) {
         }
     }
     money::settle(world, &terms);
+    hanse::tidy(world, &terms);
     let every = terms.value(Param::TradeAutoCheckMs).max(1);
     if world.trade.checked.0 + every <= moment.0 {
         world.trade.checked = moment;
@@ -657,11 +671,16 @@ pub fn consumer_store(consumer: &Consumer, settings: &Settings, moment: GameMs) 
 /// Whether a route supplies the consumer `key` (build plan B2 reads it).
 #[must_use]
 pub fn supplied(world: &World, consumer_key: &str) -> bool {
-    world
+    let by_route = world
         .trade
         .routes
         .values()
-        .any(|route| route.target == Target::Consumer(consumer_key.to_owned()))
+        .any(|route| route.target == Target::Consumer(consumer_key.to_owned()));
+    // a trading post for supply in its system feeds it too (§91)
+    let by_post = world.trade.consumers.get(consumer_key).is_some_and(|consumer| {
+        hanse::post(world, consumer.owner, consumer.system).is_some_and(|found| found.effect == hanse::Effect::Supply)
+    });
+    by_route || by_post
 }
 
 /// Checks that `player` sits in the round.
@@ -679,3 +698,10 @@ pub fn seated(world: &World, player: PlayerId) -> Result<(), Refusal> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod firm_tests;
+#[cfg(test)]
+mod hanse_tests;
+#[cfg(test)]
+mod league_tests;

@@ -5,6 +5,7 @@
 //! and carry what the player needs for the decision; the frontend only draws
 //! them (`server/resources/js/windows/Handel.tsx`).
 
+use polis_core::trade::hanse;
 use polis_core::trade::routes::{self, last_loss, route_risk, target_name, target_owner};
 use polis_core::trade::{
     Errand, Leg, PERCENT, Route, Target, Terms, TradeCommand, consumer_store, exchange, share, supplied,
@@ -23,6 +24,7 @@ pub const KEYS: &[&str] = &[
     "boerse",
     "handel",
     "verwalt",
+    "handelshaus",
     "route:",
     "nachschub:",
     crate::game::map::SELECTION,
@@ -63,6 +65,7 @@ pub(super) fn button(label: impl Into<String>, name: &str, argument: impl Into<S
         name: name.to_owned(),
         argument: argument.into(),
         enabled,
+        amount: None,
     }
 }
 
@@ -211,10 +214,11 @@ impl Look<'_> {
             .world
             .universe
             .worlds_of(self.seat)
+            .filter(|(place, _)| hanse::seat(&self.world, place.system_ref()) == Some(**place))
             .map(|(place, planet)| {
                 let toll = self.world.trade.toll(&terms, *place);
                 Line {
-                    text: format!("Zoll auf {}: {toll} %", planet.name),
+                    text: format!("Zoll auf {} (Markt {}): {toll} %", planet.name, place.system_ref()),
                     note: Some("Fremde Konvois zahlen ihn auf jeden Verkauf hier.".to_owned()),
                     warn: false,
                     buttons: [0, default, highest]
@@ -226,7 +230,7 @@ impl Look<'_> {
             .collect();
         let ledger = self.world.trade.ledger(self.seat);
         let cost = self.round.value(Param::TradeFreighterCostAdamant);
-        vec![
+        let mut sections = vec![
             Section {
                 heading: "DEINE ROUTEN".to_owned(),
                 lines: mine,
@@ -262,7 +266,18 @@ impl Look<'_> {
                     )],
                 }],
             },
-        ]
+        ];
+        sections.extend(self.hanse().sections());
+        sections
+    }
+
+    fn hanse(&self) -> super::hanse::Part<'_> {
+        super::hanse::Part {
+            world: &self.world,
+            round: self.round,
+            seat: self.seat,
+            capital: self.capital,
+        }
     }
 
     fn route(&self, id: u32, route: &Route) -> Vec<Section> {
@@ -468,6 +483,10 @@ impl Look<'_> {
                 lines: running,
             },
             Section {
+                heading: "VERSORGUNG ZUERST".to_owned(),
+                lines: self.hanse().supply_first(),
+            },
+            Section {
                 heading: "MINDESTBESTAND JE WELT".to_owned(),
                 lines: minimum,
             },
@@ -636,6 +655,10 @@ impl Look<'_> {
             .filter(|(place, planet)| {
                 place.galaxy == self.capital.galaxy && planet.owner.is_some() && **place != self.capital
             })
+            // one row per foreign market (§91 K1), one per own world for supply
+            .filter(|(place, planet)| {
+                planet.owner == Some(self.seat) || hanse::seat(&self.world, place.system_ref()) == Some(**place)
+            })
             .filter_map(|(place, _)| {
                 Some((
                     polis_core::trade::distance(&self.world, self.capital.system_ref(), place.system_ref())?,
@@ -645,7 +668,7 @@ impl Look<'_> {
             .collect();
         markets.sort();
         let rows = usize::try_from(self.round.value(Param::TradeMarketRows)).unwrap_or(usize::MAX);
-        let needed = terms.freighters_for(cargo);
+        let needed = polis_core::trade::firm::freighters_for(&self.world, terms, self.seat, cargo);
         let mut draw = Vec::new();
         for (_, place) in markets.into_iter().take(rows) {
             let target = Target::World(place);
@@ -677,10 +700,11 @@ impl Look<'_> {
             draw.push(Line {
                 text: if foreign {
                     format!(
-                        "Nach {} ({}) · Zoll {} % · Ware {}",
+                        "Markt {} · Zoll {} % · {} ({}) · Ware {}",
+                        place.system_ref(),
+                        self.world.trade.toll(terms, place),
                         world_name(&self.world, place),
                         self.owner_name(owner),
-                        self.world.trade.toll(terms, place),
                         good.label()
                     )
                 } else {
@@ -927,6 +951,7 @@ pub fn view(viewer: Viewer<'_>, window_key: &str, _argument: Option<&str>) -> Op
         "boerse" => ("Börse".to_owned(), shown.boerse()),
         "handel" => ("Handel und Routen".to_owned(), shown.handel()),
         "verwalt" => ("Reichsverwaltung".to_owned(), shown.verwalt()),
+        "handelshaus" => ("Handelshaus".to_owned(), shown.hanse().firm()),
         key => {
             if let Some(number) = key.strip_prefix("route:") {
                 let id: u32 = number.parse().ok()?;
@@ -982,6 +1007,10 @@ fn switch(world: &World, player: PlayerId, argument: &str, read: fn(&Route) -> b
 /// The command an action in a window of trade stands for.
 #[must_use]
 pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, String>> {
+    hanse_action(viewer, &action).or_else(|| trade_action(viewer, action))
+}
+
+fn trade_action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, String>> {
     // in the window of the map trade answers only what its marks offer
     if action.window == crate::game::map::SELECTION && ![ESCORT, DETOUR, RECALL].contains(&action.name) {
         return None;
@@ -1081,6 +1110,27 @@ pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, 
         })
     };
     Some(command().map(Command::Trade))
+}
+
+/// An action of the Hanse (§91), if it is one.
+fn hanse_action(viewer: Viewer<'_>, action: &Action<'_>) -> Option<Result<Command, String>> {
+    if !super::hanse::ACTIONS.contains(&action.name) {
+        return None;
+    }
+    let player = viewer.seat;
+    let Some(capital) = viewer.round.world.players.get(&player).and_then(|seat| seat.capital) else {
+        return Some(Err("Du hast keine Hauptwelt".to_owned()));
+    };
+    Some(
+        super::hanse::command(action.name, action.argument, player, capital, viewer.round)
+            .map(|asked| Command::Trade(TradeCommand::Hanse(asked))),
+    )
+}
+
+/// The German sentence of an event of the Hanse (§91).
+#[must_use]
+pub fn describe_hanse(round: &Round, happened: &polis_core::trade::hanse::HanseEvent) -> String {
+    super::hanse::describe(round, happened)
 }
 
 /// The notices of trade: a route that is plundered, a flight on its way, a

@@ -24,6 +24,7 @@ pub const SCENARIOS: &[&str] = &[
     "rat",
     "sektor-statthalter",
     "herrschersitz",
+    "fest",
     "reich-vergleich",
     "meldungen",
     "schieber-spaeter",
@@ -93,7 +94,7 @@ fn by_name(world: &World, player: PlayerId, name: &str) -> Option<Place> {
 }
 
 /// Sets the mood of `place` to `target` through its base.
-fn tune(world: &mut World, settings: &Settings, moment: GameMs, place: Place, target: i64) {
+pub(crate) fn tune(world: &mut World, settings: &Settings, moment: GameMs, place: Place, target: i64) {
     let current = politics::mood(world, settings, moment, place);
     let entry = world.politics.make_mut().worlds.entry(place).or_default();
     let base = entry

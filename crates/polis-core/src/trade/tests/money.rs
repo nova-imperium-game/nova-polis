@@ -233,16 +233,22 @@ fn the_interest_follows_the_payments_and_the_mood() {
     world.trade.realms.get_mut(&LEA).unwrap().missed = 2;
     let per_missed = value(&settings, Param::TradeCreditMissedPermille);
     assert_eq!(money::interest(&world, &terms, LEA), base + 2 * per_missed);
-    // the mood of the worlds (until politics leads it: houses.mood_start)
+    // the mean mood of the own worlds (politics, read through the houses)
+    let moods: Vec<i64> = [place(1), place(2)]
+        .iter()
+        .map(|own| crate::houses::mood(&world, &settings, GameMs(0), *own))
+        .collect();
+    let mood = moods.iter().sum::<i64>() / 2;
     let mut gloomy = Settings::defaults();
-    let low = value(&gloomy, Param::TradeCreditMoodLow);
     gloomy
-        .change(Param::HousesMoodStart, low - 1, GameMs(0), false)
+        .change(Param::TradeCreditMoodLow, mood + 1, GameMs(0), false)
         .unwrap();
     let terms = Terms::new(&gloomy, GameMs(0));
     let surcharge = value(&gloomy, Param::TradeCreditMoodPermille);
     assert_eq!(money::interest(&world, &terms, LEA), base + 2 * per_missed + surcharge);
-    gloomy.change(Param::HousesMoodStart, low, GameMs(0), false).unwrap();
+    gloomy
+        .change(Param::TradeCreditMoodLow, mood, GameMs(0), false)
+        .unwrap();
     let terms = Terms::new(&gloomy, GameMs(0));
     assert_eq!(money::interest(&world, &terms, LEA), base + 2 * per_missed);
 }
@@ -276,7 +282,7 @@ fn under_embargo_a_foreign_market_buys_nothing_and_the_cargo_comes_back() {
     let Leg::Inbound {
         returns,
         proceeds,
-        unsold,
+        returned: unsold,
     } = world.trade.routes[&route].stage
     else {
         panic!("inbound");
@@ -291,7 +297,7 @@ fn under_embargo_a_foreign_market_buys_nothing_and_the_cargo_comes_back() {
         panic!("outbound");
     };
     world.advance(&settings, again);
-    let Leg::Inbound { unsold, .. } = world.trade.routes[&route].stage else {
+    let Leg::Inbound { returned: unsold, .. } = world.trade.routes[&route].stage else {
         panic!("inbound");
     };
     assert!(unsold > 0);

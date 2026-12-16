@@ -80,6 +80,7 @@ export const MENU: MenuGroup[] = [
         title: 'Handel und Gilde',
         entries: [
             { key: 'handel', title: 'Handel und Routen', hint: 'Routen, Zölle und Handelsposten' },
+            { key: 'handelshaus', title: 'Handelshaus', hint: 'Eine von drei Ausrichtungen, lange gesperrt' },
             { key: 'waren', title: 'Waren und Bedarf', hint: 'Einwohner, Stände und was sie brauchen' },
             { key: 'boerse', title: 'Börse', hint: 'Rohstoffe tauschen, Lieferung per Frachter' },
             { key: 'hanse', title: 'Geld der Hanse', hint: 'Akkreditiv und Richtquarz auf Termin' },

@@ -8,6 +8,7 @@
 pub mod chart;
 pub mod clock;
 pub mod economy;
+pub mod fleets;
 pub mod gates;
 pub mod guilds;
 pub mod houses;
@@ -18,6 +19,7 @@ pub mod monuments;
 pub mod ordal;
 pub mod outside;
 pub mod politics;
+pub mod republic;
 pub mod research;
 pub mod rewind;
 pub mod rng;
