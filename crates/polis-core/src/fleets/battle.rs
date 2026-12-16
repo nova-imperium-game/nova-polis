@@ -27,7 +27,7 @@ pub enum Focus {
     /// „Jäger zuerst“.
     #[default]
     Small,
-    /// „Große zuerst“.
+    /// „Großkampfschiffe zuerst“.
     Large,
     /// „Türme zuerst“.
     Towers,
@@ -52,7 +52,7 @@ impl Focus {
     pub fn label(self) -> &'static str {
         match self {
             Focus::Small => "Jäger zuerst",
-            Focus::Large => "Große zuerst",
+            Focus::Large => "Großkampfschiffe zuerst",
             Focus::Towers => "Türme zuerst",
         }
     }
@@ -191,7 +191,7 @@ mod tests {
             texts,
             [
                 ("Jäger zuerst", "nimmt dem Gegner die Abfangjäger"),
-                ("Große zuerst", "Feuer auf die Großkampfschiffe"),
+                ("Großkampfschiffe zuerst", "Feuer auf die Großkampfschiffe"),
                 ("Türme zuerst", "bricht den Verteidigungsring"),
             ]
         );

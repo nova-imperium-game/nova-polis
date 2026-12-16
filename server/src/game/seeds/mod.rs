@@ -94,7 +94,7 @@ pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
         id if research::SCENARIOS.contains(&id) => Some(research::seed(id, seed).await),
         id if gates::SCENARIOS.contains(&id) => Some(gates::seed(id, seed).await),
         id if houses::SCENARIOS.contains(&id) => Some(houses::seed(id, seed).await),
-        id if fleets::SCENARIOS.contains(&id) => Some(fleets::seed(id, seed).await),
+        id if fleets::SCENARIOS.contains(&id) => Some(Box::pin(fleets::seed(id, seed)).await),
         _ => None,
     }
 }

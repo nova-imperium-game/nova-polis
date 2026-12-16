@@ -4,7 +4,7 @@ title: Fleets, battle and ship building
 description: What is built of the fleets (build plan B2) - designs and their development, the shipyard of a world, fleets with stance, priority and commander, supply, the defence ring, flights, battles in rounds, plunder, reports and the forecast; windows, notices, seeds and bots (issue #114).
 tags: [game, fleets, battle, shipyard, designs, defence]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T05:08:43Z" }
+generated: { by: "agent:claude", at: "2026-12-16T06:28:48Z" }
 ---
 
 # Decision of the owner
@@ -77,8 +77,49 @@ generated: { by: "agent:claude", at: "2026-12-16T05:08:43Z" }
 * Both sides get a report (kept up to `fleets.reports_kept`), the attacker a
   sighting of what defended. The attack window plays the battle against the
   last sighting as a forecast.
-* Orders per round, the cutting beam, squadron traits, sides of approach and
-  the „auf Gedeih und Verderb“ choice come with the battle window **[U]**.
+* Every idle holding or escorting fleet at the place defends it, whoever
+  owns it: the owner's and those of its guests. A fleet that is sent to
+  station where a battle runs joins its defence (reinforcement). All
+  players of the defence get the report.
+
+# Orders per round **[V]**
+
+* A player with a fleet in a battle gives one order sheet
+  (`FleetCommand::OrderBattle`); it holds from the coming round until a new
+  sheet comes, as in the study („Befehle je Runde“). The sheet has:
+  * the rule: retreat by the doctrine, or „auf Gedeih und Verderb“ (no
+    retreat);
+  * the position: in the line, forward (`fleets.order_forward_damage` more
+    damage, `fleets.order_forward_exposure` more hits taken) or back
+    (`fleets.order_back_damage` less damage, `fleets.order_back_cover`
+    fewer hits taken);
+  * the priority (jäger, großkampfschiffe, türme zuerst);
+  * the energy: balanced, on the weapons (`fleets.order_weapons_damage`
+    more damage, shields at `fleets.order_weapons_shield`) or on the
+    shields (`fleets.order_shields_damage` less damage, shields at
+    `fleets.order_shields_shield`).
+* Hits taken are modelled as weaker shields and structure of the group.
+* The priority of a side is the sheet of its leader (the attacker, the owner
+  of the world), else of any player of the side, else the priority of the
+  leader's fleets, else of the first fleet of the side.
+* The cutting beam is shown, but needs an item on board (with B6) **[U]**.
+  Squadron traits, sides of approach and the 3D view stay open **[U]**.
+
+# Map and battle window **[V]**
+
+* Marks (`polis_core::fleets::marks`, register `chart::MARKS`): the ring
+  of every own world (`dring:<g:s:p>`, beside its world on the orbit,
+  `fleets.ring_mark_turn`) and every battle in a known system
+  (`battle:<g:s:p>`, at every level, `fleets.battle_mark_offset` beside its
+  star).
+* Parts of the window `auswahl` (`server/src/game/windows/battle.rs`,
+  register `SELECTION_PARTS`): the ring with level, defence, lances, the
+  price of the next level and „Verteidigung ausbauen“; the battle with
+  place, round, sides („Kaltmark greift an. Gorrim und du verteidigen.“),
+  state and „Schlacht ansehen“.
+* The window `schlacht:<id>` with the tabs „Lage“ (sides, fleets, next
+  round) and „Befehl“ (`schlacht:<id>:befehl`: from which round, what the
+  enemy does now, the consequence, the order sheet and „Befehl geben“).
 
 # Windows, notices, seeds, bots **[V]**
 
@@ -96,14 +137,17 @@ generated: { by: "agent:claude", at: "2026-12-16T05:08:43Z" }
   Sunde), the draft Stachelschwein, Haus Kaltmark on 1:29:7 with ring and
   guard and a report three hours old; for angriff-abwehren and tagesbeginn
   a fleet of Kaltmark five hours before Nox.
-* Bots (`crates/polis-sim/src/fleets.rs`): raise the ring of a world under
+* Seeds of the battle: Gorrim's world Brennstein at 1:31:5 in round 20 of
+  a battle against Kaltmark, with the Staffel Aurelia of the realm in the
+  defence; Nox is moved to the place of the study, 1:27:9.
+* Bots (`crates/polis-sim/src/fleets.rs`): give an order sheet (on the
+  weapons) in every battle they fight without one, raise the ring of a world under
   attack, send an idle fleet against a neighbour it outguns, else order one
   ship of a random hull.
 
 # Open **[U]**
 
-* Still to build in B2: battle orders per round and the battle window,
-  the joint attack (Verband), the siege, items for fleets (with B6), mother
-  ships, the map marks of rings and battles (registers of A2), letters of
+* Still to build in B2: the joint attack (Verband), the siege (with B9),
+  items for fleets and the cutting beam (with B6), mother ships, letters of
   marque and free captains (section 90).
 * All numbers are first guesses; the simulation sets them.
