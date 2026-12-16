@@ -4,6 +4,7 @@ title: Justified exceptions to the v3 design rules
 description: Every place where a design rule of v3 does not apply, why, and how the measure skips it. Read before adding a data-ausnahme mark or a new exemption to a rule test.
 tags: [v3, design, rules, exceptions]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-11T02:00:24Z" }
 ---
 
 # Justified exceptions to the v3 design rules

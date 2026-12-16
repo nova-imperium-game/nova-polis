@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-10T01:30
-kind: Decision
-issues: [39]
+x-polis-date: 2026-12-10T01:30:00Z
+x-polis-kind: Decision
+x-polis-issues: [39]
 ---
 
 The study closes the nine missing couplings of the interplay matrix in the order the owner gave (tracking issue #39).

@@ -12,6 +12,8 @@ function markNotice(notice: Notice) {
     );
 }
 
+// A row opens in place when it has lines of its own, else a click on its title
+// opens its window (the study's rows of `#lage .lbody`).
 function NoticeRow({ notice }: { notice: Notice }) {
     const [unfolded, setUnfolded] = useState(false);
     const details = notice.details ?? [];
@@ -50,6 +52,22 @@ function NoticeRow({ notice }: { notice: Notice }) {
                         <li key={detail}>{detail}</li>
                     ))}
                 </ul>
+            )}
+            {unfolded && (notice.actions ?? []).length > 0 && (
+                <div className="flex w-full gap-2">
+                    {(notice.actions ?? []).map((action) => (
+                        <button
+                            key={`${action.name}${action.argument}`}
+                            type="button"
+                            className="btn-small"
+                            data-n={action.name}
+                            data-a={action.argument}
+                            data-w={action.window}
+                        >
+                            {action.label}
+                        </button>
+                    ))}
+                </div>
             )}
         </li>
     );
@@ -131,10 +149,14 @@ export function Band({ notices }: { notices: Notice[] }) {
                     data-band-main
                     onClick={() => setOpen(!open)}
                 >
-                    {head ? (
+                    {open ? (
+                        <b>Lage</b>
+                    ) : head ? (
                         <>
                             <span className="text-xs">{bandTag}</span>
-                            <b>{head.title}</b>
+                            <b data-n={head.window ? 'lgo' : undefined} data-a={head.window ?? undefined}>
+                                {head.title}
+                            </b>
                             {head.stake && <span className="text-sm">{head.stake}</span>}
                             {head.left && <span>{head.left}</span>}
                         </>

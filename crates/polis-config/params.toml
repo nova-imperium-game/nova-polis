@@ -2471,6 +2471,421 @@ max = 31536000000
 default = 2419200000
 live = true
 
+# ---- Trade, convoys, pirates and supply (B1, okf/features/trade-convoys-pirates.md) ----
+
+[trade.start_freighters]
+label = "Frachtläufer eines neuen Reichs"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 6
+live = true
+
+[trade.freighter_capacity]
+label = "Ladung je Frachtläufer"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000000
+default = 2000
+live = true
+
+[trade.freighter_cost_adamant]
+label = "Adamant für einen Frachtläufer"
+system = "trade"
+unit = "count"
+min = 0
+max = 10000000
+default = 3000
+live = true
+
+[trade.start_escorts]
+label = "Geleitschiffe eines neuen Reichs"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 2
+live = true
+
+[trade.escort_cut_permille]
+label = "Geleit senkt den Verlust um (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 700
+live = true
+
+[trade.detour_permille]
+label = "Länge eines umgelegten Wegs (‰ des geraden)"
+system = "trade"
+unit = "permille"
+min = 1000
+max = 5000
+default = 1300
+live = true
+
+[trade.travel_ms_per_unit]
+label = "Flugzeit je Karteneinheit (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 10000000
+default = 6000
+live = true
+
+[trade.travel_min_ms]
+label = "Kürzeste Flugzeit eines Konvois (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 86400000
+default = 1800000
+live = true
+
+[trade.value_adamant]
+label = "Wert von Adamant (‰ Adamant je Einheit)"
+system = "trade"
+unit = "permille"
+min = 1
+max = 1000000
+default = 1000
+live = true
+
+[trade.value_psikristall]
+label = "Wert von Psikristall (‰ Adamant je Einheit)"
+system = "trade"
+unit = "permille"
+min = 1
+max = 1000000
+default = 1500
+live = true
+
+[trade.value_promethium]
+label = "Wert von Promethium (‰ Adamant je Einheit)"
+system = "trade"
+unit = "permille"
+min = 1
+max = 1000000
+default = 1200
+live = true
+
+[trade.value_food]
+label = "Wert von Nahrung (‰ Adamant je Einheit)"
+system = "trade"
+unit = "permille"
+min = 1
+max = 1000000
+default = 800
+live = true
+
+[trade.made_markup_permille]
+label = "Wert einer Ware: Summe der Vorprodukte mal (‰)"
+system = "trade"
+unit = "permille"
+min = 1000
+max = 10000
+default = 1500
+live = true
+
+[trade.toll_default_percent]
+label = "Zoll eines Markts ohne eigene Festlegung (%)"
+system = "trade"
+unit = "percent"
+min = 0
+max = 100
+default = 10
+live = true
+
+[trade.toll_max_percent]
+label = "Höchster Zoll eines Markts (%)"
+system = "trade"
+unit = "percent"
+min = 0
+max = 100
+default = 50
+live = true
+
+[trade.route_fee_permille]
+label = "Gebühr der Hanse je Verkauf (‰, verschwindet)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 50
+live = true
+
+[trade.saturation_per_load]
+label = "Sättigung eines Markts je Frachtladung (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[trade.saturation_max_permille]
+label = "Höchste Sättigung eines Markts (‰ Preisabschlag)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 600
+live = true
+
+[trade.saturation_decay_per_hour]
+label = "Sättigung baut sich ab je Stunde (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[trade.exchange_fee_permille]
+label = "Gebühr der Börse (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 30
+live = true
+
+[trade.kurs_impact_per_load]
+label = "Kursänderung je getauschter Frachtladung (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[trade.kurs_min_permille]
+label = "Tiefster Kurs (‰ des Grundwerts)"
+system = "trade"
+unit = "permille"
+min = 1
+max = 1000
+default = 500
+live = true
+
+[trade.kurs_max_permille]
+label = "Höchster Kurs (‰ des Grundwerts)"
+system = "trade"
+unit = "permille"
+min = 1000
+max = 10000
+default = 2000
+live = true
+
+[trade.kurs_recovery_per_hour]
+label = "Kurs kehrt je Stunde zum Grundwert zurück (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[trade.exchange_trip_ms]
+label = "Flug zur Börse und zurück (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 604800000
+default = 3600000
+live = true
+
+[trade.offer_ms]
+label = "Laufzeit eines Angebots an der Börse (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 2592000000
+default = 259200000
+live = true
+
+[trade.pirate_areas_per_galaxy]
+label = "Piratengebiete je Galaxie"
+system = "trade"
+unit = "count"
+min = 0
+max = 1000
+default = 8
+live = true
+
+[trade.pirate_radius]
+label = "Halbmesser eines Piratengebiets (Karteneinheiten)"
+system = "trade"
+unit = "count"
+min = 1
+max = 100000
+default = 1500
+live = true
+
+[trade.pirate_pressure_min]
+label = "Kleinster Raub eines Piratengebiets (‰ der Fracht)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[trade.pirate_pressure_max]
+label = "Größter Raub eines Piratengebiets (‰ der Fracht)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 700
+live = true
+
+[trade.patron_share_permille]
+label = "Anteil der Beute für den Schutzherrn (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[trade.insurance_premium_permille]
+label = "Prämie der Versicherung (‰ des erwarteten Verlusts)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 10000
+default = 1200
+live = true
+
+[trade.insurance_payout_permille]
+label = "Versicherung zahlt vom Verlust (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 600
+live = true
+
+[trade.route_default_loads]
+label = "Frachtladungen einer neuen Route"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 2
+live = true
+
+[trade.auto_check_ms]
+label = "Der Nachschub prüft die Lager alle (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 86400000
+default = 3600000
+live = true
+
+[trade.auto_loss_permille]
+label = "Schwund des selbsttätigen Nachschubs (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 30
+live = true
+
+[trade.minimum_low]
+label = "Mindestbestand, kleine Stufe"
+system = "trade"
+unit = "count"
+min = 0
+max = 10000000
+default = 10000
+live = true
+
+[trade.minimum_mid]
+label = "Mindestbestand, mittlere Stufe"
+system = "trade"
+unit = "count"
+min = 0
+max = 10000000
+default = 20000
+live = true
+
+[trade.minimum_high]
+label = "Mindestbestand, große Stufe"
+system = "trade"
+unit = "count"
+min = 0
+max = 10000000
+default = 40000
+live = true
+
+[trade.supply_warn_ms]
+label = "Warnung, wenn der Vorrat eines Verbrauchers kürzer reicht als (ms)"
+system = "trade"
+unit = "ms"
+min = 0
+max = 2592000000
+default = 86400000
+live = true
+
+[trade.unsupplied_fuel_markup_percent]
+label = "Treibstoff ohne Nachschub kostet mehr (%)"
+system = "trade"
+unit = "percent"
+min = 0
+max = 1000
+default = 60
+live = true
+
+[trade.market_rows]
+label = "Märkte im Fenster „Handel und Routen“"
+system = "trade"
+unit = "count"
+min = 1
+max = 100
+default = 5
+live = true
+
+[trade.mark_radius]
+label = "Halbmesser eines Konvois, Rohstoffstroms oder Piratennests auf der Karte (Karteneinheiten)"
+system = "trade"
+unit = "units"
+min = 1
+max = 1000000
+default = 8
+live = true
+
+[trade.raid_fighters_low]
+label = "Jäger, um ein schwaches Piratennest auszuheben"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 6
+live = true
+
+[trade.raid_fighters_high]
+label = "Jäger, um ein starkes Piratennest auszuheben"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 12
+live = true
+
+[trade.raid_strong_permille]
+label = "Ab diesem Anteil der Fracht gilt ein Piratengebiet als stark (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
 # Research, astronomy, megastructures and the stages of the round
 # (okf/features/research-astronomy.md). All values are [V] first guesses.
 
@@ -2643,6 +3058,15 @@ unit = "ms"
 min = 0
 max = 31536000000
 default = 259200000
+live = true
+
+[dyson.map_radius]
+label = "Halbmesser des Dyson-Schwarms auf der Karte (Karteneinheiten)"
+system = "dyson"
+unit = "units"
+min = 1
+max = 1000000
+default = 18
 live = true
 
 [astrophage.onset_ms]
@@ -2825,4 +3249,1374 @@ unit = "count"
 min = 0
 max = 1000000
 default = 10
+live = true
+
+# ---- Missions and guilds (B6, okf/features/missions-guilds.md); all [V] ----
+
+[missions.decide_ms]
+label = "Frist je Missionsschritt; danach wählt der Sprecher den sicheren Weg (ms)"
+system = "missions"
+unit = "ms"
+min = 3600000
+max = 7776000000
+default = 432000000
+live = true
+
+[missions.eis_offer_ms]
+label = "„Das Signal im Eis“ kommt so lange nach dem Beitritt (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 86400000
+live = true
+
+[missions.eis_probe_ms]
+label = "„Das Signal im Eis“: Flug der Auspex-Sonde (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 7776000000
+default = 259200000
+live = true
+
+[missions.eis_drill_ms]
+label = "„Das Signal im Eis“: Bohrtrupp bis zur Sonde (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 7776000000
+default = 86400000
+live = true
+
+[missions.eis_drill_adamant]
+label = "„Das Signal im Eis“: Kosten des Bohrtrupps (Adamant)"
+system = "missions"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[missions.eis_listen_ms]
+label = "„Das Signal im Eis“: Zuhören, bis die Sonde schweigt (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 7776000000
+default = 172800000
+live = true
+
+[missions.eis_guild_standing]
+label = "„Das Signal im Eis“: Ansehen in der Gilde für die Meldung"
+system = "missions"
+unit = "count"
+min = 0
+max = 100
+default = 15
+live = true
+
+[missions.lotse_offer_ms]
+label = "„Der Lotse ohne Gilde“ kommt so lange nach dem Beitritt (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 259200000
+live = true
+
+[missions.lotse_quiet_ms]
+label = "„Der Lotse ohne Gilde“: so lange trägt die stille Route (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 1814400000
+live = true
+
+[guilds.fee_period_ms]
+label = "Abstand der Gildenabgaben (ms)"
+system = "guilds"
+unit = "ms"
+min = 86400000
+max = 7776000000
+default = 604800000
+live = false
+
+[guilds.fee_notice_ms]
+label = "Ankündigung der Gildenabgabe vor dem Fälligkeitstag (ms)"
+system = "guilds"
+unit = "ms"
+min = 0
+max = 2592000000
+default = 172800000
+live = true
+
+[guilds.fee_window_ms]
+label = "Frist zum Zahlen der fälligen Abgabe (ms)"
+system = "guilds"
+unit = "ms"
+min = 3600000
+max = 2592000000
+default = 86400000
+live = true
+
+[guilds.fee_income_permille]
+label = "Abgabe „Einnahmen“: Anteil der Adamant-Einnahmen einer Abgabeperiode (‰)"
+system = "guilds"
+unit = "permille"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[guilds.fee_trades_permille]
+label = "Abgabe „Tauschgeschäfte“: Anteil am Tauschvolumen (‰)"
+system = "guilds"
+unit = "permille"
+min = 0
+max = 1000
+default = 100
+live = true
+
+[guilds.half_permille]
+label = "Was „die Hälfte abführen“ zahlt (‰ der Abgabe)"
+system = "guilds"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[guilds.suspicion_half]
+label = "Verdacht, wenn ein Mitglied nur einen Teil zahlt"
+system = "guilds"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[guilds.suspicion_nothing]
+label = "Verdacht, wenn ein Mitglied nichts zahlt"
+system = "guilds"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[guilds.suspicion_threshold]
+label = "Ab diesem Verdacht fragt die Gilde im Funk nach"
+system = "guilds"
+unit = "count"
+min = 1
+max = 100
+default = 2
+live = true
+
+[guilds.ledger_periods]
+label = "Abgabeperioden im Kassenbuch"
+system = "guilds"
+unit = "count"
+min = 1
+max = 52
+default = 4
+live = true
+
+[guilds.log_entries]
+label = "Einträge in „Was die Gilde sich merkt“"
+system = "guilds"
+unit = "count"
+min = 1
+max = 500
+default = 14
+live = true
+
+[guilds.standing_start]
+label = "Ansehen eines neuen Mitglieds"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 60
+live = true
+
+[guilds.standing_max]
+label = "Höchstes Ansehen in einer Gilde"
+system = "guilds"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[guilds.pay_rest_standing]
+label = "Ansehen für das Nachzahlen nach der Frage im Funk"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 4
+live = true
+
+[guilds.explain_standing]
+label = "Ansehensverlust für die erste Erklärung"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 3
+live = true
+
+[guilds.silence_standing]
+label = "Ansehensverlust für Schweigen oder eine zweite Erklärung"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 15
+live = true
+
+[guilds.warning_standing]
+label = "Ansehensverlust durch eine Verwarnung"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 5
+live = true
+
+[guilds.fine_standing]
+label = "Ansehensverlust durch eine Strafzahlung"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 12
+live = true
+
+[guilds.demotion_standing]
+label = "Ansehensverlust durch Rangverlust"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 15
+live = true
+
+[guilds.fine_factor]
+label = "Strafzahlung: Vielfaches des Fehlbetrags"
+system = "guilds"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[guilds.fine_minimum]
+label = "Strafzahlung: mindestens (Adamant)"
+system = "guilds"
+unit = "count"
+min = 0
+max = 100000000
+default = 5000
+live = true
+
+[guilds.call_ms]
+label = "So lange steht ein Hilferuf offen (ms)"
+system = "guilds"
+unit = "ms"
+min = 3600000
+max = 2592000000
+default = 172800000
+live = true
+
+[guilds.call_yes_self]
+label = "Ruf zusagen: eigenes Ansehen +"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 6
+live = true
+
+[guilds.call_yes_caller]
+label = "Ruf zusagen: Ansehen beim Rufenden +"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 8
+live = true
+
+[guilds.call_price_self]
+label = "Ruf gegen Bezahlung: eigenes Ansehen +"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 2
+live = true
+
+[guilds.call_price_caller]
+label = "Ruf gegen Bezahlung: Ansehen beim Rufenden +"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 3
+live = true
+
+[guilds.call_no_self]
+label = "Ruf absagen: eigenes Ansehen −"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 3
+live = true
+
+[guilds.call_no_rule_self]
+label = "Ruf absagen, wenn „Hilferufen folgen“ gilt: eigenes Ansehen −"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 10
+live = true
+
+[guilds.call_no_caller]
+label = "Ruf absagen: Ansehen beim Rufenden −"
+system = "guilds"
+unit = "count"
+min = 0
+max = 1000
+default = 6
+live = true
+
+[guilds.name_max_chars]
+label = "Längster Gildenname (Zeichen)"
+system = "guilds"
+unit = "count"
+min = 1
+max = 200
+default = 40
+live = true
+
+[guilds.tag_max_chars]
+label = "Längstes Gildenkürzel (Zeichen)"
+system = "guilds"
+unit = "count"
+min = 1
+max = 20
+default = 4
+live = true
+
+[guilds.text_max_chars]
+label = "Längster Text eines Hilferufs (Zeichen)"
+system = "guilds"
+unit = "count"
+min = 1
+max = 2000
+default = 280
+live = true
+
+[politics.week_ms]
+label = "Eine Woche der Politik (ms Spielzeit)"
+system = "politics"
+unit = "ms"
+min = 1000
+max = 31536000000
+default = 86400000
+live = true
+
+[politics.base_mood]
+label = "Grundstimmung einer Welt"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 72
+live = true
+
+[politics.mood_max]
+label = "Höchste Stimmung"
+system = "politics"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[politics.seat_bonus]
+label = "Stimmung auf der Welt mit dem Herrschersitz"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 8
+live = true
+
+[politics.memory_fade_weeks]
+label = "Eine Erinnerung verblasst nach (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 12
+live = true
+
+[politics.fit_people_people]
+label = "Stimmung: Welt unter Volksherrschaft, Herrschersitz unter Volksherrschaft"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 8
+live = true
+
+[politics.fit_people_estates]
+label = "Stimmung: Welt unter Volksherrschaft, Herrschersitz unter Ständerat"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 3
+live = true
+
+[politics.fit_people_governor]
+label = "Stimmung: Welt unter Volksherrschaft, Herrschersitz unter Statthalter"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -3
+live = true
+
+[politics.fit_people_tyranny]
+label = "Stimmung: Welt unter Volksherrschaft, Herrschersitz unter Tyrannei"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -10
+live = true
+
+[politics.fit_estates_people]
+label = "Stimmung: Welt unter Ständerat, Herrschersitz unter Volksherrschaft"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 2
+live = true
+
+[politics.fit_estates_estates]
+label = "Stimmung: Welt unter Ständerat, Herrschersitz unter Ständerat"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 6
+live = true
+
+[politics.fit_estates_governor]
+label = "Stimmung: Welt unter Ständerat, Herrschersitz unter Statthalter"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_estates_tyranny]
+label = "Stimmung: Welt unter Ständerat, Herrschersitz unter Tyrannei"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -8
+live = true
+
+[politics.fit_governor_people]
+label = "Stimmung: Welt unter Statthalter, Herrschersitz unter Volksherrschaft"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_governor_estates]
+label = "Stimmung: Welt unter Statthalter, Herrschersitz unter Ständerat"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_governor_governor]
+label = "Stimmung: Welt unter Statthalter, Herrschersitz unter Statthalter"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 3
+live = true
+
+[politics.fit_governor_tyranny]
+label = "Stimmung: Welt unter Statthalter, Herrschersitz unter Tyrannei"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_tyranny_people]
+label = "Stimmung: Welt unter Tyrannei, Herrschersitz unter Volksherrschaft"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -3
+live = true
+
+[politics.fit_tyranny_estates]
+label = "Stimmung: Welt unter Tyrannei, Herrschersitz unter Ständerat"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_tyranny_governor]
+label = "Stimmung: Welt unter Tyrannei, Herrschersitz unter Statthalter"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.fit_tyranny_tyranny]
+label = "Stimmung: Welt unter Tyrannei, Herrschersitz unter Tyrannei"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 5
+live = true
+
+[politics.trait_loyal]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „treu“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 500
+live = true
+
+[politics.trait_fearful]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „furchtsam“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 500
+live = true
+
+[politics.trait_pragmatic]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „pragmatisch“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 750
+live = true
+
+[politics.trait_pious]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „fromm“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 750
+live = true
+
+[politics.trait_mercantile]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „kaufmännisch“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 750
+live = true
+
+[politics.trait_thorough]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „gründlich“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1250
+live = true
+
+[politics.trait_proud]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „stolz“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1250
+live = true
+
+[politics.trait_vain]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „eitel“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1250
+live = true
+
+[politics.trait_defiant]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „trotzig“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1250
+live = true
+
+[politics.trait_envious]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „neidisch“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1250
+live = true
+
+[politics.trait_ambitious]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „ehrgeizig“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1500
+live = true
+
+[politics.trait_freedom_loving]
+label = "Gewicht einer Erinnerung bei der Eigenschaft „freiheitsliebend“ (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 10000
+default = 1500
+live = true
+
+[politics.flood_people_free]
+label = "Gesetzesflut unter Volksherrschaft: Gesetze ohne Unmut"
+system = "politics"
+unit = "count"
+min = 0
+max = 50
+default = 3
+live = true
+
+[politics.flood_people_step]
+label = "Gesetzesflut unter Volksherrschaft: Unmut je weiteres Gesetz"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[politics.flood_people_rise]
+label = "Gesetzesflut unter Volksherrschaft: Unmut wächst je weiteres Gesetz zusätzlich um"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[politics.flood_people_window_weeks]
+label = "Gesetzesflut unter Volksherrschaft: ein Gesetz zählt (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 6
+live = true
+
+[politics.flood_people_repeal_weight]
+label = "Gesetzesflut unter Volksherrschaft: ein Aufheben zählt wie so viele Gesetze (−1 beruhigt)"
+system = "politics"
+unit = "count"
+min = -1
+max = 2
+default = -1
+live = true
+
+[politics.flood_estates_free]
+label = "Gesetzesflut unter Ständerat: Gesetze ohne Unmut"
+system = "politics"
+unit = "count"
+min = 0
+max = 50
+default = 1
+live = true
+
+[politics.flood_estates_step]
+label = "Gesetzesflut unter Ständerat: Unmut je weiteres Gesetz"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[politics.flood_estates_rise]
+label = "Gesetzesflut unter Ständerat: Unmut wächst je weiteres Gesetz zusätzlich um"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 0
+live = true
+
+[politics.flood_estates_window_weeks]
+label = "Gesetzesflut unter Ständerat: ein Gesetz zählt (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 12
+live = true
+
+[politics.flood_estates_repeal_weight]
+label = "Gesetzesflut unter Ständerat: ein Aufheben zählt wie so viele Gesetze (−1 beruhigt)"
+system = "politics"
+unit = "count"
+min = -1
+max = 2
+default = 1
+live = true
+
+[politics.flood_governor_free]
+label = "Gesetzesflut unter Statthalter: Gesetze ohne Unmut"
+system = "politics"
+unit = "count"
+min = 0
+max = 50
+default = 2
+live = true
+
+[politics.flood_governor_step]
+label = "Gesetzesflut unter Statthalter: Unmut je weiteres Gesetz"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[politics.flood_governor_rise]
+label = "Gesetzesflut unter Statthalter: Unmut wächst je weiteres Gesetz zusätzlich um"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 0
+live = true
+
+[politics.flood_governor_window_weeks]
+label = "Gesetzesflut unter Statthalter: ein Gesetz zählt (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 8
+live = true
+
+[politics.flood_governor_repeal_weight]
+label = "Gesetzesflut unter Statthalter: ein Aufheben zählt wie so viele Gesetze (−1 beruhigt)"
+system = "politics"
+unit = "count"
+min = -1
+max = 2
+default = 1
+live = true
+
+[politics.flood_tyranny_free]
+label = "Gesetzesflut unter Tyrannei: Gesetze ohne Unmut"
+system = "politics"
+unit = "count"
+min = 0
+max = 50
+default = 4
+live = true
+
+[politics.flood_tyranny_step]
+label = "Gesetzesflut unter Tyrannei: Unmut je weiteres Gesetz"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[politics.flood_tyranny_rise]
+label = "Gesetzesflut unter Tyrannei: Unmut wächst je weiteres Gesetz zusätzlich um"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 0
+live = true
+
+[politics.flood_tyranny_window_weeks]
+label = "Gesetzesflut unter Tyrannei: ein Gesetz zählt (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 16
+live = true
+
+[politics.flood_tyranny_repeal_weight]
+label = "Gesetzesflut unter Tyrannei: ein Aufheben zählt wie so viele Gesetze (−1 beruhigt)"
+system = "politics"
+unit = "count"
+min = -1
+max = 2
+default = 2
+live = true
+
+[politics.law_taxes_mood]
+label = "Stimmung je Stufe Verschärfung: Steuern"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -4
+live = true
+
+[politics.law_conscription_mood]
+label = "Stimmung je Stufe Verschärfung: Wehrpflicht"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -3
+live = true
+
+[politics.law_trade_mood]
+label = "Stimmung je Stufe Verschärfung: Handel"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -1
+live = true
+
+[politics.law_peoples_mood]
+label = "Stimmung je Stufe Verschärfung: Recht der Völker"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 0
+live = true
+
+[politics.estates_block_mood]
+label = "Ständerat blockiert Gesetze zu seinen Rechten unter Stimmung"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[politics.loyalty_start]
+label = "Treue eines neuen Beraters"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 60
+live = true
+
+[politics.loyalty_max]
+label = "Höchste Treue"
+system = "politics"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[politics.loyalty_output]
+label = "Unter dieser Treue −Ertrag im eigenen Bereich"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[politics.loyalty_block]
+label = "Unter dieser Treue blockiert ein Ratssitz seine Gesetze oder sabotiert"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 30
+live = true
+
+[politics.loyalty_leave]
+label = "Unter dieser Treue verlässt ein Berater den Hof"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 15
+live = true
+
+[politics.loyalty_restaff]
+label = "Treue eines Beraters, der einen leeren Sitz übernimmt"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[politics.loyalty_recovery]
+label = "Treue zurück je Woche bis zum Startwert"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[politics.loyalty_followed]
+label = "Treue für einen befolgten Vorschlag"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[politics.loyalty_ignored]
+label = "Treue weg nach zu vielen übergangenen Vorschlägen"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 5
+live = true
+
+[politics.ignored_limit]
+label = "Übergangene Vorschläge, bis der Berater gekränkt ist"
+system = "politics"
+unit = "count"
+min = 1
+max = 100
+default = 3
+live = true
+
+[politics.output_malus]
+label = "Weniger Ertrag eines unzufriedenen Beraters (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 100
+live = true
+
+[politics.sabotage_malus]
+label = "Weniger Ertrag eines sabotierenden Beraters (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[politics.seat_cost_adamant]
+label = "Herrschersitz verlegen: Adamant"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 120000
+live = true
+
+[politics.seat_cost_psikristall]
+label = "Herrschersitz verlegen: Psikristall"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 60000
+live = true
+
+[politics.seat_lock_weeks]
+label = "Herrschersitz gesperrt nach einem Umzug (Wochen)"
+system = "politics"
+unit = "count"
+min = 0
+max = 520
+default = 26
+live = true
+
+[politics.demand_mood]
+label = "Eine Welt fordert etwas unter Stimmung"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 40
+live = true
+
+[politics.demand_weeks]
+label = "Frist einer Forderung (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 52
+default = 2
+live = true
+
+[politics.uprising_mood]
+label = "Aus einer übergangenen Forderung wird ein Aufstand unter Stimmung"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 30
+live = true
+
+[politics.uprising_weeks]
+label = "Frist eines Aufstands, bis er sich ausweitet (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 52
+default = 2
+live = true
+
+[politics.uprising_base]
+label = "Stärke der Aufständischen zu Beginn"
+system = "politics"
+unit = "count"
+min = 0
+max = 10000000
+default = 1000
+live = true
+
+[politics.uprising_per_point]
+label = "Stärke der Aufständischen je Punkt Stimmung unter der Schwelle"
+system = "politics"
+unit = "count"
+min = 0
+max = 1000000
+default = 100
+live = true
+
+[politics.uprising_growth]
+label = "Stärke der Aufständischen wächst je Frist um"
+system = "politics"
+unit = "count"
+min = 0
+max = 10000000
+default = 500
+live = true
+
+[politics.uprising_loot]
+label = "Aufständische plündern je Frist vom Lager (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 400
+live = true
+
+[politics.spread_mood]
+label = "Stimmung einer Nachbarwelt, wenn sich ein Aufstand ausweitet"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -6
+live = true
+
+[politics.putdown_mood]
+label = "Stimmung einer niedergeschlagenen Welt"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -20
+live = true
+
+[politics.putdown_heard]
+label = "Stimmung freiheitsliebender Welten, die davon hören"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -4
+live = true
+
+[politics.granted_mood]
+label = "Stimmung einer Welt, deren Forderung erfüllt wurde"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 15
+live = true
+
+[politics.refused_mood]
+label = "Stimmung einer Welt, deren Forderung niemand beantwortet hat"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -10
+live = true
+
+[politics.guild_fee]
+label = "Der Gilde einen Aufstand antragen: Psikristall"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[politics.guild_mood]
+label = "Stimmung nach dem Eingreifen der Gilde"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -8
+live = true
+
+[politics.feast_mood]
+label = "Stimmung durch ein Fest"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 6
+live = true
+
+[politics.feast_cost]
+label = "Ein Fest kostet Psikristall"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+
+[politics.taxgift_mood]
+label = "Stimmung durch ein Steuergeschenk"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 14
+live = true
+
+[politics.taxgift_envy]
+label = "Stimmung neidischer anderer Welten bei einem Steuergeschenk"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -8
+live = true
+
+[politics.taxgift_cost]
+label = "Ein Steuergeschenk kostet Adamant"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 10000
+live = true
+
+[politics.garrison_mood]
+label = "Stimmung einer Welt mit verstärkter Garnison"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -6
+live = true
+
+[politics.garrison_strength]
+label = "Stärke einer verstärkten Garnison"
+system = "politics"
+unit = "count"
+min = 0
+max = 10000000
+default = 1500
+live = true
+
+[politics.garrison_cost]
+label = "Eine Garnison verstärken kostet Adamant"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 30000
+live = true
+
+[politics.form_change_mood]
+label = "Stimmung einer Welt, deren Herrschaftsform du änderst"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -6
+live = true
+
+[politics.start_people]
+label = "Einwohner einer neuen Welt"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000000
+default = 1000000
+live = true
+
+[politics.load_world]
+label = "Verwaltungslast einer Welt unter Statthalter (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[politics.load_people]
+label = "Verwaltungslast einer Welt unter Volksherrschaft (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[politics.load_tyranny]
+label = "Verwaltungslast einer Welt unter Tyrannei (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+
+[politics.load_unruly]
+label = "Mehr Verwaltungslast einer unruhigen Welt (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[politics.carry_person]
+label = "Verwaltung, die ein Statthalter trägt (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 4
+live = true
+
+[politics.load_scale]
+label = "Lastzählung: so viele Einheiten sind ein angezeigter Lastpunkt"
+system = "politics"
+unit = "count"
+min = 1
+max = 100
+default = 2
+live = true
+
+[politics.carry_talent]
+label = "Mehr Verwaltung eines gründlichen Statthalters (halbe Punkte)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 2
+live = true
+
+[politics.overload_malus]
+label = "Weniger Ertrag je halbem Punkt Überlast (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 75
+live = true
+
+[politics.overload_mood]
+label = "Stimmung je halbem Punkt Überlast"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = -2
+live = true
+
+[politics.no_governor_malus]
+label = "Weniger Ertrag eines Sektors ohne Statthalter (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[politics.governor_settle_mood]
+label = "Stimmung, wenn ein Statthalter eine Meldung erledigt"
+system = "politics"
+unit = "count"
+min = -100
+max = 100
+default = 6
+live = true
+
+[politics.delivery]
+label = "Lieferung aus dem Kernsektor (Einheiten)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100000000
+default = 10000
+live = true
+
+[politics.sector_max_worlds]
+label = "Höchstzahl Welten eines Sektors"
+system = "politics"
+unit = "count"
+min = 1
+max = 10000
+default = 50
 live = true

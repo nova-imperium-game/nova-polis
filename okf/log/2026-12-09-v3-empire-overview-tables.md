@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-09T23:40
-kind: Decision
+x-polis-date: 2026-12-09T23:40:00Z
+x-polis-kind: Decision
 ---
 
 The owner (2026-12-09) asked for more of a spreadsheet in the game, as EVE Online and other 4X games have it, and confirmed the tables as an exception for advanced players.

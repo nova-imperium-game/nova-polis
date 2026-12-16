@@ -60,6 +60,14 @@ test('a ratchet is tight and only the owner raises it', () => {
     compare('m', now, readCounts('a.rs 2'), readCounts(''), ['owner-review']),
     [],
   );
+  assert.deepEqual(
+    compare('m', now, readCounts('a.rs 3'), null, [], true),
+    [],
+    'a partial run (merge queue) may show fewer than listed',
+  );
+  assert.deepEqual(compare('m', now, readCounts('a.rs'), null, [], true), [
+    'm: a.rs hat 2, erlaubt sind 1',
+  ]);
 });
 
 test('missed mutants are counted per file', () => {
@@ -72,4 +80,18 @@ test('missed mutants are counted per file', () => {
       ['c.rs', 1],
     ]),
   );
+});
+
+test('a count of world copies may fall but only rise with the owner', () => {
+  const now = readCounts('read 9\naction 2');
+  const base = readCounts('read 7\naction 2');
+  assert.deepEqual(compare('world-copies', now, now, base, []), [
+    'world-copies: read von 7 auf 9 angehoben (nur mit dem Label owner-review)',
+  ]);
+  assert.deepEqual(
+    compare('world-copies', now, now, base, ['owner-review']),
+    [],
+  );
+  const lower = readCounts('read 5\naction 2');
+  assert.deepEqual(compare('world-copies', lower, lower, base, []), []);
 });

@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-09T16:25
-kind: Decision
-issues: [351]
+x-polis-date: 2026-12-09T16:25:00Z
+x-polis-kind: Decision
+x-polis-issues: [351]
 ---
 
 The owner (2026-12-09) decided on the bonus of the home world: it moves with the seat of the ruler, the seat cannot be changed all the time and changing it costs resources; under occupation the bonus is negative and the seat moves only with the consent of the occupier (tracking issue #351).

@@ -4,6 +4,7 @@ title: Economy and trade in v3 - three depths for routes, markets and leagues
 description: How the trade of section 20 of the study (markets, fixed routes, tolls, monopolies, leagues after Silk & Silver and the Hanseatic simulations) is made operable - Glance, Manage and Master for trade, automatic convoys, price memory, couplings to politics, and the loops that must be closed.
 tags: [v3, design, economy, trade]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # Economy and trade in v3

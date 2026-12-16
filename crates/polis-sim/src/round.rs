@@ -51,7 +51,8 @@ pub struct RoundLog {
     /// The share (‰) of all Richtquarz each holder had at the end of each
     /// day; a day without any Richtquarz is empty.
     pub daily_quartz: Vec<BTreeMap<String, i64>>,
-    /// The uprisings of the round (Ordal's miners).
+    /// The uprisings of the round: Ordal's miners and the worlds that broke
+    /// out against their realm (okf/features/politics.md).
     pub uprisings: u32,
 }
 
@@ -102,6 +103,7 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
     }
     let days = settings.value(Param::RoundLengthDays, start);
     let step_ms = DAY_MS / i64::from(spec.steps_per_day.max(1));
+    let mut broken_out = std::collections::BTreeSet::new();
     let mut seen_reports = 0;
     for day_index in 0..days {
         for step in 0..i64::from(spec.steps_per_day) {
@@ -130,6 +132,7 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
                     Err(Refusal::NotBuilt(system)) => *record.not_built.entry(system).or_default() += 1,
                     Err(_) => *record.refused.entry(system).or_default() += 1,
                 }
+                crate::politics::note_uprisings(&world, &mut broken_out);
             }
         }
         count_intel(&world, &mut record, &mut seen_reports);
@@ -143,7 +146,10 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
         }
         record.daily_quartz.push(quartz_shares(&world));
     }
-    record.uprisings = world.ordal.uprisings;
+    record.uprisings = world
+        .ordal
+        .uprisings
+        .saturating_add(u32::try_from(broken_out.len()).unwrap_or(u32::MAX));
     record
 }
 
@@ -205,8 +211,15 @@ mod tests {
         assert_eq!(
             built,
             [
+                System::Trade,
+                System::Pirates,
                 System::Influence,
                 System::Relations,
+                System::MoodPolitics,
+                System::Supply,
+                System::Missions,
+                System::Guilds,
+                System::Court,
                 System::Succession,
                 System::Ordal,
                 System::Gates,
@@ -214,6 +227,12 @@ mod tests {
                 System::Intel
             ]
         );
+        let guild_events = log
+            .events
+            .iter()
+            .filter(|event| matches!(event.kind, polis_core::EventKind::Guild(_)))
+            .count();
+        assert_eq!(u64::try_from(guild_events).unwrap(), log.accepted[&System::Guilds]);
         assert_eq!(log.daily_quartz.len(), 30);
         assert!(log.daily_quartz.iter().any(|shares| !shares.is_empty()));
     }

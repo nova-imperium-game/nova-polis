@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T07:30
-kind: Fix
+x-polis-date: 2026-12-10T07:30:00Z
+x-polis-kind: Fix
 ---
 
 Phase 5, all rules to zero (owner, 2026-12-10: the design guidelines are applied before the real implementation is discussed **[E]**). First block, spacing D2 and D3, in `newcss.txt`:

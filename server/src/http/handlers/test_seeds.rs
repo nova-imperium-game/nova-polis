@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 
 use laravel::prelude::*;
+use polis_core::guilds::{self, Doctrine, Order};
 use polis_core::{Building, Command, Param, PlayerId};
 use serde_json::json;
 
@@ -26,6 +27,12 @@ pub struct Situation {
     /// How many players take a seat in the situation `lastlauf`.
     #[serde(default)]
     pub players: u32,
+    /// How many of them are in a guild in the situation `lastlauf`.
+    #[serde(default)]
+    pub guild_members: u32,
+    /// How many members each of those guilds has.
+    #[serde(default)]
+    pub guild_size: u32,
 }
 
 /// What the tests ask for, by name.
@@ -65,7 +72,7 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
         return Err(laravel::abort(StatusCode::NOT_FOUND));
     }
     if let Some(id) = form.situation.strip_prefix(SCENARIO) {
-        return scenario(id, &form.numbers).await;
+        return Box::pin(scenario(id, &form.numbers)).await;
     }
     let kind = Kind::named(&form.situation).ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))?;
     let round = game::start_round().await?;
@@ -97,6 +104,7 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
                 let _ = seats::join(&player, round, &format!("Spieler {seat}")).await?;
                 logins.insert(name, link(&player));
             }
+            guilds(round, form.guild_members, form.guild_size).await?;
         }
         Kind::TwoPlayers => {
             for (seat, name) in [("lea", "Lea"), ("tom", "Tom")] {
@@ -112,6 +120,37 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
         change_numbers(&admin, round, &form.numbers).await?;
     }
     Ok(Json(json!({ "round": round, "logins": logins })))
+}
+
+/// Puts the first `members` seats into guilds of `size`: the first seat of
+/// each group founds one, the others join it. Played on the world directly,
+/// as a thousand commands would not fit the request.
+async fn guilds(round: i64, members: u32, size: u32) -> laravel::Result<()> {
+    if members == 0 || size == 0 {
+        return Ok(());
+    }
+    let seed = Seed {
+        round,
+        player: PlayerId(1),
+    };
+    seed.edit_with(move |world, settings, moment| {
+        let mut current = None;
+        for seat in 1..=members {
+            let player = PlayerId(seat);
+            let order = match current {
+                Some(guild) if (seat - 1) % size != 0 => Order::Join { player, guild },
+                _ => Order::Found {
+                    player,
+                    name: format!("Lastgilde {seat}"),
+                    sigil: format!("L{}", (seat - 1) / size),
+                    doctrine: Doctrine::Schwurbund,
+                },
+            };
+            let _ = world.apply(settings, moment, &Command::Guild(order));
+            current = guilds::guild_of(world, player);
+        }
+    })
+    .await
 }
 
 /// The admin changes the numbers of the test, as in the panel.

@@ -1,11 +1,15 @@
 ---
-okf_version: "0.2"
+okf_version: "0.3"
+title: Nova Polis
+description: Decisions, architecture, features, design system and update log of the space strategy game Nova Polis and its V3 study. Use it for any question on how the game is built or why.
+license: LicenseRef-UNLICENSED
 ---
 
 # Overview
 
 * [Overview and legend](/overview.md) - what nova-polis is, where it came from, legend of the markers (E/V/U)
 * [Open points](/open-points.md) - what the owner still decides or checks
+* [Working rules of nova-polis](/ops/working-rules.md) - How the study and the OKF are changed - language, markers, checks before a commit, publishing, tests per rule and coupling.
 
 # The game Nova Polis
 
@@ -13,13 +17,17 @@ okf_version: "0.2"
 * [Every number in the admin panel](/architecture/config.md) - the registry of all numbers, live changes from now on, audit with before and after, no magic numbers
 * [Round end, Runden-Rewind and game time](/architecture/round-and-clock.md) - what is taken over from nova-imperium
 * [The first vertical slice](/architecture/first-slice.md) - game clock, home world with ore per tick, building a mine, numbers live, the log, Postgres and the websocket push
+* [Trade, convoys, pirates and supply](/features/trade-convoys-pirates.md) - Börse, routes with tolls and price memory, flights, pirate areas, escort, detour, insurance, automatic supply, consumers
 * [Scouting, espionage, star charts and traces](/features/intel.md) - probes, reports that age, Abwehr, star charts, the trace map
 * [Jump gates, Ordal and Richtquarz](/features/gates-ordal.md) - inner gates, bridges and exits, wear and upkeep, guilds of navigators, drift and conjunctions; Ordal with mining, unrest, uprising and the Richtquarz trade with the guild
 * [Universe and worlds](/features/universe-worlds.md) - galaxies, systems and worlds with owners, fog of the unknown; goods, store, facilities, workshops and energy per world; ticks in stretches
+* [Politics](/features/politics.md) - mood of each world from base, seat of the ruler, fit of the form of rule and fading memories; laws, council, demands, uprisings and sectors
+* [Missions and guilds](/features/missions-guilds.md) - missions with steps, waits and a free safe choice, the inventory, guilds with doctrine, rules, fee, calls for help
 * [Research, Astronomie, the Dyson swarm and the stages](/features/research-astronomy.md) - the tree with goals, the levels of Astronomie and the fog, monuments, astrophages, stages, eras, star date, the next good step
 * [Houses, succession and the split of a realm](/features/houses-succession.md) - five houses led by the game, envoys, the ruler who dies, will and regency, the danger of a dispute and the split
 * [Influence along corridors](/features/influence.md) - influence flows along corridors, beacons, shares per system, control, say, contested, preview of every decision
 * [The power from outside](/features/power-from-outside.md) - late in the round it rolls in from beyond the border of the known and grows with every fallen world; a target on the map
+* [Monuments on the map](/features/monuments.md) - a Dyson swarm is a target at its star and says who built it and where its energy goes
 * [The map](/architecture/map.md) - React and WebGL2: seamless zoom, hand camera, hit test, rule D26, handles for the tests, fog, registers for marks and the window auswahl
 * [The shell of the game](/architecture/shell.md) - menu, windows, the band „Braucht dich“, the handles data-n/data-a and the registers every system adds one line to
 * [Building the whole V3 study](/architecture/build-plan.md) - which system builds which scenarios, in which phase and thread
@@ -44,6 +52,8 @@ okf_version: "0.2"
 * [Design system of v3](/features/v3-design-system.md) - entry page: structure, sources, rules D1 to D25 each with a deterministic test, the places found on the study
 * [Design tokens of v3](/design/tokens.md) - DTCG 2025.10 format, tiers, values and contrast, how they reach the code
 * [Component inventory of v3](/design/inventory.md) - Atomic Design levels, one page per component, measured inventory of the study
+* [Components of v3](/design/components/) - one page per component, by Atomic Design level
+* [Justified exceptions to the v3 design rules](/design/exceptions.md) - Every place where a design rule of v3 does not apply, why, and how the measure skips it.
 * [Evaluation of the v3 study against the design system](/design/evaluation.md) - tooling (automatable or manual), measured findings per rule on desktop, tablet and phone, findings from the screenshots, conclusions
 * [Click paths of the v3 study](/design/click-paths.md) - how scenario clicks are counted, fixes of 2026-12-10, gaps left, questions to the owner
 * [Economy and trade in v3](/features/v3-economy-hansa.md) - three depths of trade, price memory, convoys, couplings, the loops to close

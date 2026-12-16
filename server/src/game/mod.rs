@@ -23,11 +23,13 @@ pub mod seeds;
 pub mod windows;
 
 use std::collections::BTreeMap;
-use std::sync::{LazyLock, Mutex, PoisonError};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
 use laravel::db::{self, Transaction};
 use laravel::time::{SignedDuration, Span, SpanRelativeTo, SpanRound, Unit};
 use polis_core::clock::GameClock;
+use polis_core::trade::TradeEvent;
 use polis_core::{Command, Event, EventKind, GameMs, Param, PlayerId, Refusal, Settings, World};
 use serde::de::DeserializeOwned;
 
@@ -71,24 +73,60 @@ pub struct Round {
     pub snapshot_version: i64,
     /// The number of the last event in the stored snapshot.
     pub snapshot_seq: i64,
+    /// The game time and the world held for a page that
+    /// reads it many times (`Round::pinned`); `None` computes it per call.
+    pub present: Option<(GameMs, Arc<World>)>,
 }
 
 /// The worlds this node holds in memory, by round, with their version.
-static WORLDS: LazyLock<Mutex<BTreeMap<String, (i64, World)>>> = LazyLock::new(|| Mutex::new(BTreeMap::new()));
+/// Shared, so that the lock is held only to take a handle, never to copy a
+/// world (load run).
+static WORLDS: LazyLock<Mutex<Held>> = LazyLock::new(|| Mutex::new(BTreeMap::new()));
+
+/// The worlds in memory by round key: version and world.
+type Held = BTreeMap<String, (i64, Arc<World>)>;
+
+/// How often this node copied a whole world: held in memory, taken out of
+/// memory or brought to the present for a page. A copy costs milliseconds
+/// at 2,000 players; the cost check (server/tests/costs.rs) counts them per
+/// request, as a count does not depend on the speed of the machine.
+static WORLD_COPIES: AtomicU64 = AtomicU64::new(0);
+
+/// The worlds this node copied since it started (see [`WORLD_COPIES`]).
+#[must_use]
+pub fn world_copies() -> u64 {
+    WORLD_COPIES.load(Ordering::Relaxed)
+}
+
+fn copied() {
+    WORLD_COPIES.fetch_add(1, Ordering::Relaxed);
+}
 
 /// The world held in memory for a round, if it is not newer than `version`,
 /// with its own version: a node that missed some commands of other nodes
 /// replays only those.
 fn cached(round: &str, version: i64) -> Option<(i64, World)> {
-    let worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
-    worlds.get(round).filter(|entry| entry.0 <= version).cloned()
+    let held = {
+        let worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
+        worlds.get(round).filter(|entry| entry.0 <= version).cloned()
+    };
+    held.map(|(held_version, world)| {
+        copied();
+        (held_version, Arc::unwrap_or_clone(world))
+    })
 }
 
 /// Keeps a committed world in memory, unless a newer one is there already.
 pub fn keep(round: &str, version: i64, world: &World) {
+    let newer = |worlds: &Held| worlds.get(round).is_none_or(|entry| entry.0 < version);
+    if !newer(&WORLDS.lock().unwrap_or_else(PoisonError::into_inner)) {
+        return;
+    }
+    copied();
+    let copy = Arc::new(world.clone());
     let mut worlds = WORLDS.lock().unwrap_or_else(PoisonError::into_inner);
-    if worlds.get(round).is_none_or(|entry| entry.0 < version) {
-        worlds.insert(round.to_owned(), (version, world.clone()));
+    if newer(&worlds) {
+        worlds.insert(round.to_owned(), (version, copy));
     }
 }
 
@@ -120,13 +158,34 @@ impl Round {
     /// The game time now; a paused clock needs no wall time.
     #[must_use]
     pub fn game_time(&self) -> GameMs {
+        if let Some((moment, _)) = &self.present {
+            return *moment;
+        }
         self.clock.frozen.unwrap_or_else(|| self.clock.game_time(self.wall()))
     }
 
     /// The world as it stands now.
     #[must_use]
-    pub fn world_now(&self) -> World {
-        self.world.as_of(&self.settings, self.game_time())
+    pub fn world_now(&self) -> Arc<World> {
+        self.present.as_ref().map_or_else(
+            || {
+                copied();
+                Arc::new(self.world.as_of(&self.settings, self.game_time()))
+            },
+            |(_, world)| Arc::clone(world),
+        )
+    }
+
+    /// The round with its game time held at now and the world of
+    /// that moment computed once: every view and notice of one page then
+    /// shares it instead of copying and advancing the world again (load run,
+    /// okf/architecture/ha.md). Only for reading: the stored world stays.
+    #[must_use]
+    pub fn pinned(mut self) -> Self {
+        let moment = self.game_time();
+        copied();
+        self.present = Some((moment, Arc::new(self.world.as_of(&self.settings, moment))));
+        self
     }
 
     /// The value of a number now.
@@ -154,6 +213,7 @@ impl Round {
             last_event: 0,
             snapshot_version: 0,
             snapshot_seq: 0,
+            present: None,
         }
     }
 
@@ -310,6 +370,17 @@ async fn world_of(transaction: &mut Transaction<'_>, round: &Round) -> laravel::
 /// Fails when the store does or a stored command no longer applies.
 pub async fn rebuild(transaction: &mut Transaction<'_>, round: &Round) -> laravel::Result<World> {
     let id = round.id;
+    let snapshot = db::query!(
+        transaction,
+        "SELECT world, version FROM round_snapshots WHERE round_id = {id}"
+    )
+    .select_one()
+    .await?;
+    if let Some(record) = snapshot {
+        let world: World = json(&record, "world")?;
+        let from: i64 = record.try_get("version")?;
+        return catch_up(transaction, round, from, world).await;
+    }
     let record = db::query!(
         transaction,
         "SELECT world, snapshot_version FROM rounds WHERE id = {id}"
@@ -397,7 +468,10 @@ pub async fn replace_world(transaction: &mut Transaction<'_>, round: &mut Round)
     snapshot(transaction, round).await
 }
 
-/// Writes the world of a locked round as its snapshot.
+/// Writes the world of a round at its version as its snapshot, unless a
+/// newer one is there already. The round itself needs no lock: the world goes
+/// to its own table, and only the two snapshot counters touch the row of the
+/// round, at the very end (load run, okf/architecture/ha.md).
 ///
 /// # Errors
 ///
@@ -409,7 +483,18 @@ pub async fn snapshot(transaction: &mut Transaction<'_>, round: &Round) -> larav
     let last_event = round.last_event;
     db::query!(
         transaction,
-        "UPDATE rounds SET world = {world}, snapshot_version = {version}, snapshot_seq = {last_event} WHERE id = {id}"
+        "INSERT INTO round_snapshots (round_id, version, seq, world, updated_at)
+         VALUES ({id}, {version}, {last_event}, {world}, now())
+         ON CONFLICT (round_id) DO UPDATE
+         SET version = EXCLUDED.version, seq = EXCLUDED.seq, world = EXCLUDED.world, updated_at = now()
+         WHERE round_snapshots.version < EXCLUDED.version"
+    )
+    .insert()
+    .await?;
+    db::query!(
+        transaction,
+        "UPDATE rounds SET snapshot_version = {version}, snapshot_seq = {last_event}
+         WHERE id = {id} AND snapshot_version < {version}"
     )
     .update()
     .await?;
@@ -536,6 +621,10 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
             "Rundenende",
             format!("Runde {} abgeschlossen, {participants} Teilnehmer", round.number),
         ),
+        EventKind::Politics { player, deed } => windows::politics::describe(round, *player, deed),
+        EventKind::Trade(happened) => ("Handel", trade_sentence(round, happened)),
+        EventKind::Mission(happened) => ("Mission", windows::missions::describe(round, happened)),
+        EventKind::Guild(happened) => ("Gilde", windows::guilds::describe(round, happened)),
         EventKind::Intel(intel) => crate::game::intel::describe(round, intel),
         EventKind::Research(happened) => crate::game::windows::research::describe(round, happened),
         EventKind::Gates(happening) => windows::gates::describe_gates(round, happening),
@@ -543,6 +632,60 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
         EventKind::Houses(happened) => crate::game::windows::houses::describe(round, happened),
         EventKind::Influence(happened) => crate::game::windows::influence::describe(round, happened),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
+    }
+}
+
+/// The German sentence of an event of trade.
+fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
+    let who = round.name_of(happened.player());
+    match happened {
+        TradeEvent::RouteOpened { name, good, cargo, .. } => {
+            format!("{who} zieht die Route {name} mit {cargo} {} je Fahrt", good.label())
+        }
+        TradeEvent::RouteClosed { route, .. } => format!("{who} schließt die Route {route}"),
+        TradeEvent::RouteChanged {
+            route, what, active, ..
+        } => {
+            let what = match what.as_str() {
+                "escort" => "Geleit",
+                "detour" => "Umweg",
+                _ => "Versicherung",
+            };
+            format!(
+                "{who} schaltet {what} der Route {route} {}",
+                if *active { "ein" } else { "aus" }
+            )
+        }
+        TradeEvent::TollSet { world, percent, .. } => {
+            format!("{who} setzt den Zoll auf {} auf {percent} %", world_name(round, *world))
+        }
+        TradeEvent::Shipped { good, amount, .. } => format!("{who} verschickt {amount} {}", good.label()),
+        TradeEvent::Recalled { flight, .. } => format!("{who} ruft den Flug {flight} zurück"),
+        TradeEvent::Exchanged {
+            give,
+            gave,
+            take,
+            received,
+            ..
+        } => format!(
+            "{who} tauscht an der Börse {gave} {} gegen {received} {}",
+            give.label(),
+            take.label()
+        ),
+        TradeEvent::OfferPosted { offer, .. } => format!("{who} stellt das Angebot {offer} ein"),
+        TradeEvent::OfferTaken { offer, offerer, .. } => {
+            format!("{who} nimmt das Angebot {offer} von {} an", round.name_of(*offerer))
+        }
+        TradeEvent::OfferWithdrawn { offer, .. } => format!("{who} zieht das Angebot {offer} zurück"),
+        TradeEvent::FreighterBuilt { world, cost, .. } => {
+            format!(
+                "{who} baut auf {} einen Frachtläufer für {cost} Adamant",
+                world_name(round, *world)
+            )
+        }
+        TradeEvent::MinimumSet { good, amount, .. } => {
+            format!("{who} setzt den Mindestbestand von {} auf {amount}", good.label())
+        }
     }
 }
 
@@ -563,7 +706,11 @@ fn actor_of(round: &Round, event: &Event) -> String {
         | EventKind::Founded { player, .. }
         | EventKind::Raised { player, .. }
         | EventKind::WorkshopPlaced { player, .. }
-        | EventKind::WorkshopCleared { player, .. } => round.name_of(*player),
+        | EventKind::WorkshopCleared { player, .. }
+        | EventKind::Politics { player, .. } => round.name_of(*player),
+        EventKind::Trade(happened) => round.name_of(happened.player()),
+        EventKind::Mission(happened) => round.name_of(windows::missions::actor(happened)),
+        EventKind::Guild(happened) => round.name_of(windows::guilds::actor(happened)),
         EventKind::Intel(intel) => round.name_of(crate::game::intel::actor(intel)),
         EventKind::Research(happened) => round.name_of(happened.player()),
         EventKind::Gates(happening) => round.name_of(windows::gates::actor(happening)),
@@ -651,6 +798,7 @@ fn decode(record: &db::Row) -> laravel::Result<Round> {
         last_event: record.try_get("seq")?,
         snapshot_version: record.try_get("snapshot_version")?,
         snapshot_seq: record.try_get("snapshot_seq")?,
+        present: None,
     })
 }
 
@@ -662,6 +810,18 @@ fn json<T: DeserializeOwned>(record: &db::Row, column: &str) -> laravel::Result<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pinned_round_shares_one_world_of_its_moment() {
+        let mut round = Round::for_tests();
+        round.clock.frozen = Some(GameMs(5_000));
+        let fresh = round.world_now();
+        assert!(!Arc::ptr_eq(&fresh, &round.world_now()), "unpinned: computed per call");
+        let pinned = round.pinned();
+        assert_eq!(pinned.game_time(), GameMs(5_000));
+        assert!(Arc::ptr_eq(&pinned.world_now(), &pinned.world_now()));
+        assert_eq!(pinned.world_now().settled, fresh.settled);
+    }
 
     #[test]
     fn game_time_reads_in_days_hours_minutes_and_seconds() {

@@ -1,7 +1,10 @@
 {
-  "$comment": "The load run over the API (okf/architecture/ha.md, scripts/load.ts). Every value is a [V] of Claude (2026-12-12, A4). Times are ms of real time.",
+  "$comment": "The load run over the API (okf/architecture/ha.md, scripts/load.ts). Every value is a [V] of Claude (2026-12-12, A4). Times are ms of real time. Each KPI judges the median of `runs` runs (2026-12-13: one run on a shared runner swung from 137 to 749 ms). A realistic round (2026-12-15, B6 [V]): every player has a mission open from the start, half of them are in guilds of 20.",
   "run": {
     "players": 2000,
+    "guild_members": 1000,
+    "guild_size": 20,
+    "runs": 3,
     "web_nodes": 2,
     "warmup_s": 5,
     "duration_s": 60,
@@ -16,7 +19,8 @@
       "economy.mine_slots": 1000,
       "ha.snapshot_events": 200,
       "ha.lease_ms": 3000,
-      "ha.step_ms": 500
+      "ha.step_ms": 500,
+      "missions.eis_offer_ms": 0
     }
   },
   "kpi": {

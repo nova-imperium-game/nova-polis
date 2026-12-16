@@ -3,7 +3,9 @@
 // leaders of a built server, seeds a round with the players of
 // tests/load-kpis.json, logs every player in, fires actions and state reads
 // at a fixed rate across the web nodes, kills the first leader half-way and
-// measures how fast the standby takes over. The results go to a report for
+// measures how fast the standby takes over; it does so `run.runs` times and
+// judges the median run of each KPI, because one run on a shared CI runner
+// swung from 137 to 749 ms (2026-12-13). The results go to a report for
 // scripts/red-list.ts (ids `load:<kpi>`); the exit code is 0 even when a KPI
 // fails: the red list judges.
 //
@@ -21,6 +23,10 @@ import { setTimeout as sleep } from 'node:timers/promises';
 export interface LoadFile {
   run: {
     players: number;
+    /** How many players are in a guild, and how large each guild is. */
+    guild_members?: number;
+    guild_size?: number;
+    runs: number;
     web_nodes: number;
     warmup_s: number;
     duration_s: number;
@@ -68,39 +74,66 @@ function limit(file: LoadFile, kpi: string, name: string): number {
   return value;
 }
 
-/** Judges the measures against the limits of the file. */
-export function judge(file: LoadFile, measures: Measures): KpiResult[] {
+/** The median of the values (the upper middle of an even count); NaN of none. */
+export function median(values: readonly number[]): number {
+  if (values.length === 0) return Number.NaN;
+  const sorted = [...values].sort((left, right) => left - right);
+  return sorted[Math.floor(sorted.length / 2)]!;
+}
+
+/**
+ * Judges the runs against the limits of the file: each latency is the median
+ * of the runs' p95, the errors count in every run (they are no noise), the
+ * takeover is the median of the runs (a run without one counts as endless).
+ */
+export function judge(file: LoadFile, runs: readonly Measures[]): KpiResult[] {
   const title = (kpi: string): string => String(file.kpi[kpi]?.title ?? kpi);
-  const tick = quantile(measures.reads, P95);
+  const ticks = runs.map((measures) => quantile(measures.reads, P95));
+  const actions = runs.map((measures) => quantile(measures.actions, P95));
+  const takeovers = runs.map(
+    (measures) => measures.takeoverMs ?? Number.POSITIVE_INFINITY,
+  );
+  const tick = median(ticks);
   const tickMax = limit(file, 'tick', 'p95_ms_max');
-  const action = quantile(measures.actions, P95);
+  const action = median(actions);
   const actionMax = limit(file, 'actions', 'p95_ms_max');
   const errorsMax = limit(file, 'actions', 'errors_max');
   const takeoverMax = limit(file, 'failover', 'takeover_ms_max');
-  const ms = (value: number): string =>
-    Number.isNaN(value) ? 'keine Messung' : `${Math.round(value)} ms`;
+  const errors = runs.reduce((sum, measures) => sum + measures.errors, 0);
+  const reads = runs.reduce((sum, measures) => sum + measures.reads.length, 0);
+  const fired = runs.reduce(
+    (sum, measures) => sum + measures.actions.length,
+    0,
+  );
+  const takeover = median(takeovers);
+  const ms = (value: number): string => {
+    if (Number.isNaN(value)) return 'keine Messung';
+    return Number.isFinite(value) ? `${Math.round(value)} ms` : 'keine';
+  };
+  const each = (values: number[]): string =>
+    runs.length > 1
+      ? ` im Median von ${runs.length} Läufen (${values.map(ms).join(', ')})`
+      : '';
   return [
     {
       id: 'load:tick',
       title: title('tick'),
       passed: tick <= tickMax,
-      detail: `p95 ${ms(tick)} bei ${measures.reads.length} Lesungen`,
+      detail: `p95 ${ms(tick)}${each(ticks)} bei ${reads} Lesungen`,
     },
     {
       id: 'load:actions',
       title: title('actions'),
-      passed: action <= actionMax && measures.errors <= errorsMax,
-      detail: `p95 ${ms(action)} bei ${measures.actions.length} Aktionen, ${measures.errors} Fehler`,
+      passed: action <= actionMax && errors <= errorsMax,
+      detail: `p95 ${ms(action)}${each(actions)} bei ${fired} Aktionen, ${errors} Fehler`,
     },
     {
       id: 'load:failover',
       title: title('failover'),
-      passed:
-        measures.takeoverMs !== null && measures.takeoverMs <= takeoverMax,
-      detail:
-        measures.takeoverMs === null
-          ? 'keine Übernahme gesehen'
-          : `Übernahme nach ${ms(measures.takeoverMs)}`,
+      passed: takeover <= takeoverMax,
+      detail: Number.isFinite(takeover)
+        ? `Übernahme nach ${ms(takeover)}${each(takeovers)}`
+        : 'keine Übernahme gesehen',
     },
   ];
 }
@@ -125,7 +158,7 @@ interface Session {
 
 const SERVER_DIR = 'server';
 
-function environment(): NodeJS.ProcessEnv {
+export function environment(): NodeJS.ProcessEnv {
   const sockudo = process.env.POLIS_SOCKET === 'sockudo';
   return {
     ...process.env,
@@ -152,7 +185,7 @@ function start(binary: string, args: string[], node: string): ChildProcess {
   return child;
 }
 
-async function waitUp(base: string): Promise<void> {
+export async function waitUp(base: string): Promise<void> {
   for (let attempt = 0; attempt < 600; attempt++) {
     try {
       if ((await fetch(`${base}/up`)).ok) return;
@@ -238,8 +271,20 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
       `web-${index + 1}`,
     ),
   );
-  const stop = (): void => {
-    for (const child of children) child.kill('SIGKILL');
+  // Waits until every process is gone, so that the next run finds its
+  // ports free.
+  const stop = async (): Promise<void> => {
+    await Promise.all(
+      children.map(
+        (child) =>
+          new Promise<void>((resolve) => {
+            if (child.exitCode !== null || child.signalCode !== null)
+              return resolve();
+            child.once('exit', () => resolve());
+            child.kill('SIGKILL');
+          }),
+      ),
+    );
   };
   try {
     await Promise.all(bases.map(waitUp));
@@ -249,6 +294,8 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
       body: JSON.stringify({
         situation: 'lastlauf',
         players: plan.players,
+        guild_members: plan.guild_members ?? 0,
+        guild_size: plan.guild_size ?? 0,
         numbers: plan.numbers,
       }),
     });
@@ -352,7 +399,7 @@ async function run(binary: string, file: LoadFile): Promise<Measures> {
     console.error(`Ereignisse nach dem letzten Schnappschuss: ${snapshot}`);
     return measures;
   } finally {
-    stop();
+    await stop();
   }
 }
 
@@ -368,7 +415,12 @@ async function main(args: string[]): Promise<number> {
   const file = JSON.parse(readFileSync(input, 'utf8')) as LoadFile;
   let results: KpiResult[];
   try {
-    results = judge(file, await run(binary, file));
+    const runs: Measures[] = [];
+    for (let index = 0; index < Math.max(file.run.runs, 1); index++) {
+      console.error(`Lauf ${index + 1} von ${file.run.runs}`);
+      runs.push(await run(binary, file));
+    }
+    results = judge(file, runs);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     results = Object.entries(file.kpi).map(([name, spec]) => ({

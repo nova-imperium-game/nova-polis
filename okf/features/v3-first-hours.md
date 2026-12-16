@@ -4,6 +4,7 @@ title: The first hours - the game leads the player in, and the interface grows w
 description: The owner's ideas of 2026-12-05 on how a new player is led into the game - research opens coordinates, space flight, communication and the guild one after the other, the interface starts small, the first planet is easy; with the stages the study uses to try this out.
 tags: [v3, design, onboarding]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # The first hours: the interface grows with the player

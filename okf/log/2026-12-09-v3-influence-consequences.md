@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-09T12:20
-kind: Decision
-issues: [351]
+x-polis-date: 2026-12-09T12:20:00Z
+x-polis-kind: Decision
+x-polis-issues: [351]
 ---
 
 The owner (2026-12-09) asked how consequences of decisions, politics and missions become clearly visible on the star map and in the 3D views, wants fields of influence to bring advantages instead of the static 10 % for fleets, asked how several factions in one system are handled, and wants all proposed ideas shown (tracking issue #351).

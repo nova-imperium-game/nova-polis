@@ -1,10 +1,13 @@
 // Every window of the game. A system adds its windows with one line: the
 // array exported by its own file in this folder (okf/architecture/shell.md).
+import { guildWindows, missionWindows } from './Gilde';
 import { intelWindows } from './Aufklaerung';
 import { houseWindows } from './Haeuser';
 import { mapWindows } from './Karte';
+import { tradeWindows } from './Handel';
 import { accountWindows } from './Konto';
 import { coreWindows } from './Kern';
+import { politicsWindows } from './Politik';
 import { researchWindows } from './Forschung';
 import { gateWindows } from './Tore';
 import type { WindowDef } from './types';
@@ -15,6 +18,10 @@ export const WINDOWS: WindowDef[] = [
     ...mapWindows,
     ...worldWindows,
     ...accountWindows,
+    ...politicsWindows,
+    ...tradeWindows,
+    ...missionWindows,
+    ...guildWindows,
     ...intelWindows,
     ...researchWindows,
     ...houseWindows,

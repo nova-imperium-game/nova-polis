@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-10T01:10
-kind: Update
-issues: [44]
+x-polis-date: 2026-12-10T01:10:00Z
+x-polis-kind: Update
+x-polis-issues: [44]
 ---
 
 Scenarios for every section of the ideas page (issue #44), as the owner asked in the hand-over of 2026-12-09.

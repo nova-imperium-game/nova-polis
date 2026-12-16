@@ -9,11 +9,17 @@ use serde_json::Value;
 use crate::game::Round;
 
 pub mod gates;
+pub mod guilds;
 pub mod houses;
 pub mod influence;
 pub mod intel;
+pub mod missions;
+pub mod monuments;
 pub mod outside;
+pub mod politics;
 pub mod research;
+pub mod trade;
+pub mod trade_map;
 pub mod universe;
 
 /// Who looks: the round as it stands and the seat of the player.
@@ -63,6 +69,26 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: universe::KEYS,
         view: universe::view,
         action: universe::action,
+    },
+    WindowSystem {
+        keys: politics::KEYS,
+        view: politics::view,
+        action: politics::action,
+    },
+    WindowSystem {
+        keys: trade::KEYS,
+        view: trade::view,
+        action: trade::action,
+    },
+    WindowSystem {
+        keys: missions::KEYS,
+        view: missions::view,
+        action: missions::action,
+    },
+    WindowSystem {
+        keys: guilds::KEYS,
+        view: guilds::view,
+        action: guilds::action,
     },
     WindowSystem {
         keys: intel::KEYS,

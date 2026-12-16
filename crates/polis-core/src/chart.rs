@@ -7,7 +7,7 @@
 
 use polis_config::{GameMs, Param, Settings};
 
-use crate::universe::{PER_MILLE, SystemRef};
+use crate::universe::{PER_MILLE, Place, SystemRef};
 use crate::world::{PlayerId, World};
 
 /// What kind of object a chart entry is.
@@ -75,7 +75,9 @@ pub type MarkFn = fn(&World, &Settings, GameMs, Option<PlayerId>) -> Vec<ChartOb
 
 /// Every system that adds targets to the map: one line each.
 pub const MARKS: &[MarkFn] = &[
+    crate::trade::marks::marks,
     crate::outside::marks,
+    crate::monuments::marks,
     crate::gates::marks::gate_marks,
     crate::gates::marks::ordal_mark,
     crate::gates::marks::stream_marks,
@@ -120,11 +122,23 @@ fn chart_with(marks: &[MarkFn], world: &World, settings: &Settings, moment: Game
         });
         for (here, system) in universe.systems.iter().filter(|(here, _)| here.galaxy == *number) {
             let known = is_known(*here);
-            let worlds: Vec<_> = universe
-                .planets
-                .iter()
-                .filter(|(place, _)| known && place.system_ref() == *here)
-                .collect();
+            // The worlds of the system are one range of the map (galaxy,
+            // system, orbit): a walk over every world for every system cost
+            // half of the game page at 2,000 players.
+            let worlds: Vec<_> = if known {
+                let first = Place {
+                    galaxy: here.galaxy,
+                    system: here.system,
+                    position: 0,
+                };
+                let last = Place {
+                    position: u32::MAX,
+                    ..first
+                };
+                universe.planets.range(first..=last).collect()
+            } else {
+                Vec::new()
+            };
             let outermost = worlds
                 .iter()
                 .map(|(place, _)| orbit_of(settings, moment, place.position) + body)

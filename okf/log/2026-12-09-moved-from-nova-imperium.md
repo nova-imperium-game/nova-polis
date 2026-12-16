@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-09T16:40
-kind: Docs
+x-polis-date: 2026-12-09T16:40:00Z
+x-polis-kind: Docs
 ---
 
 The owner (2026-12-09) moved all of V3 from nova-imperium into this repository, because V3 has become too different from the classic game.

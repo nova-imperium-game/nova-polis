@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-09T22:20
-kind: Code
+x-polis-date: 2026-12-09T22:20:00Z
+x-polis-kind: Code
 ---
 
 Screenshots of every view of the v3 interface study, as the owner asked (2026-12-09), as the basis for evaluating the study against the [design system](/features/v3-design-system.md).
