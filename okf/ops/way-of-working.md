@@ -1,0 +1,72 @@
+---
+type: Rules
+title: How the work on Nova Polis is organised
+description: Work loop, which model does what, mutation run, conflict hotspots, weekly audits, dependency updates, admin port, cost of permanent mechanics - the owner's rules of 2026-12-16.
+tags: [ops, rules, ci, process]
+status: draft
+generated: { by: "agent:claude", at: "2026-12-16T22:00:00Z" }
+sources:
+  - { id: nova-polis-172, resource: "https://github.com/nova-imperium-game/nova-polis/issues/172" }
+---
+
+# How the work is organised
+
+The owner's decisions of 2026-12-16 evening on how the game is built (#172).
+This page records the rules only. The details live with the work that builds
+them; where such a page exists it is linked, otherwise the rule waits for it.
+The general rules (language, markers, checks before a commit) stay in
+[Working rules](/ops/working-rules.md), the checks themselves in
+[Code checks](/ops/code-checks.md).
+
+## Work loop
+
+* **[E]** A work loop runs every 2 hours and works off the open requirements
+  of the V3 study (`ratchets/study-open.txt`, see
+  [Code checks](/ops/code-checks.md)). At most 4 threads build at the same
+  time (owner, 2026-12-16).
+
+## Models
+
+* **[E]** Sonnet implements. Before that an Opus subagent writes the red
+  tests, and before the pull request it reviews the change. Sonnet changes a
+  test only with the approval of the Opus subagent. Haiku at most helps with
+  mechanical subtasks (owner, 2026-12-16).
+
+## Pipeline
+
+* **[E]** The full mutation run runs once a day and can be started by hand. A
+  release is only allowed on a commit whose full mutation run passed green, as
+  in nova-imperium (owner, 2026-12-16).
+* **[E]** No local pre-check before the merge queue (rejected by the owner,
+  2026-12-16).
+* **[E]** Conflict hotspots (files every system touches) are split into one
+  file per system. A ratchet limits the run time of the CI (owner,
+  2026-12-16).
+
+## Weekly audits
+
+* **[E]** Two separate Fable runs a week (03:00 the owner's time, UTC+1):
+  a security audit on Thursday and a code quality and architecture review on
+  Monday, with the focus high cohesion and loose coupling. Their fixes are
+  merged automatically when the CI is green (owner, 2026-12-16).
+
+## Dependency updates
+
+* **[E]** Renovate and Dependabot: patch and minor updates are merged
+  automatically, grouped, through the merge queue; major updates by hand
+  (owner, 2026-12-16).
+
+## Admin and GM
+
+* **[E]** The admin panel and the GM tools run on their own port of the same
+  server process; their subdomain points to that port through the reverse
+  proxy (owner, 2026-12-16).
+
+## Cost of permanent mechanics
+
+* **[E]** A mechanic that costs for the whole game (letters of marque, free
+  captains, trading posts and the like) costs base price × inflation index
+  (money supply) × realm factor (income). The base price is the floor, the
+  realm factor has a cap; all three are numbers of the admin panel
+  ([Every number in the admin panel](/architecture/config.md)) (owner,
+  2026-12-16).

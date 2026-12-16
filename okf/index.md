@@ -10,6 +10,7 @@ license: LicenseRef-UNLICENSED
 * [Overview and legend](/overview.md) - what nova-polis is, where it came from, legend of the markers (E/V/U)
 * [Open points](/open-points.md) - what the owner still decides or checks
 * [Working rules of nova-polis](/ops/working-rules.md) - How the study and the OKF are changed - language, markers, checks before a commit, publishing, tests per rule and coupling.
+* [How the work on Nova Polis is organised](/ops/way-of-working.md) - work loop, models, mutation run, conflict hotspots, weekly audits, dependency updates, admin port, cost of permanent mechanics
 
 # The game Nova Polis
 
