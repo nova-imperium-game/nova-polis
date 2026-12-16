@@ -1,7 +1,10 @@
 //! The German sentences of the events of the fleets for the Protokoll and
 //! the feed (okf/features/fleets-battle.md).
 
+use polis_core::fleets::mother::MotherEvent;
+use polis_core::fleets::union::UnionEvent;
 use polis_core::fleets::{FleetEvent, Mission};
+use polis_core::{GameMs, Place};
 
 use super::{Round, describe_world};
 use crate::game::notices::largest_unit;
@@ -73,16 +76,7 @@ pub fn describe(round: &Round, event: &FleetEvent) -> (&'static str, String) {
             ..
         } => (
             "Flug",
-            format!(
-                "{actor} schickt {} {} {} ({target}), Ankunft {}, {fuel} Promethium",
-                fleet_name(fleet),
-                match mission {
-                    Mission::Assault => "zum Angriff auf",
-                    Mission::Station | Mission::Return => "nach",
-                },
-                describe_world(round, *target),
-                largest_unit(arrive.0 - round.world.settled.0)
-            ),
+            launched(round, &actor, &fleet_name(fleet), *target, *mission, *arrive, *fuel),
         ),
         FleetEvent::Recalled { fleet, .. } => ("Flug", format!("{actor} ruft {} zurück", fleet_name(fleet))),
         FleetEvent::RingRaising {
@@ -106,6 +100,101 @@ pub fn describe(round: &Round, event: &FleetEvent) -> (&'static str, String) {
                 sheet.energy.label(),
                 if sheet.hold { ", auf Gedeih und Verderb" } else { "" }
             ),
+        ),
+        FleetEvent::Union(done) => ("Verband", union_sentence(round, &actor, done, &fleet_name)),
+        FleetEvent::Mother(done) => ("Mutterschiff", mother_sentence(round, &actor, done)),
+    }
+}
+
+fn launched(
+    round: &Round,
+    actor: &str,
+    fleet: &str,
+    target: Place,
+    mission: Mission,
+    arrive: GameMs,
+    fuel: i64,
+) -> String {
+    format!(
+        "{actor} schickt {fleet} {} {} ({target}), Ankunft {}, {fuel} Promethium",
+        match mission {
+            Mission::Assault => "zum Angriff auf",
+            Mission::Station | Mission::Return => "nach",
+        },
+        describe_world(round, target),
+        largest_unit(arrive.0 - round.world.settled.0)
+    )
+}
+
+fn union_name(round: &Round, union: u32) -> String {
+    round.world.navy.unions.get(&union).map_or_else(
+        || format!("Verband {union}"),
+        |found| format!("Verband „{}“", found.name),
+    )
+}
+
+fn union_sentence(round: &Round, actor: &str, done: &UnionEvent, fleet_name: &dyn Fn(&u32) -> String) -> String {
+    match done {
+        UnionEvent::Formed { union, target, .. } => format!(
+            "{actor} bildet den {} gegen {} ({target})",
+            union_name(round, *union),
+            describe_world(round, *target)
+        ),
+        UnionEvent::Joined { union, fleet, .. } => format!(
+            "{actor} schickt {} in den {}",
+            fleet_name(fleet),
+            union_name(round, *union)
+        ),
+        UnionEvent::Left { union, ended, .. } => {
+            if *ended {
+                format!("{actor} löst den Verband {union} auf")
+            } else {
+                format!("{actor} verlässt den {}", union_name(round, *union))
+            }
+        }
+        UnionEvent::Readied { union, ready, .. } => format!(
+            "{actor} meldet sich im {} {}",
+            union_name(round, *union),
+            if *ready { "bereit" } else { "nicht mehr bereit" }
+        ),
+        UnionEvent::Started {
+            union, arrive, fuel, ..
+        } => format!(
+            "{actor} startet den {}, Ankunft {}, {fuel} Promethium",
+            union_name(round, *union),
+            largest_unit(arrive.0 - round.world.settled.0)
+        ),
+    }
+}
+
+fn mother_sentence(round: &Round, actor: &str, done: &MotherEvent) -> String {
+    let name = |mother: &u32| {
+        round
+            .world
+            .navy
+            .mothers
+            .get(mother)
+            .map_or_else(|| format!("Mutterschiff {mother}"), |found| found.name.clone())
+    };
+    match done {
+        MotherEvent::Moving {
+            mother, site, arrive, ..
+        } => format!(
+            "{actor} verlegt {} nach {}, Ankunft {}",
+            name(mother),
+            site.label(),
+            largest_unit(arrive.0 - round.world.settled.0)
+        ),
+        MotherEvent::FreighterBuilt { mother, cost, .. } => {
+            format!("{actor} baut auf {} einen Frachter für {cost} Adamant", name(mother))
+        }
+        MotherEvent::Boarded { mother, fleet, .. } => {
+            format!("{actor} nimmt Flotte {fleet} an Bord von {}", name(mother))
+        }
+        MotherEvent::Unloaded { mother, fleets, .. } => format!(
+            "{actor} lässt {} Flotten von {} in den Orbit",
+            fleets.len(),
+            name(mother)
         ),
     }
 }
@@ -332,5 +421,184 @@ mod tests {
             kind: polis_core::EventKind::Fleet(recalled),
         };
         assert_eq!(crate::game::describe(&round, &event).0, "Flug");
+    }
+
+    /// A round with the joint attack „Hammer“ (4) and the mother ship Geduld (5) of Lea.
+    fn joint_fixture() -> (Fixture, String) {
+        use polis_core::fleets::mother::{Mother, Site};
+        use polis_core::fleets::union::{Member, Union};
+        use std::collections::BTreeMap;
+
+        let mut fixture = fixture();
+        let (player, world) = (fixture.player, fixture.world);
+        let navy = &mut fixture.round.world.navy;
+        navy.unions.insert(
+            4,
+            Union {
+                name: "Hammer".to_owned(),
+                leader: player,
+                target: world,
+                members: BTreeMap::from([(player, Member::default())]),
+                arrive: None,
+            },
+        );
+        navy.mothers.insert(
+            5,
+            Mother {
+                owner: player,
+                name: "Geduld".to_owned(),
+                home: world,
+                site: Site::Orbit,
+                salvage: 1,
+                freighters: 1,
+                moving: None,
+                next: None,
+            },
+        );
+        let name = describe_world(&fixture.round, world);
+        (fixture, name)
+    }
+
+    #[test]
+    fn the_events_of_joint_attacks_read_as_sentences() {
+        let (fixture, name) = joint_fixture();
+        let (player, world) = (fixture.player, fixture.world);
+        let hour = 3_600_000;
+        let cases = vec![
+            (
+                FleetEvent::Union(UnionEvent::Formed {
+                    player,
+                    union: 4,
+                    target: world,
+                }),
+                format!("Lea bildet den Verband „Hammer“ gegen {name} ({world})"),
+            ),
+            (
+                FleetEvent::Union(UnionEvent::Joined {
+                    player,
+                    union: 4,
+                    fleet: 9,
+                }),
+                "Lea schickt Flotte 9 in den Verband „Hammer“".to_owned(),
+            ),
+            (
+                FleetEvent::Union(UnionEvent::Left {
+                    player,
+                    union: 4,
+                    ended: false,
+                }),
+                "Lea verlässt den Verband „Hammer“".to_owned(),
+            ),
+            (
+                FleetEvent::Union(UnionEvent::Left {
+                    player,
+                    union: 8,
+                    ended: true,
+                }),
+                "Lea löst den Verband 8 auf".to_owned(),
+            ),
+            (
+                FleetEvent::Union(UnionEvent::Readied {
+                    player,
+                    union: 8,
+                    ready: true,
+                }),
+                "Lea meldet sich im Verband 8 bereit".to_owned(),
+            ),
+            (
+                FleetEvent::Union(UnionEvent::Readied {
+                    player,
+                    union: 4,
+                    ready: false,
+                }),
+                "Lea meldet sich im Verband „Hammer“ nicht mehr bereit".to_owned(),
+            ),
+            (
+                FleetEvent::Union(UnionEvent::Started {
+                    player,
+                    union: 4,
+                    arrive: GameMs(hour),
+                    fuel: 30,
+                }),
+                "Lea startet den Verband „Hammer“, Ankunft 1 h, 30 Promethium".to_owned(),
+            ),
+        ];
+        for (event, sentence) in cases {
+            let (_, said) = describe(&fixture.round, &event);
+            assert_eq!(said, sentence);
+        }
+    }
+
+    #[test]
+    fn the_events_of_mother_ships_read_as_sentences() {
+        use polis_core::fleets::mother::Site;
+        use std::collections::BTreeSet;
+
+        let (fixture, _) = joint_fixture();
+        let (player, world) = (fixture.player, fixture.world);
+        let hour = 3_600_000;
+        let cases = vec![
+            (
+                FleetEvent::Mother(MotherEvent::Moving {
+                    player,
+                    mother: 5,
+                    site: Site::Schlund,
+                    arrive: GameMs(2 * hour),
+                }),
+                "Lea verlegt Geduld nach Der Schlund, Ankunft 2 h".to_owned(),
+            ),
+            (
+                FleetEvent::Mother(MotherEvent::FreighterBuilt {
+                    player,
+                    mother: 6,
+                    cost: 70,
+                }),
+                "Lea baut auf Mutterschiff 6 einen Frachter für 70 Adamant".to_owned(),
+            ),
+            (
+                FleetEvent::Mother(MotherEvent::Boarded {
+                    player,
+                    mother: 5,
+                    fleet: 2,
+                }),
+                "Lea nimmt Flotte 2 an Bord von Geduld".to_owned(),
+            ),
+            (
+                FleetEvent::Mother(MotherEvent::Unloaded {
+                    player,
+                    mother: 5,
+                    fleets: BTreeSet::from([2, 3]),
+                }),
+                "Lea lässt 2 Flotten von Geduld in den Orbit".to_owned(),
+            ),
+        ];
+        for (event, sentence) in cases {
+            let (_, said) = describe(&fixture.round, &event);
+            assert_eq!(said, sentence);
+        }
+        assert_eq!(
+            describe(
+                &fixture.round,
+                &FleetEvent::Union(UnionEvent::Formed {
+                    player,
+                    union: 4,
+                    target: world
+                })
+            )
+            .0,
+            "Verband"
+        );
+        assert_eq!(
+            describe(
+                &fixture.round,
+                &FleetEvent::Mother(MotherEvent::FreighterBuilt {
+                    player,
+                    mother: 5,
+                    cost: 1
+                })
+            )
+            .0,
+            "Mutterschiff"
+        );
     }
 }

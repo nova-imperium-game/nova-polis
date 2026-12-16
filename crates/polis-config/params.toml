@@ -2457,6 +2457,135 @@ max = 1000000
 default = 24
 live = true
 
+# Joint attacks and mother ships (okf/features/fleets-battle.md, „Joint
+# attack“ and „Mother ships“). All [V].
+
+[fleets.union_players_max]
+label = "Verband: höchstens so viele Spieler"
+system = "fleets"
+unit = "count"
+min = 2
+max = 32
+default = 5
+live = true
+
+[fleets.union_fleets_max]
+label = "Verband: höchstens so viele Flotten"
+system = "fleets"
+unit = "count"
+min = 1
+max = 256
+default = 16
+live = true
+
+[fleets.mother_salvage]
+label = "Mutterschiff: Bergungsschiffe bei Indienststellung"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000
+default = 4
+live = true
+
+[fleets.mother_freighters]
+label = "Mutterschiff: Frachter bei Indienststellung"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000
+default = 2
+live = true
+
+[fleets.mother_freighter_price]
+label = "Mutterschiff: Preis eines Frachters (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 6000
+live = true
+
+[fleets.mother_freighter_load]
+label = "Mutterschiff: was ein Frachter je Lieferung heimbringt"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 12000
+live = true
+
+[fleets.mother_travel_ms]
+label = "Mutterschiff: Flugzeit zu jedem Ort (ms)"
+system = "fleets"
+unit = "ms"
+min = 60000
+max = 2592000000
+default = 172800000
+live = true
+
+[fleets.mother_delivery_ms]
+label = "Mutterschiff: Abstand der Lieferungen (ms)"
+system = "fleets"
+unit = "ms"
+min = 60000
+max = 2592000000
+default = 86400000
+live = true
+
+[fleets.mother_rate_belt]
+label = "Asteroidengürtel: Ertrag je Bergungsschiff und Lieferung (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 3750
+live = true
+
+[fleets.mother_rate_strom]
+label = "Dunkle-Materie-Strom: Ertrag je Bergungsschiff und Lieferung (Psikristall)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 3000
+live = true
+
+[fleets.mother_rate_aschenkrone]
+label = "Aschenkrone: Ertrag je Bergungsschiff und Lieferung (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 6500
+live = true
+
+[fleets.mother_rate_schlund]
+label = "Der Schlund: Ertrag je Bergungsschiff und Lieferung (Promethium)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 2250
+live = true
+
+[fleets.mother_astronomy_strom]
+label = "Dunkle-Materie-Strom: nötige Stufe der Astronomie"
+system = "fleets"
+unit = "count"
+min = 0
+max = 6
+default = 4
+live = true
+
+[fleets.mother_astronomy_deep]
+label = "Aschenkrone und Schlund: nötige Stufe der Astronomie"
+system = "fleets"
+unit = "count"
+min = 0
+max = 6
+default = 5
+live = true
+
 # Sound of the device (okf/architecture/shell.md, „Sound“). Each device keeps
 # its own setting; these are the levels it chooses from.
 

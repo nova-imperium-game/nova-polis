@@ -31,7 +31,7 @@ pub fn decide(
         {
             Some(battle)
         }
-        Task::Battle(_) | Task::Idle | Task::Flight(_) => None,
+        Task::Battle(_) | Task::Idle | Task::Flight(_) | Task::Carried(_) => None,
     });
     if let Some(battle) = unordered {
         return Some(Command::Fleet(FleetCommand::OrderBattle {
@@ -56,7 +56,7 @@ pub fn decide(
         {
             Some(flight.target)
         }
-        Task::Idle | Task::Battle(_) | Task::Flight(_) => None,
+        Task::Idle | Task::Battle(_) | Task::Flight(_) | Task::Carried(_) => None,
     });
     if let Some(place) = threatened {
         return Some(Command::Fleet(FleetCommand::RaiseRing { player, world: place }));
@@ -294,6 +294,7 @@ mod tests {
                 wear: BTreeMap::new(),
                 lost: polis_core::fleets::Losses::default(),
                 orders: BTreeMap::new(),
+                allies: std::collections::BTreeSet::new(),
             },
         );
         let mut random = Rng::new(6);

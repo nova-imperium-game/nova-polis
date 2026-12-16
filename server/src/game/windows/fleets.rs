@@ -103,6 +103,13 @@ impl Look<'_> {
                 left_label(flight.arrive.0 - self.moment())
             ),
             Task::Battle(_) => format!("im Kampf bei {name} ({})", fleet.place),
+            Task::Carried(mother) => format!(
+                "an Bord von {}",
+                self.navy()
+                    .mothers
+                    .get(mother)
+                    .map_or_else(|| format!("Mutterschiff {mother}"), |found| found.name.clone())
+            ),
             Task::Idle => {
                 let owned = self
                     .world
@@ -565,7 +572,7 @@ fn commander_lines(fleet: &Fleet, rules: Rules<'_>) -> Vec<Line> {
     ]
 }
 
-fn sighting_lines(look: &Look<'_>, target: Place, seen: Option<&Sighting>) -> Vec<Line> {
+pub(super) fn sighting_lines(look: &Look<'_>, target: Place, seen: Option<&Sighting>) -> Vec<Line> {
     let rules = look.rules();
     let Some(seen) = seen else {
         return vec![line(
@@ -611,6 +618,7 @@ fn attack_view(look: &Look<'_>, target: Place) -> Option<Value> {
         return None;
     }
     let seen = navy.sightings.get(&look.seat).and_then(|known| known.get(&target));
+    let mut joint = super::union::form_buttons(look, target);
     let mut owned: Vec<Line> = navy
         .fleets_of(look.seat)
         .filter(|(_, fleet)| fleet.task == Task::Idle && fleet.size() > 0)
@@ -648,7 +656,9 @@ fn attack_view(look: &Look<'_>, target: Place) -> Option<Value> {
                     grouped(fuel)
                 )),
                 warn: false,
-                buttons: vec![button("Senden", SEND, id.to_string(), tank >= fuel)],
+                buttons: std::iter::once(button("Senden", SEND, id.to_string(), tank >= fuel))
+                    .chain(joint.remove(id))
+                    .collect(),
             }
         })
         .collect();
@@ -730,7 +740,7 @@ fn threats(world: &World, place: Place, seat: PlayerId) -> Vec<(u32, &Fleet, i64
             Task::Flight(flight) if flight.mission == Mission::Assault && flight.target == place => {
                 Some((*id, fleet, flight.arrive.0))
             }
-            Task::Idle | Task::Battle(_) | Task::Flight(_) => None,
+            Task::Idle | Task::Battle(_) | Task::Flight(_) | Task::Carried(_) => None,
         })
         .collect();
     found.sort_by_key(|(id, _, arrive)| (*arrive, *id));

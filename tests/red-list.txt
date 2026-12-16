@@ -3,11 +3,9 @@ e2e:hanse.spec.ts: Freie Kapitäne sind je Reich begrenzt
 e2e:scenarios.spec.ts: Szenario belagern: Welt belagern
 e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
 e2e:scenarios.spec.ts: Szenario gegenstand: Gegenstand einer Flotte geben
-e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
 e2e:scenarios.spec.ts: Szenario schieber-abloesen: Schieber: als Fenster ablösen und weiterarbeiten
 e2e:scenarios.spec.ts: Szenario schieber-handy: Schieber am Handy: was braucht mich
 e2e:scenarios.spec.ts: Szenario schieber-liste: Schieber: alles sehen, was mich braucht
-e2e:scenarios.spec.ts: Szenario verband: Verbandsangriff starten
 sim:catch-up
 sim:no-dead-strategy
 sim:no-runaway

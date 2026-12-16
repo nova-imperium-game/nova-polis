@@ -4,7 +4,7 @@ title: Fleets, battle and ship building
 description: What is built of the fleets (build plan B2) - designs and their development, the shipyard of a world, fleets with stance, priority and commander, supply, the defence ring, flights, battles in rounds, plunder, reports and the forecast; windows, notices, seeds and bots (issue #114).
 tags: [game, fleets, battle, shipyard, designs, defence]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T06:28:48Z" }
+generated: { by: "agent:claude", at: "2026-12-16T14:47:32Z" }
 ---
 
 # Decision of the owner
@@ -145,9 +145,53 @@ generated: { by: "agent:claude", at: "2026-12-16T06:28:48Z" }
   attack, send an idle fleet against a neighbour it outguns, else order one
   ship of a random hull.
 
+# Joint attack **[V]**
+
+* A player opens a joint attack („Verband“) from the window of an attack
+  with „Im Verband“ and leads it; the name is „Sturm auf <world>“. Others
+  join with idle fleets in the window `verband` („Verbände durchstöbern“);
+  the owner of the target cannot join. At most `fleets.union_players_max`
+  players and `fleets.union_fleets_max` fleets.
+* Each player reports ready; a new fleet takes the ready back. Only the
+  leader starts, and only when all are ready. Every fleet pays its own
+  Promethium; if one tank does not reach, no fleet leaves.
+* All fleets arrive together, at the moment of the slowest, and fight as one
+  side: the battle runs under the leader's name with the others as allies
+  (`Battle.allies`); each player's orders and doctrine still count for its
+  own fleets. The loot of a won battle is split by the ships each fleet
+  brought into it. The joint attack ends when its last fleet arrives; the
+  leader leaving ends it before.
+* A fleet in a joint attack cannot fly alone or go on board.
+* The window shows who sends what with attack and share, the own strength,
+  the total, the arrival, the target as last seen and a forecast of all
+  fleets as one.
+
+# Mother ships **[V]**
+
+* A shipyard that finishes a ship of the hull Mutterschiff puts a mother
+  ship into the orbit of its world, with `fleets.mother_salvage` salvage
+  ships and `fleets.mother_freighters` freighters.
+* Sites: the orbit (waits), the asteroid belt (Adamant), the stream of dark
+  matter (Psikristall, from Astronomie `fleets.mother_astronomy_strom`), the
+  Aschenkrone (Adamant) and the Schlund (Promethium, both from Astronomie
+  `fleets.mother_astronomy_deep`). Every move takes
+  `fleets.mother_travel_ms`.
+* At a site it delivers every `fleets.mother_delivery_ms` to its world what
+  the salvage ships mine (`fleets.mother_rate_<site>` each), as far as the
+  freighters carry (`fleets.mother_freighter_load` each). A world that is
+  lost gets nothing.
+* It builds freighters for `fleets.mother_freighter_price` Adamant of its
+  world, nothing else. Idle fleets of its world go on board in the orbit and
+  leave there; on board they do not fight.
+* The window `mutter` shows each mother ship with place, yield per day,
+  hold and one button per site with what it would bring there.
+
 # Open **[U]**
 
-* Still to build in B2: the joint attack (Verband), the siege (with B9),
-  items for fleets and the cutting beam (with B6), mother ships, letters of
-  marque and free captains (section 90).
+* Still to build in B2: the siege (with B9), items for fleets and the
+  cutting beam (with B6), letters of marque and free captains (section 90).
+* Joint attack: invitations and private lobbies, the limit of delay by late
+  fleets, a chat. Mother ships: interceptors on board, the risk at the
+  stream, support of a siege, the nomads, salvage of wrecks, bots that use
+  them.
 * All numbers are first guesses; the simulation sets them.

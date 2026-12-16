@@ -106,5 +106,20 @@
             "start": 15,
             "focus": "small"
         }
-    }
+    },
+    "union": {
+        "ally": "Gorrim",
+        "lead": { "name": "Sturmgeschwader", "ships": { "fr": 50, "aj": 300 } },
+        "ally_fleet": { "name": "Speerspitze Gorrim", "ships": { "fr": 20 } }
+    },
+    "mothers": [
+        { "name": "Mutterschiff „Amboss“", "site": "orbit", "salvage": 4, "freighters": 2, "carries": null },
+        {
+            "name": "Mutterschiff „Geduld“",
+            "site": "aschenkrone",
+            "salvage": 6,
+            "freighters": 3,
+            "carries": { "name": "Wachgeschwader", "ships": { "fr": 40 } }
+        }
+    ]
 }
