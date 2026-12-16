@@ -9,6 +9,8 @@ use std::collections::BTreeMap;
 use polis_config::{GameMs, Param, Settings};
 
 use crate::economy::{Building, HomeWorld, ticks_between};
+use crate::fleets::design::Rules;
+use crate::fleets::{FleetCommand, FleetEvent, FleetRefusal, Navy, Stage};
 use crate::ground::{Ground, GroundEvent, GroundOrder};
 use crate::intel::{Intel, IntelCommand, IntelEvent, IntelRefusal};
 use crate::system::System;
@@ -112,6 +114,8 @@ pub enum Command {
     Houses(crate::houses::HouseCommand),
     /// A command of influence (`influence`).
     Influence(crate::influence::InfluenceCommand),
+    /// A command of the fleets (B2).
+    Fleet(FleetCommand),
     /// A command of a system.
     Act(Act),
 }
@@ -133,6 +137,7 @@ impl Command {
             Command::Research(_) => Some(System::Research),
             Command::Gates(_) => Some(System::Gates),
             Command::Ordal(_) => Some(System::Ordal),
+            Command::Fleet(_) => Some(System::Fleets),
             Command::Act(act) => Some(act.system),
             Command::Join { .. }
             | Command::Build { .. }
@@ -247,6 +252,8 @@ pub enum EventKind {
     Houses(crate::houses::HouseEvent),
     /// Influence.
     Influence(crate::influence::InfluenceEvent),
+    /// What a command of the fleets did (B2).
+    Fleet(FleetEvent),
 }
 
 /// An event with its place in the history.
@@ -435,6 +442,9 @@ pub enum Refusal {
     /// Influence refused.
     #[error(transparent)]
     Influence(#[from] crate::influence::InfluenceRefusal),
+    /// The fleets refused (B2).
+    #[error(transparent)]
+    Fleet(#[from] FleetRefusal),
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -494,6 +504,10 @@ pub struct World {
     /// The power from outside, once it appeared (§43).
     #[serde(default)]
     pub storm: Option<crate::outside::Storm>,
+    /// The fleets, shipyards, rings and battles (B2). Boxed: the world is
+    /// held in the server futures, which `clippy::large_futures` caps.
+    #[serde(default)]
+    pub navy: Box<Navy>,
 }
 
 impl World {
@@ -574,6 +588,7 @@ impl World {
             Command::Influence(order) => crate::influence::apply(self, settings, moment, order)
                 .map(|events| self.events_of(settings, moment, events.into_iter().map(EventKind::Influence)))
                 .map_err(Refusal::from),
+            Command::Fleet(order) => self.fleet(settings, moment, order),
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }?;
         if settled.is_empty() {
@@ -586,6 +601,23 @@ impl World {
 
     fn events_of(&mut self, settings: &Settings, moment: GameMs, kinds: impl Iterator<Item = EventKind>) -> Vec<Event> {
         kinds.map(|kind| self.event(settings, moment, kind)).collect()
+    }
+
+    fn fleet(&mut self, settings: &Settings, moment: GameMs, order: &FleetCommand) -> Result<Vec<Event>, Refusal> {
+        if !self.players.contains_key(&order.player()) {
+            return Err(Refusal::UnknownPlayer);
+        }
+        let capitals = self
+            .players
+            .iter()
+            .filter_map(|(seat, player)| player.capital.map(|capital| (*seat, capital)))
+            .collect();
+        let mut stage = Stage {
+            universe: &mut self.universe,
+            capitals,
+        };
+        let done = self.navy.apply(&mut stage, Rules { settings, moment }, order)?;
+        Ok(vec![self.event(settings, moment, EventKind::Fleet(done))])
     }
 
     /// The next moment, at or before `until`, at which a system changes the
@@ -621,7 +653,7 @@ impl World {
         crate::research::sky::relight(&self.research, &mut self.universe, settings, self.settled);
         while let Some(moment) = self.next_rule(settings, until) {
             let research_due = self.research.next_due(settings, self.settled) == Some(moment);
-            self.produce(settings, moment);
+            self.pass_time(settings, moment);
             if research_due {
                 self.settle_research(settings, moment);
             }
@@ -631,11 +663,27 @@ impl World {
                 break;
             }
         }
-        self.produce(settings, until);
+        self.pass_time(settings, until);
     }
 
-    /// Lets every tick that ends by `until` yield. A tick takes the numbers
-    /// valid at its start.
+    /// Lets time pass up to `until`: production tick by tick, and in between
+    /// the yards, rings, arrivals and battle rounds of the fleets in the
+    /// order of their moments.
+    fn pass_time(&mut self, settings: &Settings, until: GameMs) {
+        loop {
+            let pending = self.navy.next_due().filter(|moment| *moment <= until);
+            let stop = pending.unwrap_or(until);
+            self.produce(settings, stop);
+            self.navy.catch_up(&self.universe, stop);
+            match pending {
+                Some(moment) => self.navy.happen(settings, moment, &mut self.universe),
+                None => return,
+            }
+        }
+    }
+
+    /// Lets every tick that ends by `until` yield, with trade settling in
+    /// between. A tick takes the numbers valid at its start.
     pub(crate) fn produce(&mut self, settings: &Settings, until: GameMs) {
         loop {
             match trade::next_due(self, settings).filter(|next| *next <= until) {

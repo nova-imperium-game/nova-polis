@@ -91,6 +91,7 @@ impl Strategy {
             System::Missions => crate::guilds::mission(world, settings, moment, player, random),
             System::Guilds => crate::guilds::guild(world, moment, player, random),
             System::Intel => intel::decide(world, player, moment, random),
+            System::Fleets => crate::fleets::decide(world, settings, moment, player, random),
             System::MoodPolitics | System::Court => {
                 crate::politics::command(world, settings, moment, player, system, random)
             }
