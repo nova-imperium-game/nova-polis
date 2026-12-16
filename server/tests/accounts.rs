@@ -4,7 +4,7 @@
 #![allow(clippy::expect_used, reason = "a test helper fails loudly")]
 
 use app::auth::totp;
-use app::mail::{InviteMail, KnownAddressMail, ResetMail, VerifyMail};
+use app::mail::{FactorMail, InviteMail, KnownAddressMail, ResetMail, VerifyMail};
 use app::models::User;
 use laravel::mail;
 use laravel::testing::TestResponse;
@@ -509,32 +509,118 @@ async fn the_code_is_throttled(app: Application) {
         .assert_guest();
 }
 
-#[laravel::test(app = test_instance)]
-async fn the_admin_resets_a_lost_second_factor(app: Application) {
-    let seeded = seed(&app, "laufende-runde").await;
-    let admin = account(&seeded, "admin").await;
-    let link = invite(&app, &admin, "Mara", "mara@example.org").await;
-    let set = set_password(&app, &link, PASSWORD).await;
-    let setup = app.get("/konto/zweiter-faktor").with_cookies_from(&set).await;
+/// Sets up the authenticator app on the pending session of `pending` and returns its secret.
+async fn set_up_factor(app: &Application, pending: &TestResponse) -> (String, TestResponse) {
+    let setup = app.get("/konto/zweiter-faktor").with_cookies_from(pending).await;
     let secret = setup
         .assert_inertia()
         .prop("secret")
         .and_then(serde_json::Value::as_str)
         .expect("the secret")
         .to_owned();
-    app.freeze_second();
     let code = totp::code(&secret, now_s()).expect("a code");
-    app.post("/konto/zweiter-faktor")
-        .with_cookies_from(&set)
+    let confirmed = app
+        .post("/konto/zweiter-faktor")
+        .with_cookies_from(pending)
         .form([("code", code.as_str())])
+        .await;
+    confirmed.assert_redirect_to("/konto/codes");
+    (secret, confirmed)
+}
+
+#[laravel::test(app = test_instance)]
+async fn the_admin_resets_a_lost_second_factor_by_a_mail_link(app: Application) {
+    let seeded = seed(&app, "laufende-runde").await;
+    let admin = account(&seeded, "admin").await;
+    let invited = invite(&app, &admin, "Mara", "mara@example.org").await;
+    laravel::db::query!("UPDATE users SET role = 'gm' WHERE email = 'mara@example.org'")
+        .update()
         .await
-        .assert_redirect_to("/konto/codes");
+        .expect("the store");
+    app.freeze_second();
+    let set = set_password(&app, &invited, PASSWORD).await;
+    set.assert_redirect_to("/konto/zweiter-faktor");
+    let (_, confirmed) = set_up_factor(&app, &set).await;
     let mara = by_email("mara@example.org").await.expect("the account");
-    assert!(mara.second_factor_at.is_some(), "a player may set one up");
+
+    let outbox = mail::fake();
     app.post(format!("/admin/einladungen/{}/zweiter-faktor-zuruecksetzen", mara.id))
         .acting_as(&admin)
         .await
         .assert_redirect_to("/admin/einladungen");
+    let mails = outbox.sent::<FactorMail>();
+    assert_eq!(mails.len(), 1, "the reset is a mail with a link");
+    assert!(mails[0].has_to("mara@example.org"));
+    let link = path_of(&mails[0].mailable().link);
+    assert!(
+        by_email("mara@example.org")
+            .await
+            .expect("the account")
+            .second_factor_at
+            .is_none()
+    );
+
+    // The password alone sets up no new factor, neither does the old session.
+    app.post("/anmelden")
+        .form([("email", "mara@example.org"), ("password", PASSWORD)])
+        .await
+        .assert_redirect_to("/anmelden")
+        .assert_guest();
+    app.get("/konto/zweiter-faktor")
+        .with_cookies_from(&confirmed)
+        .await
+        .assert_redirect_to("/anmelden");
+    let forgot = mail::fake();
+    app.post("/passwort-vergessen")
+        .form([("email", "mara@example.org")])
+        .await;
+    let reset = path_of(&forgot.sent::<ResetMail>()[0].mailable().link);
+    set_password(&app, &reset, PASSWORD)
+        .await
+        .assert_redirect_to("/anmelden")
+        .assert_guest();
+
+    // The link and the password together lead to the setup.
+    app.get(&link).await.assert_inertia().component("Konto/FaktorNeu");
+    app.post(&link)
+        .form([("password", "falsch-falsch-falsch")])
+        .await
+        .assert_guest()
+        .assert_invalid(&["password"]);
+    let opened = app.post(&link).form([("password", PASSWORD)]).await;
+    opened.assert_redirect_to("/konto/zweiter-faktor").assert_guest();
+    app.travel(30.seconds());
+    let (_, again) = set_up_factor(&app, &opened).await;
+    again.assert_authenticated_as(&mara);
+    app.get(&link).await.assert_inertia().component("Konto/LinkUngueltig");
+
+    let actions = audit_actions(admin.round_id.expect("round")).await;
+    for action in ["factor.reset", "login.no_factor", "factor.link"] {
+        assert!(actions.contains(&action.to_owned()), "{action} is logged");
+    }
+    let player = account(&seeded, "spieler").await;
+    app.post(format!("/admin/einladungen/{}/zweiter-faktor-zuruecksetzen", mara.id))
+        .acting_as(&player)
+        .await
+        .assert_forbidden();
+}
+
+#[laravel::test(app = test_instance)]
+async fn a_player_whose_factor_was_reset_logs_in_with_the_password(app: Application) {
+    let seeded = seed(&app, "laufende-runde").await;
+    let admin = account(&seeded, "admin").await;
+    let link = invite(&app, &admin, "Mara", "mara@example.org").await;
+    let set = set_password(&app, &link, PASSWORD).await;
+    app.freeze_second();
+    set_up_factor(&app, &set).await;
+    let mara = by_email("mara@example.org").await.expect("the account");
+    assert!(mara.second_factor_at.is_some(), "a player may set one up");
+    let outbox = mail::fake();
+    app.post(format!("/admin/einladungen/{}/zweiter-faktor-zuruecksetzen", mara.id))
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to("/admin/einladungen");
+    outbox.assert_sent_times::<FactorMail>(1);
     let mara = by_email("mara@example.org").await.expect("the account");
     assert!(mara.second_factor_at.is_none());
     app.post("/anmelden")
@@ -542,13 +628,6 @@ async fn the_admin_resets_a_lost_second_factor(app: Application) {
         .await
         .assert_redirect_to("/")
         .assert_authenticated_as(&mara);
-    let actions = audit_actions(admin.round_id.expect("round")).await;
-    assert!(actions.contains(&"factor.reset".to_owned()));
-    let player = account(&seeded, "spieler").await;
-    app.post(format!("/admin/einladungen/{}/zweiter-faktor-zuruecksetzen", mara.id))
-        .acting_as(&player)
-        .await
-        .assert_forbidden();
 }
 
 #[laravel::test(app = test_instance)]

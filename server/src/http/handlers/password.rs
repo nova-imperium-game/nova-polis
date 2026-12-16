@@ -43,7 +43,7 @@ async fn link_of(token: &str) -> laravel::Result<Option<(Link, User)>> {
     let Some(link) = links::find(token).await? else {
         return Ok(None);
     };
-    if link.purpose == Purpose::Verify {
+    if !matches!(link.purpose, Purpose::Invite | Purpose::Reset) {
         return Ok(None);
     }
     let account = User::query().filter(User::id.eq(link.user_id)).first().await?;
@@ -114,7 +114,8 @@ pub async fn store(
         "account.reset"
     };
     auth::record(&account, action, "").await?;
-    login::after_password(&auth, &session, account, &numbers).await
+    let setup = link.purpose == Purpose::Invite;
+    login::after_password(&auth, &session, account, &numbers, setup).await
 }
 
 /// The form of „Passwort vergessen“.

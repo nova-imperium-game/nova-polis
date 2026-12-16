@@ -20,9 +20,15 @@ sources:
   verification) or an authenticator app (TOTP) counts; no SMS or mail codes
   (owner, 2026-12-16, #169).
 * **[E]** After the loss of the second factor: ten one-time recovery codes;
-  without them the admin resets the factor (logged) and the account sets up
-  a new one at the next login. Never a fallback to the password or the mail
-  alone (owner, 2026-12-16, #169).
+  without them the admin resets the factor (logged). Never a fallback to
+  the password or the mail alone (owner, 2026-12-16, #169).
+* **[E]** The admin reset is a mail with a fresh link; the new second factor
+  is set up only through it, not with the password alone (owner,
+  2026-12-16 22:08, #169).
+* **[V]** The factor link also asks for the password, so mail and password
+  together lead to the setup; a session from before the reset is logged out.
+  The link holds `account.invite_hours` and works once. A password reset by
+  „Passwort vergessen“ does not open the setup either.
 * **[E]** An address that a player account uses is not taken for a game
   master account (owner, 2026-12-16, #169).
 * **[E]** Passkeys are supported (owner, 2026-12-16, #169; built in a second
@@ -70,7 +76,7 @@ The owner may decide otherwise (#169, „Geklärt“ comment).
   `account.reset`, `account.signup`, `account.signup_known`,
   `account.verify`, `login`, `login.failed`, `login.code`, `login.recovery`,
   `login.code_failed`, `logout`, `factor.setup`, `factor.remove`,
-  `factor.reset`; the switch is a `settings.change` of `account.self_signup`.
+  `factor.reset`, `factor.link`, `login.no_factor`; the switch is a `settings.change` of `account.self_signup`.
 
 # How it is built **[V]**
 
@@ -96,9 +102,6 @@ also sends an admin without one to the setup.
 * Admin and game master log in only on the administration port, players
   only on the game port, once the surface of the thread „Eigenes
   Admin-Panel“ is on main.
-* An admin or game master whose factor was reset sets up the new one with
-  the password alone (the owner's choice); a fresh link by mail instead
-  would be stronger.
 * A queue worker would retry failed mails; today a failure is only logged.
 * One address can hold only one account, so a person cannot play two lines
   of rounds at once.

@@ -24,6 +24,8 @@ pub fn routes(route: &mut Router) {
     route.get("/konto/zweiter-faktor", factor::show);
     route.post("/konto/zweiter-faktor", factor::store);
     route.post("/konto/zweiter-faktor/entfernen", factor::destroy);
+    route.get("/konto/zweiter-faktor/neu/{token}", factor::show_link);
+    route.post("/konto/zweiter-faktor/neu/{token}", factor::store_link);
     route.get("/konto/codes", factor::codes);
     route.post("/beitritt", seats::store);
     route.post("/bauten", buildings::store);

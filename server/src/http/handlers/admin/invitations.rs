@@ -15,7 +15,7 @@ use crate::auth::links::{self, Purpose};
 use crate::auth::{factors, site_for};
 use crate::game::numbers::{self, Outcome};
 use crate::game::{self, accounts, audit};
-use crate::mail::InviteMail;
+use crate::mail::{FactorMail, InviteMail};
 use crate::models::{ROLE_PLAYER, User};
 
 /// The form of a new invitation.
@@ -133,8 +133,8 @@ pub async fn resend(auth: Auth<User>, Params(id): Params<u64>) -> laravel::Resul
 }
 
 /// Resets the second factor of an account after a loss: its app and its
-/// recovery codes stop working; an admin or game master sets up a new one
-/// at the next login.
+/// recovery codes stop working, and the account gets a mail with a link that,
+/// with its password, leads to the setup of a new one (Peter, issue #169).
 ///
 /// # Errors
 ///
@@ -144,6 +144,14 @@ pub async fn reset_factor(auth: Auth<User>, Params(id): Params<u64>) -> laravel:
     let (user, round_id) = admin(&auth).await?;
     let account = account_of(round_id, id).await?;
     factors::reset(&account).await?;
+    let hours = game::load(round_id).await?.value(Param::AccountInviteHours);
+    let token = links::issue(account.id, Purpose::Factor, hours.hours()).await?;
+    let link = format!("{}/konto/zweiter-faktor/neu/{token}", site_for(&account));
+    mail::to(&account).send_background(FactorMail {
+        name: account.name.clone(),
+        link,
+        hours,
+    })?;
     audit::record(round_id, &user, "factor.reset", &account.name, &account.email).await?;
     Ok(Redirect::to("/admin/einladungen"))
 }

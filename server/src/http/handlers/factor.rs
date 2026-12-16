@@ -1,6 +1,7 @@
 //! „Zweiter Faktor“: an authenticator app with recovery codes. Admins and
-//! game masters set it up before their first login; players may (issue
-//! #169, okf/architecture/accounts.md).
+//! game masters set it up before their first login, and after an admin reset
+//! only through the link of the mail; players may (issue #169,
+//! okf/architecture/accounts.md).
 
 use laravel::auth::Auth;
 use laravel::inertia::{self, props};
@@ -9,9 +10,22 @@ use laravel::rate_limit::{self, Limit};
 use laravel::validation::invalid;
 use polis_core::Param;
 
+use laravel::hash::Password;
+use laravel::inertia::Page;
+use laravel::validation::ValidRequest;
+
+use crate::auth::links::{self, Purpose};
 use crate::auth::{self, Numbers, factors, totp};
-use crate::http::handlers::login::{self, PENDING, SecondStep};
+use crate::http::handlers::login::{self, NO_FACTOR, PENDING, SecondStep};
 use crate::models::User;
+
+/// The form of a factor link: the password of the account.
+#[laravel::input]
+#[validate(anyone)]
+pub struct LinkPassword {
+    #[validate(required)]
+    pub password: Password,
+}
 
 /// The session key of the recovery codes until they are shown.
 pub const CODES: &str = "account.codes";
@@ -20,6 +34,12 @@ pub const CODES: &str = "account.codes";
 /// password and the required setup; and whether it is the latter.
 async fn account_at(auth: &Auth<User>, session: &Session) -> laravel::Result<Option<(User, bool)>> {
     if let Some(user) = auth.user().await? {
+        if user.second_factor_at.is_none() && user.needs_second_factor() {
+            // Reset by the admin: a session of old sets up nothing, the mail link does.
+            auth.logout().await?;
+            inertia::flash("refused", NO_FACTOR)?;
+            return Ok(None);
+        }
         return Ok(Some((user, false)));
     }
     Ok(login::pending(session)
@@ -114,4 +134,62 @@ pub async fn destroy(Authenticated(user): Authenticated<User>) -> laravel::Resul
     factors::reset(&user).await?;
     auth::record(&user, "factor.remove", "").await?;
     Ok(Redirect::to("/konto/zweiter-faktor"))
+}
+
+async fn factor_link(token: &str) -> laravel::Result<Option<(links::Link, User)>> {
+    let Some(link) = links::find(token).await?.filter(|link| link.purpose == Purpose::Factor) else {
+        return Ok(None);
+    };
+    let account = User::query().filter(User::id.eq(link.user_id)).first().await?;
+    Ok(account.map(|account| (link, account)))
+}
+
+/// The page of a factor link: the password confirms the owner of the mail.
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn show_link(Params(token): Params<String>) -> laravel::Result<Page> {
+    let Some((_, account)) = factor_link(&token).await? else {
+        return Ok(inertia::render("Konto/LinkUngueltig", props! {}));
+    };
+    Ok(inertia::render(
+        "Konto/FaktorNeu",
+        props! { email => account.email, name => account.name },
+    ))
+}
+
+/// Takes the password of a factor link, throttled like a login, uses the
+/// link up and leads to the setup of the new factor.
+///
+/// # Errors
+///
+/// 429 after too many failures, a validation error for a wrong password;
+/// fails when the store does.
+pub async fn store_link(
+    auth: Auth<User>,
+    session: Session,
+    Params(token): Params<String>,
+    form: ValidRequest<LinkPassword>,
+) -> laravel::Result<Redirect> {
+    let Some((link, account)) = factor_link(&token).await? else {
+        inertia::flash("refused", "Der Link ist abgelaufen oder schon benutzt")?;
+        return Ok(Redirect::to("/anmelden"));
+    };
+    let numbers = Numbers::current().await?;
+    let limit = Limit::per_minute(numbers.limit(Param::AccountLoginFailuresPerMinute));
+    let throttle = format!("login:{}|{}", account.email, form.request().ip());
+    rate_limit::check(&throttle, limit).await??;
+    let Some(user) = auth.validate(&account.email, &form.password).await? else {
+        rate_limit::hit(&throttle, limit).await?;
+        auth::record(&account, "login.failed", "Passwort falsch (Faktor-Link)").await?;
+        invalid!(password => "Das Passwort stimmt nicht");
+    };
+    rate_limit::clear(&throttle).await?;
+    if !links::consume(&link).await? {
+        inertia::flash("refused", "Der Link ist abgelaufen oder schon benutzt")?;
+        return Ok(Redirect::to("/anmelden"));
+    }
+    auth::record(&user, "factor.link", "").await?;
+    login::after_password(&auth, &session, user, &numbers, true).await
 }

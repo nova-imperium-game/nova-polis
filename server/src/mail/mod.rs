@@ -1,5 +1,6 @@
 //! The mails of the game: the invitation, the confirmation of a sign-up,
-//! the reset of a password and the note to the owner of a known address
+//! the reset of a password, the link to a new second factor and the note to
+//! the owner of a known address
 //! (issue #169, okf/architecture/accounts.md). They go out through the
 //! mailer of `MAIL_MAILER`: `log` locally and in tests, `smtp` live.
 
@@ -52,4 +53,17 @@ pub struct ResetMail {
 pub struct KnownAddressMail {
     /// Where a forgotten password is reset.
     pub link: String,
+}
+
+/// The admin reset the second factor: the link, with the password, leads to
+/// the setup of a new one.
+#[derive(Clone, Debug, Serialize, Mailable)]
+#[mail(subject = "Neuer zweiter Faktor für Nova Polis", view = "mail.factor")]
+pub struct FactorMail {
+    /// The name of the account.
+    pub name: String,
+    /// The link to set up the new factor.
+    pub link: String,
+    /// How long the link holds, in hours.
+    pub hours: i64,
 }

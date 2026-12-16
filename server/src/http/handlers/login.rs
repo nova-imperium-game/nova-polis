@@ -1,5 +1,5 @@
 //! „Anmelden“: email and password, then the second factor where the account
-//! has one; admins and game masters without one set it up first. „Abmelden“
+//! has one; admins and game masters without one set it up only through a mail link. „Abmelden“
 //! ends the session (issue #169, okf/architecture/accounts.md).
 
 use laravel::auth::Auth;
@@ -85,11 +85,17 @@ pub async fn store(auth: Auth<User>, session: Session, login: ValidRequest<Login
         invalid!(email => "Bitte bestätige zuerst deine E-Mail-Adresse über den Link in der Mail");
     }
     rate_limit::clear(&throttle).await?;
-    after_password(&auth, &session, user, &numbers).await
+    after_password(&auth, &session, user, &numbers, false).await
 }
 
+/// The refusal of an admin or game master without a second factor outside
+/// an invitation or factor link.
+pub const NO_FACTOR: &str =
+    "Dein Konto braucht einen zweiten Faktor. Richte ihn über den Link ein, den dir die Verwaltung per Mail schickt.";
+
 /// What follows a correct password: the code, the setup of a second factor
-/// (admins and game masters), or the game.
+/// (admins and game masters, only when `setup` — through the link of an
+/// invitation or of a factor reset, never with the password alone), or the game.
 ///
 /// # Errors
 ///
@@ -99,7 +105,13 @@ pub async fn after_password(
     session: &Session,
     user: User,
     numbers: &Numbers,
+    setup: bool,
 ) -> laravel::Result<Redirect> {
+    if user.second_factor_at.is_none() && user.needs_second_factor() && !setup {
+        auth::record(&user, "login.no_factor", "zweiter Faktor fehlt").await?;
+        inertia::flash("refused", NO_FACTOR)?;
+        return Ok(Redirect::to("/anmelden"));
+    }
     if user.second_factor_at.is_some() || user.needs_second_factor() {
         let minutes = numbers.value(Param::AccountPendingMinutes);
         let pending = Pending {

@@ -1,5 +1,6 @@
 //! The links sent by mail: an invitation sets the first password, a reset
-//! sets a new one, a confirmation proves the address of a sign-up. Only the
+//! sets a new one, a confirmation proves the address of a sign-up, a factor
+//! link (with the password) leads to a new second factor after an admin reset. Only the
 //! digest of a token is stored; a link works once and expires (issue #169).
 
 use laravel::db;
@@ -17,6 +18,8 @@ pub enum Purpose {
     Reset,
     /// The address of a sign-up.
     Verify,
+    /// A new second factor after the admin reset the old one.
+    Factor,
 }
 
 impl Purpose {
@@ -27,11 +30,12 @@ impl Purpose {
             Purpose::Invite => "invite",
             Purpose::Reset => "reset",
             Purpose::Verify => "verify",
+            Purpose::Factor => "factor",
         }
     }
 
     fn named(word: &str) -> Option<Self> {
-        [Purpose::Invite, Purpose::Reset, Purpose::Verify]
+        [Purpose::Invite, Purpose::Reset, Purpose::Verify, Purpose::Factor]
             .into_iter()
             .find(|purpose| purpose.word() == word)
     }
