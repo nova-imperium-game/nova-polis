@@ -218,6 +218,8 @@ e2e:ux-fenster.spec.ts: Barrierefreiheit gilde (Desktop): Gilde
 e2e:ux-fenster.spec.ts: Barrierefreiheit gilde (Handy): Gilde
 e2e:ux-fenster.spec.ts: Barrierefreiheit handel (Desktop): Handel und Routen
 e2e:ux-fenster.spec.ts: Barrierefreiheit handel (Handy): Handel und Routen
+e2e:ux-fenster.spec.ts: Barrierefreiheit handelshaus (Desktop): Handelshaus
+e2e:ux-fenster.spec.ts: Barrierefreiheit handelshaus (Handy): Handelshaus
 e2e:ux-fenster.spec.ts: Barrierefreiheit herold (Desktop): Imperialer Herold
 e2e:ux-fenster.spec.ts: Barrierefreiheit herold (Handy): Imperialer Herold
 e2e:ux-fenster.spec.ts: Barrierefreiheit highscore (Desktop): Highscore
@@ -304,6 +306,9 @@ e2e:ux-fenster.spec.ts: Designregeln gilde (Tablet): Gilde
 e2e:ux-fenster.spec.ts: Designregeln handel (Desktop): Handel und Routen
 e2e:ux-fenster.spec.ts: Designregeln handel (Handy): Handel und Routen
 e2e:ux-fenster.spec.ts: Designregeln handel (Tablet): Handel und Routen
+e2e:ux-fenster.spec.ts: Designregeln handelshaus (Desktop): Handelshaus
+e2e:ux-fenster.spec.ts: Designregeln handelshaus (Handy): Handelshaus
+e2e:ux-fenster.spec.ts: Designregeln handelshaus (Tablet): Handelshaus
 e2e:ux-fenster.spec.ts: Designregeln herold (Desktop): Imperialer Herold
 e2e:ux-fenster.spec.ts: Designregeln herold (Handy): Imperialer Herold
 e2e:ux-fenster.spec.ts: Designregeln herold (Tablet): Imperialer Herold
