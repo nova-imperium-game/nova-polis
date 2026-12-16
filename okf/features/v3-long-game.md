@@ -4,6 +4,7 @@ title: The long game - one arc from the first mine to the war of galaxies
 description: Proposal of how the owner's ideas of 2026-12-05 become one game instead of many systems - six epochs, the threads that run through all of them, the careers of the players, sectors, battles on the map, and what feeds what.
 tags: [v3, design, proposal]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # The long game: one arc

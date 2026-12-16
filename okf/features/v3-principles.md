@@ -4,6 +4,7 @@ title: V3 guiding concepts - show, do not tell, zoom levels and the other rules 
 description: The short list of central concepts of v3 in one place - show do not tell, semantic zoom levels, one map one court one ledger, actions on every thing, three depths, the delegation ladder, explainable numbers, form follows function, two switches, one design language - each with its source and the page that works it out.
 tags: [v3, design, concept, principles, proposal]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-09T16:41:09Z" }
 ---
 
 # V3 guiding concepts

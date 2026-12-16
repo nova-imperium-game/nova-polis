@@ -4,6 +4,7 @@ title: Design tokens of v3 - format, tiers, values and how they reach the code
 description: The design tokens of the v3 interface in the DTCG format 2025.10, the three tiers, the values taken from the study and the proposed scales.
 tags: [v3, design, tokens]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-10T09:13:24Z" }
 ---
 
 # Design tokens of v3

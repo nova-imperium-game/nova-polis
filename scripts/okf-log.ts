@@ -5,16 +5,18 @@
 //
 //   ---
 //   type: log-entry
-//   date: 2026-11-15T00:30
-//   kind: Code
-//   issues: [163, 45]
+//   x-polis-date: 2026-11-15T00:30:00Z
+//   x-polis-kind: Code
+//   x-polis-issues: [163, 45]
 //   ---
 //
 //   #163 built: …
 //
 // The date holds a UTC time from 2026-11-15 on, so a day lists its entries
 // newest first; the entries before keep the date only (owner, 2026-11-15,
-// O15).
+// O15). Since OKF v0.3 (owner, 2026-12-15, #150) every entry is a concept of
+// the bundle (scripts/okf-check.ts): its own keys start with "x-polis-" and
+// the time is RFC 3339 with seconds and "Z".
 //
 //   node scripts/okf-log.ts check   every entry of okf/log well-formed (CI)
 //
@@ -38,8 +40,10 @@ export type Kind = (typeof KINDS)[number];
 const TYPE = 'log-entry';
 /** D1: okf/log/<date>-<short-name>.md, the short name in kebab case. */
 const NAME = /^(\d{4}-\d{2}-\d{2})-[a-z\d]+(?:-[a-z\d]+)*\.md$/;
-/** YYYY-MM-DD, or YYYY-MM-DDTHH:MM with a UTC time. */
-const DATE = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/;
+/** YYYY-MM-DD, or YYYY-MM-DDTHH:MM:00Z with a UTC time (RFC 3339). */
+const DATE = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}):00Z)?$/;
+/** The prefix of the keys OKF does not define (OKF v0.3 §4.1). */
+const X = 'x-polis-';
 /** The first day whose entries need a time [V]. */
 const TIME_FROM = '2026-11-15';
 const ISSUES = /^\[\s*[1-9]\d*(?:\s*,\s*[1-9]\d*)*\s*\]$/;
@@ -71,7 +75,7 @@ function isDate(value: string): boolean {
 function frontMatter(name: string, head: string): Map<string, string> {
   const fields = new Map<string, string>();
   for (const line of head.split('\n')) {
-    const m = /^([a-z_]+):(?: (.*))?$/.exec(line);
+    const m = /^([a-z_-]+):(?: (.*))?$/.exec(line);
     if (!m || m[2] === undefined)
       throw new Error(
         `${name}: every front matter line is "key: value", not "${line}"`,
@@ -93,16 +97,17 @@ function entryDate(
 ): { date: string; time?: string } {
   if (!isDate(value))
     throw new Error(
-      `${name}: "date" must be a valid date YYYY-MM-DD or YYYY-MM-DDTHH:MM`,
+      `${name}: "${X}date" must be a valid date YYYY-MM-DD or YYYY-MM-DDTHH:MM:00Z`,
     );
-  const [date, time] = value.split('T') as [string, string?];
+  const [date, stamp] = value.split('T') as [string, string?];
+  const time = stamp?.slice(0, 5);
   if (date !== nameDate)
     throw new Error(
-      `${name}: "date" ${value} differs from the date of the name`,
+      `${name}: "${X}date" ${value} differs from the date of the name`,
     );
   if (time === undefined && date >= TIME_FROM)
     throw new Error(
-      `${name}: "date" needs a UTC time from ${TIME_FROM} on, like ${date}T00:30`,
+      `${name}: "${X}date" needs a UTC time from ${TIME_FROM} on, like ${date}T00:30:00Z`,
     );
   return time === undefined ? { date } : { date, time };
 }
@@ -111,7 +116,7 @@ function entryDate(
 function issueList(name: string, list?: string): number[] {
   if (list === undefined) return [];
   if (!ISSUES.test(list))
-    throw new Error(`${name}: "issues" must be a list like [191, 118]`);
+    throw new Error(`${name}: "${X}issues" must be a list like [191, 118]`);
   return (list.match(/\d+/g) ?? []).map(Number);
 }
 
@@ -121,9 +126,9 @@ function checkKeys(name: string, fields: Map<string, string>): Kind {
     throw new Error(`${name}: "type" must be ${TYPE}`);
   if (fields.get('description')?.includes(': '))
     throw new Error(`${name}: "description" must not contain ": "`);
-  const kind = fields.get('kind') as Kind;
+  const kind = fields.get(`${X}kind`) as Kind;
   if (!KINDS.includes(kind))
-    throw new Error(`${name}: "kind" must be one of ${KINDS.join(', ')}`);
+    throw new Error(`${name}: "${X}kind" must be one of ${KINDS.join(', ')}`);
   return kind;
 }
 
@@ -148,16 +153,16 @@ export function parseEntry(name: string, content: string): LogEntry {
   );
   if (!m?.groups) throw new Error(`${name}: front matter "---" is missing`);
   const fields = frontMatter(name, m.groups.head!);
-  const when = entryDate(name, nameDate, fields.get('date'));
+  const when = entryDate(name, nameDate, fields.get(`${X}date`));
   const kind = checkKeys(name, fields);
-  const issues = issueList(name, fields.get('issues'));
+  const issues = issueList(name, fields.get(`${X}issues`));
   // Each run of white space with a line break becomes one space. The match
   // starts only where a run starts, so it stays linear (#367).
   const text = m.groups.body!.trim().replace(/(?<!\s)\s*\n\s*/g, ' ');
   if (!text) throw new Error(`${name}: the text is empty`);
   if (issues.join() !== textIssues(text).join())
     throw new Error(
-      `${name}: "issues" must list every #N of the text in its order`,
+      `${name}: "${X}issues" must list every #N of the text in its order`,
     );
   return { name, ...when, kind, issues, text };
 }

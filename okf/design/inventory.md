@@ -4,6 +4,7 @@ title: Component inventory of v3 - Atomic Design levels and what the study uses
 description: The components of the v3 interface ordered by Atomic Design (tokens, atoms, molecules, organisms, templates, pages), with the measured inventory of the study on desktop, tablet and phone.
 tags: [v3, design, component, inventory]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-10T15:40:24Z" }
 ---
 
 # Component inventory of v3

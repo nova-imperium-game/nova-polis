@@ -81,3 +81,17 @@ test('missed mutants are counted per file', () => {
     ]),
   );
 });
+
+test('a count of world copies may fall but only rise with the owner', () => {
+  const now = readCounts('read 9\naction 2');
+  const base = readCounts('read 7\naction 2');
+  assert.deepEqual(compare('world-copies', now, now, base, []), [
+    'world-copies: read von 7 auf 9 angehoben (nur mit dem Label owner-review)',
+  ]);
+  assert.deepEqual(
+    compare('world-copies', now, now, base, ['owner-review']),
+    [],
+  );
+  const lower = readCounts('read 5\naction 2');
+  assert.deepEqual(compare('world-copies', lower, lower, base, []), []);
+});

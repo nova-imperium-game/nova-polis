@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T05:55
-kind: Decision and code
+x-polis-date: 2026-12-10T05:55:00Z
+x-polis-kind: Decision and code
 ---
 
 The owner decided on 2026-12-10 that the button rules D2, D5 and D6 do not apply to the fields of the Bodenkrieg hex map, and asked for a rule of its own with a minimum size of the fields **[E]**. New rule D26 „Map field“ in the [design system](/features/v3-design-system.md):

@@ -1,7 +1,7 @@
 ---
 type: log-entry
-date: 2026-12-10T09:40
-kind: Fix
+x-polis-date: 2026-12-10T09:40:00Z
+x-polis-kind: Fix
 ---
 
 Phase 5, all rules to zero, third block: target size D1 and name, role, value D23.

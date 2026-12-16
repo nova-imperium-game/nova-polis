@@ -1,8 +1,8 @@
 ---
 type: log-entry
-date: 2026-12-11T00:30
-kind: Fix
-issues: [88]
+x-polis-date: 2026-12-11T00:30:00Z
+x-polis-kind: Fix
+x-polis-issues: [88]
 ---
 
 Windows covered on the phone; build view in screenshots and measure; rule D31.

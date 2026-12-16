@@ -4,6 +4,9 @@ title: Scouting, espionage, star charts and traces
 description: Probes that explore systems, spy on worlds and steal star charts; reports whose parts age in three categories; the Abwehr that catches or deceives probes; giving star charts; the trace map of the late signal (issue #117, build plan B3).
 tags: [game, intel, scouting, espionage, fog, knowledge, traces]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-13T18:23:26Z" }
+sources:
+  - { id: nova-polis-117, resource: "https://github.com/nova-imperium-game/nova-polis/issues/117" }
 ---
 
 # Decision of the owner

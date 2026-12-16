@@ -4,6 +4,9 @@ title: Missions and guilds
 description: Missions with steps, waiting times and a free safe choice, the inventory of found items, and the guilds of players with doctrine, rules, consequences, fee, treasury, calls for help and the memory of the guild (issue #123, build plan B6).
 tags: [game, missions, inventory, guilds]
 status: draft
+generated: { by: "agent:claude", at: "2026-12-15T03:13:52Z" }
+sources:
+  - { id: nova-polis-123, resource: "https://github.com/nova-imperium-game/nova-polis/issues/123" }
 ---
 
 # Decision of the owner
