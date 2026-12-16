@@ -703,6 +703,22 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
         TradeEvent::MinimumSet { good, amount, .. } => {
             format!("{who} setzt den Mindestbestand von {} auf {amount}", good.label())
         }
+        TradeEvent::Borrowed { amount, interest, .. } => format!(
+            "{who} nimmt ein Akkreditiv der Hanse über {amount} Adamant, {} Zins je Rate",
+            windows::trade::percent(*interest)
+        ),
+        TradeEvent::Repaid { amount, settled, .. } => format!(
+            "{who} zahlt {amount} Adamant an die Hanse zurück{}",
+            if *settled { ", das Akkreditiv ist getilgt" } else { "" }
+        ),
+        TradeEvent::FutureOffered { deal, amount, .. } => {
+            format!("{who} bietet {amount} Richtquarz auf Termin an (Geschäft {deal})")
+        }
+        TradeEvent::FutureTaken { deal, price, named, .. } => format!(
+            "{who} nimmt das Termingeschäft {deal} zu {price} Adamant je Einheit an{}",
+            if *named { ", der Herold nennt es" } else { "" }
+        ),
+        TradeEvent::FutureWithdrawn { deal, .. } => format!("{who} zieht das Termingeschäft {deal} zurück"),
         TradeEvent::Hanse(event) => windows::trade::describe_hanse(round, event),
     }
 }

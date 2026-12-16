@@ -65,7 +65,7 @@ pub async fn step_all(node: &str, wall: i64, leading: &mut BTreeSet<i64>) -> lar
     let mut lines = Vec::new();
     let mut pause = Settings::defaults().value(Param::HaStepMs, GameMs::default());
     for round in running_rounds().await? {
-        let lead = step(round, node, wall).await?;
+        let lead = Box::pin(step(round, node, wall)).await?;
         if lead.leader && leading.insert(round) {
             lines.push(format!("Runde {round}: Leader (Epoche {})", lead.epoch));
         }
@@ -88,7 +88,8 @@ pub async fn step_all(node: &str, wall: i64, leading: &mut BTreeSet<i64>) -> lar
 ///
 /// Fails when the store does.
 pub async fn step(round_id: i64, node: &str, wall: i64) -> laravel::Result<Lead> {
-    let (lead, kept) = db::transaction(async |transaction| {
+    // boxed: the round holds the whole world, which makes the future large
+    let (lead, kept) = Box::pin(db::transaction(async |transaction| {
         let head = peek(transaction, round_id).await?;
         let lease = head.value(Param::HaLeaseMs);
         let mut lead = claim(transaction, round_id, node, wall, lease).await?;
@@ -103,7 +104,7 @@ pub async fn step(round_id: i64, node: &str, wall: i64) -> laravel::Result<Lead>
         round.snapshot_seq = round.last_event;
         lead.snapshot = Some(round.last_event);
         Ok((lead, Some(round)))
-    })
+    }))
     .await?;
     if let Some(round) = kept {
         keep(&round.world_key, round.version, &round.world);
