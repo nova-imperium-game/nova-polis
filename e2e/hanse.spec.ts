@@ -151,6 +151,16 @@ test('Ein Handelshaus wählt eine von drei Ausrichtungen', async ({
   );
 });
 
+test('Ein Kreditgeber-Haus leiht statt der Hanse', async ({
+  page,
+  request,
+}) => {
+  const window = await start(page, request, 'kreditgeber', 'hanse');
+  await expect(window).toContainText(/Kaltmark leiht als Kreditgeber bis/);
+  await window.getByRole('button', { name: 'Bei Kaltmark leihen' }).click();
+  await expect(window).toContainText(/Schuld bei Kaltmark: [\d.]+ Adamant/);
+});
+
 test('Eine Welt als Republik: die Häuser wählen den Statthalter', async ({
   page,
   request,
