@@ -158,7 +158,10 @@ pub fn route_sale(
 ) -> (i64, i64, i64) {
     let (revenue, toll, levy) = sale(world, terms, place, route.good, amount);
     let factor = hanse::price_factor(world, terms, route.owner, place.system_ref(), route.good);
-    let revenue = scaled(revenue, factor);
+    let revenue = scaled(
+        scaled(revenue, factor),
+        super::firm::sale_factor(world, terms, route.owner, route.good),
+    );
     let toll = if serving.is_some_and(|id| hanse::commission_of(world, terms, id).is_some()) {
         0
     } else {

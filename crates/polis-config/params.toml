@@ -3762,6 +3762,15 @@ max = 100000000
 default = 50000
 live = true
 
+[trade.firm_craft_permille]
+label = "Erlös hergestellter Waren auf Routen eines Kunsthandwerk-Hauses (‰)"
+system = "trade"
+unit = "permille"
+min = 1000
+max = 10000
+default = 1250
+live = true
+
 [trade.firm_lock_ms]
 label = "Sperre, bis ein Handelshaus seine Ausrichtung wechseln darf"
 system = "trade"
