@@ -413,7 +413,15 @@
       "status": "verworfen",
       "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
     },
-    "Kat/Q-02": {},
+    "Kat/Q-02": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten",
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt"
+      ],
+      "luecken": [
+        "Freischaltung nach Schwerpunkt (Herrscher, Kriegsherr, Erforscher, Händler, Nomade) fehlt; Teil 1 schaltet nur nach Forschung, Größe und Ereignis"
+      ]
+    },
     "Kat/Q-03": {},
     "Kat/Q-04": {},
     "Kat/Q-05": {},
@@ -538,7 +546,14 @@
       "luecken": ["Lautstärke je Kanal: nur Musik geprüft"]
     },
     "Kat/S-16": {},
-    "Kat/L-01": {},
+    "Kat/L-01": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten"
+      ],
+      "luecken": [
+        "Schwerpunkt sortiert, sperrt nie: nur in den Unit-Tests von polis_core::stages, der Schwerpunkt selbst fehlt"
+      ]
+    },
     "Kat/L-02": {},
     "Kat/L-03": {},
     "Kat/L-04": {},
@@ -595,12 +610,21 @@
     },
     "Kat/L-24": {},
     "Kat/L-25": {},
-    "Kat/A1": {},
+    "Kat/A1": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt",
+        "e2e:einstieg.spec.ts: Der nächste Schritt führt mit einem Knopf zu seinem Fenster"
+      ]
+    },
     "Kat/A2": {
       "status": "verworfen",
       "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
     },
-    "Kat/A3": {},
+    "Kat/A3": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Alles zeigen: ein gesperrter Menüpunkt ist grau und nennt den Grund"
+      ]
+    },
     "Kat/A4": {},
     "Kat/A5": {},
     "Kat/A6": {},
@@ -1199,9 +1223,17 @@
       "text": "Communication technology unlocks first the first space fligh"
     },
     "E/v3-first-hours/4": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt",
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten"
+      ],
+      "luecken": ["Lexikanum nur mit dem Wesentlichen fehlt"],
       "text": "The systems of the game open slowly, and the interface is"
     },
     "E/v3-first-hours/5": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Alles zeigen: ein gesperrter Menüpunkt ist grau und nennt den Grund"
+      ],
       "luecken": ["Option „alles zeigen“ fehlt"],
       "text": "In the options this can be switched off: then everything is"
     },
@@ -1218,6 +1250,9 @@
       "text": "Some star systems have asteroid belts that can be mined late"
     },
     "E/v3-first-hours/10": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Der Admin springt zwischen den Stufen, das Menü wächst mit"
+      ],
       "luecken": ["Admin-Sprung zwischen Stufen fehlt"],
       "text": "For trying it out the study gets a switch in an admin window"
     },
@@ -1369,6 +1404,12 @@
       "text": "Line 24: gates need maintenance by the"
     },
     "E/v3-progressive-disclosure/1": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt",
+        "e2e:einstieg.spec.ts: Alles zeigen: ein gesperrter Menüpunkt ist grau und nennt den Grund",
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten"
+      ],
+      "luecken": ["Tiefe Glance/Manage/Master nach Schwerpunkt fehlt"],
       "text": "the systems open slowly, the"
     },
     "E/v3-study-status/1": {

@@ -30,6 +30,8 @@ pub const SWARM: &str = "dyson-bauen";
 pub const SHARE: &str = "beliefern";
 /// The shell's action that opens a window.
 const OPEN: &str = "open";
+/// The button of the next good step; the shell opens its window.
+const NEXT_STEP: &str = "nextstep";
 
 /// ‰ in one per cent: a unit, not a number of the game.
 const PERMILLE_PER_PERCENT: i64 = 10;
@@ -483,7 +485,7 @@ impl Desk {
                 text: step.what,
                 note: Some(step.reason.to_owned()),
                 warn: false,
-                buttons: vec![button("Öffnen", OPEN, step.window, true)],
+                buttons: vec![button("Öffnen", NEXT_STEP, step.window, true)],
             },
         );
         let mut study = Vec::new();

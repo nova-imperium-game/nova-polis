@@ -4,9 +4,11 @@
 
 use std::collections::BTreeMap;
 
+use laravel::db;
 use laravel::prelude::*;
 use polis_core::guilds::{self, Doctrine, Order};
-use polis_core::{Building, Command, Param, PlayerId};
+use polis_core::stages;
+use polis_core::{Building, Command, GameMs, Param, PlayerId, Settings};
 use serde_json::json;
 
 use crate::config::polis::polis;
@@ -75,7 +77,7 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
         return Box::pin(scenario(id, &form.numbers)).await;
     }
     let kind = Kind::named(&form.situation).ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))?;
-    let round = game::start_round().await?;
+    let round = start(true).await?;
     let mut logins = BTreeMap::new();
     let admin = account(round, "admin", ROLE_ADMIN, None).await?;
     logins.insert("admin".to_owned(), link(&admin));
@@ -162,13 +164,31 @@ async fn change_numbers(admin: &User, round: i64, numbers: &BTreeMap<String, i64
     Ok(())
 }
 
+/// The scenarios of the first hours start at the landing; every other
+/// situation of the tests plays with every stage open (`stage.floor`), so the
+/// menu holds every window as before the stages.
+const FIRST_START: &str = "einstieg-";
+
+/// Starts the round of a test situation, with every stage open or at the
+/// landing as a real round starts.
+async fn start(every_stage_open: bool) -> laravel::Result<i64> {
+    let mut settings = Settings::defaults();
+    if every_stage_open {
+        let last = i64::try_from(stages::LAST).map_err(|error| laravel::Error::msg(error.to_string()))?;
+        settings
+            .change(Param::StageFloor, last, GameMs(0), false)
+            .map_err(|error| laravel::Error::msg(error.to_string()))?;
+    }
+    db::transaction(async |transaction| game::insert_round(transaction, None, &settings).await).await
+}
+
 /// The prefix of the study's scenarios, `szenario-<id>`.
 const SCENARIO: &str = "szenario-";
 
 /// A scenario of the study: an admin, the player „Lea“ on seat 1 (login
 /// `spieler`), then the seed of the system that owns the scenario.
 async fn scenario(id: &str, numbers: &BTreeMap<String, i64>) -> laravel::Result<Json<serde_json::Value>> {
-    let round = game::start_round().await?;
+    let round = start(!id.starts_with(FIRST_START)).await?;
     let admin = account(round, "admin", ROLE_ADMIN, None).await?;
     let player = account(round, "spieler", ROLE_PLAYER, None).await?;
     let _ = seats::join(&player, round, "Lea").await?;

@@ -8,6 +8,7 @@ use polis_core::{Command, Event, PlayerId, Refusal, World};
 
 use crate::game;
 
+pub mod einstieg;
 pub mod fleets;
 pub mod gates;
 pub mod ground;
@@ -89,6 +90,7 @@ impl Seed {
 pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
     match id {
         id if shell::SCENARIOS.contains(&id) => Some(Box::pin(shell::seed(id, seed)).await),
+        id if einstieg::SCENARIOS.contains(&id) => Some(Box::pin(einstieg::seed(id, seed)).await),
         id if universe::SCENARIOS.contains(&id) => Some(Box::pin(universe::seed(id, seed)).await),
         id if ground::SCENARIOS.contains(&id) => Some(Box::pin(ground::seed(id, seed)).await),
         id if politics::SCENARIOS.contains(&id) => Some(Box::pin(politics::seed(id, seed)).await),

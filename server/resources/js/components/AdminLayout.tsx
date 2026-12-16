@@ -6,6 +6,7 @@ const TABS = [
     { href: '/admin/protokoll', label: 'Protokoll' },
     { href: '/admin/einladungen', label: 'Einladungen' },
     { href: '/admin/uhr', label: 'Uhr' },
+    { href: '/admin/stufen', label: 'Stufen' },
     { href: '/admin/runden', label: 'Runden' },
 ];
 

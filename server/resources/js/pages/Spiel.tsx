@@ -4,6 +4,7 @@ import { MapSlot } from '../map/MapSlot';
 import type { Chart } from '../map/scene';
 import { useRound } from '../realtime';
 import type { Notice } from '../shell/notices';
+import type { MenuState, NextStep } from '../shell/stages';
 import { Shell } from '../shell/Shell';
 
 interface System {
@@ -30,6 +31,8 @@ interface Props {
     clock?: { running: boolean; time: string };
     notices?: Notice[];
     chart?: Chart;
+    menu?: MenuState | null;
+    step?: NextStep | null;
 }
 
 /** The ore of the home world, counted on by tick between two reloads. */
@@ -112,14 +115,14 @@ function HomeWorld({ home, running }: { home: Home; running: boolean }) {
 
 const NO_NOTICES: Notice[] = [];
 
-export default function Spiel({ systems, round, player, home, feed, clock, notices, chart }: Props) {
+export default function Spiel({ systems, round, player, home, feed, clock, notices, chart, menu, step }: Props) {
     const built = systems.filter((system) => system.built).length;
     const refusal = usePage().flash.refusal;
-    useRound(round, ['player', 'home', 'feed', 'clock', 'notices']);
+    useRound(round, ['player', 'home', 'feed', 'clock', 'notices', 'menu', 'step']);
     const header = (
         <>
             <h1 className="text-3xl">Nova Polis</h1>
-            {round && (
+            {round && menu?.header.archive !== false && (
                 <nav aria-label="Spiel">
                     <Link href="/archiv" className="underline">
                         Rundenarchiv
@@ -147,14 +150,20 @@ export default function Spiel({ systems, round, player, home, feed, clock, notic
     }
     return (
         <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
-            <Shell notices={notices ?? NO_NOTICES} header={header} map={chart && <MapSlot chart={chart} />}>
+            <Shell
+                notices={notices ?? NO_NOTICES}
+                menu={menu}
+                step={step}
+                header={header}
+                map={chart && menu?.header.map !== false && <MapSlot chart={chart} />}
+            >
                 {typeof refusal === 'string' && (
                     <p role="alert" className="mt-4 text-[#e07a5f]">
                         {refusal}
                     </p>
                 )}
                 <p className="mt-6 text-xl">Willkommen, {player.name}</p>
-                {home && <HomeWorld home={home} running={clock?.running ?? false} />}
+                {home && menu?.header.home !== false && <HomeWorld home={home} running={clock?.running ?? false} />}
                 {feed && feed.length > 0 && (
                     <section className="mt-6" aria-label="Meldungen">
                         <h2 className="text-xl">Meldungen</h2>

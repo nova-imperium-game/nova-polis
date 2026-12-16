@@ -1,4 +1,7 @@
 // The window „Einstellungen und Konto“ (`konto`): the sound of this device.
+import { router, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import type { MenuState } from '../shell/stages';
 import { useNumbers, useSound, type Level, type SoundNumbers } from '../shell/sound';
 import type { WindowDef } from './types';
 
@@ -69,10 +72,48 @@ function Sound({ numbers }: { numbers: SoundNumbers }) {
     );
 }
 
+/** „Alles zeigen“: every window of the menu, greyed out below its stage. */
+function ShowAll() {
+    const menu = (usePage().props as { menu?: MenuState | null }).menu;
+    const [on, setOn] = useState(menu?.show_all ?? false);
+    useEffect(() => setOn(menu?.show_all ?? false), [menu?.show_all]);
+    if (!menu) return null;
+    return (
+        <div>
+            <h3 className="text-sm tracking-wide">ANZEIGE</h3>
+            <SettingRow
+                title="Alles zeigen"
+                hint="Zeigt jedes Fenster; was noch nicht offen ist, ist grau und nennt den Grund."
+            >
+                <label className="flex items-center gap-2">
+                    <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={(event) => {
+                            setOn(event.target.checked);
+                            router.post(
+                                '/konto/alles-zeigen',
+                                { zeigen: event.target.checked ? 'an' : 'aus' },
+                                { preserveState: true, preserveScroll: true },
+                            );
+                        }}
+                    />
+                    Alles zeigen
+                </label>
+            </SettingRow>
+        </div>
+    );
+}
+
 export const accountWindows: WindowDef[] = [
     {
         key: 'konto',
         title: () => 'Einstellungen und Konto',
-        render: (view) => <Sound numbers={(view.numbers ?? {}) as SoundNumbers} />,
+        render: (view) => (
+            <>
+                <ShowAll />
+                <Sound numbers={(view.numbers ?? {}) as SoundNumbers} />
+            </>
+        ),
     },
 ];

@@ -7,6 +7,7 @@ pub mod log;
 pub mod numbers;
 pub mod players;
 pub mod rounds;
+pub mod stages;
 
 use laravel::auth::Auth;
 use laravel::prelude::*;

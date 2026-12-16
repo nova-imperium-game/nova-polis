@@ -17,6 +17,7 @@ pub mod fleets;
 pub mod intel;
 pub mod leader;
 pub mod map;
+pub mod menu;
 pub mod notices;
 pub mod numbers;
 pub mod rounds;

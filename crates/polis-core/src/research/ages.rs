@@ -85,7 +85,9 @@ pub const STAGES: &[Stage] = &[
         name: "Koordinaten",
         new: "Astronomie 1: dein System mit Koordinaten, die Nachbarn im Nebel.",
         epoch: Era::Cradle,
-        reached: when(|world, player, _, _| sees(world, player, 1)),
+        reached: when(|world, player, settings, moment| {
+            sees(world, player, settings.value(Param::StageCoordinatesAstronomy, moment))
+        }),
     },
     Stage {
         name: "Erster Flug",
@@ -97,13 +99,17 @@ pub const STAGES: &[Stage] = &[
         name: "Erster Kontakt",
         new: "Kommunikation 3: Satelliten, Nachrichten, die Gilde.",
         epoch: Era::Voyage,
-        reached: when(|world, player, _, _| super::knows(world, player, Tech::Communication3)),
+        reached: when(|world, player, _, _| {
+            super::knows(world, player, Tech::Communication3) || crate::guilds::guild_of(world, player).is_some()
+        }),
     },
     Stage {
         name: "Kolonien",
         new: "Mehrere eigene Welten, Raubzüge, die Börse.",
         epoch: Era::Voyage,
-        reached: when(|world, player, _, _| worlds(world, player) > 1),
+        reached: when(|world, player, settings, moment| {
+            worlds(world, player) >= settings.value(Param::StageColoniesWorlds, moment)
+        }),
     },
     Stage {
         name: "Schild und Dock",
