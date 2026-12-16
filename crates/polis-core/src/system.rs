@@ -72,6 +72,7 @@ impl System {
                 | System::Relations
                 | System::MoodPolitics
                 | System::Supply
+                | System::Fleets
                 | System::Missions
                 | System::Guilds
                 | System::Court
@@ -100,6 +101,7 @@ mod tests {
                 System::Relations,
                 System::MoodPolitics,
                 System::Supply,
+                System::Fleets,
                 System::Missions,
                 System::Guilds,
                 System::Court,
