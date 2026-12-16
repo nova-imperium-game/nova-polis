@@ -2,6 +2,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::HandleInertiaRequests;
+use crate::http::surface::surface;
 use crate::models::User;
 use crate::routes;
 
@@ -24,6 +25,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_middleware(|middleware, _| {
             middleware.web(|group| {
+                group.append(surface);
                 group.append(inertia::middleware(HandleInertiaRequests));
             });
         })

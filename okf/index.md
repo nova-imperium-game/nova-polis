@@ -14,6 +14,7 @@ license: LicenseRef-UNLICENSED
 # The game Nova Polis
 
 * [System architecture](/architecture/system.md) - the crates, determinism, Laravel for Rust as the shell, Postgres, realtime, HA from 10 to 2,000 players, hosting
+* [Two surfaces, two ports](/architecture/surfaces.md) - players' port and the administration's port (admin, game master) behind two subdomains; the admin panel with overview, Protokoll and accounts; setup behind NPM Plus
 * [Every number in the admin panel](/architecture/config.md) - the registry of all numbers, live changes from now on, audit with before and after, no magic numbers
 * [Round end, Runden-Rewind and game time](/architecture/round-and-clock.md) - what is taken over from nova-imperium
 * [The first vertical slice](/architecture/first-slice.md) - game clock, home world with ore per tick, building a mine, numbers live, the log, Postgres and the websocket push
