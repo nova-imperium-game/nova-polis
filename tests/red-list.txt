@@ -18,12 +18,9 @@ e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
 e2e:scenarios.spec.ts: Szenario erbstreit: Erbstreit droht
 e2e:scenarios.spec.ts: Szenario gegenstand: Gegenstand einer Flotte geben
 e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
-e2e:scenarios.spec.ts: Szenario ring-ausbauen: Verteidigungsring von Nox ausbauen
 e2e:scenarios.spec.ts: Szenario schieber-abloesen: Schieber: als Fenster ablösen und weiterarbeiten
 e2e:scenarios.spec.ts: Szenario schieber-handy: Schieber am Handy: was braucht mich
 e2e:scenarios.spec.ts: Szenario schieber-liste: Schieber: alles sehen, was mich braucht
-e2e:scenarios.spec.ts: Szenario schlacht-befehl: Befehl für die nächste Runde der Schlacht
-e2e:scenarios.spec.ts: Szenario schlacht-karte: Laufende Schlacht auf der Karte: zusehen oder verstärken
 e2e:scenarios.spec.ts: Szenario verband: Verbandsangriff starten
 sim:catch-up
 sim:no-dead-strategy

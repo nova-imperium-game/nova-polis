@@ -174,8 +174,13 @@ export function collect(scene: Scene, view: View, numbers: Numbers, touch: boole
     return shown;
 }
 
-/** The target under a point: the deepest one whose hit radius holds the
- * point, of those the nearest. */
+/** Whether an object is a mark a system added, not part of the universe. */
+export function isMark(object: ChartObject): boolean {
+    return object.kind !== 'gal' && object.kind !== 'sys' && object.kind !== 'planet';
+}
+
+/** The target under a point: of the stars and worlds whose hit radius holds
+ * the point the deepest, then the nearest; a mark wins where it is nearer. */
 export function hitTest(shown: Shown[], pointX: number, pointY: number): Shown | null {
     let best: Shown | null = null;
     let bestDistance = Infinity;
@@ -183,9 +188,13 @@ export function hitTest(shown: Shown[], pointX: number, pointY: number): Shown |
         if (entry.hit <= 0) continue;
         const distance = Math.hypot(entry.screenX - pointX, entry.screenY - pointY);
         if (distance > entry.hit) continue;
-        const deeper = !best || entry.body.depth > best.body.depth;
-        const same = best && entry.body.depth === best.body.depth;
-        if (deeper || (same && distance < bestDistance)) {
+        // Among the stars and worlds the deeper object wins, then the nearer
+        // one. A mark of a system (a battle, a ring) lies beside them and
+        // wins only where it is the nearer one, whatever its depth.
+        const mixed = best !== null && isMark(entry.body.object) !== isMark(best.body.object);
+        const deeper = !best || (!mixed && entry.body.depth > best.body.depth);
+        const same = best !== null && !mixed && entry.body.depth === best.body.depth;
+        if (deeper || ((same || mixed) && distance < bestDistance)) {
             best = entry;
             bestDistance = distance;
         }

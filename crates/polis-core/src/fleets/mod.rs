@@ -10,6 +10,8 @@
 
 pub mod battle;
 pub mod design;
+pub mod marks;
+pub mod orders;
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -20,6 +22,7 @@ use crate::universe::{Good, PER_MILLE, Place, Price, Universe};
 use crate::world::PlayerId;
 use battle::{Class, Focus, Group};
 use design::{Design, Hull, Part, Rules, Stats};
+use orders::Sheet;
 
 /// A model of ship: the standard design of a hull or a developed design.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
@@ -369,6 +372,24 @@ pub struct Battle {
     /// The ships each side lost so far.
     #[serde(default)]
     pub lost: Losses,
+    /// The orders of the players, each from its round on.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub orders: BTreeMap<PlayerId, Sheet>,
+}
+
+impl Battle {
+    /// The round the next exchange of fire is: the first that a new order
+    /// holds for.
+    #[must_use]
+    pub fn coming(&self) -> i64 {
+        self.round.saturating_add(1)
+    }
+
+    /// The orders of `player` that hold for the coming round.
+    #[must_use]
+    pub fn sheet(&self, player: PlayerId) -> Option<&Sheet> {
+        self.orders.get(&player).filter(|sheet| sheet.from <= self.coming())
+    }
 }
 
 /// The ships each side of a battle lost.
@@ -541,6 +562,16 @@ pub enum FleetCommand {
         /// The world.
         world: Place,
     },
+    /// Give the orders of a battle the player fights in, from the coming
+    /// round on.
+    OrderBattle {
+        /// Who.
+        player: PlayerId,
+        /// The battle.
+        battle: u32,
+        /// The orders; `from` is set by the rules.
+        sheet: Sheet,
+    },
 }
 
 impl FleetCommand {
@@ -556,7 +587,8 @@ impl FleetCommand {
             | FleetCommand::SetFocus { player, .. }
             | FleetCommand::Launch { player, .. }
             | FleetCommand::Recall { player, .. }
-            | FleetCommand::RaiseRing { player, .. } => *player,
+            | FleetCommand::RaiseRing { player, .. }
+            | FleetCommand::OrderBattle { player, .. } => *player,
         }
     }
 }
@@ -667,6 +699,15 @@ pub enum FleetEvent {
         /// When it is done.
         ready: GameMs,
     },
+    /// Orders for a battle were given.
+    BattleOrdered {
+        /// Who.
+        player: PlayerId,
+        /// The battle.
+        battle: u32,
+        /// The orders, with the round they hold from.
+        sheet: Sheet,
+    },
 }
 
 impl FleetEvent {
@@ -682,7 +723,8 @@ impl FleetEvent {
             | FleetEvent::FocusSet { player, .. }
             | FleetEvent::Launched { player, .. }
             | FleetEvent::Recalled { player, .. }
-            | FleetEvent::RingRaising { player, .. } => *player,
+            | FleetEvent::RingRaising { player, .. }
+            | FleetEvent::BattleOrdered { player, .. } => *player,
         }
     }
 }
@@ -693,6 +735,9 @@ pub enum FleetRefusal {
     /// The design does not exist or is not the player's.
     #[error("Diesen Entwurf gibt es nicht")]
     UnknownDesign,
+    /// The battle does not exist or the player has no fleet in it.
+    #[error("In dieser Schlacht kämpft keine Flotte von dir")]
+    NotInBattle,
     /// The design is developed or developing and cannot change.
     #[error("Ein entwickelter Entwurf ändert sich nicht mehr")]
     DesignFixed,
@@ -743,7 +788,8 @@ pub struct Stage<'world> {
 }
 
 impl Navy {
-    fn take_id(&mut self) -> u32 {
+    /// The next free id of a fleet, design or battle (test data takes ids too).
+    pub fn take_id(&mut self) -> u32 {
         self.last_id += 1;
         self.last_id
     }
@@ -827,6 +873,14 @@ impl Navy {
     pub fn defenders(&self, place: Place, owner: PlayerId) -> impl Iterator<Item = (&u32, &Fleet)> {
         self.fleets.iter().filter(move |(_, fleet)| {
             fleet.owner == owner && fleet.place == place && fleet.task == Task::Idle && fleet.stance.defends()
+        })
+    }
+
+    /// The fleets that guard `place` against `attacker`: idle there, holding
+    /// or escorting, of every other player (the owner and its guests).
+    pub fn guards(&self, place: Place, attacker: PlayerId) -> impl Iterator<Item = (&u32, &Fleet)> {
+        self.fleets.iter().filter(move |(_, fleet)| {
+            fleet.owner != attacker && fleet.place == place && fleet.task == Task::Idle && fleet.stance.defends()
         })
     }
 
@@ -943,6 +997,7 @@ impl Navy {
             } => self.launch(stage, *player, *fleet, *target, *mission, rules),
             FleetCommand::Recall { player, fleet } => self.recall(*player, *fleet, rules),
             FleetCommand::RaiseRing { player, world } => self.raise_ring(stage, *player, *world, rules),
+            FleetCommand::OrderBattle { player, battle, sheet } => self.order_battle(*player, *battle, *sheet),
         }
     }
 
@@ -1345,7 +1400,7 @@ impl Navy {
         fleet.place = flight.target;
         let owner = fleet.owner;
         match flight.mission {
-            Mission::Station => {}
+            Mission::Station => self.reinforce(id, flight.target),
             Mission::Return => {
                 if let Some(planet) = universe
                     .planets
@@ -1359,6 +1414,29 @@ impl Navy {
                 }
             }
             Mission::Assault => self.join_battle(id, flight.target, rules, universe),
+        }
+    }
+
+    /// A fleet that stations where another player is attacked joins the
+    /// defence of the running battle.
+    fn reinforce(&mut self, fleet: u32, place: Place) {
+        let Some((owner, size, stance)) = self
+            .fleets
+            .get(&fleet)
+            .map(|found| (found.owner, found.size(), found.stance))
+        else {
+            return;
+        };
+        let running = self
+            .battles
+            .iter_mut()
+            .find(|(_, fight)| fight.place == place && fight.attacker != owner && stance.defends());
+        if let Some((id, fight)) = running {
+            fight.start.insert(fleet, size);
+            let id = *id;
+            if let Some(found) = self.fleets.get_mut(&fleet) {
+                found.task = Task::Battle(id);
+            }
         }
     }
 
@@ -1376,16 +1454,14 @@ impl Navy {
         let id = running.unwrap_or_else(|| {
             let id = self.take_id();
             let mut start = BTreeMap::new();
-            if let Some(owner) = defender {
-                let held: Vec<(u32, i64)> = self
-                    .defenders(place, owner)
-                    .map(|(held, found)| (*held, found.size()))
-                    .collect();
-                for (held, ships) in held {
-                    start.insert(held, ships);
-                    if let Some(found) = self.fleets.get_mut(&held) {
-                        found.task = Task::Battle(id);
-                    }
+            let held: Vec<(u32, i64)> = self
+                .guards(place, attacker)
+                .map(|(held, found)| (*held, found.size()))
+                .collect();
+            for (held, ships) in held {
+                start.insert(held, ships);
+                if let Some(found) = self.fleets.get_mut(&held) {
+                    found.task = Task::Battle(id);
                 }
             }
             let lances = self.rings.get(&place).map_or(0, |ring| ring.lances(rules));
@@ -1402,6 +1478,7 @@ impl Navy {
                     lances,
                     wear: BTreeMap::new(),
                     lost: Losses::default(),
+                    orders: BTreeMap::new(),
                 },
             );
             id
@@ -1414,11 +1491,12 @@ impl Navy {
         }
     }
 
-    fn side(&self, fight: u32, owner: PlayerId, rules: Rules<'_>) -> Vec<(u32, Group)> {
+    fn side(&self, id: u32, fight: &Battle, attacking: bool, rules: Rules<'_>) -> Vec<(u32, Group)> {
         self.fleets
             .iter()
-            .filter(|(_, fleet)| fleet.owner == owner && fleet.task == Task::Battle(fight))
-            .flat_map(|(id, fleet)| {
+            .filter(|(_, fleet)| fleet.task == Task::Battle(id) && (fleet.owner == fight.attacker) == attacking)
+            .flat_map(|(fleet_id, fleet)| {
+                let sheet = fight.sheet(fleet.owner);
                 fleet.ships.iter().map(move |(model, many)| {
                     let stats = self.stats(*model, rules);
                     let class = if self.hull(*model).is_some_and(Hull::is_capital) {
@@ -1426,27 +1504,79 @@ impl Navy {
                     } else {
                         Class::Small
                     };
-                    (
-                        *id,
-                        Group {
-                            key: format!("{id}:{model}"),
-                            class,
-                            count: *many,
-                            attack: stats.attack,
-                            shield: stats.shield,
-                            structure: stats.structure,
-                        },
-                    )
+                    let mut group = Group {
+                        key: format!("{fleet_id}:{model}"),
+                        class,
+                        count: *many,
+                        attack: stats.attack,
+                        shield: stats.shield,
+                        structure: stats.structure,
+                    };
+                    if let Some(sheet) = sheet {
+                        sheet.shape(&mut group, rules);
+                    }
+                    (*fleet_id, group)
                 })
             })
             .collect()
     }
 
-    fn focus_of(&self, fight: u32, owner: PlayerId) -> Focus {
-        self.fleets
+    /// The priority of a side: the orders of its leader (the attacker, the
+    /// owner of the world), else of any player of the side, else the
+    /// priority of the leader's fleets, else of any fleet of the side.
+    fn focus_of(&self, id: u32, fight: &Battle, attacking: bool) -> Focus {
+        let ours = |owner: PlayerId| (owner == fight.attacker) == attacking;
+        let leader = if attacking {
+            Some(fight.attacker)
+        } else {
+            fight.defender
+        };
+        let sheets = leader
+            .and_then(|owner| fight.sheet(owner))
+            .or_else(|| {
+                fight
+                    .orders
+                    .keys()
+                    .filter(|owner| ours(**owner))
+                    .find_map(|owner| fight.sheet(*owner))
+            })
+            .map(|sheet| sheet.focus);
+        let fighting: Vec<&Fleet> = self
+            .fleets
             .values()
-            .find(|fleet| fleet.owner == owner && fleet.task == Task::Battle(fight))
-            .map_or_else(Focus::default, |fleet| fleet.focus)
+            .filter(|fleet| fleet.task == Task::Battle(id) && ours(fleet.owner))
+            .collect();
+        sheets
+            .or_else(|| {
+                fighting
+                    .iter()
+                    .find(|fleet| Some(fleet.owner) == leader)
+                    .map(|fleet| fleet.focus)
+            })
+            .or_else(|| fighting.first().map(|fleet| fleet.focus))
+            .unwrap_or_default()
+    }
+
+    fn order_battle(&mut self, player: PlayerId, id: u32, sheet: Sheet) -> Result<FleetEvent, FleetRefusal> {
+        let fights = self
+            .fleets
+            .values()
+            .any(|fleet| fleet.owner == player && fleet.task == Task::Battle(id));
+        let fight = self
+            .battles
+            .get_mut(&id)
+            .filter(|_| fights)
+            .ok_or(FleetRefusal::NotInBattle)?;
+        let sheet = Sheet {
+            from: fight.coming(),
+            ..sheet
+        };
+        fight.orders.insert(player, sheet);
+        Ok(FleetEvent::BattleOrdered {
+            player,
+            battle: id,
+            sheet,
+        })
     }
 
     fn round(&mut self, id: u32, rules: Rules<'_>, universe: &mut Universe) {
@@ -1454,8 +1584,8 @@ impl Navy {
             return;
         };
         let ring_key = "ring".to_owned();
-        let attackers = self.side(id, fight.attacker, rules);
-        let mut defenders = fight.defender.map_or_default(|owner| self.side(id, owner, rules));
+        let attackers = self.side(id, &fight, true, rules);
+        let mut defenders = self.side(id, &fight, false, rules);
         let lances = self.rings.get(&fight.place).map_or(0, |ring| ring.lances(rules));
         defenders.push((
             0,
@@ -1473,10 +1603,8 @@ impl Navy {
         let attack_fire = battle::firepower(&attack_groups);
         let defence_fire = battle::firepower(&defence_groups);
         let bonus = rules.value(Param::FleetsFocusBonus);
-        let attack_focus = self.focus_of(id, fight.attacker);
-        let defence_focus = fight
-            .defender
-            .map_or_else(Focus::default, |owner| self.focus_of(id, owner));
+        let attack_focus = self.focus_of(id, &fight, true);
+        let defence_focus = self.focus_of(id, &fight, false);
         let defence_lost = battle::fire(attack_fire, attack_focus, bonus, &mut defence_groups, &mut fight.wear);
         let attack_lost = battle::fire(defence_fire, defence_focus, bonus, &mut attack_groups, &mut fight.wear);
         fight.lost.attacker += attack_lost.values().sum::<i64>();
@@ -1535,6 +1663,9 @@ impl Navy {
     }
 
     fn retreat(&mut self, id: u32, fight: &Battle, rules: Rules<'_>, universe: &Universe) {
+        if fight.sheet(fight.attacker).is_some_and(|sheet| sheet.hold) {
+            return;
+        }
         let leaving: Vec<u32> = self
             .fleets
             .iter()
@@ -1591,6 +1722,7 @@ impl Navy {
             .map(|(fleet, found)| (*fleet, found.owner))
             .collect();
         let mut carried = Some(loot.clone());
+        let involved_owners: Vec<PlayerId> = involved.iter().map(|(_, owner)| *owner).collect();
         for (fleet, owner) in involved {
             if let Some(commander) = self.fleets.get_mut(&fleet).and_then(|found| found.commander.as_mut()) {
                 commander.renown = commander.renown.saturating_add(renown);
@@ -1614,20 +1746,23 @@ impl Navy {
             loot,
         };
         let kept = usize::try_from(rules.value(Param::FleetsReportsKept)).unwrap_or(usize::MAX);
-        for side in [Some(fight.attacker), fight.defender].into_iter().flatten() {
+        let mut told = vec![fight.attacker];
+        for owner in fight.defender.into_iter().chain(involved_owners) {
+            if !told.contains(&owner) {
+                told.push(owner);
+            }
+        }
+        for side in told {
             let list = self.reports.entry(side).or_default();
             list.push(report.clone());
             let surplus = list.len().saturating_sub(kept);
             list.drain(..surplus);
         }
-        let ships = fight
-            .defender
-            .map_or_else(BTreeMap::new, |owner| self.hulls_at(fight.place, owner));
-        let attack = fight.defender.map_or(0, |owner| {
-            self.defenders(fight.place, owner)
-                .map(|(_, found)| self.attack(found, rules))
-                .sum()
-        });
+        let ships = self.hulls_at(fight.place, fight.attacker);
+        let attack = self
+            .guards(fight.place, fight.attacker)
+            .map(|(_, found)| self.attack(found, rules))
+            .sum();
         self.sightings.entry(fight.attacker).or_default().insert(
             fight.place,
             Sighting {
@@ -1639,11 +1774,11 @@ impl Navy {
         );
     }
 
-    /// The ships of `owner` that defend `place`, by hull.
+    /// The ships that guard `place` against `attacker`, by hull.
     #[must_use]
-    pub fn hulls_at(&self, place: Place, owner: PlayerId) -> BTreeMap<Hull, i64> {
+    pub fn hulls_at(&self, place: Place, attacker: PlayerId) -> BTreeMap<Hull, i64> {
         let mut hulls = BTreeMap::new();
-        for (_, fleet) in self.defenders(place, owner) {
+        for (_, fleet) in self.guards(place, attacker) {
             for (model, many) in &fleet.ships {
                 if let Some(hull) = self.hull(*model) {
                     *hulls.entry(hull).or_default() += many;
@@ -1765,6 +1900,7 @@ pub fn distance(universe: &Universe, from: Place, target: Place) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fleets::orders::Energy;
     use crate::universe::StarSystem;
     use crate::world::{Command, EventKind, Refusal, World};
 
@@ -3222,6 +3358,7 @@ mod tests {
             lances: 0,
             wear: BTreeMap::new(),
             lost: Losses::default(),
+            orders: BTreeMap::new(),
         };
         world.navy.retreat(7, &fight, rules(&settings, 0), &world.universe);
         let tasks: Vec<bool> = [light, defender, elsewhere, beaten]
@@ -3274,7 +3411,7 @@ mod tests {
         station(&mut world, LEA, lea, Hull::Frigate, 4);
         station(&mut world, LEA, lea, Hull::Hunter, 2);
         assert_eq!(
-            world.navy.hulls_at(lea, LEA),
+            world.navy.hulls_at(lea, TOM),
             BTreeMap::from([(Hull::Frigate, 7), (Hull::Hunter, 2)])
         );
     }
@@ -3317,5 +3454,339 @@ mod tests {
     fn a_fleet_command_belongs_to_the_fleets() {
         let command = Command::Fleet(FleetCommand::Recall { player: LEA, fleet: 1 });
         assert_eq!(command.system(), Some(crate::System::Fleets));
+    }
+
+    fn ring_at(world: &mut World, place: Place, level: i64) {
+        world.navy.rings.insert(
+            place,
+            Ring {
+                level,
+                lost: 0,
+                raising: None,
+            },
+        );
+    }
+
+    fn order(
+        world: &mut World,
+        settings: &Settings,
+        moment: i64,
+        battle: u32,
+        sheet: Sheet,
+    ) -> Result<FleetEvent, Refusal> {
+        fleet(
+            world,
+            settings,
+            moment,
+            FleetCommand::OrderBattle {
+                player: LEA,
+                battle,
+                sheet,
+            },
+        )
+    }
+
+    fn ring_battle(hold: bool) -> (World, Settings, u32, GameMs) {
+        let (mut world, settings, lea, tom) = line();
+        ring_at(&mut world, tom, 1);
+        let id = station(&mut world, LEA, lea, Hull::Interceptor, 10);
+        let arrive = attack(&mut world, &settings, id, tom);
+        world.advance(&settings, arrive);
+        let battle = *world.navy.battles.keys().next().unwrap();
+        assert_eq!(
+            (world.navy.battles[&battle].round, world.navy.fleets[&id].size()),
+            (1, 6)
+        );
+        if hold {
+            let event = order(
+                &mut world,
+                &settings,
+                arrive.0,
+                battle,
+                Sheet {
+                    from: 99,
+                    hold: true,
+                    ..Sheet::default()
+                },
+            )
+            .unwrap();
+            assert_eq!(
+                event,
+                FleetEvent::BattleOrdered {
+                    player: LEA,
+                    battle,
+                    sheet: Sheet {
+                        from: 2,
+                        hold: true,
+                        ..Sheet::default()
+                    }
+                }
+            );
+        }
+        world.advance(&settings, GameMs(arrive.0 + 100_000_000));
+        (world, settings, id, arrive)
+    }
+
+    #[test]
+    fn without_orders_the_doctrine_retreats() {
+        let (world, _, id, _) = ring_battle(false);
+        let report = &world.navy.reports[&LEA][0];
+        assert_eq!((report.rounds, report.outcome), (2, Outcome::DefenderHeld));
+        assert_eq!(world.navy.fleets[&id].size(), 1, "one interceptor came home");
+    }
+
+    #[test]
+    fn to_the_bitter_end_nobody_retreats() {
+        let (world, _, id, _) = ring_battle(true);
+        let report = &world.navy.reports[&LEA][0];
+        assert_eq!((report.rounds, report.lost.attacker), (3, 10));
+        assert!(!world.navy.fleets.contains_key(&id));
+    }
+
+    #[test]
+    fn only_a_fighter_gives_orders() {
+        let (mut world, settings, lea, tom) = line();
+        ring_at(&mut world, tom, 1);
+        let id = station(&mut world, LEA, lea, Hull::Interceptor, 10);
+        let arrive = attack(&mut world, &settings, id, tom);
+        world.advance(&settings, arrive);
+        let battle = *world.navy.battles.keys().next().unwrap();
+        assert_eq!(
+            order(&mut world, &settings, arrive.0, battle + 1, Sheet::default()),
+            Err(Refusal::Fleet(FleetRefusal::NotInBattle))
+        );
+        let refused = fleet(
+            &mut world,
+            &settings,
+            arrive.0,
+            FleetCommand::OrderBattle {
+                player: TOM,
+                battle,
+                sheet: Sheet::default(),
+            },
+        );
+        assert_eq!(refused, Err(Refusal::Fleet(FleetRefusal::NotInBattle)));
+    }
+
+    #[test]
+    fn an_order_holds_from_the_coming_round() {
+        let mut fight = Battle {
+            place: Place {
+                galaxy: 1,
+                system: 1,
+                position: 1,
+            },
+            attacker: LEA,
+            defender: None,
+            begun: GameMs(0),
+            round: 2,
+            next: GameMs(0),
+            start: BTreeMap::new(),
+            lances: 0,
+            wear: BTreeMap::new(),
+            lost: Losses::default(),
+            orders: BTreeMap::new(),
+        };
+        let later = Sheet {
+            from: 4,
+            ..Sheet::default()
+        };
+        fight.orders.insert(LEA, later);
+        assert_eq!(fight.coming(), 3);
+        assert_eq!(fight.sheet(LEA), None);
+        fight.round = 3;
+        assert_eq!(fight.sheet(LEA), Some(&later));
+    }
+
+    #[test]
+    fn guests_guard_the_world_they_stand_at_and_hear_of_it() {
+        let (mut world, settings, lea, tom) = line();
+        let guest = PlayerId(3);
+        world
+            .apply(
+                &settings,
+                GameMs(0),
+                &Command::Join {
+                    name: "Gorrim".to_owned(),
+                },
+            )
+            .unwrap();
+        let guard = station(&mut world, guest, tom, Hull::Frigate, 5);
+        let id = station(&mut world, LEA, lea, Hull::Interceptor, 4);
+        let arrive = attack(&mut world, &settings, id, tom);
+        world.advance(&settings, GameMs(arrive.0 + 100_000_000));
+        let report = &world.navy.reports[&guest][0];
+        assert_eq!(report.outcome, Outcome::DefenderHeld);
+        assert_eq!(world.navy.reports[&TOM][0], report.clone());
+        assert_eq!(world.navy.fleets[&guard].task, Task::Idle);
+        assert_eq!(
+            world.navy.sightings[&LEA][&tom].ships,
+            BTreeMap::from([(Hull::Frigate, 5)])
+        );
+    }
+
+    #[test]
+    fn a_fleet_stationed_at_a_battle_reinforces_the_defence() {
+        let (mut world, settings, lea, tom) = line();
+        ring_at(&mut world, tom, 1);
+        let id = station(&mut world, LEA, lea, Hull::Interceptor, 10);
+        let arrive = attack(&mut world, &settings, id, tom);
+        world.advance(&settings, arrive);
+        let battle = *world.navy.battles.keys().next().unwrap();
+        let helper = station(&mut world, TOM, lea, Hull::Frigate, 3);
+        world.navy.fleets.get_mut(&helper).unwrap().task = Task::Flight(Flight {
+            target: tom,
+            mission: Mission::Station,
+            depart: arrive,
+            arrive,
+            loot: BTreeMap::new(),
+        });
+        world
+            .navy
+            .arrive(helper, rules(&settings, arrive.0), &mut world.universe);
+        assert_eq!(world.navy.fleets[&helper].task, Task::Battle(battle));
+        assert_eq!(world.navy.battles[&battle].start[&helper], 3);
+        let raider = station(&mut world, TOM, lea, Hull::Frigate, 1);
+        world.navy.fleets.get_mut(&raider).unwrap().stance = Stance::Raid;
+        world.navy.fleets.get_mut(&raider).unwrap().task = Task::Flight(Flight {
+            target: tom,
+            mission: Mission::Station,
+            depart: arrive,
+            arrive,
+            loot: BTreeMap::new(),
+        });
+        world
+            .navy
+            .arrive(raider, rules(&settings, arrive.0), &mut world.universe);
+        assert_eq!(world.navy.fleets[&raider].task, Task::Idle, "a raider does not defend");
+    }
+
+    #[test]
+    fn the_side_follows_its_leaders_orders() {
+        let (mut world, _, lea, tom) = line();
+        let guest = PlayerId(3);
+        let mine = station(&mut world, TOM, tom, Hull::Frigate, 1);
+        let theirs = station(&mut world, guest, tom, Hull::Frigate, 1);
+        let attacker = station(&mut world, LEA, lea, Hull::Frigate, 1);
+        for fleet in [mine, theirs, attacker] {
+            world.navy.fleets.get_mut(&fleet).unwrap().task = Task::Battle(5);
+        }
+        world.navy.fleets.get_mut(&theirs).unwrap().focus = Focus::Towers;
+        world.navy.fleets.get_mut(&attacker).unwrap().focus = Focus::Large;
+        let mut fight = Battle {
+            place: tom,
+            attacker: LEA,
+            defender: Some(TOM),
+            begun: GameMs(0),
+            round: 0,
+            next: GameMs(0),
+            start: BTreeMap::new(),
+            lances: 0,
+            wear: BTreeMap::new(),
+            lost: Losses::default(),
+            orders: BTreeMap::new(),
+        };
+        let navy = &world.navy;
+        assert_eq!(navy.focus_of(5, &fight, true), Focus::Large);
+        assert_eq!(navy.focus_of(5, &fight, false), Focus::Small, "the owner's fleet");
+        let towers = Sheet {
+            focus: Focus::Towers,
+            ..Sheet::default()
+        };
+        fight.orders.insert(guest, towers);
+        assert_eq!(navy.focus_of(5, &fight, false), Focus::Towers, "a guest's orders");
+        fight.orders.insert(
+            TOM,
+            Sheet {
+                focus: Focus::Large,
+                ..Sheet::default()
+            },
+        );
+        assert_eq!(navy.focus_of(5, &fight, false), Focus::Large, "the owner's orders");
+        fight.orders.insert(LEA, towers);
+        assert_eq!(navy.focus_of(5, &fight, true), Focus::Towers);
+        fight.defender = None;
+        fight.orders.clear();
+        assert_eq!(
+            navy.focus_of(5, &fight, false),
+            Focus::Small,
+            "the first fleet of the side"
+        );
+        let mut empty = world.navy.clone();
+        empty.fleets.clear();
+        assert_eq!(empty.focus_of(5, &fight, false), Focus::Small);
+    }
+
+    #[test]
+    fn orders_change_the_groups_of_their_player() {
+        let (mut world, settings, lea, tom) = line();
+        let defender = station(&mut world, TOM, tom, Hull::Frigate, 2);
+        let attacker = station(&mut world, LEA, lea, Hull::Frigate, 2);
+        for fleet in [defender, attacker] {
+            world.navy.fleets.get_mut(&fleet).unwrap().task = Task::Battle(5);
+        }
+        let mut fight = Battle {
+            place: tom,
+            attacker: LEA,
+            defender: Some(TOM),
+            begun: GameMs(0),
+            round: 0,
+            next: GameMs(0),
+            start: BTreeMap::new(),
+            lances: 0,
+            wear: BTreeMap::new(),
+            lost: Losses::default(),
+            orders: BTreeMap::new(),
+        };
+        fight.orders.insert(
+            LEA,
+            Sheet {
+                energy: Energy::Weapons,
+                ..Sheet::default()
+            },
+        );
+        let rules = rules(&settings, 0);
+        let plain = world.navy.side(5, &fight, false, rules)[0].1.attack;
+        let attack = world.navy.side(5, &fight, true, rules);
+        assert_eq!(attack.len(), 1);
+        assert_eq!(attack[0].1.attack, plain.saturating_mul(1300) / 1000);
+    }
+
+    #[test]
+    fn only_other_players_idle_and_defending_guard_a_place() {
+        let (mut world, _, lea, tom) = line();
+        let guard = station(&mut world, TOM, tom, Hull::Frigate, 1);
+        station(&mut world, LEA, tom, Hull::Frigate, 1);
+        station(&mut world, TOM, lea, Hull::Frigate, 1);
+        let guards: Vec<u32> = world.navy.guards(tom, LEA).map(|(id, _)| *id).collect();
+        assert_eq!(guards, [guard]);
+    }
+
+    #[test]
+    fn the_fallback_priority_is_taken_from_the_own_side() {
+        let (mut world, _, lea, tom) = line();
+        let attacker = station(&mut world, LEA, lea, Hull::Frigate, 1);
+        let defender = station(&mut world, TOM, tom, Hull::Frigate, 1);
+        let idle = station(&mut world, TOM, tom, Hull::Frigate, 1);
+        world.navy.fleets.get_mut(&attacker).unwrap().focus = Focus::Large;
+        world.navy.fleets.get_mut(&idle).unwrap().focus = Focus::Large;
+        world.navy.fleets.get_mut(&defender).unwrap().focus = Focus::Towers;
+        for fleet in [attacker, defender] {
+            world.navy.fleets.get_mut(&fleet).unwrap().task = Task::Battle(5);
+        }
+        let fight = Battle {
+            place: tom,
+            attacker: LEA,
+            defender: None,
+            begun: GameMs(0),
+            round: 0,
+            next: GameMs(0),
+            start: BTreeMap::new(),
+            lances: 0,
+            wear: BTreeMap::new(),
+            lost: Losses::default(),
+            orders: BTreeMap::new(),
+        };
+        assert_eq!(world.navy.focus_of(5, &fight, false), Focus::Towers);
     }
 }
