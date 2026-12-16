@@ -18,6 +18,9 @@ pub enum Law {
     Trade,
     /// „Recht der Völker“: Recht der Sieger, gleiches Recht.
     Peoples,
+    /// „Republik“: Erbfolge, Wahl der Häuser (§91): the houses choose the
+    /// next ruler and a will has no force.
+    Republic,
     /// Verwaltung: surplus of Promethium to the shipyard sectors.
     PromethiumToShipyards,
     /// Verwaltung: wake the ruler at a large attack.
@@ -35,6 +38,7 @@ impl Law {
         Law::Conscription,
         Law::Trade,
         Law::Peoples,
+        Law::Republic,
         Law::PromethiumToShipyards,
         Law::WakeOnAttack,
         Law::BuildByFocus,
@@ -49,6 +53,7 @@ impl Law {
             Law::Conscription => "wehr",
             Law::Trade => "zoll",
             Law::Peoples => "recht",
+            Law::Republic => "republik",
             Law::PromethiumToShipyards => "pr",
             Law::WakeOnAttack => "wake",
             Law::BuildByFocus => "build",
@@ -79,6 +84,7 @@ impl Law {
             Law::Conscription => "Wehrpflicht",
             Law::Trade => "Handel",
             Law::Peoples => "Recht der Völker",
+            Law::Republic => "Republik",
             Law::PromethiumToShipyards => "Überschuss an Promethium geht an Sektoren mit Schwerpunkt Werft",
             Law::WakeOnAttack => "Bei einem großen Angriff werde ich geweckt",
             Law::BuildByFocus => "Neue Welten werden nach dem Schwerpunkt ausgebaut",
@@ -94,6 +100,7 @@ impl Law {
             Law::Conscription => &["freiwillig", "Pflicht"],
             Law::Trade => &["frei", "Schutzzoll"],
             Law::Peoples => &["Recht der Sieger", "gleiches Recht"],
+            Law::Republic => &["Erbfolge", "Wahl der Häuser"],
             _ => &["aus", "gilt"],
         }
     }
@@ -110,6 +117,10 @@ impl Law {
                 "Völker dürfen gezwungen werden",
                 "Völker sind Bürger: kein Zwang mehr, +10 % Forschung",
             ],
+            Law::Republic => &[
+                "Der Erbe folgt; ein Testament bestimmt ihn",
+                "Die Häuser wählen den nächsten Herrscher; ein Testament gilt nicht",
+            ],
             Law::PromethiumToShipyards => &["Sonst bleibt er liegen, bis die Lager voll sind."],
             Law::WakeOnAttack => &["Auch wenn der Sektor freie Hand hat."],
             Law::BuildByFocus => &["Der Statthalter folgt einem Bauplan, den du einmal festlegst."],
@@ -122,7 +133,7 @@ impl Law {
     pub fn start(self) -> usize {
         match self {
             Law::Taxes | Law::PromethiumToShipyards | Law::WakeOnAttack | Law::BuildByFocus => 1,
-            Law::Conscription | Law::Trade | Law::Peoples | Law::QuietSalvage => 0,
+            Law::Conscription | Law::Trade | Law::Peoples | Law::Republic | Law::QuietSalvage => 0,
         }
     }
 
@@ -134,6 +145,7 @@ impl Law {
             Law::Conscription => Some(Param::PoliticsLawConscriptionMood),
             Law::Trade => Some(Param::PoliticsLawTradeMood),
             Law::Peoples => Some(Param::PoliticsLawPeoplesMood),
+            Law::Republic => Some(Param::PoliticsLawRepublicMood),
             _ => None,
         }
     }
@@ -210,6 +222,13 @@ impl Temper {
                 Param::PoliticsFloodTyrannyWindowWeeks,
                 Param::PoliticsFloodTyrannyRepealWeight,
             ],
+            Form::Republic => [
+                Param::PoliticsFloodRepublicFree,
+                Param::PoliticsFloodRepublicStep,
+                Param::PoliticsFloodRepublicRise,
+                Param::PoliticsFloodRepublicWindowWeeks,
+                Param::PoliticsFloodRepublicRepealWeight,
+            ],
         };
         let [free, step, rise, window, repeal] = params.map(|param| settings.value(param, moment));
         Self {
@@ -259,6 +278,7 @@ mod tests {
         assert_eq!(costs(Form::Estates), vec![0, 3, 6, 9, 12]);
         assert_eq!(costs(Form::People), vec![0, 0, 0, 2, 5]);
         assert_eq!(costs(Form::Tyranny), vec![0, 0, 0, 0, 3]);
+        assert_eq!(costs(Form::Republic), vec![0, 0, 3, 7, 12]);
     }
 
     #[test]
@@ -299,6 +319,7 @@ mod tests {
     fn options_and_rights_of_each_law() {
         assert_eq!(Law::Conscription.options(), ["freiwillig", "Pflicht"]);
         assert_eq!(Law::Peoples.options(), ["Recht der Sieger", "gleiches Recht"]);
+        assert_eq!(Law::Republic.options(), ["Erbfolge", "Wahl der Häuser"]);
         assert_eq!(Law::QuietSalvage.options(), ["aus", "gilt"]);
         let administrative: Vec<Law> = Law::ALL
             .iter()

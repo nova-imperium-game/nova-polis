@@ -5,6 +5,7 @@
 use polis_core::houses::{HouseId, Plea, Realm, Relation, Stance};
 use polis_core::influence::{Corridor, Lane};
 use polis_core::outside::Storm;
+use polis_core::politics::{self, Form, Law};
 use polis_core::universe::{Good, SystemRef};
 use polis_core::{GameMs, Param, Place, PlayerId, Settings, World};
 
@@ -20,6 +21,8 @@ pub const SCENARIOS: &[&str] = &[
     "einfluss-system",
     "leuchtfeuer",
     "sturm-von-aussen",
+    "republik-welt",
+    "republik-reich",
 ];
 
 /// The realm of the study in the worlds of the scenario „lager-voll“.
@@ -162,6 +165,18 @@ pub fn study_houses(world: &mut World, settings: &Settings, player: PlayerId, pl
     );
 }
 
+/// The republic of §91: Nox becomes a republic world, or the realm takes the
+/// law „Republik“.
+fn republic(world: &mut World, player: PlayerId, on_world: bool) {
+    if on_world {
+        if let Some(nox) = world.universe.by_handle(player, "nox") {
+            world.politics.make_mut().worlds.entry(nox).or_default().form = Form::Republic;
+        }
+    } else {
+        politics::realm_mut(world, player).laws.insert(Law::Republic, 1);
+    }
+}
+
 /// Nox murmurs (study jsZ32): its mood lies below `houses.mood_loyal`, so it
 /// would follow Nekh-Amun, who claims it.
 fn murmur(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId) {
@@ -200,6 +215,11 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
                 furnish(world, player, &specs);
                 study_houses(world, settings, player, false);
                 murmur(world, settings, moment, player);
+            }
+            "republik-welt" | "republik-reich" => {
+                furnish(world, player, &specs);
+                study_houses(world, settings, player, false);
+                republic(world, player, scenario == "republik-welt");
             }
             _ => furnish(world, player, &specs),
         }

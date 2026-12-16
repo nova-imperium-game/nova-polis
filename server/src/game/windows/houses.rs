@@ -7,6 +7,8 @@ use laravel::time::SignedDuration;
 use polis_core::houses::{
     self, Alarm, Candidate, Deal, HouseCommand, HouseId, Realm, Relation, Reunion, Stance, claimant, danger, sides,
 };
+use polis_core::politics::Law;
+use polis_core::republic;
 use polis_core::universe::{Good, Rates};
 use polis_core::{Command, GameMs, Param, PlayerId, World};
 use serde_json::{Value, json};
@@ -402,6 +404,7 @@ fn throne_window(court: &Court<'_>) -> Option<Value> {
             court.signed(Param::HousesWillPassedLoss, false)
         )
     };
+    let elects = republic::elects_ruler(&court.world, court.seat);
     let candidates: Vec<Line> = Candidate::ALL
         .iter()
         .map(|candidate| {
@@ -434,7 +437,7 @@ fn throne_window(court: &Court<'_>) -> Option<Value> {
                     if chosen { "Ist Erbe" } else { "Zum Erben bestimmen" },
                     NAME_HEIR,
                     candidate.code(),
-                    !chosen,
+                    !chosen && !elects,
                 )],
             }
         })
@@ -443,9 +446,59 @@ fn throne_window(court: &Court<'_>) -> Option<Value> {
         "title": "Thronfolge",
         "sections": [
             section("HERRSCHER", vec![ruler, court.danger_line()]),
+            section("NACHFOLGE", succession_lines(court, realm, elects)),
             section("ANWÄRTER", candidates),
         ],
     }))
+}
+
+/// How the next ruler is found: by the heir and the will, or under the law
+/// „Republik“ by the votes of the houses (§91).
+fn succession_lines(court: &Court<'_>, realm: &Realm, elects: bool) -> Vec<Line> {
+    let mut statute = line(
+        if elects {
+            "Nachfolge: Wahl der Häuser"
+        } else {
+            "Nachfolge: Erbfolge"
+        },
+        if elects {
+            "Gesetz Republik: Stirbt der Herrscher, wählen die Häuser den nächsten. Jedes Haus stimmt mit seinem Ansehen; ein Testament gilt nicht."
+        } else {
+            "Der Erbe folgt, ein Testament bestimmt ihn. Unter dem Gesetz Republik wählen stattdessen die Häuser."
+        },
+    );
+    statute.buttons = vec![opener("Gesetz Republik", format!("gz:{}", Law::Republic.code()))];
+    if !elects {
+        return vec![statute];
+    }
+    let (leader, votes) = republic::elected(&court.world, court.seat);
+    let mut lines = vec![
+        statute,
+        line(
+            format!(
+                "Vorn liegt {} mit {votes} Stimmen",
+                realm.candidate_name(court.seat, leader)
+            ),
+            "Bei Gleichstand folgt der Händler.",
+        ),
+    ];
+    let ballots = republic::electors(&court.world, court.seat);
+    for (candidate, total) in republic::tally(&court.world, court.seat) {
+        let houses: Vec<String> = ballots
+            .iter()
+            .filter(|vote| republic::favours(vote.house) == Some(candidate))
+            .map(|vote| format!("{} {}", vote.house.name(), vote.votes))
+            .collect();
+        lines.push(line(
+            format!("{}: {total} Stimmen", realm.candidate_name(court.seat, candidate)),
+            if houses.is_empty() {
+                "Kein Haus stimmt für diesen Anwärter.".to_owned()
+            } else {
+                houses.join(" · ")
+            },
+        ));
+    }
+    lines
 }
 
 fn split_sections(court: &Court<'_>, realm: &Realm, rival: Option<HouseId>) -> Vec<Section> {
@@ -929,6 +982,43 @@ mod tests {
             stance: Stance::Rival,
         });
         realm.houses.insert(HouseId::Nekh, nekh);
+    }
+
+    #[test]
+    fn under_the_law_republic_the_houses_elect_and_no_will_is_made() {
+        let mut round = round_with_realm();
+        with_houses(&mut round);
+        let shown = text(&round, THRONE);
+        assert!(shown.contains("Nachfolge: Erbfolge"), "{shown}");
+        assert!(!shown.contains("Vorn liegt"), "{shown}");
+        polis_core::politics::realm_mut(&mut round.world, PlayerId(1))
+            .laws
+            .insert(Law::Republic, 1);
+        let shown = text(&round, THRONE);
+        assert!(shown.contains("Nachfolge: Wahl der Häuser"), "{shown}");
+        assert!(shown.contains("Vorn liegt Ilse Vael mit 40 Stimmen"), "{shown}");
+        assert!(shown.contains("Corvin Vael: 30 Stimmen"), "{shown}");
+        assert!(shown.contains("Hain von Thal 30"), "{shown}");
+        assert!(shown.contains("gz:republik"), "{shown}");
+        let value = view(
+            Viewer {
+                round: &round,
+                seat: PlayerId(1),
+            },
+            THRONE,
+            None,
+        )
+        .unwrap();
+        let wills: Vec<bool> = value["sections"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .flat_map(|section| section["lines"].as_array().cloned().unwrap_or_default())
+            .flat_map(|entry| entry["buttons"].as_array().cloned().unwrap_or_default())
+            .filter(|pressed| pressed["name"] == NAME_HEIR)
+            .map(|pressed| pressed["enabled"].as_bool().unwrap_or(true))
+            .collect();
+        assert!(!wills.is_empty() && wills.iter().all(|enabled| !enabled), "{wills:?}");
     }
 
     #[test]

@@ -18,6 +18,23 @@ async function start(
   return page.locator(`[data-window="${key}"]`);
 }
 
+/** Opens a tab of „Hof und Politik“: the menu holds only the window itself. */
+async function politics(
+  page: Page,
+  request: Parameters<typeof seed>[0],
+  situation: string,
+  key: string,
+) {
+  const politik = await start(page, request, situation, 'politik');
+  await politik
+    .getByRole('navigation', { name: 'Reiter' })
+    .locator(`[data-a="${key}"]`)
+    .click();
+  const window = page.locator(`[data-window="${key}"]`);
+  await expect(window).toBeVisible();
+  return window;
+}
+
 test('Ein System mit zwei fremden Welten ist ein Markt mit einer Zeile', async ({
   page,
   request,
@@ -138,7 +155,12 @@ test('Eine Welt als Republik: die Häuser wählen den Statthalter', async ({
   page,
   request,
 }) => {
-  const window = await start(page, request, 'republik-welt', 'politik:welten');
+  const window = await politics(
+    page,
+    request,
+    'republik-welt',
+    'politik:welten',
+  );
   await expect(window).toContainText(/Republik/);
   await expect(window).toContainText(
     /Statthalter gewählt von .* \(\d+ Stimmen\)/,
@@ -149,7 +171,12 @@ test('Unter dem Gesetz Republik wählen die Häuser den nächsten Herrscher', as
   page,
   request,
 }) => {
-  const window = await start(page, request, 'republik-reich', 'politik:thron');
+  const window = await politics(
+    page,
+    request,
+    'republik-reich',
+    'politik:thron',
+  );
   await expect(window).toContainText('Nachfolge: Wahl der Häuser');
   await expect(window).toContainText(/Vorn liegt .* mit \d+ Stimmen/);
 });
@@ -158,7 +185,7 @@ test('Ein Fest hebt die Stimmung einer Welt, in einer Republik mehr', async ({
   page,
   request,
 }) => {
-  const window = await start(page, request, 'fest', 'politik:welten');
+  const window = await politics(page, request, 'fest', 'politik:welten');
   await window
     .getByRole('button', { name: /^Fest auf .* ausrichten/ })
     .first()

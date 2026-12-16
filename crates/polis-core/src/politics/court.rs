@@ -87,7 +87,7 @@ impl Office {
                 Law::Taxes | Law::Trade | Law::PromethiumToShipyards | Law::BuildByFocus
             ) | (Office::Marshal, Law::Conscription | Law::WakeOnAttack)
                 | (Office::Spymaster, Law::QuietSalvage)
-                | (Office::Herald, Law::Peoples)
+                | (Office::Herald, Law::Peoples | Law::Republic)
         )
     }
 

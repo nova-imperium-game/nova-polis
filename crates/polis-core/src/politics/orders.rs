@@ -710,6 +710,18 @@ fn move_seat(
     Ok(Deed::SeatMoved { from, target })
 }
 
+/// What a feast on the world at `place` brings, before its traits: a
+/// republic gains `politics.republic_feast_share` ‰ of it (§91).
+#[must_use]
+pub fn feast_weight(world: &World, settings: &Settings, moment: GameMs, place: Place) -> i64 {
+    let weight = settings.value(Param::PoliticsFeastMood, moment);
+    if polity(world, place).form == Form::Republic {
+        weight.saturating_mul(settings.value(Param::PoliticsRepublicFeastShare, moment)) / PER_MILLE
+    } else {
+        weight
+    }
+}
+
 fn take_measure(
     world: &mut World,
     settings: &Settings,
@@ -721,14 +733,10 @@ fn take_measure(
     pay_from_seat(world, player, measure.price(settings, moment))?;
     let value = |param| settings.value(param, moment);
     match measure {
-        Measure::Feast => remember(
-            world,
-            settings,
-            place,
-            Cause::Feast,
-            value(Param::PoliticsFeastMood),
-            moment,
-        ),
+        Measure::Feast => {
+            let weight = feast_weight(world, settings, moment, place);
+            remember(world, settings, place, Cause::Feast, weight, moment);
+        }
         Measure::TaxGift => {
             remember(
                 world,
