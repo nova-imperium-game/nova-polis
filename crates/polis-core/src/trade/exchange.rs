@@ -68,6 +68,7 @@ pub fn exchange(
 ) -> Result<i64, Refusal> {
     super::seated(world, player)?;
     owned_by(world, player, place)?;
+    super::money::open_to(world, player)?;
     if !give.is_raw() || !take.is_raw() || give == take {
         return Err(Refusal::NotTraded);
     }
@@ -128,6 +129,7 @@ pub fn post(
 ) -> Result<u32, Refusal> {
     super::seated(world, player)?;
     owned_by(world, player, place)?;
+    super::money::open_to(world, player)?;
     if give == take || give_amount <= 0 || take_amount <= 0 {
         return Err(Refusal::NotTraded);
     }
@@ -169,6 +171,7 @@ pub fn post(
 pub fn accept(world: &mut World, terms: &Terms<'_>, player: PlayerId, id: u32, place: Place) -> Result<(), Refusal> {
     super::seated(world, player)?;
     owned_by(world, player, place)?;
+    super::money::open_to(world, player)?;
     let offer = world.trade.offers.get(&id).cloned().ok_or(Refusal::UnknownOffer)?;
     if offer.owner == player {
         return Err(Refusal::OwnOffer);
