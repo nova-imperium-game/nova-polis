@@ -53,7 +53,7 @@ jobs:
           rm -rf "$out" && mkdir -p "$out"
           trap 'rm -rf "$out"' EXIT
           status=0
-          docker run --rm -v "$PWD:/repo" -v "$out:/out" -e RANGE="$range" --entrypoint sh zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f -c \
+          docker run --rm -v "$PWD:/repo" -v "$out:/out" -e RANGE="$range" --entrypoint sh ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f -c \
             'git config --global --add safe.directory /repo && cd /repo && if [ -n "$RANGE" ]; then gitleaks git . --log-opts="$RANGE" --redact --no-banner --report-format json --report-path /out/report.json; else gitleaks git . --redact --no-banner --report-format json --report-path /out/report.json; fi' || status=$?
           if ! jq -e 'type == "array"' "$out/report.json" > /dev/null 2>&1; then
             echo "::error::gitleaks wrote no readable report"
@@ -73,10 +73,13 @@ jobs:
       - run: npm ci
       - name: No known high or critical holes in the dependencies
         run: npm audit --audit-level high
+      # No image from Docker Hub (#173): the release binary from GitHub;
+      # shellcheck comes with the runner.
+      - uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: actionlint@1.7.12
       - name: actionlint
-        run: |
-          docker run --rm -v "$PWD:/repo:ro" -w /repo \
-            rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+        run: actionlint -color
       - name: zizmor
         env:
           GH_TOKEN: ${{ github.token }}
@@ -305,7 +308,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       sockudo:
-        image: sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
+        image: ghcr.io/sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
         env:
           SOCKUDO_DEFAULT_APP_ID: polis-e2e
           SOCKUDO_DEFAULT_APP_KEY: polis-e2e-key
@@ -372,7 +375,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       sockudo:
-        image: sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
+        image: ghcr.io/sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
         env:
           SOCKUDO_DEFAULT_APP_ID: polis-e2e
           SOCKUDO_DEFAULT_APP_KEY: polis-e2e-key
