@@ -10,7 +10,7 @@ use laravel::model::create;
 use serde::Serialize;
 
 use crate::auth::{fresh_token, links, normalize_email, now_ms};
-use crate::models::{ROLE_ADMIN, ROLE_PLAYER, User};
+use crate::models::{ROLE_PLAYER, User};
 
 /// The refusal of an address that an account already uses.
 pub const ADDRESS_TAKEN: &str = "Diese E-Mail-Adresse nutzt schon ein Konto";
@@ -59,8 +59,8 @@ pub async fn open(
 }
 
 /// Makes an account for the test seeds: a placeholder address, a login link
-/// that works only where seeding is on, and for an admin a second factor
-/// marked as set up, so the seeded admin reaches the panel.
+/// that works only where seeding is on, and for an admin or game master a
+/// second factor marked as set up, so the seeded account gets in.
 ///
 /// # Errors
 ///
@@ -79,7 +79,7 @@ pub async fn seeded(round: i64, name: &str, role: &str, invited: Option<&str>) -
         login_token: &token,
     })
     .await?;
-    if role == ROLE_ADMIN {
+    if user.needs_second_factor() {
         let id = user.id;
         let stamp = laravel::now();
         db::query!("UPDATE users SET second_factor_at = {stamp}, email_verified_at = {stamp} WHERE id = {id}")
