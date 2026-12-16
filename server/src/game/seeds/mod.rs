@@ -86,7 +86,7 @@ impl Seed {
 }
 
 /// Seeds the scenario `id`; `None` when no system has it yet. A system adds
-/// one arm.
+/// one arm; every arm is boxed, as the world makes each seed future large.
 pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
     match id {
         id if shell::SCENARIOS.contains(&id) => Some(Box::pin(shell::seed(id, seed)).await),
