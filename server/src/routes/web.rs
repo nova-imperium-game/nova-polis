@@ -2,7 +2,7 @@
 
 use laravel::prelude::*;
 
-use crate::http::handlers::admin::{self, clock, invitations, log, numbers, players, rounds};
+use crate::http::handlers::admin::{self, clock, invitations, log, numbers, players, prices, rounds};
 use crate::http::handlers::{archive, buildings, game, logins, seats, windows};
 
 /// Registers the web routes.
@@ -20,6 +20,7 @@ pub fn routes(route: &mut Router) {
     route.get("/admin", admin::index);
     route.get("/admin/zahlen", numbers::index);
     route.put("/admin/zahlen/{code}", numbers::update);
+    route.get("/admin/preise", prices::index);
     route.get("/admin/protokoll", log::index);
     route.get("/admin/spieler/{seat}", players::show);
     route.get("/admin/einladungen", invitations::index);

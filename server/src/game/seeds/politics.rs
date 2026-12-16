@@ -292,7 +292,7 @@ mod tests {
         assert!(politics::overload_of(&world, &settings, GameMs(0), PlayerId(1), golgatha).unwrap() > 0);
         let (world, settings) = seeded("herrschersitz");
         let aurelia = place(&world, "Aurelia");
-        let price = orders::seat_price(&settings, GameMs(0));
+        let price = orders::seat_price(&world, &settings, GameMs(0), PlayerId(1));
         assert!(world.universe.planets[&aurelia].affords(price));
     }
 

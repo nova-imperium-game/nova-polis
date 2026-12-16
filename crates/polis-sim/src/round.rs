@@ -54,6 +54,9 @@ pub struct RoundLog {
     /// The uprisings of the round: Ordal's miners and the worlds that broke
     /// out against their realm (okf/features/politics.md).
     pub uprisings: u32,
+    /// What an Abwehr, a standing mechanic, costs against the Adamant in
+    /// store (‰), the median of the realms at the end of each day (#167).
+    pub daily_guard_weight: Vec<i64>,
 }
 
 /// The share (‰) of all Richtquarz that each realm and the Schürferbund
@@ -145,12 +148,35 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
             record.daily_scores.push(scores);
         }
         record.daily_quartz.push(quartz_shares(&world));
+        record.daily_guard_weight.push(guard_weight(&world, &settings));
     }
     record.uprisings = world
         .ordal
         .uprisings
         .saturating_add(u32::try_from(broken_out.len()).unwrap_or(u32::MAX));
     record
+}
+
+/// What an Abwehr costs each realm against its Adamant in store (‰), the
+/// median of the realms (#167).
+#[must_use]
+pub fn guard_weight(world: &World, settings: &Settings) -> i64 {
+    let moment = world.settled;
+    let mut weights: Vec<i64> = world
+        .players
+        .keys()
+        .map(|player| {
+            let store: i64 = world
+                .universe
+                .worlds_of(*player)
+                .map(|(_, planet)| planet.stock_of(polis_core::Good::Adamant))
+                .sum();
+            let price = polis_core::pricing::price(world, settings, moment, *player, Param::IntelGuardCostAdamant);
+            price.saturating_mul(PER_MILLE) / store.max(1)
+        })
+        .collect();
+    weights.sort_unstable();
+    weights.get(weights.len() / crate::kpi::HALVES).copied().unwrap_or(0)
 }
 
 /// Counts the reports filed since `seen`: caught probes, and probes that

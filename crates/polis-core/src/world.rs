@@ -520,6 +520,9 @@ pub struct World {
     /// held in the server futures, which `clippy::large_futures` caps.
     #[serde(default)]
     pub navy: Box<Navy>,
+    /// What the world measured for the prices of standing mechanics (#167).
+    #[serde(default)]
+    pub pricing: crate::pricing::Pricing,
 }
 
 impl World {
@@ -646,6 +649,7 @@ impl World {
             crate::missions::next_due(self, settings),
             crate::guilds::next_due(self, settings),
             self.research.next_due(settings, self.settled),
+            Some(crate::pricing::next_due(self, settings)),
         ]
         .into_iter()
         .flatten()
@@ -671,9 +675,13 @@ impl World {
         crate::research::sky::relight(self, settings, self.settled);
         while let Some(moment) = self.next_rule(settings, until) {
             let research_due = self.research.next_due(settings, self.settled) == Some(moment);
+            let pricing_due = crate::pricing::next_due(self, settings) == moment;
             self.pass_time(settings, moment);
             if research_due {
                 self.settle_research(settings, moment);
+            }
+            if pricing_due {
+                crate::pricing::measure(self, settings, moment);
             }
             crate::missions::settle(self, settings, moment);
             crate::guilds::settle(self, settings, moment);

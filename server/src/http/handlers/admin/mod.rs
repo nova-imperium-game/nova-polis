@@ -1,4 +1,4 @@
-//! The admin panel: numbers, log, players, the game clock and the rounds. Only accounts
+//! The admin panel: numbers, prices, log, players, the game clock and the rounds. Only accounts
 //! with the role `admin` get in; every page they open is logged.
 
 pub mod clock;
@@ -6,6 +6,7 @@ pub mod invitations;
 pub mod log;
 pub mod numbers;
 pub mod players;
+pub mod prices;
 pub mod rounds;
 
 use laravel::auth::Auth;

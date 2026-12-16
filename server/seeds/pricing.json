@@ -1,0 +1,7 @@
+{
+    "preise-skaliert": {
+        "reference": 1000000,
+        "money": 3000000,
+        "incomes": { "1": 1500000, "99": 500000 }
+    }
+}
