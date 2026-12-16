@@ -1,10 +1,10 @@
 ---
 type: Rules
 title: How the work on Nova Polis is organised
-description: Work loop, which model does what, mutation run, conflict hotspots, weekly audits, dependency updates, admin port, cost of permanent mechanics - the owner's rules of 2026-12-16.
+description: Main task and new requirements, work loop, which model does what, mutation run, conflict hotspots, weekly audits, dependency updates, admin port, cost of permanent mechanics - the owner's rules of 2026-12-16.
 tags: [ops, rules, ci, process]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T22:25:00Z" }
+generated: { by: "agent:claude", at: "2026-12-16T23:05:00Z" }
 sources:
   - { id: nova-polis-172, resource: "https://github.com/nova-imperium-game/nova-polis/issues/172" }
   - { id: nova-polis-173, resource: "https://github.com/nova-imperium-game/nova-polis/issues/173" }
@@ -18,6 +18,16 @@ them; where such a page exists it is linked, otherwise the rule waits for it.
 The general rules (language, markers, checks before a commit) stay in
 [Working rules](/ops/working-rules.md), the checks themselves in
 [Code checks](/ops/code-checks.md).
+
+## Main task and new requirements
+
+* **[E]** Implementing the V3 study is the main task. New requirements from
+  talks with the owner are not built straight away: they are only written
+  down as a requirement in the OKF bundle, with a GitHub issue that links to
+  that requirement, and are then built along with the study (owner,
+  2026-12-16, #172).
+* **[V]** Each new requirement gets its own file, so that parallel
+  documentation pull requests do not collide (#172).
 
 ## Work loop
 
