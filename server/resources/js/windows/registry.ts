@@ -2,6 +2,7 @@
 // array exported by its own file in this folder (okf/architecture/shell.md).
 import { guildWindows, missionWindows } from './Gilde';
 import { intelWindows } from './Aufklaerung';
+import { fleetWindows } from './Flotten';
 import { houseWindows } from './Haeuser';
 import { mapWindows } from './Karte';
 import { tradeWindows } from './Handel';
@@ -26,6 +27,7 @@ export const WINDOWS: WindowDef[] = [
     ...researchWindows,
     ...houseWindows,
     ...gateWindows,
+    ...fleetWindows,
 ];
 
 /** The window registered for a key: exact, else the longest prefix. */

@@ -3,24 +3,17 @@ e2e:hanse.spec.ts: Ein Fest hebt die Stimmung einer Welt, in einer Republik mehr
 e2e:hanse.spec.ts: Eine Welt als Republik: die Häuser wählen den Statthalter
 e2e:hanse.spec.ts: Freie Kapitäne sind je Reich begrenzt
 e2e:hanse.spec.ts: Unter dem Gesetz Republik wählen die Häuser den nächsten Herrscher
-e2e:scenarios.spec.ts: Szenario angreifen: Feindwelt angreifen
-e2e:scenarios.spec.ts: Szenario angriff-abwehren: Feindflotte greift Nox an: Verteidigung bauen
 e2e:scenarios.spec.ts: Szenario belagern: Welt belagern
 e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte
 e2e:scenarios.spec.ts: Szenario erbstreit: Erbstreit droht
-e2e:scenarios.spec.ts: Szenario flotte-haltung: Flotte: Haltung und Zielvorrang
 e2e:scenarios.spec.ts: Szenario gegenstand: Gegenstand einer Flotte geben
 e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen
 e2e:scenarios.spec.ts: Szenario ring-ausbauen: Verteidigungsring von Nox ausbauen
 e2e:scenarios.spec.ts: Szenario schieber-abloesen: Schieber: als Fenster ablösen und weiterarbeiten
 e2e:scenarios.spec.ts: Szenario schieber-handy: Schieber am Handy: was braucht mich
 e2e:scenarios.spec.ts: Szenario schieber-liste: Schieber: alles sehen, was mich braucht
-e2e:scenarios.spec.ts: Szenario schiff-entwerfen: Geänderten Entwurf entwickeln
-e2e:scenarios.spec.ts: Szenario schiffe-bauen: Schiffe bauen
 e2e:scenarios.spec.ts: Szenario schlacht-befehl: Befehl für die nächste Runde der Schlacht
 e2e:scenarios.spec.ts: Szenario schlacht-karte: Laufende Schlacht auf der Karte: zusehen oder verstärken
-e2e:scenarios.spec.ts: Szenario tagesbeginn-handy: Tagesbeginn am Handy
-e2e:scenarios.spec.ts: Szenario tagesbeginn: Tagesbeginn: was zuerst
 e2e:scenarios.spec.ts: Szenario verband: Verbandsangriff starten
 sim:catch-up
 sim:no-dead-strategy

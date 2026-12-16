@@ -2,6 +2,7 @@
 // its tabs „Bauen“ and „Überblick“, the window of a good that is short, and
 // the list of all worlds. The server sends the German texts; this file only
 // draws them. Buttons carry `data-n`/`data-a`, so the shell runs them.
+import { useState } from 'react';
 import type { WindowDef, WindowView } from './types';
 
 interface Button {
@@ -9,6 +10,8 @@ interface Button {
     name: string;
     argument: string;
     enabled: boolean;
+    /** A number set before pressing, sent as `:<n>` after the argument. */
+    amount?: number;
 }
 
 interface Line {
@@ -37,7 +40,33 @@ interface WorldRow {
     alert: { title: string; tab: string } | null;
 }
 
+function AmountButton({ button }: { button: Button }) {
+    const [amount, setAmount] = useState(button.amount ?? 1);
+    return (
+        <span className="inline-flex items-center gap-1">
+            <input
+                type="number"
+                min={1}
+                value={amount}
+                aria-label={`Anzahl für ${button.label}`}
+                className="w-16 bg-transparent"
+                onChange={(event) => setAmount(Math.max(1, Math.floor(Number(event.target.value)) || 1))}
+            />
+            <button
+                type="button"
+                className="btn-small disabled:opacity-50"
+                data-n={button.name}
+                data-a={`${button.argument}:${amount}`}
+                disabled={!button.enabled}
+            >
+                {button.label}
+            </button>
+        </span>
+    );
+}
+
 function ActionButton({ button }: { button: Button }) {
+    if (button.amount !== undefined) return <AmountButton button={button} />;
     return (
         <button
             type="button"
