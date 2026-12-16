@@ -1,0 +1,142 @@
+name: Mutation tests
+
+# cargo mutants over the rules, the numbers and the simulation, in eight
+# shards; a mutant whose tests run longer than 60 s counts as timed out (an
+# endless loop). The job "Missed mutants" joins their missed mutants, which
+# per file may only shrink (ratchets/mutants-missed.txt).
+#
+# Called by ci.yml in the merge queue with the base of the group: only the
+# lines that differ from it (`--in-diff`, #138). Called by
+# mutation-daily.yml without a base: the complete run, which a release needs
+# on its commit (owner, 2026-12-16, #173; scripts/mutation-proof.ts). The
+# pull request runs no mutants since #173. The outcome of a complete shard
+# for the same inputs is taken over (#146: same mutants, same result).
+on:
+  workflow_call:
+    inputs:
+      base:
+        description: Base of the merge group; empty for the complete run
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  mutants-shard:
+    name: Shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # The outcome of a full shard depends only on the mutated crates, the
+      # build settings and this workflow: an earlier run on the same inputs
+      # (on main or this branch) gave it already, so it is taken over.
+      - name: Outcome of the same inputs
+        id: earlier
+        if: inputs.base == ''
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            mutants.out/outcomes.json
+            mutants.out/missed.txt
+          key: mutants-v1-shard-${{ matrix.shard }}-${{ hashFiles('crates/polis-config/**', 'crates/polis-core/**', 'crates/polis-sim/**', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/**', '.github/workflows/mutants.yml') }}
+      - name: Toolchain of rust-toolchain.toml
+        if: steps.earlier.outputs.cache-hit != 'true'
+        run: rustup show active-toolchain || rustup toolchain install
+      - if: steps.earlier.outputs.cache-hit != 'true'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - if: steps.earlier.outputs.cache-hit != 'true'
+        uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
+        with:
+          tool: cargo-mutants@27.1.0
+      - name: cargo mutants (.cargo/mutants.toml), one shard of eight
+        if: steps.earlier.outputs.cache-hit != 'true'
+        env:
+          SHARD: ${{ matrix.shard }}
+          QUEUE_BASE: ${{ inputs.base }}
+        # Each mutant changes one file and is built again: incremental builds
+        # and no debug info take the build from 8.6 s to 2.4 s per mutant with
+        # the same outcome (okf/ops/code-checks.md). Set here, as rust-cache
+        # sets CARGO_INCREMENTAL=0 for the later steps of the job.
+        run: |
+          scope=()
+          if [ -n "$QUEUE_BASE" ]; then
+            git diff "$QUEUE_BASE" HEAD > queue.diff
+            scope=(--in-diff queue.diff)
+            cargo mutants "${scope[@]}" --list -p polis-config -p polis-core -p polis-sim > queue-mutants.txt
+            echo "Merge queue: $(wc -l < queue-mutants.txt) mutants on the lines that differ from $QUEUE_BASE"
+          fi
+          CARGO_INCREMENTAL=1 CARGO_PROFILE_DEV_DEBUG=0 cargo mutants "${scope[@]}" --timeout 60 -j 2 --shard "$SHARD/8" -p polis-config -p polis-core -p polis-sim || true
+      # Every mutant of the shard has an outcome; a run cut off midway (a
+      # crash, a full disk) must neither pass nor be kept.
+      - name: The shard wrote its whole outcome
+        run: |
+          if [ ! -f queue-mutants.txt ]; then
+            test -f mutants.out/outcomes.json || { echo "::error::cargo mutants wrote no outcome"; exit 1; }
+            jq -e '.total_mutants == .caught + .missed + .timeout + .unviable' mutants.out/outcomes.json > /dev/null \
+              || { echo "::error::cargo mutants tested only part of the shard"; exit 1; }
+            jq -r '"\(.total_mutants) mutants: \(.caught) caught, \(.missed) missed, \(.timeout) timeout, \(.unviable) unviable"' mutants.out/outcomes.json
+          elif [ -s queue-mutants.txt ]; then
+            # A shard without a mutant of the diff writes no outcomes.json.
+            test -d mutants.out || { echo "::error::cargo mutants wrote no outcome"; exit 1; }
+          else
+            mkdir -p mutants.out
+          fi
+          touch mutants.out/missed.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants-missed-${{ matrix.shard }}
+          path: mutants.out/missed.txt
+          if-no-files-found: error
+          retention-days: 7
+      - name: Keep the outcome for the same inputs
+        if: inputs.base == '' && steps.earlier.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            mutants.out/outcomes.json
+            mutants.out/missed.txt
+          key: ${{ steps.earlier.outputs.cache-primary-key }}
+
+  mutants:
+    name: Missed mutants
+    needs: mutants-shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: mutants-missed-*
+          path: shards
+      - name: Missed mutants within the ratchet
+        env:
+          BASE: ${{ inputs.base || 'HEAD' }}
+          SHARDS: ${{ needs.mutants-shard.result }}
+          # In the merge queue the shards saw only the changed lines: a file
+          # may then show fewer missed mutants than the list without having
+          # shrunk.
+          MUTANTS_IN_DIFF: ${{ inputs.base != '' && '1' || '' }}
+        run: |
+          test "$SHARDS" = success || { echo "::error::the shards ended with $SHARDS"; exit 1; }
+          count=$(find shards -name missed.txt | wc -l)
+          test "$count" -eq 8 || { echo "::error::$count of 8 shards reported"; exit 1; }
+          find shards -name missed.txt -exec cat {} + > joined-missed.txt
+          node scripts/ratchet.ts mutants "$BASE" joined-missed.txt
