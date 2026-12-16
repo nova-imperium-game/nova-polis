@@ -1,13 +1,21 @@
-//! The tab „Einladungen“: the admin invites a player under a name and hands
-//! over the login link; the first visit takes the seat.
+//! The tab „Einladungen“: the admin invites a player by name and email
+//! (a mail with a link that sets the password), sends a link again, resets
+//! a lost second factor and opens or closes self sign-up (issue #169).
 
 use laravel::auth::Auth;
 use laravel::inertia::{self, Page, props};
+use laravel::mail;
 use laravel::prelude::*;
+use laravel::time::ToSpan;
 use polis_core::Param;
+use serde_json::json;
 
 use super::{admin, read};
+use crate::auth::links::{self, Purpose};
+use crate::auth::{factors, site_for};
+use crate::game::numbers::{self, Outcome};
 use crate::game::{self, accounts, audit};
+use crate::mail::InviteMail;
 use crate::models::{ROLE_PLAYER, User};
 
 /// The form of a new invitation.
@@ -16,28 +24,56 @@ use crate::models::{ROLE_PLAYER, User};
 pub struct NewInvitation {
     #[validate(required)]
     pub name: String,
+    #[transform(lowercase)]
+    #[validate(required, email)]
+    pub email: String,
 }
 
-/// Lists the invitations of the admin's round.
+/// The switch of self sign-up.
+#[laravel::input]
+#[validate(authenticated)]
+pub struct SignUpSwitch {
+    #[validate(required)]
+    pub open: String,
+}
+
+/// Lists the invitations of the admin's round and the state of sign-up.
 ///
 /// # Errors
 ///
 /// 403 for anyone but an admin; fails when the store does.
 pub async fn index(auth: Auth<User>) -> laravel::Result<Page> {
-    let (user, round) = admin(&auth).await?;
-    read(&user, round, "Einladungen").await?;
-    let invitations = accounts::invitations(round).await?;
+    let (user, round_id) = admin(&auth).await?;
+    read(&user, round_id, "Einladungen").await?;
+    let invitations = accounts::invitations(round_id).await?;
+    let round = game::load(round_id).await?;
+    let signup_open = round.value(Param::AccountSelfSignup) > 0;
     Ok(inertia::render(
         "Admin/Einladungen",
-        props! { invitations => invitations },
+        props! { invitations => invitations, signup_open => signup_open },
     ))
 }
 
-/// Invites a player.
+/// Mails an invitation link to `account`.
 ///
 /// # Errors
 ///
-/// 403 for anyone but an admin; fails when the store does.
+/// Fails when the store or the mail does.
+pub async fn send_invitation(account: &User, hours: i64) -> laravel::Result<()> {
+    let token = links::issue(account.id, Purpose::Invite, hours.hours()).await?;
+    let link = format!("{}/konto/passwort/{token}", site_for(account));
+    mail::to(account).send_background(InviteMail {
+        name: account.invited_name.clone().unwrap_or_else(|| account.name.clone()),
+        link,
+        hours,
+    })
+}
+
+/// Invites a player: makes the account and mails the link.
+///
+/// # Errors
+///
+/// 403 for anyone but an admin; fails when the store or the mail does.
 pub async fn store(auth: Auth<User>, Valid(form): Valid<NewInvitation>) -> laravel::Result<Redirect> {
     let (user, round_id) = admin(&auth).await?;
     let name = form.name.trim().to_owned();
@@ -47,14 +83,82 @@ pub async fn store(auth: Auth<User>, Valid(form): Valid<NewInvitation>) -> larav
         inertia::flash("refused", format!("Der Name ist länger als {longest} Zeichen"))?;
         return Ok(Redirect::to("/admin/einladungen"));
     }
-    let player = accounts::open(round_id, &name, ROLE_PLAYER, Some(&name)).await?;
+    let player = match accounts::open(round_id, &name, &form.email, ROLE_PLAYER, Some(&name)).await? {
+        Ok(player) => player,
+        Err(refusal) => {
+            inertia::flash("refused", refusal)?;
+            return Ok(Redirect::to("/admin/einladungen"));
+        }
+    };
+    send_invitation(&player, round.value(Param::AccountInviteHours)).await?;
     audit::record(
         round_id,
         &user,
         "account.invite",
         &name,
-        &format!("Konto {}", player.id),
+        &format!("Konto {}, {}", player.id, player.email),
     )
     .await?;
+    Ok(Redirect::to("/admin/einladungen"))
+}
+
+/// An account of the admin's round, else 404.
+async fn account_of(round_id: i64, id: u64) -> laravel::Result<User> {
+    User::query()
+        .filter(User::id.eq(id))
+        .first()
+        .await?
+        .filter(|account| account.round_id == Some(round_id))
+        .ok_or_else(|| laravel::abort(StatusCode::NOT_FOUND))
+}
+
+/// Sends the invitation again (a new link; the old one stops working), as
+/// long as the password is not set.
+///
+/// # Errors
+///
+/// 403 for anyone but an admin, 404 for an account of another round; fails
+/// when the store or the mail does.
+pub async fn resend(auth: Auth<User>, Params(id): Params<u64>) -> laravel::Result<Redirect> {
+    let (user, round_id) = admin(&auth).await?;
+    let account = account_of(round_id, id).await?;
+    if account.email_verified_at.is_some() {
+        inertia::flash("refused", "Das Konto hat sein Passwort schon gesetzt")?;
+        return Ok(Redirect::to("/admin/einladungen"));
+    }
+    let round = game::load(round_id).await?;
+    send_invitation(&account, round.value(Param::AccountInviteHours)).await?;
+    audit::record(round_id, &user, "account.invite_again", &account.name, &account.email).await?;
+    Ok(Redirect::to("/admin/einladungen"))
+}
+
+/// Resets the second factor of an account after a loss: its app and its
+/// recovery codes stop working; an admin or game master sets up a new one
+/// at the next login.
+///
+/// # Errors
+///
+/// 403 for anyone but an admin, 404 for an account of another round; fails
+/// when the store does.
+pub async fn reset_factor(auth: Auth<User>, Params(id): Params<u64>) -> laravel::Result<Redirect> {
+    let (user, round_id) = admin(&auth).await?;
+    let account = account_of(round_id, id).await?;
+    factors::reset(&account).await?;
+    audit::record(round_id, &user, "factor.reset", &account.name, &account.email).await?;
+    Ok(Redirect::to("/admin/einladungen"))
+}
+
+/// Opens (1) or closes (0) self sign-up: the number `account.self_signup`,
+/// changed and logged like every number.
+///
+/// # Errors
+///
+/// 403 for anyone but an admin; fails when the store does.
+pub async fn signup(auth: Auth<User>, Valid(form): Valid<SignUpSwitch>) -> laravel::Result<Redirect> {
+    let (user, round_id) = admin(&auth).await?;
+    let value = i64::from(form.open.trim() == "1");
+    if let Outcome::Refused(message) = numbers::change(&user, round_id, Param::AccountSelfSignup, value).await? {
+        inertia::flash("refused", json!(message))?;
+    }
     Ok(Redirect::to("/admin/einladungen"))
 }

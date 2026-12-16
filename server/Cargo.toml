@@ -12,11 +12,22 @@ license.workspace = true
 name = "app"
 
 [dependencies]
+hex = "0.4"
 laravel-rust = { version = "0.3", features = ["database-postgres", "redis", "reverb"] }
+lettre = { version = "0.11", default-features = false, features = [
+    "smtp-transport",
+    "tokio1",
+    "tokio1-rustls-tls",
+    "builder",
+    "hostname",
+] }
 mimalloc = "0.1"
 polis-core.workspace = true
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 serde.workspace = true
 serde_json.workspace = true
+sha2 = "0.11"
+totp-rs = { version = "6", default-features = false, features = ["otpauth"] }
 
 # `laravel-rust` is used as `laravel`; the macros of the models need `serde`.
 [package.metadata.cargo-machete]

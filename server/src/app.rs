@@ -1,7 +1,9 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
+use crate::config::smtp::Smtp;
 use crate::http::middleware::HandleInertiaRequests;
+use crate::mail::{self, smtp::SmtpTransport};
 use crate::models::User;
 use crate::routes;
 
@@ -21,6 +23,11 @@ pub fn configure() -> ApplicationBuilder {
                 .api(routes::api::routes)
                 .channels(routes::channels::routes)
                 .health("/up");
+        })
+        .with_services(|application| {
+            application.mail().extend(mail::SMTP, async |running, _mailer| {
+                SmtpTransport::new(running.config().section::<Smtp>())
+            });
         })
         .with_middleware(|middleware, _| {
             middleware.web(|group| {

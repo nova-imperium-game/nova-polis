@@ -1,5 +1,6 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
+use laravel::mail::Address;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
@@ -25,6 +26,8 @@ pub struct User {
     pub invited_name: Option<String>,
     #[serde(skip)]
     pub login_token: Option<String>,
+    /// When the account confirmed its first second factor (issue #169).
+    pub second_factor_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -35,12 +38,28 @@ impl User {
     pub fn is_admin(&self) -> bool {
         self.role == ROLE_ADMIN
     }
+
+    /// Whether the account must have a second factor: admins and game
+    /// masters always (issue #169), players may.
+    #[must_use]
+    pub fn needs_second_factor(&self) -> bool {
+        self.is_admin() || self.role == ROLE_GM
+    }
+}
+
+impl From<&User> for Address {
+    fn from(user: &User) -> Self {
+        Address::new(&user.email).with_name(&user.name)
+    }
 }
 
 /// The role of an operator.
 pub const ROLE_ADMIN: &str = "admin";
 /// The role of a player.
 pub const ROLE_PLAYER: &str = "spieler";
+/// The role of a game master (built by the thread of the GM tools; named
+/// here so the login knows it needs a second factor).
+pub const ROLE_GM: &str = "gm";
 
 #[factory(User)]
 pub struct UserFactory;

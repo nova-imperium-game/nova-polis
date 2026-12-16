@@ -34,6 +34,7 @@ license: LicenseRef-UNLICENSED
 * [The map](/architecture/map.md) - React and WebGL2: seamless zoom, hand camera, hit test, rule D26, handles for the tests, fog, registers for marks and the window auswahl
 * [The shell of the game](/architecture/shell.md) - menu, windows, the band „Braucht dich“, the handles data-n/data-a and the registers every system adds one line to
 * [Building the whole V3 study](/architecture/build-plan.md) - which system builds which scenarios, in which phase and thread
+* [Accounts, login and the second factor](/architecture/accounts.md) - email and password, invitations by mail, self sign-up behind a switch, reset, the second factor of admins and game masters, rate limits, audit
 * [Realtime](/architecture/realtime.md) - Sockudo as the websocket server of production, checked and wired; Reverb for local development
 * [Load and high availability](/architecture/ha.md) - command log, snapshots every N events, world leader with lease and failover, the load run with 2,000 players and its measured values
 * [Tests first](/architecture/testing.md) - e2e tests and simulation written red, the red list, the study scenarios as acceptance tests, the KPIs
