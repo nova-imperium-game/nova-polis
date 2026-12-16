@@ -543,7 +543,7 @@ fn split_sections(court: &Court<'_>, realm: &Realm, rival: Option<HouseId>) -> V
             text: "Mit der Flotte zurückholen".to_owned(),
             note: Some(format!(
                 "{} Adamant. Jedes Haus sieht zu: Ansehen {}.",
-                grouped(court.value(Param::HousesForceAdamant)),
+                grouped(court.round.price(&court.world, court.seat, Param::HousesForceAdamant)),
                 court.signed(Param::HousesForceLoss, false)
             )),
             warn: false,

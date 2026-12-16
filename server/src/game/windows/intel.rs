@@ -674,7 +674,7 @@ fn overview(viewer: Viewer<'_>) -> Value {
     let seat = viewer.seat;
     let guard = world.intel.guard_of(seat);
     let chance = round.value(Param::IntelGuardCatchPermille);
-    let cost = round.value(Param::IntelGuardCostAdamant);
+    let cost = round.price(&world, seat, Param::IntelGuardCostAdamant);
     let mut sections = vec![section(
         "ABWEHR",
         vec![

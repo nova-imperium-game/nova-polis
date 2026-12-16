@@ -120,15 +120,16 @@ impl BeaconKind {
         )
     }
 
-    /// What it costs, by good.
+    /// What it costs `player`, by good; the Adamant scales with the economy (#167).
     #[must_use]
-    pub fn price(self, settings: &Settings, moment: GameMs) -> Vec<(Good, i64)> {
+    pub fn price(self, world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> Vec<(Good, i64)> {
         let value = |param| settings.value(param, moment);
+        let adamant = |param| crate::pricing::price(world, settings, moment, player, param);
         let price = match self {
             BeaconKind::Choir => vec![(Good::Psikristall, value(Param::InfluenceChoirPsikristall))],
-            BeaconKind::Relay => vec![(Good::Adamant, value(Param::InfluenceRelayAdamant))],
+            BeaconKind::Relay => vec![(Good::Adamant, adamant(Param::InfluenceRelayAdamant))],
             BeaconKind::Navigators => vec![
-                (Good::Adamant, value(Param::InfluenceNavigatorsAdamant)),
+                (Good::Adamant, adamant(Param::InfluenceNavigatorsAdamant)),
                 (Good::Promethium, value(Param::InfluenceNavigatorsPromethium)),
             ],
         };
@@ -755,7 +756,7 @@ fn open_corridor(
     {
         return Err(InfluenceRefusal::Exists);
     }
-    let cost = settings.value(Param::InfluenceCorridorAdamant, moment);
+    let cost = crate::pricing::price(world, settings, moment, player, Param::InfluenceCorridorAdamant);
     pay_price(world, player, &[(Good::Adamant, cost)])?;
     world.influence.corridors.push(Corridor {
         owner: player,
@@ -789,7 +790,8 @@ fn build_beacon(
     if standing(world, settings, moment, player, system).level < Level::Say {
         return Err(InfluenceRefusal::NoSay);
     }
-    pay_price(world, player, &kind.price(settings, moment))?;
+    let price = kind.price(world, settings, moment, player);
+    pay_price(world, player, &price)?;
     world.influence.beacons.insert(system, Beacon { owner: player, kind });
     Ok(InfluenceEvent::BeaconBuilt { player, system, kind })
 }
@@ -1005,13 +1007,16 @@ mod tests {
             ]
         );
         assert_eq!(
-            price_text(&BeaconKind::Choir.price(&settings, GameMs(0))),
+            price_text(&BeaconKind::Choir.price(&World::default(), &settings, GameMs(0), PlayerId(1))),
             "60.000 Psikristall"
         );
         let mut free = settings.clone();
         free.change(Param::InfluenceChoirPsikristall, 0, GameMs(0), false)
             .unwrap();
-        assert_eq!(BeaconKind::Choir.price(&free, GameMs(0)), []);
+        assert_eq!(
+            BeaconKind::Choir.price(&World::default(), &free, GameMs(0), PlayerId(1)),
+            []
+        );
         assert_eq!(
             [grouped(600_000), grouped(-1500), grouped(0)],
             ["600.000", "-1.500", "0"]

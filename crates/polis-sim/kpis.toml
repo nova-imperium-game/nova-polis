@@ -60,3 +60,10 @@ battles_min = 20
 title = "Abwehr wirkt, lähmt aber nicht: an bewachten Welten 20 % bis 50 % der Späher abgefangen"
 share_min = 200
 share_max = 500
+
+[kpi.standing-prices]
+title = "Dauermechaniken behalten ihr Gewicht: die Abwehr kostet am Ende gemessen am Adamant im Lager 75 % bis 150 % des ersten Tages"
+# Without the scaling (#167) the Abwehr fell to 606 ‰ over a round (10 rounds,
+# 2026-12-16); with it 1242 ‰.
+keep_min = 750
+keep_max = 1500

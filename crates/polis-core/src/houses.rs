@@ -1522,7 +1522,8 @@ fn reunite(
             shift(settings, moment, relation, Param::HousesContractGain, true);
         }
         Reunion::Force => {
-            pay_adamant(world, player, settings.value(Param::HousesForceAdamant, moment))?;
+            let cost = crate::pricing::price(world, settings, moment, player, Param::HousesForceAdamant);
+            pay_adamant(world, player, cost)?;
             if let Some(realm) = world.houses.realms.get_mut(&player) {
                 for relation in realm.houses.values_mut() {
                     shift(settings, moment, relation, Param::HousesForceLoss, false);

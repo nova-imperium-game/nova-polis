@@ -56,7 +56,7 @@ const PER_MILLE: i64 = 1000;
 const PER_MILLE_COUNT: usize = 1000;
 /// A median sits after half of the sorted values (the upper middle of an
 /// even count).
-const HALVES: usize = 1 + 1;
+pub(crate) const HALVES: usize = 1 + 1;
 
 impl KpiSpec {
     fn limit(&self, name: &str) -> Result<i64, KpiError> {
@@ -109,6 +109,7 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "uprisings" => uprisings(spec, logs),
         "intel-intercepts" => intel_intercepts(spec, logs),
         "richtquarz-concentration" => richtquarz_concentration(spec, &runs_of(spec, plan, logs)?),
+        "standing-prices" => standing_prices(spec, logs),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
     }
 }
@@ -230,6 +231,30 @@ fn intel_intercepts(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String),
     Ok((
         (share_min..=share_max).contains(&measured),
         format!("{measured} ‰ abgefangen ({caught} von {})", caught + through),
+    ))
+}
+
+/// A standing mechanic keeps its weight: what an Abwehr costs against the
+/// Adamant in store on the last day, against the first day, the median of
+/// the rounds (#167).
+fn standing_prices(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let (keep_min, keep_max) = (spec.limit("keep_min")?, spec.limit("keep_max")?);
+    let mut kept: Vec<i64> = logs
+        .iter()
+        .filter_map(|round| {
+            let first = *round.daily_guard_weight.first()?;
+            let last = *round.daily_guard_weight.last()?;
+            (first > 0).then(|| last.saturating_mul(PER_MILLE) / first)
+        })
+        .collect();
+    if kept.is_empty() {
+        return Err(KpiError::NotMeasurable("kein Reich mit Adamant im Lager"));
+    }
+    kept.sort_unstable();
+    let median = kept[kept.len() / HALVES];
+    Ok((
+        (keep_min..=keep_max).contains(&median),
+        format!("die Abwehr wiegt am Ende {median} ‰ ihres Gewichts vom ersten Tag (Median der Runden)"),
     ))
 }
 
@@ -471,6 +496,11 @@ mod tests {
                 "sim:richtquarz-concentration",
                 false,
                 "längste Vorherrschaft im Median 17 Tage (Reich 5), je Lauf: 12, 18, 22, 15, 17",
+            ),
+            (
+                "sim:standing-prices",
+                false,
+                "die Abwehr wiegt am Ende 340 ‰ ihres Gewichts vom ersten Tag (Median der Runden)",
             ),
             ("sim:systems-built", false, "ohne angenommenen Befehl: [Energy]"),
             (
@@ -829,5 +859,35 @@ mod tests {
             uprisings(&spec(&[]), &rounds(&[1])),
             Err(KpiError::MissingLimit("per_round_min".to_owned()))
         );
+    }
+
+    #[test]
+    fn standing_prices_take_the_median_of_last_against_first_day() {
+        let spec = spec(&[("keep_min", 750), ("keep_max", 1500)]);
+        let round = |days: &[i64]| RoundLog {
+            daily_guard_weight: days.to_vec(),
+            ..RoundLog::default()
+        };
+        let logs = [
+            round(&[100, 50]),
+            round(&[100, 120]),
+            round(&[200, 400]),
+            round(&[0, 9]),
+        ];
+        assert_eq!(
+            standing_prices(&spec, &logs).unwrap(),
+            (
+                true,
+                "die Abwehr wiegt am Ende 1200 ‰ ihres Gewichts vom ersten Tag (Median der Runden)".to_owned()
+            )
+        );
+        assert!(!standing_prices(&spec, &[round(&[100, 50])]).unwrap().0);
+        assert!(!standing_prices(&spec, &[round(&[100, 151])]).unwrap().0);
+        assert!(standing_prices(&spec, &[round(&[100, 75])]).unwrap().0);
+        assert!(standing_prices(&spec, &[round(&[100, 150])]).unwrap().0);
+        assert!(matches!(
+            standing_prices(&spec, &[round(&[0, 5]), round(&[])]),
+            Err(KpiError::NotMeasurable(_))
+        ));
     }
 }

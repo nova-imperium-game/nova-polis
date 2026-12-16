@@ -520,6 +520,9 @@ pub struct World {
     /// held in the server futures, which `clippy::large_futures` caps.
     #[serde(default)]
     pub navy: Box<Navy>,
+    /// What the world measured for the prices of standing mechanics (#167).
+    #[serde(default)]
+    pub pricing: crate::pricing::Pricing,
 }
 
 impl World {
@@ -701,16 +704,24 @@ impl World {
         }
     }
 
-    /// Lets every tick that ends by `until` yield, with trade settling in
-    /// between. A tick takes the numbers valid at its start.
+    /// Lets every tick that ends by `until` yield, with trade settling and
+    /// the prices measuring (#167) in between. A tick takes the numbers
+    /// valid at its start. Every move of time passes here, so a measurement
+    /// falls on its moment however the world is advanced.
     pub(crate) fn produce(&mut self, settings: &Settings, until: GameMs) {
         loop {
-            match trade::next_due(self, settings).filter(|next| *next <= until) {
-                Some(next) => {
-                    self.advance_ticks(settings, next);
-                    trade::settle(self, settings, next);
-                }
-                None => return self.advance_ticks(settings, until),
+            let trading = trade::next_due(self, settings);
+            let measuring = crate::pricing::next_due(self, settings);
+            let next = trading.map_or(measuring, |moment| moment.min(measuring));
+            if next > until {
+                return self.advance_ticks(settings, until);
+            }
+            self.advance_ticks(settings, next);
+            if trading == Some(next) {
+                trade::settle(self, settings, next);
+            }
+            if measuring == next {
+                crate::pricing::measure(self, settings, next);
             }
         }
     }
