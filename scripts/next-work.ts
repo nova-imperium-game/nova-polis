@@ -77,12 +77,14 @@ const MEDIUM_LINES = 10;
 const sizeRank = (size: Size) => SIZES.indexOf(size);
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-export function parseRequirement(file: string, text: string): Req {
+export function parseRequirement(file: string, source: string): Req {
+  const text = source.replace(/\r\n/g, '\n');
   const fail = (why: string): never => {
     throw new Error(`${file}: ${why}`);
   };
   if (!text.startsWith('---\n')) return fail('front matter fehlt');
-  const end = text.indexOf('\n---\n', 3);
+  const close = /\n---[ \t]*(\n|$)/.exec(text.slice(3));
+  const end = close ? close.index + 3 : -1;
   if (end < 0) return fail('front matter nicht geschlossen');
   let data: unknown;
   try {
@@ -112,6 +114,9 @@ export function parseRequirement(file: string, text: string): Req {
     return fail('x-polis-size ist nicht S, M oder L');
   }
   const hand = head['x-polis-hand-state'];
+  if (hand !== undefined && hand !== null && typeof hand !== 'string') {
+    return fail('x-polis-hand-state ist kein Text');
+  }
   const lines = text
     .slice(end + '\n---\n'.length)
     .split('\n')
@@ -238,7 +243,7 @@ export function select(
   for (const r of reqs) {
     const issue = issueOf.get(r.issue);
     const labels = issue?.labels ?? [];
-    const busy = labels.includes(LABEL_ACTIVE);
+    const busy = issue?.state === 'open' && labels.includes(LABEL_ACTIVE);
     if (busy) active.set(r.system, (active.get(r.system) ?? 0) + 1);
     if (!issue || !labels.includes(LABEL_REQUIREMENT)) {
       skipped.push({ id: r.id, reason: 'no issue' });
@@ -356,7 +361,7 @@ export function main(argv: string[], io: Io): number {
       continue;
     }
     const given = value(at + 1);
-    if (given === null) return 2;
+    if (given === null || given.startsWith('--') || given === '') return 2;
     at++;
     if (flag === '--system') system = given;
     else if (flag === '--issues') issuesFile = given;
@@ -388,6 +393,7 @@ export function main(argv: string[], io: Io): number {
   const plan = select(reqs, issues, { maxPerBundle: cap });
   if (system !== null) {
     plan.bundles = plan.bundles.filter((b) => b.system === system);
+    plan.items = plan.items.filter((i) => i.system === system);
   }
   io.write(json ? `${JSON.stringify(plan, null, 2)}\n` : renderTable(plan));
   return 0;

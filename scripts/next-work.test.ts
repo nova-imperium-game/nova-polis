@@ -767,3 +767,32 @@ test('main returns 2 on bad flags', () => {
     assert.equal(main(argv, t.io), 2, argv.join(' '));
   }
 });
+
+// ---------- review findings ----------
+
+test('a closed issue that kept its in-arbeit label does not count as active', () => {
+  const a = req('A/1', { system: 'X' });
+  const b = req('A/2', { system: 'Y' });
+  const c = req('A/3', { system: 'Y' });
+  const plan = select(
+    [a, b, c],
+    [iss(a), iss(b), iss(c, ['status: in arbeit'], 'closed')],
+  );
+  assert.deepEqual(
+    plan.items.map((i) => i.id),
+    ['A/1', 'A/2'],
+  );
+});
+
+test('a hand state that is not text is rejected', () => {
+  assert.throws(
+    () => parseRequirement('x.md', doc(head({ 'x-polis-hand-state': 'true' }))),
+    /x\.md/,
+  );
+});
+
+test('CRLF files and a closing line without newline parse', () => {
+  const text = doc(head()).replace(/\n/g, '\r\n');
+  assert.equal(parseRequirement('c.md', text).id, 'Z/Z68');
+  assert.equal(parseRequirement('d.md', `---\n${head()}\n---`).id, 'Z/Z68');
+});
