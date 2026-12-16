@@ -4,10 +4,13 @@
 
 use polis_config::{GameMs, Param, Settings};
 
-use super::Research;
+use std::collections::BTreeMap;
+
 use super::tree::Tech;
+use crate::friends::Friends;
+use crate::guilds::{Guild, GuildId};
 use crate::rng::Rng;
-use crate::universe::{PER_MILLE, Price, SystemRef, Universe};
+use crate::universe::{PER_MILLE, Price, SystemRef};
 use crate::world::{PlayerId, World};
 
 /// To whom the owner of a swarm releases its energy (§12).
@@ -18,7 +21,13 @@ pub enum Group {
     Guild,
     /// The friends.
     Friends,
+    /// Whoever buys a share: a realm with a world in the system pays
+    /// `dyson.share_adamant` per level for `dyson.share_ms` of energy.
+    Sale,
 }
+
+/// Every group, in the order of the window.
+pub const GROUPS: &[Group] = &[Group::Guild, Group::Friends, Group::Sale];
 
 impl Group {
     /// The code of the window action.
@@ -27,15 +36,14 @@ impl Group {
         match self {
             Group::Guild => "gilde",
             Group::Friends => "freunde",
+            Group::Sale => "verkauf",
         }
     }
 
     /// The group with this code.
     #[must_use]
     pub fn from_code(code: &str) -> Option<Self> {
-        [Group::Guild, Group::Friends]
-            .into_iter()
-            .find(|group| group.code() == code)
+        GROUPS.iter().copied().find(|group| group.code() == code)
     }
 }
 
@@ -55,6 +63,9 @@ pub struct Swarm {
     /// Released to the friends.
     #[serde(default)]
     pub friends: bool,
+    /// Shares for sale.
+    #[serde(default)]
+    pub sale: bool,
 }
 
 impl Swarm {
@@ -67,6 +78,7 @@ impl Swarm {
             building: None,
             guild: false,
             friends: false,
+            sale: false,
         }
     }
 
@@ -93,31 +105,98 @@ impl Swarm {
         match group {
             Group::Guild => self.guild,
             Group::Friends => self.friends,
+            Group::Sale => self.sale,
         }
     }
 
-    pub(crate) fn set_share(&mut self, group: Group, released: bool) {
+    /// Releases the energy to `group`, or takes it back.
+    pub fn set_share(&mut self, group: Group, released: bool) {
         match group {
             Group::Guild => self.guild = released,
             Group::Friends => self.friends = released,
+            Group::Sale => self.sale = released,
         }
     }
 
-    /// Whether the worlds of `other` in the system get the energy.
+    /// What a share of `dyson.share_ms` costs at this level.
     #[must_use]
-    pub fn feeds(&self, other: PlayerId) -> bool {
+    pub fn share_price(&self, settings: &Settings, moment: GameMs) -> Price {
+        Price {
+            adamant: settings
+                .value(Param::DysonShareAdamant, moment)
+                .saturating_mul(self.level),
+            psikristall: 0,
+        }
+    }
+
+    /// Whether the worlds of `other` around `system` get the energy: the
+    /// owner's always, a group's while released to it, a buyer's while its
+    /// share runs.
+    #[must_use]
+    pub fn feeds(&self, system: SystemRef, other: PlayerId, bonds: &Bonds<'_>) -> bool {
         other == self.owner
+            || bonds.bought(system, other).is_some()
             || [Group::Guild, Group::Friends]
                 .into_iter()
-                .any(|group| self.shares(group) && bonded(group, self.owner, other))
+                .any(|group| self.shares(group) && bonds.bonded(group, self.owner, other))
     }
 }
 
-/// Whether `other` belongs to the `group` of `owner`. Guilds (B6) and
-/// friends do not exist yet, so nobody does [U]; they hook in here.
-#[must_use]
-pub fn bonded(_group: Group, _owner: PlayerId, _other: PlayerId) -> bool {
-    false
+/// The shares bought: per system, until when each buyer gets the energy.
+pub type Sold = BTreeMap<SystemRef, BTreeMap<PlayerId, GameMs>>;
+
+/// What ties realms together for a swarm: guilds, friends and bought
+/// shares, read at `moment`.
+#[derive(Clone, Copy, Debug)]
+pub struct Bonds<'world> {
+    guilds: &'world BTreeMap<GuildId, Guild>,
+    friends: &'world Friends,
+    sold: &'world Sold,
+    moment: GameMs,
+}
+
+impl<'world> Bonds<'world> {
+    /// The bonds of `world` at `moment`.
+    #[must_use]
+    pub fn within(world: &'world World, moment: GameMs) -> Self {
+        Self {
+            guilds: &world.guilds,
+            friends: &world.friends,
+            sold: &world.research.sold,
+            moment,
+        }
+    }
+
+    fn guild_of(&self, player: PlayerId) -> Option<GuildId> {
+        self.guilds
+            .iter()
+            .find(|(_, guild)| guild.members.contains_key(&player))
+            .map(|(id, _)| *id)
+    }
+
+    /// Whether `other` belongs to the `group` of `owner`: the same guild, a
+    /// friend; nobody belongs to a sale.
+    #[must_use]
+    pub fn bonded(&self, group: Group, owner: PlayerId, other: PlayerId) -> bool {
+        match group {
+            Group::Guild => self
+                .guild_of(owner)
+                .is_some_and(|guild| self.guild_of(other) == Some(guild)),
+            Group::Friends => self.friends.befriended(owner, other),
+            Group::Sale => false,
+        }
+    }
+
+    /// Until when the share `buyer` bought around `system` runs, while it
+    /// runs.
+    #[must_use]
+    pub fn bought(&self, system: SystemRef, buyer: PlayerId) -> Option<GameMs> {
+        self.sold
+            .get(&system)
+            .and_then(|buyers| buyers.get(&buyer))
+            .copied()
+            .filter(|until| *until > self.moment)
+    }
 }
 
 /// The astrophages in a system.
@@ -130,8 +209,21 @@ pub struct Blight {
 /// The light of each owned world in ‰: full light, more with Machina-Energetik
 /// and a swarm that feeds it, less in the shadow of a foreign swarm and where
 /// the astrophages eat.
-pub fn relight(research: &Research, universe: &mut Universe, settings: &Settings, moment: GameMs) {
+pub fn relight(world: &mut World, settings: &Settings, moment: GameMs) {
     let value = |param| settings.value(param, moment);
+    let World {
+        research,
+        universe,
+        guilds,
+        friends,
+        ..
+    } = world;
+    let bonds = Bonds {
+        guilds,
+        friends,
+        sold: &research.sold,
+        moment,
+    };
     for (place, planet) in &mut universe.planets {
         let Some(owner) = planet.owner else {
             planet.light_permille = PER_MILLE;
@@ -147,7 +239,7 @@ pub fn relight(research: &Research, universe: &mut Universe, settings: &Settings
             light += value(Param::ResearchEnergeticsPermille);
         }
         if let Some(swarm) = research.swarms.get(&system) {
-            if swarm.feeds(owner) {
+            if swarm.feeds(system, owner, &bonds) {
                 light += value(Param::DysonEnergyPermille).saturating_mul(swarm.level);
             } else {
                 light -= value(Param::DysonShadowPermille).saturating_mul(swarm.level);
