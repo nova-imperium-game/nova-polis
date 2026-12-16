@@ -3,6 +3,7 @@
 //! trade, a third realm Voss where a market needs a rival. Amounts are test
 //! data, not numbers of the game.
 
+use polis_core::politics::Form;
 use polis_core::trade::hanse::{HanseCommand, Right};
 use polis_core::trade::{Leg, Route, Target, TradeCommand};
 use polis_core::{Command, GameMs, Good, Param, Place, PlayerId, SystemRef, World};
@@ -23,6 +24,7 @@ pub const SCENARIOS: &[&str] = &[
     "expertise-erbe",
     "liga",
     "handelshaus",
+    "republik-handel",
 ];
 
 /// Kaltmark: the second seat.
@@ -239,6 +241,19 @@ async fn more(scenario: &str, seed: &Seed, numbers: Data) -> laravel::Result<()>
             seed.edit(move |world| {
                 let home = capital(world, player);
                 enrich(world, home, numbers.rich);
+            })
+            .await?;
+            Box::pin(route_to_eisenfall(seed, numbers)).await?;
+        }
+        "republik-handel" => {
+            // §91: the home and the market seat of Eisenfall are republics
+            seed.edit(move |world| {
+                let home = capital(world, player);
+                enrich(world, home, numbers.rich);
+                let market = eisenfall(world);
+                for place in [home, market].into_iter().flatten() {
+                    world.politics.make_mut().worlds.entry(place).or_default().form = Form::Republic;
+                }
             })
             .await?;
             Box::pin(route_to_eisenfall(seed, numbers)).await?;

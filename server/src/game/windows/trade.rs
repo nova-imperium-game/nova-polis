@@ -715,8 +715,9 @@ impl Look<'_> {
                     )
                 },
                 note: Some(format!(
-                    "bringt etwa +{} Adamant je Tag · {risk} · Frachter nötig: {needed}",
-                    grouped(per_day)
+                    "bringt etwa +{} Adamant je Tag · {risk} · Frachter nötig: {needed}{}",
+                    grouped(per_day),
+                    republic_note(&self.world, terms, self.capital, foreign)
                 )),
                 warn: danger > 0,
                 buttons: vec![button(
@@ -1282,6 +1283,16 @@ fn consumer_notices(round: &Round, shown: &Look<'_>, found: &mut Vec<Notice>) {
             category: Some("Handel".to_owned()),
             ..Notice::default()
         });
+    }
+}
+
+/// What a republic world pays of the toll of a foreign market (§91).
+fn republic_note(world: &World, terms: &Terms<'_>, from: Place, foreign: bool) -> String {
+    let share = routes::republic_toll(world, terms, from);
+    if foreign && share < PER_MILLE {
+        format!(" · als Republik zahlt die Route {share} ‰ des Zolls")
+    } else {
+        String::new()
     }
 }
 

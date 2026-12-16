@@ -705,3 +705,5 @@ mod firm_tests;
 mod hanse_tests;
 #[cfg(test)]
 mod league_tests;
+#[cfg(test)]
+mod republic_tests;

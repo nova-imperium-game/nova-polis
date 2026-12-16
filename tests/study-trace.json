@@ -386,12 +386,10 @@
     },
     "§91/Republic of a world": {
       "tests": [
-        "e2e:hanse.spec.ts: Eine Welt als Republik: die Häuser wählen den Statthalter"
+        "e2e:hanse.spec.ts: Eine Welt als Republik: die Häuser wählen den Statthalter",
+        "e2e:hanse.spec.ts: Eine Republik handelt besser: weniger Zoll, billigerer Handelsposten"
       ],
-      "geprueft": "2026-12-16, Republik und Fest gegen §91 abgeglichen",
-      "luecken": [
-        "niedrigerer Zoll für Routen einer Republik und billigerer Handelsposten fehlen noch: der Handel (polis_core::trade) liest dafür republic::is_republic"
-      ]
+      "geprueft": "2026-12-16, Republik und Fest gegen §91 abgeglichen; Handel der Republik ergänzt"
     },
     "§91/Republic of the realm": {
       "tests": [

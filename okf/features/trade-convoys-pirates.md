@@ -4,7 +4,7 @@ title: Trade, convoys, pirates and supply
 description: The Börse of the Hanse and the offers of players, fixed routes run by convoys, one-off flights, pirate areas with escort, detour and convoy insurance, tolls and the price memory of markets, the automatic supply by a minimum stock, the consumers of fuel cells, letters of credit and futures on Richtquarz (issues #116 and #154, build plan B1).
 tags: [game, trade, convoys, pirates, supply, boerse]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T10:30:00Z" }
+generated: { by: "agent:claude", at: "2026-12-16T15:00:00Z" }
 sources:
   - { id: nova-polis-116, resource: "https://github.com/nova-imperium-game/nova-polis/issues/116" }
   - { id: nova-polis-144, resource: "https://github.com/nova-imperium-game/nova-polis/issues/144" }
@@ -168,6 +168,11 @@ of `handel`). Rules of complexity K1–K8 of
   `trade.post_cost_adamant`, one of three effects chosen when built:
   Preis, Ansehen or Nachschub (`trade.post_competitiveness` adds to the
   number in any case).
+* **Republic (§91).** A route loading at a republic world pays
+  `trade.republic_toll_permille` ‰ of the toll (`routes::republic_toll`);
+  a trading post in a market whose seat world is a republic costs
+  `trade.republic_post_cost_permille` ‰ (`hanse::post_cost`): the republic
+  welcomes merchants. See [Politics](/features/politics.md).
 * **Commission routes (K7).** A realm offers a commission (destination,
   good, cargo, `trade.commission_ms`); who takes it opens a route and gets
   `trade.commission_advance_permille` of the cargo value in advance from
@@ -241,6 +246,9 @@ of `handel`). Rules of complexity K1–K8 of
 * Trade × worlds: routes and flights take from and put into the store of
   a world, capped by its store (`polis-core` tests, `server/tests/trade.rs`).
 * Trade × fleets (B2): consumers and letters of marque (patron of an area).
+* Trade × politics (§91): the form of rule of a world lowers the toll of
+  its routes and the price of a post in its market (`trade/republic_tests.rs`,
+  e2e „Eine Republik handelt besser“, scenario `republik-handel`).
 * Trade × gates (B7): futures on Richtquarz use `ordal::spot_price` and
   `ordal::transfer` (`polis-core` tests in `trade/tests/money.rs`).
 * Trade × houses and politics (B5, B4): the interest of a letter reads the
@@ -254,8 +262,6 @@ of `handel`). Rules of complexity K1–K8 of
 * The seizure of the next convoy after a missed instalment and the pause
   of a letter in the vacation mode: the game knows no online state yet,
   and gap L3 forbids taking an asset while a player is offline.
-* A republic world trades better (lower toll, cheaper post): waits for
-  the republic of §91.
 * Clearing a nest with fighters (needs the fleets of B2), the cut of the
   raids by own influence nearby (needs the influence of B5) and the change
   of standing with the patron; the window names the fighters needed and
