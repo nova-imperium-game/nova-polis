@@ -42,6 +42,7 @@ struct Study {
     askar_standing: i64,
     nekh_standing: i64,
     storm_fallen: u32,
+    nox_mood: i64,
 }
 
 fn study() -> Option<Study> {
@@ -161,6 +162,15 @@ pub fn study_houses(world: &mut World, settings: &Settings, player: PlayerId, pl
     );
 }
 
+/// Nox murmurs (study jsZ32): its mood lies below `houses.mood_loyal`, so it
+/// would follow Nekh-Amun, who claims it.
+fn murmur(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId) {
+    let (Some(data), Some(nox)) = (study(), world.universe.by_handle(player, "nox")) else {
+        return;
+    };
+    super::politics::tune(world, settings, moment, nox, data.nox_mood);
+}
+
 /// Seeds `scenario`.
 ///
 /// # Errors
@@ -189,6 +199,7 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
             "erbstreit" => {
                 furnish(world, player, &specs);
                 study_houses(world, settings, player, false);
+                murmur(world, settings, moment, player);
             }
             _ => furnish(world, player, &specs),
         }
@@ -218,6 +229,7 @@ mod tests {
     fn the_dispute_of_the_study_threatens() {
         let (mut world, settings) = realm();
         study_houses(&mut world, &settings, PlayerId(1), false);
+        murmur(&mut world, &settings, GameMs(0), PlayerId(1));
         let peril = danger(&world, &settings, GameMs(0), PlayerId(1));
         assert_eq!(peril.level, polis_core::houses::Alarm::Dispute, "{peril:?}");
         assert!(
@@ -225,6 +237,13 @@ mod tests {
                 .reasons
                 .iter()
                 .any(|reason| reason.contains("Nekh-Amun erhebt Anspruch auf Nox"))
+        );
+        let sides = polis_core::houses::sides(&world, &settings, GameMs(0), PlayerId(1));
+        assert!(
+            sides
+                .iter()
+                .any(|side| side.follows == Some(polis_core::houses::HouseId::Nekh)),
+            "Nox follows the claimant: {sides:?}"
         );
     }
 

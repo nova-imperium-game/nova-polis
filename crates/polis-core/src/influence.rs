@@ -694,6 +694,9 @@ pub fn apply(
         let (earlier, was_contested) = before
             .get(&system)
             .map_or((0, false), |seen| (seen.ours, seen.contested));
+        if current.contested && !was_contested {
+            contest(world, settings, moment, system);
+        }
         if earlier != current.ours || was_contested != current.contested {
             events.push(InfluenceEvent::Shifted {
                 player,
@@ -705,6 +708,29 @@ pub fn apply(
         }
     }
     Ok(events)
+}
+
+/// §83: a system that has become contested costs every owned world there
+/// mood ([`crate::politics::Cause::Contested`]).
+fn contest(world: &mut World, settings: &Settings, moment: GameMs, system: SystemRef) {
+    let weight = settings.value(Param::InfluenceContestedWeight, moment);
+    let owned: Vec<Place> = world
+        .universe
+        .planets
+        .iter()
+        .filter(|(place, planet)| place.system_ref() == system && planet.owner.is_some())
+        .map(|(place, _)| *place)
+        .collect();
+    for place in owned {
+        crate::politics::remember(
+            world,
+            settings,
+            place,
+            crate::politics::Cause::Contested,
+            -weight,
+            moment,
+        );
+    }
 }
 
 fn open_corridor(
@@ -1065,6 +1091,54 @@ mod tests {
         let toms = systems_of(&world, &settings, GameMs(0), PlayerId(2));
         assert!(toms.contains(&beyond) && !toms.contains(&system("1:39")), "{toms:?}");
         assert!(mine.contains(&theirs));
+    }
+
+    #[test]
+    fn a_system_that_becomes_contested_costs_its_worlds_mood() {
+        let (mut world, mut settings) = study();
+        for param in [Param::InfluenceLossStream, Param::InfluenceLossJump] {
+            settings.change(param, 18, GameMs(0), false).unwrap();
+        }
+        world
+            .apply(&settings, GameMs(0), &Command::Join { name: "Tom".to_owned() })
+            .unwrap();
+        rich(&mut world);
+        let theirs = home(&world, 2);
+        world.universe.knowledge.entry(PlayerId(1)).or_default().insert(theirs);
+        let capital = world.players[&PlayerId(2)].capital.unwrap();
+        let feeling = |world: &World| crate::politics::mood(world, &settings, GameMs(0), capital);
+        let before = feeling(&world);
+        let leas = world.players[&PlayerId(1)].capital.unwrap();
+        let elsewhere = crate::politics::mood(&world, &settings, GameMs(0), leas);
+        let open = InfluenceCommand::OpenCorridor {
+            player: PlayerId(1),
+            from: home(&world, 1),
+            until: theirs,
+        };
+        act(&mut world, &settings, &open).unwrap();
+        assert!(standing(&world, &settings, GameMs(0), PlayerId(1), theirs).contested);
+        let weight = settings.value(Param::InfluenceContestedWeight, GameMs(0));
+        assert_eq!(feeling(&world), before - weight, "contested once");
+        assert_eq!(
+            crate::politics::mood(&world, &settings, GameMs(0), leas),
+            elsewhere,
+            "a world in another system"
+        );
+        assert!(
+            world.politics.worlds.keys().all(|place| world
+                .universe
+                .planets
+                .get(place)
+                .is_some_and(|planet| planet.owner.is_some())),
+            "no memory for an unowned world"
+        );
+        world.influence.corridors.last_mut().unwrap().escorted = true;
+        let again = InfluenceCommand::Escort {
+            player: PlayerId(1),
+            corridor: world.influence.corridors.len() - 1,
+        };
+        let _ = act(&mut world, &settings, &again);
+        assert_eq!(feeling(&world), before - weight, "still contested: no second memory");
     }
 
     #[test]
