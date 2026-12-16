@@ -51,6 +51,7 @@ impl Strategy {
                 System::Pirates,
                 System::Missions,
                 System::Relations,
+                System::GroundWar,
                 System::Intel,
             ],
             Strategy::Diplomat => &[
@@ -78,6 +79,11 @@ impl Strategy {
         let systems = self.systems();
         let pick = usize::try_from(random.below(systems.len() as u64)).unwrap_or_default();
         let system = systems[pick];
+        if system == System::GroundWar
+            && let Some(order) = crate::ground::order(world, settings, moment, player, random)
+        {
+            return Command::Ground(order);
+        }
         if system == System::Research {
             return research(player, world, settings, moment);
         }
@@ -183,12 +189,18 @@ mod tests {
         let mut rng = Rng::new(3);
         let settings = Settings::defaults();
         let world = World::default();
+        let mut ground = 0;
         for strategy in Strategy::ALL {
             for _ in 0..20 {
                 let command = strategy.decide(&world, &settings, GameMs(0), PlayerId(1), &mut rng);
                 assert!(strategy.systems().contains(&command.system().unwrap()));
+                if let Command::Ground(_) = command {
+                    ground += 1;
+                    assert_eq!(*strategy, Strategy::Warlord);
+                }
             }
         }
+        assert!(ground > 0, "the warlord goes to war");
     }
 
     fn realm() -> (World, Settings) {

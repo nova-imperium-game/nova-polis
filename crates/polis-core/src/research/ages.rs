@@ -147,7 +147,7 @@ pub const STAGES: &[Stage] = &[
         name: "Der Sturm",
         new: "Die Macht von außen kommt. Die letzten Sterne erlöschen.",
         epoch: Era::LastStars,
-        reached: when(|_, _, _, _| false),
+        reached: when(|world, _, _, _| world.storm.is_some()),
     },
 ];
 

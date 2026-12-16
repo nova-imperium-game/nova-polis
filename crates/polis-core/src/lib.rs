@@ -10,6 +10,7 @@ pub mod clock;
 pub mod economy;
 pub mod fleets;
 pub mod gates;
+pub mod ground;
 pub mod guilds;
 pub mod houses;
 pub mod influence;

@@ -21,6 +21,7 @@ license: LicenseRef-UNLICENSED
 * [Scouting, espionage, star charts and traces](/features/intel.md) - probes, reports that age, Abwehr, star charts, the trace map
 * [Jump gates, Ordal and Richtquarz](/features/gates-ordal.md) - inner gates, bridges and exits, wear and upkeep, guilds of navigators, drift and conjunctions; Ordal with mining, unrest, uprising and the Richtquarz trade with the guild
 * [Universe and worlds](/features/universe-worlds.md) - galaxies, systems and worlds with owners, fog of the unknown; goods, store, facilities, workshops and energy per world; ticks in stretches
+* [Ground war](/features/ground-war.md) - troops from a construction kit, landing, field of hexes, turns, tactics, battle in rounds, the fortress that takes a world
 * [Politics](/features/politics.md) - mood of each world from base, seat of the ruler, fit of the form of rule and fading memories; laws, council, demands, uprisings and sectors
 * [Missions and guilds](/features/missions-guilds.md) - missions with steps, waits and a free safe choice, the inventory, guilds with doctrine, rules, fee, calls for help
 * [Research, Astronomie, the Dyson swarm and the stages](/features/research-astronomy.md) - the tree with goals, the levels of Astronomie and the fog, monuments, astrophages, stages, eras, star date, the next good step

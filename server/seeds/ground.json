@@ -1,0 +1,9 @@
+{
+    "_": "Test data of the ground war scenarios (server/src/game/seeds/ground.rs), not game numbers.",
+    "worlds": "mine-ausbauen",
+    "design": "Linieninfanterie",
+    "regiments": 6,
+    "target": "Eisenfall",
+    "attacker": "Tom",
+    "defended": "Kestrel"
+}

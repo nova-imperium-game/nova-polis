@@ -45,12 +45,51 @@ pub fn front(world: &World, settings: &Settings, moment: GameMs) -> Option<i64> 
     Some(start.saturating_sub(travelled))
 }
 
+/// The power appears beyond the border at `outside.onset_ms` of the round,
+/// once (§43). Called whenever time passes; a seeded storm stays.
+pub fn arrive(world: &mut World, settings: &Settings, until: GameMs) {
+    if world.storm.is_some() {
+        return;
+    }
+    let onset = GameMs(settings.value(Param::OutsideOnsetMs, until));
+    if onset <= until {
+        world.storm = Some(Storm {
+            appeared: onset,
+            fallen: 0,
+        });
+    }
+}
+
+/// The owned worlds the front has rolled over by `moment`: their system lies
+/// at the front or east of it.
+#[must_use]
+pub fn passed(world: &World, settings: &Settings, moment: GameMs) -> u32 {
+    let Some(east) = front(world, settings, moment) else {
+        return 0;
+    };
+    let count = world
+        .universe
+        .planets
+        .iter()
+        .filter(|(place, planet)| {
+            planet.owner.is_some()
+                && world
+                    .universe
+                    .systems
+                    .get(&place.system_ref())
+                    .is_some_and(|star| star.east >= east)
+        })
+        .count();
+    u32::try_from(count).unwrap_or(u32::MAX)
+}
+
 /// Its strength in % of a great realm: `outside.base_percent` and
-/// `outside.fallen_percent` for every world that fell.
+/// `outside.fallen_percent` for every world that fell: the seeded ones and
+/// every owned world the front has passed.
 #[must_use]
 pub fn strength(world: &World, settings: &Settings, moment: GameMs) -> Option<i64> {
     let storm = world.storm?;
-    let fallen = i64::from(storm.fallen);
+    let fallen = i64::from(storm.fallen.saturating_add(passed(world, settings, moment)));
     Some(
         settings
             .value(Param::OutsideBasePercent, moment)
@@ -174,5 +213,61 @@ mod tests {
         assert_eq!(mark.pos_y, i64::midpoint(north, south));
         assert_eq!(mark.radius, value(Param::OutsideRadius));
         assert_eq!(mark.name, "Die Macht von außen");
+    }
+
+    #[test]
+    fn it_appears_once_at_its_onset_in_a_real_round() {
+        let (mut world, settings) = joined();
+        let onset = settings.value(Param::OutsideOnsetMs, GameMs(0));
+        world.advance(&settings, GameMs(onset - 1));
+        assert_eq!(world.storm, None, "not yet");
+        let last = crate::research::ages::STAGES.len() - 1;
+        let stage = |world: &World| crate::research::ages::stage(world, PlayerId(1), &settings, GameMs(onset + 1));
+        assert!(stage(&world) < last, "the last stage waits for the storm");
+        world.advance(&settings, GameMs(onset + 1));
+        assert_eq!(
+            world.storm,
+            Some(Storm {
+                appeared: GameMs(onset),
+                fallen: 0
+            })
+        );
+        assert_eq!(crate::research::ages::STAGES[last].name, "Der Sturm");
+        assert_eq!(stage(&world), last, "the storm opens the last stage");
+        let seeded = Some(Storm {
+            appeared: GameMs(onset + 1),
+            fallen: 3,
+        });
+        world.storm = seeded;
+        arrive(&mut world, &settings, GameMs(onset + 2));
+        assert_eq!(world.storm, seeded, "a storm stays as it is");
+    }
+
+    #[test]
+    fn every_owned_world_the_front_passes_makes_it_stronger() {
+        let (mut world, settings) = joined();
+        let value = |param| settings.value(param, GameMs(0));
+        let (step, units) = (value(Param::OutsideStepMs), value(Param::OutsideStepUnits));
+        assert_eq!(passed(&world, &settings, GameMs(0)), 0, "no storm");
+        world.storm = Some(Storm {
+            appeared: GameMs(0),
+            fallen: 0,
+        });
+        assert_eq!(passed(&world, &settings, GameMs(0)), 0, "still beyond the border");
+        let home = world.players[&PlayerId(1)].capital.unwrap().system_ref();
+        let target = world.universe.systems[&home].east;
+        let start = border(&world).unwrap() + value(Param::OutsideDistance);
+        let over = GameMs((start - target) * step / units);
+        let owned = world.universe.worlds_of(PlayerId(1)).count();
+        assert!(passed(&world, &settings, over) >= u32::try_from(owned).unwrap());
+        assert!(owned > 0, "Lea owns her capital");
+        assert!(passed(&world, &settings, GameMs(over.0 - step)) < passed(&world, &settings, over));
+        assert_eq!(
+            strength(&world, &settings, over),
+            Some(
+                value(Param::OutsideBasePercent)
+                    + i64::from(passed(&world, &settings, over)) * value(Param::OutsideFallenPercent)
+            )
+        );
     }
 }
