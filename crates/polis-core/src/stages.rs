@@ -205,7 +205,16 @@ mod tests {
             sigil: "EIS".to_owned(),
             doctrine: Doctrine::Schwurbund,
         };
+        // founding needs Kommunikation 3; the guild alone is what the tests want
+        learn(world, player, Tech::Communication3);
         world.apply(settings, START, &Command::Guild(found)).unwrap();
+        world
+            .research
+            .realms
+            .entry(player)
+            .or_default()
+            .done
+            .remove(&Tech::Communication3);
         assert!(crate::guilds::guild_of(world, player).is_some());
     }
 
