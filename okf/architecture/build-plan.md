@@ -37,7 +37,7 @@ side; phase C sets the balance with the KPIs of the simulation.
 | C | Balance | KPIs systems-built, no-runaway, catch-up, uprisings, no-dead-strategy | B |
 
 * Each system keeps its rules in its own module of `polis-core`, its
-  numbers in its own section of `params.toml`, its seeds, windows and
+  numbers in its own file of `params/`, its seeds, windows and
   notices in its own files, which the registers of the shell find by a
   scan of their folders (#173). Each adds its bots to `polis-sim`.
 * The schieber scenarios (schieber-*, tagesbeginn-handy) turn green with
