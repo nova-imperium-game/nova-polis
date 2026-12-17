@@ -1,0 +1,10 @@
+# The ledger of facts (okf/features/v3-systemic-interplay.md, sections 1-3). All [V].
+
+[ledger.facts_per_subject]
+label = "Fakten je Reich im Gedächtnis; darüber fallen die schwächsten und ältesten"
+system = "ledger"
+unit = "count"
+min = 1
+max = 100000
+default = 200
+live = true

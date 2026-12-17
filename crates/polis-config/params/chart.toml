@@ -1,0 +1,35 @@
+# How the map draws the universe (okf/architecture/map.md). Lengths are
+# map units, the units of universe.* .
+
+[chart.star_radius]
+label = "Halbmesser eines Sterns (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 1
+max = 1000000
+default = 12
+live = true
+[chart.planet_radius]
+label = "Halbmesser einer Welt (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 1
+max = 1000000
+default = 4
+live = true
+[chart.orbit_first]
+label = "Bahn der innersten Welt (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 1
+max = 10000000
+default = 24
+live = true
+[chart.orbit_step]
+label = "Abstand der Bahnen (Karteneinheiten)"
+system = "chart"
+unit = "units"
+min = 1
+max = 10000000
+default = 8
+live = true

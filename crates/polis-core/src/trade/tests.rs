@@ -13,6 +13,7 @@ use crate::world::{Command, EventKind, Player};
 mod loops;
 mod money;
 mod raid;
+mod raid_range;
 mod zusammenspiel;
 
 pub(super) const HOUR: i64 = 3_600_000;

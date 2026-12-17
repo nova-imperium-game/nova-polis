@@ -1,0 +1,8 @@
+[fog.start_radius]
+label = "Sicht eines neuen Reiches um seine Heimat (Karteneinheiten)"
+system = "fog"
+unit = "map"
+min = 0
+max = 1000000
+default = 1300
+live = true

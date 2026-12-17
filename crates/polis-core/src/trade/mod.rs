@@ -72,6 +72,10 @@ pub struct Trade {
     /// the nest it protects); else `trade.regard_start`.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub regard: BTreeMap<PlayerId, BTreeMap<PlayerId, i64>>,
+    /// Until when a fleet that raided a nest is tired (by fleet number); a
+    /// fleet is rested again at that moment.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub tired: BTreeMap<u32, GameMs>,
     /// The last number given to a route, flight, offer or area.
     #[serde(default)]
     pub last_id: u32,

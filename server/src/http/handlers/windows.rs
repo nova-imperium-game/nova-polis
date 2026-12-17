@@ -48,7 +48,7 @@ async fn seated(auth: &Auth<User>) -> laravel::Result<(User, Round, PlayerId)> {
     let (Some(round), Some(seat)) = (user.round_id, user.seat.and_then(|seat| u32::try_from(seat).ok())) else {
         return Err(laravel::abort(StatusCode::FORBIDDEN));
     };
-    let round = game::load(round).await?;
+    let round = Box::pin(game::load(round)).await?;
     Ok((user, round, PlayerId(seat)))
 }
 

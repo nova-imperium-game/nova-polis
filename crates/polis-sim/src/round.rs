@@ -181,8 +181,8 @@ pub fn quartz_shares(world: &World) -> BTreeMap<String, i64> {
         .collect()
 }
 
-/// The length of a game day.
-pub const DAY_MS: i64 = 86_400_000;
+/// A game day in ms of game time.
+pub(crate) const DAY_MS: i64 = 86_400_000;
 
 /// Plays one round with `spec.players` bots and the seed `seed`; the seats
 /// take the strategies in turn.
