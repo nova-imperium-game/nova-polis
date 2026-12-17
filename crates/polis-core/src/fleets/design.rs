@@ -39,6 +39,9 @@ pub enum Hull {
     Cathedral,
     /// Mutterschiff: slow, carries fleets (section 8).
     Mothership,
+    /// Bergungsschiff: unarmed, mines an asteroid belt for its realm
+    /// (sections 8 and 12, E/v3-politics/6).
+    Salvage,
 }
 
 /// The params of one hull.
@@ -59,6 +62,7 @@ impl Hull {
         Hull::Hunter,
         Hull::Cathedral,
         Hull::Mothership,
+        Hull::Salvage,
     ];
 
     /// The German name.
@@ -70,6 +74,7 @@ impl Hull {
             Hull::Hunter => "Jagdkreuzer",
             Hull::Cathedral => "Kathedralschiff",
             Hull::Mothership => "Mutterschiff",
+            Hull::Salvage => "Bergungsschiff",
         }
     }
 
@@ -82,6 +87,7 @@ impl Hull {
             Hull::Hunter => "jk",
             Hull::Cathedral => "ks",
             Hull::Mothership => "ms",
+            Hull::Salvage => "bs",
         }
     }
 
@@ -139,6 +145,14 @@ impl Hull {
                 slots: Param::FleetsMothershipSlots,
                 speed: Param::FleetsMothershipSpeed,
                 build_ms: Param::FleetsMothershipBuildMs,
+            },
+            Hull::Salvage => HullParams {
+                size: Param::FleetsSalvageSize,
+                structure: Param::FleetsSalvageStructure,
+                cost: Param::FleetsSalvageCost,
+                slots: Param::FleetsSalvageSlots,
+                speed: Param::FleetsSalvageSpeed,
+                build_ms: Param::FleetsSalvageBuildMs,
             },
         }
     }
@@ -213,6 +227,7 @@ impl Hull {
                 (Part::Shield, Param::FleetsStandardMothershipShield),
                 (Part::Flak, Param::FleetsStandardMothershipFlak),
             ],
+            Hull::Salvage => &[(Part::Drive, Param::FleetsStandardSalvageDrive)],
         };
         pairs
             .iter()
@@ -584,6 +599,22 @@ mod tests {
         design.ready = Some(GameMs(10));
         assert!(!design.buildable(GameMs(9)));
         assert!(design.buildable(GameMs(10)));
+    }
+
+    /// Red (belts part 2): the Bergungsschiff is a hull every yard builds,
+    /// with code `bs`, unarmed, not a capital ship.
+    #[test]
+    fn the_salvage_ship_is_a_hull_of_the_yards() {
+        let settings = Settings::defaults();
+        assert_eq!(Hull::Salvage.label(), "Bergungsschiff");
+        assert_eq!(Hull::Salvage.code(), "bs");
+        assert!(Hull::ALL.contains(&Hull::Salvage), "every yard offers it");
+        assert_eq!(Hull::from_code("bs"), Some(Hull::Salvage));
+        assert!(!Hull::Salvage.is_capital());
+        let parts = Hull::Salvage.standard(rules(&settings));
+        let stats = stats(Hull::Salvage, &parts, rules(&settings));
+        assert_eq!(stats.attack, 0, "a salvage ship carries no weapon");
+        assert!(stats.speed > 0 && stats.structure > 0 && stats.price.adamant > 0);
     }
 
     #[test]

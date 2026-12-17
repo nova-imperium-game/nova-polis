@@ -20,6 +20,10 @@ use crate::game::notices::{largest_unit, left_label};
 /// Buy a share of the swarm (`data-a` = its system `g:s`).
 pub const BUY: &str = "anteil";
 
+/// Claim the asteroid belt of a system (`data-a` = the system `g:s`; belts
+/// part 2, §12, E/v3-politics/6).
+pub const CLAIM: &str = "guertel";
+
 /// The actions of monuments in the window `auswahl`; the map draws it.
 pub const WINDOWS: WindowSystem = WindowSystem {
     keys: &[SELECTION],
@@ -34,21 +38,58 @@ fn no_view(_viewer: Viewer<'_>, _window: &str, _argument: Option<&str>) -> Optio
 /// The command of buying a share.
 #[must_use]
 pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, String>> {
-    if action.name != BUY {
+    if action.name != BUY && action.name != CLAIM {
         return None;
     }
+    let seat = viewer.seat;
+    let claiming = action.name == CLAIM;
     Some(
         action
             .argument
             .parse::<SystemRef>()
             .map(|system| {
-                Command::Research(Order::Buy {
-                    player: viewer.seat,
-                    system,
-                })
+                if claiming {
+                    Command::ClaimBelt { player: seat, system }
+                } else {
+                    Command::Research(Order::Buy { player: seat, system })
+                }
             })
             .map_err(|_| format!("Unbekanntes System: {}", action.argument)),
     )
+}
+
+/// What the window `auswahl` says about an asteroid belt (mark
+/// `polis_core::monuments::BELT_ART`): „Asteroidengürtel“, „Frei“ or
+/// „Vergeben an <Reich>“, and the button „Gürtel beanspruchen“ (`guertel`),
+/// enabled only for a realm with a world and a Bergungsschiff in the system
+/// while the belt is free.
+#[must_use]
+pub fn belt_selection(viewer: Viewer<'_>, object: &ChartObject) -> Option<Value> {
+    if object.kind != Kind::Mark(monuments::BELT_ART.to_owned()) {
+        return None;
+    }
+    let round = viewer.round;
+    let world = round.world_now();
+    let system: SystemRef = object.path.parse().ok()?;
+    let holder = world.universe.belt_claims.get(&system).copied();
+    let status = holder.map_or_else(
+        || "Frei".to_owned(),
+        |player| format!("Vergeben an {}", round.name_of(player)),
+    );
+    let settled = world
+        .universe
+        .worlds_of(viewer.seat)
+        .any(|(place, _)| place.system_ref() == system && !world.houses.is_lost(Some(viewer.seat), *place));
+    let ready = holder.is_none() && settled && world.navy.salvage_in(viewer.seat, system);
+    let lines = vec![
+        status,
+        "Ein Bergungsschiff holt hier Adamant; ein Gürtel gehört nur einem Reich.".to_owned(),
+    ];
+    Some(json!({
+        "title": "Asteroidengürtel",
+        "lines": lines,
+        "actions": [{ "n": CLAIM, "a": system.to_string(), "label": "Gürtel beanspruchen", "enabled": ready }],
+    }))
 }
 
 /// What a realm with a world in the system reads about buying a share,
@@ -372,5 +413,171 @@ mod tests {
             permille: 0,
         };
         assert!(yield_line(&round, &given).ends_with("(Lea): +0 % Energie"));
+    }
+
+    // Belts part 2 (red until built): the belt in the window `auswahl`.
+
+    use polis_core::fleets::battle::Focus;
+    use polis_core::fleets::design::Hull;
+    use polis_core::fleets::{Fleet, Model, Stance, Task};
+    use polis_core::universe::{StarKind, SystemSky};
+
+    /// Lea and Mira; an open asteroid belt at Lea's capital, a Bergungsschiff
+    /// of Lea there, Mira knows the system but holds no world in it.
+    fn round_with_belt() -> (Round, Place) {
+        let mut round = Round::for_tests();
+        round.clock.frozen = Some(GameMs(0));
+        round
+            .settings
+            .change(Param::SkyBeltOpenMs, 0, GameMs(0), false)
+            .unwrap();
+        for name in ["Lea", "Mira"] {
+            round
+                .world
+                .apply(&round.settings, GameMs(0), &Command::Join { name: name.to_owned() })
+                .unwrap();
+        }
+        let capital = round.world.players[&PlayerId(1)].capital.unwrap();
+        let system = capital.system_ref();
+        for entry in round.world.universe.sky.values_mut() {
+            entry.belt = false;
+        }
+        round.world.universe.sky.insert(
+            system,
+            SystemSky {
+                kind: StarKind::YellowDwarf,
+                belt: true,
+            },
+        );
+        round.world.universe.reveal(PlayerId(2), system);
+        round.world.navy.add_fleet(Fleet {
+            owner: PlayerId(1),
+            name: "Bergung".to_owned(),
+            home: capital,
+            place: capital,
+            ships: std::collections::BTreeMap::from([(Model::Standard(Hull::Salvage), 1)]),
+            stance: Stance::Hold,
+            focus: Focus::Small,
+            commander: None,
+            task: Task::Idle,
+        });
+        (round, capital)
+    }
+
+    fn belt_part(round: &Round, seat: u32) -> Option<Value> {
+        let chart = crate::game::map::chart_of(round, Some(PlayerId(seat)));
+        let mark = chart
+            .objects
+            .iter()
+            .find(|object| object.kind == Kind::Mark(monuments::BELT_ART.to_owned()))?;
+        belt_selection(
+            Viewer {
+                round,
+                seat: PlayerId(seat),
+            },
+            mark,
+        )
+    }
+
+    /// The button „Gürtel beanspruchen“: its argument and whether it is on.
+    fn claim_button(part: &Value) -> Option<(String, bool)> {
+        part["actions"].as_array()?.iter().find_map(|action| {
+            (action["n"] == CLAIM && action["label"] == "Gürtel beanspruchen").then(|| {
+                (
+                    action["a"].as_str().unwrap_or_default().to_owned(),
+                    action["enabled"].as_bool().unwrap_or(false),
+                )
+            })
+        })
+    }
+
+    #[test]
+    fn a_free_belt_offers_the_claim_to_a_realm_with_a_salvage_ship_there() {
+        let (round, capital) = round_with_belt();
+        let part = belt_part(&round, 1).expect("Lea sees the belt of her system");
+        let text = part.to_string();
+        assert!(text.contains("Asteroidengürtel"), "{text}");
+        assert!(text.contains("Frei"), "{text}");
+        assert!(!text.contains("Vergeben an"), "{text}");
+        assert_eq!(claim_button(&part), Some((capital.system_ref().to_string(), true)));
+    }
+
+    #[test]
+    fn without_a_salvage_ship_or_an_own_world_the_button_is_off() {
+        let (mut round, capital) = round_with_belt();
+        let mira = belt_part(&round, 2).expect("Mira knows the system");
+        assert!(mira.to_string().contains("Frei"), "{mira}");
+        assert_eq!(
+            claim_button(&mira),
+            Some((capital.system_ref().to_string(), false)),
+            "no world of Mira there"
+        );
+        round.world.navy.fleets.clear();
+        let lea = belt_part(&round, 1).unwrap();
+        assert_eq!(
+            claim_button(&lea),
+            Some((capital.system_ref().to_string(), false)),
+            "no Bergungsschiff of Lea there"
+        );
+    }
+
+    #[test]
+    fn a_claimed_belt_names_its_holder_and_offers_nothing() {
+        let (mut round, capital) = round_with_belt();
+        let system = capital.system_ref();
+        let command = action(
+            Viewer {
+                round: &round,
+                seat: PlayerId(1),
+            },
+            Action {
+                window: SELECTION,
+                name: CLAIM,
+                argument: &system.to_string(),
+            },
+        )
+        .expect("the belt answers its button")
+        .unwrap();
+        let settings = round.settings.clone();
+        round.world.apply(&settings, GameMs(0), &command).unwrap();
+        for seat in [1, 2] {
+            let part = belt_part(&round, seat).unwrap();
+            let text = part.to_string();
+            assert!(text.contains("Asteroidengürtel"), "{text}");
+            assert!(text.contains("Vergeben an Lea"), "{text}");
+            assert!(!text.contains("Frei"), "{text}");
+            assert_eq!(claim_button(&part), Some((system.to_string(), false)), "seat {seat}");
+        }
+    }
+
+    #[test]
+    fn the_button_is_the_command_to_claim() {
+        let (round, capital) = round_with_belt();
+        let system = capital.system_ref();
+        let viewer = Viewer {
+            round: &round,
+            seat: PlayerId(1),
+        };
+        let pressed = Action {
+            window: SELECTION,
+            name: CLAIM,
+            argument: &system.to_string(),
+        };
+        assert_eq!(
+            crate::game::windows::perform(viewer, pressed),
+            Some(Ok(Command::ClaimBelt {
+                player: PlayerId(1),
+                system
+            })),
+            "through the register of the windows"
+        );
+        let wrong = Action {
+            argument: "x",
+            ..pressed
+        };
+        assert!(action(viewer, wrong).unwrap().is_err());
+        let shown = crate::game::windows::view(viewer, SELECTION, Some(&format!("{}:{system}", monuments::BELT_ART)))
+            .expect("the map knows the target");
+        assert!(shown.to_string().contains("Gürtel beanspruchen"), "{shown}");
     }
 }
