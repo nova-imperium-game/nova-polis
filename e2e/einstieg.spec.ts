@@ -74,8 +74,13 @@ async function showAll(page: Page, on: boolean): Promise<void> {
   const option = page
     .locator('[data-window="konto"]')
     .getByLabel('Alles zeigen');
+  const stored = page.waitForResponse(
+    (response) =>
+      response.url().includes('/konto/alles-zeigen') &&
+      response.request().method() === 'POST',
+  );
   await option.setChecked(on);
-  await expect(option).toBeChecked({ checked: on });
+  await stored;
   await page.reload();
 }
 
