@@ -8,7 +8,7 @@
     },
     "§2": {
       "luecken": [
-        "Sterntypen mit Plus/Minus gebaut, aber per Admin-Schalter sky.stars_effect aus (sie kippten das Richtquarz-KPI, eigener PR sucht die Ursache); Galaxientypen, Schlund, Dunkle Materie, Aschenkrone, Routen und Anzeige fehlen"
+        "Sterntypen mit Plus/Minus gebaut, aber per Admin-Schalter sky.stars_effect aus (mit Sternen kippt die 5-Lauf-Kennzahl der Queue auf Median 4; die 31-Lauf-Messung im Volllauf zeigt keine Konzentration: Median 3 an wie aus); Galaxientypen (3), Kern-Schwarze-Löcher, Schlund und Aschenkrone sind Daten und Kartenmarken je nach Astronomie, der Dunkle-Materie-Strom steht bei den Toren; Routen (Kernpassage, Schlundpassage, Stromroute), Pulsarwind und Nebel-Flugzeit, Expeditionen und Dunkle Materie als Gut fehlen"
       ]
     },
     "§3": {
@@ -1521,7 +1521,7 @@
     "E/v3-first-hours/9": {
       "text": "Some star systems have asteroid belts that can be mined late",
       "luecken": [
-        "Bergungsschiff, Befehl, Kartenziel und Fenster gebaut; Bots beanspruchen noch keine Gürtel (sim:belt-claims rot, Rundenlänge = Öffnungszeit); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
+        "Bergungsschiff, Befehl, Kartenziel, Fenster und Bots gebaut (sim:belt-claims grün); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
       ],
       "tests": [
         "e2e:guertel.spec.ts: Lea nimmt mit dem Bergungsschiff einen Asteroidengürtel und bekommt Adamant",
@@ -1599,7 +1599,7 @@
     "E/v3-politics/6": {
       "text": "Asteroid belts in some systems, mined by salvage ship or liv",
       "luecken": [
-        "Bergungsschiff, Befehl, Kartenziel und Fenster gebaut; Bots beanspruchen noch keine Gürtel (sim:belt-claims rot, Rundenlänge = Öffnungszeit); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
+        "Bergungsschiff, Befehl, Kartenziel, Fenster und Bots gebaut (sim:belt-claims grün); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
       ],
       "tests": [
         "e2e:guertel.spec.ts: Lea nimmt mit dem Bergungsschiff einen Asteroidengürtel und bekommt Adamant",
