@@ -2,7 +2,9 @@
 
 use laravel::prelude::*;
 
-use crate::http::handlers::admin::{accounts, clock, invitations, log, numbers, overview, players, rounds, stages};
+use crate::http::handlers::admin::{
+    accounts, clock, invitations, log, mehrfachkonten, numbers, overview, players, rounds, stages,
+};
 use crate::http::handlers::{archive, buildings, factor, game, konto, login, logins, password, seats, signup, windows};
 
 /// Registers the web routes.
@@ -38,6 +40,9 @@ pub fn routes(route: &mut Router) {
 
     route.get("/admin", overview::show);
     route.get("/admin/konten", accounts::index);
+    route.get("/admin/mehrfachkonten", mehrfachkonten::index);
+    route.put("/admin/mehrfachkonten/erkennung", mehrfachkonten::switch);
+    route.post("/admin/mehrfachkonten/{id}/erledigt", mehrfachkonten::done);
     route.get("/admin/zahlen", numbers::index);
     route.put("/admin/zahlen/{code}", numbers::update);
     route.get("/admin/protokoll", log::index);
@@ -51,12 +56,12 @@ pub fn routes(route: &mut Router) {
         "/admin/einladungen/{id}/zweiter-faktor-zuruecksetzen",
         invitations::reset_factor,
     );
+    route.get("/admin/stufen", stages::show);
+    route.post("/admin/stufen", stages::jump);
     route.get("/admin/uhr", clock::show);
     route.post("/admin/uhr/anhalten", clock::pause);
     route.post("/admin/uhr/fortsetzen", clock::resume);
     route.post("/admin/uhr/vorspulen", clock::advance);
-    route.get("/admin/stufen", stages::show);
-    route.post("/admin/stufen", stages::jump);
     route.get("/admin/runden", rounds::index);
     route.post("/admin/runden/abschliessen", rounds::close);
     route.post("/admin/runden/neu", rounds::next);
