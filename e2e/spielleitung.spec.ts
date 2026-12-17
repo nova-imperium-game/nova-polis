@@ -131,7 +131,7 @@ test('Der GM schreibt mit Grund gut, der Spieler sieht den Hinweis', async ({
   await expect(page.getByText('Verlust durch Fehler im Handel')).toBeVisible();
   await expect(page.getByText('Mara')).toHaveCount(0);
   await enter(page, seeded, 'admin');
-  await page.goto('/admin/protokoll');
+  await page.goto('/admin/protokoll?rolle=gm&aktion=gm.adjust');
   const entry = page.getByRole('row', { name: /gm\.adjust/ });
   await expect(entry).toContainText('Verlust durch Fehler im Handel');
   await expect(entry).toContainText('mit Hinweis');
@@ -162,7 +162,7 @@ test('Ein stiller Abzug zeigt dem Spieler nichts, steht aber im Protokoll', asyn
   await expect(page.getByText('Ausgenutzter Fehler am Tor')).toHaveCount(0);
   await expect(page.getByText('Spielleitung')).toHaveCount(0);
   await enter(page, seeded, 'admin');
-  await page.goto('/admin/protokoll');
+  await page.goto('/admin/protokoll?rolle=gm&aktion=gm.adjust');
   const entry = page.getByRole('row', { name: /gm\.adjust/ });
   await expect(entry).toContainText('still');
 });
