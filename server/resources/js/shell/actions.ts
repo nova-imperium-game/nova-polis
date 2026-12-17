@@ -12,6 +12,8 @@ type Handler = (argument: string, shell: Shell) => void;
 export const HANDLERS: Record<string, Handler> = {
     // A window by key (the study's `open`).
     open: (argument, shell) => shell.open(argument),
+    // The next good step of the Kommando or of the strip: its window.
+    nextstep: (argument, shell) => shell.open(argument),
     // A world from the list of worlds: `<world>:<tab>` (the study's `p6wgo`).
     p6wgo: (argument, shell) => shell.open(`world:${argument}`),
     // The window of a notice in the band (the study's `lgo`).

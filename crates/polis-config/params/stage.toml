@@ -6,3 +6,27 @@ min = 1
 max = 10000
 default = 8
 live = true
+[stage.coordinates_astronomy]
+label = "Stadium „Koordinaten“ ab diesem Astronomie-Stand"
+system = "stage"
+unit = "count"
+min = 1
+max = 10
+default = 1
+live = true
+[stage.colonies_worlds]
+label = "Stadium „Kolonien“ ab so vielen eigenen Welten"
+system = "stage"
+unit = "count"
+min = 2
+max = 10000
+default = 2
+live = true
+[stage.floor]
+label = "Stufen-Boden der Runde: kein Spieler steht unter diesem Stadium (0 bis 11)"
+system = "stage"
+unit = "count"
+min = 0
+max = 11
+default = 0
+live = true
