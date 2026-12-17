@@ -17,7 +17,7 @@ use crate::rng::Rng;
 use crate::world::PlayerId;
 pub use goods::{Estate, Good, PlanetKind};
 pub use planet::{Energy, Facility, Planet, Price, Rates, Tick};
-pub use sky::{BeltError, StarKind, SystemSky};
+pub use sky::{BeltError, GalaxyKind, StarKind, SystemSky};
 
 /// One thousand: the unit of shares in ‰.
 pub const PER_MILLE: i64 = 1000;
@@ -148,6 +148,9 @@ pub struct Galaxy {
     pub width: i64,
     /// The height.
     pub height: i64,
+    /// The kind of the galaxy.
+    #[serde(default)]
+    pub kind: GalaxyKind,
 }
 
 /// A star system and where it lies, in map units.
@@ -220,6 +223,7 @@ impl Universe {
                     south: 0,
                     width: columns * spacing,
                     height: rows * spacing,
+                    kind: GalaxyKind::of_galaxy(galaxy),
                 },
             );
             for system in 1..=count(systems) {
@@ -431,7 +435,8 @@ mod tests {
                 east: 20_000,
                 south: 0,
                 width: 2400,
-                height: 1800
+                height: 1800,
+                kind: GalaxyKind::IrregularDwarf
             }
         );
         for (here, star) in &universe.systems {

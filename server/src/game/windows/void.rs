@@ -1,0 +1,76 @@
+//! The detail window `auswahl` for the places in the void: the black holes
+//! and the Aschenkrone (okf/features/v3-study-ideas.md §2). They only tell
+//! what they are; routes and expeditions come with later parts.
+
+use polis_core::chart::{ChartObject, Kind};
+use polis_core::void::{ASH_ART, CORE_ART, GULF_ART};
+use serde_json::{Value, json};
+
+use crate::game::windows::Viewer;
+
+/// The window part of a mark `kern`, `schlund` or `aschenkrone`: its name and
+/// one line of what it is.
+#[must_use]
+pub fn selection(_viewer: Viewer<'_>, object: &ChartObject) -> Option<Value> {
+    let Kind::Mark(art) = &object.kind else {
+        return None;
+    };
+    let line = match art.as_str() {
+        CORE_ART => "Ein Schwarzes Loch im Kern der Galaxie, um das ihre Sterne kreisen.",
+        GULF_ART => "Ein Schwarzes Loch zwischen den Galaxien. Wer hineinschaut, sieht nichts zurückkommen.",
+        ASH_ART => "Der Rest einer Supernova am Rand der bekannten Welt. Hier hört man Stimmen.",
+        _ => return None,
+    };
+    Some(json!({
+        "title": object.name,
+        "lines": [line],
+        "actions": [],
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::game::Round;
+    use polis_core::PlayerId;
+
+    fn mark(art: &str) -> ChartObject {
+        ChartObject {
+            kind: Kind::Mark(art.to_owned()),
+            path: art.to_owned(),
+            parent: None,
+            pos_x: 0,
+            pos_y: 0,
+            radius: 1,
+            extent: 1,
+            orbit: 0,
+            angle_step: 0,
+            name: "Der Schlund".to_owned(),
+            owned: false,
+            known: true,
+        }
+    }
+
+    #[test]
+    fn the_places_in_the_void_tell_what_they_are() {
+        let round = Round::for_tests();
+        let viewer = Viewer {
+            round: &round,
+            seat: PlayerId(1),
+        };
+        for (art, word) in [
+            (CORE_ART, "Kern"),
+            (GULF_ART, "zwischen den Galaxien"),
+            (ASH_ART, "Supernova"),
+        ] {
+            let part = selection(viewer, &mark(art)).unwrap();
+            assert_eq!(part["title"], "Der Schlund");
+            assert!(part["lines"][0].as_str().unwrap().contains(word), "{art}");
+            assert_eq!(part["actions"], json!([]));
+        }
+        assert_eq!(selection(viewer, &mark("gurtel")), None);
+        let mut system = mark(CORE_ART);
+        system.kind = Kind::System;
+        assert_eq!(selection(viewer, &system), None);
+    }
+}
