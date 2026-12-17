@@ -242,7 +242,8 @@ impl Universe {
         let chance = value(Param::SkyBeltChance);
         let systems: Vec<SystemRef> = self.systems.keys().copied().collect();
         for system in systems {
-            let mut pick = if total > 0 { draw(&mut random, total) } else { 0 };
+            // A total of zero draws nothing (`Rng::below(0)` is 0): every star is yellow.
+            let mut pick = draw(&mut random, total);
             let kind = StarKind::ALL
                 .iter()
                 .copied()
