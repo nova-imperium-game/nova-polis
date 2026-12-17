@@ -1312,7 +1312,12 @@
     "E/v3-first-hours/9": {
       "text": "Some star systems have asteroid belts that can be mined late",
       "luecken": [
-        "Kern in polis-core gebaut (Universe::claim_belt, Gürtelertrag, nur Unit-Tests); Fenster, Kartenziel, Bergungsschiff/Lebendschiff und e2e fehlen"
+        "Bergungsschiff, Befehl, Kartenziel und Fenster gebaut; Bots beanspruchen noch keine Gürtel (sim:belt-claims rot, Rundenlänge = Öffnungszeit); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
+      ],
+      "tests": [
+        "e2e:guertel.spec.ts: Lea nimmt mit dem Bergungsschiff einen Asteroidengürtel und bekommt Adamant",
+        "e2e:guertel.spec.ts: Ein zweites Reich sieht den vergebenen Gürtel und kann ihn nicht nehmen",
+        "sim:belt-claims"
       ]
     },
     "E/v3-first-hours/10": {
@@ -1382,7 +1387,12 @@
     "E/v3-politics/6": {
       "text": "Asteroid belts in some systems, mined by salvage ship or liv",
       "luecken": [
-        "Kern in polis-core gebaut (Universe::claim_belt, Gürtelertrag, nur Unit-Tests); Fenster, Kartenziel, Bergungsschiff/Lebendschiff und e2e fehlen"
+        "Bergungsschiff, Befehl, Kartenziel und Fenster gebaut; Bots beanspruchen noch keine Gürtel (sim:belt-claims rot, Rundenlänge = Öffnungszeit); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
+      ],
+      "tests": [
+        "e2e:guertel.spec.ts: Lea nimmt mit dem Bergungsschiff einen Asteroidengürtel und bekommt Adamant",
+        "e2e:guertel.spec.ts: Ein zweites Reich sieht den vergebenen Gürtel und kann ihn nicht nehmen",
+        "sim:belt-claims"
       ]
     },
     "E/v3-politics/7": {

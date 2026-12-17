@@ -8,6 +8,7 @@ use polis_core::{Command, Event, PlayerId, Refusal, World};
 
 use crate::game;
 
+pub mod belts;
 pub mod fleets;
 pub mod gates;
 pub mod ground;
@@ -101,6 +102,7 @@ pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
         id if gates::SCENARIOS.contains(&id) => Some(Box::pin(gates::seed(id, seed)).await),
         id if houses::SCENARIOS.contains(&id) => Some(Box::pin(houses::seed(id, seed)).await),
         id if fleets::SCENARIOS.contains(&id) => Some(Box::pin(fleets::seed(id, seed)).await),
+        id if belts::SCENARIOS.contains(&id) => Some(Box::pin(belts::seed(id, seed)).await),
         _ => None,
     }
 }

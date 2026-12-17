@@ -1773,6 +1773,60 @@ max = 2592000000
 default = 14400000
 live = true
 
+[fleets.salvage_size]
+label = "Bergungsschiff: Größe (Faktor der Teile)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 2
+live = true
+
+[fleets.salvage_structure]
+label = "Bergungsschiff: Rumpf (Treffer bis zur Zerstörung)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 10000000
+default = 1200
+live = true
+
+[fleets.salvage_cost]
+label = "Bergungsschiff: Preis des Rumpfs (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 6000
+live = true
+
+[fleets.salvage_slots]
+label = "Bergungsschiff: Aufnahmen für Teile"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 2
+live = true
+
+[fleets.salvage_speed]
+label = "Bergungsschiff: Tempo des Rumpfs (Karteneinheiten je Stunde)"
+system = "fleets"
+unit = "map"
+min = 1
+max = 1000000
+default = 700
+live = true
+
+[fleets.salvage_build_ms]
+label = "Bergungsschiff: Bauzeit je Schiff (ms)"
+system = "fleets"
+unit = "ms"
+min = 1000
+max = 2592000000
+default = 600000
+live = true
+
 [fleets.standard_interceptor_blaster]
 label = "Standardentwurf Abfangjäger: Blaster"
 system = "fleets"
@@ -1946,6 +2000,15 @@ live = true
 
 [fleets.standard_mothership_flak]
 label = "Standardentwurf Mutterschiff: Flak"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[fleets.standard_salvage_drive]
+label = "Standardentwurf Bergungsschiff: Triebwerke"
 system = "fleets"
 unit = "count"
 min = 0
@@ -7245,4 +7308,22 @@ unit = "count"
 min = 0
 max = 100000
 default = 40
+live = false
+
+[sky.belt_mark_offset]
+label = "Karte: Asteroidengürtel südlich neben seinem Stern, Abstand (Karteneinheiten)"
+system = "sky"
+unit = "units"
+min = 0
+max = 1000000
+default = 24
+live = false
+
+[sky.belt_map_radius]
+label = "Halbmesser des Asteroidengürtels auf der Karte (Karteneinheiten)"
+system = "sky"
+unit = "units"
+min = 1
+max = 1000000
+default = 14
 live = false

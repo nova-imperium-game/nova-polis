@@ -17,6 +17,8 @@ e2e:gates.spec.ts: Ein Preis über dem gerechten bringt ein Gegenangebot, das si
 e2e:gates.spec.ts: Hilfe bei der Wartung bringt eine Seite der Brücke um 10 zurück
 e2e:gates.spec.ts: Ordal besetzen macht Lea zum Herrn der Welt und die Schürfer unruhiger
 e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer
+e2e:guertel.spec.ts: Ein zweites Reich sieht den vergebenen Gürtel und kann ihn nicht nehmen
+e2e:guertel.spec.ts: Lea nimmt mit dem Bergungsschiff einen Asteroidengürtel und bekommt Adamant
 e2e:hanse.spec.ts: Die Versorgung eigener Welten geht vor Gewinnrouten
 e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware
 e2e:hanse.spec.ts: Ein Fest hebt die Stimmung einer Welt, in einer Republik mehr
@@ -425,6 +427,7 @@ e2e:ux-ueberblick.spec.ts: Überblick wirtschaft: Wie steht meine Wirtschaft?
 load:actions
 load:failover
 load:tick
+sim:belt-claims
 sim:catch-up
 sim:determinism
 sim:ground-conquests

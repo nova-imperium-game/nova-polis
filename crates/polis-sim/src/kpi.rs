@@ -108,6 +108,7 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "ground-tactics" => ground_tactics(spec, logs),
         "uprisings" => uprisings(spec, logs),
         "intel-intercepts" => intel_intercepts(spec, logs),
+        "belt-claims" => belt_claims(spec, logs),
         "richtquarz-concentration" => richtquarz_concentration(spec, &runs_of(spec, plan, logs)?),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
     }
@@ -345,6 +346,26 @@ fn ground_conquests(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String),
     Ok((measured >= rounds_min, format!("{measured} ‰ der Runden mit Eroberung")))
 }
 
+/// The rounds in which a bot claimed an asteroid belt with its
+/// Bergungsschiff (belts part 2, §12, E/v3-politics/6).
+fn belt_claims(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let rounds_min = spec.limit("rounds_min")?;
+    let claimed = logs
+        .iter()
+        .filter(|round| {
+            round
+                .events
+                .iter()
+                .any(|event| matches!(event.kind, EventKind::BeltClaimed { .. }))
+        })
+        .count();
+    let measured = share(claimed, logs.len());
+    Ok((
+        measured >= rounds_min,
+        format!("{measured} ‰ der Runden mit Gürtelanspruch"),
+    ))
+}
+
 fn ground_tactics(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
     let (wins_min, wins_max) = (spec.limit("wins_min")?, spec.limit("wins_max")?);
     let battles_min = usize::try_from(spec.limit("battles_min")?).unwrap_or(usize::MAX);
@@ -452,6 +473,7 @@ mod tests {
             .collect();
         let points = "nicht messbar: die Regeln kennen noch keine Punkte";
         let expected = [
+            ("sim:belt-claims", false, "0 ‰ der Runden mit Gürtelanspruch"),
             ("sim:catch-up", false, points),
             ("sim:determinism", true, "zwei Läufe gleich"),
             ("sim:ground-conquests", false, "0 ‰ der Runden mit Eroberung"),
@@ -484,6 +506,55 @@ mod tests {
             .map(|(id, passed, detail)| ((*id).to_owned(), *passed, (*detail).to_owned()))
             .collect();
         assert_eq!(details, expected);
+    }
+
+    /// Red (belts part 2): the bots of a short run claim asteroid belts with
+    /// a Bergungsschiff, so the KPI `belt-claims` has something to count.
+    #[test]
+    #[ignore = "red until a bot builds a Bergungsschiff and claims a belt (sim:belt-claims)"]
+    fn bots_with_a_salvage_ship_claim_belts() {
+        let mut shipped: KpiFile = toml::from_str(include_str!("../kpis.toml")).unwrap();
+        shipped.run.rounds = 2;
+        shipped.run.players = 5;
+        shipped.run.steps_per_day = 1;
+        let logs = play_all(&shipped.run);
+        let claims = logs
+            .iter()
+            .flat_map(|round| &round.events)
+            .filter(|event| matches!(event.kind, EventKind::BeltClaimed { .. }))
+            .count();
+        assert!(claims > 0, "no bot claimed a belt in {} rounds", logs.len());
+        let spec = &shipped.kpi["belt-claims"];
+        assert!(belt_claims(spec, &logs).is_ok());
+    }
+
+    #[test]
+    fn belt_claims_count_the_rounds_with_a_claim() {
+        let spec: KpiSpec = toml::from_str("title = \"B\"\nrounds_min = 500").unwrap();
+        let claimed = polis_core::Event {
+            seq: 1,
+            happened: polis_core::GameMs(0),
+            settings_version: 0,
+            kind: EventKind::BeltClaimed {
+                player: PlayerId(1),
+                system: polis_core::SystemRef { galaxy: 1, system: 1 },
+            },
+        };
+        let with = RoundLog {
+            events: vec![claimed],
+            ..RoundLog::default()
+        };
+        assert_eq!(
+            belt_claims(&spec, &[with.clone(), RoundLog::default()]).unwrap(),
+            (true, "500 ‰ der Runden mit Gürtelanspruch".to_owned())
+        );
+        assert!(
+            !belt_claims(&spec, &[with, RoundLog::default(), RoundLog::default()])
+                .unwrap()
+                .0
+        );
+        let partial: KpiSpec = toml::from_str("title = \"B\"").unwrap();
+        assert!(belt_claims(&partial, &[]).is_err());
     }
 
     #[test]

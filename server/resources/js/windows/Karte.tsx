@@ -11,7 +11,7 @@ type SectionList = Parameters<typeof Sections>[0]['sections'];
 interface Part {
     title?: string;
     lines?: string[];
-    actions?: { n: string; a: string; label: string }[];
+    actions?: { n: string; a: string; label: string; enabled?: boolean }[];
 }
 
 export const mapWindows: WindowDef[] = [
@@ -38,6 +38,7 @@ export const mapWindows: WindowDef[] = [
                                 className="btn-small mt-1 mr-2"
                                 data-n={action.n}
                                 data-a={action.a}
+                                disabled={action.enabled === false}
                             >
                                 {action.label}
                             </button>

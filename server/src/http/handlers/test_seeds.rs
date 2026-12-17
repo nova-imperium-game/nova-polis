@@ -172,6 +172,13 @@ async fn scenario(id: &str, numbers: &BTreeMap<String, i64>) -> laravel::Result<
     let admin = account(round, "admin", ROLE_ADMIN, None).await?;
     let player = account(round, "spieler", ROLE_PLAYER, None).await?;
     let _ = seats::join(&player, round, "Lea").await?;
+    let rival = if seeds::belts::SCENARIOS.contains(&id) {
+        let rival = account(round, "kaltmark", ROLE_PLAYER, None).await?;
+        let _ = seats::join(&rival, round, seeds::belts::RIVAL).await?;
+        Some(rival)
+    } else {
+        None
+    };
     for (code, value) in numbers {
         let param = Param::from_code(code).ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))?;
         game::numbers::change(&admin, round, param, *value).await?;
@@ -183,7 +190,10 @@ async fn scenario(id: &str, numbers: &BTreeMap<String, i64>) -> laravel::Result<
     Box::pin(seeds::scenario(id, &seed))
         .await
         .ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))??;
-    let logins = BTreeMap::from([("admin", link(&admin)), ("spieler", link(&player))]);
+    let mut logins = BTreeMap::from([("admin", link(&admin)), ("spieler", link(&player))]);
+    if let Some(rival) = &rival {
+        logins.insert("kaltmark", link(rival));
+    }
     Ok(Json(json!({ "round": round, "logins": logins })))
 }
 

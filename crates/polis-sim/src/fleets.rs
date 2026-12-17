@@ -82,7 +82,13 @@ pub fn decide(
             }));
         }
     }
-    let hull = Hull::ALL[usize::try_from(random.below(Hull::ALL.len() as u64)).unwrap_or_default()];
+    // The Bergungsschiff only mines belts; no bot builds it yet.
+    let warships: Vec<Hull> = Hull::ALL
+        .iter()
+        .copied()
+        .filter(|hull| *hull != Hull::Salvage)
+        .collect();
+    let hull = warships[usize::try_from(random.below(warships.len() as u64)).unwrap_or_default()];
     Some(Command::Fleet(FleetCommand::OrderShips {
         player,
         world: capital,

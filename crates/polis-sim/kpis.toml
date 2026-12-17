@@ -60,3 +60,7 @@ battles_min = 20
 title = "Abwehr wirkt, lähmt aber nicht: an bewachten Welten 20 % bis 50 % der Späher abgefangen"
 share_min = 200
 share_max = 500
+
+[kpi.belt-claims]
+title = "Asteroidengürtel: in mindestens 30 % der Runden beansprucht ein Bot mit Bergungsschiff einen Gürtel"
+rounds_min = 300

@@ -165,7 +165,10 @@ impl Universe {
     ///
     /// [`BeltError`]: no belt, too early, no own world in the system, or
     /// already claimed (also by `player` itself).
-    pub fn claim_belt(
+    ///
+    /// Only [`crate::World`] calls it, for the command `ClaimBelt`, so that
+    /// every claim is the event `BeltClaimed` and a rebuild claims it again.
+    pub(crate) fn claim_belt(
         &mut self,
         settings: &Settings,
         moment: GameMs,
@@ -854,5 +857,223 @@ mod tests {
         assert_eq!(after_one.universe.planets[&capital].stock_of(Good::Adamant), store - 60);
         let later = world.as_of(&settings, GameMs(60_000));
         assert_eq!(later.universe.planets[&capital].stock_of(Good::Adamant), store);
+    }
+
+    // Belts part 2 (red until built): the claim is the command `ClaimBelt`
+    // of a realm with a Bergungsschiff in the system, an event in the log.
+
+    use crate::fleets::battle::Focus;
+    use crate::fleets::design::Hull;
+    use crate::fleets::{Fleet, Flight, Mission, Model, Stance, Task};
+    use crate::world::{EventKind, Refusal};
+
+    /// Puts a fleet of `ships` standard `hull`s of `owner` at `place`.
+    fn station(world: &mut World, owner: PlayerId, place: Place, hull: Hull, ships: i64) -> u32 {
+        world.navy.add_fleet(Fleet {
+            owner,
+            name: "Bergung".to_owned(),
+            home: place,
+            place,
+            ships: BTreeMap::from([(Model::Standard(hull), ships)]),
+            stance: Stance::Hold,
+            focus: Focus::Small,
+            commander: None,
+            task: Task::Idle,
+        })
+    }
+
+    fn claim(player: PlayerId, system: SystemRef) -> Command {
+        Command::ClaimBelt { player, system }
+    }
+
+    /// [`round_with_belt`] with Mira on seat 2 and a Bergungsschiff of Lea
+    /// at her capital.
+    fn round_with_salvage() -> (World, Settings, Place) {
+        let (mut world, settings, capital, _) = round_with_belt();
+        world
+            .apply(
+                &settings,
+                GameMs(10_000),
+                &Command::Join {
+                    name: "Mira".to_owned(),
+                },
+            )
+            .unwrap();
+        station(&mut world, PlayerId(1), capital, Hull::Salvage, 1);
+        (world, settings, capital)
+    }
+
+    #[test]
+    fn a_salvage_ship_counts_only_where_it_stands() {
+        let (mut world, _, capital) = round_with_salvage();
+        let here = capital.system_ref();
+        assert!(world.navy.salvage_in(PlayerId(1), here));
+        assert!(!world.navy.salvage_in(PlayerId(2), here), "not another realm's");
+        let elsewhere = *world.universe.systems.keys().find(|system| **system != here).unwrap();
+        assert!(!world.navy.salvage_in(PlayerId(1), elsewhere));
+        world.navy.fleets.clear();
+        station(&mut world, PlayerId(1), capital, Hull::Frigate, 3);
+        assert!(!world.navy.salvage_in(PlayerId(1), here), "a frigate does not mine");
+        let id = station(&mut world, PlayerId(1), capital, Hull::Salvage, 1);
+        world.navy.fleets.get_mut(&id).unwrap().task = Task::Flight(Flight {
+            target: capital,
+            mission: Mission::Station,
+            depart: GameMs(10_000),
+            arrive: GameMs(90_000),
+            loot: BTreeMap::new(),
+        });
+        assert!(
+            !world.navy.salvage_in(PlayerId(1), here),
+            "one in flight is not there yet"
+        );
+    }
+
+    #[test]
+    fn a_salvage_ship_claims_the_belt_by_command() {
+        let (mut world, settings, capital) = round_with_salvage();
+        let here = capital.system_ref();
+        let events = world
+            .apply(&settings, GameMs(10_000), &claim(PlayerId(1), here))
+            .unwrap();
+        let claimed: Vec<&EventKind> = events
+            .iter()
+            .map(|event| &event.kind)
+            .filter(|kind| matches!(kind, EventKind::BeltClaimed { .. }))
+            .collect();
+        assert_eq!(
+            claimed,
+            vec![&EventKind::BeltClaimed {
+                player: PlayerId(1),
+                system: here
+            }]
+        );
+        assert_eq!(world.universe.belt_claims.get(&here), Some(&PlayerId(1)));
+        assert_eq!(events.last().unwrap().seq, world.seq, "numbered as every event");
+    }
+
+    #[test]
+    fn without_a_salvage_ship_there_is_no_claim() {
+        let (mut world, settings, capital) = round_with_salvage();
+        let here = capital.system_ref();
+        world.navy.fleets.clear();
+        station(&mut world, PlayerId(1), capital, Hull::Frigate, 2);
+        let mira_capital = world.players[&PlayerId(2)].capital.unwrap();
+        station(&mut world, PlayerId(1), mira_capital, Hull::Salvage, 1);
+        let refused = world.apply(&settings, GameMs(10_000), &claim(PlayerId(1), here));
+        assert_eq!(refused, Err(Refusal::NoSalvageShip));
+        assert_eq!(Refusal::NoSalvageShip.to_string(), "Kein Bergungsschiff im System");
+        assert!(world.universe.belt_claims.is_empty());
+        station(&mut world, PlayerId(1), capital, Hull::Salvage, 1);
+        assert!(
+            world
+                .apply(&settings, GameMs(10_000), &claim(PlayerId(1), here))
+                .is_ok()
+        );
+    }
+
+    #[test]
+    fn the_command_refuses_as_the_belt_does_in_german() {
+        let (mut world, settings, capital) = round_with_salvage();
+        let here = capital.system_ref();
+        let refusal = |world: &mut World, moment: i64, player: u32, system: SystemRef| {
+            world
+                .apply(&settings, GameMs(moment), &claim(PlayerId(player), system))
+                .unwrap_err()
+        };
+        let mut early = world.clone();
+        early.universe.belt_claims.clear();
+        let mut late_settings = settings.clone();
+        late_settings
+            .change(Param::SkyBeltOpenMs, 30 * DAY_MS, GameMs(0), false)
+            .unwrap();
+        let too_early = early
+            .apply(&late_settings, GameMs(10_000), &claim(PlayerId(1), here))
+            .unwrap_err();
+        assert_eq!(too_early, Refusal::Belt(BeltError::TooEarly));
+        assert_eq!(
+            too_early.to_string(),
+            "Die Asteroidengürtel sind noch nicht erschlossen"
+        );
+        let bare_system = *world.universe.systems.keys().find(|system| **system != here).unwrap();
+        world.universe.sky.insert(
+            bare_system,
+            SystemSky {
+                kind: StarKind::Pulsar,
+                belt: false,
+            },
+        );
+        let bare_place = Place {
+            galaxy: bare_system.galaxy,
+            system: bare_system.system,
+            position: 30,
+        };
+        world.universe.planets.insert(
+            bare_place,
+            Planet::unclaimed("Kestrel".to_owned(), PlanetKind::Normal, 0, 3),
+        );
+        world.universe.grant(bare_place, Some(PlayerId(1)));
+        station(&mut world, PlayerId(1), bare_place, Hull::Salvage, 1);
+        let no_belt = refusal(&mut world, 10_000, 1, bare_system);
+        assert_eq!(no_belt, Refusal::Belt(BeltError::NoBelt));
+        assert_eq!(no_belt.to_string(), "In diesem System gibt es keinen Asteroidengürtel");
+        station(&mut world, PlayerId(2), capital, Hull::Salvage, 1);
+        let no_world = refusal(&mut world, 10_000, 2, here);
+        assert_eq!(no_world, Refusal::Belt(BeltError::NoWorldHere));
+        assert_eq!(no_world.to_string(), "Du hast keine Welt in diesem System");
+        world
+            .apply(&settings, GameMs(10_000), &claim(PlayerId(1), here))
+            .unwrap();
+        let neighbour = Place {
+            position: capital.position + 21,
+            ..capital
+        };
+        world
+            .universe
+            .planets
+            .insert(neighbour, Planet::unclaimed("Nox".to_owned(), PlanetKind::Normal, 0, 3));
+        world.universe.grant(neighbour, Some(PlayerId(2)));
+        let taken = refusal(&mut world, 10_000, 2, here);
+        assert_eq!(taken, Refusal::Belt(BeltError::Taken));
+        assert_eq!(taken.to_string(), "Der Gürtel ist schon vergeben");
+        assert_eq!(world.universe.belt_claims.get(&here), Some(&PlayerId(1)));
+    }
+
+    #[test]
+    fn the_claim_survives_a_rebuild_from_the_snapshot_and_the_commands() {
+        let (world, settings, capital) = round_with_salvage();
+        let here = capital.system_ref();
+        // The server stores the seeded world as a snapshot and the commands
+        // after it, and rebuilds by applying them again (game::rebuild).
+        let snapshot = serde_json::to_string(&world).unwrap();
+        let command = claim(PlayerId(1), here);
+        let stored = serde_json::to_string(&command).unwrap();
+        let mut played = world;
+        let events = played.apply(&settings, GameMs(12_000), &command).unwrap();
+        let mut rebuilt: World = serde_json::from_str(&snapshot).unwrap();
+        let again: Command = serde_json::from_str(&stored).unwrap();
+        assert_eq!(again, command);
+        let replayed = rebuilt.apply(&settings, GameMs(12_000), &again).unwrap();
+        assert_eq!(replayed, events);
+        assert_eq!(rebuilt.universe.belt_claims.get(&here), Some(&PlayerId(1)));
+        assert_eq!(rebuilt, played);
+        let kept: World = serde_json::from_str(&serde_json::to_string(&played).unwrap()).unwrap();
+        assert_eq!(kept.universe.belt_claims, played.universe.belt_claims);
+        let logged = serde_json::to_string(&events).unwrap();
+        assert!(logged.contains("BeltClaimed"), "{logged}");
+    }
+
+    #[test]
+    fn a_belt_claimed_by_command_yields_adamant() {
+        let (mut world, settings, capital) = round_with_salvage();
+        let without = world.as_of(&settings, GameMs(20_000));
+        world
+            .apply(&settings, GameMs(10_000), &claim(PlayerId(1), capital.system_ref()))
+            .unwrap();
+        let with = world.as_of(&settings, GameMs(20_000));
+        assert_eq!(
+            with.universe.planets[&capital].stock_of(Good::Adamant),
+            without.universe.planets[&capital].stock_of(Good::Adamant) + 10 * 40,
+            "ten ticks of 40 Adamant"
+        );
     }
 }
