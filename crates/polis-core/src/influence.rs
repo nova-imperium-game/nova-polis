@@ -341,8 +341,11 @@ fn realms_in(world: &World, system: SystemRef) -> BTreeSet<PlayerId> {
             .values()
             .filter(|route| matches!(route.target, crate::trade::Target::World(_)))
             .filter(|route| {
-                crate::trade::routes::target_system(world, &route.target)
-                    .is_some_and(|until| until == system || route.from.system_ref() == system)
+                [
+                    Some(route.from.system_ref()),
+                    crate::trade::routes::target_system(world, &route.target),
+                ]
+                .contains(&Some(system))
             })
             .map(|route| route.owner),
     );
