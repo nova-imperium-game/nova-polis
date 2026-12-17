@@ -91,26 +91,44 @@ test('Ein Spieler kommt nicht in die Verwaltung', async ({ page, request }) => {
   expect(response?.status()).toBe(403);
 });
 
-test('Der Admin lädt einen Spieler ein, sein Link setzt ihn in die Runde', async ({
-  browser,
+test('Der Admin lädt einen Spieler per E-Mail ein und sieht den Stand', async ({
   page,
   request,
 }) => {
   const seeded = await seed(request, 'laufende-runde');
   await enter(page, seeded, 'admin');
   await page.goto('/admin/einladungen');
+  const address = `mara-${Date.now()}@example.org`;
   await page.getByLabel('Name des Spielers').fill('Mara');
+  await page.getByLabel('E-Mail-Adresse').fill(address);
   await page.getByRole('button', { name: 'Einladen' }).click();
   const row = page.getByRole('row', { name: /Mara/ });
-  await expect(row).toContainText('noch nicht beigetreten');
-  const link = (await row.getByRole('cell').nth(1).textContent()) ?? '';
-  const mara = await (await browser.newContext()).newPage();
-  await mara.goto(link);
-  await expect(mara.getByText('Willkommen, Mara')).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('row', { name: /Mara/ })).toContainText(
-    'Spieler 2',
+  await expect(row).toContainText(address);
+  await expect(row).toContainText('Link verschickt');
+  await expect(row.getByRole('button', { name: 'Neu senden' })).toBeVisible();
+  await page.getByLabel('Name des Spielers').fill('Mara2');
+  await page.getByLabel('E-Mail-Adresse').fill(address.toUpperCase());
+  await page.getByRole('button', { name: 'Einladen' }).click();
+  await expect(page.getByRole('alert')).toContainText(
+    'Diese E-Mail-Adresse nutzt schon ein Konto',
   );
+});
+
+test('Der Admin öffnet die Selbstregistrierung', async ({ page, request }) => {
+  const seeded = await seed(request, 'laufende-runde');
+  await enter(page, seeded, 'admin');
+  await page.goto('/admin/einladungen');
+  await expect(
+    page.getByText('Selbstregistrierung: nur Einladung'),
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Selbstregistrierung öffnen' })
+    .click();
+  await expect(page.getByText('Selbstregistrierung: offen')).toBeVisible();
+  await page.getByRole('button', { name: 'Nur noch Einladung' }).click();
+  await expect(
+    page.getByText('Selbstregistrierung: nur Einladung'),
+  ).toBeVisible();
 });
 
 // The administration as its own surface (#170): overview, filtered log,
