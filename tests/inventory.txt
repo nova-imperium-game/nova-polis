@@ -51,6 +51,7 @@ e2e:landkrieg.spec.ts: Landung: eine Armee landet auf einer fremden Welt, das Sc
 e2e:landkrieg.spec.ts: Truppen-Baukasten: ein Regiment entwerfen und auf einer Welt ausheben
 e2e:landkrieg.spec.ts: Vor der Schlacht: Kräfte, Gelände, Taktik des Gegners und vier Taktiken mit ihrem Ausgang
 e2e:landkrieg.spec.ts: Wer die Festung nimmt, hat die Welt
+e2e:mehrfachkonten.spec.ts: Der Admin sieht einen Fall von Mehrfachkonten und schließt ihn
 e2e:monumente.spec.ts: Ein Nachbar wird Freund und bekommt die freigegebene Energie
 e2e:monumente.spec.ts: Ein Reich kauft einen Anteil am fremden Schwarm auf der Karte
 e2e:realtime.spec.ts: Ein Beitritt erscheint beim anderen Spieler ohne Neuladen
