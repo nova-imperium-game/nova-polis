@@ -522,6 +522,11 @@ pub struct World {
     pub navy: Box<Navy>,
 }
 
+/// The next line of a grid of `span` ms that lies after `moment`.
+fn next_grid_line(moment: GameMs, span: i64) -> i64 {
+    (moment.0 / span).saturating_add(1).saturating_mul(span)
+}
+
 impl World {
     /// Applies `command` at the game time `moment` and returns its events.
     ///
@@ -724,7 +729,7 @@ impl World {
             // advanced does not change it): what a world keeps of its output
             // moves with loyalty and mood.
             let span = settings.value(Param::PoliticsWeekMs, self.settled).max(tick);
-            let week = (self.settled.0 / span).saturating_add(1).saturating_mul(span);
+            let week = next_grid_line(self.settled, span);
             let change = settings
                 .next_change_after(self.settled)
                 .map_or(GameMs(week), |next| GameMs(next.0.min(week)));
@@ -988,6 +993,16 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_grid_line_after_a_moment_is_the_next_multiple_of_its_span() {
+        let line = |moment: i64| super::next_grid_line(GameMs(moment), 10);
+        assert_eq!(line(0), 10);
+        assert_eq!(line(9), 10);
+        assert_eq!(line(10), 20);
+        assert_eq!(line(15), 20);
+        assert_eq!(line(i64::MAX), i64::MAX, "the end of time does not overflow");
+    }
+
     use polis_config::Param;
 
     use super::*;

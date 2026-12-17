@@ -1447,7 +1447,13 @@ mod tests {
                 .council
                 .get_mut(&Office::Treasurer)
                 .unwrap();
-            treasurer.loyalty = realm.settings.value(Param::PoliticsLoyaltyBlock, GameMs(0)) - 1;
+            let block = realm.settings.value(Param::PoliticsLoyaltyBlock, GameMs(0));
+            treasurer.loyalty = block - 1;
+            // The seat grows loyal again after three weeks: the share changes twice.
+            realm
+                .settings
+                .change(Param::PoliticsLoyaltyOutput, block + 5, GameMs(0), false)
+                .unwrap();
             let drilled = realm.world.universe.planets.get_mut(&realm.aurelia).unwrap();
             drilled.stock.insert(Good::Adamant, 0);
             drilled.facilities.insert(Facility::AdamantDrill, 1);
