@@ -1613,6 +1613,8 @@ impl Navy {
         let bonus = rules.value(Param::FleetsFocusBonus);
         let attack_focus = self.focus_of(id, &fight, true);
         let defence_focus = self.focus_of(id, &fight, false);
+        let attack_landed = battle::boosted(attack_fire, attack_focus, bonus, &defence_groups);
+        let defence_landed = battle::boosted(defence_fire, defence_focus, bonus, &attack_groups);
         let defence_hits = battle::fire_hits(attack_fire, attack_focus, bonus, &mut defence_groups, &mut fight.wear);
         let attack_hits = battle::fire_hits(defence_fire, defence_focus, bonus, &mut attack_groups, &mut fight.wear);
         fight.lost.attacker += attack_hits.values().map(|blow| blow.lost).sum::<i64>();
@@ -1621,8 +1623,8 @@ impl Navy {
             .filter(|(key, _)| **key != ring_key)
             .map(|(_, blow)| blow.lost)
             .sum::<i64>();
-        let mut lines = ledger::lines(ledger::Side::Attacker, &attackers, &attack_hits);
-        lines.extend(ledger::lines(ledger::Side::Defender, &defenders, &defence_hits));
+        let mut lines = ledger::lines(ledger::Side::Attacker, &attackers, &attack_hits, attack_landed);
+        lines.extend(ledger::lines(ledger::Side::Defender, &defenders, &defence_hits, defence_landed));
         let orders = fight
             .orders
             .keys()

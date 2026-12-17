@@ -161,9 +161,11 @@ impl Report {
 }
 
 /// The lines of one side: a line per group on the field, from its figures at
-/// the start of the round and what the fire of the round did to it.
-pub(super) fn lines(side: Side, before: &[(u32, Group)], hits: &BTreeMap<String, Hit>) -> Vec<Line> {
-    before
+/// the start of the round and what the fire of the round did to it. The
+/// side's fire `landed` (its firepower with the bonus of its priority) is
+/// shared out by firepower, so the lines add up to what the other side took.
+pub(super) fn lines(side: Side, before: &[(u32, Group)], hits: &BTreeMap<String, Hit>, landed: i64) -> Vec<Line> {
+    let mut lines: Vec<Line> = before
         .iter()
         .filter(|(_, group)| group.count > 0)
         .map(|(fleet, group)| {
@@ -179,7 +181,26 @@ pub(super) fn lines(side: Side, before: &[(u32, Group)], hits: &BTreeMap<String,
                 lost: blow.lost,
             }
         })
-        .collect()
+        .collect();
+    share(&mut lines, landed);
+    lines
+}
+
+/// Scales the `dealt` of `lines` so they add up to `landed`, in proportion
+/// to what each fired; the rounding goes to the line that fired most.
+fn share(lines: &mut [Line], landed: i64) {
+    let fired = lines.iter().map(|line| i128::from(line.dealt)).sum::<i128>();
+    if fired <= 0 || fired == i128::from(landed) {
+        return;
+    }
+    for line in lines.iter_mut() {
+        let part = i128::from(line.dealt) * i128::from(landed) / fired;
+        line.dealt = i64::try_from(part).unwrap_or(i64::MAX);
+    }
+    let shared = lines.iter().map(|line| line.dealt).fold(0, i64::saturating_add);
+    if let Some(most) = lines.iter_mut().max_by_key(|line| line.dealt) {
+        most.dealt = most.dealt.saturating_add(landed.saturating_sub(shared));
+    }
 }
 
 #[cfg(test)]
@@ -426,6 +447,56 @@ mod tests {
             received <= fired,
             "no side takes more than the other fired: {received} > {fired}"
         );
+        assert_invariant(&report);
+    }
+
+    #[test]
+    fn the_bonus_of_the_priority_is_booked_as_damage_dealt() {
+        // Lea's priority „Jäger zuerst“ meets Tom's interceptors: her fire
+        // lands with the bonus, and the ledger books what landed.
+        let (mut world, mut settings, lea, tom) = line();
+        settings.change(Param::FleetsBattleRounds, 2, GameMs(0), true).unwrap();
+        station(&mut world, TOM, tom, standard(Hull::Interceptor, 40));
+        let fleet = station(&mut world, LEA, lea, standard(Hull::Frigate, 10));
+        bold(&mut world, fleet);
+        let rules = Rules {
+            settings: &settings,
+            moment: GameMs(0),
+        };
+        let base = 10 * world.navy.stats(Model::Standard(Hull::Frigate), rules).attack;
+        let bonus = settings.value(Param::FleetsFocusBonus, GameMs(0));
+        let report = fought(&mut world, &settings, fleet, tom);
+        let first = &report.ledger().rounds[0];
+        let fired = |side: Side| -> i64 {
+            first
+                .lines
+                .iter()
+                .filter(|line| line.side == side)
+                .map(|line| line.dealt)
+                .sum()
+        };
+        let received = |side: Side| -> i64 {
+            first
+                .lines
+                .iter()
+                .filter(|line| line.side == side)
+                .map(|line| line.absorbed + line.taken)
+                .sum()
+        };
+        assert!(bonus > 0, "the priority carries a bonus");
+        assert_eq!(
+            fired(Side::Attacker),
+            base * (crate::universe::PER_MILLE + bonus) / crate::universe::PER_MILLE,
+            "the bonus is part of the damage dealt"
+        );
+        for (shooter, target) in [(Side::Attacker, Side::Defender), (Side::Defender, Side::Attacker)] {
+            assert!(
+                received(target) <= fired(shooter),
+                "no side takes more than the other fired: {} > {}",
+                received(target),
+                fired(shooter)
+            );
+        }
         assert_invariant(&report);
     }
 

@@ -138,6 +138,18 @@ pub fn fire(
         .collect()
 }
 
+/// The damage that lands when `damage` is fired at `targets` with the
+/// priority `focus`: the bonus `bonus` (‰) when the favoured class is there.
+#[must_use]
+pub fn boosted(damage: i64, focus: Focus, bonus: i64, targets: &[Group]) -> i64 {
+    let favoured = focus.class();
+    if targets.iter().any(|group| group.class == favoured && group.count > 0) {
+        damage.saturating_mul(PER_MILLE + bonus) / PER_MILLE
+    } else {
+        damage
+    }
+}
+
 /// Like [`fire`], but returns what every hit group took.
 pub fn fire_hits(
     damage: i64,
@@ -147,12 +159,7 @@ pub fn fire_hits(
     wear: &mut BTreeMap<String, i64>,
 ) -> BTreeMap<String, Hit> {
     let favoured = focus.class();
-    let present = targets.iter().any(|group| group.class == favoured && group.count > 0);
-    let mut left = if present {
-        damage.saturating_mul(PER_MILLE + bonus) / PER_MILLE
-    } else {
-        damage
-    };
+    let mut left = boosted(damage, focus, bonus, targets);
     let mut order: Vec<usize> = (0..targets.len()).collect();
     order.sort_by_key(|index| (targets[*index].class != favoured, targets[*index].class));
     let mut hits = BTreeMap::new();
