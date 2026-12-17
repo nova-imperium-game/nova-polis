@@ -258,13 +258,13 @@ fn designs_section(look: &Look<'_>, id: u32, fight: &Battle) -> Vec<Line> {
         .flat_map(|(fleet_id, fleet)| fleet.ships.keys().map(move |model| (*fleet_id, fleet, *model)))
         .map(|(fleet_id, fleet, model)| {
             let text = format!("{}: {}", look.navy().model_name(model), acting(&parts_of(look, model)));
-            let did = last.and_then(|round| {
+            let done = last.and_then(|round| {
                 round
                     .lines
                     .iter()
                     .find(|booked| booked.fleet == fleet_id && booked.model == Some(model))
             });
-            let note = did.map_or_else(
+            let note = done.map_or_else(
                 || fleet.name.clone(),
                 |booked| format!("{} · Letzte Runde: {}", fleet.name, deeds(booked)),
             );
@@ -568,10 +568,10 @@ fn outcome_text(look: &Look<'_>, report: &Report) -> String {
     }
 }
 
-fn report_tabs(key: &str, history: bool) -> Value {
+fn report_tabs(base: &str, history: bool) -> Value {
     json!([
-        { "key": key, "label": "Ergebnis", "active": !history },
-        { "key": format!("{key}:{HISTORY}"), "label": "Verlauf", "active": history },
+        { "key": base, "label": "Ergebnis", "active": !history },
+        { "key": format!("{base}:{HISTORY}"), "label": "Verlauf", "active": history },
     ])
 }
 
@@ -647,10 +647,10 @@ fn fleet_sections(look: &Look<'_>, lines: &[Booked]) -> Vec<super::universe::Sec
             None => format!("{} Lichtlanzen", grouped(booked.ships)),
         };
         let entry = noted(name, deeds(booked));
-        let key = (booked.side, booked.fleet);
-        match groups.iter_mut().find(|(held, _)| *held == key) {
+        let owner = (booked.side, booked.fleet);
+        match groups.iter_mut().find(|(held, _)| *held == owner) {
             Some((_, found)) => found.push(entry),
-            None => groups.push((key, vec![entry])),
+            None => groups.push((owner, vec![entry])),
         }
     }
     groups
@@ -688,19 +688,22 @@ fn standing(lines: &[Booked]) -> (i64, i64) {
         })
 }
 
-fn step_view(look: &Look<'_>, key: &str, report: &Report, steps: &[Step<'_>], at: usize) -> Value {
-    let step = &steps[at];
-    let go = |index: Option<usize>, label: &str| {
+fn step_view(look: &Look<'_>, base: &str, report: &Report, steps: &[Step<'_>], here: usize) -> Value {
+    let step = &steps[here];
+    let button_to = |index: Option<usize>, label: &str| {
         let target = index.and_then(|index| steps.get(index));
         button(
             label,
             OPEN,
-            format!("{key}:{HISTORY}:{}", target.map_or(step.first(), Step::first)),
+            format!("{base}:{HISTORY}:{}", target.map_or(step.first(), Step::first)),
             target.is_some(),
         )
     };
-    let nav = |text: String| Line {
-        buttons: vec![go(at.checked_sub(1), "Zurück"), go(at.checked_add(1), "Weiter")],
+    let header = |text: String| Line {
+        buttons: vec![
+            button_to(here.checked_sub(1), "Zurück"),
+            button_to(here.checked_add(1), "Weiter"),
+        ],
         ..line(text)
     };
     let mut sections = Vec::new();
@@ -719,7 +722,7 @@ fn step_view(look: &Look<'_>, key: &str, report: &Report, steps: &[Step<'_>], at
                 vec![
                     Line {
                         note: Some(format!("von {} Runden", report.rounds)),
-                        ..nav(format!("Runden {} bis {} zusammengefasst", summary.first, summary.last))
+                        ..header(format!("Runden {} bis {} zusammengefasst", summary.first, summary.last))
                     },
                     line(format!(
                         "Verluste in diesen Runden: Angreifer {}, Verteidiger {}",
@@ -734,7 +737,7 @@ fn step_view(look: &Look<'_>, key: &str, report: &Report, steps: &[Step<'_>], at
             sections.push(section(
                 "VERLAUF",
                 vec![
-                    nav(format!("Runde {} von {}", round.number, report.rounds)),
+                    header(format!("Runde {} von {}", round.number, report.rounds)),
                     line(format!(
                         "Stand nach Runde {}: Angreifer {} Schiffe, Verteidiger {} Schiffe",
                         round.number,
@@ -775,7 +778,7 @@ fn step_view(look: &Look<'_>, key: &str, report: &Report, steps: &[Step<'_>], at
     sections.extend(fleet_sections(look, step.lines()));
     json!({
         "title": format!("Schlacht um {}", look.world_name(report.place)),
-        "tabs": report_tabs(key, true),
+        "tabs": report_tabs(base, true),
         "sections": sections,
     })
 }
@@ -798,31 +801,31 @@ fn report_view(look: &Look<'_>, rest: &str) -> Option<Value> {
         .get(&look.seat)?
         .iter()
         .find(|held| held.place == place && held.ended.0 == ended)?;
-    let key = report_key(report);
+    let base = report_key(report);
     let title = format!("Schlacht um {}", look.world_name(place));
     match tail {
-        [] => {
-            Some(json!({ "title": title, "tabs": report_tabs(&key, false), "sections": result_sections(look, report) }))
-        }
+        [] => Some(
+            json!({ "title": title, "tabs": report_tabs(&base, false), "sections": result_sections(look, report) }),
+        ),
         [HISTORY, rest @ ..] => {
             let ledger = report.ledger();
-            let all = steps(ledger);
-            let at = match rest {
+            let steps_all = steps(ledger);
+            let here = match rest {
                 [] => 0,
                 [number] => {
                     let number = number.parse::<i64>().ok()?;
-                    all.iter().position(|step| step.covers(number))?
+                    steps_all.iter().position(|step| step.covers(number))?
                 }
                 _ => return None,
             };
-            if all.is_empty() {
+            if steps_all.is_empty() {
                 return Some(json!({
                     "title": title,
-                    "tabs": report_tabs(&key, true),
+                    "tabs": report_tabs(&base, true),
                     "sections": [section("VERLAUF", vec![line("Von dieser Schlacht gibt es kein Schlachtbuch")])],
                 }));
             }
-            Some(step_view(look, &key, report, &all, at))
+            Some(step_view(look, &base, report, &steps_all, here))
         }
         _ => None,
     }

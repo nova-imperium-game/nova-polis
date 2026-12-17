@@ -101,14 +101,16 @@ export function pressClick() {
     void clicker.resume();
     const oscillator = clicker.createOscillator();
     const level = clicker.createGain();
-    const seconds = tone.ms / 1000;
     oscillator.frequency.value = tone.hz;
-    level.gain.setValueAtTime(tone.gain, clicker.currentTime);
-    level.gain.linearRampToValueAtTime(0, clicker.currentTime + seconds);
+    level.gain.value = tone.gain;
     oscillator.connect(level);
     level.connect(clicker.destination);
+    oscillator.onended = () => {
+        oscillator.disconnect();
+        level.disconnect();
+    };
     oscillator.start();
-    oscillator.stop(clicker.currentTime + seconds);
+    setTimeout(() => oscillator.stop(), tone.ms);
 }
 
 function subscribe(listener: () => void) {

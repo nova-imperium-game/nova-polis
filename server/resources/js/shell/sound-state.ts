@@ -49,7 +49,7 @@ export const TONE_CODES = { hz: 'sound.interface_hz', ms: 'sound.interface_ms' }
 export const STORE_KEY = 'polis.ton';
 
 /** The action that switches every channel off. */
-const ALL = 'all';
+const EVERY = 'all';
 
 export function defaults(): SoundState {
     return {
@@ -84,9 +84,9 @@ export function parse(text: string | null): SoundState {
 }
 
 /** Runs one `data-a` of `data-n="ton"`: `<code>:1|0`, `<code>:<level>`, `all:0`. */
-export function act(state: SoundState, argument: string): SoundState {
+function perform(state: SoundState, argument: string): SoundState {
     const [what, value] = argument.split(':');
-    if (what === ALL && value === '0') {
+    if (what === EVERY && value === '0') {
         const mute = defaults();
         for (const channel of CHANNELS) mute[channel] = { ...state[channel], on: false };
         return mute;
@@ -97,6 +97,9 @@ export function act(state: SoundState, argument: string): SoundState {
     if (isLevel(value)) return { ...state, [channel]: { ...state[channel], level: value } };
     return state;
 }
+
+/** The short name `act` is the one the tests and the shell know. */
+export { perform as act };
 
 /** The gain of a channel, 0 to 1; 0 while it is off or without numbers. */
 export function gain(state: SoundState, channel: Channel, numbers: SoundNumbers): number {
@@ -110,9 +113,9 @@ export function gain(state: SoundState, channel: Channel, numbers: SoundNumbers)
 
 /** The tone of a button press, or null while the interface is off. */
 export function clickTone(state: SoundState, numbers: SoundNumbers): Tone | null {
-    const hz = numbers[TONE_CODES.hz];
-    const ms = numbers[TONE_CODES.ms];
+    const pitch = numbers[TONE_CODES.hz];
+    const span = numbers[TONE_CODES.ms];
     const loud = gain(state, 'oberflaeche', numbers);
-    if (hz === undefined || ms === undefined || loud <= 0) return null;
-    return { hz, ms, gain: loud };
+    if (pitch === undefined || span === undefined || loud <= 0) return null;
+    return { hz: pitch, ms: span, gain: loud };
 }

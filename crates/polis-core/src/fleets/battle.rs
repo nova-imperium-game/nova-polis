@@ -133,8 +133,8 @@ pub fn fire(
 ) -> BTreeMap<String, i64> {
     fire_hits(damage, focus, bonus, targets, wear)
         .into_iter()
-        .filter(|(_, hit)| hit.lost > 0)
-        .map(|(key, hit)| (key, hit.lost))
+        .filter(|(_, blow)| blow.lost > 0)
+        .map(|(key, blow)| (key, blow.lost))
         .collect()
 }
 
@@ -166,8 +166,8 @@ pub fn fire_hits(
         }
         let shields = group.count.saturating_mul(group.shield);
         let through = left - shields;
-        let hit: &mut Hit = hits.entry(group.key.clone()).or_default();
-        hit.absorbed = left.min(shields);
+        let blow: &mut Hit = hits.entry(group.key.clone()).or_default();
+        blow.absorbed = left.min(shields);
         left = 0;
         if through <= 0 {
             continue;
@@ -180,13 +180,13 @@ pub fn fire_hits(
         group.count -= lost;
         if group.count > 0 {
             wear.insert(group.key.clone(), pool - spent);
-            hit.taken = through;
+            blow.taken = through;
         } else {
             wear.remove(&group.key);
             left = pool - spent;
-            hit.taken = (through - left).max(0);
+            blow.taken = (through - left).max(0);
         }
-        hit.lost = lost;
+        blow.lost = lost;
     }
     hits
 }

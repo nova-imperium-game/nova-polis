@@ -1615,11 +1615,11 @@ impl Navy {
         let defence_focus = self.focus_of(id, &fight, false);
         let defence_hits = battle::fire_hits(attack_fire, attack_focus, bonus, &mut defence_groups, &mut fight.wear);
         let attack_hits = battle::fire_hits(defence_fire, defence_focus, bonus, &mut attack_groups, &mut fight.wear);
-        fight.lost.attacker += attack_hits.values().map(|hit| hit.lost).sum::<i64>();
+        fight.lost.attacker += attack_hits.values().map(|blow| blow.lost).sum::<i64>();
         fight.lost.defender += defence_hits
             .iter()
             .filter(|(key, _)| **key != ring_key)
-            .map(|(_, hit)| hit.lost)
+            .map(|(_, blow)| blow.lost)
             .sum::<i64>();
         let mut lines = ledger::lines(ledger::Side::Attacker, &attackers, &attack_hits);
         lines.extend(ledger::lines(ledger::Side::Defender, &defenders, &defence_hits));
@@ -1630,7 +1630,7 @@ impl Navy {
             .collect();
         self.apply_losses(&attackers, &attack_groups);
         self.apply_losses(&defenders, &defence_groups);
-        if let Some(lost) = defence_hits.get(&ring_key).map(|hit| hit.lost)
+        if let Some(lost) = defence_hits.get(&ring_key).map(|blow| blow.lost)
             && let Some(ring) = self.rings.get_mut(&fight.place)
         {
             ring.lost = ring.lost.saturating_add(lost);

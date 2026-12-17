@@ -90,7 +90,7 @@ pub struct Ledger {
 
 impl Line {
     /// Adds the figures of `other` (same side, fleet and design) to this one.
-    fn add(&mut self, other: &Line) {
+    fn merge(&mut self, other: &Line) {
         self.dealt = self.dealt.saturating_add(other.dealt);
         self.absorbed = self.absorbed.saturating_add(other.absorbed);
         self.taken = self.taken.saturating_add(other.taken);
@@ -107,7 +107,7 @@ impl Summary {
         self.last = round.number;
         for line in &round.lines {
             match self.lines.iter_mut().find(|held| held.same(line)) {
-                Some(held) => held.add(line),
+                Some(held) => held.merge(line),
                 None => self.lines.push(line.clone()),
             }
         }
@@ -167,16 +167,16 @@ pub(super) fn lines(side: Side, before: &[(u32, Group)], hits: &BTreeMap<String,
         .iter()
         .filter(|(_, group)| group.count > 0)
         .map(|(fleet, group)| {
-            let hit = hits.get(&group.key).copied().unwrap_or_default();
+            let blow = hits.get(&group.key).copied().unwrap_or_default();
             Line {
                 side,
                 fleet: *fleet,
                 model: group.key.split_once(':').and_then(|(_, model)| Model::parse(model)),
                 ships: group.count,
                 dealt: battle::firepower(std::slice::from_ref(group)),
-                absorbed: hit.absorbed,
-                taken: hit.taken,
-                lost: hit.lost,
+                absorbed: blow.absorbed,
+                taken: blow.taken,
+                lost: blow.lost,
             }
         })
         .collect()
