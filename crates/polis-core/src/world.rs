@@ -965,7 +965,7 @@ impl World {
         good: Good,
     ) -> Result<Vec<Event>, Refusal> {
         let planet = self.own_world(player, world)?;
-        if !good.can_be_made_on(planet.kind) {
+        if !planet.may_make(good) {
             return Err(Refusal::WrongWorld(good.label()));
         }
         if planet.free_slots() <= 0 {
@@ -1422,6 +1422,98 @@ mod tests {
         );
     }
 
+    /// Enough Adamant for any number of workshops in a test.
+    const PLENTY: i64 = 1_000_000_000;
+
+    // Part 2 of „Einstieg und Tutorial“ (okf/features/v3-first-hours.md,
+    // E/v3-first-hours/7): the first world is easy, the second has the
+    // hurdles as they are drawn everywhere. Written red.
+
+    #[test]
+    fn a_new_realm_gets_an_easy_first_world() {
+        let mut world = World::default();
+        let settings = Settings::defaults();
+        let names = ["Lea", "Tom", "Ida", "Max", "Ole", "Pia", "Jan", "Eva"];
+        for name in names {
+            join(&mut world, &settings, name).unwrap();
+        }
+        let slots = settings.value(Param::WorldsCapitalSlots, GameMs(5));
+        for seat in 1..=u32::try_from(names.len()).unwrap() {
+            let player = PlayerId(seat);
+            let capital = world.players[&player].capital.unwrap();
+            let planet = &world.universe.planets[&capital];
+            assert!(planet.first_world, "the capital of {seat} is its first world");
+            assert_eq!(planet.slots, slots, "the small buildable part: worlds.capital_slots");
+            world
+                .universe
+                .planets
+                .get_mut(&capital)
+                .unwrap()
+                .stock
+                .insert(Good::Adamant, PLENTY);
+            for good in Good::ALL.iter().copied().filter(|good| !good.is_raw()) {
+                let place = Command::PlaceWorkshop {
+                    player,
+                    world: capital,
+                    good,
+                };
+                assert!(
+                    world.apply(&settings, GameMs(5), &place).is_ok(),
+                    "{good:?} on the first world of {seat} (kind {:?})",
+                    world.universe.planets[&capital].kind
+                );
+                let clear = Command::ClearWorkshop {
+                    player,
+                    world: capital,
+                    good,
+                };
+                world.apply(&settings, GameMs(5), &clear).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn the_second_world_keeps_the_hurdles_it_was_drawn_with() {
+        let (mut world, settings, capital) = realm();
+        let (second, drawn) = world
+            .universe
+            .planets
+            .iter()
+            .find(|(place, planet)| **place != capital && planet.owner.is_none())
+            .map(|(place, planet)| (*place, planet.clone()))
+            .unwrap();
+        assert!(world.universe.grant(second, Some(PlayerId(1))));
+        let planet = &world.universe.planets[&second];
+        assert!(!planet.first_world, "only the first world is easy");
+        assert_eq!(planet.slots, drawn.slots, "the slots as they were drawn");
+        assert_eq!(planet.kind, drawn.kind);
+        let low = settings.value(Param::WorldsSlotsMin, GameMs(5));
+        let high = settings.value(Param::WorldsSlotsMax, GameMs(5));
+        assert!((low..=high).contains(&planet.slots));
+        world
+            .universe
+            .planets
+            .get_mut(&second)
+            .unwrap()
+            .stock
+            .insert(Good::Adamant, PLENTY);
+        let barred = Good::ALL
+            .iter()
+            .copied()
+            .find(|good| !good.is_raw() && !good.can_be_made_on(drawn.kind))
+            .unwrap();
+        let place = Command::PlaceWorkshop {
+            player: PlayerId(1),
+            world: second,
+            good: barred,
+        };
+        assert_eq!(
+            world.apply(&settings, GameMs(5), &place),
+            Err(Refusal::WrongWorld(barred.label())),
+            "the kind of the second world is a hurdle"
+        );
+    }
+
     #[test]
     fn a_workshop_takes_a_slot_and_gives_it_back() {
         let (mut world, settings, capital) = realm();
@@ -1442,6 +1534,8 @@ mod tests {
             }
         );
         assert_eq!(world.universe.planets[&capital].stock_of(Good::Adamant), 18_000);
+        // the first world has no hurdle of its kind; a later world has
+        world.universe.planets.get_mut(&capital).unwrap().first_world = false;
         assert_eq!(
             world.apply(&settings, GameMs(5), &place(Good::Wine)),
             Err(Refusal::WrongWorld("Sternenwein"))
