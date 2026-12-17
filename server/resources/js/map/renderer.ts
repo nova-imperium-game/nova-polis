@@ -19,7 +19,7 @@ export interface Mark {
     alpha: number;
     shape: Shape;
     tone: Tone;
-    /** The layer of the detail table the mark belongs to (L-24, D13). */
+    /** The layer of the detail table the mark belongs to (L-24); the tests of rule D13 sweep it per layer. */
     layer: 'galaxy' | 'orbit' | 'star' | 'planet' | 'mark' | 'select';
 }
 
@@ -185,11 +185,18 @@ export class Renderer {
     }
 }
 
-/** The tokens of the map as the CSS has them: `--map-<name>` (L-25). */
-export function mapColour(name: string, style: CSSStyleDeclaration): [number, number, number] {
+const HEX_COLOUR = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
+
+/** A token of the map as the CSS has it: `--map-<name>` as `#rrggbb` (L-25). */
+export function cssColour(name: string, style: CSSStyleDeclaration): string {
     const value = style.getPropertyValue(`--map-${name}`).trim();
-    const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value);
-    if (!match) throw new Error(`Farbe --map-${name} fehlt oder ist kein #rrggbb`);
+    if (!HEX_COLOUR.test(value)) throw new Error(`Farbe --map-${name} fehlt oder ist kein #rrggbb`);
+    return value;
+}
+
+/** The token as shader floats. */
+export function mapColour(name: string, style: CSSStyleDeclaration): [number, number, number] {
+    const match = HEX_COLOUR.exec(cssColour(name, style))!;
     const [red, green, blue] = match.slice(1).map((channel) => Number.parseInt(channel, 16) / 255);
     return [red!, green!, blue!];
 }

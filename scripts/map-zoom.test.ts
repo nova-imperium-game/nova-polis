@@ -7,14 +7,17 @@
 //              galaxies stay context;
 //              prominence is 1 on the home chain (home world and ancestors)
 //              and for an owned star or world, else
-//              context + (1 - context) * max(opened, focus) with the focus
-//              of a body of reach r at distance d from the view centre
-//              clamp((r / d - 0.5) / 0.5, 0, 1) (1 at d = 0), continuous in
-//              the zoom (D13); the main object is the deepest target whose
-//              circle holds the centre, else the most prominent target, then
-//              the nearest, then the shallowest;
+//              context + (1 - context) * opened: it follows the zoom only,
+//              never the view centre, so a wheel zoom around the mouse keeps
+//              D13; the main object is chosen among the targets that are no
+//              marks (isMark), only without such a target among the marks:
+//              the deepest candidate whose circle holds the centre, else the
+//              most prominent candidate, then the nearest, then the
+//              shallowest;
 //   #27 L-24   one detail table zoom -> layers and clickability, read by
-//              every drawer;
+//              every drawer; a mark's opacity scales with the prominence,
+//              except the orbit ring: its opacity is alpha * opened (a
+//              product with the prominence would break D13);
 //   #28 L-25   the colours of the map canvas are the tokens of the CSS.
 //
 // The modules of the map are imported directly (node strips the types), each
@@ -333,20 +336,12 @@ function centreDistance(entry: Shown, at: View): number {
   );
 }
 
-/** The focus weight of the contract: 1 where the circle of the body holds
- * the centre of the view, a ramp over reach / distance from 0.5 to 1. */
-function focusOf(entry: Shown, at: View): number {
-  const distance = centreDistance(entry, at);
-  if (distance <= EPSILON) return 1;
-  return Math.min(Math.max((entry.reach / distance - 0.5) / 0.5, 0), 1);
-}
-
 /** The prominence of the contract: 1 on the home chain and for an owned
- * star or world; else context, blended toward 1 by max(opened, focus). */
+ * galaxy, star or world; else context, blended toward 1 by opened. It does
+ * not depend on the view centre. */
 function prominenceOf(
   built: Scene & { home?: string | null },
   entry: Shown,
-  at: View,
   context: number,
 ): number {
   const kind = entry.body.object.kind;
@@ -356,7 +351,7 @@ function prominenceOf(
     (entry.body.object.owned && universe)
   )
     return 1;
-  return context + (1 - context) * Math.max(entry.opened, focusOf(entry, at));
+  return context + (1 - context) * entry.opened;
 }
 
 // ------------------------------------------------------------ the tests
@@ -539,12 +534,25 @@ test('L-24: marksOf ordnet jede Marke einer Ebene zu und gewichtet sie mit der P
       );
       const full = module.marksOf([entry], scale, null, null);
       assert.equal(half.length, full.length);
-      half.forEach((mark, index) =>
+      half.forEach((mark, index) => {
+        if (mark.layer === 'orbit') {
+          // the orbit ring follows its own opened ramp, not the prominence
+          // (prominence times opened would break D13)
+          assert.ok(
+            Math.abs(mark.alpha - entry.alpha * entry.opened) < EPSILON,
+            `${entry.body.target}: Bahn mit Deckkraft mal geöffnet`,
+          );
+          assert.ok(
+            Math.abs(full[index]!.alpha - entry.alpha * entry.opened) < EPSILON,
+            `${entry.body.target}: Bahn ohne Prominenz`,
+          );
+          return;
+        }
         assert.ok(
           Math.abs(mark.alpha - full[index]!.alpha / 2) < EPSILON,
           `${entry.body.target}: Deckkraft mal Prominenz`,
-        ),
-      );
+        );
+      });
     }
   }
   assert.deepEqual([...seen].sort(), [
@@ -624,6 +632,91 @@ for (const [name, overrides] of [
   });
 }
 
+/** D13 with the wheel: the zoom steps around the mouse, which rests at
+ * MOUSE px from the view centre, so the centre moves with every step. */
+const MOUSE = { x: 300, y: 100 };
+
+/** The views of a wheel zoom in steps of 1.1 from the widest to the closest
+ * zoom, starting at (startX, startY): the point under the mouse is the
+ * anchor, the new centre is anchor + (centre - anchor) / 1.1. */
+function wheelViews(
+  module: SceneModule,
+  numbers: Numbers,
+  startX: number,
+  startY: number,
+): View[] {
+  const views: View[] = [];
+  let centerX = startX;
+  let centerY = startY;
+  const scales = sweepScales(module, numbers);
+  scales.forEach((scale, index) => {
+    views.push(view(centerX, centerY, scale));
+    const next = scales[index + 1];
+    if (next === undefined) return;
+    const anchorX = centerX + MOUSE.x / scale;
+    const anchorY = centerY + MOUSE.y / scale;
+    const factor = scale / next;
+    centerX = anchorX + (centerX - anchorX) * factor;
+    centerY = anchorY + (centerY - anchorY) * factor;
+  });
+  return views;
+}
+
+for (const [name, overrides] of [
+  ['Vorgaben', {}],
+  [
+    'enge Zahlen des Admins',
+    { 'map.reveal_px': 160, 'map.reveal_full_px': 170 },
+  ],
+] as const) {
+  test(`D13: beim Zoom um die Maus (300 px rechts, 100 px unter der Mitte) ändert sich keine Deckkraft mal Prominenz um mehr als 0,2 (${name})`, async () => {
+    const module = await map();
+    const numbers = new module.Numbers({ ...mapDefaults(), ...overrides });
+    const built = module.buildScene(chart(mapDefaults()));
+    const [lowest] = module.scaleLimits(numbers);
+    const starts: [string, number, number][] = [];
+    for (const [where, target] of [
+      ['Heimatwelt', `planet:${HOME}`],
+      ['Nachbargalaxie', `sys:${NEIGHBOUR_SYSTEM}`],
+    ] as const) {
+      const found = body(built, target);
+      // the view centred on the body, and the mouse resting on the body
+      starts.push([`${where} in der Mitte`, found.posX, found.posY]);
+      starts.push([
+        `${where} unter der Maus`,
+        found.posX - MOUSE.x / lowest,
+        found.posY - MOUSE.y / lowest,
+      ]);
+    }
+    let worst = { jump: 0, at: '' };
+    for (const [where, startX, startY] of starts) {
+      let before: Map<string, number> | null = null;
+      let beforeView: View | null = null;
+      for (const at of wheelViews(module, numbers, startX, startY)) {
+        const shown = module.collect(built, at, numbers, false);
+        const now = alphas(module, shown, at.scale);
+        if (before && beforeView) {
+          for (const key of new Set([...before.keys(), ...now.keys()])) {
+            const target = key.split('|')[0]!;
+            const found = built.byTarget.get(target)!;
+            // a body that leaves or enters the screen is no step of a layer
+            if (!onScreen(found, beforeView) || !onScreen(found, at)) continue;
+            const jump = Math.abs((now.get(key) ?? 0) - (before.get(key) ?? 0));
+            if (jump > worst.jump)
+              worst = { jump, at: `${key} bei ${where}, Zoom ${at.scale}` };
+          }
+        }
+        before = now;
+        beforeView = at;
+      }
+    }
+    assert.ok(
+      worst.jump <= STEP_MOST + EPSILON,
+      `größter Sprung ${worst.jump} an ${worst.at}`,
+    );
+  });
+}
+
 test('A5/Q-05: in der Sicht aufs Universum ist die Heimatgalaxie voll da, Nachbargalaxien sind Kontext', async () => {
   const module = await map();
   const numbers = new module.Numbers(mapDefaults());
@@ -637,11 +730,10 @@ test('A5/Q-05: in der Sicht aufs Universum ist die Heimatgalaxie voll da, Nachba
     numbers,
     false,
   );
-  const at = view(whole.centerX, whole.centerY, whole.scale);
   const galaxies = shown.filter((entry) => entry.body.object.kind === 'gal');
   assert.equal(galaxies.length, 3);
   for (const entry of shown) {
-    const expected = prominenceOf(built, entry, at, context);
+    const expected = prominenceOf(built, entry, context);
     assert.ok(
       Math.abs(entry.prominence - expected) < EPSILON,
       `${entry.body.target}: Prominenz ${entry.prominence}, erwartet ${expected}`,
@@ -682,9 +774,9 @@ test('A5/L-15: im System einer Nachbargalaxie ist deren Kette voll da, die Promi
   const byTarget = new Map(shown.map((entry) => [entry.body.target, entry]));
   assert.equal(byTarget.get(`sys:${NEIGHBOUR_SYSTEM}`)?.prominence, 1);
   assert.equal(byTarget.get('gal:1')?.prominence, 1);
-  // every other body: context, blended toward 1 by its opened or its focus
+  // every other body: context, blended toward 1 by its opened
   for (const entry of shown) {
-    const expected = prominenceOf(built, entry, at, context);
+    const expected = prominenceOf(built, entry, context);
     assert.ok(
       Math.abs(entry.prominence - expected) < EPSILON,
       `${entry.body.target}: Prominenz ${entry.prominence}, erwartet ${expected}`,
@@ -713,13 +805,13 @@ test('A5/L-15: im System einer Nachbargalaxie ist deren Kette voll da, die Promi
   );
   assert.ok(siblings.length > 0, 'Nachbarsysteme sichtbar');
   for (const entry of siblings) {
-    const expected = prominenceOf(built, entry, around, context);
+    const expected = prominenceOf(built, entry, context);
     assert.ok(
       Math.abs(entry.prominence - expected) < EPSILON,
       `${entry.body.target}: Prominenz ${entry.prominence}, erwartet ${expected}`,
     );
-    // only its own opened or its focus lift a sibling to full
-    if (entry.opened < 1 && focusOf(entry, around) < 1)
+    // only its own opened lifts a sibling to full, not its nearness
+    if (entry.opened < 1)
       assert.ok(entry.prominence < 1, `${entry.body.target} ist Kontext`);
   }
   assert.ok(
@@ -772,37 +864,54 @@ test('A5/Q-05: jede Zoomstufe hat ein Hauptobjekt, kein Ziel ist prominenter', a
       main.hit > 0,
       `${where}: das Hauptobjekt ${main.body.target} ist kein Ziel`,
     );
-    // a main object that holds the centre outranks every target off the
-    // home chain; else the main object is the most prominent target
-    const holds = centreDistance(main, at) <= main.reach;
-    const chain = homeChain(built);
-    for (const entry of targets) {
-      if (holds && chain.has(entry.body.target)) continue;
+    // the candidates: the targets that are no marks, else the marks
+    const plain = targets.filter((entry) => !module.isMark(entry.body.object));
+    const candidates = plain.length > 0 ? plain : targets;
+    assert.ok(
+      candidates.includes(main),
+      `${where}: das Hauptobjekt ${main.body.target} ist eine Marke, obwohl es Ziele gibt`,
+    );
+    const holding = candidates.filter(
+      (entry) => centreDistance(entry, at) <= entry.reach,
+    );
+    if (holding.length > 0) {
+      // the deepest candidate whose circle holds the centre
       assert.ok(
-        entry.prominence <= main.prominence + EPSILON,
-        `${where}: ${entry.body.target} (${entry.prominence}) prominenter als ${main.body.target} (${main.prominence})`,
+        holding.includes(main),
+        `${where}: ${main.body.target} hält die Mitte nicht`,
       );
+      for (const entry of holding)
+        assert.ok(
+          entry.body.depth <= main.body.depth,
+          `${where}: ${entry.body.target} ist tiefer als ${main.body.target} und hält die Mitte`,
+        );
+    } else {
+      // else the most prominent candidate
+      for (const entry of candidates)
+        assert.ok(
+          entry.prominence <= main.prominence + EPSILON,
+          `${where}: ${entry.body.target} (${entry.prominence}) prominenter als ${main.body.target} (${main.prominence})`,
+        );
     }
     for (const entry of shown) {
       assert.ok(
         entry.prominence >= 0 && entry.prominence <= 1,
         `${where}: ${entry.body.target} Prominenz in 0..1`,
       );
-      const expected = prominenceOf(built, entry, at, context);
+      const expected = prominenceOf(built, entry, context);
       assert.ok(
         Math.abs(entry.prominence - expected) < EPSILON,
         `${where}: ${entry.body.target} Prominenz ${entry.prominence}, erwartet ${expected}`,
       );
     }
   }
-  // the universe: the main object is of the home galaxy
+  // the universe: the main object is the galaxy holding the centre (here the
+  // home galaxy), never the pirate area within it
   const whole = module.fitAll(built, view(0, 0, 1), numbers);
   const at = view(whole.centerX, whole.centerY, whole.scale);
   const main = module.mainObject(module.collect(built, at, numbers, false), at);
   assert.ok(main, 'Hauptobjekt in der Sicht aufs Universum');
-  let top: Body = main.body;
-  while (top.parent) top = top.parent;
-  assert.equal(top.target, `gal:${HOME_GALAXY}`);
+  assert.equal(main.body.target, `gal:${HOME_GALAXY}`);
 });
 
 // --------------------------------------------------- mainObject by hand
@@ -816,8 +925,10 @@ function fake(
   hit: number,
   prominence = 1,
 ): Shown {
+  const [kind, ...path] = target.split(':');
   const found = {
     target,
+    object: { kind, path: path.join(':') },
     depth,
     parent: null,
     children: [],
@@ -878,6 +989,48 @@ test('A5: ohne Kreis um die Mitte nimmt mainObject das prominenteste Ziel, dann 
     fake('sys:1:2', 1, middleX, middleY - 100, 10, 12, 0.5),
   ];
   assert.equal(module.mainObject(even, at)?.body.target, 'sys:1:2');
+});
+
+test('A5: eine Marke über der Mitte verliert gegen ein Ziel, das keine Marke ist', async () => {
+  const module = (await scene()) as unknown as Map3;
+  const at = view(0, 0, 1);
+  const middleX = WIDTH / 2;
+  const middleY = HEIGHT / 2;
+  // the mark is deeper and holds the middle, the galaxy holds it too
+  const both = [
+    fake('gal:1', 0, middleX + 50, middleY, 400, 12, 0.35),
+    fake('piraten:piraten-13', 1, middleX, middleY, 60, 12, 1),
+  ];
+  assert.equal(module.mainObject(both, at)?.body.target, 'gal:1');
+  // no other target holds the middle and the mark is the most prominent
+  const alone = [
+    fake('sys:1:1', 1, middleX + 300, middleY, 10, 12, 0.35),
+    fake('piraten:piraten-13', 1, middleX, middleY, 60, 12, 1),
+  ];
+  assert.equal(module.mainObject(alone, at)?.body.target, 'sys:1:1');
+});
+
+test('A5: nur Marken als Ziele: das Hauptobjekt ist eine Marke', async () => {
+  const module = (await scene()) as unknown as Map3;
+  const at = view(0, 0, 1);
+  const middleX = WIDTH / 2;
+  const middleY = HEIGHT / 2;
+  const holding = [
+    fake('piraten:piraten-1', 1, middleX + 300, middleY, 10, 12, 1),
+    fake('piraten:piraten-2', 1, middleX + 10, middleY, 60, 12, 0.35),
+    // a galaxy that is no target does not count
+    fake('gal:1', 0, middleX, middleY, 400, 0, 1),
+  ];
+  assert.equal(
+    module.mainObject(holding, at)?.body.target,
+    'piraten:piraten-2',
+  );
+  // no mark holds the middle: the most prominent mark
+  const apart = [
+    fake('piraten:piraten-1', 1, middleX + 300, middleY, 10, 12, 0.8),
+    fake('piraten:piraten-2', 1, middleX + 100, middleY, 10, 12, 0.35),
+  ];
+  assert.equal(module.mainObject(apart, at)?.body.target, 'piraten:piraten-1');
 });
 
 test('A5: ohne Ziel gibt es kein Hauptobjekt', async () => {

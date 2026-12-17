@@ -66,7 +66,7 @@ export interface Shown {
     alpha: number;
     /** What it means to the player at this view, 0 to 1 (Q-05): the home
      * chain and the own are 1, the rest is context that steps forward as it
-     * opens or the view centre comes near. */
+     * opens. It depends on the zoom only, so no pan or anchor breaks D13. */
     prominence: number;
     /** How far its children are blended in, 0 to 1. */
     opened: number;
@@ -154,13 +154,6 @@ export function fullPx(numbers: Numbers): number {
     return Math.max(numbers.get('reveal_full_px'), PAIR * numbers.get('reveal_px'));
 }
 
-/** The focus weight of a body: 1 where its circle holds the view centre, a
- * ramp over reach / distance from one half to one before that. */
-export function focusOf(reach: number, distance: number): number {
-    if (distance <= 0) return 1;
-    return ramp(reach / distance, HALF, 1);
-}
-
 function ramp(value: number, from: number, until: number): number {
     if (until <= from) return value >= from ? 1 : 0;
     return Math.min(Math.max((value - from) / (until - from), 0), 1);
@@ -185,9 +178,8 @@ export function collect(scene: Scene, view: View, numbers: Numbers, touch: boole
         const region = body.object.kind === 'gal';
         const drawn = region ? reach : Math.max(body.object.radius * view.scale, dotPx);
         const opened = body.children.length ? ramp(reach, reveal, full) : 0;
-        const distance = Math.hypot(screenX - view.width * HALF, screenY - view.height * HALF);
         const important = scene.homeChain.has(body.target) || (body.object.owned && !isMark(body.object));
-        const prominence = important ? 1 : context + (1 - context) * Math.max(opened, focusOf(reach, distance));
+        const prominence = important ? 1 : context + (1 - context) * opened;
         const target = alpha > 0 && reach < hide && !(region && opened >= 1);
         shown.push({
             body,
@@ -211,17 +203,20 @@ export function isMark(object: ChartObject): boolean {
     return object.kind !== 'gal' && object.kind !== 'sys' && object.kind !== 'planet';
 }
 
-/** The main object of a view: the deepest target whose circle holds the view
- * centre; else the most prominent target, then the nearest, then the
- * shallowest; null without targets. */
+/** The main object of a view: among the targets that are no marks (marks
+ * only if there is nothing else) the deepest whose circle holds the view
+ * centre; else the most prominent, then the nearest, then the shallowest;
+ * null without targets. */
 export function mainObject(shown: Shown[], view: View): Shown | null {
+    const targets = shown.filter((entry) => entry.hit > 0);
+    const plain = targets.filter((entry) => !isMark(entry.body.object));
+    const candidates = plain.length ? plain : targets;
     const middleX = view.width * HALF;
     const middleY = view.height * HALF;
     let holding: Shown | null = null;
     let best: Shown | null = null;
     let bestDistance = Infinity;
-    for (const entry of shown) {
-        if (entry.hit <= 0) continue;
+    for (const entry of candidates) {
         const distance = Math.hypot(entry.screenX - middleX, entry.screenY - middleY);
         if (distance <= entry.reach && (!holding || entry.body.depth > holding.body.depth)) holding = entry;
         const better =

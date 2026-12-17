@@ -169,16 +169,19 @@ async function heimat(page: Page): Promise<string> {
   return home!;
 }
 
-test('Hauptobjekt: das Universum zeigt die Heimatgalaxie, „Heimat“ die eigene Welt', async ({
+test('Hauptobjekt: das Universum zeigt eine Galaxie, „Heimat“ die eigene Welt', async ({
   page,
   request,
 }) => {
   await spielen(page, request);
   const home = await heimat(page);
-  await expect(karte(page)).toHaveAttribute(
-    'data-hauptobjekt',
-    `gal:${home.split(':')[0]}`,
-  );
+  // the universe: the galaxy holding the centre, never a mark of an area
+  await expect(karte(page)).toHaveAttribute('data-hauptobjekt', /^gal:/);
+  const whole = (await karte(page).getAttribute('data-hauptobjekt'))!;
+  await expect(
+    ziel(page, whole),
+    'das Hauptobjekt ist ein Ziel',
+  ).toBeAttached();
   await page.locator('[data-karte-heim]').click();
   await expect(karte(page)).toHaveAttribute('data-ruht', 'false');
   await ruhe(page);

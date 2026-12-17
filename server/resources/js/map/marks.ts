@@ -20,7 +20,7 @@ export function marksOf(shown: Shown[], scale: number, selected: string | null, 
         } else if (body.object.kind === 'sys') {
             if (opened > 0) {
                 for (const child of body.children)
-                    place('orbit', 'ring', 'orbit', child.object.orbit * scale, alpha * opened);
+                    place('orbit', 'ring', 'orbit', child.object.orbit * scale, entry.alpha * opened);
             }
             place('star', 'star', body.object.known ? 'star' : 'fog', drawn, alpha);
         } else if (body.object.kind === 'planet') {

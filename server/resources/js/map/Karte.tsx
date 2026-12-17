@@ -6,7 +6,7 @@
 // and the event `polis:karte-flug` ({ ziel, stufe }) that flies the camera.
 import { useEffect, useRef } from 'react';
 import { Camera } from './camera';
-import { paletteOf, Renderer } from './renderer';
+import { cssColour, paletteOf, Renderer } from './renderer';
 import { marksOf } from './marks';
 import {
     buildScene,
@@ -199,23 +199,27 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             }
         };
 
+        // the tokens are read once, not per frame; a missing one fails here,
+        // not inside the draw loop
+        const style = getComputedStyle(document.documentElement);
+        const colours = {
+            palette: paletteOf(style),
+            labels: { label: cssColour('label', style), own: cssColour('label-own', style) },
+        };
+
         const draw = () => {
             const ratio = window.devicePixelRatio || 1;
             shown = collect(scene, camera.view(), numbers, touch).filter(
                 (entry) => !hiddenRef.current.has(entry.body.object.kind),
             );
-            const style = getComputedStyle(document.documentElement);
             renderer?.draw(
                 marksOf(shown, camera.scale, selectedRef.current, focused),
                 camera.width,
                 camera.height,
                 ratio,
-                paletteOf(style),
+                colours.palette,
             );
-            drawLabels(labels, shown, numbers, ratio, [camera.width, camera.height], {
-                label: style.getPropertyValue('--map-label').trim(),
-                own: style.getPropertyValue('--map-label-own').trim(),
-            });
+            drawLabels(labels, shown, numbers, ratio, [camera.width, camera.height], colours.labels);
             frame.setAttribute('data-hauptobjekt', mainObject(shown, camera.view())?.body.target ?? '');
             syncTargets();
             frame.setAttribute('data-zoom', String(camera.scale));
