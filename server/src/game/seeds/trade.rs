@@ -3,6 +3,9 @@
 //! flights and the Raubgeschwader. Amounts and names are test data, not
 //! numbers of the game.
 
+use polis_core::fleets::battle::Focus;
+use polis_core::fleets::design::Hull;
+use polis_core::fleets::{Fleet, Model, Stance, Task};
 use polis_core::trade::{Consumer, Leg, PirateArea, Target, TradeCommand, Trip};
 use polis_core::{Command, GameMs, Good, Place, PlayerId, World};
 
@@ -20,6 +23,8 @@ pub const SCENARIOS: &[&str] = &[
     "nachschub-automatisch",
     "piratengebiet",
     "kartenfilter",
+    // Z01–Z07 of the study (zusammenspiel.js, #220): escort and nest raid
+    "geleit-und-nest",
 ];
 
 /// The seat of Kaltmark: the second, after Lea.
@@ -52,6 +57,17 @@ struct Data {
     raider: (i64, i64),
     /// Radius of the pirate areas in map units.
     radius: i64,
+    /// The scenario geleit-und-nest.
+    geleit: Geleit,
+}
+
+/// The numbers of the scenario geleit-und-nest (Z01–Z07 of the study).
+#[derive(Clone, Debug, serde::Deserialize)]
+struct Geleit {
+    /// Abfangjäger and Jagdkreuzer of Lea's standing fleet.
+    fighters: (i64, i64),
+    /// The power that holds a share in the market of Eisenfall, and its share (%).
+    power: (String, i64),
 }
 
 fn data() -> laravel::Result<Data> {
@@ -299,28 +315,96 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
                 }))
                 .await?;
         }
-        "nachschub" => {
-            let (need, store) = numbers.raider;
-            seed.edit(move |world| {
-                let moment = world.settled;
-                polis_core::trade::register(
-                    world,
-                    "flotte:raub",
-                    Consumer {
-                        owner: player,
-                        name: "Raubgeschwader".to_owned(),
-                        system: eisen.system_ref(),
-                        need,
-                        store,
-                        counted: moment,
-                    },
-                );
-            })
-            .await?;
+        "nachschub" => raider(seed, numbers.raider, eisen).await?,
+        "geleit-und-nest" => {
+            Box::pin(escort_and_nest(seed, numbers, (aurelia, eisen))).await?;
         }
         _ => {}
     }
     Ok(())
+}
+
+/// Scenario nachschub: a Raubgeschwader on Eisenfall that eats fuel cells.
+async fn raider(seed: &Seed, (need, store): (i64, i64), eisen: Place) -> laravel::Result<()> {
+    let player = seed.player;
+    seed.edit(move |world| {
+        let moment = world.settled;
+        polis_core::trade::register(
+            world,
+            "flotte:raub",
+            Consumer {
+                owner: player,
+                name: "Raubgeschwader".to_owned(),
+                system: eisen.system_ref(),
+                need,
+                store,
+                counted: moment,
+            },
+        );
+    })
+    .await
+}
+
+/// Scenario geleit-und-nest (Z01–Z07 of the study, #220): only the
+/// Aschenweg from the capital to Eisenfall, plundered in Kaltmark's
+/// Aschennest (the one pirate area); a power holds a share in the market of
+/// Eisenfall, so Lea's share there is contested while the route is
+/// plundered; Lea has a standing fleet of fighters, enough for a strong nest.
+async fn escort_and_nest(seed: &Seed, numbers: Data, (aurelia, eisen): (Place, Place)) -> laravel::Result<()> {
+    let player = seed.player;
+    let aschenweg = Box::pin(open(
+        seed,
+        aurelia,
+        Target::World(eisen),
+        Good::Promethium,
+        numbers.aschenweg.0,
+    ))
+    .await?;
+    seed.edit(move |world| {
+        let (cargo, loss) = numbers.aschenweg;
+        let nest = area(world, "Aschennest", eisen, (numbers.radius, loss), Some(KALTMARK));
+        let taken = polis_core::trade::scaled(cargo, loss);
+        plundered(
+            world,
+            aschenweg,
+            "Aschenweg",
+            (cargo, taken),
+            nest,
+            hours(numbers.hours.0),
+        );
+        let (power, share) = numbers.geleit.power;
+        world
+            .influence
+            .powers
+            .entry(eisen.system_ref())
+            .or_default()
+            .insert(power, share);
+        world
+            .navy
+            .add_fleet(fighter_fleet(player, aurelia, numbers.geleit.fighters));
+    })
+    .await?;
+    Ok(())
+}
+
+/// Lea's standing fleet of fighters on the capital (geleit-und-nest).
+fn fighter_fleet(player: PlayerId, aurelia: Place, (interceptors, hunters): (i64, i64)) -> Fleet {
+    Fleet {
+        owner: player,
+        name: "Jagdgeschwader".to_owned(),
+        home: aurelia,
+        place: aurelia,
+        ships: [
+            (Model::Standard(Hull::Interceptor), interceptors),
+            (Model::Standard(Hull::Hunter), hunters),
+        ]
+        .into_iter()
+        .collect(),
+        stance: Stance::default(),
+        focus: Focus::default(),
+        commander: None,
+        task: Task::Idle,
+    }
 }
 
 #[cfg(test)]
@@ -333,5 +417,57 @@ mod tests {
         assert!(numbers.aschenweg.1 > 0);
         assert!(SCENARIOS.contains(&"konvoi"));
         assert_eq!(hours(0), 0);
+    }
+
+    /// The world of geleit-und-nest without the store: the realm of the
+    /// study, Kaltmark with Eisenfall, the Aschennest on Eisenfall and Lea's
+    /// fighters on the capital.
+    fn geleit_world() -> (World, polis_core::Settings, u32) {
+        let settings = polis_core::Settings::defaults();
+        let numbers = data().unwrap();
+        let mut world = World::default();
+        for name in ["Lea", "Kaltmark"] {
+            world
+                .apply(&settings, GameMs(0), &Command::Join { name: name.to_owned() })
+                .unwrap();
+        }
+        let lea = PlayerId(1);
+        furnish(&mut world, lea, &worlds("lager-voll").unwrap());
+        let eisen = eisenfall(&mut world, &numbers).unwrap();
+        let aurelia = world.players[&lea].capital.unwrap();
+        let nest = area(
+            &mut world,
+            "Aschennest",
+            eisen,
+            (numbers.radius, numbers.aschenweg.1),
+            Some(KALTMARK),
+        );
+        world
+            .navy
+            .add_fleet(fighter_fleet(lea, aurelia, numbers.geleit.fighters));
+        (world, settings, nest)
+    }
+
+    #[test]
+    fn in_geleit_und_nest_leas_fighters_stand_within_the_range_of_the_nest() {
+        let (mut world, settings, nest) = geleit_world();
+        let aurelia = world.players[&PlayerId(1)].capital.unwrap();
+        let (east, south) = polis_core::trade::star(&world, aurelia.system_ref()).unwrap();
+        let (nest_east, nest_south) = polis_core::trade::raid::nest(&world, nest).unwrap();
+        let (across, down) = (nest_east - east, nest_south - south);
+        let away = (across * across + down * down).isqrt();
+        let range = settings.value(polis_core::Param::TradeRaidRange, GameMs(0));
+        assert!(away <= range, "the Aschennest is {away} away, the range {range}");
+        let events = world
+            .apply(
+                &settings,
+                GameMs(0),
+                &Command::Trade(TradeCommand::RaidNest {
+                    player: PlayerId(1),
+                    area: nest,
+                }),
+            )
+            .unwrap();
+        assert_eq!(events.len(), 1, "{events:?}");
     }
 }

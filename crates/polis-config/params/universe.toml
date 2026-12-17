@@ -1,0 +1,74 @@
+# ---- Universe and worlds (A1, okf/features/universe-worlds.md) ----
+
+[universe.seed]
+label = "Startwert des Universums (gleicher Wert, gleiches Universum)"
+system = "universe"
+unit = "count"
+min = 0
+max = 2147483647
+default = 27
+live = false
+[universe.galaxies]
+label = "Zahl der Galaxien"
+system = "universe"
+unit = "count"
+min = 1
+max = 20
+default = 3
+live = false
+[universe.systems_per_galaxy]
+label = "Sternsysteme je Galaxie"
+system = "universe"
+unit = "count"
+min = 1
+max = 5000
+default = 400
+live = false
+[universe.orbits]
+label = "Bahnen je Sternsystem"
+system = "universe"
+unit = "count"
+min = 1
+max = 30
+default = 15
+live = false
+[universe.planet_chance]
+label = "Chance, dass ein System Welten hat (‰)"
+system = "universe"
+unit = "permille"
+min = 1
+max = 1000
+default = 800
+live = false
+[universe.planets_per_system]
+label = "Höchstzahl Welten je Sternsystem"
+system = "universe"
+unit = "count"
+min = 1
+max = 30
+default = 4
+live = false
+[universe.galaxy_spacing]
+label = "Abstand der Galaxien (Karteneinheiten)"
+system = "universe"
+unit = "map"
+min = 100
+max = 1000000
+default = 20000
+live = false
+[universe.system_spacing]
+label = "Abstand der Sternsysteme im Gitter (Karteneinheiten)"
+system = "universe"
+unit = "map"
+min = 10
+max = 100000
+default = 600
+live = false
+[universe.system_jitter]
+label = "Höchste Verschiebung eines Systems im Gitter (Karteneinheiten)"
+system = "universe"
+unit = "map"
+min = 0
+max = 100000
+default = 200
+live = false

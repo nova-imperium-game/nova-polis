@@ -124,11 +124,11 @@ jobs:
 
   codeql:
     name: CodeQL
-    needs: changes
-    # Not in the merge queue (owner, 2026-12-16, #173); in the pull request
-    # still, because the ruleset of main needs code scanning results of its
-    # head (rule code_scanning); on main and daily as well.
-    if: needs.changes.outputs.code == 'true' && github.event_name != 'merge_group' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    # Not in the merge queue (owner, 2026-12-16, #173); in every pull request
+    # still, an okf-only one too, because the ruleset of main needs code
+    # scanning results of its head (rule code_scanning), else the pull request
+    # never enters the queue; on main and daily as well.
+    if: github.event_name != 'merge_group' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     env:
       CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
@@ -236,7 +236,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:18-alpine
+        image: ghcr.io/nova-imperium-game/nova-polis/postgres:18-alpine
         env:
           POSTGRES_PASSWORD: password
           POSTGRES_DB: laravel
@@ -371,7 +371,7 @@ jobs:
         ports:
           - 6001:6001
       postgres:
-        image: postgres:18-alpine
+        image: ghcr.io/nova-imperium-game/nova-polis/postgres:18-alpine
         env:
           POSTGRES_PASSWORD: password
           POSTGRES_DB: laravel
@@ -445,7 +445,7 @@ jobs:
         ports:
           - 6001:6001
       postgres:
-        image: postgres:18-alpine
+        image: ghcr.io/nova-imperium-game/nova-polis/postgres:18-alpine
         env:
           POSTGRES_PASSWORD: password
           POSTGRES_DB: laravel
@@ -567,8 +567,9 @@ jobs:
           for pair in "rust:$RUST" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E" "load:$LOAD"; do
             [ "${pair#*:}" = "$heavy" ] || { echo "::error::${pair%%:*} must be $heavy (result: ${pair#*:})"; fail=1; }
           done
-          # CodeQL not in the merge queue (#173).
-          codeql=$heavy
+          # CodeQL in every run but the merge queue (#173), okf-only included,
+          # because the ruleset needs code scanning results of the head.
+          codeql=success
           if [ "$EVENT" = merge_group ]; then codeql=skipped; fi
           [ "$CODEQL" = "$codeql" ] || { echo "::error::codeql must be $codeql (result: $CODEQL)"; fail=1; }
           # The mutants run in the merge queue only (#173), and only for code.

@@ -8,5 +8,6 @@
     "hours": [5, 2],
     "flight": 12000,
     "raider": [2, 7200],
-    "radius": 250
+    "radius": 250,
+    "geleit": { "fighters": [6, 6], "power": ["Kartell", 44] }
 }

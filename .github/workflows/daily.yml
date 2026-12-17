@@ -37,6 +37,38 @@ jobs:
     name: Mutants
     uses: ./.github/workflows/mutants.yml # zizmor: ignore[self-repository] (actionlint 1.7.12 knows only ./)
 
+  # The wide measurement of the Richtquarz KPI (#793): the runs of kpis.toml (stars_seeds) with the effect
+  # of the star kinds (sky.stars_effect) off and on. It only reports in the job
+  # summary and never turns the run red; the KPI of the merge queue keeps its
+  # 5 runs. Locally: cargo run --release -p polis-sim -- sterne
+  stars:
+    name: Richtquarz with and without the star kinds
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain of rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Play the runs
+        run: cargo run --release -p polis-sim -- sterne reports/sterne.json 2> reports.txt
+      - name: Job summary
+        if: ${{ always() }}
+        run: |
+          {
+            echo '### Richtquarz mit und ohne Sterne'
+            echo '```'
+            cat reports.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   alarm:
     name: Red run is visible
     needs: [ci, mutants]

@@ -286,6 +286,13 @@ pub fn astronomy(world: &World, player: PlayerId) -> i64 {
         .map_or(0, |studies| studies.astronomy)
 }
 
+/// Lets a player know a research without the wait: for rounds that start past
+/// the first hours (the simulation's bots) and for the tests of systems that
+/// need an opened door (guilds, the first flight).
+pub fn teach(world: &mut World, player: PlayerId, tech: Tech) {
+    world.research.realms.entry(player).or_default().done.insert(tech);
+}
+
 /// Whether `player` has researched `tech`: what other systems ask before
 /// they offer a ship, a building or a guild.
 #[must_use]
@@ -458,6 +465,8 @@ impl World {
             }
         };
         self.pay_from(capital, price)?;
+        let pace = crate::politics::research_pace(self, settings, moment, player);
+        let duration = duration.saturating_mul(pace) / crate::universe::PER_MILLE;
         let finishes = GameMs(moment.0.saturating_add(duration));
         self.research.realms.entry(player).or_default().running = Some(Running {
             project,
@@ -652,6 +661,37 @@ mod tests {
 
     fn start(player: PlayerId, project: Project) -> Order {
         Order::Start { player, project }
+    }
+
+    #[test]
+    fn a_grumbling_astronomer_makes_research_last_longer() {
+        let lasts = |loyalty: i64| {
+            let (mut world, settings, lea) = round();
+            let advisor = crate::politics::realm_mut(&mut world, lea)
+                .council
+                .get_mut(&crate::politics::Office::Astronomer)
+                .unwrap();
+            advisor.loyalty = loyalty;
+            let events = order(
+                &mut world,
+                &settings,
+                START,
+                start(lea, Project::Tech(Tech::Communication1)),
+            )
+            .unwrap();
+            let EventKind::Research(Happened::Started { finishes, .. }) = events.last().unwrap().kind else {
+                panic!("not started: {events:?}")
+            };
+            finishes.0 - START.0
+        };
+        let (_, settings, _) = round();
+        let usual = Tech::Communication1.duration(&settings, START);
+        let grumbling = settings.value(Param::PoliticsLoyaltyOutput, START) - 1;
+        assert_eq!(lasts(settings.value(Param::PoliticsLoyaltyOutput, START)), usual);
+        assert_eq!(
+            lasts(grumbling),
+            usual + usual * settings.value(Param::PoliticsOutputMalus, START) / crate::universe::PER_MILLE
+        );
     }
 
     #[test]
@@ -1249,6 +1289,9 @@ mod tests {
     }
 
     fn guild(world: &mut World, settings: &Settings, order: crate::guilds::Order) {
+        for seat in world.players.keys().copied().collect::<Vec<_>>() {
+            teach(world, seat, Tech::Communication3);
+        }
         world.apply(settings, START, &Command::Guild(order)).unwrap();
     }
 

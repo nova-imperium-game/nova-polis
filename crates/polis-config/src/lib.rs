@@ -1,6 +1,6 @@
 //! Every tunable number of Nova Polis.
 //!
-//! The numbers are data (`params.toml`), never literals in the rules. The admin
+//! The numbers are data (`params/`), never literals in the rules. The admin
 //! may change a `live` number during a running round; a change applies from
 //! the game time it is made at and is never retroactive, so a replay of the
 //! event log gives the same world (okf/architecture/config.md).

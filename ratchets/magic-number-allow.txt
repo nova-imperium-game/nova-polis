@@ -16,3 +16,11 @@ crates/polis-core/src/trade/mod.rs 100  # %, a unit
 crates/polis-core/src/trade/routes.rs 24  # hours of a day, a unit
 server/src/game/windows/research.rs 10  # ‰ per %, a unit
 server/src/game/windows/gates.rs 100  # percent, a unit
+crates/polis-core/src/politics/mod.rs 2   # rounding to the nearest point
+crates/polis-core/src/politics/orders.rs 2   # rounding half up
+server/src/game/windows/fleets.rs 10   # ‰ per %, a unit
+server/resources/js/map/renderer.ts 16 # radix of a hex colour
+server/resources/js/map/renderer.ts 255 # the byte range of a colour channel
+server/resources/js/map/scene.ts 1000 # permille to a fraction (map.context_permille)
+server/resources/js/map/renderer.ts 2 # two hex digits per colour channel
+server/resources/js/map/Schnellmenue.tsx 9 # the digit keys 1 to 9

@@ -556,6 +556,43 @@ impl Look<'_> {
         lines
     }
 
+    /// The strike of the main guild, or the threat of one.
+    fn strike_lines(&self) -> Vec<Line> {
+        let mut lines = Vec::new();
+        if let Some(strike) = self.world.gates.strike {
+            lines.push(Line {
+                text: format!(
+                    "Die Raumfahrergilde streikt: Ihre Tore sind geschlossen, {}.",
+                    crate::game::notices::left_label(strike.ends.0 - self.moment.0)
+                ),
+                warn: true,
+                ..Line::default()
+            });
+            lines.push(line(format!(
+                "Quorum erreicht: {} von {} Mitgliedern",
+                strike.voted, strike.members
+            )));
+            lines.push(line(format!(
+                "Ansehen der Gilde −{} bei jedem Reich",
+                self.value(Param::GatesStrikeStanding)
+            )));
+        } else if let Some(since) = self.world.ordal.underpaid {
+            let weeks = (self.moment.0 - since.0) / self.value(Param::GatesWeekMs).max(1);
+            if weeks > 0 {
+                lines.push(Line {
+                    text: format!("Streik droht: Der Richtquarz-Preis liegt seit {weeks} Wochen unter dem gerechten"),
+                    note: Some(format!(
+                        "Ab {} Wochen kann die Gilde ihre Tore schließen, wenn die Mehrheit ihrer Mitglieder zustimmt.",
+                        self.value(Param::OrdalStrikeWeeks)
+                    )),
+                    warn: true,
+                    buttons: Vec::new(),
+                });
+            }
+        }
+        lines
+    }
+
     fn bridges_section(&self) -> Section {
         let full = self.value(Param::GatesFull);
         let mut lines = vec![
@@ -584,6 +621,7 @@ impl Look<'_> {
                 self.value(Param::GatesHelpDoublingWeeks)
             )),
         ];
+        lines.splice(0..0, self.strike_lines());
         for (id, gate) in &self.world.gates.gates {
             if gate.span.needs_quartz() {
                 lines.extend(self.bridge_lines(*id, gate));
@@ -1333,6 +1371,16 @@ fn herold(round: &Round, world: &World, moment: GameMs) -> Vec<Notice> {
                     "Die Schürfer von Ordal erheben sich".to_owned(),
                     "Kein Richtquarz fließt; die Brücken verlieren ihre Ausrichtung.".to_owned(),
                     ORDAL,
+                ),
+                What::Strike => (
+                    "Die Raumfahrergilde streikt".to_owned(),
+                    "Ihre Tore sind geschlossen, bis der Streik endet.".to_owned(),
+                    GATES,
+                ),
+                What::StrikeEnded => (
+                    "Der Streik der Raumfahrergilde ist vorbei".to_owned(),
+                    "Ihre Tore sind wieder offen.".to_owned(),
+                    GATES,
                 ),
                 What::Won => (
                     "Der Aufstand von Ordal hat gesiegt".to_owned(),
@@ -2180,6 +2228,8 @@ mod tests {
             What::Seethes,
             What::Rises,
             What::Won,
+            What::Strike,
+            What::StrikeEnded,
             What::Visible {
                 gate: GateId(2),
                 side: "1:3".parse().unwrap(),
@@ -2205,6 +2255,8 @@ mod tests {
                 "Ordal brodelt",
                 "Die Schürfer von Ordal erheben sich",
                 "Der Aufstand von Ordal hat gesiegt",
+                "Die Raumfahrergilde streikt",
+                "Der Streik der Raumfahrergilde ist vorbei",
                 "Verschleiß an Tor 2 sichtbar",
                 "Tor 2 wird riskant",
                 "Tor 2 ist zusammengebrochen",

@@ -1,4 +1,6 @@
-// The window „Einstellungen und Konto“ (`konto`): the sound of this device.
+// The window „Einstellungen und Konto“ (`konto`): the sound of this device,
+// the second factor and logging out (issue #169).
+import { router } from '@inertiajs/react';
 import { useNumbers, useSound, type Level, type SoundNumbers } from '../shell/sound';
 import type { WindowDef } from './types';
 
@@ -10,7 +12,7 @@ const LEVELS: [Level, string][] = [
 
 function Switch({ code, value }: { code: string; value: boolean }) {
     return (
-        <div className="flex gap-1">
+        <div className="flex gap-2">
             <button type="button" className="btn-small" data-n="ton" data-a={`${code}:1`} aria-pressed={value}>
                 An
             </button>
@@ -46,7 +48,7 @@ function Sound({ numbers }: { numbers: SoundNumbers }) {
                 <Switch code="sfx" value={sound.effects} />
             </SettingRow>
             <SettingRow title="Lautstärke" hint="Gilt für Musik und Effekte.">
-                <div className="flex gap-1">
+                <div className="flex gap-2">
                     {LEVELS.map(([level, title]) => (
                         <button
                             key={level}
@@ -69,10 +71,34 @@ function Sound({ numbers }: { numbers: SoundNumbers }) {
     );
 }
 
+function Account() {
+    return (
+        <div className="mt-4">
+            <h3 className="text-sm tracking-wide">KONTO</h3>
+            <SettingRow
+                title="Zweiter Faktor"
+                hint="Eine Authenticator-App schützt dein Konto zusätzlich zum Passwort."
+            >
+                <a href="/konto/zweiter-faktor" className="btn-small">
+                    Verwalten
+                </a>
+            </SettingRow>
+            <button type="button" className="btn-small mt-3" onClick={() => router.post('/abmelden')}>
+                Abmelden
+            </button>
+        </div>
+    );
+}
+
 export const accountWindows: WindowDef[] = [
     {
         key: 'konto',
         title: () => 'Einstellungen und Konto',
-        render: (view) => <Sound numbers={(view.numbers ?? {}) as SoundNumbers} />,
+        render: (view) => (
+            <>
+                <Sound numbers={(view.numbers ?? {}) as SoundNumbers} />
+                <Account />
+            </>
+        ),
     },
 ];

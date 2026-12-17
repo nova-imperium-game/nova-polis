@@ -23,6 +23,7 @@ pub const SCENARIOS: &[&str] = &[
     "runde-und-zeit",
     "freunde",
     "schwarm-anteil",
+    "kommunikation-gesperrt",
 ];
 
 const DATA: &str = include_str!("../../../seeds/research.json");
