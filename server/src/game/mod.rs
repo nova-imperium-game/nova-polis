@@ -671,6 +671,13 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
             format!("{who} zieht die Route {name} mit {cargo} {} je Fahrt", good.label())
         }
         TradeEvent::RouteClosed { route, .. } => format!("{who} schließt die Route {route}"),
+        TradeEvent::NestRaided { patron, .. } => match patron {
+            Some(holder) => format!(
+                "{who} hebt ein Piratennest aus; {} nimmt es übel",
+                round.name_of(*holder)
+            ),
+            None => format!("{who} hebt ein Piratennest aus"),
+        },
         TradeEvent::RouteChanged {
             route, what, active, ..
         } => {

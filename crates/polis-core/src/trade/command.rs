@@ -3,7 +3,7 @@
 use polis_config::{GameMs, Param};
 
 use super::hanse::{self, HanseCommand, HanseEvent};
-use super::{Errand, Target, Terms, exchange, load, money, routes};
+use super::{Errand, Target, Terms, exchange, load, money, raid, routes};
 use crate::universe::{Good, Place};
 use crate::world::{PlayerId, Refusal, World};
 
@@ -138,6 +138,13 @@ pub enum TradeCommand {
         /// Where.
         world: Place,
     },
+    /// Raids a pirate nest with the idle fighters of the realm.
+    RaidNest {
+        /// Who.
+        player: PlayerId,
+        /// Which area.
+        area: u32,
+    },
     /// Rights, posts and commissions (§91).
     Hanse(HanseCommand),
     /// Sets the minimum stock of a good that the automatic supply keeps on
@@ -203,6 +210,15 @@ pub enum TradeCommand {
 pub enum TradeEvent {
     /// Something of rights, posts or commissions (§91).
     Hanse(HanseEvent),
+    /// A pirate nest was raided; the area is gone.
+    NestRaided {
+        /// Who.
+        player: PlayerId,
+        /// The area that was.
+        area: u32,
+        /// The realm that held its hand over it.
+        patron: Option<PlayerId>,
+    },
     /// A route was opened.
     RouteOpened {
         /// Who.
@@ -373,9 +389,10 @@ impl TradeCommand {
     #[must_use]
     pub fn system(&self) -> crate::System {
         match self {
-            TradeCommand::Escort { .. } | TradeCommand::Detour { .. } | TradeCommand::BuildFreighter { .. } => {
-                crate::System::Pirates
-            }
+            TradeCommand::Escort { .. }
+            | TradeCommand::Detour { .. }
+            | TradeCommand::RaidNest { .. }
+            | TradeCommand::BuildFreighter { .. } => crate::System::Pirates,
             TradeCommand::SetMinimum { .. } => crate::System::Supply,
             _ => crate::System::Trade,
         }
@@ -387,7 +404,8 @@ impl TradeEvent {
     #[must_use]
     pub fn player(&self) -> PlayerId {
         match self {
-            TradeEvent::RouteOpened { player, .. }
+            TradeEvent::NestRaided { player, .. }
+            | TradeEvent::RouteOpened { player, .. }
             | TradeEvent::RouteClosed { player, .. }
             | TradeEvent::RouteChanged { player, .. }
             | TradeEvent::TollSet { player, .. }
@@ -477,6 +495,11 @@ pub fn apply(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Re
                 found.escorted = active;
             })
         }
+        TradeCommand::RaidNest { player, area } => TradeEvent::NestRaided {
+            player: *player,
+            area: *area,
+            patron: raid::raid(world, terms, *player, *area)?,
+        },
         TradeCommand::Detour { player, route, active } => {
             own_route(world, *player, *route)?;
             switch(world, *player, *route, "detour", *active, |found, active| {
