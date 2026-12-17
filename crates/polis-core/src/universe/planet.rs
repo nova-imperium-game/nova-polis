@@ -221,6 +221,14 @@ pub struct Planet {
     /// swarm and the astrophages change it (`polis_core::research::sky`).
     #[serde(default = "full_light", skip_serializing_if = "is_full_light")]
     pub light_permille: i64,
+    /// What the star of its system does to the Sonnenkathedralen, in ‰
+    /// (`sky.<kind>_energy`, okf/features/v3-study-ideas.md §2).
+    #[serde(default = "full_light", skip_serializing_if = "is_full_light")]
+    pub star_energy_permille: i64,
+    /// What the star of its system does to the extractors, in ‰
+    /// (`sky.<kind>_mine`).
+    #[serde(default = "full_light", skip_serializing_if = "is_full_light")]
+    pub star_mine_permille: i64,
 }
 
 fn full_light() -> i64 {
@@ -247,6 +255,8 @@ impl Planet {
             workshops: Vec::new(),
             wants: BTreeMap::new(),
             light_permille: PER_MILLE,
+            star_energy_permille: PER_MILLE,
+            star_mine_permille: PER_MILLE,
         }
     }
 
@@ -294,6 +304,7 @@ impl Planet {
             .saturating_mul(self.level(Facility::SunCathedral))
             .saturating_mul(self.light_permille)
             / PER_MILLE;
+        let made = made.saturating_mul(self.star_energy_permille) / PER_MILLE;
         let levels: i64 = Facility::ALL
             .iter()
             .filter(|facility| facility.mines().is_some())
@@ -311,7 +322,13 @@ impl Planet {
     /// What the extractor of `good` mines per tick at full energy, by level.
     #[must_use]
     pub fn full_output(&self, good: Good, rates: &Rates) -> i64 {
-        Facility::extractor_of(good).map_or(0, |facility| rates.per_level(good).saturating_mul(self.level(facility)))
+        Facility::extractor_of(good).map_or(0, |facility| {
+            rates
+                .per_level(good)
+                .saturating_mul(self.level(facility))
+                .saturating_mul(self.star_mine_permille)
+                / PER_MILLE
+        })
     }
 
     /// What the extractor of `good` mines per tick with the energy there is.

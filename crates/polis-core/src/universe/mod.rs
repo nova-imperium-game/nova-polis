@@ -5,6 +5,7 @@
 
 pub mod goods;
 pub mod planet;
+pub mod sky;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -16,6 +17,7 @@ use crate::rng::Rng;
 use crate::world::PlayerId;
 pub use goods::{Estate, Good, PlanetKind};
 pub use planet::{Energy, Facility, Planet, Price, Rates, Tick};
+pub use sky::{BeltError, StarKind, SystemSky};
 
 /// One thousand: the unit of shares in ‰.
 pub const PER_MILLE: i64 = 1000;
@@ -168,6 +170,12 @@ pub struct Universe {
     pub planets: BTreeMap<Place, Planet>,
     /// The systems each realm knows; the rest lies in the fog.
     pub knowledge: BTreeMap<PlayerId, BTreeSet<SystemRef>>,
+    /// The star kind and the asteroid belt of each system (`sky.*`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sky: BTreeMap<SystemRef, SystemSky>,
+    /// Who mines each claimed asteroid belt.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub belt_claims: BTreeMap<SystemRef, PlayerId>,
 }
 
 /// The letters of a handle.
@@ -185,7 +193,7 @@ fn count(value: i64) -> u32 {
     u32::try_from(value.max(0)).unwrap_or(u32::MAX)
 }
 
-fn draw(random: &mut Rng, bound: i64) -> i64 {
+pub(crate) fn draw(random: &mut Rng, bound: i64) -> i64 {
     i64::try_from(random.below(u64::try_from(bound.max(0)).unwrap_or(0))).unwrap_or(0)
 }
 
@@ -243,6 +251,7 @@ impl Universe {
                 }
             }
         }
+        universe.draw_sky(settings, moment);
         universe
     }
 

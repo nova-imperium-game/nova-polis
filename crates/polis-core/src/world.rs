@@ -737,6 +737,10 @@ impl World {
             {
                 planet.pass(&rates, ticks);
             }
+            self.universe
+                .yield_belts(settings, self.settled, &rates, ticks, |owner, place| {
+                    !self.houses.is_lost(Some(owner), place)
+                });
             self.settled = GameMs(self.settled.0 + ticks * tick);
             crate::gates::pass(self, settings, self.settled);
         }
@@ -1361,6 +1365,8 @@ mod tests {
     #[test]
     fn owned_worlds_mine_with_the_clock() {
         let (mut world, settings, capital) = realm();
+        // The yield here is counted in whole levels: no star plus or minus.
+        world.universe.planets.get_mut(&capital).unwrap().star_mine_permille = 1000;
         let start = world.universe.planets[&capital].stock_of(Good::Adamant);
         let free = *world
             .universe
