@@ -80,6 +80,7 @@ pub const MARKS: &[MarkFn] = &[
     crate::outside::marks,
     crate::monuments::marks,
     crate::monuments::belt_marks,
+    crate::void::marks,
     crate::gates::marks::gate_marks,
     crate::gates::marks::ordal_mark,
     crate::gates::marks::stream_marks,
