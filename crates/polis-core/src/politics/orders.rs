@@ -517,13 +517,7 @@ pub fn apply(
                 focus: *focus,
             }]
         }
-        Order::FreeHand { sector, free } => {
-            sector_of(world, player, *sector)?.free_hand = *free;
-            vec![Deed::FreeHandSet {
-                sector: *sector,
-                free: *free,
-            }]
-        }
+        Order::FreeHand { sector, free } => vec![set_free_hand(world, settings, moment, player, *sector, *free)?],
     };
     let mut every = deeds;
     every.extend(departures(world, settings, moment, player));
@@ -1063,6 +1057,40 @@ fn calm(world: &mut World, settings: &Settings, moment: GameMs, place: Place) {
     ))));
 }
 
+fn set_free_hand(
+    world: &mut World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    sector: usize,
+    free: bool,
+) -> Result<Deed, Refusal> {
+    sector_of(world, player, sector)?.free_hand = free;
+    if free {
+        settle_open_demands(world, settings, moment, player);
+    }
+    Ok(Deed::FreeHandSet { sector, free })
+}
+
+/// The governor of the sector answers the report of a world as with
+/// `Answer::Delegate`: the world feels granted and is calm for a while.
+fn governor_settles(world: &mut World, settings: &Settings, moment: GameMs, place: Place) {
+    let weight = settings.value(Param::PoliticsGovernorSettleMood, moment);
+    remember(world, settings, place, Cause::Granted, weight, moment);
+    calm(world, settings, moment, place);
+}
+
+/// With a free hand given, the governors settle the open demands of their
+/// sectors (uprisings stay with the ruler).
+fn settle_open_demands(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId) {
+    for place in worlds_of(world, player) {
+        let demanding = matches!(polity(world, place).situation, Some(Situation::Demand { .. }));
+        if demanding && free_hand(world, player, place) {
+            governor_settles(world, settings, moment, place);
+        }
+    }
+}
+
 /// Worlds under the line of demands that have no situation yet raise one.
 fn demands(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId) -> Vec<Deed> {
     let limit = settings.value(Param::PoliticsDemandMood, moment);
@@ -1077,9 +1105,7 @@ fn demands(world: &mut World, settings: &Settings, moment: GameMs, player: Playe
         let quiet = current.calm_until.is_some_and(|until| until > moment);
         if current.situation.is_none() && !quiet && mood(world, settings, moment, place) < limit {
             if free_hand(world, player, place) {
-                let weight = settings.value(Param::PoliticsGovernorSettleMood, moment);
-                remember(world, settings, place, Cause::Granted, weight, moment);
-                calm(world, settings, moment, place);
+                governor_settles(world, settings, moment, place);
                 continue;
             }
             world.politics.make_mut().worlds.entry(place).or_default().situation = Some(Situation::Demand {
@@ -1118,6 +1144,9 @@ fn pass_deadline(world: &mut World, settings: &Settings, moment: GameMs, place: 
     let current = polity(world, place).situation;
     let uprising_weeks = weeks(settings, moment, Param::PoliticsUprisingWeeks);
     match current {
+        Some(Situation::Demand { .. }) if free_hand(world, player, place) => {
+            governor_settles(world, settings, moment, place);
+        }
         Some(Situation::Demand { .. }) => {
             let level = mood(world, settings, moment, place);
             let line = value(Param::PoliticsUprisingMood);
@@ -2267,6 +2296,88 @@ mod tests {
         assert!(!free_hand(&realm.world, LEA, kestrel));
         crate::politics::realm_mut(&mut realm.world, LEA).sectors[0].governor = None;
         assert!(!free_hand(&realm.world, LEA, nox));
+    }
+
+    fn cut_rand(realm: &mut Realm3, worlds: Vec<Place>) {
+        order(
+            realm,
+            0,
+            Order::CutSector {
+                name: "Rand".to_owned(),
+                worlds,
+            },
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn a_free_hand_settles_the_open_demands_of_its_sector_only() {
+        let mut realm = realm3();
+        let (aurelia, kestrel, nox) = (realm.aurelia, realm.kestrel, realm.nox);
+        cut_rand(&mut realm, vec![nox]);
+        demand(&mut realm, nox);
+        demand(&mut realm, kestrel);
+        demand(&mut realm, aurelia);
+        let weight = value(&realm, Param::PoliticsGovernorSettleMood);
+        order(&mut realm, 0, Order::FreeHand { sector: 0, free: false }).unwrap();
+        assert!(matches!(
+            polity(&realm.world, nox).situation,
+            Some(Situation::Demand { .. })
+        ));
+        order(&mut realm, 0, Order::FreeHand { sector: 0, free: true }).unwrap();
+        assert!(polity(&realm.world, nox).situation.is_none());
+        assert!(polity(&realm.world, nox).calm_until.is_some());
+        assert_eq!(memories_of(&realm, nox, Cause::Granted), [weight]);
+        assert!(matches!(
+            polity(&realm.world, kestrel).situation,
+            Some(Situation::Demand { .. })
+        ));
+        assert!(matches!(
+            polity(&realm.world, aurelia).situation,
+            Some(Situation::Demand { .. })
+        ));
+        assert_eq!(memories_of(&realm, kestrel, Cause::Granted), Vec::<i64>::new());
+    }
+
+    #[test]
+    fn a_free_hand_leaves_an_uprising_to_the_ruler() {
+        let mut realm = realm3();
+        let nox = realm.nox;
+        cut_rand(&mut realm, vec![nox]);
+        let uprising = Situation::Uprising {
+            since: GameMs(0),
+            deadline: GameMs(week(&realm)),
+            strength: 5,
+        };
+        realm.world.politics.make_mut().worlds.entry(nox).or_default().situation = Some(uprising);
+        order(&mut realm, 0, Order::FreeHand { sector: 0, free: true }).unwrap();
+        assert_eq!(polity(&realm.world, nox).situation, Some(uprising));
+    }
+
+    #[test]
+    fn a_demand_that_passes_its_deadline_in_a_free_hand_sector_is_settled_not_risen() {
+        let line = {
+            let realm = realm3();
+            value(&realm, Param::PoliticsUprisingMood)
+        };
+        for free in [true, false] {
+            let mut realm = realm3();
+            let nox = realm.nox;
+            cut_rand(&mut realm, vec![nox]);
+            order(&mut realm, 0, Order::FreeHand { sector: 0, free }).unwrap();
+            set_mood(&mut realm, nox, line - 3);
+            demand(&mut realm, nox);
+            let weight = value(&realm, Param::PoliticsGovernorSettleMood);
+            pass_deadline(&mut realm.world, &realm.settings, GameMs(0), nox);
+            let situation = polity(&realm.world, nox).situation;
+            if free {
+                assert!(situation.is_none());
+                assert_eq!(memories_of(&realm, nox, Cause::Granted), [weight]);
+                assert_eq!(memories_of(&realm, nox, Cause::Refused), Vec::<i64>::new());
+            } else {
+                assert!(matches!(situation, Some(Situation::Uprising { .. })));
+            }
+        }
     }
 
     #[test]

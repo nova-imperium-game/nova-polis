@@ -210,6 +210,16 @@
                     "strength": 3400
                 }
             }
+        },
+        "hunderte-welten": {
+            "hundreds": {
+                "worlds": 300,
+                "loose": 3,
+                "mood": 35,
+                "demand_hours": 100,
+                "uprising_hours": 150,
+                "strength": 3400
+            }
         }
     }
 }

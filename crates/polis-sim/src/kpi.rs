@@ -551,8 +551,8 @@ mod tests {
             ),
             (
                 "sim:sector-exceptions",
-                false,
-                "299 Welten forderten vor der freien Hand; nach 3 Tagen fragen 299 Welten, davon 296 in Sektoren mit freier Hand (Ausnahmen höchstens 4)",
+                true,
+                "299 Welten forderten vor der freien Hand; nach 3 Tagen fragen 3 Welten, davon 0 in Sektoren mit freier Hand (Ausnahmen höchstens 4)",
             ),
             ("sim:systems-built", false, "ohne angenommenen Befehl: [Energy]"),
             (

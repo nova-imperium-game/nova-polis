@@ -30,6 +30,7 @@ pub const SCENARIOS: &[&str] = &[
     "schieber-spaeter",
     "schieber-liste",
     "schieber-handy",
+    "hunderte-welten",
 ];
 
 /// The data of every scenario.
@@ -53,6 +54,23 @@ struct Scenario {
     laws: BTreeMap<String, usize>,
     #[serde(default)]
     sectors: Vec<SectorSpec>,
+    /// A realm of hundreds of worlds, cut into sectors by the seed.
+    hundreds: Option<Hundreds>,
+}
+
+/// A realm of hundreds of worlds (Kat/L-16): the seat, `loose` worlds outside
+/// every sector, the rest in sectors of the largest size the numbers allow,
+/// every governor with a free hand. Every world but the seat lies at `mood`
+/// (under the line of demands); the loose worlds have a demand and the first
+/// world of the first sector an uprising: the exceptions.
+#[derive(Clone, Copy, Debug, Deserialize)]
+struct Hundreds {
+    worlds: usize,
+    loose: usize,
+    mood: i64,
+    demand_hours: i64,
+    uprising_hours: i64,
+    strength: i64,
 }
 
 /// The politics of one world in a scenario.
@@ -105,6 +123,10 @@ pub(crate) fn tune(world: &mut World, settings: &Settings, moment: GameMs, place
 
 /// Builds the politics of `scenario` into `world`.
 fn shape(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId, data: &Data, scenario: &Scenario) {
+    if let Some(hundreds) = scenario.hundreds {
+        found_hundreds(world, settings, moment, player, hundreds);
+        return;
+    }
     furnish(world, player, &data.realm);
     for (name, people) in &data.people {
         if let Some(place) = by_name(world, player, name) {
@@ -188,6 +210,58 @@ fn shape(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerI
         if let (Some(place), Some(target)) = (by_name(world, player, name), spec.mood) {
             tune(world, settings, moment, place, target);
         }
+    }
+}
+
+/// Gives `player` a realm of hundreds of worlds (see [`Hundreds`]).
+fn found_hundreds(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId, spec: Hundreds) {
+    let free: Vec<Place> = world
+        .universe
+        .planets
+        .iter()
+        .filter(|(_, planet)| planet.owner.is_none())
+        .map(|(place, _)| *place)
+        .take(spec.worlds.saturating_sub(1))
+        .collect();
+    for place in &free {
+        world.universe.grant(*place, Some(player));
+    }
+    let (outside, inside) = free.split_at(spec.loose.min(free.len()));
+    let size = usize::try_from(settings.value(Param::PoliticsSectorMaxWorlds, moment))
+        .unwrap_or(1)
+        .max(1);
+    let loyalty = settings.value(Param::PoliticsLoyaltyStart, moment);
+    for (index, chunk) in inside.chunks(size).enumerate() {
+        world
+            .politics
+            .make_mut()
+            .realms
+            .entry(player)
+            .or_default()
+            .sectors
+            .push(Sector {
+                name: format!("Sektor {}", index + 1),
+                worlds: chunk.to_vec(),
+                governor: Some(Advisor::governor(u64::try_from(index).unwrap_or(0), loyalty, moment)),
+                focus: Focus::default(),
+                free_hand: true,
+            });
+    }
+    for place in &free {
+        tune(world, settings, moment, *place, spec.mood);
+    }
+    for place in outside {
+        world.politics.make_mut().worlds.entry(*place).or_default().situation = Some(Situation::Demand {
+            since: moment,
+            deadline: GameMs(moment.0 + hours(spec.demand_hours)),
+        });
+    }
+    if let Some(place) = inside.first() {
+        world.politics.make_mut().worlds.entry(*place).or_default().situation = Some(Situation::Uprising {
+            since: moment,
+            deadline: GameMs(moment.0 + hours(spec.uprising_hours)),
+            strength: spec.strength,
+        });
     }
 }
 
@@ -294,6 +368,49 @@ mod tests {
         let aurelia = place(&world, "Aurelia");
         let price = orders::seat_price(&settings, GameMs(0));
         assert!(world.universe.planets[&aurelia].affords(price));
+    }
+
+    #[test]
+    fn hundreds_of_worlds_have_four_exceptions() {
+        let (world, settings) = seeded("hunderte-welten");
+        let owned: Vec<Place> = world.universe.worlds_of(PlayerId(1)).map(|(place, _)| *place).collect();
+        assert_eq!(owned.len(), 300);
+        let names: std::collections::BTreeSet<_> =
+            world.universe.worlds_of(PlayerId(1)).map(|(_, p)| &p.name).collect();
+        assert_eq!(names.len(), 300);
+        let realm = politics::realm(&world, PlayerId(1));
+        assert_eq!(realm.sectors.len(), 6);
+        assert!(
+            realm
+                .sectors
+                .iter()
+                .all(|sector| sector.free_hand && sector.governor.is_some())
+        );
+        assert_eq!(
+            realm.sectors.iter().map(|sector| sector.worlds.len()).sum::<usize>(),
+            296
+        );
+        let line = settings.value(Param::PoliticsDemandMood, GameMs(0));
+        let asking: Vec<Place> = owned
+            .iter()
+            .copied()
+            .filter(|place| politics::polity(&world, *place).situation.is_some())
+            .collect();
+        assert_eq!(asking.len(), 4);
+        let seat = politics::seat(&world, PlayerId(1)).unwrap();
+        for place in owned.iter().filter(|place| **place != seat) {
+            assert!(politics::mood(&world, &settings, GameMs(0), *place) < line);
+        }
+        let uprisings = asking
+            .iter()
+            .filter(|place| {
+                matches!(
+                    politics::polity(&world, **place).situation,
+                    Some(Situation::Uprising { .. })
+                )
+            })
+            .count();
+        assert_eq!(uprisings, 1);
     }
 
     #[test]
