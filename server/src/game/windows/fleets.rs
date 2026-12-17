@@ -1217,6 +1217,7 @@ mod tests {
     fn an_order_shows_in_the_yard() {
         let mut round = round(false);
         let aurelia = round.world.universe.by_handle(LEA, "aur").unwrap();
+        polis_core::research::teach(&mut round.world, LEA, polis_core::research::Tech::Communication1);
         round
             .world
             .apply(

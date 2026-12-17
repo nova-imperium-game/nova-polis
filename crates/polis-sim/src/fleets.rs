@@ -165,6 +165,9 @@ mod tests {
         for entry in world.universe.sky.values_mut() {
             entry.belt = false;
         }
+        for seat in [PlayerId(1), PlayerId(2)] {
+            polis_core::research::teach(&mut world, seat, polis_core::research::Tech::Communication1);
+        }
         (world, settings)
     }
 
