@@ -89,6 +89,10 @@ pub fn furnish(world: &mut World, player: PlayerId, specs: &[WorldSpec]) {
             planet.star_energy_permille = PER_MILLE;
             planet.star_mine_permille = PER_MILLE;
         }
+        // No belt under the worlds of a scenario; the scenario of the belts sets its own.
+        if let Some(entry) = world.universe.sky.get_mut(&place.system_ref()) {
+            entry.belt = false;
+        }
     }
 }
 
