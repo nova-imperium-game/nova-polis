@@ -1,7 +1,8 @@
 //! The windows of the game on the server: what a window shows (`GET
 //! /fenster/{key}`) and which command an action in it stands for (`POST
-//! /handeln`). Every system adds one line to [`SYSTEMS`]
-//! (okf/architecture/shell.md).
+//! /handeln`). A system registers itself in its
+//! own file of this folder (`KEYS`, `view`, `action`, or `WINDOWS`); build.rs
+//! lists it in [`SYSTEMS`] (#173, okf/architecture/shell.md).
 
 use polis_core::{Command, PlayerId};
 use serde_json::Value;
@@ -25,8 +26,10 @@ pub mod mother;
 pub mod outside;
 pub mod politics;
 pub mod research;
+pub mod social;
 pub mod trade;
 pub mod trade_map;
+pub mod trade_money;
 pub mod union;
 pub mod universe;
 
@@ -69,96 +72,8 @@ pub struct WindowSystem {
     pub action: ActFn,
 }
 
-/// Every system with windows. A system adds one line.
-pub const SYSTEMS: &[WindowSystem] = &[
-    crate::game::map::WINDOWS,
-    crate::game::account::WINDOWS,
-    WindowSystem {
-        keys: universe::KEYS,
-        view: universe::view,
-        action: universe::action,
-    },
-    WindowSystem {
-        keys: ground::KEYS,
-        view: ground::view,
-        action: ground::action,
-    },
-    WindowSystem {
-        keys: politics::KEYS,
-        view: politics::view,
-        action: politics::action,
-    },
-    WindowSystem {
-        keys: trade::KEYS,
-        view: trade::view,
-        action: trade::action,
-    },
-    WindowSystem {
-        keys: missions::KEYS,
-        view: missions::view,
-        action: missions::action,
-    },
-    WindowSystem {
-        keys: guilds::KEYS,
-        view: guilds::view,
-        action: guilds::action,
-    },
-    WindowSystem {
-        keys: intel::KEYS,
-        view: intel::view,
-        action: intel::action,
-    },
-    WindowSystem {
-        keys: research::KEYS,
-        view: research::view,
-        action: research::action,
-    },
-    WindowSystem {
-        keys: gates::KEYS,
-        view: gates::view,
-        action: gates::action,
-    },
-    WindowSystem {
-        keys: houses::KEYS,
-        view: houses::view,
-        action: houses::action,
-    },
-    WindowSystem {
-        keys: influence::KEYS,
-        view: influence::view,
-        action: influence::action,
-    },
-    WindowSystem {
-        keys: fleets::KEYS,
-        view: fleets::view,
-        action: fleets::action,
-    },
-    WindowSystem {
-        keys: battle::KEYS,
-        view: battle::view,
-        action: battle::action,
-    },
-    WindowSystem {
-        keys: union::KEYS,
-        view: union::view,
-        action: union::action,
-    },
-    WindowSystem {
-        keys: mother::KEYS,
-        view: mother::view,
-        action: mother::action,
-    },
-    WindowSystem {
-        keys: captains::KEYS,
-        view: captains::view,
-        action: captains::action,
-    },
-    WindowSystem {
-        keys: marque::KEYS,
-        view: marque::view,
-        action: marque::action,
-    },
-];
+// `SYSTEMS`: the frame, then every system of this folder (build.rs, #173).
+include!(concat!(env!("OUT_DIR"), "/window_systems.rs"));
 
 fn owns(system: &WindowSystem, window_key: &str) -> bool {
     system

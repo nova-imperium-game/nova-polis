@@ -33,5 +33,21 @@
         "rival_swarm": { "realm": "Kaltmark", "level": 2 }
     },
     "erster-schritt": {},
-    "runde-und-zeit": { "worlds": "mine-ausbauen" }
+    "runde-und-zeit": { "worlds": "mine-ausbauen" },
+    "freunde": {
+        "worlds": "mine-ausbauen",
+        "done": ["machina-energetik", "warp-theorie", "warp-antrieb", "dyson"],
+        "astronomy": 6,
+        "swarm": 2,
+        "released": ["freunde"],
+        "neighbour": { "realm": "Nox", "world": "Brandstatt" },
+        "befriended": true
+    },
+    "kommunikation-gesperrt": { "worlds": "eine-welt", "astronomy": 1 },
+    "schwarm-anteil": {
+        "worlds": "mine-ausbauen",
+        "neighbour": { "realm": "Kaltmark", "world": "Brandstatt" },
+        "neighbour_swarm": 2,
+        "stock": { "adamant": 2400000 }
+    }
 }

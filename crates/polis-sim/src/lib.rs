@@ -8,6 +8,7 @@ pub mod ground;
 pub mod guilds;
 pub mod houses;
 pub mod kpi;
+pub mod playtest;
 pub mod politics;
 pub mod round;
 pub mod trade_bot;

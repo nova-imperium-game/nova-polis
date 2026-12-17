@@ -10,6 +10,10 @@ use crate::economy::HomeWorld;
 use crate::universe::{Planet, PlanetKind, StarSystem};
 use crate::world::{Command, EventKind, Player};
 
+mod money;
+mod raid;
+mod zusammenspiel;
+
 pub(super) const HOUR: i64 = 3_600_000;
 pub(super) const LEA: PlayerId = PlayerId(1);
 pub(super) const KALT: PlayerId = PlayerId(2);
@@ -1148,7 +1152,7 @@ fn a_trip_keeps_its_time_and_the_next_leg_starts_from_it() {
         Leg::Inbound {
             returns: GameMs(2 * way),
             proceeds: trip.earned + trip.payout,
-            returned: 0
+            returned: 0,
         }
     );
     world.advance(&settings, GameMs(2 * way));

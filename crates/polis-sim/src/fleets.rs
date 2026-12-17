@@ -114,6 +114,9 @@ mod tests {
                 .apply(&settings, GameMs(0), &Command::Join { name: name.to_owned() })
                 .unwrap();
         }
+        for seat in [PlayerId(1), PlayerId(2)] {
+            polis_core::research::teach(&mut world, seat, polis_core::research::Tech::Communication1);
+        }
         (world, settings)
     }
 

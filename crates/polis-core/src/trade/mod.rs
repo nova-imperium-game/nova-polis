@@ -25,9 +25,12 @@ pub mod firm;
 pub mod hanse;
 pub mod league;
 pub mod marks;
+pub mod money;
+pub mod raid;
 pub mod routes;
 
 pub use command::{TradeCommand, TradeEvent};
+pub use raid::regard;
 
 /// One hundred: the unit of tolls and shown shares in %.
 pub const PERCENT: i64 = 100;
@@ -59,6 +62,16 @@ pub struct Trade {
     /// What eats fuel cells away from the worlds (fleets), by key.
     #[serde(default)]
     pub consumers: BTreeMap<String, Consumer>,
+    /// The letters of credit of the Hanse by realm.
+    #[serde(default)]
+    pub credits: BTreeMap<PlayerId, money::Credit>,
+    /// The futures on Richtquarz by number.
+    #[serde(default)]
+    pub deals: BTreeMap<u32, money::Deal>,
+    /// How a realm regards another, 0–100, where it was moved (by raiding
+    /// the nest it protects); else `trade.regard_start`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub regard: BTreeMap<PlayerId, BTreeMap<PlayerId, i64>>,
     /// The last number given to a route, flight, offer or area.
     #[serde(default)]
     pub last_id: u32,
@@ -81,6 +94,10 @@ pub struct Ledger {
     /// own world.
     #[serde(default)]
     pub minimum: BTreeMap<Good, i64>,
+    /// The instalments of letters of credit the realm missed: its standing
+    /// with the Hanse.
+    #[serde(default)]
+    pub missed: i64,
 }
 
 /// Where a route ends.
@@ -110,7 +127,7 @@ pub enum Leg {
         returns: GameMs,
         /// The Adamant it brings: sale and payout of the insurance.
         proceeds: i64,
-        /// The cargo it brings back unsold (an exclusive right of another).
+        /// The cargo it brings back unsold (an exclusive right of another, an embargo).
         #[serde(default)]
         returned: i64,
     },
@@ -144,6 +161,9 @@ pub struct Trip {
     /// The realm whose letter of marque raided it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub privateer: Option<PlayerId>,
+    /// What the market did not buy because of an embargo.
+    #[serde(default)]
+    pub unsold: i64,
 }
 
 /// A fixed route between two markets, run by a convoy again and again.
@@ -418,6 +438,7 @@ impl Trade {
             freighters: terms.value(Param::TradeStartFreighters),
             escorts: terms.value(Param::TradeStartEscorts),
             minimum: BTreeMap::new(),
+            missed: 0,
         });
     }
 
@@ -580,7 +601,12 @@ pub fn next_due(world: &World, settings: &Settings) -> Option<GameMs> {
             let every = settings.value(Param::TradeAutoCheckMs, trade.checked).max(1);
             GameMs(trade.checked.0 + every)
         });
-    routes.chain(flights).chain(offers).chain(check).min()
+    routes
+        .chain(flights)
+        .chain(offers)
+        .chain(check)
+        .chain(money::next_due(world))
+        .min()
 }
 
 /// Settles everything of trade that is due by `moment`, in the order it is
@@ -629,6 +655,7 @@ pub fn settle(world: &mut World, settings: &Settings, moment: GameMs) {
             unload(world, &terms, offer.world, offer.give, offer.give_amount);
         }
     }
+    money::settle(world, &terms);
     hanse::tidy(world, &terms);
     let every = terms.value(Param::TradeAutoCheckMs).max(1);
     if world.trade.checked.0 + every <= moment.0 {
@@ -690,3 +717,5 @@ mod firm_tests;
 mod hanse_tests;
 #[cfg(test)]
 mod league_tests;
+#[cfg(test)]
+mod republic_tests;

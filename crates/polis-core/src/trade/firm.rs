@@ -3,7 +3,8 @@
 //! `trade.firm_lock_ms`. Frachtführer: each freighter of a route carries
 //! `trade.firm_carrier_permille` of its load. Kunsthandwerk: made goods sell
 //! on own routes for `trade.firm_craft_permille` (owner, 2026-12-16).
-//! Kreditgeber waits for the letters of credit (#154).
+//! Kreditgeber: the realm gives letters of credit instead of the Hanse and
+//! gets their instalments (`trade::money`).
 
 use polis_config::{GameMs, Param};
 
@@ -42,7 +43,7 @@ impl Bent {
     pub fn text(self) -> &'static str {
         match self {
             Bent::Carrier => "Jeder Frachtläufer deiner Routen trägt mehr.",
-            Bent::Lender => "Dein Reich gibt Kreditbriefe statt der Hanse (folgt mit den Kreditbriefen).",
+            Bent::Lender => "Dein Reich leiht anderen Akkreditive statt der Hanse und bekommt die Raten.",
             Bent::Craft => "Hergestellte Waren bringen auf deinen Routen mehr.",
         }
     }

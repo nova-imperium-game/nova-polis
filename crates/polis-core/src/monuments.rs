@@ -48,6 +48,7 @@ pub fn yields(world: &World, settings: &Settings, moment: GameMs, system: System
     let shadow = settings
         .value(Param::DysonShadowPermille, moment)
         .saturating_mul(swarm.level);
+    let bonds = crate::research::sky::Bonds::within(world, moment);
     world
         .universe
         .planets
@@ -55,7 +56,11 @@ pub fn yields(world: &World, settings: &Settings, moment: GameMs, system: System
         .filter(|(place, _)| place.system_ref() == system)
         .filter_map(|(place, planet)| {
             let owner = planet.owner?;
-            let permille = if swarm.feeds(owner) { gain } else { -shadow };
+            let permille = if swarm.feeds(system, owner, &bonds) {
+                gain
+            } else {
+                -shadow
+            };
             Some(Yield {
                 place: *place,
                 owner,
@@ -72,6 +77,7 @@ pub fn marks(world: &World, settings: &Settings, moment: GameMs, viewer: Option<
         return Vec::new();
     };
     let radius = settings.value(Param::DysonMapRadius, moment);
+    let offset = settings.value(Param::DysonMarkOffset, moment);
     world
         .research
         .swarms
@@ -83,7 +89,7 @@ pub fn marks(world: &World, settings: &Settings, moment: GameMs, viewer: Option<
                 kind: Kind::Mark(ART.to_owned()),
                 path: system.to_string(),
                 parent: Some(system.to_string()),
-                pos_x: star.east,
+                pos_x: star.east.saturating_sub(offset),
                 pos_y: star.south,
                 radius,
                 extent: radius,
@@ -150,7 +156,7 @@ mod tests {
                 kind: Kind::Mark(ART.to_owned()),
                 path: system.to_string(),
                 parent: Some(system.to_string()),
-                pos_x: star.east,
+                pos_x: star.east - settings.value(Param::DysonMarkOffset, GameMs(0)),
                 pos_y: star.south,
                 radius: settings.value(Param::DysonMapRadius, GameMs(0)),
                 extent: settings.value(Param::DysonMapRadius, GameMs(0)),

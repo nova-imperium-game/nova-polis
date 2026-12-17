@@ -966,7 +966,7 @@ pub fn apply(world: &mut World, settings: &Settings, moment: GameMs, order: &Ord
             sigil,
             doctrine,
         } => {
-            known(world, *player)?;
+            opened(world, *player)?;
             if guild_of(world, *player).is_some() {
                 return Err(Refusal::NotAllowed("Du bist schon in einer Gilde"));
             }
@@ -1004,7 +1004,7 @@ pub fn apply(world: &mut World, settings: &Settings, moment: GameMs, order: &Ord
             })
         }
         Order::Join { player, guild } => {
-            known(world, *player)?;
+            opened(world, *player)?;
             if guild_of(world, *player).is_some() {
                 return Err(Refusal::NotAllowed("Du bist schon in einer Gilde"));
             }
@@ -1166,6 +1166,16 @@ pub fn apply(world: &mut World, settings: &Settings, moment: GameMs, order: &Ord
                 answer: *answer,
             })
         }
+    }
+}
+
+/// Guilds open with the satellites: the player must know Kommunikation 3.
+fn opened(world: &World, player: PlayerId) -> Result<(), Refusal> {
+    known(world, player)?;
+    if crate::research::knows(world, player, crate::research::Tech::Communication3) {
+        Ok(())
+    } else {
+        Err(Refusal::NotAllowed("Gilden öffnen sich erst mit Kommunikation 3"))
     }
 }
 
@@ -1465,6 +1475,15 @@ mod tests {
                 .apply(&settings, GameMs(0), &Command::Join { name: name.to_owned() })
                 .unwrap();
         }
+        for seat in [LEA, GORRIM, TORVIK] {
+            world
+                .research
+                .realms
+                .entry(seat)
+                .or_default()
+                .done
+                .insert(crate::research::Tech::Communication3);
+        }
         order(
             &mut world,
             &settings,
@@ -1562,6 +1581,7 @@ mod tests {
                 },
             )
             .unwrap();
+        crate::research::teach(&mut world, PlayerId(4), crate::research::Tech::Communication3);
         for (name, sigil) in [("Eisenbund", "NEU"), ("Neu", "EIS"), (" ", "NEU"), ("Neu", "ZUVIELE")] {
             assert_eq!(
                 order(
@@ -2017,6 +2037,7 @@ mod tests {
         world
             .apply(&settings, GameMs(0), &Command::Join { name: "Lea".to_owned() })
             .unwrap();
+        crate::research::teach(&mut world, LEA, crate::research::Tech::Communication3);
         let late = GameMs(announce_moment(&settings, 0).0 + 1);
         assert_eq!(first_period(&settings, late), 1);
         assert_eq!(first_period(&settings, announce_moment(&settings, 0)), 0);
@@ -2606,5 +2627,92 @@ mod tests {
         mine(&mut world, LEA, 500);
         assert!(covered(&world, LEA, 500));
         assert!(!covered(&world, LEA, 501));
+    }
+
+    /// The refusal of a guild before Kommunikation 3 (first hours, stage
+    /// „Erster Kontakt“, E/v3-first-hours/3).
+    const NO_CONTACT: &str = "Gilden öffnen sich erst mit Kommunikation 3";
+
+    fn learn(world: &mut World, seat: PlayerId, techs: &[crate::research::Tech]) {
+        world
+            .research
+            .realms
+            .entry(seat)
+            .or_default()
+            .done
+            .extend(techs.iter().copied());
+    }
+
+    /// Lea, Gorrim and Torvik in a round without any guild and without
+    /// research.
+    fn newcomers() -> (World, Settings) {
+        let mut world = World::default();
+        let settings = Settings::defaults();
+        for name in ["Lea", "Gorrim", "Torvik"] {
+            world
+                .apply(&settings, GameMs(0), &Command::Join { name: name.to_owned() })
+                .unwrap();
+        }
+        (world, settings)
+    }
+
+    fn found(seat: PlayerId, name: &str, sigil: &str) -> Order {
+        Order::Found {
+            player: seat,
+            name: name.to_owned(),
+            sigil: sigil.to_owned(),
+            doctrine: Doctrine::Hanse,
+        }
+    }
+
+    #[test]
+    fn without_communication_three_no_guild_is_founded() {
+        use crate::research::Tech;
+        let (mut world, settings) = newcomers();
+        assert_eq!(
+            order(&mut world, &settings, 0, found(LEA, "Eisenbund", "EIS")),
+            Err(Refusal::NotAllowed(NO_CONTACT))
+        );
+        learn(&mut world, LEA, &[Tech::Communication1, Tech::Communication2]);
+        assert_eq!(
+            order(&mut world, &settings, 0, found(LEA, "Eisenbund", "EIS")),
+            Err(Refusal::NotAllowed(NO_CONTACT)),
+            "the first flight and the satellites are not enough"
+        );
+        assert!(world.guilds.is_empty());
+        learn(&mut world, LEA, &[Tech::Communication3]);
+        assert!(order(&mut world, &settings, 0, found(LEA, "Eisenbund", "EIS")).is_ok());
+        assert_eq!(guild_of(&world, LEA), Some(GuildId(1)));
+    }
+
+    #[test]
+    fn without_communication_three_no_guild_is_joined() {
+        use crate::research::Tech;
+        let (mut world, settings) = newcomers();
+        learn(
+            &mut world,
+            LEA,
+            &[Tech::Communication1, Tech::Communication2, Tech::Communication3],
+        );
+        order(&mut world, &settings, 0, found(LEA, "Eisenbund", "EIS")).unwrap();
+        let join = |seat| Order::Join {
+            player: seat,
+            guild: GuildId(1),
+        };
+        assert_eq!(
+            order(&mut world, &settings, 0, join(GORRIM)),
+            Err(Refusal::NotAllowed(NO_CONTACT))
+        );
+        learn(&mut world, GORRIM, &[Tech::Communication1, Tech::Communication2]);
+        assert_eq!(
+            order(&mut world, &settings, 0, join(GORRIM)),
+            Err(Refusal::NotAllowed(NO_CONTACT)),
+            "the first flight and the satellites are not enough"
+        );
+        assert_eq!(guild_of(&world, GORRIM), None);
+        learn(&mut world, GORRIM, &[Tech::Communication3]);
+        assert!(order(&mut world, &settings, 0, join(GORRIM)).is_ok());
+        assert_eq!(guild_of(&world, GORRIM), Some(GuildId(1)));
+        assert_eq!(guild_of(&world, TORVIK), None);
     }
 }

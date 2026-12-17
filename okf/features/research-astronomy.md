@@ -75,9 +75,12 @@ sources:
   level to the worlds of its owner and of those it feeds; every other world
   of the system stands in its shadow and loses `dyson.shadow_permille` per
   level; the astrophages take `astrophage.energy_loss_permille`.
-* The owner releases the energy to the guild or the friends (a switch
-  each). Guilds (B6) and friends do not exist yet, so the switch is kept
-  but feeds nobody yet (`sky::bonded`) **[U]**.
+* The owner releases the energy to the guild, the friends or the buyers of
+  shares (a switch each, „Anteile anbieten“ for the sale). Who belongs is
+  `sky::Bonds`: the members of the owner's guild (B6), the realms that
+  named each other as friends ([Friends](/features/friends.md)), and every
+  realm whose bought share still runs; see
+  [Monuments on the map](/features/monuments.md).
 * The astrophages come once a round at `astrophage.onset_ms` and eat the
   sun of one capital, drawn from the seed. The antidote, researched by a
   realm with a world there, ends them. Spreading to neighbours, the search
@@ -110,7 +113,8 @@ sources:
   erforschen“; the tree with „Erforschen“ or „Als Ziel“ per research),
   `astro` (the horizon, the ladder with „Erforschen“ for the next level,
   the Dyson-Sphäre with „Stufe bauen“, where the energy flows, receivers
-  and those in the shadow, „Gilde beliefern“ and „Freunde beliefern“; the
+  and those in the shadow, „Gilde beliefern“, „Freunde beliefern“ and „Anteile anbieten“ with price
+  and term; the
   astrophages), `cmd` (Kommandozentrale: round, rule set from
   `round.ruleset`, star date, era, stage, the next good step, the button
   „Rundgang“) and `rundgang` (the twelve stages, „du bist hier“).

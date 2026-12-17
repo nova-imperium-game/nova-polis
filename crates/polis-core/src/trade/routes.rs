@@ -146,6 +146,17 @@ pub fn sale(world: &World, terms: &Terms<'_>, place: Place, good: Good, amount: 
     (revenue, toll, levy)
 }
 
+/// The share of the toll a route loading at `from` pays, in ‰: a route of
+/// a republic world pays `trade.republic_toll_permille` (§91).
+#[must_use]
+pub fn republic_toll(world: &World, terms: &Terms<'_>, from: Place) -> i64 {
+    if crate::republic::is_republic(world, from) {
+        terms.value(Param::TradeRepublicTollPermille)
+    } else {
+        PER_MILLE
+    }
+}
+
 /// What a sale of a route brings: the price after its share in the market
 /// (§91 K4), no toll on a commission it serves.
 #[must_use]
@@ -165,7 +176,7 @@ pub fn route_sale(
     let toll = if serving.is_some_and(|id| hanse::commission_of(world, terms, id).is_some()) {
         0
     } else {
-        scaled(toll, factor)
+        scaled(scaled(toll, factor), republic_toll(world, terms, route.from))
     };
     (revenue, toll, scaled(levy, factor))
 }
@@ -234,6 +245,9 @@ pub fn open(
     }
     if cargo <= 0 {
         return Err(Refusal::NothingToCarry);
+    }
+    if target_owner(world, &target) != Some(player) {
+        super::money::open_to(world, player)?;
     }
     let freighters = super::firm::freighters_for(world, terms, player, cargo);
     let free = world.trade.free_freighters(player);
@@ -313,7 +327,7 @@ pub fn step(world: &mut World, terms: &Terms<'_>, id: u32) {
         Leg::Outbound { arrives, cargo } => {
             let trip = arrive(world, terms, (id, &route), arrives, cargo);
             let proceeds = trip.earned + trip.payout;
-            let returned = if trip.barred { trip.delivered } else { 0 };
+            let returned = if trip.barred { trip.delivered } else { trip.unsold };
             if let Some(stored) = world.trade.routes.get_mut(&id) {
                 stored.last = Some(trip);
             }
@@ -418,6 +432,9 @@ fn arrive(world: &mut World, terms: &Terms<'_>, (id, route): (u32, &Route), arri
     match &route.target {
         Target::World(place) if target_owner(world, &route.target) == Some(route.owner) => {
             unload(world, terms, *place, route.good, delivered);
+        }
+        Target::World(_) if super::money::embargoed(world, route.owner) => {
+            trip.unsold = delivered;
         }
         Target::World(place) if !hanse::may_sell(world, terms, route.owner, place.system_ref(), route.good) => {
             trip.barred = true;

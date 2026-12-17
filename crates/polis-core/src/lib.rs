@@ -7,8 +7,10 @@
 
 pub mod chart;
 pub mod clock;
+pub mod contacts;
 pub mod economy;
 pub mod fleets;
+pub mod friends;
 pub mod gates;
 pub mod ground;
 pub mod guilds;

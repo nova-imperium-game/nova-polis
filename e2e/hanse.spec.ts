@@ -151,6 +151,16 @@ test('Ein Handelshaus wählt eine von drei Ausrichtungen', async ({
   );
 });
 
+test('Ein Kreditgeber-Haus leiht statt der Hanse', async ({
+  page,
+  request,
+}) => {
+  const window = await start(page, request, 'kreditgeber', 'hanse');
+  await expect(window).toContainText(/Kaltmark leiht als Kreditgeber bis/);
+  await window.getByRole('button', { name: 'Bei Kaltmark leihen' }).click();
+  await expect(window).toContainText(/Schuld bei Kaltmark: [\d.]+ Adamant/);
+});
+
 test('Eine Welt als Republik: die Häuser wählen den Statthalter', async ({
   page,
   request,
@@ -199,4 +209,17 @@ test('Freie Kapitäne sind je Reich begrenzt', async ({ page, request }) => {
   await expect(
     window.getByRole('button', { name: /^Kapitän anheuern/ }),
   ).toBeDisabled();
+});
+
+test('Eine Republik handelt besser: weniger Zoll, billigerer Handelsposten', async ({
+  page,
+  request,
+}) => {
+  const window = await start(page, request, 'republik-handel', 'handel');
+  await expect(window).toContainText(
+    /als Republik zahlt die Route \d+ ‰ des Zolls/,
+  );
+  await expect(window).toContainText(
+    /Kostet [\d.]+ Adamant \(Republik: statt [\d.]+\)/,
+  );
 });

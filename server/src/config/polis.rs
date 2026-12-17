@@ -25,6 +25,24 @@ pub struct Polis {
     /// `http` or `https`.
     #[env("REVERB_SCHEME")]
     pub socket_scheme: Option<String>,
+    /// The port of the administration (admin and game master) that
+    /// `polis:serve` opens beside the players' port (okf/architecture/surfaces.md).
+    #[env("POLIS_ADMIN_PORT")]
+    pub admin_port: Option<u16>,
+    /// The address that port listens on; without it only this machine
+    /// (`127.0.0.1`), so the administration is reached through the proxy
+    /// alone (nacht-review 2026-12-17).
+    #[env("POLIS_ADMIN_HOST")]
+    pub admin_host: Option<String>,
+    /// Whether a reverse proxy in front of the server names the client
+    /// address (`X-Forwarded-For`, `X-Real-IP`); without it only the peer
+    /// counts, as any client could send those headers.
+    #[env("POLIS_TRUST_PROXY", default = false)]
+    pub trust_proxy: bool,
+    /// The address of the administration's site, such as
+    /// `https://verwaltung.example.org`; the players' port sends admins there.
+    #[env("POLIS_ADMIN_URL")]
+    pub admin_url: Option<String>,
 }
 
 /// The instance kinds that may fast-forward the game clock.

@@ -3,7 +3,7 @@
 use polis_config::{GameMs, Param};
 
 use super::hanse::{self, HanseCommand, HanseEvent};
-use super::{Errand, Target, Terms, exchange, load, routes};
+use super::{Errand, Target, Terms, exchange, load, money, raid, routes};
 use crate::universe::{Good, Place};
 use crate::world::{PlayerId, Refusal, World};
 
@@ -138,6 +138,13 @@ pub enum TradeCommand {
         /// Where.
         world: Place,
     },
+    /// Raids a pirate nest with the idle fighters of the realm.
+    RaidNest {
+        /// Who.
+        player: PlayerId,
+        /// Which area.
+        area: u32,
+    },
     /// Rights, posts and commissions (§91).
     Hanse(HanseCommand),
     /// Sets the minimum stock of a good that the automatic supply keeps on
@@ -150,6 +157,51 @@ pub enum TradeCommand {
         /// The minimum.
         amount: i64,
     },
+    /// Borrows Adamant from the Hanse onto an own world (a letter of credit).
+    Borrow {
+        /// Who.
+        player: PlayerId,
+        /// The world that gets it and pays the instalments.
+        world: Place,
+        /// How much.
+        amount: i64,
+        /// A realm with a trading house of the bent Kreditgeber that lends
+        /// instead of the Hanse (§91).
+        #[serde(default)]
+        lender: Option<PlayerId>,
+    },
+    /// Pays back a letter of credit: the overdue part first.
+    Repay {
+        /// Who.
+        player: PlayerId,
+        /// How much at most.
+        amount: i64,
+    },
+    /// Offers Richtquarz for delivery after the term (a future).
+    OfferFuture {
+        /// Who.
+        player: PlayerId,
+        /// The world that sets the margin aside and gets the price.
+        world: Place,
+        /// Units of Richtquarz.
+        amount: i64,
+    },
+    /// Takes a future of someone else at the price of the day.
+    TakeFuture {
+        /// Who.
+        player: PlayerId,
+        /// Which.
+        deal: u32,
+        /// The world that pays.
+        world: Place,
+    },
+    /// Withdraws an own future nobody took.
+    WithdrawFuture {
+        /// Who.
+        player: PlayerId,
+        /// Which.
+        deal: u32,
+    },
 }
 
 /// What happened in trade by a command.
@@ -158,6 +210,15 @@ pub enum TradeCommand {
 pub enum TradeEvent {
     /// Something of rights, posts or commissions (§91).
     Hanse(HanseEvent),
+    /// A pirate nest was raided; the area is gone.
+    NestRaided {
+        /// Who.
+        player: PlayerId,
+        /// The area that was.
+        area: u32,
+        /// The realm that held its hand over it.
+        patron: Option<PlayerId>,
+    },
     /// A route was opened.
     RouteOpened {
         /// Who.
@@ -274,6 +335,51 @@ pub enum TradeEvent {
         /// The minimum.
         amount: i64,
     },
+    /// A letter of credit was given.
+    Borrowed {
+        /// Who.
+        player: PlayerId,
+        /// How much.
+        amount: i64,
+        /// Its interest per instalment (‰).
+        interest: i64,
+    },
+    /// A letter of credit was paid on.
+    Repaid {
+        /// Who.
+        player: PlayerId,
+        /// How much.
+        amount: i64,
+        /// Whether the letter is paid in full.
+        settled: bool,
+    },
+    /// A future on Richtquarz was offered.
+    FutureOffered {
+        /// Who.
+        player: PlayerId,
+        /// Its number.
+        deal: u32,
+        /// Units.
+        amount: i64,
+    },
+    /// A future was taken.
+    FutureTaken {
+        /// Who took it.
+        player: PlayerId,
+        /// Its number.
+        deal: u32,
+        /// The price per unit.
+        price: i64,
+        /// Whether the Herold names it.
+        named: bool,
+    },
+    /// A future was withdrawn.
+    FutureWithdrawn {
+        /// Who.
+        player: PlayerId,
+        /// Its number.
+        deal: u32,
+    },
 }
 
 impl TradeCommand {
@@ -283,9 +389,10 @@ impl TradeCommand {
     #[must_use]
     pub fn system(&self) -> crate::System {
         match self {
-            TradeCommand::Escort { .. } | TradeCommand::Detour { .. } | TradeCommand::BuildFreighter { .. } => {
-                crate::System::Pirates
-            }
+            TradeCommand::Escort { .. }
+            | TradeCommand::Detour { .. }
+            | TradeCommand::RaidNest { .. }
+            | TradeCommand::BuildFreighter { .. } => crate::System::Pirates,
             TradeCommand::SetMinimum { .. } => crate::System::Supply,
             _ => crate::System::Trade,
         }
@@ -297,7 +404,8 @@ impl TradeEvent {
     #[must_use]
     pub fn player(&self) -> PlayerId {
         match self {
-            TradeEvent::RouteOpened { player, .. }
+            TradeEvent::NestRaided { player, .. }
+            | TradeEvent::RouteOpened { player, .. }
             | TradeEvent::RouteClosed { player, .. }
             | TradeEvent::RouteChanged { player, .. }
             | TradeEvent::TollSet { player, .. }
@@ -308,7 +416,12 @@ impl TradeEvent {
             | TradeEvent::OfferTaken { player, .. }
             | TradeEvent::OfferWithdrawn { player, .. }
             | TradeEvent::FreighterBuilt { player, .. }
-            | TradeEvent::MinimumSet { player, .. } => *player,
+            | TradeEvent::MinimumSet { player, .. }
+            | TradeEvent::Borrowed { player, .. }
+            | TradeEvent::Repaid { player, .. }
+            | TradeEvent::FutureOffered { player, .. }
+            | TradeEvent::FutureTaken { player, .. }
+            | TradeEvent::FutureWithdrawn { player, .. } => *player,
             TradeEvent::Hanse(event) => event.player(),
         }
     }
@@ -382,6 +495,11 @@ pub fn apply(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Re
                 found.escorted = active;
             })
         }
+        TradeCommand::RaidNest { player, area } => TradeEvent::NestRaided {
+            player: *player,
+            area: *area,
+            patron: raid::raid(world, terms, *player, *area)?,
+        },
         TradeCommand::Detour { player, route, active } => {
             own_route(world, *player, *route)?;
             switch(world, *player, *route, "detour", *active, |found, active| {
@@ -565,6 +683,66 @@ fn boerse(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Resul
             TradeEvent::OfferWithdrawn {
                 player: *player,
                 offer: *offer,
+            }
+        }
+        other => return credit(world, terms, other),
+    })
+}
+
+/// The commands of the money of the Hanse: letters of credit and futures.
+fn credit(world: &mut World, terms: &Terms<'_>, command: &TradeCommand) -> Result<TradeEvent, Refusal> {
+    Ok(match command {
+        TradeCommand::Borrow {
+            player,
+            world: place,
+            amount,
+            lender,
+        } => {
+            let interest = money::borrow(world, terms, (*player, *lender), *place, *amount)?;
+            TradeEvent::Borrowed {
+                player: *player,
+                amount: *amount,
+                interest,
+            }
+        }
+        TradeCommand::Repay { player, amount } => {
+            let paid = money::repay(world, terms, *player, *amount)?;
+            TradeEvent::Repaid {
+                player: *player,
+                amount: paid,
+                settled: !world.trade.credits.contains_key(player),
+            }
+        }
+        TradeCommand::OfferFuture {
+            player,
+            world: place,
+            amount,
+        } => {
+            let deal = money::offer(world, terms, *player, *place, *amount)?;
+            TradeEvent::FutureOffered {
+                player: *player,
+                deal,
+                amount: *amount,
+            }
+        }
+        TradeCommand::TakeFuture {
+            player,
+            deal,
+            world: place,
+        } => {
+            let (price, named) = money::take(world, terms, *player, *deal, *place)?;
+            TradeEvent::FutureTaken {
+                player: *player,
+                deal: *deal,
+                price,
+                named,
+            }
+        }
+        TradeCommand::WithdrawFuture { player, deal } => {
+            money::withdraw(world, terms, *player, *deal)?;
+            TradeEvent::FutureWithdrawn {
+                player: *player,
+                deal: *deal,
             }
         }
         _ => return Err(Refusal::NotTraded),

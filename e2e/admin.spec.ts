@@ -54,7 +54,7 @@ test('Das Protokoll zeigt eine Änderung mit Vorher und Nachher', async ({
   await page.goto('/admin/protokoll');
   const entry = page.getByRole('row', { name: /clock\.tick_ms/ });
   await expect(entry).toContainText('1000 → 500');
-  await expect(entry).toContainText('admin');
+  await expect(entry).toContainText('Admin');
 });
 
 test('Das Protokoll zeigt die Aktionen eines Spielers', async ({
@@ -64,7 +64,9 @@ test('Das Protokoll zeigt die Aktionen eines Spielers', async ({
   const seeded = await seed(request, 'spieler-hat-gehandelt');
   await enter(page, seeded, 'admin');
   await page.goto('/admin/protokoll');
-  await page.getByLabel('Spieler').fill('Lea');
+  await page.getByLabel('Wer').fill('Lea');
+  await page.getByRole('button', { name: 'Anzeigen' }).click();
+  await expect(page).toHaveURL(/wer=Lea/);
   await expect(page.getByRole('row', { name: /Beitritt/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /Lea/ }).first()).toBeVisible();
 });
@@ -89,24 +91,105 @@ test('Ein Spieler kommt nicht in die Verwaltung', async ({ page, request }) => {
   expect(response?.status()).toBe(403);
 });
 
-test('Der Admin lädt einen Spieler ein, sein Link setzt ihn in die Runde', async ({
-  browser,
+test('Der Admin lädt einen Spieler per E-Mail ein und sieht den Stand', async ({
   page,
   request,
 }) => {
   const seeded = await seed(request, 'laufende-runde');
   await enter(page, seeded, 'admin');
   await page.goto('/admin/einladungen');
+  const address = `mara-${Date.now()}@example.org`;
   await page.getByLabel('Name des Spielers').fill('Mara');
+  await page.getByLabel('E-Mail-Adresse').fill(address);
   await page.getByRole('button', { name: 'Einladen' }).click();
   const row = page.getByRole('row', { name: /Mara/ });
-  await expect(row).toContainText('noch nicht beigetreten');
-  const link = (await row.getByRole('cell').nth(1).textContent()) ?? '';
-  const mara = await (await browser.newContext()).newPage();
-  await mara.goto(link);
-  await expect(mara.getByText('Willkommen, Mara')).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('row', { name: /Mara/ })).toContainText(
-    'Spieler 2',
+  await expect(row).toContainText(address);
+  await expect(row).toContainText('Link verschickt');
+  await expect(row.getByRole('button', { name: 'Neu senden' })).toBeVisible();
+  await page.getByLabel('Name des Spielers').fill('Mara2');
+  await page.getByLabel('E-Mail-Adresse').fill(address.toUpperCase());
+  await page.getByRole('button', { name: 'Einladen' }).click();
+  await expect(page.getByRole('alert')).toContainText(
+    'Diese E-Mail-Adresse nutzt schon ein Konto',
   );
+});
+
+test('Der Admin öffnet die Selbstregistrierung', async ({ page, request }) => {
+  const seeded = await seed(request, 'laufende-runde');
+  await enter(page, seeded, 'admin');
+  await page.goto('/admin/einladungen');
+  await expect(
+    page.getByText('Selbstregistrierung: nur Einladung'),
+  ).toBeVisible();
+  await page
+    .getByRole('button', { name: 'Selbstregistrierung öffnen' })
+    .click();
+  await expect(page.getByText('Selbstregistrierung: offen')).toBeVisible();
+  await page.getByRole('button', { name: 'Nur noch Einladung' }).click();
+  await expect(
+    page.getByText('Selbstregistrierung: nur Einladung'),
+  ).toBeVisible();
+});
+
+// The administration as its own surface (#170): overview, filtered log,
+// accounts.
+test('Die Übersicht zeigt auf einen Blick, was geschehen ist', async ({
+  page,
+  request,
+}) => {
+  const seeded = await seed(request, 'spieler-hat-gehandelt');
+  await enter(page, seeded, 'admin');
+  await page.goto('/admin');
+  await expect(page.getByRole('heading', { name: 'Übersicht' })).toBeVisible();
+  const numbers = page.getByRole('region', { name: 'Kennzahlen' });
+  await expect(
+    numbers.getByRole('link', { name: /Spieler mit Reich/ }),
+  ).toContainText('1');
+  await expect(
+    page.getByRole('table', { name: 'Letzte Spieleraktionen' }),
+  ).toContainText('Bau');
+  await numbers.getByRole('link', { name: /Spieleraktionen/ }).click();
+  await expect(page).toHaveURL(/rolle=spieler/);
+  await expect(page.getByRole('row', { name: /Bau/ })).toBeVisible();
+});
+
+test('Das Protokoll filtert nach Rolle und lässt sich als CSV laden', async ({
+  page,
+  request,
+}) => {
+  const seeded = await seed(request, 'zahl-geaendert');
+  await enter(page, seeded, 'admin');
+  await page.goto('/admin/protokoll');
+  await page.getByLabel('Rolle').selectOption('admin');
+  await page.getByRole('button', { name: 'Anzeigen' }).click();
+  await expect(page.getByRole('row', { name: /clock\.tick_ms/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Beitritt/ })).toHaveCount(0);
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Als CSV herunterladen' }).click();
+  expect((await download).suggestedFilename()).toMatch(
+    /^protokoll-runde-\d+\.csv$/,
+  );
+});
+
+test('Die Konten zeigen Admin und Spieler mit ihrem Stand', async ({
+  page,
+  request,
+}) => {
+  const seeded = await seed(request, 'spieler-hat-gehandelt');
+  await enter(page, seeded, 'admin');
+  await page.goto('/admin');
+  await page
+    .getByRole('navigation', { name: 'Verwaltung' })
+    .getByRole('link', { name: 'Konten', exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/admin\/konten$/);
+  const table = page.getByRole('table', { name: 'Konten der Runde' });
+  await expect(table.getByRole('row', { name: /Lea/ })).toContainText(
+    'beigetreten',
+  );
+  await expect(
+    table.getByRole('row', { name: /Verwaltung/ }).first(),
+  ).toContainText('Admin');
+  await page.getByLabel('Konten filtern').fill('Lea');
+  await expect(page.getByText('1 von 2')).toBeVisible();
 });

@@ -37,9 +37,7 @@
     "§11": {},
     "§12": {
       "luecken": [
-        "ein Werk je Schwarzes Loch, Nebel, Asteroidengürtel fehlt; nur Dyson-Schwarm",
-        "Freigabe an Gilde/Freunde speist niemanden (sky::bonded, [U])",
-        "Anteil verkaufen fehlt"
+        "ein Werk je Schwarzes Loch, Nebel, Asteroidengürtel fehlt; nur Dyson-Schwarm (das Universum hat diese Körper noch nicht)"
       ]
     },
     "§13": {
@@ -277,10 +275,14 @@
       "tests": ["sim:intel-intercepts"],
       "luecken": ["Abwehr ist noch kein Sitz am Hof (intel.md [U])"]
     },
-    "§90/Strike of the guild": {},
+    "§90/Strike of the guild": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Streik: Bleibt der Richtquarz-Preis wochenlang unter dem gerechten, schließt die Gilde ihre Tore für einige Tage"
+      ]
+    },
     "§90/Drift conjunctions": {
-      "luecken": [
-        "in polis_core::gates gebaut, nur Kerntests; kein e2e- oder Sim-Test"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Konjunktion: Zwei Galaxien nähern sich für einige Tage, Brücken verschleißen weniger, brauchen halb so viel Quarz, der Preis fällt; angekündigt Wochen vorher"
       ]
     },
     "§90/Succession": {},
@@ -379,19 +381,17 @@
     },
     "§91/Trading house": {
       "tests": [
-        "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen"
+        "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen",
+        "e2e:hanse.spec.ts: Ein Kreditgeber-Haus leiht statt der Hanse"
       ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::{league,firm} (#144)",
-      "luecken": ["Kreditgeber wirkt erst mit den Kreditbriefen (#154/#155)"]
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::{firm,money} (#144)"
     },
     "§91/Republic of a world": {
       "tests": [
-        "e2e:hanse.spec.ts: Eine Welt als Republik: die Häuser wählen den Statthalter"
+        "e2e:hanse.spec.ts: Eine Welt als Republik: die Häuser wählen den Statthalter",
+        "e2e:hanse.spec.ts: Eine Republik handelt besser: weniger Zoll, billigerer Handelsposten"
       ],
-      "geprueft": "2026-12-16, Republik und Fest gegen §91 abgeglichen",
-      "luecken": [
-        "niedrigerer Zoll für Routen einer Republik und billigerer Handelsposten fehlen noch: der Handel (polis_core::trade) liest dafür republic::is_republic"
-      ]
+      "geprueft": "2026-12-16, Republik und Fest gegen §91 abgeglichen; Handel der Republik ergänzt"
     },
     "§91/Republic of the realm": {
       "tests": [
@@ -562,7 +562,15 @@
         "Raids mit Mindestgröße, Belagerungsschutz, NPC-Skalierung fehlen"
       ]
     },
-    "Kat/L-10": {},
+    "Kat/L-10": {
+      "tests": [
+        "e2e:mehrfachkonten.spec.ts: Der Admin sieht einen Fall von Mehrfachkonten und schließt ihn"
+      ],
+      "luecken": [
+        "Teil 1 (#13): nur die Erkennung von Mehrfachkonten (Adresse und Kontakt), Rust-Tests in server/tests/account_watch.rs und crates/polis-core/tests/contacts.rs",
+        "Absprachen über Vasallen, Heirat und Berater-Wechsel, Wechselsperren und Wissensverfall fehlen (#633)"
+      ]
+    },
     "Kat/L-11": {
       "tests": [
         "sim:no-runaway",
@@ -671,38 +679,38 @@
     "Gap/A7": {},
     "Gap/A8": {},
     "Z/Z01": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z01 Geleit senkt den Verlust im Piratengebiet"
       ]
     },
     "Z/Z02": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z02 Geleit hebt den Einfluss entlang der Route und beendet den Streit"
       ]
     },
     "Z/Z03": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z03 Geleit verschlechtert keine Beziehung"
       ]
     },
     "Z/Z04": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z04 Geleit nimmt das Anliegen der geplünderten Route aus dem Schieber"
       ]
     },
     "Z/Z05": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z05 Nest ausheben kostet Ansehen beim Schutzherrn Kaltmark und bringt Ansehen bei der Gilde"
       ]
     },
     "Z/Z06": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z06 Nest ausheben macht die Route wieder befahrbar"
       ]
     },
     "Z/Z07": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z07 Nest ausheben lässt den Einfluss wieder fließen"
       ]
     },
     "Z/Z08": {
@@ -931,219 +939,310 @@
       ]
     },
     "Z/Z53": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z53: Harter Abbau auf Ordal treibt die Unruhe der Schürfer und macht jede Einheit teurer"
       ]
     },
     "Z/Z54": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z54: Im Aufstand fließt kein Richtquarz, die Brücke zwischen den Galaxien verliert ihre Ausrichtung"
       ]
     },
     "Z/Z55": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z55: Siegt der Aufstand, trifft eine Welle jede unzufriedene Welt"
       ]
     },
     "Z/Z56": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z56: Ein siegreicher Aufstand bringt ein sechstes Haus hervor"
       ]
     },
     "Z/Z57": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z57: Die Gilde zu Hilfe rufen beendet den Aufstand und kostet Adamant"
       ]
     },
     "Z/Z58": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z58: Ist der Dunkle-Materie-Strom leer geschürft, bricht er zusammen"
       ]
     },
     "Z/Z59": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z59: Ohne Vertrag mit der Gilde fließt kein Richtquarz; ein angenommener Preis bringt Adamant und hält die Brücke"
       ]
     },
     "Z/Z60": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z60: Wer Richtquarz an Kaltmark verkauft, damit es ihn hortet, verliert Ansehen bei der Raumfahrergilde"
       ]
     },
     "Z/Z61": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z61: Gehorteter Richtquarz verliert 5 % je Woche, solange er in keinem Tor steckt"
       ]
     },
     "Z/Z62": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z62: Wer Ordal dem Schürferbund wieder abnimmt, verliert bei jedem Haus Ansehen und beginnt mit 60 Unruhe"
       ]
     },
     "Z/Z63": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z63: Unter der Tyrannei gibt es auf Ordal keinen Ältestenrat; unter der Volksherrschaft kostet die Garnison das Doppelte"
       ]
     },
     "Z/Z64": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z64: Ein zusammengebrochener Strom fehlt im Flugauftrag zwischen den Galaxien"
       ]
     },
     "Z/Z65": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z65: Jede Seite einer Brücke verschleißt nach der Fracht, die von ihr abfliegt"
       ]
     },
     "Z/Z66": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z66: Unter 60 springen Flotten langsamer durch die Brücke, unter 30 droht Verlust"
       ]
     },
     "Z/Z67": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z67: Erreicht eine Seite 0, bricht die ganze Brücke zusammen und fehlt im Flugauftrag"
       ]
     },
     "Z/Z68": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z68: Die Gilde wartet mit Richtquarz nach Verschleiß: mehr Fracht, mehr Quarz"
       ]
     },
     "Z/Z69": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z69: Andere helfen mit Adamant um höchstens 10 je Woche; ohne Quarz verdoppelt sich der Preis alle zwei Wochen"
       ]
     },
     "Z/Z70": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z70: Wer die Sperre der Gilde hackt, verliert 10 Ansehen und fliegt langsamer"
       ]
     },
     "Z/Z71": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z71: Die Grenze der Abfahrt ist ein Fünftel des mittleren Galaxienabstands; der Kleine Reif liegt darunter"
       ]
     },
     "D/D1": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D2": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D3": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D4": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D5": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D6": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D7": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D8": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D9": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D10": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D11": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D12": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D13": {
+      "tests": [
+        "e2e:ux-tempo.spec.ts: Zoom: kein Ziel der Karte springt in der Deckkraft"
       ]
     },
-    "D/D27": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+    "D/D14": {
+      "muster": ["e2e:ux-fenster.spec.ts: Barrierefreiheit "]
+    },
+    "D/D15": {
+      "muster": [
+        "e2e:ux-fenster.spec.ts: Barrierefreiheit ",
+        "e2e:ux-fenster.spec.ts: Designregeln "
       ]
+    },
+    "D/D16": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D17": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D18": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D19": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
+      "luecken": ["prefers-reduced-motion wird im Test nicht eingeschaltet"]
+    },
+    "D/D20": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
+    },
+    "D/D21": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
+    },
+    "D/D22": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
+    },
+    "D/D23": {
+      "muster": ["e2e:ux-fenster.spec.ts: Barrierefreiheit "]
+    },
+    "D/D24": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
+      "luecken": [
+        "Breite 320 px und Textabstände nach 1.4.12 werden nicht eingestellt (Handy 390 px)"
+      ]
+    },
+    "D/D25": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
     },
     "D/D26": {
       "tests": [
         "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 24 px groß und so weit trifft der Klick",
         "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
       ],
-      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung"
+      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung",
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D27": {
+      "luecken": [
+        "Regel liest den Rahmen der Studie (#top, .win in #wins) und findet im Spiel nichts, bis es dieselben Griffe trägt"
+      ],
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D28": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D30": {
-      "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
-      ]
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D31": {
       "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+        "Regel liest den Rahmen der Studie (#top, .win in #wins) und findet im Spiel nichts, bis es dieselben Griffe trägt"
+      ],
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "UX/UX1": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "]
+    },
+    "UX/UX2": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "]
+    },
+    "UX/UX3": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
+      "luecken": [
+        "geprüft im Zustand einer laufenden Runde mit einem Reich, nicht in Stufe 12"
       ]
     },
-    "D/D12": {
+    "UX/UX4": {
+      "muster": ["e2e:ux-fenster.spec.ts: Barrierefreiheit "]
+    },
+    "UX/UX5": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick "]
+    },
+    "UX/UX6": {
+      "tests": ["e2e:ux-tempo.spec.ts: Tempo: LCP, INP und CLS der Spielseite"],
       "luecken": [
-        "Designregel nur in der Studie geprüft (designtest.js), kein Test im Spiel"
+        "nur eine Sitzung, ohne gedrosseltes Netz und gedrosselte CPU"
+      ]
+    },
+    "UX/UX7": {
+      "tests": [
+        "e2e:ux-tempo.spec.ts: Zoom: kein Ziel der Karte springt in der Deckkraft"
       ]
     },
     "Frage/militaer": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick militaer: "]
     },
     "Frage/hunger": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick hunger: "]
     },
     "Frage/wirtschaft": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick wirtschaft: "]
     },
     "Frage/gefahr": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick gefahr: "]
     },
     "Frage/stimmung": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick stimmung: "]
     },
     "Frage/naechste-stunden": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick naechste-stunden: "]
     },
     "Frage/leisten": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick leisten: "]
     },
     "Frage/golgatha": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick golgatha: "]
     },
     "Frage/einfluss": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick einfluss: "]
     },
     "Frage/seit-weg": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick seit-weg: "]
     },
     "Frage/handelswege": {
-      "luecken": ["Überblicksfrage der Studie, nicht als e2e-Test portiert"]
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick handelswege: "]
+    },
+    "E/design/click-paths/1": {
+      "text": "Whether the click paths are optimal is"
+    },
+    "E/design/click-paths/2": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "],
+      "text": "No action takes more than 4 clicks: the"
+    },
+    "E/design/click-paths/3": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "],
+      "text": "Shorter paths are for the most important"
+    },
+    "E/design/click-paths/4": {
+      "text": "Tabs: the overview of a window shows the"
+    },
+    "E/design/click-paths/5": {
+      "text": "„Mein Menü“: the menu shows the tabs of"
+    },
+    "E/design/click-paths/6": {
+      "text": "A player reaches a foreign system through"
+    },
+    "E/design/click-paths/7": {
+      "text": "Detail reports open in a window of their"
+    },
+    "E/design/click-paths/8": {
+      "text": "„Einfluss und Korridore“ is a menu entry"
+    },
+    "E/design/evaluation/1": {
+      "status": "prozess",
+      "grund": "Auftrag, die Bilder der Studie zu bewerten; die Regeln stehen als D1–D31",
+      "text": "Go through the images, evaluate them"
+    },
+    "E/design/evaluation/2": {
+      "text": "Whether the click paths are optimal is"
+    },
+    "E/design/inventory/1": {
+      "status": "prozess",
+      "grund": "Arbeitsweise: das Designsystem folgt bekannten Systemen; die Regeln stehen als D1–D31",
+      "text": "The design system follows established"
     },
     "E/v3-advisors-court/1": {
       "text": "advisors are unlocked by research as in"
@@ -1195,10 +1294,12 @@
     },
     "E/v3-first-hours/3": {
       "tests": [
+        "e2e:kommunikation.spec.ts: Ohne Kommunikation 3 gründet ein neues Reich keine Gilde, die Kommandozentrale nennt Kommunikation 1",
         "e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt"
       ],
       "luecken": [
-        "Satelliten, Nachrichten und Gilde als Freischaltung von Kommunikation: kein Test"
+        "Satelliten und Nachrichten als Freischaltung von Kommunikation 2: kein Test (Nachrichten gibt es noch nicht)",
+        "Schiffsschmiede und erster Flug erst mit Kommunikation 1: nur Rust-Tests in crates/polis-core/src/fleets/mod.rs, kein e2e"
       ],
       "text": "Communication technology unlocks first the first space fligh"
     },
@@ -1262,6 +1363,11 @@
       "text": "from round to round one must be able to switch",
       "status": "verworfen",
       "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
+    },
+    "E/v3-mode-switch/2": {
+      "status": "prozess",
+      "grund": "Die Entscheidung, Klassisch/Modern für Nova Polis zu verwerfen",
+      "text": "Dropped for Nova Polis: the standalone"
     },
     "E/v3-politics/1": {
       "status": "prozess",
@@ -1383,10 +1489,10 @@
     "E/v3-systemic-interplay/1": {
       "text": "politics works in systems as in"
     },
-    "E/v3-mode-switch/2": {
+    "E/design/ux-checks/1": {
       "status": "prozess",
-      "grund": "Die Entscheidung, Klassisch/Modern für Nova Polis zu verwerfen",
-      "text": "Dropped for Nova Polis: the standalone"
+      "grund": "Auftrag, die sieben UX-Maße zu bauen; die Maße selbst stehen als UX1–UX7",
+      "text": "All seven UX measures of the study"
     }
   }
 }

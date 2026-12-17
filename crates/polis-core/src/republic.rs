@@ -46,7 +46,7 @@ pub fn favours(house: HouseId) -> Option<Candidate> {
     match house {
         HouseId::Veyr | HouseId::Thal => Some(Candidate::Nephew),
         HouseId::Askar | HouseId::Nekh => Some(Candidate::Daughter),
-        HouseId::Skarr => None,
+        HouseId::Skarr | HouseId::Bund => None,
     }
 }
 

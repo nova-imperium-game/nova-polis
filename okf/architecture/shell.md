@@ -1,10 +1,12 @@
 ---
 type: Architecture
 title: The shell of the game
-description: The frame every system hangs into - menu, windows, the band „Braucht dich“ with its sheet, the stable handles data-n/data-a, and the registers a system adds one line to (seeds, windows, actions, notices).
+description: The frame every system hangs into - menu, windows, the band „Braucht dich“ with its sheet, the stable handles data-n/data-a, and the registers a system joins with its own file (seeds, windows, actions, notices).
 tags: [architecture, shell, frontend, windows, band, seeds, e2e]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-13T10:03:16Z" }
+generated: { by: "agent:claude", at: "2026-12-16T22:40:00Z" }
+sources:
+  - { id: nova-polis-173, resource: "https://github.com/nova-imperium-game/nova-polis/issues/173" }
 ---
 
 # Decision of the owner
@@ -34,15 +36,24 @@ generated: { by: "agent:claude", at: "2026-12-13T10:03:16Z" }
   (`shell/actions.ts`); every other `data-n` is sent with its window to
   `POST /handeln`.
 
-# Registers: one line per system **[V]**
+# Registers: a system registers itself in its own file **[V]**
 
-| What | Where | Signature |
+Since #173 no register names a system: a system adds its own file to the
+folder, and the register finds it by a scan of the folder (`server/build.rs`
+for Rust, `import.meta.glob` in the browser). Two threads that each add a
+system touch no common line; only the sorted `pub mod <system>;` line of the
+folder's `mod.rs` remains, and a file without it fails the build. The
+architecture test `crates/polis-arch/tests/registers.rs` keeps the registers
+free of system names. The order is the frame first, then the files sorted by
+name.
+
+| What | Where the system puts it | Signature |
 |---|---|---|
-| Window view | `server/src/game/windows/mod.rs`, `SYSTEMS` | `WindowSystem { keys, view, action }`; keys exact or prefix ending in `:` |
-| Window action | same entry | `fn(Viewer, Action) -> Option<Result<Command, String>>`; the command goes through `game::play`, so it is logged |
-| Window drawing | `server/resources/js/windows/registry.ts`, `WINDOWS` | `WindowDef { key, prefix?, local?, title, render }`, one array per system file in `windows/` |
-| Notices of the band | `server/src/game/notices.rs`, `SOURCES` | `fn(&Round, PlayerId) -> Vec<Notice>`; build a notice with `..Notice::default()`; `details` unfold on a click, `button` labels its window button |
-| Scenario seeds | `server/src/game/seeds/mod.rs`, `scenario` | one `match` arm; the system file has `SCENARIOS` and `async fn seed(id, &Seed)` |
+| Window view | its file in `server/src/game/windows/`: `pub const KEYS`, `pub fn view`, `pub fn action`, or one `pub const WINDOWS: WindowSystem` | keys exact or prefix ending in `:` |
+| Window action | same file | `fn(Viewer, Action) -> Option<Result<Command, String>>`; the command goes through `game::play`, so it is logged |
+| Window drawing | its file in `server/resources/js/windows/`: an exported `WindowDef[]` whose name ends with `Windows` | `WindowDef { key, prefix?, local?, title, render }`; a key registered twice fails at load |
+| Notices of the band | its file in `server/src/game/windows/`: `pub fn notices` | `fn(&Round, PlayerId) -> Vec<Notice>`; build a notice with `..Notice::default()`; `details` unfold on a click, `button` labels its window button |
+| Scenario seeds | its file in `server/src/game/seeds/`: `pub const SCENARIOS` and `pub async fn seed(id, &Seed)` | an id seeded by two systems fails a test |
 
 * A scenario `szenario-<id>` seeds an admin and the player „Lea“ on seat 1
   (login `spieler`); `Seed::play` plays a command, `Seed::edit` sets the

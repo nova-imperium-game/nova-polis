@@ -112,6 +112,42 @@ max = 10000
 default = 200
 live = true
 
+[admin.overview_hours]
+label = "Stunden im Aktivitätsbild der Übersicht"
+system = "admin"
+unit = "count"
+min = 1
+max = 168
+default = 24
+live = true
+
+[admin.overview_window_ms]
+label = "Zeitfenster der Kennzahlen der Übersicht (Wanduhr)"
+system = "admin"
+unit = "ms"
+min = 60000
+max = 604800000
+default = 3600000
+live = true
+
+[admin.overview_rows]
+label = "Zeilen je Liste der Übersicht"
+system = "admin"
+unit = "count"
+min = 3
+max = 100
+default = 10
+live = true
+
+[admin.protocol_export_rows]
+label = "Höchstens exportierte Zeilen des Protokolls"
+system = "admin"
+unit = "count"
+min = 10
+max = 100000
+default = 10000
+live = true
+
 [game.feed_rows]
 label = "Meldungen auf der Spielseite"
 system = "game"
@@ -403,6 +439,24 @@ unit = "count"
 min = 1
 max = 10000
 default = 10
+live = true
+
+[map.actions_max]
+label = "Höchstzahl der Aktionen in der Karte „Was kann ich hier tun?“"
+system = "map"
+unit = "count"
+min = 1
+max = 24
+default = 7
+live = true
+
+[map.long_press_ms]
+label = "Dauer des langen Drückens auf der Karte, bis das Schnellmenü erscheint (ms)"
+system = "map"
+unit = "ms"
+min = 100
+max = 5000
+default = 500
 live = true
 
 # ---- Universe and worlds (A1, okf/features/universe-worlds.md) ----
@@ -3646,6 +3700,87 @@ max = 100
 default = 60
 live = true
 
+[ordal.wave_below]
+label = "Welle aus Ordal trifft Welten unter dieser Stimmung"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[ordal.wave_weight]
+label = "Stimmung, die die Welle aus Ordal nimmt"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 15
+live = true
+
+[ordal.retake_standing]
+label = "Ansehen bei jedem Haus, das die Rückeroberung von Ordal kostet"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 10
+live = true
+
+[houses.standing_bund]
+label = "Ansehen des Schürferbunds bei einem Reich am Anfang"
+system = "houses"
+unit = "count"
+min = 0
+max = 100
+default = 40
+live = true
+
+[ordal.people_garrison]
+label = "Garnison unter Volksherrschaft kostet (‰)"
+system = "ordal"
+unit = "permille"
+min = 1000
+max = 10000
+default = 2000
+live = true
+
+[ordal.strike_weeks]
+label = "Wochen unter dem gerechten Preis, bis die Gilde streiken kann"
+system = "ordal"
+unit = "count"
+min = 1
+max = 52
+default = 3
+live = true
+
+[gates.strike_ms]
+label = "Streik der Gilde dauert (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 259200000
+live = true
+
+[gates.strike_quorum]
+label = "Anteil der Mitglieder, der für den Streik stimmen muss (‰)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[gates.strike_standing]
+label = "Ansehen, das die Gilde mit dem Streik bei jedem Reich verliert"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 5
+live = true
+
 [gates.full]
 label = "Zustand eines heilen Tors (Punkte), Unruhe höchstens"
 system = "gates"
@@ -4053,6 +4188,24 @@ max = 100000000
 default = 20000
 live = true
 
+[trade.republic_post_cost_permille]
+label = "Ein Handelsposten im Markt einer Republik kostet so viel (‰ der Kosten)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 10000
+default = 750
+live = true
+
+[trade.republic_toll_permille]
+label = "Routen von einer Republik zahlen so viel Zoll (‰ des Zolls)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 10000
+default = 500
+live = true
+
 [trade.post_competitiveness]
 label = "Wettbewerbskraft eines Handelspostens im Markt"
 system = "trade"
@@ -4322,6 +4475,123 @@ min = 0
 max = 1000
 default = 500
 live = true
+
+[trade.regard_start]
+label = "Ansehen einer Macht bei einer anderen zu Beginn (von 100)"
+system = "trade"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[trade.raid_patron_regard]
+label = "Ansehen, das der Schutzherr eines ausgehobenen Piratennests verliert (Punkte)"
+system = "trade"
+unit = "count"
+min = 1
+max = 100
+default = 10
+live = true
+
+[trade.raid_guild_standing]
+label = "Ansehen bei der Raumfahrergilde, das ein ausgehobenes Piratennest bringt (Punkte)"
+system = "trade"
+unit = "count"
+min = 1
+max = 100
+default = 3
+live = true
+
+[trade.credit_max]
+label = "Höchstbetrag eines Akkreditivs der Hanse (Adamant)"
+system = "trade"
+unit = "count"
+min = 1
+max = 100000000
+default = 20000
+live = true
+
+[trade.credit_instalments]
+label = "Raten, in denen ein Akkreditiv zurückgezahlt wird"
+system = "trade"
+unit = "count"
+min = 1
+max = 1000
+default = 4
+live = true
+
+[trade.credit_period_ms]
+label = "Abstand der Raten eines Akkreditivs (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 31536000000
+default = 604800000
+live = true
+
+[trade.credit_interest_permille]
+label = "Grundzins eines Akkreditivs je Rate auf die Restschuld (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 30
+live = true
+
+[trade.credit_missed_permille]
+label = "Zinsaufschlag je früher verpasster Rate (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[trade.credit_mood_low]
+label = "Mittlere Stimmung der Welten, unter der die Hanse mehr Zins verlangt"
+system = "trade"
+unit = "count"
+min = 0
+max = 100
+default = 40
+live = true
+
+[trade.credit_mood_permille]
+label = "Zinsaufschlag bei schlechter Stimmung (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 20
+live = true
+
+[trade.credit_penalty_permille]
+label = "Strafe auf eine verpasste Rate (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 100
+live = true
+
+[trade.future_term_ms]
+label = "Laufzeit eines Termingeschäfts auf Richtquarz bis zur Lieferung (ms)"
+system = "trade"
+unit = "ms"
+min = 1
+max = 31536000000
+default = 604800000
+live = true
+
+[trade.future_margin_permille]
+label = "Sicherheit des Verkäufers eines Termingeschäfts vom Wert (‰)"
+system = "trade"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
 # Research, astronomy, megastructures and the stages of the round
 # (okf/features/research-astronomy.md). All values are [V] first guesses.
 
@@ -4494,6 +4764,33 @@ unit = "ms"
 min = 0
 max = 31536000000
 default = 259200000
+live = true
+
+[dyson.mark_offset]
+label = "Karte: Dyson-Schwarm westlich neben seinem Stern, Abstand (Karteneinheiten)"
+system = "dyson"
+unit = "units"
+min = 0
+max = 1000000
+default = 24
+live = true
+
+[dyson.share_adamant]
+label = "Anteil an einem Dyson-Schwarm: Adamant je Stufe für eine Laufzeit"
+system = "dyson"
+unit = "count"
+min = 0
+max = 100000000
+default = 40000
+live = true
+
+[dyson.share_ms]
+label = "Anteil an einem Dyson-Schwarm: Laufzeit (ms Spielzeit)"
+system = "dyson"
+unit = "ms"
+min = 1
+max = 31536000000
+default = 604800000
 live = true
 
 [dyson.map_radius]
@@ -7065,4 +7362,142 @@ unit = "permille"
 min = 0
 max = 500
 default = 60
+live = true
+
+[watch.window_days]
+label = "Fenster der Erkennung von Mehrfachkonten (Tage): so lange zählen Adressen und Kontakte"
+system = "watch"
+unit = "d"
+min = 1
+max = 365
+default = 30
+live = true
+
+[watch.case_days]
+label = "Aufbewahrung erledigter Fälle von Mehrfachkonten (Tage nach dem Schließen)"
+system = "watch"
+unit = "d"
+min = 1
+max = 365
+default = 30
+live = true
+
+# Accounts and login (issue #169, okf/architecture/accounts.md). Wall-clock
+# times, not game time; the numbers of the newest running round apply.
+
+[account.self_signup]
+label = "Selbstregistrierung offen (1) oder nur Einladung (0)"
+system = "account"
+unit = "flag"
+min = 0
+max = 1
+default = 0
+live = true
+
+[account.invite_hours]
+label = "Gültigkeit eines Einladungslinks (Stunden)"
+system = "account"
+unit = "h"
+min = 1
+max = 720
+default = 72
+live = true
+
+[account.reset_minutes]
+label = "Gültigkeit eines Links zum Zurücksetzen des Passworts (Minuten)"
+system = "account"
+unit = "min"
+min = 5
+max = 1440
+default = 60
+live = true
+
+[account.verify_hours]
+label = "Gültigkeit eines Links zur Bestätigung der E-Mail (Stunden)"
+system = "account"
+unit = "h"
+min = 1
+max = 168
+default = 24
+live = true
+
+[account.password_min_chars]
+label = "Mindestlänge eines Passworts (Zeichen)"
+system = "account"
+unit = "count"
+min = 8
+max = 64
+default = 12
+live = true
+
+[account.login_failures_per_minute]
+label = "Fehlversuche bei der Anmeldung je Minute, Adresse und IP"
+system = "account"
+unit = "count"
+min = 1
+max = 100
+default = 5
+live = true
+
+[account.code_failures_per_minute]
+label = "Falsche Codes des zweiten Faktors je Minute und Konto"
+system = "account"
+unit = "count"
+min = 1
+max = 100
+default = 5
+live = true
+
+[account.mails_per_hour]
+label = "Mails (Registrierung, Passwort vergessen) je Stunde und IP"
+system = "account"
+unit = "count"
+min = 1
+max = 1000
+default = 10
+live = true
+
+[account.pending_minutes]
+label = "Zeit zwischen Passwort und zweitem Faktor (Minuten)"
+system = "account"
+unit = "min"
+min = 1
+max = 60
+default = 5
+live = true
+
+[account.recovery_codes]
+label = "Wiederherstellungscodes beim Einrichten des zweiten Faktors"
+system = "account"
+unit = "count"
+min = 5
+max = 20
+default = 10
+live = true
+
+[account.code_skew_steps]
+label = "Erlaubte Zeitabweichung des TOTP-Codes (30-s-Schritte je Richtung)"
+system = "account"
+unit = "count"
+min = 0
+max = 2
+default = 1
+live = true
+
+[account.password_max_bytes]
+label = "Höchstlänge eines Passworts (Bytes; bcrypt liest höchstens 72)"
+system = "account"
+unit = "count"
+min = 64
+max = 72
+default = 72
+live = true
+
+[map.context_permille]
+label = "Deckkraft des Kontexts auf der Karte: Nachbarn treten zurück (Promille)"
+system = "map"
+unit = "permille"
+min = 0
+max = 1000
+default = 350
 live = true

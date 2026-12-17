@@ -20,7 +20,7 @@ pub use astronomy::{AstroStage, astronomy_stage, deepest};
 pub use sky::{Blight, Group, Swarm};
 pub use tree::{Kind, Node, TREE, Tech};
 
-use crate::universe::{Place, Price, SystemRef, Universe};
+use crate::universe::{Good, Place, Price, SystemRef, Universe};
 use crate::world::{Player, PlayerId, World};
 
 /// What a realm researches: a research of the tree or the next level of
@@ -99,6 +99,9 @@ pub struct Research {
     /// Whether the astrophages have come in this round.
     #[serde(default)]
     pub struck: bool,
+    /// The shares of swarms bought, until when they run.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sold: sky::Sold,
 }
 
 /// What a player asks of research.
@@ -133,6 +136,13 @@ pub enum Order {
         /// Released or not.
         released: bool,
     },
+    /// Buy a share of the swarm around `system`.
+    Buy {
+        /// Who.
+        player: PlayerId,
+        /// Around which star.
+        system: SystemRef,
+    },
 }
 
 impl Order {
@@ -143,7 +153,8 @@ impl Order {
             Order::Start { player, .. }
             | Order::Goal { player, .. }
             | Order::RaiseSwarm { player }
-            | Order::Share { player, .. } => *player,
+            | Order::Share { player, .. }
+            | Order::Buy { player, .. } => *player,
         }
     }
 }
@@ -192,6 +203,19 @@ pub enum Happened {
         /// Released or not.
         released: bool,
     },
+    /// A share of a swarm was bought.
+    Bought {
+        /// Who bought.
+        player: PlayerId,
+        /// Around which star.
+        system: SystemRef,
+        /// Who got paid.
+        owner: PlayerId,
+        /// What it cost.
+        price: Price,
+        /// Until when it runs.
+        until: GameMs,
+    },
 }
 
 impl Happened {
@@ -202,7 +226,8 @@ impl Happened {
             Happened::Started { player, .. }
             | Happened::GoalSet { player, .. }
             | Happened::SwarmRaising { player, .. }
-            | Happened::Shared { player, .. } => *player,
+            | Happened::Shared { player, .. }
+            | Happened::Bought { player, .. } => *player,
         }
     }
 }
@@ -240,6 +265,15 @@ pub enum Denied {
     /// The realm has no swarm.
     #[error("Du hast keinen Dyson-Schwarm")]
     NoSwarm,
+    /// No swarm with a level done stands there, or it is the buyer's own.
+    #[error("Hier gibt es keinen fremden Dyson-Schwarm")]
+    NoForeignSwarm,
+    /// The owner sells no shares.
+    #[error("Der Besitzer verkauft keine Anteile")]
+    NotForSale,
+    /// The buyer has no world in the system.
+    #[error("Du hast keine Welt in diesem System")]
+    NoWorldThere,
 }
 
 /// The level of Astronomie of `player` (0 to [`deepest`]).
@@ -250,6 +284,13 @@ pub fn astronomy(world: &World, player: PlayerId) -> i64 {
         .realms
         .get(&player)
         .map_or(0, |studies| studies.astronomy)
+}
+
+/// Lets a player know a research without the wait: for rounds that start past
+/// the first hours (the simulation's bots) and for the tests of systems that
+/// need an opened door (guilds, the first flight).
+pub fn teach(world: &mut World, player: PlayerId, tech: Tech) {
+    world.research.realms.entry(player).or_default().done.insert(tech);
 }
 
 /// Whether `player` has researched `tech`: what other systems ask before
@@ -337,7 +378,8 @@ impl Research {
             .filter_map(|studies| studies.running.map(|running| running.finishes));
         let swarms = self.swarms.values().filter_map(|swarm| swarm.building);
         let onset = (!self.struck).then(|| GameMs(settings.value(Param::AstrophageOnsetMs, after)));
-        running.chain(swarms).chain(onset).min()
+        let shares = self.sold.values().flat_map(|buyers| buyers.values().copied());
+        running.chain(swarms).chain(onset).chain(shares).min()
     }
 }
 
@@ -356,6 +398,7 @@ impl World {
                 Happened::GoalSet { player, tech }
             }
             Order::RaiseSwarm { player } => self.raise_swarm(settings, moment, player)?,
+            Order::Buy { player, system } => self.buy_share(settings, moment, player, system)?,
             Order::Share {
                 player,
                 group,
@@ -375,7 +418,7 @@ impl World {
                 }
             }
         };
-        sky::relight(&self.research, &mut self.universe, settings, moment);
+        sky::relight(self, settings, moment);
         Ok(happened)
     }
 
@@ -477,6 +520,50 @@ impl World {
         })
     }
 
+    fn buy_share(
+        &mut self,
+        settings: &Settings,
+        moment: GameMs,
+        player: PlayerId,
+        system: SystemRef,
+    ) -> Result<Happened, Denied> {
+        let swarm = self
+            .research
+            .swarms
+            .get(&system)
+            .copied()
+            .filter(|swarm| swarm.owner != player && swarm.level > 0)
+            .ok_or(Denied::NoForeignSwarm)?;
+        if !swarm.sale {
+            return Err(Denied::NotForSale);
+        }
+        if !self
+            .universe
+            .worlds_of(player)
+            .any(|(place, _)| place.system_ref() == system)
+        {
+            return Err(Denied::NoWorldThere);
+        }
+        let price = swarm.share_price(settings, moment);
+        let capital = self.capital_of(player)?;
+        let seller = self.capital_of(swarm.owner)?;
+        self.pay_from(capital, price)?;
+        if let Some(planet) = self.universe.planets.get_mut(&seller) {
+            *planet.stock.entry(Good::Adamant).or_insert(0) += price.adamant;
+        }
+        let buyers = self.research.sold.entry(system).or_default();
+        let from = buyers.get(&player).map_or(moment, |until| (*until).max(moment));
+        let until = GameMs(from.0.saturating_add(settings.value(Param::DysonShareMs, moment)));
+        buyers.insert(player, until);
+        Ok(Happened::Bought {
+            player,
+            system,
+            owner: swarm.owner,
+            price,
+            until,
+        })
+    }
+
     /// Settles what research has due by `moment`: researches done, swarms
     /// grown, the astrophages come; then the light of every world.
     pub(crate) fn settle_research(&mut self, settings: &Settings, moment: GameMs) {
@@ -503,7 +590,11 @@ impl World {
         if !self.research.struck && settings.value(Param::AstrophageOnsetMs, moment) <= moment.0 {
             sky::strike(self, settings, moment);
         }
-        sky::relight(&self.research, &mut self.universe, settings, moment);
+        for buyers in self.research.sold.values_mut() {
+            buyers.retain(|_, until| *until > moment);
+        }
+        self.research.sold.retain(|_, buyers| !buyers.is_empty());
+        sky::relight(self, settings, moment);
     }
 
     fn finish(&mut self, settings: &Settings, moment: GameMs, player: PlayerId, project: Project) {
@@ -1117,18 +1208,231 @@ mod tests {
         assert_eq!(guide(&world, lea, &settings, START), None);
     }
 
+    /// Lea with a swarm of level 2 around her capital; Nox and Kaltmark
+    /// each with a world in her system, rich enough to pay.
+    fn neighbours() -> (World, Settings, [Place; 2]) {
+        let (mut world, settings, lea) = round();
+        let capital = world.players[&lea].capital.unwrap();
+        let mut places = Vec::new();
+        for (name, slot) in [("Nox", 98), ("Kaltmark", 99)] {
+            world
+                .apply(&settings, START, &Command::Join { name: name.to_owned() })
+                .unwrap();
+            let seat = PlayerId(u32::try_from(world.players.len()).unwrap());
+            let place = Place {
+                position: slot,
+                ..capital
+            };
+            world.universe.planets.insert(
+                place,
+                crate::Planet::unclaimed(name.to_owned(), crate::universe::PlanetKind::Normal, 0, 0),
+            );
+            world.universe.grant(place, Some(seat));
+            rich(&mut world, seat);
+            places.push(place);
+        }
+        world.research.swarms.insert(
+            capital.system_ref(),
+            Swarm {
+                level: 2,
+                ..Swarm::new(lea)
+            },
+        );
+        world.advance(&settings, START);
+        (world, settings, [places[0], places[1]])
+    }
+
+    fn fed(world: &World, place: Place) -> bool {
+        world.universe.planets[&place].light_permille > crate::universe::PER_MILLE
+    }
+
+    fn share(world: &mut World, settings: &Settings, group: Group, released: bool) {
+        let given = Order::Share {
+            player: PlayerId(1),
+            group,
+            released,
+        };
+        order(world, settings, START, given).unwrap();
+    }
+
+    fn guild(world: &mut World, settings: &Settings, order: crate::guilds::Order) {
+        for seat in world.players.keys().copied().collect::<Vec<_>>() {
+            teach(world, seat, Tech::Communication3);
+        }
+        world.apply(settings, START, &Command::Guild(order)).unwrap();
+    }
+
+    fn friend(world: &mut World, settings: &Settings, order: crate::friends::Order) {
+        world.apply(settings, START, &Command::Friends(order)).unwrap();
+    }
+
     #[test]
-    fn a_shared_swarm_feeds_only_bonded_realms_and_its_owner() {
-        let mut swarm = Swarm::new(PlayerId(1));
-        assert!(!swarm.shares(Group::Guild));
-        swarm.set_share(Group::Guild, true);
-        assert!(swarm.shares(Group::Guild));
-        assert!(!swarm.shares(Group::Friends));
-        swarm.set_share(Group::Friends, true);
-        assert!(swarm.shares(Group::Friends));
-        assert!(swarm.feeds(PlayerId(1)));
-        assert!(!swarm.feeds(PlayerId(2)), "nobody is bonded yet");
-        assert!(!sky::bonded(Group::Guild, PlayerId(1), PlayerId(2)));
+    fn a_swarm_released_to_the_guild_feeds_the_members_in_the_system() {
+        use crate::guilds::{Doctrine, GuildId, Order as Guilds};
+        let (mut world, settings, [nox, kalt]) = neighbours();
+        let found = |player: u32, name: &str| Guilds::Found {
+            player: PlayerId(player),
+            name: name.to_owned(),
+            sigil: name.chars().take(3).collect::<String>().to_uppercase(),
+            doctrine: Doctrine::Hanse,
+        };
+        assert!(!fed(&world, nox) && !fed(&world, kalt), "both in the shadow");
+        guild(&mut world, &settings, found(1, "Eisenbund"));
+        guild(&mut world, &settings, found(3, "Kaltbund"));
+        assert!(!fed(&world, nox), "not released yet, no member");
+        share(&mut world, &settings, Group::Guild, true);
+        assert!(!fed(&world, nox), "Nox is in no guild");
+        assert!(!fed(&world, kalt), "Kaltmark is in another guild");
+        let join = Guilds::Join {
+            player: PlayerId(2),
+            guild: GuildId(1),
+        };
+        guild(&mut world, &settings, join);
+        assert!(fed(&world, nox), "a member is fed once it joins");
+        assert!(!fed(&world, kalt));
+        share(&mut world, &settings, Group::Guild, false);
+        assert!(!fed(&world, nox), "taken back");
+        share(&mut world, &settings, Group::Guild, true);
+        guild(&mut world, &settings, Guilds::Leave { player: PlayerId(2) });
+        assert!(!fed(&world, nox), "who leaves stands in the shadow again");
+    }
+
+    #[test]
+    fn a_swarm_released_to_friends_feeds_only_mutual_friends() {
+        use crate::friends::Order as Friends;
+        let (mut world, settings, [nox, kalt]) = neighbours();
+        let (lea, other) = (PlayerId(1), PlayerId(2));
+        friend(&mut world, &settings, Friends::Name { player: lea, other });
+        friend(
+            &mut world,
+            &settings,
+            Friends::Name {
+                player: other,
+                other: lea,
+            },
+        );
+        assert!(!fed(&world, nox), "friends, but not released");
+        share(&mut world, &settings, Group::Friends, true);
+        assert!(fed(&world, nox), "released to friends");
+        assert!(!fed(&world, kalt), "no friend");
+        friend(
+            &mut world,
+            &settings,
+            Friends::Name {
+                player: lea,
+                other: PlayerId(3),
+            },
+        );
+        assert!(!fed(&world, kalt), "an offer is no friendship");
+        friend(
+            &mut world,
+            &settings,
+            Friends::Drop {
+                player: other,
+                other: lea,
+            },
+        );
+        assert!(!fed(&world, nox), "the friendship ended");
+        let bonds = sky::Bonds::within(&world, START);
+        assert!(!bonds.bonded(Group::Sale, lea, other), "a sale binds nobody");
+    }
+
+    #[test]
+    fn a_neighbour_buys_a_share_for_a_time_and_pays_the_owner() {
+        let (mut world, settings, [nox, _]) = neighbours();
+        let system = nox.system_ref();
+        let buy = |player: u32| Order::Buy {
+            player: PlayerId(player),
+            system,
+        };
+        let adamant = |world: &World, player: u32| {
+            let capital = world.players[&PlayerId(player)].capital.unwrap();
+            world.universe.planets[&capital].stock_of(crate::Good::Adamant)
+        };
+        assert_eq!(
+            order(&mut world, &settings, START, buy(2)),
+            Err(Refusal::Research(Denied::NotForSale))
+        );
+        share(&mut world, &settings, Group::Sale, true);
+        assert_eq!(
+            order(&mut world, &settings, START, buy(1)),
+            Err(Refusal::Research(Denied::NoForeignSwarm)),
+            "nobody buys a share of the own swarm"
+        );
+        let elsewhere = Order::Buy {
+            player: PlayerId(2),
+            system: crate::universe::SystemRef {
+                system: system.system + 1,
+                ..system
+            },
+        };
+        assert_eq!(
+            order(&mut world, &settings, START, elsewhere),
+            Err(Refusal::Research(Denied::NoForeignSwarm))
+        );
+        world.research.swarms.get_mut(&system).unwrap().level = 0;
+        assert_eq!(
+            order(&mut world, &settings, START, buy(2)),
+            Err(Refusal::Research(Denied::NoForeignSwarm)),
+            "a swarm before its first level sells nothing"
+        );
+        world.research.swarms.get_mut(&system).unwrap().level = 2;
+        world.universe.grant(nox, None);
+        assert_eq!(
+            order(&mut world, &settings, START, buy(2)),
+            Err(Refusal::Research(Denied::NoWorldThere))
+        );
+        world.universe.grant(nox, Some(PlayerId(2)));
+        let (before, owner_before) = (adamant(&world, 2), adamant(&world, 1));
+        let period = settings.value(Param::DysonShareMs, START);
+        let price = settings.value(Param::DysonShareAdamant, START) * 2;
+        let events = order(&mut world, &settings, START, buy(2)).unwrap();
+        let until = GameMs(START.0 + period);
+        assert_eq!(
+            events[0].kind,
+            crate::EventKind::Research(Happened::Bought {
+                player: PlayerId(2),
+                system,
+                owner: PlayerId(1),
+                price: Price {
+                    adamant: price,
+                    psikristall: 0
+                },
+                until
+            })
+        );
+        assert_eq!(adamant(&world, 2), before - price);
+        assert_eq!(adamant(&world, 1), owner_before + price);
+        assert!(fed(&world, nox), "the share feeds at once");
+        assert_eq!(world.research.next_due(&settings, START), Some(until));
+        share(&mut world, &settings, Group::Sale, false);
+        assert!(fed(&world, nox), "a bought share runs to its end");
+        let half = GameMs(START.0 + period / 2);
+        world.research.swarms.get_mut(&system).unwrap().building = Some(GameMs(half.0 - 1));
+        world.advance(&settings, half);
+        assert!(fed(&world, nox), "a running share outlasts what else falls due");
+        assert_eq!(world.research.swarms[&system].level, 3);
+        world.research.swarms.get_mut(&system).unwrap().sale = true;
+        let longer = order(&mut world, &settings, half, buy(2)).unwrap();
+        let later = GameMs(until.0 + period);
+        assert!(matches!(
+            longer.last().unwrap().kind,
+            crate::EventKind::Research(Happened::Bought { until, .. }) if until == later
+        ));
+        world.advance(&settings, GameMs(later.0 - 1));
+        assert!(fed(&world, nox), "still running");
+        let bonds = |moment| sky::Bonds::within(&world, moment).bought(system, PlayerId(2));
+        assert_eq!(bonds(GameMs(later.0 - 1)), Some(later));
+        assert_eq!(bonds(later), None, "it ends at its end");
+        world.advance(&settings, later);
+        assert!(!fed(&world, nox), "back in the shadow at its end");
+        assert!(world.research.sold.is_empty(), "the ended share is gone");
+        let poor = world.players[&PlayerId(2)].capital.unwrap();
+        world.universe.planets.get_mut(&poor).unwrap().stock.clear();
+        assert!(matches!(
+            order(&mut world, &settings, later, buy(2)),
+            Err(Refusal::Research(Denied::CannotPay(_)))
+        ));
     }
 
     #[test]

@@ -54,12 +54,14 @@ pub const INSURE: &str = "versichern";
 pub const CLOSE: &str = "schliessen";
 /// Call a flight back (`data-a` = its number).
 pub const RECALL: &str = "zurueckrufen";
+/// Raid a pirate nest from the map (`data-a` = the area's number).
+pub const RAID: &str = "ausheben";
 /// Lay a supply route to a consumer (`data-a` = its key).
 pub const SUPPLY: &str = "versorgen";
 /// Set a minimum stock (`data-a` = `good:amount`).
 pub const MINIMUM: &str = "minimum";
 
-fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
+pub(super) fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, enabled: bool) -> Button {
     Button {
         label: label.into(),
         name: name.to_owned(),
@@ -69,7 +71,7 @@ fn button(label: impl Into<String>, name: &str, argument: impl Into<String>, ena
     }
 }
 
-fn line(text: impl Into<String>, note: Option<String>) -> Line {
+pub(super) fn line(text: impl Into<String>, note: Option<String>) -> Line {
     Line {
         text: text.into(),
         note,
@@ -83,7 +85,7 @@ pub fn percent(permille: i64) -> String {
     format!("{} %", permille.saturating_mul(PERCENT) / PER_MILLE)
 }
 
-fn world_name(world: &World, place: Place) -> String {
+pub(super) fn world_name(world: &World, place: Place) -> String {
     world
         .universe
         .planets
@@ -91,7 +93,7 @@ fn world_name(world: &World, place: Place) -> String {
         .map_or_else(|| place.to_string(), |planet| planet.name.clone())
 }
 
-fn stock(world: &World, place: Place, good: Good) -> i64 {
+pub(super) fn stock(world: &World, place: Place, good: Good) -> i64 {
     world
         .universe
         .planets
@@ -267,8 +269,49 @@ impl Look<'_> {
                 }],
             },
         ];
+        sections.extend(self.regard_section());
         sections.extend(self.hanse().sections());
         sections
+    }
+
+    /// How the realms that hold their hand over a pirate area, or that took
+    /// a raid ill, regard the viewer („Ansehen bei Kaltmark: 50 von 100“).
+    fn regard_section(&self) -> Option<Section> {
+        let mut holders: std::collections::BTreeSet<PlayerId> =
+            self.world.trade.areas.values().filter_map(|area| area.patron).collect();
+        holders.extend(
+            self.world
+                .trade
+                .regard
+                .iter()
+                .filter(|(_, about)| about.contains_key(&self.seat))
+                .map(|(holder, _)| *holder),
+        );
+        holders.remove(&self.seat);
+        let lines: Vec<Line> = holders
+            .into_iter()
+            .map(|holder| {
+                let held = polis_core::trade::regard(
+                    &self.world,
+                    &self.round.settings,
+                    self.round.game_time(),
+                    holder,
+                    self.seat,
+                );
+                line(
+                    format!(
+                        "Ansehen bei {}: {held} von {}",
+                        self.round.name_of(holder),
+                        polis_core::trade::raid::FULL
+                    ),
+                    None,
+                )
+            })
+            .collect();
+        (!lines.is_empty()).then(|| Section {
+            heading: "ANSEHEN".to_owned(),
+            lines,
+        })
     }
 
     fn hanse(&self) -> super::hanse::Part<'_> {
@@ -715,8 +758,9 @@ impl Look<'_> {
                     )
                 },
                 note: Some(format!(
-                    "bringt etwa +{} Adamant je Tag · {risk} · Frachter nötig: {needed}",
-                    grouped(per_day)
+                    "bringt etwa +{} Adamant je Tag · {risk} · Frachter nötig: {needed}{}",
+                    grouped(per_day),
+                    republic_note(&self.world, terms, self.capital, foreign)
                 )),
                 warn: danger > 0,
                 buttons: vec![button(
@@ -1017,6 +1061,24 @@ fn switch(world: &World, player: PlayerId, argument: &str, read: fn(&Route) -> b
     Ok((route, !read(found)))
 }
 
+/// The switch of the escort, the detour or the insurance of a route.
+fn switched(world: &World, player: PlayerId, name: &str, argument: &str) -> Result<TradeCommand, String> {
+    Ok(match name {
+        ESCORT => {
+            let (route, active) = switch(world, player, argument, |route| route.escorted)?;
+            TradeCommand::Escort { player, route, active }
+        }
+        DETOUR => {
+            let (route, active) = switch(world, player, argument, |route| route.detour)?;
+            TradeCommand::Detour { player, route, active }
+        }
+        _ => {
+            let (route, active) = switch(world, player, argument, |route| route.insured)?;
+            TradeCommand::Insure { player, route, active }
+        }
+    })
+}
+
 /// The command an action in a window of trade stands for.
 #[must_use]
 pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, String>> {
@@ -1025,7 +1087,7 @@ pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, 
 
 fn trade_action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, String>> {
     // in the window of the map trade answers only what its marks offer
-    if action.window == crate::game::map::SELECTION && ![ESCORT, DETOUR, RECALL].contains(&action.name) {
+    if action.window == crate::game::map::SELECTION && ![ESCORT, DETOUR, RECALL, RAID].contains(&action.name) {
         return None;
     }
     let player = viewer.seat;
@@ -1083,21 +1145,14 @@ fn trade_action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command
                 }
             }
             (FREIGHTER, _) => TradeCommand::BuildFreighter { player, world: capital },
-            (ESCORT, _) => {
-                let (route, active) = switch(world, player, argument, |route| route.escorted)?;
-                TradeCommand::Escort { player, route, active }
-            }
-            (DETOUR, _) => {
-                let (route, active) = switch(world, player, argument, |route| route.detour)?;
-                TradeCommand::Detour { player, route, active }
-            }
-            (INSURE, _) => {
-                let (route, active) = switch(world, player, argument, |route| route.insured)?;
-                TradeCommand::Insure { player, route, active }
-            }
+            (ESCORT | DETOUR | INSURE, _) => switched(world, player, action.name, argument)?,
             (CLOSE, _) => TradeCommand::CloseRoute {
                 player,
                 route: number(argument)?,
+            },
+            (RAID, _) => TradeCommand::RaidNest {
+                player,
+                area: number(argument)?,
             },
             (RECALL, _) => TradeCommand::Recall {
                 player,
@@ -1165,7 +1220,7 @@ fn plunder_notices(round: &Round, shown: &Look<'_>, found: &mut Vec<Notice>) {
     let world = &shown.world;
     let seat = shown.seat;
     for (id, route) in world.trade.routes.iter().filter(|(_, route)| route.owner == seat) {
-        let Some(trip) = route.last.as_ref().filter(|trip| trip.lost > 0) else {
+        let Some(trip) = route.last.as_ref().filter(|trip| trip.lost > 0 && !route.escorted) else {
             continue;
         };
         let (danger, area) = route_risk(world, &terms, route);
@@ -1295,6 +1350,16 @@ fn consumer_notices(round: &Round, shown: &Look<'_>, found: &mut Vec<Notice>) {
             category: Some("Handel".to_owned()),
             ..Notice::default()
         });
+    }
+}
+
+/// What a republic world pays of the toll of a foreign market (§91).
+fn republic_note(world: &World, terms: &Terms<'_>, from: Place, foreign: bool) -> String {
+    let share = routes::republic_toll(world, terms, from);
+    if foreign && share < PER_MILLE {
+        format!(" · als Republik zahlt die Route {share} ‰ des Zolls")
+    } else {
+        String::new()
     }
 }
 
@@ -1522,6 +1587,61 @@ mod tests {
             act(FREIGHTER, ""),
             Ok(Command::Trade(TradeCommand::BuildFreighter { .. }))
         ));
+    }
+
+    /// Z04 (studie-v3/metrik/zusammenspiel.js, #220): an escorted route
+    /// leaves the sheet; its need comes back when the escort is taken off.
+    #[test]
+    fn z04_geleit_nimmt_das_anliegen_der_gepluenderten_route_aus_dem_schieber() {
+        let (mut round, eisen) = round();
+        let capital = round.world.players[&LEA].capital.unwrap();
+        play(
+            &mut round,
+            TradeCommand::OpenRoute {
+                player: LEA,
+                from: capital,
+                target: Target::World(eisen),
+                good: Good::Promethium,
+                cargo: 4000,
+            },
+        );
+        let id = round.world.trade.last_id;
+        let route = round.world.trade.routes.get_mut(&id).unwrap();
+        route.name = "Aschenweg".to_owned();
+        route.last = Some(Trip {
+            cargo: 4000,
+            lost: 2800,
+            delivered: 1200,
+            area: Some(1),
+            ..Trip::default()
+        });
+        let key = format!("route:{id}:pluender");
+        let needs = |round: &Round| {
+            notices(round, LEA)
+                .into_iter()
+                .filter(|notice| notice.key == key)
+                .map(|notice| notice.title)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(needs(&round), ["Aschenweg wird geplündert"]);
+        play(
+            &mut round,
+            TradeCommand::Escort {
+                player: LEA,
+                route: id,
+                active: true,
+            },
+        );
+        assert_eq!(needs(&round), Vec::<String>::new(), "escorted: no need in the sheet");
+        play(
+            &mut round,
+            TradeCommand::Escort {
+                player: LEA,
+                route: id,
+                active: false,
+            },
+        );
+        assert_eq!(needs(&round), ["Aschenweg wird geplündert"], "back without the escort");
     }
 
     #[test]

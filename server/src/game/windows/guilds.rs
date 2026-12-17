@@ -105,16 +105,23 @@ fn head(round: &Round, found: &Guild, seat: PlayerId) -> Line {
 
 fn overview(world: &World, round: &Round, seat: PlayerId) -> Value {
     let Some((_, found)) = guild(world, seat) else {
-        let lines = world
-            .guilds
-            .iter()
-            .map(|(id, other)| Line {
-                buttons: vec![press("Beitreten", "gjoin", id.0.to_string(), true)],
+        let open = polis_core::research::knows(world, seat, polis_core::research::Tech::Communication3);
+        let closed = (!open).then(|| Line {
+            buttons: vec![press("Gilde gründen", "gfound", "", false)],
+            ..line_of(
+                "Gilden öffnen sich erst mit Kommunikation 3",
+                "Erst die Satelliten bringen die Stimmen der anderen Reiche.",
+            )
+        });
+        let lines = closed
+            .into_iter()
+            .chain(world.guilds.iter().map(|(id, other)| Line {
+                buttons: vec![press("Beitreten", "gjoin", id.0.to_string(), open)],
                 ..line_of(
                     format!("[{}] {}", other.sigil, other.name),
                     format!("Lehre: {} · {} Mitglieder", other.doctrine.label(), other.members.len()),
                 )
-            })
+            }))
             .collect();
         return json!({
             "title": "Gilde",
@@ -880,6 +887,13 @@ mod tests {
                 .apply(&settings, GameMs(0), &Command::Join { name: name.to_owned() })
                 .unwrap();
         }
+        for seat in 1..=3 {
+            polis_core::research::teach(
+                &mut round.world,
+                PlayerId(seat),
+                polis_core::research::Tech::Communication3,
+            );
+        }
         let found = Order::Found {
             player: PlayerId(1),
             name: "Eisenbund".to_owned(),
@@ -934,6 +948,53 @@ mod tests {
                 consequence: Consequence::Expulsion,
             })))
         );
+    }
+
+    #[test]
+    fn a_realm_without_kommunikation_3_cannot_found_or_join() {
+        let mut round = round();
+        let settings = Settings::defaults();
+        round
+            .world
+            .apply(
+                &settings,
+                GameMs(0),
+                &Command::Join {
+                    name: "Torvik".to_owned(),
+                },
+            )
+            .unwrap();
+        let first = view(
+            Viewer {
+                round: &round,
+                seat: PlayerId(4),
+            },
+            "gilde",
+            None,
+        )
+        .unwrap()
+        .to_string();
+        assert!(first.contains("Gilden öffnen sich erst mit Kommunikation 3"), "{first}");
+        assert!(first.contains("Gilde gründen"), "{first}");
+        let flags = |text: &str| text.matches("\"enabled\":false").count();
+        assert!(flags(&first) >= 2, "found and join are disabled: {first}");
+        polis_core::research::teach(
+            &mut round.world,
+            PlayerId(4),
+            polis_core::research::Tech::Communication3,
+        );
+        let open = view(
+            Viewer {
+                round: &round,
+                seat: PlayerId(4),
+            },
+            "gilde",
+            None,
+        )
+        .unwrap()
+        .to_string();
+        assert!(!open.contains("Gilden öffnen sich erst"), "{open}");
+        assert_eq!(flags(&open), 0, "{open}");
     }
 
     #[test]

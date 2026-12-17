@@ -3,11 +3,13 @@
 //! trade, a third realm Voss where a market needs a rival. Amounts are test
 //! data, not numbers of the game.
 
+use polis_core::politics::Form;
 use polis_core::trade::hanse::{HanseCommand, Right};
 use polis_core::trade::{Leg, Route, Target, TradeCommand};
 use polis_core::{Command, GameMs, Good, Param, Place, PlayerId, SystemRef, World};
 
 use polis_core::guilds::{Doctrine, Order};
+use polis_core::trade::firm::{Bent, Firm};
 
 use super::Seed;
 
@@ -23,6 +25,8 @@ pub const SCENARIOS: &[&str] = &[
     "expertise-erbe",
     "liga",
     "handelshaus",
+    "republik-handel",
+    "kreditgeber",
 ];
 
 /// Kaltmark: the second seat.
@@ -243,6 +247,19 @@ async fn more(scenario: &str, seed: &Seed, numbers: Data) -> laravel::Result<()>
             .await?;
             Box::pin(route_to_eisenfall(seed, numbers)).await?;
         }
+        "republik-handel" => {
+            // §91: the home and the market seat of Eisenfall are republics
+            seed.edit(move |world| {
+                let home = capital(world, player);
+                enrich(world, home, numbers.rich);
+                let market = eisenfall(world);
+                for place in [home, market].into_iter().flatten() {
+                    world.politics.make_mut().worlds.entry(place).or_default().form = Form::Republic;
+                }
+            })
+            .await?;
+            Box::pin(route_to_eisenfall(seed, numbers)).await?;
+        }
         "auftragsroute" => {
             let round = crate::game::load(seed.round).await?;
             let destination =
@@ -283,9 +300,26 @@ async fn more(scenario: &str, seed: &Seed, numbers: Data) -> laravel::Result<()>
             })
             .await?;
         }
+        "kreditgeber" => Box::pin(lender(seed, numbers)).await?,
         _ => {}
     }
     Ok(())
+}
+
+/// A house of Kreditgeber: Kaltmark lends instead of the Hanse.
+async fn lender(seed: &Seed, numbers: Data) -> laravel::Result<()> {
+    seed.edit_with(move |world, _, moment| {
+        let theirs = capital(world, KALTMARK);
+        enrich(world, theirs, numbers.cargo);
+        world.trade.hanse.firms.insert(
+            KALTMARK,
+            Firm {
+                bent: Bent::Lender,
+                chosen: moment,
+            },
+        );
+    })
+    .await
 }
 
 /// A league: the player leads a guild of the Hanse with Voss, and holds
@@ -294,6 +328,12 @@ async fn more(scenario: &str, seed: &Seed, numbers: Data) -> laravel::Result<()>
 async fn league(seed: &Seed) -> laravel::Result<()> {
     let player = seed.player;
     Box::pin(join_voss(seed)).await?;
+    seed.edit(move |world| {
+        for seat in [player, VOSS] {
+            polis_core::research::teach(world, seat, polis_core::research::Tech::Communication3);
+        }
+    })
+    .await?;
     let found = Order::Found {
         player,
         name: "Hanse von Eisenfall".to_owned(),

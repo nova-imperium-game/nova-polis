@@ -116,6 +116,8 @@ pub enum Command {
     Influence(crate::influence::InfluenceCommand),
     /// A command of the fleets (B2).
     Fleet(FleetCommand),
+    /// A realm names a friend or ends a friendship.
+    Friends(crate::friends::Order),
     /// A command of a system.
     Act(Act),
 }
@@ -129,6 +131,7 @@ impl Command {
             Command::Houses(command) => Some(command.system()),
             Command::Influence(_) => Some(System::Influence),
             Command::Ground(_) => Some(System::GroundWar),
+            Command::Friends(_) => Some(System::Relations),
             Command::Politics { order, .. } => Some(order.system()),
             Command::Trade(command) => Some(command.system()),
             Command::Mission(_) => Some(System::Missions),
@@ -254,6 +257,8 @@ pub enum EventKind {
     Influence(crate::influence::InfluenceEvent),
     /// What a command of the fleets did (B2).
     Fleet(FleetEvent),
+    /// A friend named or a friendship ended.
+    Friends(crate::friends::Happened),
 }
 
 /// An event with its place in the history.
@@ -400,6 +405,17 @@ pub enum Refusal {
     /// No escort ship is free.
     #[error("Kein Geleitschiff frei")]
     NoEscort,
+    /// The pirate area does not exist.
+    #[error("Dieses Piratengebiet gibt es nicht")]
+    UnknownArea,
+    /// Too few fighters stand idle to raid a nest.
+    #[error("Zum Ausheben braucht es {needed} Jäger, es stehen {have} bereit")]
+    FewFighters {
+        /// Needed.
+        needed: i64,
+        /// Idle fighters.
+        have: i64,
+    },
     /// The toll is above the highest.
     #[error("Der Zoll darf höchstens {0} % sein")]
     TollTooHigh(i64),
@@ -445,6 +461,9 @@ pub enum Refusal {
     /// The fleets refused (B2).
     #[error(transparent)]
     Fleet(#[from] FleetRefusal),
+    /// Friends refused.
+    #[error(transparent)]
+    Friends(#[from] crate::friends::Refusal),
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -483,9 +502,10 @@ pub struct World {
     /// The guilds of the round.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub guilds: BTreeMap<crate::guilds::GuildId, crate::guilds::Guild>,
-    /// Probes, reports, Abwehr and the trace map (okf/features/intel.md).
+    /// Probes, reports, Abwehr and the trace map (okf/features/intel.md). Boxed like the
+    /// navy: the world is held in the server futures.
     #[serde(default)]
-    pub intel: Intel,
+    pub intel: Box<Intel>,
     /// Research, Astronomie, the swarms and the astrophages.
     #[serde(default)]
     pub research: crate::research::Research,
@@ -504,6 +524,9 @@ pub struct World {
     /// The power from outside, once it appeared (§43).
     #[serde(default)]
     pub storm: Option<crate::outside::Storm>,
+    /// Who has named whom as a friend.
+    #[serde(default)]
+    pub friends: crate::friends::Friends,
     /// The fleets, shipyards, rings and battles (B2). Boxed: the world is
     /// held in the server futures, which `clippy::large_futures` caps.
     #[serde(default)]
@@ -555,6 +578,7 @@ impl World {
             }
             Command::Guild(order) => {
                 let kinds = crate::guilds::apply(self, settings, moment, order)?;
+                crate::research::sky::relight(self, settings, moment);
                 Ok(self.events_of(settings, moment, kinds.into_iter()))
             }
             Command::Intel(intel) => {
@@ -589,6 +613,11 @@ impl World {
                 .map(|events| self.events_of(settings, moment, events.into_iter().map(EventKind::Influence)))
                 .map_err(Refusal::from),
             Command::Fleet(order) => self.fleet(settings, moment, order),
+            Command::Friends(order) => {
+                let happened = crate::friends::apply(self, *order)?;
+                crate::research::sky::relight(self, settings, moment);
+                Ok(vec![self.event(settings, moment, EventKind::Friends(happened))])
+            }
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }?;
         if settled.is_empty() {
@@ -606,6 +635,13 @@ impl World {
     fn fleet(&mut self, settings: &Settings, moment: GameMs, order: &FleetCommand) -> Result<Vec<Event>, Refusal> {
         if !self.players.contains_key(&order.player()) {
             return Err(Refusal::UnknownPlayer);
+        }
+        if matches!(
+            order,
+            FleetCommand::Draft { .. } | FleetCommand::OrderShips { .. } | FleetCommand::Launch { .. }
+        ) && !crate::research::knows(self, order.player(), crate::research::Tech::Communication1)
+        {
+            return Err(Refusal::NotAllowed("Die Raumfahrt beginnt erst mit Kommunikation 1"));
         }
         let capitals = self
             .players
@@ -653,7 +689,7 @@ impl World {
             self.ground.advance(settings, until, &lords);
         }
         crate::intel::settle(self, settings, until);
-        crate::research::sky::relight(&self.research, &mut self.universe, settings, self.settled);
+        crate::research::sky::relight(self, settings, self.settled);
         while let Some(moment) = self.next_rule(settings, until) {
             let research_due = self.research.next_due(settings, self.settled) == Some(moment);
             self.pass_time(settings, moment);

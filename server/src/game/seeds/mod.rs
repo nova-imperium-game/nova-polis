@@ -1,7 +1,7 @@
 //! The situations of the study's scenarios for the e2e tests (`POST
 //! /api/test/seed` with `szenario-<id>`). Every system keeps its seeds in its
-//! own file here, with `SCENARIOS` and `seed`, and adds one line to
-//! [`scenario`] (okf/architecture/shell.md).
+//! own file here, with `SCENARIOS` and `seed`; build.rs lists it in
+//! [`scenario`] (#173, okf/architecture/shell.md).
 
 use laravel::db;
 use polis_core::{Command, Event, PlayerId, Refusal, World};
@@ -84,23 +84,20 @@ impl Seed {
     }
 }
 
-/// Seeds the scenario `id`; `None` when no system has it yet. A system adds
-/// one arm.
-pub async fn scenario(id: &str, seed: &Seed) -> Option<laravel::Result<()>> {
-    match id {
-        id if shell::SCENARIOS.contains(&id) => Some(Box::pin(shell::seed(id, seed)).await),
-        id if universe::SCENARIOS.contains(&id) => Some(Box::pin(universe::seed(id, seed)).await),
-        id if ground::SCENARIOS.contains(&id) => Some(Box::pin(ground::seed(id, seed)).await),
-        id if politics::SCENARIOS.contains(&id) => Some(Box::pin(politics::seed(id, seed)).await),
-        id if trade::SCENARIOS.contains(&id) => Some(Box::pin(trade::seed(id, seed)).await),
-        id if hanse::SCENARIOS.contains(&id) => Some(Box::pin(hanse::seed(id, seed)).await),
-        id if missions::SCENARIOS.contains(&id) => Some(Box::pin(missions::seed(id, seed)).await),
-        id if guilds::SCENARIOS.contains(&id) => Some(Box::pin(guilds::seed(id, seed)).await),
-        id if intel::SCENARIOS.contains(&id) => Some(Box::pin(intel::seed(id, seed)).await),
-        id if research::SCENARIOS.contains(&id) => Some(Box::pin(research::seed(id, seed)).await),
-        id if gates::SCENARIOS.contains(&id) => Some(Box::pin(gates::seed(id, seed)).await),
-        id if houses::SCENARIOS.contains(&id) => Some(Box::pin(houses::seed(id, seed)).await),
-        id if fleets::SCENARIOS.contains(&id) => Some(Box::pin(fleets::seed(id, seed)).await),
-        _ => None,
+// `ALL_SCENARIOS` and `scenario`: every system of this folder with
+// `pub const SCENARIOS` and `seed` (build.rs, #173).
+include!(concat!(env!("OUT_DIR"), "/seed_scenarios.rs"));
+
+#[cfg(test)]
+mod tests {
+    use super::ALL_SCENARIOS;
+
+    #[test]
+    fn every_scenario_belongs_to_one_system() {
+        let mut ids: Vec<&str> = ALL_SCENARIOS.iter().flat_map(|ids| ids.iter().copied()).collect();
+        let count = ids.len();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), count, "a scenario id is seeded by two systems");
     }
 }

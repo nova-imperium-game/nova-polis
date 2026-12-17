@@ -120,7 +120,7 @@ pub fn study_influence(world: &mut World, player: PlayerId) {
     }
 }
 
-fn relation(moment: GameMs, stance: Stance, standing: i64, claim: Option<Place>) -> Relation {
+pub(crate) fn relation(moment: GameMs, stance: Stance, standing: i64, claim: Option<Place>) -> Relation {
     Relation {
         appeared: moment,
         greeted: true,
