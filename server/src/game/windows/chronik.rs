@@ -32,6 +32,16 @@ fn place(world: &World, fact: &Fact) -> String {
         .map_or_else(|| "reich".to_owned(), |place| world.universe.handle(place))
 }
 
+/// The `data-cause` of a fact; a cause that is a secret fact stays hidden.
+fn cause_handle(world: &World, fact: &Fact) -> String {
+    match fact.cause {
+        Cause::Fact(older) if world.ledger.find(fact.subject, older).is_some_and(|cited| cited.secret) => {
+            "fact:verborgen".to_owned()
+        }
+        ref other => other.handle(),
+    }
+}
+
 /// One fact as the frontend draws it.
 fn line(world: &World, fact: &Fact) -> Value {
     json!({
@@ -41,7 +51,7 @@ fn line(world: &World, fact: &Fact) -> Value {
         "weight": fact.weight,
         "place": place(world, fact),
         "time": fact.time.0,
-        "cause": fact.cause.handle(),
+        "cause": cause_handle(world, fact),
         "major": fact.major,
         "note": fact.note,
         "why": format!("{WHY}{}", fact.id.0),

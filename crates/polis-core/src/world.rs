@@ -673,6 +673,7 @@ impl World {
             self.ground.advance(settings, until, &lords);
         }
         crate::research::sky::relight(self, settings, self.settled);
+        crate::director::start(self, settings);
         while let Some(moment) = self.next_rule(settings, until) {
             let research_due = self.research.next_due(settings, self.settled) == Some(moment);
             crate::intel::settle(self, settings, moment);

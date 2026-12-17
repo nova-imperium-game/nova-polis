@@ -7135,7 +7135,7 @@ system = "director"
 unit = "count"
 min = 1
 max = 100000000
-default = 2000
+default = 400000
 live = true
 
 [director.weak_relief]
@@ -7145,4 +7145,13 @@ unit = "count"
 min = 0
 max = 100
 default = 4
+live = true
+
+[director.threat_max]
+label = "Höchste Wucht eines Ereignisses der Regie (Stimmungspunkte)"
+system = "director"
+unit = "count"
+min = 1
+max = 100
+default = 20
 live = true

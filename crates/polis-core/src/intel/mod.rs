@@ -681,8 +681,10 @@ pub fn settle(world: &mut World, settings: &Settings, until: GameMs) {
         .next_due(settings, world.settled)
         .filter(|next| *next <= until)
     {
+        // The signal falls due by the number valid when `next_due` named it.
+        let signal = GameMs(settings.value(Param::SpurenSignalAfterMs, world.settled));
         world.produce(settings, next);
-        if world.intel.traces.appeared.is_none() && GameMs(settings.value(Param::SpurenSignalAfterMs, next)) <= next {
+        if world.intel.traces.appeared.is_none() && signal <= next {
             appear(world, settings, next);
             continue;
         }

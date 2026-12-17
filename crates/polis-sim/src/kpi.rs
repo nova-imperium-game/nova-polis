@@ -689,13 +689,13 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft im Median 18 Tage (Reich 5), je Lauf: 12, 18, 22, 21, 17",
+                "längste Vorherrschaft im Median 17 Tage (Reich 5), je Lauf: 12, 18, 22, 15, 17",
             ),
             ("sim:systems-built", false, "ohne angenommenen Befehl: [Energy]"),
             (
                 "sim:uprisings",
-                true,
-                "1500 ‰ Aufstände je Runde, 0 ‰ der Runden ohne Aufstand",
+                false,
+                "0 ‰ Aufstände je Runde, 1000 ‰ der Runden ohne Aufstand",
             ),
         ];
         let expected: Vec<(String, bool, String)> = expected

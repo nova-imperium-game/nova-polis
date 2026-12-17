@@ -110,9 +110,23 @@ pub fn next_due(world: &World, settings: &Settings) -> Option<GameMs> {
     if world.players.is_empty() {
         return None;
     }
-    // Day 0 is the start of the round: nothing strikes before the first day is over.
-    let index = world.ledger.day.max(1);
-    Some(GameMs(index.saturating_mul(day_ms(settings, world.settled))))
+    Some(GameMs(first_day(world).saturating_mul(day_ms(settings, world.settled))))
+}
+
+/// The next game day to judge; day 0 is the start of the round and nothing
+/// strikes in it.
+fn first_day(world: &World) -> i64 {
+    world.ledger.day.max(1)
+}
+
+/// Starts the ledger of a world that never judged (a new round, or one from
+/// before the director) after the day the world has reached, so a realm that
+/// joins late is not judged for the days before it existed.
+pub fn start(world: &mut World, settings: &Settings) {
+    if world.ledger.day == 0 && !world.players.is_empty() {
+        let reached = world.settled.0 / day_ms(settings, world.settled);
+        world.ledger.day = reached.saturating_add(1);
+    }
 }
 
 /// The strength of a realm for the director: ore, mines and worlds, each
@@ -156,7 +170,7 @@ fn group_of(world: &World, seat: PlayerId) -> Vec<PlayerId> {
 #[must_use]
 pub fn read(world: &World, seat: PlayerId) -> Inputs {
     let smooth = |who: &PlayerId| world.ledger.smooth.get(who).copied().unwrap_or_default();
-    let total: i64 = world.players.keys().map(smooth).sum();
+    let total = world.players.keys().map(smooth).fold(0, i64::saturating_add);
     let count = i64::try_from(world.players.len()).unwrap_or(1).max(1);
     let mean = total / count;
     let held = smooth(&seat);
@@ -165,12 +179,13 @@ pub fn read(world: &World, seat: PlayerId) -> Inputs {
     } else {
         0
     };
-    let group = group_of(world, seat).iter().map(smooth).sum();
+    let group = group_of(world, seat).iter().map(smooth).fold(0, i64::saturating_add);
     Inputs { weakness, group }
 }
 
 /// How hard an event strikes with these inputs: the base, more for a strong
-/// group, less for a weak realm; at least one point. A weaker realm with a
+/// group, less for a weak realm; at least one point and at most
+/// `director.threat_max`. A weaker realm with a
 /// weaker group never meets the harder threat.
 #[must_use]
 pub fn threat(settings: &Settings, moment: GameMs, inputs: Inputs) -> i64 {
@@ -180,7 +195,7 @@ pub fn threat(settings: &Settings, moment: GameMs, inputs: Inputs) -> i64 {
     value(Param::DirectorThreatBase)
         .saturating_add(more)
         .saturating_sub(less)
-        .max(1)
+        .clamp(1, value(Param::DirectorThreatMax).max(1))
 }
 
 /// Lets the smoothed strengths follow the real ones by
@@ -242,7 +257,7 @@ pub fn strike(world: &mut World, settings: &Settings, seat: PlayerId, moment: Ga
 /// Judges every day boundary that falls due by `moment`.
 pub fn settle(world: &mut World, settings: &Settings, moment: GameMs) {
     while let Some(falls) = next_due(world, settings).filter(|falls| *falls <= moment) {
-        let index = world.ledger.day.max(1);
+        let index = first_day(world);
         world.ledger.day = index.saturating_add(1);
         smooth(world, settings, falls);
         let chance = settings.value(pace(settings, falls).chance(), falls);
@@ -434,7 +449,7 @@ mod tests {
             moment,
             Inputs {
                 weakness: 0,
-                group: 100_000,
+                group: 4_000_000,
             },
         );
         assert!(strong > base);
@@ -471,7 +486,7 @@ mod tests {
             base
         );
         for weakness in [0, 300, 700, 1000] {
-            for group in [0, 5_000, 90_000] {
+            for group in [0, 500_000, 9_000_000] {
                 let milder = threat(
                     &settings,
                     moment,
@@ -571,5 +586,47 @@ mod tests {
             .unwrap();
         settle(&mut world, &settings, GameMs(DAY));
         assert_eq!(majors(&world, PlayerId(1)).len(), 2);
+    }
+
+    #[test]
+    fn a_realm_that_joins_late_is_not_judged_for_the_days_before_it() {
+        let mut world = World::default();
+        let settings = Settings::defaults();
+        world.advance(&settings, GameMs(30 * DAY));
+        world
+            .apply(&settings, GameMs(30 * DAY), &Command::Join { name: "Lea".to_owned() })
+            .unwrap();
+        assert_eq!(next_due(&world, &settings), Some(GameMs(31 * DAY)));
+        world.ledger.day = 5;
+        assert_eq!(next_due(&world, &settings), Some(GameMs(5 * DAY)));
+    }
+
+    #[test]
+    fn the_threat_has_a_ceiling() {
+        let settings = Settings::defaults();
+        let top = settings.value(Param::DirectorThreatMax, GameMs(0));
+        let huge = Inputs {
+            weakness: 0,
+            group: i64::MAX,
+        };
+        assert_eq!(threat(&settings, GameMs(0), huge), top);
+        assert_eq!(read(&World::default(), PlayerId(1)).group, 0);
+    }
+
+    #[test]
+    fn lowering_the_signal_of_the_trace_map_live_stops_no_rule() {
+        let (mut world, mut settings) = realms(&["Lea"]);
+        world.advance(&settings, GameMs(10 * DAY));
+        assert!(world.intel.traces.appeared.is_none());
+        settings
+            .change(Param::SpurenSignalAfterMs, 5 * DAY, GameMs(10 * DAY), true)
+            .unwrap();
+        world.advance(&settings, GameMs(40 * DAY));
+        assert_eq!(world.settled, GameMs(40 * DAY));
+        assert!(
+            world.ledger.day > 39,
+            "the director judged every day: {}",
+            world.ledger.day
+        );
     }
 }

@@ -244,6 +244,15 @@ pub fn play_with(spec: &RunSpec, seed: u64, seats: &[Strategy], settings: &Setti
             }
         }
         count_intel(&world, &mut record, &mut seen_reports);
+        record.subject_peak = record.subject_peak.max(
+            world
+                .ledger
+                .facts
+                .values()
+                .map(|facts| u64::try_from(facts.len()).unwrap_or(u64::MAX))
+                .max()
+                .unwrap_or_default(),
+        );
         record.daily_facts.push(world.ledger.next.saturating_sub(written));
         written = world.ledger.next;
         let scores: Option<BTreeMap<_, _>> = record
@@ -291,13 +300,6 @@ fn count_intel(world: &World, record: &mut RoundLog, seen: &mut u64) {
 fn note_director(world: &World, settings: &Settings, record: &mut RoundLog) {
     let moment = record.last_moment;
     record.subject_cap = u64::try_from(settings.value(Param::LedgerFactsPerSubject, moment)).unwrap_or_default();
-    record.subject_peak = world
-        .ledger
-        .facts
-        .values()
-        .map(|facts| u64::try_from(facts.len()).unwrap_or(u64::MAX))
-        .max()
-        .unwrap_or_default();
     for (seat, facts) in &world.ledger.facts {
         for fact in facts.iter().filter(|fact| fact.actor == Actor::Director) {
             let rest = director::rest_ms(settings, fact.time);

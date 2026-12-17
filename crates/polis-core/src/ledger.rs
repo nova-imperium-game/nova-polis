@@ -194,12 +194,19 @@ impl Ledger {
             inputs: None,
         });
         while list.len() > limit.max(1) {
-            // The newest fact stays: the cap forgets history, not the news.
-            let lightest = list[..list.len() - 1]
-                .iter()
-                .enumerate()
-                .min_by_key(|(_, fact)| (fact.weight.unsigned_abs(), fact.time, fact.id))
-                .map(|(index, _)| index);
+            // The newest fact stays: the cap forgets history, not the news. A
+            // fact that a kept fact cites as its cause goes last, so „Warum?“
+            // keeps its chain while anything else can go.
+            let kept = &list[..list.len() - 1];
+            let cited = |fact: &Fact| list.iter().any(|other| other.cause == Cause::Fact(fact.id));
+            let weakest = |candidates: Vec<(usize, &Fact)>| {
+                candidates
+                    .into_iter()
+                    .min_by_key(|(_, fact)| (fact.weight.unsigned_abs(), fact.time, fact.id))
+                    .map(|(index, _)| index)
+            };
+            let free: Vec<(usize, &Fact)> = kept.iter().enumerate().filter(|(_, fact)| !cited(fact)).collect();
+            let lightest = weakest(free).or_else(|| weakest(kept.iter().enumerate().collect()));
             match lightest {
                 Some(index) => {
                     list.remove(index);
@@ -540,5 +547,23 @@ mod tests {
         assert_eq!(fact.cause, Cause::Act(LEA));
         assert_eq!(fact.note, "Mine gebaut, Stufe 1");
         assert_eq!(fact.place, world.players[&LEA].capital);
+    }
+
+    #[test]
+    fn a_cited_cause_outlives_free_facts_when_the_cap_bites() {
+        let settings = capped(3);
+        let mut ledger = Ledger::default();
+        let root = ledger.record(&settings, GameMs(1), draft(LEA, 0, Cause::Act(LEA)));
+        let child = ledger.record(&settings, GameMs(2), draft(LEA, -5, Cause::Fact(root)));
+        let heavy = ledger.record(&settings, GameMs(3), draft(LEA, 50, Cause::Act(LEA)));
+        let newest = ledger.record(&settings, GameMs(4), draft(LEA, 1, Cause::Act(LEA)));
+        let kept: Vec<FactId> = ledger.facts[&LEA].iter().map(|fact| fact.id).collect();
+        // The lightest free fact (child, weight 5) goes; root is cited by it, but child is itself gone: root is free next time.
+        assert_eq!(kept.len(), 3);
+        assert!(kept.contains(&heavy) && kept.contains(&newest));
+        assert!(
+            !kept.contains(&child) || kept.contains(&root),
+            "a kept child keeps its cause"
+        );
     }
 }
