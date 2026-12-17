@@ -23,6 +23,7 @@ pub mod numbers;
 pub mod overview;
 pub mod rounds;
 pub mod seeds;
+pub mod tickets;
 pub mod windows;
 
 use std::collections::BTreeMap;

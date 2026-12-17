@@ -55,8 +55,9 @@ export function Shell({ notices, header, map, children, readOnly = false }: Prop
             },
             version,
             notices,
+            windows: windows.map((window) => window.key),
         }),
-        [version, notices, readOnly],
+        [version, notices, readOnly, windows],
     );
     return (
         <ShellContext.Provider value={shell}>

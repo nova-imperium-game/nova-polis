@@ -4,6 +4,7 @@
 
 use std::collections::BTreeMap;
 
+use laravel::db;
 use laravel::prelude::*;
 use polis_core::guilds::{self, Doctrine, Order};
 use polis_core::{Building, Command, Param, PlayerId};
@@ -78,6 +79,7 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
     }
     let kind = Kind::named(&form.situation).ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))?;
     let round = game::start_round().await?;
+    forget_tickets(round).await?;
     let mut logins = BTreeMap::new();
     let admin = account(round, "admin", ROLE_ADMIN, None).await?;
     logins.insert("admin".to_owned(), link(&admin));
@@ -128,6 +130,36 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
     Ok(Json(json!({ "round": round, "logins": logins })))
 }
 
+/// Drops the tickets a former seed left under the same round id, so a fresh
+/// seed starts without any, and takes the categories back to the start list:
+/// those added since go (or are retired when a ticket uses them), the others
+/// come back on under their first name.
+async fn forget_tickets(round: i64) -> laravel::Result<()> {
+    db::query!("DELETE FROM support_tickets WHERE round_id = {round}")
+        .delete()
+        .await?;
+    let last = i64::try_from(START_NAMES.len()).unwrap_or_default();
+    db::query!(
+        "DELETE FROM ticket_categories WHERE position > {last}
+         AND NOT EXISTS (SELECT 1 FROM support_tickets WHERE category_id = ticket_categories.id)"
+    )
+    .delete()
+    .await?;
+    // an added category some ticket of another round still uses is retired, its name freed
+    db::query!(
+        "UPDATE ticket_categories SET name = 'Entfallen ' || id, active = false WHERE position > {last}
+         AND name NOT LIKE 'Entfallen %'"
+    )
+    .update()
+    .await?;
+    for (position, name) in (1_i64..).zip(START_NAMES.iter().copied()) {
+        db::query!("UPDATE ticket_categories SET name = {name}, active = true WHERE position = {position}")
+            .update()
+            .await?;
+    }
+    Ok(())
+}
+
 /// Puts the first `members` seats into guilds of `size`: the first seat of
 /// each group founds one, the others join it. Played on the world directly,
 /// as a thousand commands would not fit the request.
@@ -168,6 +200,9 @@ async fn change_numbers(admin: &User, round: i64, numbers: &BTreeMap<String, i64
     Ok(())
 }
 
+/// The categories of tickets a new instance starts with (migration), in order.
+const START_NAMES: &[&str] = &["Fehler", "Hänge fest", "Spieler melden", "Frage", "Sonstiges"];
+
 /// The prefix of the study's scenarios, `szenario-<id>`.
 const SCENARIO: &str = "szenario-";
 
@@ -175,6 +210,7 @@ const SCENARIO: &str = "szenario-";
 /// `spieler`), then the seed of the system that owns the scenario.
 async fn scenario(id: &str, numbers: &BTreeMap<String, i64>) -> laravel::Result<Json<serde_json::Value>> {
     let round = game::start_round().await?;
+    forget_tickets(round).await?;
     let admin = account(round, "admin", ROLE_ADMIN, None).await?;
     let player = account(round, "spieler", ROLE_PLAYER, None).await?;
     let _ = seats::join(&player, round, "Lea").await?;

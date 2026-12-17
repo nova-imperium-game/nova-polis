@@ -18,11 +18,20 @@ export interface Shell {
     version: number;
     /** The notices of the band, for windows that show them. */
     notices: Notice[];
+    /** The keys of the windows open right now. */
+    windows: string[];
 }
 
 const noop = () => undefined;
 
-export const ShellContext = createContext<Shell>({ open: noop, close: noop, act: noop, version: 0, notices: [] });
+export const ShellContext = createContext<Shell>({
+    open: noop,
+    close: noop,
+    act: noop,
+    version: 0,
+    notices: [],
+    windows: [],
+});
 
 /** The shell around the current component. */
 export function useShell(): Shell {

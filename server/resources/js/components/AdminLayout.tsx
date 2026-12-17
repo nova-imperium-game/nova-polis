@@ -23,6 +23,7 @@ const GROUPS: { heading: string; entries: Entry[] }[] = [
             { href: '/admin/einladungen', label: 'Einladungen' },
             { href: '/admin/uhr', label: 'Uhr' },
             { href: '/admin/runden', label: 'Runden' },
+            { href: '/admin/tickets', label: 'Tickets' },
         ],
     },
 ];

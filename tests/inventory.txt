@@ -220,6 +220,13 @@ e2e:spielleitung.spec.ts: Ein Admin wechselt zwischen Verwaltung und Spielleitun
 e2e:spielleitung.spec.ts: Ein stiller Abzug zeigt dem Spieler nichts, steht aber im Protokoll
 e2e:spielleitung.spec.ts: GM und Admin treten nicht bei, Spieler kommen nicht in die Spielleitung
 e2e:spielleitung.spec.ts: Ohne Grund und unter null lehnt die Spielleitung ab
+e2e:tickets.spec.ts: Aus dem Ticket springt der GM in die Spieleransicht
+e2e:tickets.spec.ts: Der Admin pflegt die Kategorien, eine abgeschaltete wird nicht angeboten
+e2e:tickets.spec.ts: Die Spielleitung zählt offene Tickets in ihrer Navigation
+e2e:tickets.spec.ts: Ein Spieler meldet ein Ticket in höchstens 4 Klicks, der Kontext kommt mit
+e2e:tickets.spec.ts: GM und Spieler schreiben im Ticket hin und her, die Antwort kommt im Funk
+e2e:tickets.spec.ts: Melden, Antworten und Schließen stehen im Protokoll
+e2e:tickets.spec.ts: Spieler kommen nicht an die Ticketliste, ein GM meldet keine Tickets
 e2e:ux-fenster.spec.ts: Barrierefreiheit archiv (Desktop): Rundenarchiv
 e2e:ux-fenster.spec.ts: Barrierefreiheit archiv (Handy): Rundenarchiv
 e2e:ux-fenster.spec.ts: Barrierefreiheit aufklaerung (Desktop): Aufklärung

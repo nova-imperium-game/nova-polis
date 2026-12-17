@@ -2,8 +2,10 @@
 
 use laravel::prelude::*;
 
-use crate::http::handlers::admin::{accounts, clock, invitations, log, numbers, overview, players, rounds};
-use crate::http::handlers::{archive, buildings, game, logins, master, seats, windows};
+use crate::http::handlers::admin::{
+    accounts, clock, invitations, log, numbers, overview, players, rounds, tickets as ticket_categories,
+};
+use crate::http::handlers::{archive, buildings, game, gm_tickets, logins, master, seats, tickets, windows};
 
 /// Registers the web routes.
 pub fn routes(route: &mut Router) {
@@ -16,11 +18,19 @@ pub fn routes(route: &mut Router) {
     route.get("/fenster/{key}", windows::show);
     route.post("/handeln", windows::perform);
     route.post("/lage/markieren", windows::mark);
+    route.get("/tickets", tickets::index);
+    route.post("/tickets", tickets::store);
+    route.get("/tickets/{ticket}", tickets::show);
+    route.post("/tickets/{ticket}/antworten", tickets::reply);
     route.get("/gm", master::index);
     route.get("/gm/reiche", master::realms);
     route.get("/gm/reiche/{seat}", master::realm);
     route.post("/gm/eingriff", master::store);
     route.post("/gm/ansehen", master::view);
+    route.get("/gm/tickets", gm_tickets::index);
+    route.get("/gm/tickets/{ticket}", gm_tickets::show);
+    route.post("/gm/tickets/{ticket}/antworten", gm_tickets::answer);
+    route.post("/gm/tickets/{ticket}/schliessen", gm_tickets::close);
 
     route.get("/admin", overview::show);
     route.get("/admin/konten", accounts::index);
@@ -38,6 +48,10 @@ pub fn routes(route: &mut Router) {
     route.get("/admin/runden", rounds::index);
     route.post("/admin/runden/abschliessen", rounds::close);
     route.post("/admin/runden/neu", rounds::next);
+    route.get("/admin/tickets", ticket_categories::index);
+    route.post("/admin/tickets", ticket_categories::store);
+    route.post("/admin/tickets/{category}/name", ticket_categories::rename);
+    route.post("/admin/tickets/{category}/schalter", ticket_categories::switch);
 
     route.fallback(async || laravel::abort(StatusCode::NOT_FOUND));
 }
