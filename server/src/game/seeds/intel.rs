@@ -208,7 +208,7 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
     // The council of the study (fixed traits), so a test that wears a seat
     // down does not depend on drawn traits.
     if scenario == "bericht-lesen" {
-        super::politics::seed("flut-leer", seed).await?;
+        Box::pin(super::politics::seed("flut-leer", seed)).await?;
     }
     Ok(())
 }
