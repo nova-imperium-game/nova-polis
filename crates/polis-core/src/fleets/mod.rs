@@ -18,7 +18,7 @@ use std::fmt;
 
 use polis_config::{GameMs, Param, Settings};
 
-use crate::universe::{Good, PER_MILLE, Place, Price, Universe};
+use crate::universe::{Good, PER_MILLE, Place, Price, SystemRef, Universe};
 use crate::world::PlayerId;
 use battle::{Class, Focus, Group};
 use design::{Design, Hull, Part, Rules, Stats};
@@ -865,6 +865,22 @@ impl Navy {
             .map(|(model, _)| self.stats(*model, rules).speed)
             .min()
             .unwrap_or_default()
+    }
+
+    /// Whether `player` has a Bergungsschiff ([`Hull::Salvage`], standard
+    /// or own design) in a fleet that stands in `system`, not in flight:
+    /// what a claim of the asteroid belt there needs (belts part 2).
+    #[must_use]
+    pub fn salvage_in(&self, player: PlayerId, system: SystemRef) -> bool {
+        self.fleets.values().any(|fleet| {
+            fleet.owner == player
+                && fleet.place.system_ref() == system
+                && !matches!(fleet.task, Task::Flight(_))
+                && fleet
+                    .ships
+                    .iter()
+                    .any(|(model, count)| *count > 0 && self.hull(*model) == Some(Hull::Salvage))
+        })
     }
 
     /// The fleets of a player.
