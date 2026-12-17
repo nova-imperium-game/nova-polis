@@ -393,3 +393,50 @@ fn the_weekly_step_does_not_hang_on_how_often_the_world_is_advanced() {
         often.world.universe.planets[&often.aurelia].meal
     );
 }
+
+#[test]
+fn a_stored_world_keeps_only_the_hunger_state_it_has() {
+    let mut realm = realm();
+    let aurelia = realm.aurelia;
+    let json = |realm: &Realm| serde_json::to_value(&realm.world).unwrap().to_string();
+    let quiet = json(&realm);
+    assert!(!quiet.contains("fed_weeks"), "no wait is not stored");
+    assert!(!quiet.contains("hunger_settled"), "an unsettled week is not stored");
+    assert!(!quiet.contains("\"meal\""), "an empty meal is not stored");
+    let share = thin(&realm);
+    pass_week(&mut realm, 1, share, PER_MILLE);
+    let hungry = json(&realm);
+    assert!(hungry.contains("hunger_settled"), "a settled week is stored");
+    realm
+        .world
+        .politics
+        .make_mut()
+        .worlds
+        .entry(aurelia)
+        .or_default()
+        .fed_weeks = 1;
+    assert!(json(&realm).contains("fed_weeks"), "a wait is stored");
+    let planet = realm.world.universe.planets.get_mut(&aurelia).unwrap();
+    planet.meal.wanted = 1;
+    assert!(json(&realm).contains("\"meal\""), "a meal with a want is stored");
+    let planet = realm.world.universe.planets.get_mut(&aurelia).unwrap();
+    planet.meal.wanted = 0;
+    planet.meal.eaten = 1;
+    assert!(json(&realm).contains("\"meal\""), "a meal with food eaten is stored");
+}
+
+#[test]
+fn a_world_the_politics_do_not_keep_yet_hungers_too_and_a_fed_one_stays_unkept() {
+    let mut realm = realm();
+    let (first, second) = (realm.aurelia, realm.kestrel);
+    let worlds = &mut realm.world.politics.make_mut().worlds;
+    worlds.remove(&first);
+    worlds.remove(&second);
+    let share = thin(&realm);
+    pass_week(&mut realm, 1, share, PER_MILLE);
+    assert_eq!(hunger_weight(&realm, first), -value(&realm, Param::PoliticsHungerStep));
+    assert!(
+        !realm.world.politics.worlds.contains_key(&second),
+        "a fed world the politics do not keep is left alone"
+    );
+}

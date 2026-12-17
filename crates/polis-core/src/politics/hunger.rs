@@ -52,14 +52,12 @@ pub fn settle(world: &mut World, settings: &Settings, moment: GameMs) {
             .get_mut(&place)
             .map_or_else(Meal::default, |planet| std::mem::take(&mut planet.meal));
         let kept = world.politics.worlds.get(&place);
-        let busy = kept.is_some_and(|polity| {
-            polity.fed_weeks > 0
-                || polity.hunger_share.is_some()
-                || polity.memories.iter().any(|memory| memory.cause == Cause::Hunger)
-        });
+        // a world the politics already keep is settled every week (a no-op
+        // when nothing is pending); an unkept world only once it hungers
+        let busy = kept.is_some();
         let under = |line: i64| meal.eaten.saturating_mul(PER_MILLE) < line.saturating_mul(meal.wanted);
         let waiting = kept.is_some_and(|polity| polity.fed_weeks > 0);
-        let hungry = meal.wanted > 0 && !waiting && under(value(Param::PoliticsHungerFedPermille));
+        let hungry = !waiting && under(value(Param::PoliticsHungerFedPermille));
         if !hungry && !busy {
             continue;
         }

@@ -443,7 +443,7 @@ impl Planet {
                         .insert(*good, start.saturating_add(change.saturating_mul(stretch)));
                 }
             }
-            if let Some(wanted) = self.wants.get(&Good::Food).copied().filter(|wanted| *wanted > 0) {
+            if let Some(wanted) = self.wants.get(&Good::Food).copied() {
                 self.meal.wanted = self.meal.wanted.saturating_add(wanted.saturating_mul(stretch));
                 let eaten = tick.eaten.get(&Good::Food).copied().unwrap_or(0);
                 self.meal.eaten = self.meal.eaten.saturating_add(eaten.saturating_mul(stretch));
