@@ -10,6 +10,7 @@
 
 pub mod battle;
 pub mod design;
+pub mod ledger;
 pub mod marks;
 pub mod orders;
 

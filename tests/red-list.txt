@@ -14,6 +14,9 @@ e2e:scenarios.spec.ts: Szenario schieber-abloesen: Schieber: als Fenster ablöse
 e2e:scenarios.spec.ts: Szenario schieber-handy: Schieber am Handy: was braucht mich
 e2e:scenarios.spec.ts: Szenario schieber-liste: Schieber: alles sehen, was mich braucht
 e2e:scenarios.spec.ts: Szenario verband: Verbandsangriff starten
+e2e:schlachtbuch.spec.ts: Schlacht: jede Flotte zeigt ihre Entwürfe mit Teilen und der letzten Runde
+e2e:schlachtbuch.spec.ts: Verlauf: der Bericht einer Schlacht spielt Runde für Runde ab
+e2e:ton.spec.ts: Ton: drei Kanäle, alle aus, Einstellung bleibt nach dem Neuladen
 e2e:ux-fenster.spec.ts: Barrierefreiheit archiv (Desktop): Rundenarchiv
 e2e:ux-fenster.spec.ts: Barrierefreiheit archiv (Handy): Rundenarchiv
 e2e:ux-fenster.spec.ts: Barrierefreiheit chronik (Desktop): Chronik

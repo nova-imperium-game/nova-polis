@@ -486,9 +486,12 @@ mod tests {
     use polis_core::chart::{self, Kind};
     use polis_core::{GameMs, Settings};
 
+    use polis_core::fleets::ledger::Side;
+
     use super::*;
     use crate::game::Round;
     use crate::game::seeds::fleets::{battle, data, stage};
+    use crate::game::windows::universe::grouped;
 
     const LEA: PlayerId = PlayerId(1);
     const KALTMARK: PlayerId = PlayerId(2);
@@ -531,6 +534,286 @@ mod tests {
 
     fn act(round: &Round, window: &str, name: &str, argument: &str) -> Option<Result<Command, String>> {
         action(Viewer { round, seat: LEA }, Action { window, name, argument })
+    }
+
+    // ------------------------------------------------ ledger and replay
+    // Gap/A4 (#433): the report of a battle is made from its ledger and
+    // replayed round by round in its window; E/v3-principles/4 (#388): the
+    // battle window shows each design with the parts that act and what it
+    // did in the last round. Written red before the ledger is built.
+
+    /// The window `key` through the registry of every window.
+    fn opened(round: &Round, seat: PlayerId, key: &str) -> Option<Value> {
+        crate::game::windows::view(Viewer { round, seat }, key, None)
+    }
+
+    /// Every button of a window: label, `data-n`, `data-a`, enabled.
+    fn buttons_of(view: &Value) -> Vec<(String, String, String, bool)> {
+        let text = |found: &Value, field: &str| found[field].as_str().unwrap_or_default().to_owned();
+        view["sections"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .flat_map(|part| part["lines"].as_array().into_iter().flatten())
+            .flat_map(|entry| entry["buttons"].as_array().into_iter().flatten())
+            .map(|found| {
+                (
+                    text(found, "label"),
+                    text(found, "name"),
+                    text(found, "argument"),
+                    found["enabled"].as_bool().unwrap_or_default(),
+                )
+            })
+            .collect()
+    }
+
+    fn button_named(view: &Value, label: &str) -> (String, String, bool) {
+        buttons_of(view).into_iter().find(|found| found.0 == label).map_or_else(
+            || panic!("no button {label}: {view}"),
+            |(_, name, argument, enabled)| (name, argument, enabled),
+        )
+    }
+
+    /// The seeded battle at Brennstein started afresh, Kaltmark fighting to
+    /// the bitter end, fought to its end after `rounds` rounds; Lea's report.
+    fn fought(round: &mut Round, rounds: i64, kept: i64) -> polis_core::fleets::Report {
+        round
+            .settings
+            .change(Param::FleetsBattleRounds, rounds, GameMs(0), true)
+            .unwrap();
+        round
+            .settings
+            .change(Param::FleetsLedgerRoundsKept, kept, GameMs(0), true)
+            .unwrap();
+        let id = *round.world.navy.battles.keys().next().unwrap();
+        let sizes: std::collections::BTreeMap<u32, i64> = round
+            .world
+            .navy
+            .fleets
+            .iter()
+            .filter(|(_, fleet)| fleet.task == Task::Battle(id))
+            .map(|(fleet, found)| (*fleet, found.size()))
+            .collect();
+        let fight = round.world.navy.battles.get_mut(&id).unwrap();
+        fight.round = 0;
+        fight.lost = polis_core::fleets::Losses::default();
+        fight.start = sizes;
+        fight.orders.insert(
+            KALTMARK,
+            Sheet {
+                from: 1,
+                hold: true,
+                ..Sheet::default()
+            },
+        );
+        let end = GameMs(fight.next.0 + rounds * round.value(Param::FleetsBattleRoundMs));
+        let settings = round.settings.clone();
+        round.world.advance(&settings, end);
+        round.clock.frozen = Some(end);
+        assert!(round.world.navy.battles.is_empty(), "the battle is over");
+        let report = round.world.navy.reports[&LEA].last().unwrap().clone();
+        assert_eq!(report.rounds, rounds, "{report:?}");
+        report
+    }
+
+    fn report_key(report: &polis_core::fleets::Report) -> String {
+        format!("schlachtbericht:{}:{}", report.place, report.ended.0)
+    }
+
+    /// What one line of the ledger did, as the windows write it.
+    fn deeds(line: &polis_core::fleets::ledger::Line) -> String {
+        format!(
+            "{} Schaden, {} von Schilden gefangen, {} verloren",
+            grouped(line.dealt),
+            grouped(line.absorbed),
+            grouped(line.lost)
+        )
+    }
+
+    #[test]
+    fn the_seeded_battle_carries_a_ledger_that_adds_up() {
+        let round = round();
+        let fight = round.world.navy.battles.values().next().unwrap();
+        let ledger = fight.ledger();
+        assert_eq!(
+            ledger.rounds.last().map(|last| last.number),
+            Some(19),
+            "the seed books the last round fought"
+        );
+        let (mut attacker, mut defender) = (0, 0);
+        for line in ledger
+            .earlier
+            .iter()
+            .flat_map(|summary| &summary.lines)
+            .chain(ledger.rounds.iter().flat_map(|booked| &booked.lines))
+        {
+            match (line.side, line.model) {
+                (Side::Attacker, _) => attacker += line.lost,
+                (Side::Defender, Some(_)) => defender += line.lost,
+                (Side::Defender, None) => {}
+            }
+        }
+        assert_eq!((attacker, defender), (fight.lost.attacker, fight.lost.defender));
+    }
+
+    #[test]
+    fn the_band_opens_the_report_window() {
+        let mut round = round();
+        let report = fought(&mut round, 3, 12);
+        let key = report_key(&report);
+        let notice = crate::game::windows::fleets::notices(&round, LEA)
+            .into_iter()
+            .find(|notice| notice.title.starts_with("Schlacht bei Brennstein"))
+            .expect("the report in the band");
+        assert_eq!(notice.window.as_deref(), Some(key.as_str()));
+        let view = opened(&round, LEA, &key).expect("the window of the report");
+        let text = view.to_string();
+        for fact in [
+            "Schlacht um Brennstein".to_owned(),
+            "\"Ergebnis\"".to_owned(),
+            "\"Verlauf\"".to_owned(),
+            format!("\"{key}:verlauf\""),
+            format!(
+                "Verluste: Angreifer {}, Verteidiger {}",
+                grouped(report.lost.attacker),
+                grouped(report.lost.defender)
+            ),
+            "3 Runden".to_owned(),
+        ] {
+            assert!(text.contains(&fact), "{fact}: {text}");
+        }
+        assert!(opened(&round, KALTMARK, &key).is_some(), "the attacker reads it too");
+        assert!(opened(&round, PlayerId(9), &key).is_none(), "nobody else");
+        assert!(
+            opened(&round, LEA, "schlachtbericht:1:31:5:1").is_none(),
+            "no such report"
+        );
+        assert!(KEYS.contains(&"schlachtbericht:"));
+    }
+
+    #[test]
+    fn the_history_steps_through_the_ledger_round_by_round() {
+        let mut round = round();
+        let report = fought(&mut round, 3, 12);
+        let key = report_key(&report);
+        let first = opened(&round, LEA, &format!("{key}:verlauf")).expect("the tab „Verlauf“");
+        assert!(first.to_string().contains("Runde 1 von 3"), "{first}");
+        assert!(!button_named(&first, "Zurück").2, "nothing before round 1");
+        assert_eq!(
+            button_named(&first, "Weiter"),
+            ("open".to_owned(), format!("{key}:verlauf:2"), true)
+        );
+        let last = opened(&round, LEA, &format!("{key}:verlauf:3")).expect("round 3");
+        assert!(last.to_string().contains("Runde 3 von 3"), "{last}");
+        assert!(!button_named(&last, "Weiter").2, "nothing after the last round");
+        assert_eq!(
+            button_named(&last, "Zurück"),
+            ("open".to_owned(), format!("{key}:verlauf:2"), true)
+        );
+        assert!(opened(&round, LEA, &format!("{key}:verlauf:4")).is_none());
+        assert!(opened(&round, LEA, &format!("{key}:verlauf:x")).is_none());
+        let rounds = &report.ledger().rounds;
+        assert_eq!(rounds.len(), 3, "every round is in the ledger");
+        for booked in rounds {
+            let step = opened(&round, LEA, &format!("{key}:verlauf:{}", booked.number))
+                .unwrap()
+                .to_string();
+            let mut left = (0, 0);
+            for line in booked.lines.iter().filter(|line| line.model.is_some()) {
+                let name = round.world.navy.model_name(line.model.unwrap());
+                let shown = format!("{} {name}", grouped(line.ships));
+                assert!(step.contains(&shown), "{shown}: {step}");
+                assert!(step.contains(&deeds(line)), "{}: {step}", deeds(line));
+                match line.side {
+                    Side::Attacker => left.0 += line.ships - line.lost,
+                    Side::Defender => left.1 += line.ships - line.lost,
+                }
+            }
+            let state = format!(
+                "Stand nach Runde {}: Angreifer {} Schiffe, Verteidiger {} Schiffe",
+                booked.number,
+                grouped(left.0),
+                grouped(left.1)
+            );
+            assert!(step.contains(&state), "{state}: {step}");
+        }
+    }
+
+    #[test]
+    fn folded_rounds_are_one_step_of_the_history() {
+        let mut round = round();
+        let report = fought(&mut round, 3, 1);
+        let key = report_key(&report);
+        let first = opened(&round, LEA, &format!("{key}:verlauf")).expect("the tab „Verlauf“");
+        assert!(first.to_string().contains("Runden 1 bis 2 zusammengefasst"), "{first}");
+        assert_eq!(button_named(&first, "Weiter").1, format!("{key}:verlauf:3"));
+        let last = opened(&round, LEA, &format!("{key}:verlauf:3")).unwrap();
+        assert_eq!(button_named(&last, "Zurück").1, format!("{key}:verlauf:1"));
+        let inside = opened(&round, LEA, &format!("{key}:verlauf:2")).unwrap();
+        assert!(inside.to_string().contains("Runden 1 bis 2 zusammengefasst"));
+    }
+
+    #[test]
+    fn the_battle_window_shows_each_design_its_parts_and_its_last_round() {
+        let mut round = round();
+        round
+            .settings
+            .change(Param::FleetsBattleRounds, 100, GameMs(0), true)
+            .unwrap();
+        let spiny = round.world.navy.add_design(polis_core::fleets::design::Design {
+            owner: LEA,
+            name: "Stachelschwein".to_owned(),
+            hull: polis_core::fleets::design::Hull::Interceptor,
+            parts: std::collections::BTreeMap::from([
+                (polis_core::fleets::design::Part::Blaster, 20),
+                (polis_core::fleets::design::Part::Drive, 1),
+            ]),
+            ordered: Some(GameMs(0)),
+            ready: Some(GameMs(0)),
+        });
+        let (staffel, fleet) = round
+            .world
+            .navy
+            .fleets
+            .iter_mut()
+            .find(|(_, fleet)| fleet.name == "Staffel Aurelia")
+            .unwrap();
+        let staffel = *staffel;
+        fleet.ships.insert(polis_core::fleets::Model::Custom(spiny), 3);
+        let id = *round.world.navy.battles.keys().next().unwrap();
+        let fight = round.world.navy.battles.get_mut(&id).unwrap();
+        fight.orders.insert(
+            KALTMARK,
+            Sheet {
+                from: 1,
+                hold: true,
+                ..Sheet::default()
+            },
+        );
+        let next = fight.next;
+        let settings = round.settings.clone();
+        round.world.advance(&settings, next);
+        round.clock.frozen = Some(next);
+        let text = shown(&round, LEA, &format!("schlacht:{id}"));
+        for fact in [
+            "ENTWÜRFE",
+            "Kathedralschiff: 2 Lichtlanzen, 1 Raketenwerfer, 1 Flak, 2 Schildgeneratoren",
+            "Fregatte: 2 Blaster, 1 Lichtlanze, 1 Schildgenerator",
+            "Abfangjäger: 2 Blaster",
+            "Stachelschwein: 20 Blaster",
+        ] {
+            assert!(text.contains(fact), "{fact}: {text}");
+        }
+        assert!(!text.contains("Triebwerk"), "only the parts that act in battle: {text}");
+        let fight = &round.world.navy.battles[&id];
+        let last = fight.ledger().rounds.last().expect("the round just fought");
+        assert_eq!(last.number, fight.round);
+        let ours: Vec<_> = last.lines.iter().filter(|line| line.fleet == staffel).collect();
+        assert_eq!(ours.len(), 4, "one line per design of the Staffel: {ours:?}");
+        for line in ours {
+            let fact = format!("Letzte Runde: {}", deeds(line));
+            assert!(text.contains(&fact), "{fact}: {text}");
+        }
     }
 
     #[test]

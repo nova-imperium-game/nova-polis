@@ -33,7 +33,15 @@
     },
     "§8": {},
     "§9": {},
-    "§10": {},
+    "§10": {
+      "tests": [
+        "e2e:ton.spec.ts: Ton: drei Kanäle, alle aus, Einstellung bleibt nach dem Neuladen"
+      ],
+      "luecken": [
+        "Orbitaldock: Schiffe der Schiffsschmiede steigen in den Orbit und werden im Dock gebaut (fehlt)",
+        "Schlachtmusik und Musik nach Lage (ruhig, Spannung, Schlacht) fehlen; Effekte der Schlacht sind noch nicht geprüft"
+      ]
+    },
     "§11": {},
     "§12": {
       "luecken": [
@@ -537,9 +545,9 @@
     },
     "Kat/S-15": {
       "tests": [
-        "e2e:scenarios.spec.ts: Szenario ton-leiser: Musik leiser stellen"
-      ],
-      "luecken": ["Lautstärke je Kanal: nur Musik geprüft"]
+        "e2e:scenarios.spec.ts: Szenario ton-leiser: Musik leiser stellen",
+        "e2e:ton.spec.ts: Ton: drei Kanäle, alle aus, Einstellung bleibt nach dem Neuladen"
+      ]
     },
     "Kat/S-16": {},
     "Kat/L-01": {},
@@ -673,7 +681,14 @@
     "Gap/A1": {},
     "Gap/A2": {},
     "Gap/A3": {},
-    "Gap/A4": {},
+    "Gap/A4": {
+      "tests": [
+        "e2e:schlachtbuch.spec.ts: Verlauf: der Bericht einer Schlacht spielt Runde für Runde ab"
+      ],
+      "luecken": [
+        "Herold-Ausschnitt aus dem Schlachtbuch fehlt; wird nach dem Chronik-Rahmen von #765 angeschlossen (#433)"
+      ]
+    },
     "Gap/A5": {},
     "Gap/A6": {},
     "Gap/A7": {},
@@ -1438,7 +1453,13 @@
       "text": "Line 10: missions and events on planets and"
     },
     "E/v3-principles/4": {
-      "text": "Line 13: the assembly of a ship sets its"
+      "text": "Line 13: the assembly of a ship sets its",
+      "tests": [
+        "e2e:schlachtbuch.spec.ts: Schlacht: jede Flotte zeigt ihre Entwürfe mit Teilen und der letzten Runde"
+      ],
+      "luecken": [
+        "Zwei Entwürfe mit einem Teil Unterschied ergeben verschiedene Buchzeilen und einen anderen Ausgang: nur Kern-Test (polis-core fleets::ledger), kein e2e"
+      ]
     },
     "E/v3-principles/5": {
       "text": "Line 14: one must be able to switch between",
