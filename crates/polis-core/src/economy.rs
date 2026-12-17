@@ -61,6 +61,17 @@ impl HomeWorld {
         }
     }
 
+    /// The ore the mines built so far cost in all, at the prices of `moment`
+    /// (the score, `crate::score`).
+    #[must_use]
+    pub fn invested(&self, settings: &Settings, moment: GameMs) -> i64 {
+        let first = settings.value(Param::EconomyMineCost, moment);
+        let growth = settings.value(Param::EconomyMineCostGrowth, moment);
+        (0..self.mines).fold(0_i64, |total, step| {
+            total.saturating_add(first.saturating_add(growth.saturating_mul(step)))
+        })
+    }
+
     /// Whether a slot for `building` is free at `moment`.
     #[must_use]
     pub fn has_slot(&self, building: Building, settings: &Settings, moment: GameMs) -> bool {
@@ -125,6 +136,18 @@ mod tests {
         assert_eq!(home.output(&settings, GameMs(0)), 8);
         assert_eq!(home.cost(Building::Mine, &settings, GameMs(0)), 200);
         assert_eq!(Building::Mine.label(), "Mine");
+    }
+
+    #[test]
+    fn the_ore_paid_for_the_mines_adds_up() {
+        let settings = Settings::defaults();
+        let mut home = HomeWorld::default();
+        assert_eq!(home.invested(&settings, GameMs(0)), 0);
+        for _ in 0..3 {
+            home.raise(Building::Mine);
+        }
+        // 100 + 150 + 200
+        assert_eq!(home.invested(&settings, GameMs(0)), 450);
     }
 
     #[test]

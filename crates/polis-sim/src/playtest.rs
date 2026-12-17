@@ -983,6 +983,27 @@ mod tests {
     }
 
     #[test]
+    fn a_played_focus_knows_points_and_a_winner() {
+        let file = PlaytestFile {
+            limits: LIMITS,
+            focus: BTreeMap::from([("alle".to_owned(), focus(Vec::new(), 2, 5))]),
+        };
+        let report = play_focuses(&file);
+        let [only] = report.focus.as_slice() else {
+            panic!("one focus")
+        };
+        let anomalies = texts(only, Kind::Anomaly);
+        assert!(
+            !anomalies.iter().any(|text| text.contains("keine Punkte")),
+            "the rules score now: {anomalies:?}"
+        );
+        let rows: Vec<_> = only.strategies.iter().filter(|row| row.strategy.is_some()).collect();
+        assert!(rows.iter().all(|row| row.wins.is_some() && row.mean_score.is_some()));
+        let wins: u64 = rows.iter().filter_map(|row| row.wins).sum();
+        assert_eq!(wins, 2, "every round has one winner");
+    }
+
+    #[test]
     fn round_n_of_a_focus_plays_the_seed_plus_n() {
         let chosen = focus(vec![Strategy::Trader, Strategy::Miner], 2, 4);
         let file = PlaytestFile {

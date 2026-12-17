@@ -7145,6 +7145,35 @@ max = 365
 default = 30
 live = true
 
+# ---- Score: the points of a realm (okf/architecture/round-and-clock.md) ----
+
+[score.resources_per_point]
+label = "Wertung: verbaute Rohstoffe (Adamant und Psikristall) je Punkt"
+system = "score"
+unit = "count"
+min = 1
+max = 100000000
+default = 1000
+live = true
+
+[score.per_research_level]
+label = "Wertung: Punkte je Forschungsstufe (Forschung und Astronomie)"
+system = "score"
+unit = "count"
+min = 0
+max = 1000000
+default = 1
+live = true
+
+[score.per_ship]
+label = "Wertung: Punkte je Schiff"
+system = "score"
+unit = "count"
+min = 0
+max = 1000000
+default = 1
+live = true
+
 # Accounts and login (issue #169, okf/architecture/accounts.md). Wall-clock
 # times, not game time; the numbers of the newest running round apply.
 
