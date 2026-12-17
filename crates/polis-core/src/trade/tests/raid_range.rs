@@ -95,3 +95,48 @@ fn a_raid_without_a_star_at_the_nest_counts_nobody() {
         Err(Refusal::FewFighters { have: 0, .. })
     ));
 }
+
+#[test]
+fn a_raid_forgets_the_rest_of_fleets_rested_again_or_gone() {
+    let (mut world, settings) = sample();
+    world.gates.guilds = crate::gates::guild::founding(&settings, GameMs(0));
+    let high = settings.value(Param::TradeRaidFightersHigh, GameMs(0));
+    let rest = settings.value(Param::TradeRaidCooldownMs, GameMs(0));
+    let hunters = fleet_on(&mut world, LEA, place(1), Hull::Hunter, high);
+    let still = fleet_on(&mut world, KALT, place(3), Hull::Frigate, 1);
+    let rested = fleet_on(&mut world, KALT, place(3), Hull::Frigate, 1);
+    let gone = rested + 1;
+    assert!(!world.navy.fleets.contains_key(&gone));
+    world.trade.tired.insert(still, GameMs(rest + 1));
+    world.trade.tired.insert(gone, GameMs(rest + 1));
+    world.trade.tired.insert(hunters, GameMs(rest));
+    world.trade.tired.insert(rested, GameMs(rest));
+    world.trade.tired.insert(gone + 1, GameMs(rest));
+    play(
+        &mut world,
+        &settings,
+        rest,
+        TradeCommand::RaidNest { player: LEA, area: 1 },
+    )
+    .unwrap();
+    assert_eq!(
+        world.trade.tired.into_iter().collect::<Vec<_>>(),
+        vec![(hunters, GameMs(rest * 2)), (still, GameMs(rest + 1))],
+        "the rested one and the gone ones are forgotten, the raider tires anew"
+    );
+}
+
+#[test]
+fn a_star_at_the_far_end_of_the_map_is_out_of_range_without_overflow() {
+    let (mut world, settings) = sample();
+    let terms = Terms::new(&settings, GameMs(0));
+    for (system, spot) in [
+        (20, (i64::MIN, i64::MIN)),
+        (21, (i64::MAX, i64::MIN)),
+        (22, (i64::MIN, 0)),
+    ] {
+        let far = star_at(&mut world, system, spot);
+        fleet_on(&mut world, LEA, far, Hull::Hunter, 7);
+    }
+    assert_eq!(ready(&world, &terms, LEA, 1), (0, 0));
+}

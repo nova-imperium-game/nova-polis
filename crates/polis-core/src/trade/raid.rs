@@ -86,8 +86,10 @@ fn within(world: &World, fleet: &Fleet, nest: (i64, i64), range: i64) -> bool {
     let Some((east, south)) = super::star(world, fleet.place.system_ref()) else {
         return false;
     };
-    let (across, down) = (i128::from(east - nest.0), i128::from(south - nest.1));
-    i64::try_from((across * across + down * down).isqrt()).is_ok_and(|apart| apart <= range)
+    let across = (i128::from(east) - i128::from(nest.0)).unsigned_abs();
+    let down = (i128::from(south) - i128::from(nest.1)).unsigned_abs();
+    let squared = across.saturating_mul(across).saturating_add(down.saturating_mul(down));
+    i64::try_from(squared.isqrt()).is_ok_and(|apart| apart <= range)
 }
 
 /// The idle fleets of `player` with fighters within `range` of `nest`, by
@@ -163,6 +165,12 @@ pub fn raid(world: &mut World, terms: &Terms<'_>, player: PlayerId, area: u32) -
         });
     }
     let until = GameMs(moment.0.saturating_add(terms.value(Param::TradeRaidCooldownMs)));
+    // forget fleets rested again or gone, so the list never outgrows the navy
+    let fleets = &world.navy.fleets;
+    world
+        .trade
+        .tired
+        .retain(|id, rest| *rest > moment && fleets.contains_key(id));
     for (id, _) in rested {
         world.trade.tired.insert(id, until);
     }
