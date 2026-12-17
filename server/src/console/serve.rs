@@ -12,6 +12,9 @@ use laravel::console::{Console, command};
 use crate::config::polis::polis;
 use crate::http::surface::{self, Surface};
 
+/// Where the administration's port listens without `POLIS_ADMIN_HOST`.
+const ADMIN_HOST: &str = "127.0.0.1";
+
 /// Serve the players' port and the administration's port.
 #[command("polis:serve", long_running)]
 pub async fn serve(application: &Application, console: &mut Console) -> laravel::Result<()> {
@@ -20,6 +23,7 @@ pub async fn serve(application: &Application, console: &mut Console) -> laravel:
         return Err(laravel::abort(laravel::http::StatusCode::INTERNAL_SERVER_ERROR));
     };
     let host = application.config().server.host.clone();
+    let admin_host = polis().admin_host.clone().unwrap_or_else(|| ADMIN_HOST.to_owned());
     let port = application.config().server.port;
     surface::split();
     application.boot().await?;
@@ -28,7 +32,7 @@ pub async fn serve(application: &Application, console: &mut Console) -> laravel:
         .into_router()
         .layer(axum::Extension(Surface::Admin))
         .into_make_service_with_connect_info::<SocketAddr>();
-    let listener = tokio::net::TcpListener::bind((host.as_str(), admin_port)).await?;
+    let listener = tokio::net::TcpListener::bind((admin_host.as_str(), admin_port)).await?;
     console.info(format!("Verwaltung auf `http://{}`.", listener.local_addr()?));
     let administration =
         tokio::spawn(async move { axum::serve(listener, router).with_graceful_shutdown(stopped()).await });

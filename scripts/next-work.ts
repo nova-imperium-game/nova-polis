@@ -339,7 +339,8 @@ function fetchIssues(): Issue[] {
 function normalize(raw: unknown): Issue[] {
   return (raw as Record<string, unknown>[]).map((i) => ({
     number: i.number as number,
-    state: i.state as 'open' | 'closed',
+    // gh issue list --json prints OPEN/CLOSED, the REST API open/closed.
+    state: String(i.state).toLowerCase() as 'open' | 'closed',
     title: String(i.title ?? ''),
     labels: ((i.labels ?? []) as (string | { name: string })[]).map((l) =>
       typeof l === 'string' ? l : l.name,
