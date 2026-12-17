@@ -1,6 +1,2 @@
 # Offene Anforderungen der Studie (scripts/study-trace.ts); darf nur sinken.
-<<<<<<< HEAD
-offen 168
-=======
-offen 174
->>>>>>> origin/main
+offen 166
