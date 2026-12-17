@@ -290,3 +290,75 @@ fn a_good_sold_where_no_toll_is_asked_costs_at_least_the_exchange_fee() {
         "with no toll the route cost {cost}, the Börse takes {charge}"
     );
 }
+
+#[test]
+fn a_round_trip_with_a_big_stake_loses_value() {
+    // the own purchase lowers the Kurs of Adamant and raises that of
+    // Promethium; the route must not pay that move back (fifteen loads,
+    // with the old 1:1 the toll-free loop earned)
+    let (mut world, settings) = quiet();
+    world.trade.realms.get_mut(&LEA).unwrap().freighters = 200;
+    play(
+        &mut world,
+        &settings,
+        0,
+        TradeCommand::SetToll {
+            player: KALT,
+            world: place(3),
+            percent: 0,
+        },
+    )
+    .unwrap();
+    let before = holdings(&world, &settings, 0);
+    play(
+        &mut world,
+        &settings,
+        0,
+        TradeCommand::Exchange {
+            player: LEA,
+            world: place(1),
+            give: Good::Adamant,
+            take: Good::Promethium,
+            amount: 30_000,
+        },
+    )
+    .unwrap();
+    let back = settings.value(Param::TradeExchangeTripMs, GameMs(0));
+    world.advance(&settings, GameMs(back));
+    let terms = Terms::new(&settings, GameMs(back));
+    assert!(
+        exchange::kurs(&world, &terms, Good::Adamant) < exchange::kurs(&world, &terms, Good::Promethium),
+        "the purchase moved the Kurs"
+    );
+    assert_eq!(
+        routes::market_price(&world, &terms, place(3), Good::Promethium),
+        terms.worth(Good::Promethium),
+        "a market pays no more than the worth"
+    );
+    let after = sell_on_route(&mut world, &settings, back);
+    let earned = holdings(&world, &settings, after) - before;
+    assert!(earned < 0, "a loop of fifteen loads earned {earned} Adamant");
+}
+
+#[test]
+fn a_good_the_boerse_does_not_trade_keeps_its_worth_whatever_the_kurs_of_adamant() {
+    let (mut world, settings) = quiet();
+    let lowest = settings.value(Param::TradeKursMinPermille, GameMs(0));
+    world.trade.kurs.insert(
+        Good::Adamant,
+        Kurs {
+            permille: lowest,
+            moved: GameMs(0),
+        },
+    );
+    let terms = Terms::new(&settings, GameMs(0));
+    assert_eq!(
+        routes::market_price(&world, &terms, place(3), Good::Tools),
+        terms.worth(Good::Tools)
+    );
+    assert_eq!(
+        routes::market_price(&world, &terms, place(3), Good::Promethium),
+        terms.worth(Good::Promethium),
+        "nor does a raw good earn more than its worth when Adamant is cheap"
+    );
+}

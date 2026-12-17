@@ -63,16 +63,19 @@ pub struct RoundLog {
     pub loop_ledgers: BTreeMap<PlayerId, LoopLedger>,
 }
 
-/// The round trips of one loop bot in a round, at the base worth of the
-/// goods in Adamant (`polis_core::trade::Terms::worth`); production and every
-/// other income are left out.
+/// The finished round trips of one loop bot in a round, at the base worth of
+/// the goods in Adamant (`polis_core::trade::Terms::worth`); production,
+/// every other income and a round trip still running at the end are left
+/// out.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct LoopLedger {
     /// Adamant given to the Börse for round trips.
     pub staked: i64,
-    /// What came back: the proceeds of the routes, a toll that reached an own
-    /// seat, and what is still unsold or on the way at the end of the round.
+    /// What came back: the proceeds of the routes and what came home unsold.
     pub returned: i64,
+    /// Homecomings of a route between two steps of the bot: their proceeds
+    /// went by unbooked, so the ledger cannot show a loss.
+    pub unseen: u32,
 }
 
 /// What one seat did in a round.

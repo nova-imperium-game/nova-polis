@@ -6,7 +6,7 @@
 //! income are left out.
 
 use polis_config::{GameMs, Param, Settings};
-use polis_core::trade::{Errand, Leg, Target, Terms, TradeCommand, exchange};
+use polis_core::trade::{Errand, Leg, Target, Terms, TradeCommand, exchange, routes};
 use polis_core::{Command, Good, PlayerId, World};
 
 use crate::round::LoopLedger;
@@ -24,10 +24,16 @@ pub enum Seen {
         /// What it is worth at base.
         worth: i64,
     },
-    /// A route was opened.
-    Opened,
-    /// A route closes with this much worth back home.
-    Home(i64),
+    /// A route was opened; it arrives in the market at this moment.
+    Opened(Option<GameMs>),
+    /// A route closes: the worth back home and when the trip it brings
+    /// home arrived in the market.
+    Home {
+        /// The proceeds and the unsold goods, at base worth.
+        back: i64,
+        /// When the sale took place.
+        arrived: Option<GameMs>,
+    },
     /// Nothing to book.
     Nothing,
 }
@@ -39,8 +45,10 @@ pub struct LoopBot {
     pub ledger: LoopLedger,
     /// Promethium bought at the Börse and not yet on a route.
     bought: i64,
-    /// The base worth of the goods of the running round trip.
-    held: i64,
+    /// The Adamant of the round trip that is still running.
+    open_stake: i64,
+    /// When the route of the running round trip arrives in the market.
+    arrives: Option<GameMs>,
 }
 
 impl LoopBot {
@@ -96,15 +104,19 @@ impl LoopBot {
                     worth: terms.worth_of(*take, comes),
                 }
             }
-            Command::Trade(TradeCommand::CloseRoute { route, .. }) => {
-                match world.trade.routes.get(route).map(|found| &found.stage) {
-                    Some(Leg::Inbound { proceeds, returned, .. }) => {
-                        Seen::Home(proceeds + terms.worth_of(Good::Promethium, *returned))
-                    }
-                    _ => Seen::Nothing,
-                }
-            }
-            Command::Trade(TradeCommand::OpenRoute { .. }) => Seen::Opened,
+            Command::Trade(TradeCommand::CloseRoute { route, .. }) => match world.trade.routes.get(route) {
+                Some(found) => match found.stage {
+                    Leg::Inbound { proceeds, returned, .. } => Seen::Home {
+                        back: proceeds + terms.worth_of(found.good, returned),
+                        arrived: found.last.as_ref().map(|trip| trip.arrived),
+                    },
+                    Leg::Outbound { .. } => Seen::Nothing,
+                },
+                None => Seen::Nothing,
+            },
+            Command::Trade(TradeCommand::OpenRoute { from, target, .. }) => Seen::Opened(
+                routes::leg_ms(world, &terms, *from, target, false).map(|travel| GameMs(moment.0 + travel)),
+            ),
             _ => Seen::Nothing,
         }
     }
@@ -115,27 +127,36 @@ impl LoopBot {
             return;
         }
         match *seen {
-            Seen::Comes { staked, comes, worth } => {
+            Seen::Comes { staked, comes, .. } => {
                 self.ledger.staked += staked;
                 self.bought = comes;
-                self.held = worth;
+                self.open_stake = staked;
             }
-            Seen::Opened => self.bought = 0,
-            Seen::Home(back) => {
+            Seen::Opened(arrives) => {
+                self.bought = 0;
+                self.arrives = arrives;
+            }
+            Seen::Home { back, arrived } => {
                 self.ledger.returned += back;
-                self.held = 0;
+                // the route came home and loaded again between two steps:
+                // proceeds went by unbooked and other goods were sold
+                if arrived.is_none() || arrived != self.arrives {
+                    self.ledger.unseen += 1;
+                }
+                self.open_stake = 0;
+                self.arrives = None;
             }
             Seen::Nothing => {}
         }
     }
 
-    /// The ledger at the end of the round: what is still unsold or on the way
-    /// counts as returned, at its base worth.
+    /// The ledger at the end of the round: a round trip that is still
+    /// running is left out on both sides, since its goods have no price yet.
     #[must_use]
     pub fn closed(&self) -> LoopLedger {
         LoopLedger {
-            staked: self.ledger.staked,
-            returned: self.ledger.returned + self.held,
+            staked: self.ledger.staked - self.open_stake,
+            ..self.ledger
         }
     }
 }
@@ -161,6 +182,7 @@ mod tests {
             assert!(ledger.staked > 0, "{ledger:?}");
             assert!(ledger.returned > 0, "{ledger:?}");
             assert!(ledger.returned < ledger.staked, "{ledger:?}");
+            assert_eq!(ledger.unseen, 0, "every homecoming seen: {ledger:?}");
         }
     }
 
@@ -184,21 +206,45 @@ mod tests {
             },
             true,
         );
+        assert_eq!(bot.closed(), LoopLedger::default(), "a running round trip is left out");
+        bot.note(&Seen::Opened(Some(GameMs(5))), true);
+        bot.note(
+            &Seen::Home {
+                back: 8,
+                arrived: Some(GameMs(5)),
+            },
+            true,
+        );
         assert_eq!(
             bot.closed(),
             LoopLedger {
                 staked: 10,
-                returned: 9
+                returned: 8,
+                unseen: 0
             }
         );
-        bot.note(&Seen::Opened, true);
-        bot.note(&Seen::Home(8), true);
-        assert_eq!(
-            bot.closed(),
-            LoopLedger {
+    }
+
+    #[test]
+    fn a_trip_the_bot_did_not_open_is_marked_unseen() {
+        let mut bot = LoopBot::default();
+        bot.note(
+            &Seen::Comes {
                 staked: 10,
-                returned: 8
-            }
+                comes: 9,
+                worth: 9,
+            },
+            true,
         );
+        bot.note(&Seen::Opened(Some(GameMs(5))), true);
+        // the route came home unseen, loaded again and sold at 9
+        bot.note(
+            &Seen::Home {
+                back: 8,
+                arrived: Some(GameMs(9)),
+            },
+            true,
+        );
+        assert_eq!(bot.closed().unseen, 1);
     }
 }

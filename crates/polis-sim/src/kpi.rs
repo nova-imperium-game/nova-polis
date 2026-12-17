@@ -260,7 +260,8 @@ fn trade_loop_sink(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), 
             round
                 .loop_ledgers
                 .values()
-                .all(|ledger| ledger.returned < ledger.staked)
+                .filter(|ledger| ledger.staked > 0)
+                .all(|ledger| ledger.returned < ledger.staked && ledger.unseen == 0)
         })
         .count();
     let staked: i64 = played
@@ -552,6 +553,7 @@ mod tests {
                         LoopLedger {
                             staked: *staked,
                             returned: *returned,
+                            unseen: 0,
                         },
                     )
                 })
@@ -576,6 +578,16 @@ mod tests {
                 .unwrap()
                 .0,
             "one winning loop bot spoils the round"
+        );
+        assert!(
+            trade_loop_sink(&limits, &[round(&[(3000, 2474), (0, 0)])]).unwrap().0,
+            "a loop bot that never staked does not spoil the round"
+        );
+        let mut unseen = round(&[(3000, 2474)]);
+        unseen.loop_ledgers.values_mut().for_each(|ledger| ledger.unseen = 1);
+        assert!(
+            !trade_loop_sink(&limits, &[unseen]).unwrap().0,
+            "a homecoming the bot did not see proves no loss"
         );
         let half = spec(&[("rounds_min", 500)]);
         assert!(
