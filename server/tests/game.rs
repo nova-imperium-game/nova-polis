@@ -10,7 +10,7 @@ async fn the_game_page_renders(app: Application) {
 #[laravel::test]
 async fn the_admin_panel_is_closed_to_guests(app: Application) {
     app.get("/admin/zahlen").await.assert_forbidden();
-    app.get("/admin").await.assert_redirect_to("/admin/zahlen");
+    app.get("/admin").await.assert_forbidden();
 }
 
 #[laravel::test]

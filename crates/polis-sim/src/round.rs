@@ -69,6 +69,10 @@ pub struct RoundLog {
     /// Every fact written by a rule about a subject whose facts that rule
     /// reads itself (the rules that need a cooldown, section 6 there).
     pub rule_writes: Vec<RuleWrite>,
+    /// What each seat did, for the report of a play-test (`crate::playtest`).
+    pub seats: BTreeMap<PlayerId, SeatLog>,
+    /// How often the rules refused a command, by system and reason.
+    pub refusals: BTreeMap<(System, String), u64>,
 }
 
 /// One event of the director as the simulation judges it.
@@ -119,7 +123,20 @@ pub fn play_paced(spec: &RunSpec, seed: u64, pace: &str) -> RoundLog {
         // A round setting before the round starts: refused only for a value out of range.
         let _ = settings.change(Param::DirectorPace, pace.value(), GameMs::default(), false);
     }
-    play_with(spec, seed, &settings)
+    play_with(spec, seed, Strategy::ALL, &settings)
+}
+
+/// What one seat did in a round.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SeatLog {
+    /// Commands the rules took.
+    pub accepted: u64,
+    /// Commands the rules refused.
+    pub refused: u64,
+    /// Commands of systems that are not built.
+    pub not_built: u64,
+    /// Steps in which its bot saw nothing to do.
+    pub idle: u64,
 }
 
 /// The share (‰) of all Richtquarz that each realm and the Schürferbund
@@ -148,22 +165,29 @@ pub fn quartz_shares(world: &World) -> BTreeMap<String, i64> {
 /// The length of a game day.
 pub const DAY_MS: i64 = 86_400_000;
 
-/// Plays one round with `spec.players` bots and the seed `seed`.
+/// Plays one round with `spec.players` bots and the seed `seed`; the seats
+/// take the strategies in turn.
 #[must_use]
 pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
-    play_with(spec, seed, &Settings::defaults())
+    play_seated(spec, seed, Strategy::ALL)
+}
+
+/// Plays one round whose seats take the strategies of `seats` in turn; no
+/// seat is taken without `seats`.
+#[must_use]
+pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
+    play_with(spec, seed, seats, &Settings::defaults())
 }
 
 /// Plays one round with the numbers `settings`.
 #[must_use]
-pub fn play_with(spec: &RunSpec, seed: u64, settings: &Settings) -> RoundLog {
+pub fn play_with(spec: &RunSpec, seed: u64, seats: &[Strategy], settings: &Settings) -> RoundLog {
     let mut world = World::default();
     world.ledger.seed = seed;
     let mut random = Rng::new(seed);
     let mut record = RoundLog::default();
     let start = GameMs::default();
-    for index in 0..spec.players {
-        let strategy = Strategy::ALL[index as usize % Strategy::ALL.len()];
+    for (index, strategy) in (0..spec.players).zip(seats.iter().copied().cycle()) {
         let name = format!("Bot {}", index + 1);
         if let Ok(events) = world.apply(settings, start, &Command::Join { name }) {
             for event in &events {
@@ -194,17 +218,27 @@ pub fn play_with(spec: &RunSpec, seed: u64, settings: &Settings) -> RoundLog {
                 }
                 let command = strategy.decide(&world, settings, moment, player, &mut random);
                 let Some(system) = command.system() else { continue };
+                let seat = record.seats.entry(player).or_default();
                 if matches!(&command, Command::Act(act) if act.system.built()) {
                     record.idle += 1;
+                    seat.idle += 1;
                     continue;
                 }
                 match world.apply(settings, moment, &command) {
                     Ok(events) => {
                         *record.accepted.entry(system).or_default() += 1;
+                        seat.accepted += 1;
                         record.events.extend(events);
                     }
-                    Err(Refusal::NotBuilt(system)) => *record.not_built.entry(system).or_default() += 1,
-                    Err(_) => *record.refused.entry(system).or_default() += 1,
+                    Err(Refusal::NotBuilt(system)) => {
+                        *record.not_built.entry(system).or_default() += 1;
+                        seat.not_built += 1;
+                    }
+                    Err(refusal) => {
+                        *record.refused.entry(system).or_default() += 1;
+                        seat.refused += 1;
+                        *record.refusals.entry((system, refusal.to_string())).or_default() += 1;
+                    }
                 }
                 crate::politics::note_uprisings(&world, &mut broken_out);
             }
@@ -394,6 +428,32 @@ mod tests {
             .filter(|event| matches!(event.kind, polis_core::EventKind::Built { .. }))
             .count();
         assert_eq!(built, 100);
+    }
+
+    #[test]
+    fn the_seats_add_up_to_the_round() {
+        let log = play(&SPEC, 1);
+        assert_eq!(log.seats.len(), 10);
+        let sum = |pick: fn(&SeatLog) -> u64| log.seats.values().map(pick).sum::<u64>();
+        assert_eq!(sum(|seat| seat.accepted), log.accepted.values().sum::<u64>());
+        assert_eq!(sum(|seat| seat.refused), log.refused.values().sum::<u64>());
+        assert_eq!(sum(|seat| seat.not_built), log.not_built.values().sum::<u64>());
+        assert_eq!(sum(|seat| seat.idle), log.idle);
+        assert_eq!(log.refusals.values().sum::<u64>(), log.refused.values().sum::<u64>());
+        for ((system, reason), count) in &log.refusals {
+            assert!(*count <= log.refused[system], "{reason}");
+            assert_ne!(reason, "");
+        }
+    }
+
+    #[test]
+    fn chosen_seats_take_their_strategies_in_turn() {
+        let log = play_seated(&SPEC, 1, &[Strategy::Warlord, Strategy::Miner]);
+        assert_eq!(log.strategies[&PlayerId(1)], Strategy::Warlord);
+        assert_eq!(log.strategies[&PlayerId(2)], Strategy::Miner);
+        assert_eq!(log.strategies[&PlayerId(10)], Strategy::Miner);
+        assert_eq!(log.strategies.values().filter(|s| **s == Strategy::Warlord).count(), 5);
+        assert!(play_seated(&SPEC, 1, &[]).strategies.is_empty());
     }
 
     #[test]

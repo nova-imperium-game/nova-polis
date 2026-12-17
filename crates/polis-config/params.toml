@@ -112,6 +112,42 @@ max = 10000
 default = 200
 live = true
 
+[admin.overview_hours]
+label = "Stunden im Aktivitätsbild der Übersicht"
+system = "admin"
+unit = "count"
+min = 1
+max = 168
+default = 24
+live = true
+
+[admin.overview_window_ms]
+label = "Zeitfenster der Kennzahlen der Übersicht (Wanduhr)"
+system = "admin"
+unit = "ms"
+min = 60000
+max = 604800000
+default = 3600000
+live = true
+
+[admin.overview_rows]
+label = "Zeilen je Liste der Übersicht"
+system = "admin"
+unit = "count"
+min = 3
+max = 100
+default = 10
+live = true
+
+[admin.protocol_export_rows]
+label = "Höchstens exportierte Zeilen des Protokolls"
+system = "admin"
+unit = "count"
+min = 10
+max = 100000
+default = 10000
+live = true
+
 [game.feed_rows]
 label = "Meldungen auf der Spielseite"
 system = "game"

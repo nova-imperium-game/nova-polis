@@ -1,6 +1,6 @@
 // The tests of the trading house (§91); compiled for tests only.
 #[cfg(test)]
-use polis_config::{GameMs, Param};
+use polis_config::{GameMs, Param, Settings};
 
 use super::firm::{self, Bent, Firm};
 use super::hanse::{HanseCommand, HanseEvent};
@@ -155,4 +155,108 @@ fn a_house_of_craft_sells_made_goods_dearer() {
     let raw = routes::route_sale(&world, &terms, (None, &route), place(3), 1000);
     world.trade.hanse.firms.clear();
     assert_eq!(raw, routes::route_sale(&world, &terms, (None, &route), place(3), 1000));
+}
+
+fn lend(world: &mut World, settings: &Settings, lender: PlayerId, amount: i64) -> Result<Vec<crate::Event>, Refusal> {
+    world.apply(
+        settings,
+        GameMs(0),
+        &crate::world::Command::Trade(TradeCommand::Borrow {
+            player: LEA,
+            world: place(1),
+            amount,
+            lender: Some(lender),
+        }),
+    )
+}
+
+#[test]
+fn a_house_of_lenders_gives_the_letter_and_gets_the_instalments() {
+    let (mut world, settings) = sample();
+    assert!(matches!(
+        lend(&mut world, &settings, KALT, 500),
+        Err(Refusal::Forbidden(_))
+    ));
+    world.trade.hanse.firms.insert(
+        KALT,
+        Firm {
+            bent: Bent::Carrier,
+            chosen: GameMs(0),
+        },
+    );
+    assert!(matches!(
+        lend(&mut world, &settings, KALT, 500),
+        Err(Refusal::Forbidden(_))
+    ));
+    world.trade.hanse.firms.insert(
+        LEA,
+        Firm {
+            bent: Bent::Lender,
+            chosen: GameMs(0),
+        },
+    );
+    assert!(matches!(
+        lend(&mut world, &settings, LEA, 500),
+        Err(Refusal::Forbidden(_))
+    ));
+    world.trade.hanse.firms.insert(
+        KALT,
+        Firm {
+            bent: Bent::Lender,
+            chosen: GameMs(0),
+        },
+    );
+    set_stock(&mut world, 3, Good::Adamant, 499);
+    assert!(matches!(
+        lend(&mut world, &settings, KALT, 500),
+        Err(Refusal::TooLittle { .. })
+    ));
+    assert!(!world.trade.credits.contains_key(&LEA));
+    set_stock(&mut world, 3, Good::Adamant, 20_000);
+    let lea = stock(&world, 1, Good::Adamant);
+    lend(&mut world, &settings, KALT, 20_000).unwrap();
+    assert_eq!(stock(&world, 3, Good::Adamant), 0);
+    assert_eq!(stock(&world, 1, Good::Adamant), lea + 20_000);
+    let letter = world.trade.credits[&LEA].clone();
+    assert_eq!(letter.lender, Some(KALT));
+    // the instalment goes to the lender, not to the Hanse
+    let payment = money::next_payment(&letter);
+    let lea = stock(&world, 1, Good::Adamant);
+    money::settle(&mut world, &Terms::new(&settings, letter.payable));
+    assert_eq!(stock(&world, 3, Good::Adamant), payment);
+    assert_eq!(stock(&world, 1, Good::Adamant), lea - payment);
+    // paying back goes to the lender too
+    let paid = money::repay(&mut world, &Terms::new(&settings, letter.payable), LEA, 1000).unwrap();
+    assert_eq!(paid, 1000);
+    assert_eq!(stock(&world, 3, Good::Adamant), payment + 1000);
+}
+
+#[test]
+fn a_letter_of_the_hanse_pays_nobody() {
+    let (mut world, settings) = sample();
+    world.trade.hanse.firms.insert(
+        KALT,
+        Firm {
+            bent: Bent::Lender,
+            chosen: GameMs(0),
+        },
+    );
+    set_stock(&mut world, 3, Good::Adamant, 0);
+    world
+        .apply(
+            &settings,
+            GameMs(0),
+            &crate::world::Command::Trade(TradeCommand::Borrow {
+                player: LEA,
+                world: place(1),
+                amount: 1000,
+                lender: None,
+            }),
+        )
+        .unwrap();
+    let letter = world.trade.credits[&LEA].clone();
+    assert_eq!(letter.lender, None);
+    money::settle(&mut world, &Terms::new(&settings, letter.payable));
+    money::repay(&mut world, &Terms::new(&settings, letter.payable), LEA, 100).unwrap();
+    assert_eq!(stock(&world, 3, Good::Adamant), 0);
 }

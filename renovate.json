@@ -3,24 +3,60 @@
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "minimumReleaseAge": "3 days",
   "timezone": "UTC",
+  "description": "Patch and minor updates merge by themselves through the merge queue, grouped once a week in a quiet window; majors and 0.x minors wait for the owner (owner, 2026-12-16, okf/ops/dependency-updates.md).",
+  "schedule": ["* 0-5 * * 0"],
+  "prConcurrentLimit": 4,
+  "branchConcurrentLimit": 4,
+  "prHourlyLimit": 2,
   "automerge": false,
-  "platformAutomerge": false,
+  "platformAutomerge": true,
+  "automergeType": "pr",
   "rebaseWhen": "conflicted",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* 0-5 * * 0"],
+    "automerge": true
+  },
   "packageRules": [
     {
-      "description": "A major update waits for the owner: no pull request before its box in the Dependency Dashboard is ticked (owner, 2026-11-18).",
+      "description": "Patch, minor, digest and pin updates merge by themselves: GitHub's auto-merge puts the pull request into the merge queue once the CI Gate is green (owner, 2026-12-16).",
+      "matchUpdateTypes": ["patch", "minor", "digest", "pin", "pinDigest"],
+      "groupName": "weekly non-major",
+      "automerge": true
+    },
+    {
+      "description": "One pull request per ecosystem, so a broken update of one does not hold back the others.",
+      "matchCategories": ["rust"],
+      "matchUpdateTypes": ["patch", "minor", "digest", "pin", "pinDigest"],
+      "groupName": "weekly Rust"
+    },
+    {
+      "matchCategories": ["js", "node"],
+      "matchUpdateTypes": ["patch", "minor", "digest", "pin", "pinDigest"],
+      "groupName": "weekly JavaScript"
+    },
+    {
+      "matchCategories": ["ci", "docker"],
+      "matchUpdateTypes": ["patch", "minor", "digest", "pin", "pinDigest"],
+      "groupName": "weekly CI and images"
+    },
+    {
+      "description": "A major update waits for the owner: no pull request before its box in the Dependency Dashboard is ticked, and it never merges by itself (owner, 2026-11-18, 2026-12-16).",
       "matchUpdateTypes": ["major"],
-      "dependencyDashboardApproval": true
+      "dependencyDashboardApproval": true,
+      "automerge": false
     },
     {
       "description": "Below 1.0 a minor update counts like a major one (owner, 2026-11-18).",
       "matchUpdateTypes": ["minor"],
       "matchCurrentVersion": "<1.0.0",
-      "dependencyDashboardApproval": true
+      "dependencyDashboardApproval": true,
+      "automerge": false,
+      "groupName": null
     }
   ],
   "vulnerabilityAlerts": {
-    "description": "Security pull requests: no approval in the Dependency Dashboard, never merged by Renovate itself; they carry the label security and are merged after a green CI Gate.",
+    "description": "Security pull requests come at once, outside the weekly window, carry the label security and are not merged by themselves, because a security fix may be a major update.",
     "dependencyDashboardApproval": false,
     "automerge": false,
     "labels": ["security"],

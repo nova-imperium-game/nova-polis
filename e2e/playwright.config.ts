@@ -4,6 +4,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 8000;
+// `polis:serve` beside it (e2e/oberflaechen.spec.ts): the players' port and
+// the administration's port of one process (okf/architecture/surfaces.md).
+export const SPLIT_PORTS = { game: 8100, admin: 8101 };
 
 // The websocket server: `sockudo` (production, okf/architecture/realtime.md)
 // runs beside the tests, in the CI as a service container; without it the
@@ -56,6 +59,19 @@ export default defineConfig({
             timeout: 600_000,
           },
         ]),
+    {
+      command: 'cargo run -q -p polis-server -- polis:serve',
+      cwd: '../server',
+      url: `http://127.0.0.1:${SPLIT_PORTS.game}/up`,
+      env: {
+        ...ENV,
+        SERVER_PORT: String(SPLIT_PORTS.game),
+        POLIS_ADMIN_PORT: String(SPLIT_PORTS.admin),
+        POLIS_ADMIN_URL: `http://127.0.0.1:${SPLIT_PORTS.admin}`,
+      },
+      reuseExistingServer: !process.env.CI,
+      timeout: 600_000,
+    },
     {
       command: 'cargo run -q -p polis-server -- serve',
       cwd: '../server',
