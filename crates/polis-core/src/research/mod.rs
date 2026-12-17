@@ -465,6 +465,8 @@ impl World {
             }
         };
         self.pay_from(capital, price)?;
+        let pace = crate::politics::research_pace(self, settings, moment, player);
+        let duration = duration.saturating_mul(pace) / crate::universe::PER_MILLE;
         let finishes = GameMs(moment.0.saturating_add(duration));
         self.research.realms.entry(player).or_default().running = Some(Running {
             project,
@@ -659,6 +661,37 @@ mod tests {
 
     fn start(player: PlayerId, project: Project) -> Order {
         Order::Start { player, project }
+    }
+
+    #[test]
+    fn a_grumbling_astronomer_makes_research_last_longer() {
+        let lasts = |loyalty: i64| {
+            let (mut world, settings, lea) = round();
+            let advisor = crate::politics::realm_mut(&mut world, lea)
+                .council
+                .get_mut(&crate::politics::Office::Astronomer)
+                .unwrap();
+            advisor.loyalty = loyalty;
+            let events = order(
+                &mut world,
+                &settings,
+                START,
+                start(lea, Project::Tech(Tech::Communication1)),
+            )
+            .unwrap();
+            let EventKind::Research(Happened::Started { finishes, .. }) = events.last().unwrap().kind else {
+                panic!("not started: {events:?}")
+            };
+            finishes.0 - START.0
+        };
+        let (_, settings, _) = round();
+        let usual = Tech::Communication1.duration(&settings, START);
+        let grumbling = settings.value(Param::PoliticsLoyaltyOutput, START) - 1;
+        assert_eq!(lasts(settings.value(Param::PoliticsLoyaltyOutput, START)), usual);
+        assert_eq!(
+            lasts(grumbling),
+            usual + usual * settings.value(Param::PoliticsOutputMalus, START) / crate::universe::PER_MILLE
+        );
     }
 
     #[test]
