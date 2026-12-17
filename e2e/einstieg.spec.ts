@@ -166,8 +166,13 @@ test('Der Admin springt zwischen den Stufen, das Menü wächst mit', async ({
   const admin = await adminPage(browser, seeded);
   await admin.goto('/admin/stufen');
   await admin.getByLabel('Stufe-Boden').selectOption('4');
+  const jumped = admin.waitForResponse(
+    (response) =>
+      response.url().includes('/admin/stufen') &&
+      response.request().method() === 'POST',
+  );
   await admin.getByRole('button', { name: 'Springen' }).click();
-  await expect(admin.getByLabel('Stufe-Boden')).toHaveValue('4');
+  await jumped;
   await page.reload();
   const after = (await menuEntries(page)).map((entry) => entry.key);
   expect(after.length).toBeGreaterThan(before.length);

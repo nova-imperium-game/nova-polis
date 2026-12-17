@@ -507,4 +507,5 @@ sim:no-dead-strategy
 sim:no-runaway
 sim:richtquarz-concentration
 sim:systems-built
+sim:trade-loop-sink
 sim:uprisings
