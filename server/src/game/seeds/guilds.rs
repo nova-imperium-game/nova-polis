@@ -98,6 +98,13 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
             seats.push(*player);
         }
     }
+    let everyone: Vec<_> = seats.iter().copied().chain([player]).collect();
+    seed.edit(move |world| {
+        for seat in everyone {
+            polis_core::research::teach(world, seat, polis_core::research::Tech::Communication3);
+        }
+    })
+    .await?;
     let found = Order::Found {
         player,
         name: data.guild.name.clone(),

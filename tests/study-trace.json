@@ -1310,10 +1310,12 @@
     },
     "E/v3-first-hours/3": {
       "tests": [
+        "e2e:kommunikation.spec.ts: Ohne Kommunikation 3 gründet ein neues Reich keine Gilde, die Kommandozentrale nennt Kommunikation 1",
         "e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt"
       ],
       "luecken": [
-        "Satelliten, Nachrichten und Gilde als Freischaltung von Kommunikation: kein Test"
+        "Satelliten und Nachrichten als Freischaltung von Kommunikation 2: kein Test (Nachrichten gibt es noch nicht)",
+        "Schiffsschmiede und erster Flug erst mit Kommunikation 1: nur Rust-Tests in crates/polis-core/src/fleets/mod.rs, kein e2e"
       ],
       "text": "Communication technology unlocks first the first space fligh"
     },
