@@ -18,6 +18,7 @@ pub mod hanse;
 pub mod houses;
 pub mod influence;
 pub mod intel;
+pub mod master;
 pub mod missions;
 pub mod monuments;
 pub mod outside;

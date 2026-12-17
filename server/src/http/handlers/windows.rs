@@ -9,6 +9,7 @@ use polis_core::PlayerId;
 use crate::game::notices::{self, LATER, SEEN};
 use crate::game::windows::{self, Action, Viewer};
 use crate::game::{self, Round};
+use crate::http::handlers::game::looking;
 use crate::models::User;
 
 /// The argument of a window, such as the world of `world:aur:bauen`'s tab.
@@ -56,13 +57,22 @@ async fn seated(auth: &Auth<User>) -> laravel::Result<(User, Round, PlayerId)> {
 ///
 /// # Errors
 ///
-/// 403 without a seat, 404 when no system has the window; fails when the store does.
+/// 403 without a seat (a game master sees the realm it looks at, #168), 404
+/// when no system has the window; fails when the store does.
 pub async fn show(
     auth: Auth<User>,
     Params(key): Params<String>,
     Query(argument): Query<WindowArg>,
 ) -> laravel::Result<Json<serde_json::Value>> {
-    let (_user, round, seat) = seated(&auth).await?;
+    let user = auth
+        .user()
+        .await?
+        .ok_or_else(|| laravel::abort(StatusCode::FORBIDDEN))?;
+    let round_id = user.round_id.ok_or_else(|| laravel::abort(StatusCode::FORBIDDEN))?;
+    let round = game::load(round_id).await?;
+    let seat = looking(&round, &user)
+        .0
+        .ok_or_else(|| laravel::abort(StatusCode::FORBIDDEN))?;
     let viewer = Viewer { round: &round, seat };
     windows::view(viewer, &key, argument.a.as_deref())
         .map(Json)

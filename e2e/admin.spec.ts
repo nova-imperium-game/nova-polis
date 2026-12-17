@@ -99,7 +99,7 @@ test('Der Admin lädt einen Spieler ein, sein Link setzt ihn in die Runde', asyn
   const seeded = await seed(request, 'laufende-runde');
   await enter(page, seeded, 'admin');
   await page.goto('/admin/einladungen');
-  await page.getByLabel('Name des Spielers').fill('Mara');
+  await page.getByLabel('Name', { exact: true }).fill('Mara');
   await page.getByRole('button', { name: 'Einladen' }).click();
   const row = page.getByRole('row', { name: /Mara/ });
   await expect(row).toContainText('noch nicht beigetreten');

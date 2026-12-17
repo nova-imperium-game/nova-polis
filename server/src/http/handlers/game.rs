@@ -3,12 +3,14 @@
 
 use laravel::auth::Auth;
 use laravel::db;
-use laravel::inertia::{self, Page, props};
+use laravel::inertia::{self, props};
+use laravel::prelude::*;
 use polis_core::chart::Chart;
 use polis_core::{Building, Param, PlayerId, System};
 use serde::Serialize;
 use serde_json::json;
 
+use crate::game::windows::master;
 use crate::game::{self, Round, game_time_label, map, notices};
 use crate::models::User;
 
@@ -37,21 +39,28 @@ pub struct HomeView {
 /// # Errors
 ///
 /// Fails when the store does.
-pub async fn show(auth: Auth<User>) -> laravel::Result<Page> {
+pub async fn show(auth: Auth<User>) -> laravel::Result<Response> {
     let systems: Vec<serde_json::Value> = System::ALL
         .iter()
         .map(|system| json!({ "key": system, "built": system.built() }))
         .collect();
     let user = auth.user().await?;
     let Some(round_id) = user.as_ref().and_then(|user| user.round_id) else {
-        return Ok(inertia::render("Spiel", props! { systems => systems }));
+        return Ok(inertia::render("Spiel", props! { systems => systems }).into_response());
     };
     let round = game::load(round_id).await?.pinned();
     let user_id = user.as_ref().map(|user| user.id);
-    let seat = user
-        .and_then(|user| user.seat)
-        .and_then(|seat| u32::try_from(seat).ok())
-        .map(PlayerId);
+    let (seat, master) = user.as_ref().map_or((None, false), |user| looking(&round, user));
+    // Admins and game masters have surfaces of their own; the game they see
+    // only when they look at a realm (#168).
+    if master && seat.is_none() {
+        let surface = if user.as_ref().is_some_and(User::is_gm) {
+            "/gm"
+        } else {
+            "/admin"
+        };
+        return Ok(Redirect::to(surface).into_response());
+    }
     let moment = round.game_time();
     let player = seat.map(|seat| json!({ "seat": seat.0, "name": round.name_of(seat) }));
     let home = seat.and_then(|seat| home_view(&round, seat));
@@ -59,13 +68,32 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<Page> {
     let clock = json!({ "running": round.clock.frozen.is_none(), "time": game_time_label(moment) });
     let chart = chart_view(&round, seat);
     let notices = match (seat, user_id) {
+        (Some(seat), Some(_)) if master => notices::collect(&round, seat, &std::collections::BTreeMap::new()),
         (Some(seat), Some(owner)) => notices::collect(&round, seat, &notices::marks(owner).await?),
         _ => Vec::new(),
     };
+    let master = master.then(|| json!({ "viewing": player }));
     Ok(inertia::render(
         "Spiel",
-        props! { systems => systems, round => round_id, player => player, home => home, feed => feed, clock => clock, notices => notices, chart => chart },
-    ))
+        props! { systems => systems, round => round_id, player => player, home => home, feed => feed, clock => clock, notices => notices, chart => chart, master => master },
+    )
+    .into_response())
+}
+
+/// The seat whose game `user` sees, and whether `user` is a game master
+/// without a seat: a player sees its own; a game master (or an admin
+/// without a seat) the realm it chose in „Spielleitung“, read-only (#168).
+#[must_use]
+pub fn looking(round: &Round, user: &User) -> (Option<PlayerId>, bool) {
+    let seat_of = |seat: Option<i64>| seat.and_then(|seat| u32::try_from(seat).ok()).map(PlayerId);
+    if let Some(seat) = seat_of(user.seat) {
+        return (Some(seat), false);
+    }
+    if !user.is_master() {
+        return (None, false);
+    }
+    let viewing = seat_of(user.viewing_seat).filter(|seat| round.world.players.contains_key(seat));
+    (viewing, true)
 }
 
 /// The map of `seat` with the numbers of the map (`map.*`) as they are now,
@@ -112,7 +140,10 @@ pub fn home_view(round: &Round, seat: PlayerId) -> Option<HomeView> {
 async fn feed(round: &Round) -> laravel::Result<Vec<serde_json::Value>> {
     let id = round.id;
     let rows = round.value(Param::GameFeedRows);
-    let lines = db::query!("SELECT seq, detail FROM game_events WHERE round_id = {id} ORDER BY seq DESC LIMIT {rows}")
+    // The interventions of the game master stay out of the feed: the realm
+    // is told by a notice, if at all (#168).
+    let hidden = master::ACTION;
+    let lines = db::query!("SELECT seq, detail FROM game_events WHERE round_id = {id} AND action <> {hidden} ORDER BY seq DESC LIMIT {rows}")
         .select()
         .await?;
     lines

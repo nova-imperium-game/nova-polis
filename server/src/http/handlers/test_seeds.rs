@@ -13,7 +13,7 @@ use crate::config::polis::polis;
 use crate::game::seeds::{self, Seed};
 use crate::game::{self, accounts, rounds};
 use crate::http::handlers::seats;
-use crate::models::{ROLE_ADMIN, ROLE_PLAYER, User};
+use crate::models::{ROLE_ADMIN, ROLE_GM, ROLE_PLAYER, User};
 
 /// The request.
 #[laravel::input]
@@ -45,6 +45,7 @@ enum Kind {
     TwoPlayers,
     Load,
     RoundClosed,
+    GameMaster,
 }
 
 impl Kind {
@@ -57,6 +58,7 @@ impl Kind {
             "zwei-spieler" => Kind::TwoPlayers,
             "lastlauf" => Kind::Load,
             "runde-beendet" => Kind::RoundClosed,
+            "spielleitung" => Kind::GameMaster,
             _ => return None,
         })
     }
@@ -80,11 +82,15 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
     let admin = account(round, "admin", ROLE_ADMIN, None).await?;
     logins.insert("admin".to_owned(), link(&admin));
     match kind {
-        Kind::Running | Kind::NumberChanged | Kind::PlayerActed | Kind::RoundClosed => {
+        Kind::Running | Kind::NumberChanged | Kind::PlayerActed | Kind::RoundClosed | Kind::GameMaster => {
             let player = account(round, "spieler", ROLE_PLAYER, None).await?;
             let _ = seats::join(&player, round, "Lea").await?;
             logins.insert("spieler".to_owned(), link(&player));
-            if matches!(kind, Kind::PlayerActed | Kind::RoundClosed) {
+            if kind == Kind::GameMaster {
+                let master = account(round, "gm", ROLE_GM, Some("Mara")).await?;
+                logins.insert("gm".to_owned(), link(&master));
+            }
+            if matches!(kind, Kind::PlayerActed | Kind::RoundClosed | Kind::GameMaster) {
                 let command = Command::Build {
                     player: PlayerId(1),
                     building: Building::Mine,
