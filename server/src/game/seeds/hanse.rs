@@ -9,6 +9,7 @@ use polis_core::trade::{Leg, Route, Target, TradeCommand};
 use polis_core::{Command, GameMs, Good, Param, Place, PlayerId, SystemRef, World};
 
 use polis_core::guilds::{Doctrine, Order};
+use polis_core::trade::firm::{Bent, Firm};
 
 use super::Seed;
 
@@ -25,6 +26,7 @@ pub const SCENARIOS: &[&str] = &[
     "liga",
     "handelshaus",
     "republik-handel",
+    "kreditgeber",
 ];
 
 /// Kaltmark: the second seat.
@@ -298,9 +300,26 @@ async fn more(scenario: &str, seed: &Seed, numbers: Data) -> laravel::Result<()>
             })
             .await?;
         }
+        "kreditgeber" => Box::pin(lender(seed, numbers)).await?,
         _ => {}
     }
     Ok(())
+}
+
+/// A house of Kreditgeber: Kaltmark lends instead of the Hanse.
+async fn lender(seed: &Seed, numbers: Data) -> laravel::Result<()> {
+    seed.edit_with(move |world, _, moment| {
+        let theirs = capital(world, KALTMARK);
+        enrich(world, theirs, numbers.cargo);
+        world.trade.hanse.firms.insert(
+            KALTMARK,
+            Firm {
+                bent: Bent::Lender,
+                chosen: moment,
+            },
+        );
+    })
+    .await
 }
 
 /// A league: the player leads a guild of the Hanse with Voss, and holds

@@ -21,6 +21,7 @@ fn borrow(world: &mut World, settings: &Settings, moment: i64, amount: i64) -> R
             player: LEA,
             world: place(1),
             amount,
+            lender: None,
         },
     )
 }
@@ -104,6 +105,7 @@ fn a_letter_is_capped_by_the_limit_and_the_store() {
             player: KALT,
             world: place(1),
             amount: 10,
+            lender: None,
         },
     );
     assert!(matches!(foreign, Err(Refusal::NotYours)));
@@ -269,6 +271,7 @@ fn under_embargo_a_foreign_market_buys_nothing_and_the_cargo_comes_back() {
             interest: 0,
             overdue: 500,
             payable: GameMs(0),
+            lender: None,
         },
     );
     let Leg::Outbound { arrives, cargo } = world.trade.routes[&route].stage else {
@@ -516,6 +519,7 @@ fn an_embargo_closes_the_futures_too() {
             interest: 0,
             overdue: 1,
             payable: GameMs(0),
+            lender: None,
         },
     );
     assert!(matches!(
@@ -531,6 +535,7 @@ fn an_embargo_closes_the_futures_too() {
             interest: 0,
             overdue: 1,
             payable: GameMs(0),
+            lender: None,
         },
     );
     let embargoed = play(

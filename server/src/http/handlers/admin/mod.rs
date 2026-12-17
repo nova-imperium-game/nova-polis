@@ -1,10 +1,13 @@
-//! The admin panel: numbers, log, players, the game clock and the rounds. Only accounts
+//! The admin panel, its own surface (#170): overview, log, accounts,
+//! numbers, invitations, players, the game clock and the rounds. Only accounts
 //! with the role `admin` get in; every page they open is logged.
 
+pub mod accounts;
 pub mod clock;
 pub mod invitations;
 pub mod log;
 pub mod numbers;
+pub mod overview;
 pub mod players;
 pub mod rounds;
 pub mod stages;
@@ -39,9 +42,4 @@ pub async fn admin(auth: &Auth<User>) -> laravel::Result<(User, i64)> {
 /// Fails when the store does.
 pub async fn read(user: &User, round: i64, subject: &str) -> laravel::Result<()> {
     audit::record(round, user, "admin.read", subject, "").await
-}
-
-/// `/admin` opens the numbers.
-pub async fn index() -> Redirect {
-    Redirect::to("/admin/zahlen")
 }
