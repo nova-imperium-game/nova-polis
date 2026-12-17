@@ -48,6 +48,10 @@ export interface Body {
 export interface Scene {
     roots: Body[];
     byTarget: Map<string, Body>;
+    /** The path of the home world, or null. */
+    home: string | null;
+    /** The targets of the home world and its ancestors. */
+    homeChain: Set<string>;
 }
 
 /** What the map shows of one body at the camera now. */
@@ -60,6 +64,10 @@ export interface Shown {
     /** The radius of what belongs to it (px). */
     reach: number;
     alpha: number;
+    /** What it means to the player at this view, 0 to 1 (Q-05): the home
+     * chain and the own are 1, the rest is context that steps forward as it
+     * opens. It depends on the zoom only, so no pan or anchor breaks D13. */
+    prominence: number;
     /** How far its children are blended in, 0 to 1. */
     opened: number;
     /** The radius in which a click hits it (px); 0 when it is no target. */
@@ -77,7 +85,11 @@ export interface View {
 
 /** The numbers of the map by their code in params.toml. */
 export class Numbers {
-    constructor(private readonly values: Record<string, number>) {}
+    private readonly values: Record<string, number>;
+
+    constructor(values: Record<string, number>) {
+        this.values = values;
+    }
 
     get(code: string): number {
         const value = this.values[`map.${code}`];
@@ -115,7 +127,10 @@ export function buildScene(chart: Chart): Scene {
         byTarget.set(body.target, body);
     }
     for (const body of byTarget.values()) body.childGap = smallestGap(body.children);
-    return { roots, byTarget };
+    const homeChain = new Set<string>();
+    const homeBody = chart.home ? byTarget.get(`planet:${chart.home}`) : undefined;
+    for (let ancestor = homeBody ?? null; ancestor; ancestor = ancestor.parent) homeChain.add(ancestor.target);
+    return { roots, byTarget, home: chart.home, homeChain };
 }
 
 function smallestGap(children: Body[]): number {
@@ -130,8 +145,13 @@ function smallestGap(children: Body[]): number {
 
 /** The scale at which `body`'s children are fully blended in. */
 export function openScale(body: Body, numbers: Numbers): number {
-    const full = Math.max(numbers.get('reveal_full_px'), numbers.get('reveal_px'));
-    return full / Math.max(body.object.extent, 1);
+    return fullPx(numbers) / Math.max(body.object.extent, 1);
+}
+
+/** Where a layer is fully there: at least twice its start, so that its
+ * opacity changes by at most 0.2 per zoom step of 1.1 (rule D13). */
+export function fullPx(numbers: Numbers): number {
+    return Math.max(numbers.get('reveal_full_px'), PAIR * numbers.get('reveal_px'));
 }
 
 function ramp(value: number, from: number, until: number): number {
@@ -143,7 +163,8 @@ function ramp(value: number, from: number, until: number): number {
 export function collect(scene: Scene, view: View, numbers: Numbers, touch: boolean): Shown[] {
     const shown: Shown[] = [];
     const reveal = numbers.get('reveal_px');
-    const full = numbers.get('reveal_full_px');
+    const full = fullPx(numbers);
+    const context = numbers.get('context_permille') / 1000;
     const smallest = numbers.get(touch ? 'hit_min_touch_px' : 'hit_min_px') * HALF;
     const hide = numbers.get('hide_px');
     const dotPx = numbers.get('dot_px');
@@ -157,6 +178,12 @@ export function collect(scene: Scene, view: View, numbers: Numbers, touch: boole
         const region = body.object.kind === 'gal';
         const drawn = region ? reach : Math.max(body.object.radius * view.scale, dotPx);
         const opened = body.children.length ? ramp(reach, reveal, full) : 0;
+        // a planet is the detail of an opened system: no context dimming
+        const important =
+            body.object.kind === 'planet' ||
+            scene.homeChain.has(body.target) ||
+            (body.object.owned && !isMark(body.object));
+        const prominence = important ? 1 : context + (1 - context) * opened;
         const target = alpha > 0 && reach < hide && !(region && opened >= 1);
         shown.push({
             body,
@@ -165,6 +192,7 @@ export function collect(scene: Scene, view: View, numbers: Numbers, touch: boole
             drawn,
             reach,
             alpha,
+            prominence,
             opened,
             hit: target ? Math.max(drawn, smallest) : 0,
         });
@@ -177,6 +205,35 @@ export function collect(scene: Scene, view: View, numbers: Numbers, touch: boole
 /** Whether an object is a mark a system added, not part of the universe. */
 export function isMark(object: ChartObject): boolean {
     return object.kind !== 'gal' && object.kind !== 'sys' && object.kind !== 'planet';
+}
+
+/** The main object of a view: among the targets that are no marks (marks
+ * only if there is nothing else) the deepest whose circle holds the view
+ * centre; else the most prominent, then the nearest, then the shallowest;
+ * null without targets. */
+export function mainObject(shown: Shown[], view: View): Shown | null {
+    const targets = shown.filter((entry) => entry.hit > 0);
+    const plain = targets.filter((entry) => !isMark(entry.body.object));
+    const candidates = plain.length ? plain : targets;
+    const middleX = view.width * HALF;
+    const middleY = view.height * HALF;
+    let holding: Shown | null = null;
+    let best: Shown | null = null;
+    let bestDistance = Infinity;
+    for (const entry of candidates) {
+        const distance = Math.hypot(entry.screenX - middleX, entry.screenY - middleY);
+        if (distance <= entry.reach && (!holding || entry.body.depth > holding.body.depth)) holding = entry;
+        const better =
+            !best ||
+            entry.prominence > best.prominence ||
+            (entry.prominence === best.prominence &&
+                (distance < bestDistance || (distance === bestDistance && entry.body.depth < best.body.depth)));
+        if (better) {
+            best = entry;
+            bestDistance = distance;
+        }
+    }
+    return holding ?? best;
 }
 
 /** The target under a point: of the stars and worlds whose hit radius holds

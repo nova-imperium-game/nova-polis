@@ -5,9 +5,6 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 
-/** Images still on Docker Hub until the mirror has copied them once. */
-const WAITING = new Set(['postgres:18-alpine', 'redis:8-alpine']);
-
 const FILES = [
   ...readdirSync('.github/workflows')
     .filter((name) => name !== 'mirror-images.yml')
@@ -39,7 +36,7 @@ test('images are found in image lines and docker run', () => {
 test('no image comes from Docker Hub', () => {
   const hub = FILES.flatMap((file) =>
     images(readFileSync(file, 'utf8'))
-      .filter((image) => !image.startsWith('ghcr.io/') && !WAITING.has(image))
+      .filter((image) => !image.startsWith('ghcr.io/'))
       .map((image) => `${file}: ${image}`),
   );
   assert.deepEqual(hub, []);
