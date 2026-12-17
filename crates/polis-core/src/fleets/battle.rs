@@ -110,6 +110,17 @@ pub fn firepower(groups: &[Group]) -> i64 {
         .fold(0, i64::saturating_add)
 }
 
+/// What one group took of a round of fire.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Hit {
+    /// Damage the shields caught.
+    pub absorbed: i64,
+    /// Damage that went through to the structure.
+    pub taken: i64,
+    /// Targets destroyed.
+    pub lost: i64,
+}
+
 /// Fires `damage` at `targets` with the priority `focus` and the bonus
 /// `bonus` (‰) when the favoured class is there. Returns the losses per key;
 /// the wear of the groups is kept in `wear`.
@@ -120,6 +131,21 @@ pub fn fire(
     targets: &mut [Group],
     wear: &mut BTreeMap<String, i64>,
 ) -> BTreeMap<String, i64> {
+    fire_hits(damage, focus, bonus, targets, wear)
+        .into_iter()
+        .filter(|(_, hit)| hit.lost > 0)
+        .map(|(key, hit)| (key, hit.lost))
+        .collect()
+}
+
+/// Like [`fire`], but returns what every hit group took.
+pub fn fire_hits(
+    damage: i64,
+    focus: Focus,
+    bonus: i64,
+    targets: &mut [Group],
+    wear: &mut BTreeMap<String, i64>,
+) -> BTreeMap<String, Hit> {
     let favoured = focus.class();
     let present = targets.iter().any(|group| group.class == favoured && group.count > 0);
     let mut left = if present {
@@ -129,7 +155,7 @@ pub fn fire(
     };
     let mut order: Vec<usize> = (0..targets.len()).collect();
     order.sort_by_key(|index| (targets[*index].class != favoured, targets[*index].class));
-    let mut losses = BTreeMap::new();
+    let mut hits = BTreeMap::new();
     for index in order {
         let group = &mut targets[index];
         if left <= 0 {
@@ -140,6 +166,8 @@ pub fn fire(
         }
         let shields = group.count.saturating_mul(group.shield);
         let through = left - shields;
+        let hit: &mut Hit = hits.entry(group.key.clone()).or_default();
+        hit.absorbed = left.min(shields);
         left = 0;
         if through <= 0 {
             continue;
@@ -152,15 +180,15 @@ pub fn fire(
         group.count -= lost;
         if group.count > 0 {
             wear.insert(group.key.clone(), pool - spent);
+            hit.taken = through;
         } else {
             wear.remove(&group.key);
             left = pool - spent;
+            hit.taken = (through - left).max(0);
         }
-        if lost > 0 {
-            losses.insert(group.key.clone(), lost);
-        }
+        hit.lost = lost;
     }
-    losses
+    hits
 }
 
 #[cfg(test)]

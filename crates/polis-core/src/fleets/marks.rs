@@ -105,6 +105,7 @@ mod tests {
             wear: BTreeMap::new(),
             lost: Losses::default(),
             orders: BTreeMap::new(),
+            ledger: crate::fleets::ledger::Ledger::default(),
         }
     }
 

@@ -9,11 +9,9 @@
 //! the last `fleets.ledger_rounds_kept` rounds in detail and folds the older
 //! ones into one summary line.
 //!
-//! Written red first: the types are the interface, the rules that fill the
-//! ledger are still to be built (the accessors return an empty ledger).
-
 use std::collections::BTreeMap;
 
+use super::battle::{self, Group, Hit};
 use super::orders::Sheet;
 use super::{Battle, Model, Report};
 use crate::world::PlayerId;
@@ -90,17 +88,49 @@ pub struct Ledger {
     pub rounds: Vec<Round>,
 }
 
-/// The ledger of nothing (until the rules write one).
-static EMPTY: Ledger = Ledger {
-    earlier: None,
-    rounds: Vec::new(),
-};
+impl Line {
+    /// Adds the figures of `other` (same side, fleet and design) to this one.
+    fn add(&mut self, other: &Line) {
+        self.dealt = self.dealt.saturating_add(other.dealt);
+        self.absorbed = self.absorbed.saturating_add(other.absorbed);
+        self.taken = self.taken.saturating_add(other.taken);
+        self.lost = self.lost.saturating_add(other.lost);
+    }
+
+    fn same(&self, other: &Line) -> bool {
+        (self.side, self.fleet, self.model) == (other.side, other.fleet, other.model)
+    }
+}
+
+impl Summary {
+    fn take(&mut self, round: &Round) {
+        self.last = round.number;
+        for line in &round.lines {
+            match self.lines.iter_mut().find(|held| held.same(line)) {
+                Some(held) => held.add(line),
+                None => self.lines.push(line.clone()),
+            }
+        }
+        self.retreats.extend(&round.retreats);
+    }
+}
 
 impl Ledger {
     /// Keeps the last `kept` rounds in detail and folds the older ones into
     /// [`Ledger::earlier`] (merged with what was folded before).
     pub fn fold(&mut self, kept: usize) {
-        let _ = (self, kept);
+        let surplus = self.rounds.len().saturating_sub(kept);
+        if surplus == 0 {
+            return;
+        }
+        let older: Vec<Round> = self.rounds.drain(..surplus).collect();
+        let summary = self.earlier.get_or_insert_with(|| Summary {
+            first: older[0].number,
+            ..Summary::default()
+        });
+        for round in &older {
+            summary.take(round);
+        }
     }
 }
 
@@ -108,7 +138,7 @@ impl Battle {
     /// The ledger of the rounds fought so far.
     #[must_use]
     pub fn ledger(&self) -> &Ledger {
-        &EMPTY
+        &self.ledger
     }
 }
 
@@ -116,8 +146,30 @@ impl Report {
     /// The ledger the report was made from.
     #[must_use]
     pub fn ledger(&self) -> &Ledger {
-        &EMPTY
+        &self.ledger
     }
+}
+
+/// The lines of one side: a line per group on the field, from its figures at
+/// the start of the round and what the fire of the round did to it.
+pub(super) fn lines(side: Side, before: &[(u32, Group)], hits: &BTreeMap<String, Hit>) -> Vec<Line> {
+    before
+        .iter()
+        .filter(|(_, group)| group.count > 0)
+        .map(|(fleet, group)| {
+            let hit = hits.get(&group.key).copied().unwrap_or_default();
+            Line {
+                side,
+                fleet: *fleet,
+                model: group.key.split_once(':').and_then(|(_, model)| Model::parse(model)),
+                ships: group.count,
+                dealt: battle::firepower(std::slice::from_ref(group)),
+                absorbed: hit.absorbed,
+                taken: hit.taken,
+                lost: hit.lost,
+            }
+        })
+        .collect()
 }
 
 #[cfg(test)]

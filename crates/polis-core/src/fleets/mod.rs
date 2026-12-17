@@ -376,6 +376,9 @@ pub struct Battle {
     /// The orders of the players, each from its round on.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub orders: BTreeMap<PlayerId, Sheet>,
+    /// What every design did, round by round.
+    #[serde(default)]
+    pub ledger: ledger::Ledger,
 }
 
 impl Battle {
@@ -436,6 +439,9 @@ pub struct Report {
     /// What the attacker took.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub loot: BTreeMap<Good, i64>,
+    /// What every design did, round by round.
+    #[serde(default)]
+    pub ledger: ledger::Ledger,
 }
 
 /// What a realm last saw of a foreign world.
@@ -1480,6 +1486,7 @@ impl Navy {
                     wear: BTreeMap::new(),
                     lost: Losses::default(),
                     orders: BTreeMap::new(),
+                    ledger: ledger::Ledger::default(),
                 },
             );
             id
@@ -1606,24 +1613,40 @@ impl Navy {
         let bonus = rules.value(Param::FleetsFocusBonus);
         let attack_focus = self.focus_of(id, &fight, true);
         let defence_focus = self.focus_of(id, &fight, false);
-        let defence_lost = battle::fire(attack_fire, attack_focus, bonus, &mut defence_groups, &mut fight.wear);
-        let attack_lost = battle::fire(defence_fire, defence_focus, bonus, &mut attack_groups, &mut fight.wear);
-        fight.lost.attacker += attack_lost.values().sum::<i64>();
-        fight.lost.defender += defence_lost
+        let defence_hits = battle::fire_hits(attack_fire, attack_focus, bonus, &mut defence_groups, &mut fight.wear);
+        let attack_hits = battle::fire_hits(defence_fire, defence_focus, bonus, &mut attack_groups, &mut fight.wear);
+        fight.lost.attacker += attack_hits.values().map(|hit| hit.lost).sum::<i64>();
+        fight.lost.defender += defence_hits
             .iter()
             .filter(|(key, _)| **key != ring_key)
-            .map(|(_, lost)| lost)
+            .map(|(_, hit)| hit.lost)
             .sum::<i64>();
+        let mut lines = ledger::lines(ledger::Side::Attacker, &attackers, &attack_hits);
+        lines.extend(ledger::lines(ledger::Side::Defender, &defenders, &defence_hits));
+        let orders = fight
+            .orders
+            .keys()
+            .filter_map(|player| fight.sheet(*player).map(|sheet| (*player, *sheet)))
+            .collect();
         self.apply_losses(&attackers, &attack_groups);
         self.apply_losses(&defenders, &defence_groups);
-        if let Some(lost) = defence_lost.get(&ring_key)
+        if let Some(lost) = defence_hits.get(&ring_key).map(|hit| hit.lost)
             && let Some(ring) = self.rings.get_mut(&fight.place)
         {
-            ring.lost = ring.lost.saturating_add(*lost);
+            ring.lost = ring.lost.saturating_add(lost);
         }
         fight.round += 1;
         fight.next = GameMs(rules.moment.0.saturating_add(rules.value(Param::FleetsBattleRoundMs)));
-        self.retreat(id, &fight, rules, universe);
+        let retreats = self.retreat(id, &fight, rules, universe);
+        fight.ledger.rounds.push(ledger::Round {
+            number: fight.round,
+            lines,
+            orders,
+            retreats,
+        });
+        fight
+            .ledger
+            .fold(usize::try_from(rules.value(Param::FleetsLedgerRoundsKept)).unwrap_or(1));
         let attack_left = self
             .fleets
             .values()
@@ -1663,9 +1686,9 @@ impl Navy {
         self.fleets.retain(|_, fleet| fleet.size() > 0);
     }
 
-    fn retreat(&mut self, id: u32, fight: &Battle, rules: Rules<'_>, universe: &Universe) {
+    fn retreat(&mut self, id: u32, fight: &Battle, rules: Rules<'_>, universe: &Universe) -> Vec<u32> {
         if fight.sheet(fight.attacker).is_some_and(|sheet| sheet.hold) {
-            return;
+            return Vec::new();
         }
         let leaving: Vec<u32> = self
             .fleets
@@ -1678,9 +1701,10 @@ impl Navy {
             })
             .map(|(fleet, _)| *fleet)
             .collect();
-        for fleet in leaving {
-            self.send_home(fleet, BTreeMap::new(), rules, universe);
+        for fleet in &leaving {
+            self.send_home(*fleet, BTreeMap::new(), rules, universe);
         }
+        leaving
     }
 
     fn send_home(&mut self, id: u32, loot: BTreeMap<Good, i64>, rules: Rules<'_>, universe: &Universe) {
@@ -1745,6 +1769,7 @@ impl Navy {
             lost: fight.lost,
             lances_lost: (fight.lances - lances_now).max(0),
             loot,
+            ledger: fight.ledger.clone(),
         };
         let kept = usize::try_from(rules.value(Param::FleetsReportsKept)).unwrap_or(usize::MAX);
         let mut told = vec![fight.attacker];
@@ -3369,6 +3394,7 @@ mod tests {
             wear: BTreeMap::new(),
             lost: Losses::default(),
             orders: BTreeMap::new(),
+            ledger: ledger::Ledger::default(),
         };
         world.navy.retreat(7, &fight, rules(&settings, 0), &world.universe);
         let tasks: Vec<bool> = [light, defender, elsewhere, beaten]
@@ -3596,6 +3622,7 @@ mod tests {
             wear: BTreeMap::new(),
             lost: Losses::default(),
             orders: BTreeMap::new(),
+            ledger: ledger::Ledger::default(),
         };
         let later = Sheet {
             from: 4,
@@ -3695,6 +3722,7 @@ mod tests {
             wear: BTreeMap::new(),
             lost: Losses::default(),
             orders: BTreeMap::new(),
+            ledger: ledger::Ledger::default(),
         };
         let navy = &world.navy;
         assert_eq!(navy.focus_of(5, &fight, true), Focus::Large);
@@ -3747,6 +3775,7 @@ mod tests {
             wear: BTreeMap::new(),
             lost: Losses::default(),
             orders: BTreeMap::new(),
+            ledger: ledger::Ledger::default(),
         };
         fight.orders.insert(
             LEA,
@@ -3796,6 +3825,7 @@ mod tests {
             wear: BTreeMap::new(),
             lost: Losses::default(),
             orders: BTreeMap::new(),
+            ledger: ledger::Ledger::default(),
         };
         assert_eq!(world.navy.focus_of(5, &fight, false), Focus::Towers);
     }
