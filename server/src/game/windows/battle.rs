@@ -226,14 +226,17 @@ fn acting(parts: &Parts) -> String {
         .join(", ")
 }
 
-fn parts_of(look: &Look<'_>, model: Model) -> Parts {
+/// The parts of a model as the viewer knows them: a standard hull is known
+/// to all, a design of one's own only to its owner.
+fn parts_of(look: &Look<'_>, model: Model) -> Option<Parts> {
     match model {
-        Model::Standard(hull) => hull.standard(look.rules()),
+        Model::Standard(hull) => Some(hull.standard(look.rules())),
         Model::Custom(design) => look
             .navy()
             .designs
             .get(&design)
-            .map_or_default(|found| found.parts.clone()),
+            .filter(|found| found.owner == look.seat)
+            .map(|found| found.parts.clone()),
     }
 }
 
@@ -247,8 +250,9 @@ fn deeds(booked: &Booked) -> String {
     )
 }
 
-/// Every design of every fleet in the battle with the parts that act and
-/// what it did in the last round.
+/// Every design of every fleet in the battle with the parts that act (the
+/// blueprint of a foreign design stays hidden) and what it did in the last
+/// round.
 fn designs_section(look: &Look<'_>, id: u32, fight: &Battle) -> Vec<Line> {
     let last = fight.ledger().rounds.last();
     look.navy()
@@ -257,7 +261,8 @@ fn designs_section(look: &Look<'_>, id: u32, fight: &Battle) -> Vec<Line> {
         .filter(|(_, fleet)| fleet.task == Task::Battle(id))
         .flat_map(|(fleet_id, fleet)| fleet.ships.keys().map(move |model| (*fleet_id, fleet, *model)))
         .map(|(fleet_id, fleet, model)| {
-            let text = format!("{}: {}", look.navy().model_name(model), acting(&parts_of(look, model)));
+            let known = parts_of(look, model).map_or_else(|| "Bauplan unbekannt".to_owned(), |parts| acting(&parts));
+            let text = format!("{}: {known}", look.navy().model_name(model));
             let done = last.and_then(|round| {
                 round
                     .lines
@@ -1155,6 +1160,11 @@ mod tests {
             assert!(text.contains(fact), "{fact}: {text}");
         }
         assert!(!text.contains("Triebwerk"), "only the parts that act in battle: {text}");
+        let foreign = shown(&round, KALTMARK, &format!("schlacht:{id}"));
+        assert!(
+            foreign.contains("Stachelschwein: Bauplan unbekannt") && !foreign.contains("20 Blaster"),
+            "the blueprint of a foreign design stays hidden: {foreign}"
+        );
         let fight = &round.world.navy.battles[&id];
         let last = fight.ledger().rounds.last().expect("the round just fought");
         assert_eq!(last.number, fight.round);
