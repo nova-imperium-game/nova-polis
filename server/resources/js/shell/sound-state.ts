@@ -84,7 +84,7 @@ export function parse(text: string | null): SoundState {
 }
 
 /** Runs one `data-a` of `data-n="ton"`: `<code>:1|0`, `<code>:<level>`, `all:0`. */
-function perform(state: SoundState, argument: string): SoundState {
+export function perform(state: SoundState, argument: string): SoundState {
     const [what, value] = argument.split(':');
     if (what === EVERY && value === '0') {
         const mute = defaults();
@@ -97,9 +97,6 @@ function perform(state: SoundState, argument: string): SoundState {
     if (isLevel(value)) return { ...state, [channel]: { ...state[channel], level: value } };
     return state;
 }
-
-/** The short name `act` is the one the tests and the shell know. */
-export { perform as act };
 
 /** The gain of a channel, 0 to 1; 0 while it is off or without numbers. */
 export function gain(state: SoundState, channel: Channel, numbers: SoundNumbers): number {

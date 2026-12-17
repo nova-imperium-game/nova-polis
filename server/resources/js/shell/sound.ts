@@ -4,7 +4,7 @@
 // localStorage. The strength comes from the admin panel (`sound.*`); the
 // pure part is in ./sound-state.ts.
 import { useSyncExternalStore } from 'react';
-import { STORE_KEY, act, clickTone, defaults, gain, parse, type SoundNumbers, type SoundState } from './sound-state';
+import { STORE_KEY, clickTone, defaults, gain, parse, perform, type SoundNumbers, type SoundState } from './sound-state';
 
 export type { Channel, Level, SoundNumbers, SoundState } from './sound-state';
 
@@ -62,7 +62,7 @@ export function useNumbers(known: SoundNumbers) {
 
 /** Runs `data-n="ton"`: `<code>:1|0`, `<code>:leise|mittel|laut`, `all:0`. */
 export function soundAction(argument: string) {
-    current = act(current, argument);
+    current = perform(current, argument);
     localStorage.setItem(STORE_KEY, JSON.stringify(current));
     apply();
     notify();

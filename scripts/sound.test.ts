@@ -44,7 +44,7 @@ interface SoundModule {
   /** The stored settings (localStorage text), tolerant of anything. */
   parse: (text: string | null) => SoundState;
   /** Runs one `data-a` of `data-n="ton"`. */
-  act: (state: SoundState, argument: string) => SoundState;
+  perform: (state: SoundState, argument: string) => SoundState;
   /** The gain of a channel, 0 to 1; 0 while it is off. */
   gain: (
     state: SoundState,
@@ -106,27 +106,27 @@ test('Drei Kanäle mit eigenem Schalter und eigener Stufe, alle aus', async () =
 test('Ein Kanal schaltet und stellt seine Stufe, ohne die anderen', async () => {
   const module = await sound();
   let state = module.defaults();
-  state = module.act(state, `${module.CODES.oberflaeche}:1`);
+  state = module.perform(state, `${module.CODES.oberflaeche}:1`);
   assert.equal(state.oberflaeche.on, true);
   assert.equal(state.musik.on, false);
   assert.equal(state.effekte.on, false);
-  state = module.act(state, `${module.CODES.effekte}:leise`);
+  state = module.perform(state, `${module.CODES.effekte}:leise`);
   assert.equal(state.effekte.level, 'leise');
   assert.equal(state.effekte.on, false, 'die Stufe schaltet nicht ein');
   const fresh = module.defaults();
   assert.equal(state.musik.level, fresh.musik.level, 'nur ihr Kanal');
   assert.equal(state.oberflaeche.level, fresh.oberflaeche.level);
-  state = module.act(state, `${module.CODES.effekte}:1`);
-  state = module.act(state, `${module.CODES.oberflaeche}:laut`);
+  state = module.perform(state, `${module.CODES.effekte}:1`);
+  state = module.perform(state, `${module.CODES.oberflaeche}:laut`);
   const kept = module.parse(JSON.stringify(state));
   assert.deepEqual(kept, state, 'gespeichert und wieder gelesen');
   assert.deepEqual(
-    module.act(state, `${module.CODES.musik}:zu-laut`),
+    module.perform(state, `${module.CODES.musik}:zu-laut`),
     state,
     'eine unbekannte Stufe ändert nichts',
   );
-  assert.deepEqual(module.act(state, 'xyz:1'), state);
-  const mute = module.act(state, 'all:0');
+  assert.deepEqual(module.perform(state, 'xyz:1'), state);
+  const mute = module.perform(state, 'all:0');
   for (const channel of CHANNELS)
     assert.equal(mute[channel].on, false, `Alles stumm: ${channel}`);
   assert.equal(mute.effekte.level, 'leise', 'stumm vergisst die Stufen nicht');
@@ -147,10 +147,10 @@ test('Grundlautstärke je Kanal und Stärke je Stufe sind Admin-Zahlen', async (
   let state = module.defaults();
   for (const channel of CHANNELS)
     assert.equal(module.gain(state, channel, numbers), 0, `${channel} aus`);
-  state = module.act(state, `${module.CODES.effekte}:1`);
+  state = module.perform(state, `${module.CODES.effekte}:1`);
   const full = numbers[module.LEVEL_CODES.laut]!;
   for (const level of LEVELS) {
-    state = module.act(state, `${module.CODES.effekte}:${level}`);
+    state = module.perform(state, `${module.CODES.effekte}:${level}`);
     const expected =
       (numbers[module.BASE_CODES.effekte]! / full) *
       (numbers[module.LEVEL_CODES[level]]! / full);
@@ -161,12 +161,12 @@ test('Grundlautstärke je Kanal und Stärke je Stufe sind Admin-Zahlen', async (
   }
   assert.ok(
     module.gain(
-      module.act(state, `${module.CODES.effekte}:leise`),
+      module.perform(state, `${module.CODES.effekte}:leise`),
       'effekte',
       numbers,
     ) <
       module.gain(
-        module.act(state, `${module.CODES.effekte}:laut`),
+        module.perform(state, `${module.CODES.effekte}:laut`),
         'effekte',
         numbers,
       ),
@@ -180,7 +180,7 @@ test('Die Oberfläche klickt kurz, nur wenn ihr Kanal an ist', async () => {
   const numbers = soundDefaults();
   let state = module.defaults();
   assert.equal(module.clickTone(state, numbers), null, 'aus: kein Klick');
-  state = module.act(state, `${module.CODES.oberflaeche}:1`);
+  state = module.perform(state, `${module.CODES.oberflaeche}:1`);
   const tone = module.clickTone(state, numbers);
   assert.ok(tone, 'an: ein Klick');
   assert.equal(tone.hz, numbers[module.TONE_CODES.hz]);
