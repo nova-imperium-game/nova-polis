@@ -128,14 +128,20 @@ pub fn play(spec: &RunSpec, seed: u64) -> RoundLog {
 /// seat is taken without `seats`.
 #[must_use]
 pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
-    let settings = Settings::defaults();
+    play_with(spec, seed, seats, &Settings::defaults())
+}
+
+/// Plays one round like [`play_seated`] with the numbers of `settings`
+/// (`polis-sim sterne` plays the same seeds with the stars off and on).
+#[must_use]
+pub fn play_with(spec: &RunSpec, seed: u64, seats: &[Strategy], settings: &Settings) -> RoundLog {
     let mut world = World::default();
     let mut random = Rng::new(seed);
     let mut record = RoundLog::default();
     let start = GameMs::default();
     for (index, strategy) in (0..spec.players).zip(seats.iter().copied().cycle()) {
         let name = format!("Bot {}", index + 1);
-        if let Ok(events) = world.apply(&settings, start, &Command::Join { name }) {
+        if let Ok(events) = world.apply(settings, start, &Command::Join { name }) {
             for event in &events {
                 if let polis_core::EventKind::Joined { player, .. } = event.kind {
                     record.strategies.insert(player, strategy);
@@ -168,17 +174,17 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
                     player,
                     building: Building::Mine,
                 };
-                if let Ok(events) = world.apply(&settings, moment, &mine) {
+                if let Ok(events) = world.apply(settings, moment, &mine) {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
                 let command = if let Some(bot) = loopers.get(&player) {
-                    let Some(command) = looper_command(bot, &world, &settings, moment, player, &mut record) else {
+                    let Some(command) = looper_command(bot, &world, settings, moment, player, &mut record) else {
                         continue;
                     };
                     command
                 } else {
-                    strategy.decide(&world, &settings, moment, player, &mut random)
+                    strategy.decide(&world, settings, moment, player, &mut random)
                 };
                 let Some(system) = command.system() else { continue };
                 let seat = record.seats.entry(player).or_default();
@@ -189,8 +195,8 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
                 }
                 let looked = loopers
                     .contains_key(&player)
-                    .then(|| crate::looper::LoopBot::look(&world, &settings, moment, &command));
-                let applied = world.apply(&settings, moment, &command);
+                    .then(|| crate::looper::LoopBot::look(&world, settings, moment, &command));
+                let applied = world.apply(settings, moment, &command);
                 if let (Some(bot), Some(looked)) = (loopers.get_mut(&player), looked) {
                     bot.note(&looked, applied.is_ok());
                 }
