@@ -1115,27 +1115,32 @@ mod tests {
     #[test]
     fn the_star_comparison_plays_each_seed_with_the_stars_off_and_on() {
         let plan = RunSpec {
-            rounds: 2,
-            players: 4,
+            rounds: 3,
+            players: 8,
             steps_per_day: 1,
             seed: 7,
         };
         let one = stars_comparison(&plan, 3, 400, 1).unwrap();
         let seeds: Vec<u64> = one.iter().map(|result| result.seed).collect();
-        assert_eq!(seeds, vec![7, 9, 11]);
-        // The threads change nothing about the result.
+        assert_eq!(seeds, vec![7, 10, 13]);
+        // The threads change nothing about the result, none is one.
         assert_eq!(stars_comparison(&plan, 3, 400, 2).unwrap(), one);
+        assert_eq!(stars_comparison(&plan, 3, 400, 0).unwrap(), one);
         let mut with_stars = Settings::defaults();
         with_stars.change(Param::SkyStarsEffect, 1, GameMs(0), false).unwrap();
-        let by_hand = |settings: &Settings| {
-            let logs: Vec<RoundLog> = (0..2)
-                .map(|round| play_with(&plan, 9 + round, Strategy::ALL, settings))
+        let by_hand = |settings: &Settings, start: u64| {
+            let logs: Vec<RoundLog> = (0..3)
+                .map(|round| play_with(&plan, start + round, Strategy::ALL, settings))
                 .collect();
             longest_reign(400, &logs).map(|(days, _)| days)
         };
-        assert_eq!(one[1].stars_off, by_hand(&Settings::defaults()));
-        assert_eq!(one[1].stars_on, by_hand(&with_stars));
-        assert_eq!(stars_comparison(&plan, 0, 400, 0).unwrap().len(), 0);
+        assert_eq!(one[1].stars_off, by_hand(&Settings::defaults(), 10));
+        assert_eq!(one[1].stars_on, by_hand(&with_stars, 10));
+        let off: Vec<Option<i64>> = one.iter().map(|result| result.stars_off).collect();
+        let on: Vec<Option<i64>> = one.iter().map(|result| result.stars_on).collect();
+        assert_eq!(off, vec![Some(17), Some(22), Some(25)]);
+        assert_eq!(on, off);
+        assert_eq!(stars_comparison(&plan, 0, 400, 2).unwrap().len(), 0);
     }
 
     #[test]
