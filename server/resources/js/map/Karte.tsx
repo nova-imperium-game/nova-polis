@@ -6,13 +6,15 @@
 // and the event `polis:karte-flug` ({ ziel, stufe }) that flies the camera.
 import { useEffect, useRef } from 'react';
 import { Camera } from './camera';
-import { Renderer, type Mark } from './renderer';
+import { cssColour, paletteOf, Renderer } from './renderer';
+import { marksOf } from './marks';
 import {
     buildScene,
     collect,
     fitAll,
     HALF,
     hitTest,
+    mainObject,
     Numbers,
     PAIR,
     viewFor,
@@ -48,61 +50,13 @@ interface Press {
     samples: { time: number; screenX: number; screenY: number }[];
 }
 
-function marksOf(shown: Shown[], scale: number, selected: string | null, focused: string | null): Mark[] {
-    const marks: Mark[] = [];
-    for (const entry of shown) {
-        const { body, screenX, screenY, drawn, alpha, opened } = entry;
-        if (body.object.kind === 'gal') {
-            marks.push({
-                screenX,
-                screenY,
-                radius: drawn,
-                alpha: alpha * (1 - opened * HALF),
-                shape: 'glow',
-                tone: 'galaxy',
-            });
-        } else if (body.object.kind === 'sys') {
-            if (opened > 0) {
-                for (const child of body.children) {
-                    const radius = child.object.orbit * scale;
-                    marks.push({ screenX, screenY, radius, alpha: alpha * opened, shape: 'ring', tone: 'orbit' });
-                }
-            }
-            const tone = body.object.known ? 'star' : 'fog';
-            marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'star', tone });
-        } else if (body.object.kind === 'planet') {
-            const tone = body.object.owned ? 'own' : 'planet';
-            marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'body', tone });
-        } else {
-            // an area (a pirate area) glows over its whole extent around its
-            // place; the target itself may sit off it on its orbit
-            if (body.object.extent > body.object.radius) {
-                const centreX = screenX - (body.posX - body.object.pos_x) * scale;
-                const centreY = screenY - (body.posY - body.object.pos_y) * scale;
-                const reach = body.object.extent * scale;
-                marks.push({ screenX: centreX, screenY: centreY, radius: reach, alpha, shape: 'glow', tone: 'mark' });
-            }
-            marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'body', tone: 'mark' });
-        }
-    }
-    for (const entry of shown) {
-        if (entry.hit <= 0) continue;
-        const ring = entry.hit;
-        const { screenX, screenY } = entry;
-        if (entry.body.target === selected)
-            marks.push({ screenX, screenY, radius: ring, alpha: 1, shape: 'ring', tone: 'selected' });
-        if (entry.body.target === focused)
-            marks.push({ screenX, screenY, radius: ring + PAIR, alpha: 1, shape: 'ring', tone: 'focus' });
-    }
-    return marks;
-}
-
 function drawLabels(
     context: CanvasRenderingContext2D,
     shown: Shown[],
     numbers: Numbers,
     ratio: number,
     size: [number, number],
+    colours: { label: string; own: string },
 ): void {
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, size[0], size[1]);
@@ -131,8 +85,8 @@ function drawLabels(
         );
         if (overlaps) continue;
         taken.push(rect);
-        context.globalAlpha = entry.alpha;
-        context.fillStyle = entry.body.object.owned ? '#c9a227' : '#e8e4d8';
+        context.globalAlpha = entry.alpha * entry.prominence;
+        context.fillStyle = entry.body.object.owned ? colours.own : colours.label;
         context.fillText(text, left, upper + fontPx * HALF);
         count += 1;
     }
@@ -202,10 +156,15 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             const bounds = frame.getBoundingClientRect();
             // the marks of the systems are few; they keep their buttons first
             const targets = shown.filter((entry) => entry.hit > 0);
+            // the main object of the view always keeps its button
+            const main = mainObject(shown, camera.view());
             const listed = [
+                ...(main ? [main] : []),
                 ...targets.filter((entry) => !BASE_KINDS.has(entry.body.object.kind)),
                 ...targets.filter((entry) => BASE_KINDS.has(entry.body.object.kind)),
-            ].slice(0, numbers.get('targets_max'));
+            ]
+                .filter((entry, index, all) => all.indexOf(entry) === index)
+                .slice(0, numbers.get('targets_max'));
             const keep = new Set<string>();
             for (const entry of listed) {
                 const target = entry.body.target;
@@ -237,12 +196,22 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                 button.dataset.x = String(Math.round(bounds.left + entry.screenX));
                 button.dataset.y = String(Math.round(bounds.top + entry.screenY));
                 button.dataset.eigen = String(entry.body.object.owned);
+                // the opacity the map draws it with (rule D13 is measured on it)
+                button.dataset.alpha = String(entry.alpha * entry.prominence);
             }
             for (const [target, button] of buttons) {
                 if (keep.has(target) || document.activeElement === button) continue;
                 button.remove();
                 buttons.delete(target);
             }
+        };
+
+        // the tokens are read once, not per frame; a missing one fails here,
+        // not inside the draw loop
+        const style = getComputedStyle(document.documentElement);
+        const colours = {
+            palette: paletteOf(style),
+            labels: { label: cssColour('label', style), own: cssColour('label-own', style) },
         };
 
         const draw = () => {
@@ -255,8 +224,10 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                 camera.width,
                 camera.height,
                 ratio,
+                colours.palette,
             );
-            drawLabels(labels, shown, numbers, ratio, [camera.width, camera.height]);
+            drawLabels(labels, shown, numbers, ratio, [camera.width, camera.height], colours.labels);
+            frame.setAttribute('data-hauptobjekt', mainObject(shown, camera.view())?.body.target ?? '');
             syncTargets();
             frame.setAttribute('data-zoom', String(camera.scale));
         };
@@ -471,7 +442,7 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                 tabIndex={0}
                 aria-roledescription="Karte"
                 aria-label="Karte des Universums: ziehen verschiebt, Mausrad zoomt, Pfeiltasten und + − ebenso"
-                className="relative min-h-0 flex-1 touch-none overflow-hidden bg-[#05060a] outline-none select-none focus-visible:ring-2 focus-visible:ring-[#c9a227]"
+                className="relative min-h-0 flex-1 touch-none overflow-hidden bg-black outline-none select-none focus-visible:ring-2 focus-visible:ring-[var(--map-label-own)]"
             >
                 <canvas ref={glRef} className="absolute inset-0 h-full w-full" />
                 <canvas
@@ -490,7 +461,7 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                     type="button"
                     data-karte-heim=""
                     disabled={!chart.home}
-                    className="min-h-11 rounded border border-[#c9a227]/40 px-3 disabled:opacity-50"
+                    className="min-h-11 rounded border border-[var(--map-label-own)]/40 px-3 disabled:opacity-50"
                     onClick={() => homeRef.current()}
                 >
                     Heimat
@@ -498,7 +469,7 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                 <button
                     type="button"
                     data-karte-universum=""
-                    className="min-h-11 rounded border border-[#c9a227]/40 px-3"
+                    className="min-h-11 rounded border border-[var(--map-label-own)]/40 px-3"
                     onClick={() => wholeRef.current()}
                 >
                     Universum

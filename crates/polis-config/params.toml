@@ -7381,3 +7381,12 @@ min = 0
 max = 1
 default = 0
 live = false
+
+[map.context_permille]
+label = "Deckkraft des Kontexts auf der Karte: Nachbarn treten zurück (Promille)"
+system = "map"
+unit = "permille"
+min = 0
+max = 1000
+default = 350
+live = true
