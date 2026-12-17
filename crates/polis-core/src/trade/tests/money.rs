@@ -227,6 +227,32 @@ fn a_repayment_pays_what_lies_there_and_closes_a_paid_letter() {
 }
 
 #[test]
+fn a_lost_world_pays_no_letter_with_the_conquerors_adamant() {
+    let (mut world, settings) = sample();
+    borrow(&mut world, &settings, 0, 20_000).unwrap();
+    // Aurelia falls to Kaltmark, who fills its store
+    world.universe.planets.get_mut(&place(1)).unwrap().owner = Some(KALT);
+    set_stock(&mut world, 1, Good::Adamant, 40_000);
+    let repay = play(
+        &mut world,
+        &settings,
+        0,
+        TradeCommand::Repay {
+            player: LEA,
+            amount: 10_000,
+        },
+    );
+    assert!(matches!(repay, Err(Refusal::NotYours)));
+    assert_eq!(stock(&world, 1, Good::Adamant), 40_000);
+    // the instalment takes nothing from the conqueror and counts as missed
+    let period = value(&settings, Param::TradeCreditPeriodMs);
+    world.advance(&settings, GameMs(period));
+    assert_eq!(stock(&world, 1, Good::Adamant), 40_000);
+    assert!(credit(&world).overdue > 0);
+    assert_eq!(world.trade.ledger(LEA).missed, 1);
+}
+
+#[test]
 fn the_interest_follows_the_payments_and_the_mood() {
     let (mut world, settings) = sample();
     let base = value(&settings, Param::TradeCreditInterestPermille);

@@ -216,7 +216,9 @@ fn pass_on(world: &mut World, terms: &Terms<'_>, credit: &Credit, paid: i64) {
 ///
 /// # Errors
 ///
-/// Refuses without a letter, nothing, and a world without Adamant.
+/// Refuses without a letter, nothing, a world the realm no longer owns
+/// (nacht-review 2026-12-17: else it pays with the conqueror's Adamant) and
+/// a world without Adamant.
 pub fn repay(world: &mut World, terms: &Terms<'_>, player: PlayerId, amount: i64) -> Result<i64, Refusal> {
     let credit = world
         .trade
@@ -227,6 +229,7 @@ pub fn repay(world: &mut World, terms: &Terms<'_>, player: PlayerId, amount: i64
     if amount <= 0 {
         return Err(Refusal::NothingToCarry);
     }
+    owned_by(world, player, credit.world)?;
     let stock = adamant(world, credit.world);
     let wanted = amount.min(credit.overdue + credit.debt);
     if stock <= 0 {
@@ -253,13 +256,18 @@ fn close_or_keep(world: &mut World, player: PlayerId, credit: Credit) {
 }
 
 /// Takes the instalment of `player`: what lies on the world, the rest is
-/// overdue with a penalty.
+/// overdue with a penalty. A world the realm lost pays nothing; its owner's
+/// Adamant is not the realm's.
 fn instalment(world: &mut World, terms: &Terms<'_>, player: PlayerId) {
     let Some(credit) = world.trade.credits.get(&player).cloned() else {
         return;
     };
     let payment = next_payment(&credit);
-    let paid = load(world, credit.world, Good::Adamant, payment);
+    let paid = if owned_by(world, player, credit.world).is_ok() {
+        load(world, credit.world, Good::Adamant, payment)
+    } else {
+        0
+    };
     pass_on(world, terms, &credit, paid);
     let missed = payment - paid;
     let overdue = if missed > 0 {
