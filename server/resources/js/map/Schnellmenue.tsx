@@ -3,19 +3,9 @@
 // hier tun?“ at the pointer, with the digits 1 to 9 as keys. The rows come
 // from the same view as the window `auswahl`; a click on a row runs through
 // the shell like a button of a window (`data-n`, `data-a`, `data-w`).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useShell } from '../shell/ShellContext';
-import { SELECTION } from './selection';
-
-/** One action of the card, as the server sends it (server/src/game/map.rs). */
-export interface CardAction {
-    n: string;
-    a: string;
-    label: string;
-    detail?: string;
-    lock?: string;
-    main: boolean;
-}
+import { SELECTION, type CardAction } from './selection';
 
 /** Where the menu opens and for which target. */
 export interface MenuAt {
@@ -38,7 +28,7 @@ function useActions(target: string, version: number): CardAction[] | null {
             .then(async (response) => {
                 if (!current) return;
                 const view = response.ok ? ((await response.json()) as { actions?: CardAction[] }) : null;
-                setActions(view?.actions ?? []);
+                if (current) setActions(view?.actions ?? []);
             })
             .catch(() => current && setActions([]));
         return () => {
@@ -48,26 +38,32 @@ function useActions(target: string, version: number): CardAction[] | null {
     return actions;
 }
 
-export function Schnellmenue({ at, onClose }: { at: MenuAt; onClose: () => void }) {
+/** `refocus` is true when the keyboard closed the menu or a row was chosen. */
+export function Schnellmenue({ at, onClose }: { at: MenuAt; onClose: (refocus: boolean) => void }) {
     const shell = useShell();
     const actions = useActions(at.target, shell.version);
+    const menuRef = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const onKey = (event: KeyboardEvent) => {
+            // digits typed into a field of the page stay there
+            if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]'))
+                return;
             if (event.key === 'Escape') {
                 event.preventDefault();
-                onClose();
+                onClose(true);
                 return;
             }
             if (!/^[1-9]$/.test(event.key)) return;
-            const action = actions?.[Number(event.key) - 1];
             event.preventDefault();
-            if (!action || action.lock) return;
-            shell.act(SELECTION, action.n, action.a);
-            onClose();
+            // a click on the row runs it like a click by hand: through the
+            // shell, with its own handlers (`open`, `zeige`, …)
+            const item =
+                menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[Number(event.key) - 1];
+            if (item && !item.disabled) item.click();
         };
         // a click anywhere outside the menu closes it
         const onDown = (event: PointerEvent) => {
-            if (!(event.target instanceof Element) || !event.target.closest('[data-kartenmenue]')) onClose();
+            if (!(event.target instanceof Element) || !event.target.closest('[data-kartenmenue]')) onClose(false);
         };
         document.addEventListener('keydown', onKey);
         document.addEventListener('pointerdown', onDown);
@@ -75,11 +71,12 @@ export function Schnellmenue({ at, onClose }: { at: MenuAt; onClose: () => void 
             document.removeEventListener('keydown', onKey);
             document.removeEventListener('pointerdown', onDown);
         };
-    }, [actions, onClose, shell]);
+    }, [onClose]);
     // the menu shows once its rows are there, so a digit never meets an empty list
     if (actions === null) return null;
     return (
         <div
+            ref={menuRef}
             role="menu"
             aria-label="Schnellaktionen"
             data-kartenmenue=""
@@ -101,7 +98,7 @@ export function Schnellmenue({ at, onClose }: { at: MenuAt; onClose: () => void 
                     data-haupt={action.main ? 'true' : undefined}
                     disabled={action.lock !== undefined}
                     aria-disabled={action.lock !== undefined ? 'true' : undefined}
-                    onClick={onClose}
+                    onClick={() => onClose(true)}
                 >
                     {index + 1} {action.label}
                     {action.lock !== undefined && <span className="block text-sm">{action.lock}</span>}

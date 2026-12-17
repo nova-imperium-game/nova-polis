@@ -2,7 +2,7 @@
 // was picked on the map, the `#sel` of the study. Its view comes from the
 // server (server/src/game/map.rs); the systems fill it per kind later.
 import { showOnMap } from '../map/Karte';
-import type { CardAction } from '../map/Schnellmenue';
+import type { CardAction } from '../map/selection';
 import type { WindowDef } from './types';
 import { Sections } from './Welt';
 

@@ -83,34 +83,45 @@ fn view_with(parts: &[PartFn], viewer: Viewer<'_>, argument: Option<&str>) -> Op
 const NOT_NOW: &str = "Im Moment nicht möglich";
 
 /// The actions of every part in one list, the card „Was kann ich hier tun?“
-/// (study §27): in part order, at most `most` of them, each `{ n, a, label,
-/// detail?, lock?, main }`; `main` is true on the first one without a lock.
+/// (study §27): in part order, each `{ n, a, label, detail?, lock?, main }`;
+/// `main` is true on the first one without a lock. At most `most` rows stay;
+/// the main action always stays (it takes the last row when it lies behind).
+/// Only what the card can draw is taken from a part: text for `n`, `a` and
+/// `label`, text for `detail` and `lock`; a row without them is dropped.
 fn actions_of(parts: &[Value], most: usize) -> Vec<Value> {
-    let mut main_taken = false;
-    parts
+    let mut rows: Vec<serde_json::Map<String, Value>> = parts
         .iter()
         .filter_map(|part| part["actions"].as_array())
         .flatten()
-        .take(most)
-        .map(|action| {
+        .filter_map(|action| {
             let mut entry = serde_json::Map::new();
-            for field in ["n", "a", "label", "detail"] {
-                if let Some(value) = action.get(field) {
-                    entry.insert(field.to_owned(), value.clone());
-                }
+            for field in ["n", "a", "label"] {
+                entry.insert(field.to_owned(), json!(action.get(field)?.as_str()?));
             }
-            let lock = match (action.get("lock"), action.get("enabled")) {
-                (Some(reason), _) => Some(reason.clone()),
-                (None, Some(Value::Bool(false))) => Some(json!(NOT_NOW)),
+            if let Some(detail) = action.get("detail").and_then(Value::as_str) {
+                entry.insert("detail".to_owned(), json!(detail));
+            }
+            let reason = match (action.get("lock").and_then(Value::as_str), action.get("enabled")) {
+                (Some(reason), _) if !reason.is_empty() => Some(reason),
+                (_, Some(Value::Bool(false))) => Some(NOT_NOW),
                 _ => None,
             };
-            let locked = lock.is_some();
-            if let Some(reason) = lock {
-                entry.insert("lock".to_owned(), reason);
+            if let Some(reason) = reason {
+                entry.insert("lock".to_owned(), json!(reason));
             }
-            let main = !locked && !main_taken;
-            main_taken |= main;
-            entry.insert("main".to_owned(), json!(main));
+            Some(entry)
+        })
+        .collect();
+    let found = rows.iter().position(|entry| !entry.contains_key("lock"));
+    let main = found.map(|place| place.min(most.saturating_sub(1)));
+    if let (Some(place), Some(kept)) = (found, main) {
+        rows.swap(place, kept);
+    }
+    rows.truncate(most);
+    rows.into_iter()
+        .enumerate()
+        .map(|(index, mut entry)| {
+            entry.insert("main".to_owned(), json!(Some(index) == main));
             Value::Object(entry)
         })
         .collect()
@@ -342,6 +353,66 @@ mod tests {
             .filter_map(|action| action["label"].as_str())
             .collect();
         assert_eq!(labels, ["Verteidigung ausbauen", "Astronomie öffnen", "Flotten öffnen"]);
+    }
+
+    #[expect(clippy::unnecessary_wraps, reason = "the signature of a PartFn")]
+    fn crooked(_viewer: Viewer<'_>, _object: &ChartObject) -> Option<Value> {
+        Some(json!({
+            "title": "Schief",
+            "actions": [
+                { "n": "open", "a": "astro", "label": "Leerer Grund", "lock": "" },
+                { "n": "open", "a": "flotten", "label": "Zahl", "lock": 0 },
+                { "n": "open", "a": "handel", "label": "Objekt", "lock": { "grund": "x" } },
+                { "n": "open", "a": "gesperrt", "label": "Nicht jetzt", "enabled": false },
+                { "n": "open", "a": 5, "label": "Ohne Text als Ziel" },
+                { "a": "ohne", "label": "Ohne Name" },
+                { "n": "open", "a": "ohnelabel" },
+            ],
+        }))
+    }
+
+    #[test]
+    fn a_part_that_sends_crooked_actions_gets_clean_rows() {
+        let round = round();
+        let shown = view_with(&[crooked], viewer(&round), Some("sys:1:1")).expect("a system");
+        let actions = shown["actions"].as_array().expect("a list of actions");
+        let rows: Vec<(&str, bool, Option<&str>)> = actions
+            .iter()
+            .map(|action| {
+                (
+                    action["label"].as_str().expect("a label"),
+                    action["main"] == true,
+                    action["lock"].as_str(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                ("Leerer Grund", true, None),
+                ("Zahl", false, None),
+                ("Objekt", false, None),
+                ("Nicht jetzt", false, Some(NOT_NOW)),
+            ],
+            "only text locks; a row without text for n, a or label is dropped"
+        );
+    }
+
+    #[test]
+    fn the_main_action_keeps_its_place_when_it_lies_behind_the_cap() {
+        let mut round = round();
+        round
+            .settings
+            .change(param("map.actions_max"), 2, GameMs(0), true)
+            .expect("a live number");
+        let shown = view_with(&[all_locked, influence], viewer(&round), Some("sys:1:1")).expect("a system");
+        let labels: Vec<(&str, bool)> = shown["actions"]
+            .as_array()
+            .expect("a list of actions")
+            .iter()
+            .map(|action| (action["label"].as_str().expect("a label"), action["main"] == true))
+            .collect();
+        assert_eq!(labels, [("Verteidigung ausbauen", false), ("Einfluss öffnen", true)]);
     }
 
     #[test]

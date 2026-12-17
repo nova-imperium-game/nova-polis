@@ -115,9 +115,11 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
     const [menu, setMenu] = useState<MenuAt | null>(null);
     const menuRef = useRef(setMenu);
     menuRef.current = setMenu;
-    const closeMenu = useCallback(() => {
+    const menuOpenRef = useRef(false);
+    menuOpenRef.current = menu !== null;
+    const closeMenu = useCallback((refocus: boolean) => {
         setMenu(null);
-        frameRef.current?.focus();
+        if (refocus) frameRef.current?.focus({ preventScroll: true });
     }, []);
 
     useEffect(() => {
@@ -305,16 +307,25 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
         };
 
         // the quick menu: select what is under the pointer and list its actions
-        const openMenu = (event: MouseEvent) => {
+        const openMenu = (event: MouseEvent, keyed?: string) => {
             const point = local(event);
-            const found = hitTest(collect(scene, camera.view(), numbers, touch), point.screenX, point.screenY);
+            // a menu key on a focused target names its target; a pointer hits one
+            const found = keyed
+                ? scene.byTarget.get(keyed)
+                : hitTest(
+                      collect(scene, camera.view(), numbers, touch).filter(
+                          (entry) => !hiddenRef.current.has(entry.body.object.kind),
+                      ),
+                      point.screenX,
+                      point.screenY,
+                  )?.body;
             if (!found) {
                 menuRef.current(null);
                 return;
             }
-            select(found.body.target);
+            select(found.target);
             menuRef.current({
-                target: found.body.target,
+                target: found.target,
                 clientX: event.clientX,
                 clientY: event.clientY,
                 pageX: event.pageX,
@@ -324,7 +335,14 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
         let longTimer = 0;
         const onContext = (event: MouseEvent) => {
             event.preventDefault();
-            openMenu(event);
+            // the browser also fires this after a long touch: the press is the menu's
+            if (press?.long) return;
+            if (press && touch) {
+                press.long = true;
+                window.clearTimeout(longTimer);
+            }
+            const keyed = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-ziel]') : null;
+            openMenu(event, keyed?.dataset.ziel);
         };
 
         const onFlight = (event: Event) => {
@@ -449,8 +467,11 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             else if (event.key === '+' || event.key === '=')
                 camera.zoomAt(camera.width * HALF, camera.height * HALF, zoom, numbers);
             else if (event.key === '-') camera.zoomAt(camera.width * HALF, camera.height * HALF, 1 / zoom, numbers);
-            else if (event.key === 'Escape') select(null);
-            else return;
+            else if (event.key === 'Escape') {
+                // Escape closes the quick menu first, the choice only the next time
+                if (menuOpenRef.current) return;
+                select(null);
+            } else return;
             event.preventDefault();
             wake();
         };
