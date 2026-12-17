@@ -48,6 +48,9 @@ async function nest(page: Page): Promise<Locator> {
   const mark = page.locator('[data-ziel^="piraten:"]').first();
   await expect(mark, 'Piratennest auf der Karte').toBeAttached();
   const key = (await mark.getAttribute('data-ziel'))!;
+  // an opened window scrolls the page; the map's data-x/data-y are taken
+  // with the page at the top
+  await page.evaluate(() => window.scrollTo(0, 0));
   await fliege(page, key);
   await triff(page, key);
   const window = page.locator('[data-window="auswahl"]');
