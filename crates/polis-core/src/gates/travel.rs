@@ -4,7 +4,7 @@
 
 use polis_config::{GameMs, Param, Settings};
 
-use super::{Gate, GateId, Gates, drift, milli, share_of};
+use super::{Gate, GateId, Gates, drift, guild, milli, share_of};
 use crate::universe::{PER_MILLE, SystemRef, Universe};
 use crate::world::PlayerId;
 
@@ -103,6 +103,7 @@ pub fn ways(gates: &Gates, first: u32, second: u32, player: PlayerId) -> Vec<Way
         .gates
         .iter()
         .filter(|(_, gate)| gate.span.needs_quartz() && gate.is_open() && gate.galaxies() == pair)
+        .filter(|(_, gate)| gates.strike.is_none() || gate.keeper != guild::MAIN)
         .filter_map(|(id, gate)| {
             let member = gates
                 .guilds
@@ -168,6 +169,24 @@ mod tests {
             gate: id,
             hacked: false
         }));
+        world.gates.strike = Some(crate::gates::Strike {
+            ends: GameMs(1),
+            voted: 1,
+            members: 1,
+        });
+        assert!(
+            ways(&world.gates, first, second, TOM)
+                .iter()
+                .all(|step| !matches!(step, Way::Bridge { .. })),
+            "no bridge of the main guild during a strike"
+        );
+        world.gates.gates.get_mut(&id).unwrap().keeper = guild::PILOTS;
+        assert!(ways(&world.gates, first, second, TOM).contains(&Way::Bridge {
+            gate: id,
+            hacked: false
+        }));
+        world.gates.gates.get_mut(&id).unwrap().keeper = guild::MAIN;
+        world.gates.strike = None;
         world.gates.gates.get_mut(&id).unwrap().stage = crate::gates::Stage::Wreck;
         assert!(
             ways(&world.gates, first, second, TOM)

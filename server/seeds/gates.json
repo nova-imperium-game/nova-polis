@@ -279,8 +279,7 @@
             "contract_since_days": 20
         },
         "strike_members": {
-            "members": 4,
-            "for": 3
+            "members": 4
         },
         "adamant": 500000
     }
