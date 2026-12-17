@@ -1101,6 +1101,19 @@ mod tests {
         );
     }
 
+    #[test]
+    fn crowded_days_group_the_majors_of_one_realm_by_game_day() {
+        let at = |day: i64, offset: i64| {
+            let mut one = mark(day, 1, true, 1, 0, 0);
+            one.moment = GameMs(day * DAY_MS + offset);
+            one
+        };
+        let same_day = directed(vec![at(2, 0), at(2, 1000)]);
+        assert_eq!(crowded_days(1, &[same_day]), 1);
+        let two_days = directed(vec![at(2, 0), at(3, 1000)]);
+        assert_eq!(crowded_days(1, &[two_days]), 0);
+    }
+
     fn pace_limits() -> KpiSpec {
         spec(&[
             ("major_per_day_max", 1),

@@ -174,8 +174,9 @@ pub fn read(world: &World, seat: PlayerId) -> Inputs {
     let count = i64::try_from(world.players.len()).unwrap_or(1).max(1);
     let mean = total / count;
     let held = smooth(&seat);
-    let weakness = if mean > 0 && held < mean {
-        (mean - held).saturating_mul(PER_MILLE) / mean
+    let deficit = mean.saturating_sub(held).max(0);
+    let weakness = if mean > 0 {
+        deficit.saturating_mul(PER_MILLE) / mean
     } else {
         0
     };
@@ -628,5 +629,73 @@ mod tests {
             "the director judged every day: {}",
             world.ledger.day
         );
+    }
+
+    #[test]
+    fn start_places_a_new_ledger_after_the_reached_day_and_only_then() {
+        let (mut world, settings) = realms(&["Lea"]);
+        world.ledger.day = 0;
+        world.settled = GameMs(30 * DAY + DAY / 2);
+        start(&mut world, &settings);
+        assert_eq!(world.ledger.day, 31);
+        world.settled = GameMs(60 * DAY);
+        start(&mut world, &settings);
+        assert_eq!(world.ledger.day, 31, "a started ledger stays");
+        let mut empty = World {
+            settled: GameMs(30 * DAY),
+            ..World::default()
+        };
+        start(&mut empty, &settings);
+        assert_eq!(empty.ledger.day, 0, "no realm, no start");
+    }
+
+    #[test]
+    fn a_mean_of_zero_or_below_reads_no_weakness() {
+        let (mut world, _) = realms(&["Lea", "Tom"]);
+        world.ledger.smooth.insert(PlayerId(1), -5);
+        world.ledger.smooth.insert(PlayerId(2), 5);
+        assert_eq!(read(&world, PlayerId(1)).weakness, 0);
+        world.ledger.smooth.insert(PlayerId(1), 0);
+        world.ledger.smooth.insert(PlayerId(2), 0);
+        assert_eq!(read(&world, PlayerId(1)).weakness, 0);
+    }
+
+    #[test]
+    fn weakness_lowers_the_threat_by_its_per_mille_share_of_the_relief() {
+        let mut settings = Settings::defaults();
+        settings
+            .change(Param::DirectorWeakRelief, 20, GameMs(0), false)
+            .unwrap();
+        let base = settings.value(Param::DirectorThreatBase, GameMs(0));
+        let inputs = Inputs {
+            weakness: 100,
+            group: 0,
+        };
+        assert_eq!(threat(&settings, GameMs(0), inputs), base - 2);
+    }
+
+    #[test]
+    fn the_roll_mixes_seed_day_and_seat_by_exclusive_or() {
+        let (seed, index, seat) = (0b1100_u64, 0b0110_i64, PlayerId(0b0101));
+        let mixed = Rng::new(seed ^ 0b0110).next_u64() ^ u64::from(seat.0);
+        let expected = i64::try_from(Rng::new(mixed).below(1000)).unwrap();
+        assert_eq!(rolls(seed, index, seat), expected);
+    }
+
+    #[test]
+    fn a_roll_equal_to_the_chance_does_not_strike() {
+        let (mut world, mut settings) = realms(&["Lea"]);
+        always(&mut settings, Pace::Harsh);
+        let roll = rolls(world.ledger.seed, 1, PlayerId(1));
+        settings.change(Pace::Harsh.chance(), roll, GameMs(0), false).unwrap();
+        world.ledger.day = 1;
+        settle(&mut world, &settings, GameMs(DAY));
+        assert_eq!(majors(&world, PlayerId(1)).len(), 0);
+        settings
+            .change(Pace::Harsh.chance(), roll + 1, GameMs(0), false)
+            .unwrap();
+        world.ledger.day = 1;
+        settle(&mut world, &settings, GameMs(DAY));
+        assert_eq!(majors(&world, PlayerId(1)).len(), 1);
     }
 }
