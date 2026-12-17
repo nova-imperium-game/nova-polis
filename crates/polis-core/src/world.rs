@@ -639,6 +639,13 @@ impl World {
         if !self.players.contains_key(&order.player()) {
             return Err(Refusal::UnknownPlayer);
         }
+        if matches!(
+            order,
+            FleetCommand::Draft { .. } | FleetCommand::OrderShips { .. } | FleetCommand::Launch { .. }
+        ) && !crate::research::knows(self, order.player(), crate::research::Tech::Communication1)
+        {
+            return Err(Refusal::NotAllowed("Die Raumfahrt beginnt erst mit Kommunikation 1"));
+        }
         let capitals = self
             .players
             .iter()

@@ -328,6 +328,12 @@ async fn lender(seed: &Seed, numbers: Data) -> laravel::Result<()> {
 async fn league(seed: &Seed) -> laravel::Result<()> {
     let player = seed.player;
     Box::pin(join_voss(seed)).await?;
+    seed.edit(move |world| {
+        for seat in [player, VOSS] {
+            polis_core::research::teach(world, seat, polis_core::research::Tech::Communication3);
+        }
+    })
+    .await?;
     let found = Order::Found {
         player,
         name: "Hanse von Eisenfall".to_owned(),

@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use polis_config::{GameMs, Param, Settings};
 use polis_core::director::{self, Pace};
 use polis_core::ledger::Actor;
+use polis_core::research::{Tech, teach};
 use polis_core::rng::Rng;
 use polis_core::universe::PER_MILLE;
 use polis_core::{Building, Command, Event, PlayerId, Refusal, System, World};
@@ -193,6 +194,11 @@ pub fn play_with(spec: &RunSpec, seed: u64, seats: &[Strategy], settings: &Setti
             for event in &events {
                 if let polis_core::EventKind::Joined { player, .. } = event.kind {
                     record.strategies.insert(player, strategy);
+                    // The bots start past the first hours: the simulation
+                    // measures the systems, not the opening.
+                    for tech in [Tech::Communication1, Tech::Communication3] {
+                        teach(&mut world, player, tech);
+                    }
                 }
             }
             record.events.extend(events);

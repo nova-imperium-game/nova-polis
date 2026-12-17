@@ -286,6 +286,13 @@ pub fn astronomy(world: &World, player: PlayerId) -> i64 {
         .map_or(0, |studies| studies.astronomy)
 }
 
+/// Lets a player know a research without the wait: for rounds that start past
+/// the first hours (the simulation's bots) and for the tests of systems that
+/// need an opened door (guilds, the first flight).
+pub fn teach(world: &mut World, player: PlayerId, tech: Tech) {
+    world.research.realms.entry(player).or_default().done.insert(tech);
+}
+
 /// Whether `player` has researched `tech`: what other systems ask before
 /// they offer a ship, a building or a guild.
 #[must_use]
@@ -1249,6 +1256,9 @@ mod tests {
     }
 
     fn guild(world: &mut World, settings: &Settings, order: crate::guilds::Order) {
+        for seat in world.players.keys().copied().collect::<Vec<_>>() {
+            teach(world, seat, Tech::Communication3);
+        }
         world.apply(settings, START, &Command::Guild(order)).unwrap();
     }
 
