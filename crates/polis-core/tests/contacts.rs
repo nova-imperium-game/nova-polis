@@ -20,6 +20,12 @@
 //! players), influence, guilds and missions (no single other realm), and
 //! every command on an own world or an own offer.
 
+#![allow(
+    clippy::unwrap_used,
+    clippy::unnecessary_wraps,
+    reason = "test helpers fail loudly and build the expected value"
+)]
+
 use polis_core::contacts::{Contact, ContactKind, contact};
 use polis_core::fleets::{FleetCommand, Mission};
 use polis_core::ground::{ArmyId, GroundOrder};
