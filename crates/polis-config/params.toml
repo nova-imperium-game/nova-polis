@@ -4239,6 +4239,33 @@ max = 1000
 default = 500
 live = true
 
+[trade.regard_start]
+label = "Ansehen einer Macht bei einer anderen zu Beginn (von 100)"
+system = "trade"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[trade.raid_patron_regard]
+label = "Ansehen, das der Schutzherr eines ausgehobenen Piratennests verliert (Punkte)"
+system = "trade"
+unit = "count"
+min = 1
+max = 100
+default = 10
+live = true
+
+[trade.raid_guild_standing]
+label = "Ansehen bei der Raumfahrergilde, das ein ausgehobenes Piratennest bringt (Punkte)"
+system = "trade"
+unit = "count"
+min = 1
+max = 100
+default = 3
+live = true
+
 [trade.credit_max]
 label = "Höchstbetrag eines Akkreditivs der Hanse (Adamant)"
 system = "trade"
@@ -7269,6 +7296,117 @@ unit = "permille"
 min = 0
 max = 500
 default = 60
+live = true
+
+# Accounts and login (issue #169, okf/architecture/accounts.md). Wall-clock
+# times, not game time; the numbers of the newest running round apply.
+
+[account.self_signup]
+label = "Selbstregistrierung offen (1) oder nur Einladung (0)"
+system = "account"
+unit = "flag"
+min = 0
+max = 1
+default = 0
+live = true
+
+[account.invite_hours]
+label = "Gültigkeit eines Einladungslinks (Stunden)"
+system = "account"
+unit = "h"
+min = 1
+max = 720
+default = 72
+live = true
+
+[account.reset_minutes]
+label = "Gültigkeit eines Links zum Zurücksetzen des Passworts (Minuten)"
+system = "account"
+unit = "min"
+min = 5
+max = 1440
+default = 60
+live = true
+
+[account.verify_hours]
+label = "Gültigkeit eines Links zur Bestätigung der E-Mail (Stunden)"
+system = "account"
+unit = "h"
+min = 1
+max = 168
+default = 24
+live = true
+
+[account.password_min_chars]
+label = "Mindestlänge eines Passworts (Zeichen)"
+system = "account"
+unit = "count"
+min = 8
+max = 64
+default = 12
+live = true
+
+[account.login_failures_per_minute]
+label = "Fehlversuche bei der Anmeldung je Minute, Adresse und IP"
+system = "account"
+unit = "count"
+min = 1
+max = 100
+default = 5
+live = true
+
+[account.code_failures_per_minute]
+label = "Falsche Codes des zweiten Faktors je Minute und Konto"
+system = "account"
+unit = "count"
+min = 1
+max = 100
+default = 5
+live = true
+
+[account.mails_per_hour]
+label = "Mails (Registrierung, Passwort vergessen) je Stunde und IP"
+system = "account"
+unit = "count"
+min = 1
+max = 1000
+default = 10
+live = true
+
+[account.pending_minutes]
+label = "Zeit zwischen Passwort und zweitem Faktor (Minuten)"
+system = "account"
+unit = "min"
+min = 1
+max = 60
+default = 5
+live = true
+
+[account.recovery_codes]
+label = "Wiederherstellungscodes beim Einrichten des zweiten Faktors"
+system = "account"
+unit = "count"
+min = 5
+max = 20
+default = 10
+live = true
+
+[account.code_skew_steps]
+label = "Erlaubte Zeitabweichung des TOTP-Codes (30-s-Schritte je Richtung)"
+system = "account"
+unit = "count"
+min = 0
+max = 2
+default = 1
+live = true
+
+[account.password_max_bytes]
+label = "Höchstlänge eines Passworts (Bytes; bcrypt liest höchstens 72)"
+system = "account"
+unit = "count"
+min = 64
+max = 72
+default = 72
 live = true
 
 [map.context_permille]

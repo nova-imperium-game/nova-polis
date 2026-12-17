@@ -1,0 +1,9 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>Neues Passwort</h1>
+    <p>Jemand hat ein neues Passwort für dein Konto bei Nova Polis angefordert.</p>
+    {{ mail.button("Neues Passwort setzen", link) }}
+    <p>Der Link gilt {{ minutes }} Minuten und nur einmal. Warst du es nicht, ignoriere diese Mail; dein Passwort bleibt.</p>
+{% endblock %}

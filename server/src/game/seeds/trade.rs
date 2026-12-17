@@ -3,6 +3,9 @@
 //! flights and the Raubgeschwader. Amounts and names are test data, not
 //! numbers of the game.
 
+use polis_core::fleets::battle::Focus;
+use polis_core::fleets::design::Hull;
+use polis_core::fleets::{Fleet, Model, Stance, Task};
 use polis_core::trade::{Consumer, Leg, PirateArea, Target, TradeCommand, Trip};
 use polis_core::{Command, GameMs, Good, Place, PlayerId, World};
 
@@ -20,6 +23,8 @@ pub const SCENARIOS: &[&str] = &[
     "nachschub-automatisch",
     "piratengebiet",
     "kartenfilter",
+    // Z01–Z07 of the study (zusammenspiel.js, #220): escort and nest raid
+    "geleit-und-nest",
 ];
 
 /// The seat of Kaltmark: the second, after Lea.
@@ -52,6 +57,17 @@ struct Data {
     raider: (i64, i64),
     /// Radius of the pirate areas in map units.
     radius: i64,
+    /// The scenario geleit-und-nest.
+    geleit: Geleit,
+}
+
+/// The numbers of the scenario geleit-und-nest (Z01–Z07 of the study).
+#[derive(Clone, Debug, serde::Deserialize)]
+struct Geleit {
+    /// Abfangjäger and Jagdkreuzer of Lea's standing fleet.
+    fighters: (i64, i64),
+    /// The power that holds a share in the market of Eisenfall, and its share (%).
+    power: (String, i64),
 }
 
 fn data() -> laravel::Result<Data> {
@@ -299,27 +315,89 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
                 }))
                 .await?;
         }
-        "nachschub" => {
-            let (need, store) = numbers.raider;
-            seed.edit(move |world| {
-                let moment = world.settled;
-                polis_core::trade::register(
-                    world,
-                    "flotte:raub",
-                    Consumer {
-                        owner: player,
-                        name: "Raubgeschwader".to_owned(),
-                        system: eisen.system_ref(),
-                        need,
-                        store,
-                        counted: moment,
-                    },
-                );
-            })
-            .await?;
+        "nachschub" => raider(seed, numbers.raider, eisen).await?,
+        "geleit-und-nest" => {
+            Box::pin(escort_and_nest(seed, numbers, (aurelia, eisen))).await?;
         }
         _ => {}
     }
+    Ok(())
+}
+
+/// Scenario nachschub: a Raubgeschwader on Eisenfall that eats fuel cells.
+async fn raider(seed: &Seed, (need, store): (i64, i64), eisen: Place) -> laravel::Result<()> {
+    let player = seed.player;
+    seed.edit(move |world| {
+        let moment = world.settled;
+        polis_core::trade::register(
+            world,
+            "flotte:raub",
+            Consumer {
+                owner: player,
+                name: "Raubgeschwader".to_owned(),
+                system: eisen.system_ref(),
+                need,
+                store,
+                counted: moment,
+            },
+        );
+    })
+    .await
+}
+
+/// Scenario geleit-und-nest (Z01–Z07 of the study, #220): only the
+/// Aschenweg from the capital to Eisenfall, plundered in Kaltmark's
+/// Aschennest (the one pirate area); a power holds a share in the market of
+/// Eisenfall, so Lea's share there is contested while the route is
+/// plundered; Lea has a standing fleet of fighters, enough for a strong nest.
+async fn escort_and_nest(seed: &Seed, numbers: Data, (aurelia, eisen): (Place, Place)) -> laravel::Result<()> {
+    let player = seed.player;
+    let aschenweg = Box::pin(open(
+        seed,
+        aurelia,
+        Target::World(eisen),
+        Good::Promethium,
+        numbers.aschenweg.0,
+    ))
+    .await?;
+    seed.edit(move |world| {
+        let (cargo, loss) = numbers.aschenweg;
+        let nest = area(world, "Aschennest", eisen, (numbers.radius, loss), Some(KALTMARK));
+        let taken = polis_core::trade::scaled(cargo, loss);
+        plundered(
+            world,
+            aschenweg,
+            "Aschenweg",
+            (cargo, taken),
+            nest,
+            hours(numbers.hours.0),
+        );
+        let (power, share) = numbers.geleit.power;
+        world
+            .influence
+            .powers
+            .entry(eisen.system_ref())
+            .or_default()
+            .insert(power, share);
+        let (interceptors, hunters) = numbers.geleit.fighters;
+        world.navy.add_fleet(Fleet {
+            owner: player,
+            name: "Jagdgeschwader".to_owned(),
+            home: aurelia,
+            place: aurelia,
+            ships: [
+                (Model::Standard(Hull::Interceptor), interceptors),
+                (Model::Standard(Hull::Hunter), hunters),
+            ]
+            .into_iter()
+            .collect(),
+            stance: Stance::default(),
+            focus: Focus::default(),
+            commander: None,
+            task: Task::Idle,
+        });
+    })
+    .await?;
     Ok(())
 }
 
