@@ -432,7 +432,7 @@ mod tests {
         }
         let settings = Settings::defaults();
         assert_eq!(settings.value(Param::SkyBeltChance, GameMs(0)), 250);
-        assert_eq!(settings.value(Param::SkyBeltOpenMs, GameMs(0)), 30 * DAY_MS);
+        assert_eq!(settings.value(Param::SkyBeltOpenMs, GameMs(0)), 10 * DAY_MS);
         assert_eq!(settings.value(Param::SkyBeltAdamant, GameMs(0)), 40);
     }
 
@@ -692,7 +692,7 @@ mod tests {
     #[test]
     fn a_belt_opens_late() {
         let (mut universe, settings, here, _) = belted();
-        let open = GameMs(30 * DAY_MS);
+        let open = GameMs(10 * DAY_MS);
         assert_eq!(
             universe.claim_belt(&settings, GameMs(open.0 - 1), PlayerId(1), here),
             Err(BeltError::TooEarly)

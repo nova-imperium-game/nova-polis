@@ -3,11 +3,12 @@
 //! attack, and sends an idle fleet against the capital of a neighbour once it
 //! outguns its defence.
 
-use polis_config::{GameMs, Settings};
+use polis_config::{GameMs, Param, Settings};
 use polis_core::fleets::design::{Hull, Rules};
 use polis_core::fleets::orders::{Energy, Sheet};
 use polis_core::fleets::{FleetCommand, Mission, Model, Task};
 use polis_core::rng::Rng;
+use polis_core::universe::SystemRef;
 use polis_core::{Command, PlayerId, World};
 
 /// The fleet command of `player` at `moment`.
@@ -61,6 +62,9 @@ pub fn decide(
     if let Some(place) = threatened {
         return Some(Command::Fleet(FleetCommand::RaiseRing { player, world: place }));
     }
+    if let Some(command) = belt(world, settings, moment, player, capital) {
+        return Some(command);
+    }
     let others: Vec<(PlayerId, polis_core::Place)> = world
         .players
         .iter()
@@ -97,6 +101,49 @@ pub fn decide(
     }))
 }
 
+/// The belt of the realm: with a Bergungsschiff standing in the system of
+/// one of its worlds, claim the free open belt there; else order one
+/// Bergungsschiff when the capital's system has a free belt and the realm
+/// has none (E/v3-politics/6).
+fn belt(
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    capital: polis_core::Place,
+) -> Option<Command> {
+    let open = moment.0 >= settings.value(Param::SkyBeltOpenMs, moment);
+    let free = |system: &SystemRef| {
+        world.universe.sky.get(system).is_some_and(|entry| entry.belt)
+            && !world.universe.belt_claims.contains_key(system)
+    };
+    if open {
+        let claim = world
+            .universe
+            .worlds_of(player)
+            .map(|(place, _)| place.system_ref())
+            .find(|system| free(system) && world.navy.salvage_in(player, *system));
+        if let Some(system) = claim {
+            return Some(Command::ClaimBelt { player, system });
+        }
+    }
+    let owns_one = world.navy.fleets_of(player).any(|(_, fleet)| {
+        fleet
+            .ships
+            .keys()
+            .any(|model| world.navy.hull(*model) == Some(Hull::Salvage))
+    });
+    if !owns_one && free(&capital.system_ref()) {
+        return Some(Command::Fleet(FleetCommand::OrderShips {
+            player,
+            world: capital,
+            model: Model::Standard(Hull::Salvage),
+            count: 1,
+        }));
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use polis_core::fleets::FleetEvent;
@@ -113,6 +160,10 @@ mod tests {
             world
                 .apply(&settings, GameMs(0), &Command::Join { name: name.to_owned() })
                 .unwrap();
+        }
+        // The ordinary bot orders warships; the belt has tests of its own.
+        for entry in world.universe.sky.values_mut() {
+            entry.belt = false;
         }
         (world, settings)
     }
@@ -327,5 +378,78 @@ mod tests {
         world.navy.battles.clear();
         let lost = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
         assert!(orders_ships(lost.as_ref()), "a battle that is over: {lost:?}");
+    }
+
+    fn with_belt(world: &mut World, player: PlayerId) -> polis_core::universe::SystemRef {
+        let capital = world.players[&player].capital.unwrap();
+        let system = capital.system_ref();
+        world.universe.sky.insert(
+            system,
+            polis_core::universe::SystemSky {
+                kind: polis_core::universe::StarKind::YellowDwarf,
+                belt: true,
+            },
+        );
+        system
+    }
+
+    #[test]
+    fn a_bot_with_a_free_belt_orders_one_salvage_ship_then_claims_it_when_open() {
+        let (mut world, settings) = two();
+        let system = with_belt(&mut world, PlayerId(1));
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        let mut random = Rng::new(1);
+        let early = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
+        assert_eq!(
+            early,
+            Some(Command::Fleet(FleetCommand::OrderShips {
+                player: PlayerId(1),
+                world: capital,
+                model: Model::Standard(Hull::Salvage),
+                count: 1,
+            }))
+        );
+        world.navy.add_fleet(polis_core::fleets::Fleet {
+            owner: PlayerId(1),
+            name: "Bergung".to_owned(),
+            home: capital,
+            place: capital,
+            ships: BTreeMap::from([(Model::Standard(Hull::Salvage), 1)]),
+            stance: polis_core::fleets::Stance::Hold,
+            focus: polis_core::fleets::battle::Focus::Small,
+            commander: None,
+            task: Task::Idle,
+        });
+        let open = GameMs(settings.value(Param::SkyBeltOpenMs, GameMs(0)));
+        let before = decide(&world, &settings, GameMs(open.0 - 1), PlayerId(1), &mut random);
+        assert!(!matches!(before, Some(Command::ClaimBelt { .. })), "not open yet");
+        assert_eq!(
+            decide(&world, &settings, open, PlayerId(1), &mut random),
+            Some(Command::ClaimBelt {
+                player: PlayerId(1),
+                system
+            })
+        );
+    }
+
+    #[test]
+    fn no_bot_orders_a_salvage_ship_for_a_taken_belt() {
+        let (mut world, settings) = two();
+        let system = with_belt(&mut world, PlayerId(1));
+        world.universe.belt_claims.insert(system, PlayerId(2));
+        let mut random = Rng::new(1);
+        for _ in 0..30 {
+            let command = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
+            assert!(
+                !matches!(
+                    command,
+                    Some(Command::Fleet(FleetCommand::OrderShips {
+                        model: Model::Standard(Hull::Salvage),
+                        ..
+                    }))
+                ),
+                "{command:?}"
+            );
+        }
     }
 }

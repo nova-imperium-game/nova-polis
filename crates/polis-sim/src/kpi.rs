@@ -473,7 +473,7 @@ mod tests {
             .collect();
         let points = "nicht messbar: die Regeln kennen noch keine Punkte";
         let expected = [
-            ("sim:belt-claims", false, "0 ‰ der Runden mit Gürtelanspruch"),
+            ("sim:belt-claims", true, "1000 ‰ der Runden mit Gürtelanspruch"),
             ("sim:catch-up", false, points),
             ("sim:determinism", true, "zwei Läufe gleich"),
             ("sim:ground-conquests", false, "0 ‰ der Runden mit Eroberung"),
@@ -492,7 +492,7 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft im Median 17 Tage (Reich 5), je Lauf: 12, 18, 22, 15, 17",
+                "längste Vorherrschaft im Median 23 Tage (Reich 5), je Lauf: 11, 18, 25, 24, 23",
             ),
             ("sim:systems-built", false, "ohne angenommenen Befehl: [Energy]"),
             (
@@ -511,7 +511,6 @@ mod tests {
     /// Red (belts part 2): the bots of a short run claim asteroid belts with
     /// a Bergungsschiff, so the KPI `belt-claims` has something to count.
     #[test]
-    #[ignore = "red until a bot builds a Bergungsschiff and claims a belt (sim:belt-claims)"]
     fn bots_with_a_salvage_ship_claim_belts() {
         let mut shipped: KpiFile = toml::from_str(include_str!("../kpis.toml")).unwrap();
         shipped.run.rounds = 2;

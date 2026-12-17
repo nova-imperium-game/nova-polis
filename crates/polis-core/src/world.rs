@@ -148,14 +148,13 @@ impl Command {
             Command::Research(_) => Some(System::Research),
             Command::Gates(_) => Some(System::Gates),
             Command::Ordal(_) => Some(System::Ordal),
-            Command::Fleet(_) => Some(System::Fleets),
+            Command::Fleet(_) | Command::ClaimBelt { .. } => Some(System::Fleets),
             Command::Act(act) => Some(act.system),
             Command::Join { .. }
             | Command::Build { .. }
             | Command::Raise { .. }
             | Command::PlaceWorkshop { .. }
-            | Command::ClearWorkshop { .. }
-            | Command::ClaimBelt { .. } => None,
+            | Command::ClearWorkshop { .. } => None,
         }
     }
 }
