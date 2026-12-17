@@ -17,9 +17,10 @@ on:
     branches: [main]
   merge_group:
     types: [checks_requested]
-  # Every night the whole history is scanned for secrets.
-  schedule:
-    - cron: '17 1 * * *'
+  # The daily complete run (daily.yml) calls this workflow with everything:
+  # CodeQL, the load run with failover, the whole history for secrets
+  # (#173).
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && github.run_id || github.ref }}
@@ -29,6 +30,37 @@ permissions:
   contents: read
 
 jobs:
+  # A pull request or group that changes only okf/ (the specification) runs
+  # the light checks only: secrets, format, update log, OKF, sources; every
+  # heavy job is skipped and the CI Gate counts that as passed (owner,
+  # 2026-12-16, #173). A push and the nightly run always run everything.
+  changes:
+    name: What changed
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Only okf/ or more
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ] || [ "$EVENT" = merge_group ]; then
+            files=$(git diff --name-only "$BASE" HEAD)
+            if [ -n "$files" ] && ! grep -qv '^okf/' <<< "$files"; then
+              code=false
+              echo "::notice title=Only okf/::The heavy jobs are skipped (#173)."
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   static:
     name: Secrets, dependencies and workflows
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
@@ -53,7 +85,7 @@ jobs:
           rm -rf "$out" && mkdir -p "$out"
           trap 'rm -rf "$out"' EXIT
           status=0
-          docker run --rm -v "$PWD:/repo" -v "$out:/out" -e RANGE="$range" --entrypoint sh zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f -c \
+          docker run --rm -v "$PWD:/repo" -v "$out:/out" -e RANGE="$range" --entrypoint sh ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f -c \
             'git config --global --add safe.directory /repo && cd /repo && if [ -n "$RANGE" ]; then gitleaks git . --log-opts="$RANGE" --redact --no-banner --report-format json --report-path /out/report.json; else gitleaks git . --redact --no-banner --report-format json --report-path /out/report.json; fi' || status=$?
           if ! jq -e 'type == "array"' "$out/report.json" > /dev/null 2>&1; then
             echo "::error::gitleaks wrote no readable report"
@@ -73,10 +105,18 @@ jobs:
       - run: npm ci
       - name: No known high or critical holes in the dependencies
         run: npm audit --audit-level high
+      # No image from Docker Hub (#173): the release binary from GitHub,
+      # checked against its sha256; shellcheck comes with the runner.
       - name: actionlint
+        env:
+          VERSION: 1.7.12
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
         run: |
-          docker run --rm -v "$PWD:/repo:ro" -w /repo \
-            rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+          archive="actionlint_${VERSION}_linux_amd64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" "https://github.com/rhysd/actionlint/releases/download/v${VERSION}/${archive}"
+          echo "$SHA256  $RUNNER_TEMP/$archive" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
       - name: zizmor
         env:
           GH_TOKEN: ${{ github.token }}
@@ -84,7 +124,11 @@ jobs:
 
   codeql:
     name: CodeQL
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    # Not in the merge queue (owner, 2026-12-16, #173); in the pull request
+    # still, because the ruleset of main needs code scanning results of its
+    # head (rule code_scanning); on main and daily as well.
+    if: needs.changes.outputs.code == 'true' && github.event_name != 'merge_group' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     env:
       CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
@@ -171,6 +215,15 @@ jobs:
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/source-check.ts pr
+      # In the queue at the latest 24 h after the first commit, else split
+      # (red, label owner-review excepted); more than 1,500 lines only warn
+      # (owner, 2026-12-16, #173).
+      - name: The pull request is young enough, its size is named
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/pr-shape.ts "$PR_BASE" "$PR_HEAD"
 
   # The Rust workspace (okf/architecture/system.md, okf/ops/code-checks.md):
   # format, clippy, dependencies, unused crates, tests with the coverage floor
@@ -178,7 +231,8 @@ jobs:
   # tests of the scripts.
   rust:
     name: Rust, ratchets and architecture tests
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -230,138 +284,26 @@ jobs:
       - name: Tests of the scripts
         run: node --test scripts/*.test.ts
 
-  # Mutation tests of the rules, the registry and the simulation, in eight
-  # shards; a mutant whose tests run longer than 60 s counts as timed out (an
-  # endless loop); the job „Mutation tests“ joins their missed mutants, which
-  # per file may only shrink (ratchets/mutants-missed.txt). The pull request
-  # tests every mutant; the merge queue only the lines that differ from the
-  # base of the merge group (`--in-diff`), so a run stays within the hour of
-  # the queue (okf/ops/code-checks.md).
-  mutants-shard:
-    name: Mutation tests (shard ${{ matrix.shard }})
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
-    env:
-      CARGO_TERM_COLOR: always
-      CARGO_INCREMENTAL: 0
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      # The outcome of a full shard depends only on the mutated crates, the
-      # build settings and this workflow: an earlier run on the same inputs
-      # (on main or this branch) gave it already, so it is taken over.
-      - name: Outcome of the same inputs
-        id: earlier
-        if: github.event_name != 'merge_group'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            mutants.out/outcomes.json
-            mutants.out/missed.txt
-          key: mutants-v1-shard-${{ matrix.shard }}-${{ hashFiles('crates/polis-config/**', 'crates/polis-core/**', 'crates/polis-sim/**', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/**', '.github/workflows/ci.yml') }}
-      - name: Toolchain of rust-toolchain.toml
-        if: steps.earlier.outputs.cache-hit != 'true'
-        run: rustup show active-toolchain || rustup toolchain install
-      - if: steps.earlier.outputs.cache-hit != 'true'
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - if: steps.earlier.outputs.cache-hit != 'true'
-        uses: taiki-e/install-action@6b1983e84476c97f6b18dcdbcd440e2c7b9cb579 # v2.91.0
-        with:
-          tool: cargo-mutants@27.1.0
-      - name: cargo mutants (.cargo/mutants.toml), one shard of eight
-        if: steps.earlier.outputs.cache-hit != 'true'
-        env:
-          SHARD: ${{ matrix.shard }}
-          QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
-        # Each mutant changes one file and is built again: incremental builds
-        # and no debug info take the build from 8.6 s to 2.4 s per mutant with
-        # the same outcome (okf/ops/code-checks.md). Set here, as rust-cache
-        # sets CARGO_INCREMENTAL=0 for the later steps of the job.
-        run: |
-          scope=()
-          if [ -n "$QUEUE_BASE" ]; then
-            git diff "$QUEUE_BASE" HEAD > queue.diff
-            scope=(--in-diff queue.diff)
-            cargo mutants "${scope[@]}" --list -p polis-config -p polis-core -p polis-sim > queue-mutants.txt
-            echo "Merge queue: $(wc -l < queue-mutants.txt) mutants on the lines that differ from $QUEUE_BASE"
-          fi
-          CARGO_INCREMENTAL=1 CARGO_PROFILE_DEV_DEBUG=0 cargo mutants "${scope[@]}" --timeout 60 -j 2 --shard "$SHARD/8" -p polis-config -p polis-core -p polis-sim || true
-      # Every mutant of the shard has an outcome; a run cut off midway (a
-      # crash, a full disk) must neither pass nor be kept.
-      - name: The shard wrote its whole outcome
-        run: |
-          if [ ! -f queue-mutants.txt ]; then
-            test -f mutants.out/outcomes.json || { echo "::error::cargo mutants wrote no outcome"; exit 1; }
-            jq -e '.total_mutants == .caught + .missed + .timeout + .unviable' mutants.out/outcomes.json > /dev/null \
-              || { echo "::error::cargo mutants tested only part of the shard"; exit 1; }
-            jq -r '"\(.total_mutants) mutants: \(.caught) caught, \(.missed) missed, \(.timeout) timeout, \(.unviable) unviable"' mutants.out/outcomes.json
-          elif [ -s queue-mutants.txt ]; then
-            # A shard without a mutant of the diff writes no outcomes.json.
-            test -d mutants.out || { echo "::error::cargo mutants wrote no outcome"; exit 1; }
-          else
-            mkdir -p mutants.out
-          fi
-          touch mutants.out/missed.txt
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mutants-missed-${{ matrix.shard }}
-          path: mutants.out/missed.txt
-          if-no-files-found: error
-          retention-days: 7
-      - name: Keep the outcome for the same inputs
-        if: github.event_name != 'merge_group' && steps.earlier.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            mutants.out/outcomes.json
-            mutants.out/missed.txt
-          key: ${{ steps.earlier.outputs.cache-primary-key }}
-
+  # Mutation tests of the rules, the registry and the simulation
+  # (mutants.yml). Since #173 (owner, 2026-12-16) the pull request runs none
+  # and the merge queue only the lines that differ from the base of the group
+  # (`--in-diff`); the complete run is daily and on demand
+  # (daily.yml), and a release needs a green complete run on its
+  # commit (scripts/mutation-proof.ts).
   mutants:
     name: Mutation tests
-    needs: mutants-shard
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: mutants-missed-*
-          path: shards
-      - name: Missed mutants within the ratchet
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
-          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-          SHARDS: ${{ needs.mutants-shard.result }}
-          # In the merge queue the shards saw only the changed lines: a file
-          # may then show fewer missed mutants than the list without having
-          # shrunk.
-          MUTANTS_IN_DIFF: ${{ github.event_name == 'merge_group' && '1' || '' }}
-        run: |
-          test "$SHARDS" = success || { echo "::error::the shards ended with $SHARDS"; exit 1; }
-          count=$(find shards -name missed.txt | wc -l)
-          test "$count" -eq 8 || { echo "::error::$count of 8 shards reported"; exit 1; }
-          find shards -name missed.txt -exec cat {} + > joined-missed.txt
-          node scripts/ratchet.ts mutants "$BASE" joined-missed.txt
+    needs: changes
+    if: github.event_name == 'merge_group' && needs.changes.outputs.code == 'true'
+    uses: ./.github/workflows/mutants.yml # zizmor: ignore[self-repository] (actionlint 1.7.12 knows only ./)
+    with:
+      base: ${{ github.event.merge_group.base_sha }}
 
   # The headless simulation of whole rounds; a red KPI must be on
   # tests/red-list.txt (scripts/red-list.ts).
   simulation:
     name: Simulation KPIs
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     env:
       CARGO_TERM_COLOR: always
@@ -389,7 +331,8 @@ jobs:
   # format (vite-plus), build.
   frontend:
     name: Frontend
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -415,11 +358,12 @@ jobs:
   # pair the service with the test server (e2e/playwright.config.ts).
   e2e:
     name: E2E tests
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     services:
       sockudo:
-        image: sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
+        image: ghcr.io/sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
         env:
           SOCKUDO_DEFAULT_APP_ID: polis-e2e
           SOCKUDO_DEFAULT_APP_KEY: polis-e2e-key
@@ -487,12 +431,13 @@ jobs:
   # of which the first is killed half-way; a red KPI must be on
   # tests/red-list.txt (scripts/load.ts, scripts/red-list.ts).
   load:
-    name: Load run and failover
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    name: Costs; load run and failover on main and daily
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     services:
       sockudo:
-        image: sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
+        image: ghcr.io/sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
         env:
           SOCKUDO_DEFAULT_APP_ID: polis-e2e
           SOCKUDO_DEFAULT_APP_KEY: polis-e2e-key
@@ -520,6 +465,9 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
       DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+      # The load run itself: on main and daily, not in pull requests or the
+      # merge queue (#173).
+      FULL: ${{ github.event_name != 'pull_request' && github.event_name != 'merge_group' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -550,9 +498,13 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends valgrind > /dev/null
           node scripts/cost.ts target/release/polis-server tests/cost-budget.json reports/cost.json
+      # The load run (p95 and failover) on main and daily only; the cost
+      # check above stays in every run (owner, 2026-12-16, #173).
       - name: The runner's processor (the load run depends on it)
+        if: env.FULL == 'true'
         run: lscpu | grep -E '^(Model name|CPU\(s\))'
       - name: Load run (the red list judges the result)
+        if: env.FULL == 'true'
         env:
           POLIS_SOCKET: sockudo
         run: node scripts/load.ts target/release/polis-server tests/load-kpis.json reports/load.json
@@ -560,7 +512,12 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: node scripts/red-list.ts check "$BASE" reports/load.json reports/cost.json
+        run: |
+          if [ "$FULL" = true ]; then
+            node scripts/red-list.ts check "$BASE" reports/load.json reports/cost.json
+          else
+            node scripts/red-list.ts check "$BASE" reports/cost.json
+          fi
 
   # The single required status check of main; a skipped job counts only
   # where the event expects it.
@@ -568,6 +525,7 @@ jobs:
     name: CI Gate
     needs:
       [
+        changes,
         static,
         codeql,
         okf,
@@ -595,11 +553,30 @@ jobs:
           E2E: ${{ needs.e2e.result }}
           LOAD: ${{ needs.load.result }}
           EVENT: ${{ github.event_name }}
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
         run: |
           fail=0
-          for pair in "static:$STATIC" "codeql:$CODEQL" "okf:$OKF" "rust:$RUST" "mutants:$MUTANTS" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E" "load:$LOAD"; do
+          [ "$CHANGES" = success ] || { echo "::error::changes must succeed (result: $CHANGES)"; fail=1; }
+          for pair in "static:$STATIC" "okf:$OKF"; do
             [ "${pair#*:}" = success ] || { echo "::error::${pair%%:*} must succeed (result: ${pair#*:})"; fail=1; }
           done
+          # Only okf/ changed: every heavy job is skipped (#173).
+          heavy=success
+          [ "$CODE" = true ] || heavy=skipped
+          for pair in "rust:$RUST" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E" "load:$LOAD"; do
+            [ "${pair#*:}" = "$heavy" ] || { echo "::error::${pair%%:*} must be $heavy (result: ${pair#*:})"; fail=1; }
+          done
+          # CodeQL not in the merge queue (#173).
+          codeql=$heavy
+          if [ "$EVENT" = merge_group ]; then codeql=skipped; fi
+          [ "$CODEQL" = "$codeql" ] || { echo "::error::codeql must be $codeql (result: $CODEQL)"; fail=1; }
+          # The mutants run in the merge queue only (#173), and only for code.
+          if [ "$EVENT" = merge_group ] && [ "$CODE" = true ]; then
+            [ "$MUTANTS" = success ] || { echo "::error::mutants must succeed (result: $MUTANTS)"; fail=1; }
+          elif [ "$MUTANTS" != skipped ]; then
+            echo "::error::mutants must be skipped outside the merge queue (result: $MUTANTS)"; fail=1
+          fi
           if [ "$EVENT" = pull_request ]; then
             [ "$SOURCES" = success ] || { echo "::error::sources must succeed (result: $SOURCES)"; fail=1; }
           elif [ "$SOURCES" != skipped ]; then

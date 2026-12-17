@@ -1,6 +1,6 @@
 //! The band „Braucht dich“ and its sheet: what the systems tell a player
-//! (okf/architecture/shell.md). Every system adds one line to [`SOURCES`];
-//! the shell orders, counts and marks the notices.
+//! (okf/architecture/shell.md). A system with `pub fn notices(` in
+//! src/game/windows is a source (build.rs, #173); the shell orders, counts and marks the notices.
 
 use std::collections::BTreeMap;
 
@@ -80,21 +80,9 @@ pub struct Notice {
 /// The notices of one system for a player at the round's game time.
 pub type SourceFn = fn(&Round, PlayerId) -> Vec<Notice>;
 
-/// Every system that tells players something. A system adds one line.
-pub const SOURCES: &[SourceFn] = &[
-    crate::game::windows::universe::notices,
-    crate::game::windows::ground::notices,
-    crate::game::windows::politics::notices,
-    crate::game::windows::trade::notices,
-    crate::game::windows::trade_money::notices,
-    crate::game::windows::missions::notices,
-    crate::game::windows::guilds::notices,
-    crate::game::windows::intel::notices,
-    crate::game::windows::research::notices,
-    crate::game::windows::gates::notices,
-    crate::game::windows::houses::notices,
-    crate::game::windows::fleets::notices,
-];
+// `SOURCES`: every system of src/game/windows with `pub fn notices(`
+// (build.rs, #173).
+include!(concat!(env!("OUT_DIR"), "/notice_sources.rs"));
 
 /// A notice as the browser gets it: with the remaining time as text and
 /// whether the player put it off or took note.
