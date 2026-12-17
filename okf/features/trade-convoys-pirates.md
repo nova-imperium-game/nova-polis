@@ -10,6 +10,7 @@ sources:
   - { id: nova-polis-144, resource: "https://github.com/nova-imperium-game/nova-polis/issues/144" }
   - { id: nova-polis-220, resource: "https://github.com/nova-imperium-game/nova-polis/issues/220" }
   - { id: nova-polis-443, resource: "https://github.com/nova-imperium-game/nova-polis/issues/443" }
+  - { id: nova-polis-797, resource: "https://github.com/nova-imperium-game/nova-polis/issues/797" }
 ---
 
 # Decision of the owner
@@ -81,7 +82,9 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
   window of a pirate area needs `trade.raid_fighters_low` fighters, or
   `trade.raid_fighters_high` when the pressure is at least
   `trade.raid_strong_permille`: Abfangjäger and Jagdkreuzer (by hull, own
-  designs count) of own fleets that stand. The ships are not lost; the area
+  designs count) of own fleets that stand within `trade.raid_range` map
+  units of the nest and are not tired: a fleet that raided rests for
+  `trade.raid_cooldown_ms` (#797). The ships are not lost; the area
   disappears. The patron's regard of the raider falls by
   `trade.raid_patron_regard`, the raider's standing with the main guild of
   navigators rises by `trade.raid_guild_standing`.
@@ -299,8 +302,8 @@ of `handel`). Rules of complexity K1–K8 of
   and gap L3 forbids taking an asset while a player is offline.
 * The cut of the raids by own influence nearby; the window says influence
   does not help yet.
-* A raid has no range and no cooldown: one standing fleet can clear every
-  nest (#797, waits for the owner).
+* Tiredness after a raid belongs to the fleet, not the ships: new ships
+  delivered into a tired home fleet wait too (#820).
 * Regard between realms has no effect beyond the windows; route sales do
   not move the Börse Kurs.
 * Routes as lines on the map: the renderer draws only round marks; a route
