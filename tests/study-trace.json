@@ -6,7 +6,11 @@
         "Verschmutzung, Wolkendecke, Schildtor-Ring nicht gebaut"
       ]
     },
-    "§2": {},
+    "§2": {
+      "luecken": [
+        "Sterntypen mit Plus/Minus gebaut, aber per Admin-Schalter sky.stars_effect aus (sie kippten das Richtquarz-KPI, eigener PR sucht die Ursache); Galaxientypen, Schlund, Dunkle Materie, Aschenkrone, Routen und Anzeige fehlen"
+      ]
+    },
     "§3": {
       "luecken": [
         "Ausbreitung der Astrophagen, Suche des Gegenmittels per Expedition, Energie anderer stehlen: [U] in research-astronomy.md",
@@ -37,7 +41,7 @@
     "§11": {},
     "§12": {
       "luecken": [
-        "ein Werk je Schwarzes Loch, Nebel, Asteroidengürtel fehlt; nur Dyson-Schwarm (das Universum hat diese Körper noch nicht)"
+        "ein Werk je Schwarzes Loch und Nebel fehlt; Asteroidengürtel nur als Anspruch mit Ertrag (kein Kartenziel); sonst nur Dyson-Schwarm"
       ]
     },
     "§13": {
@@ -1471,7 +1475,15 @@
       "text": "The star map is limited to the own system at the beginning."
     },
     "E/v3-first-hours/9": {
-      "text": "Some star systems have asteroid belts that can be mined late"
+      "text": "Some star systems have asteroid belts that can be mined late",
+      "luecken": [
+        "Bergungsschiff, Befehl, Kartenziel und Fenster gebaut; Bots beanspruchen noch keine Gürtel (sim:belt-claims rot, Rundenlänge = Öffnungszeit); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
+      ],
+      "tests": [
+        "e2e:guertel.spec.ts: Lea nimmt mit dem Bergungsschiff einen Asteroidengürtel und bekommt Adamant",
+        "e2e:guertel.spec.ts: Ein zweites Reich sieht den vergebenen Gürtel und kann ihn nicht nehmen",
+        "sim:belt-claims"
+      ]
     },
     "E/v3-first-hours/10": {
       "luecken": ["Admin-Sprung zwischen Stufen fehlt"],
@@ -1538,7 +1550,15 @@
       "text": "Between players this does not work as such, but a player can"
     },
     "E/v3-politics/6": {
-      "text": "Asteroid belts in some systems, mined by salvage ship or liv"
+      "text": "Asteroid belts in some systems, mined by salvage ship or liv",
+      "luecken": [
+        "Bergungsschiff, Befehl, Kartenziel und Fenster gebaut; Bots beanspruchen noch keine Gürtel (sim:belt-claims rot, Rundenlänge = Öffnungszeit); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
+      ],
+      "tests": [
+        "e2e:guertel.spec.ts: Lea nimmt mit dem Bergungsschiff einen Asteroidengürtel und bekommt Adamant",
+        "e2e:guertel.spec.ts: Ein zweites Reich sieht den vergebenen Gürtel und kann ihn nicht nehmen",
+        "sim:belt-claims"
+      ]
     },
     "E/v3-politics/7": {
       "text": "The owner's words for the whole: „a turn-based 4X building"

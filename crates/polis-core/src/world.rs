@@ -15,7 +15,7 @@ use crate::ground::{Ground, GroundEvent, GroundOrder};
 use crate::intel::{Intel, IntelCommand, IntelEvent, IntelRefusal};
 use crate::system::System;
 use crate::trade::{self, Terms, Trade, TradeCommand, TradeEvent};
-use crate::universe::{Facility, Good, Place, Price, Rates, Universe};
+use crate::universe::{BeltError, Facility, Good, Place, Price, Rates, SystemRef, Universe};
 
 /// The seat of a player in the round (1, 2, …).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
@@ -118,6 +118,14 @@ pub enum Command {
     Fleet(FleetCommand),
     /// A realm names a friend or ends a friendship.
     Friends(crate::friends::Order),
+    /// Claim the asteroid belt of a system: needs an own world and a
+    /// Bergungsschiff of the realm there (§12, E/v3-politics/6).
+    ClaimBelt {
+        /// Who claims.
+        player: PlayerId,
+        /// The system of the belt.
+        system: SystemRef,
+    },
     /// A command of a system.
     Act(Act),
 }
@@ -140,7 +148,7 @@ impl Command {
             Command::Research(_) => Some(System::Research),
             Command::Gates(_) => Some(System::Gates),
             Command::Ordal(_) => Some(System::Ordal),
-            Command::Fleet(_) => Some(System::Fleets),
+            Command::Fleet(_) | Command::ClaimBelt { .. } => Some(System::Fleets),
             Command::Act(act) => Some(act.system),
             Command::Join { .. }
             | Command::Build { .. }
@@ -259,6 +267,15 @@ pub enum EventKind {
     Fleet(FleetEvent),
     /// A friend named or a friendship ended.
     Friends(crate::friends::Happened),
+    /// A realm claimed the asteroid belt of a system; from then on it yields
+    /// to the realm alone. The only way a belt is claimed, so a rebuild from
+    /// the stored commands claims it again.
+    BeltClaimed {
+        /// Who claimed.
+        player: PlayerId,
+        /// The system of the belt.
+        system: SystemRef,
+    },
 }
 
 /// An event with its place in the history.
@@ -464,6 +481,12 @@ pub enum Refusal {
     /// Friends refused.
     #[error(transparent)]
     Friends(#[from] crate::friends::Refusal),
+    /// The asteroid belt cannot be claimed.
+    #[error(transparent)]
+    Belt(#[from] BeltError),
+    /// No Bergungsschiff of the realm stands in the system of the belt.
+    #[error("Kein Bergungsschiff im System")]
+    NoSalvageShip,
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -626,6 +649,7 @@ impl World {
                 crate::research::sky::relight(self, settings, moment);
                 Ok(vec![self.event(settings, moment, EventKind::Friends(happened))])
             }
+            Command::ClaimBelt { player, system } => self.claim_belt(settings, moment, *player, *system),
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }?;
         if settled.is_empty() {
@@ -792,6 +816,10 @@ impl World {
                     planet.pass(&rates.kept(share), ticks);
                 }
             }
+            self.universe
+                .yield_belts(settings, self.settled, &rates, ticks, |owner, place| {
+                    !self.houses.is_lost(Some(owner), place)
+                });
             self.settled = GameMs(self.settled.0 + ticks * tick);
             crate::gates::pass(self, settings, self.settled);
         }
@@ -1010,6 +1038,39 @@ impl World {
                 level,
                 cost,
             },
+        )])
+    }
+
+    /// Claims the asteroid belt of `system` for `player`
+    /// ([`Universe::claim_belt`]) when a Bergungsschiff of the realm stands
+    /// there, as the event [`EventKind::BeltClaimed`].
+    fn claim_belt(
+        &mut self,
+        settings: &Settings,
+        moment: GameMs,
+        player: PlayerId,
+        system: SystemRef,
+    ) -> Result<Vec<Event>, Refusal> {
+        if !self.players.contains_key(&player) {
+            return Err(Refusal::UnknownPlayer);
+        }
+        self.universe.claim_belt(settings, moment, player, system)?;
+        let kept = self
+            .universe
+            .worlds_of(player)
+            .any(|(place, _)| place.system_ref() == system && !self.houses.is_lost(Some(player), *place));
+        if !kept {
+            self.universe.belt_claims.remove(&system);
+            return Err(BeltError::NoWorldHere.into());
+        }
+        if !self.navy.salvage_in(player, system) {
+            self.universe.belt_claims.remove(&system);
+            return Err(Refusal::NoSalvageShip);
+        }
+        Ok(vec![self.event(
+            settings,
+            moment,
+            EventKind::BeltClaimed { player, system },
         )])
     }
 
@@ -1427,6 +1488,8 @@ mod tests {
     #[test]
     fn owned_worlds_mine_with_the_clock() {
         let (mut world, settings, capital) = realm();
+        // The yield here is counted in whole levels: no star plus or minus.
+        world.universe.planets.get_mut(&capital).unwrap().star_mine_permille = 1000;
         let start = world.universe.planets[&capital].stock_of(Good::Adamant);
         let free = *world
             .universe

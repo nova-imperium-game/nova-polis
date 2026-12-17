@@ -78,6 +78,10 @@ title = "Keine Spirale: kein Gegenstand über seinem Deckel, keine Regel vor ihr
 growth_max = 3000
 spiral_rounds_max = 50
 
+[kpi.belt-claims]
+title = "Asteroidengürtel: in mindestens 30 % der Runden beansprucht ein Bot mit Bergungsschiff einen Gürtel"
+rounds_min = 300
+
 [kpi.trade-loop-sink]
 title = "Handelsschleifen zahlen sich nicht aus"
 # Strict: in every round each loop bot gets back less than it put into its

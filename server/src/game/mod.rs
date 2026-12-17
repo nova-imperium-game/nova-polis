@@ -666,6 +666,13 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
         EventKind::Influence(happened) => crate::game::windows::influence::describe(round, happened),
         EventKind::Fleet(done) => fleets::describe(round, done),
         EventKind::Friends(happened) => windows::social::describe(round, happened),
+        EventKind::BeltClaimed { player, system } => (
+            "Gürtel",
+            format!(
+                "{} beansprucht den Asteroidengürtel in {system}",
+                round.name_of(*player)
+            ),
+        ),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -766,6 +773,7 @@ fn actor_of(round: &Round, event: &Event) -> String {
     match &event.kind {
         EventKind::Joined { name, .. } => name.clone(),
         EventKind::Built { player, .. }
+        | EventKind::BeltClaimed { player, .. }
         | EventKind::Standing { player, .. }
         | EventKind::Founded { player, .. }
         | EventKind::Raised { player, .. }

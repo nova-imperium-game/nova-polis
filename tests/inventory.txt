@@ -39,6 +39,8 @@ e2e:gesetzesflut.spec.ts: Unter Tyrannei zählt ein Aufheben doppelt
 e2e:gesetzesflut.spec.ts: Unter Volksherrschaft beruhigt ein Aufheben: ein Gesetz fällt aus der Zählung
 e2e:gesetzesflut.spec.ts: Unter Volksherrschaft merkt sich das Volk eine Flut länger: über fünf Gesetze zählen sie 12 statt 6 Wochen
 e2e:gesetzesflut.spec.ts: Was die Gesetzesflut vorher zeigt, tritt genau so ein (Treue und Ständerat)
+e2e:guertel.spec.ts: Ein zweites Reich sieht den vergebenen Gürtel und kann ihn nicht nehmen
+e2e:guertel.spec.ts: Lea nimmt mit dem Bergungsschiff einen Asteroidengürtel und bekommt Adamant
 e2e:hanse.spec.ts: Die Versorgung eigener Welten geht vor Gewinnrouten
 e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware
 e2e:hanse.spec.ts: Ein Fest hebt die Stimmung einer Welt, in einer Republik mehr
@@ -508,6 +510,7 @@ e2e:zusammenspiel-handel.spec.ts: Z07 Nest ausheben lässt den Einfluss wieder f
 load:actions
 load:failover
 load:tick
+sim:belt-claims
 sim:catch-up
 sim:determinism
 sim:director-determinism

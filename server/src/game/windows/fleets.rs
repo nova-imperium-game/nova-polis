@@ -173,12 +173,35 @@ pub(super) fn outcome_label(outcome: Outcome) -> &'static str {
     }
 }
 
+/// Whether the yard at `place` offers `hull`: the Bergungsschiff only where
+/// the system has an asteroid belt it could mine (belts part 2), so that
+/// every other yard reads as before.
+fn offers(world: &World, hull: Hull, place: Place) -> bool {
+    hull != Hull::Salvage
+        || world
+            .universe
+            .sky
+            .get(&place.system_ref())
+            .is_some_and(|entry| entry.belt)
+}
+
+/// The hulls the yard at `place` builds apart from the capital ships.
+fn buildable_hulls(world: &World, place: Place) -> impl Iterator<Item = &'static Hull> + '_ {
+    Hull::ALL
+        .iter()
+        .filter(move |hull| !hull.is_capital() && offers(world, **hull, place))
+}
+
 /// One line per model the yard of `place` builds, with its values.
 fn yard_lines(look: &Look<'_>, place: Place) -> Vec<Line> {
     let rules = look.rules();
     let navy = look.navy();
     let planet = look.world.universe.planets.get(&place);
-    let mut models: Vec<Model> = Hull::ALL.iter().map(|hull| Model::Standard(*hull)).collect();
+    let mut models: Vec<Model> = Hull::ALL
+        .iter()
+        .filter(|hull| offers(&look.world, **hull, place))
+        .map(|hull| Model::Standard(*hull))
+        .collect();
     models.extend(
         navy.designs
             .iter()
@@ -284,6 +307,7 @@ fn kit_view(look: &Look<'_>) -> Value {
     let navy = look.navy();
     let mut lines: Vec<Line> = Hull::ALL
         .iter()
+        .filter(|hull| **hull != Hull::Salvage)
         .map(|hull| Line {
             buttons: vec![button("Neuer Entwurf", DRAFT, hull.code(), true)],
             ..noted(
@@ -831,7 +855,7 @@ fn defence_view(look: &Look<'_>, handle: &str) -> Option<Value> {
         .max()
         .unwrap_or(look.moment())
         .max(look.moment());
-    for hull in Hull::ALL.iter().filter(|hull| !hull.is_capital()) {
+    for hull in buildable_hulls(&look.world, place) {
         let model = Model::Standard(*hull);
         let stats = navy.stats(model, rules);
         build.push(Line {
@@ -1139,6 +1163,22 @@ mod tests {
         assert_eq!(percent(5), "0,5 %");
         assert_eq!(percent(-40), "−4 %");
         assert_eq!(percent(0), "0 %");
+    }
+
+    #[test]
+    fn the_yard_offers_the_salvage_ship_only_in_a_system_with_a_belt() {
+        let mut round = round(false);
+        let capital = round.world.players[&LEA].capital.unwrap();
+        for entry in round.world.universe.sky.values_mut() {
+            entry.belt = false;
+        }
+        for key in ["world:aur:werft", "abwehr:aur"] {
+            assert!(!shown(&round, key).contains("Bergungsschiff"), "{key}");
+        }
+        assert!(!shown(&round, "werft").contains("Bergungsschiff"));
+        round.world.universe.sky.get_mut(&capital.system_ref()).unwrap().belt = true;
+        assert!(shown(&round, "world:aur:werft").contains("Bergungsschiff"));
+        assert!(shown(&round, "abwehr:aur").contains("Bergungsschiff"));
     }
 
     #[test]
