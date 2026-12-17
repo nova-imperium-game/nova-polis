@@ -24,7 +24,7 @@ generated: { by: "agent:claude", at: "2026-12-16T06:28:48Z" }
   A part's damage, shield, armour and price grow with the size of the hull.
   Engines and wings add speed in ‰, every part beyond the slots costs
   speed, never below a floor. All numbers: section `fleets` of
-  `params.toml` (`polis_core::fleets::design`).
+  `params/` (`polis_core::fleets::design`).
 * The standard design of every hull is free and always buildable
   (section 50). A changed design starts as a draft from the standard,
   changes part by part, and is developed for a price and a time that grow

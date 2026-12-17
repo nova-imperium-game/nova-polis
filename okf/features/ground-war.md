@@ -21,7 +21,7 @@ sources:
 # Troops **[V]**
 
 * `polis_core::ground` holds designs, armies, fronts and the field reports
-  of each world. All numbers are in `params.toml`, section „Ground war“
+  of each world. All numbers are in `params/`, section „Ground war“
   (`ground.*`), live in the admin panel.
 * **Five classes** (study section 11, the ground yard): infantry (Inf),
   marksmen (Sch), walkers (Läufer), riders (Schweber) and batteries (Art).

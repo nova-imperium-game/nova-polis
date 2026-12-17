@@ -65,6 +65,8 @@ async function flood(page: Page): Promise<{ weeks: number; laws: number }> {
 async function enact(page: Page, code: string, option: number) {
   const before = (await flood(page)).laws;
   const laws = page.locator('[data-window="politik:gesetze"]');
+  // The buttons render after the text: wait for them before counting.
+  await expect(laws.locator('[data-a^="gz:"]').first()).toBeVisible();
   const direct = laws.locator(`[data-n="gesetz"][data-a="${code}:${option}"]`);
   let button = direct;
   if ((await direct.count()) === 0) {

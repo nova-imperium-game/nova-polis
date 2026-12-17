@@ -49,3 +49,21 @@ min = 0
 max = 10000
 default = 100
 live = true
+
+[research.auto_goal]
+label = "Sternennetz forscht ein Ziel selbständig durch (1 an, 0 aus)"
+system = "research"
+unit = "flag"
+min = 0
+max = 1
+default = 1
+live = true
+
+[research.auto_surcharge_permille]
+label = "Aufschlag auf den Preis einer vom Sternennetz gestarteten Forschung (‰)"
+system = "research"
+unit = "permille"
+min = 0
+max = 10000
+default = 30
+live = true
