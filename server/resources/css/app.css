@@ -27,6 +27,20 @@
     --map-label-own: #c9a227;
 }
 
+/* The usual action of a card is marked, one that is not possible is grey
+   (study §27). */
+@layer components {
+    .btn-small[data-haupt='true'] {
+        border-color: var(--map-label-own);
+        font-weight: 600;
+    }
+
+    .btn-small:disabled,
+    .btn-small[aria-disabled='true'] {
+        opacity: 0.6;
+    }
+}
+
 /* A small button of the shell; 44 px high for touch (okf/design, D2). */
 @layer components {
     .input-small {
