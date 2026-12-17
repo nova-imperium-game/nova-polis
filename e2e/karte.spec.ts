@@ -161,6 +161,51 @@ test('„Heimat“ fliegt zur eigenen Welt', async ({ page, request }) => {
   expect(Math.abs(y - (box.y + box.height / 2))).toBeLessThan(4);
 });
 
+// A5/Q-05/L-15: every view has one main object of the player's importance,
+// named on the map as `data-hauptobjekt="<art>:<id>"`.
+async function heimat(page: Page): Promise<string> {
+  const home = await karte(page).getAttribute('data-heim');
+  expect(home, 'die eigene Welt').toBeTruthy();
+  return home!;
+}
+
+test('Hauptobjekt: das Universum zeigt die Heimatgalaxie, „Heimat“ die eigene Welt', async ({
+  page,
+  request,
+}) => {
+  await spielen(page, request);
+  const home = await heimat(page);
+  await expect(karte(page)).toHaveAttribute(
+    'data-hauptobjekt',
+    `gal:${home.split(':')[0]}`,
+  );
+  await page.locator('[data-karte-heim]').click();
+  await expect(karte(page)).toHaveAttribute('data-ruht', 'false');
+  await ruhe(page);
+  await expect(karte(page)).toHaveAttribute(
+    'data-hauptobjekt',
+    `planet:${home}`,
+  );
+});
+
+test('Hauptobjekt: in einer Nachbargalaxie ist es ein Ziel dieser Galaxie', async ({
+  page,
+  request,
+}) => {
+  await spielen(page, request);
+  const own = (await heimat(page)).split(':')[0];
+  const neighbour = own === '1' ? '2' : '1';
+  await fliege(page, `gal:${neighbour}`, 'galaxie');
+  await expect(karte(page)).toHaveAttribute(
+    'data-hauptobjekt',
+    new RegExp(
+      `^(gal:${neighbour}|sys:${neighbour}:\\d+|planet:${neighbour}:\\d+:\\d+)$`,
+    ),
+  );
+  const main = (await karte(page).getAttribute('data-hauptobjekt'))!;
+  await expect(ziel(page, main), 'das Hauptobjekt ist ein Ziel').toBeAttached();
+});
+
 test.describe('am Handy', () => {
   test.use({
     hasTouch: true,

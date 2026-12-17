@@ -221,6 +221,86 @@
         "$value": "{color.palette.gold-hi}",
         "$description": "Outline of :focus-visible"
       }
+    },
+    "map": {
+      "galaxy": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4196, 0.4784, 0.7804],
+          "hex": "#6b7ac7"
+        }
+      },
+      "star": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 0.8588, 0.6196],
+          "hex": "#ffdb9e"
+        }
+      },
+      "planet": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.549, 0.6588, 0.7804],
+          "hex": "#8ca8c7"
+        }
+      },
+      "own": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7882, 0.6392, 0.149],
+          "hex": "#c9a326"
+        }
+      },
+      "orbit": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.549, 0.6, 0.7216],
+          "hex": "#8c99b8"
+        }
+      },
+      "selected": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7882, 0.6392, 0.149],
+          "hex": "#c9a326"
+        }
+      },
+      "focus": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9098, 0.8902, 0.851],
+          "hex": "#e8e3d9"
+        }
+      },
+      "fog": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3608, 0.3804, 0.4588],
+          "hex": "#5c6175"
+        }
+      },
+      "mark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8784, 0.4784, 0.3686],
+          "hex": "#e07a5e"
+        }
+      },
+      "label": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9098, 0.8941, 0.8471],
+          "hex": "#e8e4d8"
+        }
+      },
+      "label-own": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.7882, 0.6353, 0.1529],
+          "hex": "#c9a227"
+        }
+      },
+      "$description": "Colours of the map canvas (L-25); app.css carries the same values as --map-*"
     }
   },
   "font": {
