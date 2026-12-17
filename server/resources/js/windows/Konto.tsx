@@ -105,7 +105,7 @@ function ShowAll() {
                 title="Alles zeigen"
                 hint="Zeigt jedes Fenster; was noch nicht offen ist, ist grau und nennt den Grund."
             >
-                <label className="flex items-center gap-2">
+                <label className="btn-small flex items-center gap-2">
                     <input
                         type="checkbox"
                         checked={on}

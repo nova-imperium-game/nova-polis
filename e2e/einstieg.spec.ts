@@ -198,7 +198,10 @@ test('Astronomie 1 öffnet die Menüpunkte der Koordinaten', async ({
   const admin = await adminPage(browser, seeded);
   await admin.goto('/admin/uhr');
   await admin.getByLabel('Vorspulen um').fill('1h');
+  const before = await admin.getByTestId('spielzeit').textContent();
   await admin.getByRole('button', { name: 'Vorspulen' }).click();
+  // the request must be through before the player's page reloads
+  await expect(admin.getByTestId('spielzeit')).not.toHaveText(before ?? '');
   await page.reload();
   const opened = await menuEntries(page);
   for (const key of waiting) {
