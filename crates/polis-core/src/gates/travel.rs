@@ -150,6 +150,12 @@ mod tests {
             gate: id,
             hacked: false
         }));
+        assert!(
+            ways(&world.gates, first, 3, LEA)
+                .iter()
+                .all(|step| !matches!(step, Way::Bridge { .. })),
+            "a bridge between other galaxies is no way"
+        );
         world.gates.gates.get_mut(&id).unwrap().locked = true;
         assert!(!ways(&world.gates, first, second, LEA).contains(&Way::Bridge {
             gate: id,
@@ -157,6 +163,11 @@ mod tests {
         }));
         world.gates.gates.get_mut(&id).unwrap().hackers.insert(TOM);
         assert!(ways(&world.gates, second, first, TOM).contains(&Way::Bridge { gate: id, hacked: true }));
+        world.gates.gates.get_mut(&id).unwrap().locked = false;
+        assert!(ways(&world.gates, first, second, TOM).contains(&Way::Bridge {
+            gate: id,
+            hacked: false
+        }));
         world.gates.gates.get_mut(&id).unwrap().stage = crate::gates::Stage::Wreck;
         assert!(
             ways(&world.gates, first, second, TOM)

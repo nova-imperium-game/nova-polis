@@ -1363,6 +1363,41 @@ mod tests {
         assert_eq!(world.gates.guilds[&MAIN].quartz, 1000);
         assert_eq!(world.gates.guilds[&MAIN].purse, 0);
         assert_eq!(world.ordal.stock[&LEA], 4000);
+        assert_eq!(world.ordal.delivered, Some((1000, 20_000)), "the last delivery is told");
+        world.gates.guilds.get_mut(&MAIN).unwrap().purse = 0;
+        restock(&mut world, &settings, GameMs(0), MAIN, 3000);
+        assert_eq!(
+            world.ordal.delivered,
+            Some((1000, 20_000)),
+            "a call that buys nothing leaves it as it was"
+        );
+    }
+
+    #[test]
+    fn the_guild_ends_an_uprising_at_once_but_force_and_time_do_not() {
+        let (mut world, settings) = held_by_lea();
+        world.ordal.unrest = 90_000;
+        world.ordal.rising = Some(GameMs(0));
+        set_adamant(&mut world, LEA, 1_000_000);
+        calm(&mut world, &settings, GameMs(0), LEA, Means::Garrison).unwrap();
+        assert_eq!(world.ordal.rising, Some(GameMs(0)), "a garrison does not end it");
+        assert_ne!(told(&world).last(), Some(&What::Calmed));
+        calm(&mut world, &settings, GameMs(0), LEA, Means::Guild).unwrap();
+        assert_eq!(world.ordal.rising, None);
+        assert_eq!(told(&world).last(), Some(&What::Calmed));
+    }
+
+    #[test]
+    fn the_miners_calm_down_below_fifty_and_not_at_fifty() {
+        let (mut world, settings) = held_by_lea();
+        world.ordal.pace = Pace::Usual;
+        world.ordal.unrest = 70_000;
+        world.ordal.rising = Some(GameMs(0));
+        world.advance(&settings, GameMs(DAY));
+        assert!(world.ordal.rising.is_some(), "still above the line");
+        world.ordal.unrest = 49_000;
+        world.advance(&settings, GameMs(2 * DAY));
+        assert_eq!(world.ordal.rising, None);
     }
 
     #[test]
