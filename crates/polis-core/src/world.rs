@@ -556,6 +556,11 @@ pub struct World {
     pub navy: Box<Navy>,
 }
 
+/// The next line of a grid of `span` ms that lies after `moment`.
+fn next_grid_line(moment: GameMs, span: i64) -> i64 {
+    (moment.0 / span).saturating_add(1).saturating_mul(span)
+}
+
 impl World {
     /// Applies `command` at the game time `moment` and returns its events.
     ///
@@ -672,9 +677,16 @@ impl World {
             .iter()
             .filter_map(|(seat, player)| player.capital.map(|capital| (*seat, capital)))
             .collect();
+        // Only a launch needs it, and only for the player who gives it.
+        let pace = if matches!(order, FleetCommand::Launch { .. }) {
+            crate::politics::flight_pace(self, settings, moment, order.player())
+        } else {
+            crate::universe::PER_MILLE
+        };
         let mut stage = Stage {
             universe: &mut self.universe,
             capitals,
+            pace,
         };
         let done = self.navy.apply(&mut stage, Rules { settings, moment }, order)?;
         Ok(vec![self.event(settings, moment, EventKind::Fleet(done))])
@@ -761,7 +773,16 @@ impl World {
     fn advance_ticks(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
-            let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
+            // A stretch ends at the next change of a number or at the next
+            // week of the clock (a fixed grid, so how often the world is
+            // advanced does not change it): what a world keeps of its output
+            // moves with loyalty and mood.
+            let span = settings.value(Param::PoliticsWeekMs, self.settled).max(tick);
+            let week = next_grid_line(self.settled, span);
+            let change = settings
+                .next_change_after(self.settled)
+                .map_or(GameMs(week), |next| GameMs(next.0.min(week)));
+            let ticks = ticks_between(self.settled, until, Some(change), tick);
             if ticks == 0 {
                 break;
             }
@@ -771,13 +792,22 @@ impl World {
             }
             let rates = Rates::valid_at(settings, self.settled);
             let houses = &self.houses;
-            for (_, planet) in self
+            let kept: Vec<(Place, i64)> = self
                 .universe
                 .planets
-                .iter_mut()
+                .iter()
                 .filter(|(place, planet)| planet.owner.is_some() && !houses.is_lost(planet.owner, **place))
-            {
-                planet.pass(&rates, ticks);
+                .map(|(place, _)| {
+                    (
+                        *place,
+                        crate::politics::output_share(self, settings, self.settled, *place),
+                    )
+                })
+                .collect();
+            for (place, share) in kept {
+                if let Some(planet) = self.universe.planets.get_mut(&place) {
+                    planet.pass(&rates.kept(share), ticks);
+                }
             }
             self.universe
                 .yield_belts(settings, self.settled, &rates, ticks, |owner, place| {
@@ -1049,6 +1079,16 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_grid_line_after_a_moment_is_the_next_multiple_of_its_span() {
+        let line = |moment: i64| super::next_grid_line(GameMs(moment), 10);
+        assert_eq!(line(0), 10);
+        assert_eq!(line(9), 10);
+        assert_eq!(line(10), 20);
+        assert_eq!(line(15), 20);
+        assert_eq!(line(i64::MAX), i64::MAX, "the end of time does not overflow");
+    }
+
     use polis_config::Param;
 
     use super::*;

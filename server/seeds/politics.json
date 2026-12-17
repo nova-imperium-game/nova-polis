@@ -90,6 +90,23 @@
         "Vesper": ["envious"],
         "Nox": ["mercantile"]
     },
+    "council": {
+        "treasurer": {
+            "traits": ["thorough"]
+        },
+        "marshal": {
+            "traits": ["loyal"]
+        },
+        "spymaster": {
+            "traits": ["pragmatic"]
+        },
+        "astronomer": {
+            "traits": ["pious"]
+        },
+        "herald": {
+            "traits": ["proud"]
+        }
+    },
     "scenarios": {
         "aufstand": {
             "worlds": {
@@ -210,6 +227,169 @@
                     "strength": 3400
                 }
             }
+        },
+        "flut-rat": {
+            "laws": {
+                "zoll": 1,
+                "wehr": 1
+            },
+            "worlds": {
+                "Kestrel": {
+                    "form": "stand"
+                },
+                "Nox": {
+                    "form": "volk"
+                }
+            },
+            "council": {}
+        },
+        "flut-leer": {
+            "council": {}
+        },
+        "rat-blockiert": {
+            "council": {
+                "treasurer": {
+                    "loyalty": 25
+                }
+            }
+        },
+        "rat-faellt-ab": {
+            "laws": {
+                "recht": 1,
+                "wehr": 1
+            },
+            "council": {
+                "treasurer": {
+                    "loyalty": 16
+                }
+            }
+        },
+        "rat-aufruhr": {
+            "laws": {
+                "recht": 1,
+                "wehr": 1
+            },
+            "council": {
+                "spymaster": {
+                    "loyalty": 16,
+                    "traits": ["ambitious"]
+                }
+            }
+        },
+        "rat-erholt": {
+            "council": {
+                "treasurer": {
+                    "loyalty": 57
+                }
+            }
+        },
+        "flut-volk": {
+            "worlds": {
+                "Aurelia": {
+                    "form": "volk"
+                }
+            },
+            "council": {}
+        },
+        "flut-staende": {
+            "laws": {
+                "zoll": 1
+            },
+            "worlds": {
+                "Aurelia": {
+                    "form": "stand",
+                    "mood": 30
+                },
+                "Vesper": {
+                    "form": "stand",
+                    "mood": 30
+                }
+            },
+            "council": {}
+        },
+        "flut-tyrannei": {
+            "laws": {
+                "zoll": 1,
+                "wehr": 1,
+                "recht": 1,
+                "quiet": 1
+            },
+            "worlds": {
+                "Aurelia": {
+                    "form": "tyr"
+                }
+            },
+            "council": {
+                "treasurer": {
+                    "loyalty": 16
+                },
+                "spymaster": {
+                    "loyalty": 16,
+                    "traits": ["ambitious"]
+                }
+            }
+        },
+        "tyrannei": {
+            "worlds": {
+                "Aurelia": {
+                    "form": "tyr"
+                }
+            },
+            "council": {}
+        },
+        "herold-murrt": {
+            "council": {
+                "herald": {
+                    "loyalty": 45
+                }
+            }
+        },
+        "rat-ueberlauf": {
+            "laws": {
+                "recht": 1,
+                "wehr": 1
+            },
+            "council": {
+                "marshal": {
+                    "loyalty": 15
+                }
+            }
+        },
+        "tyrannei-ueberlauf": {
+            "laws": {
+                "zoll": 1,
+                "wehr": 1,
+                "recht": 1,
+                "quiet": 1
+            },
+            "worlds": {
+                "Aurelia": {
+                    "form": "tyr"
+                }
+            },
+            "council": {
+                "treasurer": {
+                    "loyalty": 16
+                },
+                "spymaster": {
+                    "loyalty": 16
+                }
+            }
+        },
+        "volk-flut": {
+            "laws": {
+                "steuer": 2,
+                "wehr": 1,
+                "zoll": 1,
+                "recht": 1,
+                "quiet": 1
+            },
+            "worlds": {
+                "Aurelia": {
+                    "form": "volk"
+                }
+            },
+            "council": {}
         }
     }
 }

@@ -635,11 +635,30 @@ fn attack_view(look: &Look<'_>, target: Place) -> Option<Value> {
         return None;
     }
     let seen = navy.sightings.get(&look.seat).and_then(|known| known.get(&target));
+    // A marshal who works less lets every flight last longer (§87).
+    let pace = polis_core::politics::flight_pace(&look.world, rules.settings, rules.moment, look.seat);
+    let marshal_hint = polis_core::politics::loyalty_of(
+        &look.world,
+        rules.settings,
+        rules.moment,
+        look.seat,
+        polis_core::politics::Office::Marshal,
+    )
+    .map_or_else(
+        || format!("+{} % ohne Marschall", (pace - polis_core::universe::PER_MILLE) / 10),
+        |loyal| {
+            format!(
+                "+{} % Marschall, Treue {loyal}",
+                (pace - polis_core::universe::PER_MILLE) / 10
+            )
+        },
+    );
     let mut owned: Vec<Line> = navy
         .fleets_of(look.seat)
         .filter(|(_, fleet)| fleet.task == Task::Idle && fleet.size() > 0)
         .map(|(id, fleet)| {
             let (span, fuel) = navy.flight(fleet, target, &look.world.universe, rules);
+            let span = span.saturating_mul(pace) / polis_core::universe::PER_MILLE;
             let forecast = seen.map_or_else(
                 || "Prognose: offen, ohne Bericht".to_owned(),
                 |seen| {
@@ -667,8 +686,13 @@ fn attack_view(look: &Look<'_>, target: Place) -> Option<Value> {
                     grouped(navy.attack(fleet, rules))
                 ),
                 note: Some(format!(
-                    "Flugzeit {} · Verbrauch {} Promethium · {forecast}",
+                    "Flugzeit {}{} · Verbrauch {} Promethium · {forecast}",
                     largest_unit(span),
+                    if pace > polis_core::universe::PER_MILLE {
+                        format!(" ({marshal_hint})")
+                    } else {
+                        String::new()
+                    },
                     grouped(fuel)
                 )),
                 warn: false,
