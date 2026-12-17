@@ -21,6 +21,7 @@
         border: 1px solid #c9a227;
         border-radius: 0.25rem;
         background: #11141b;
+        color: inherit;
     }
     .btn-text {
         min-height: 44px;

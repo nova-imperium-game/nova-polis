@@ -49,7 +49,7 @@ function AmountButton({ button }: { button: Button }) {
                 min={1}
                 value={amount}
                 aria-label={`Anzahl für ${button.label}`}
-                className="input-small w-16"
+                className="input-small w-24"
                 onChange={(event) => setAmount(Math.max(1, Math.floor(Number(event.target.value)) || 1))}
             />
             <button
