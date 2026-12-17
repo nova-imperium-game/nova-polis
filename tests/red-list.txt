@@ -175,12 +175,6 @@ e2e:ux-ueberblick.spec.ts: Überblick naechste-stunden: Was geschieht in den nä
 e2e:ux-ueberblick.spec.ts: Überblick seit-weg: Was ist passiert, seit ich weg war?
 e2e:ux-ueberblick.spec.ts: Überblick stimmung: Wie zufrieden sind meine Welten und warum?
 e2e:ux-ueberblick.spec.ts: Überblick wirtschaft: Wie steht meine Wirtschaft?
-e2e:zusammenspiel-handel.spec.ts: Z02 Geleit hebt den Einfluss entlang der Route und beendet den Streit
-e2e:zusammenspiel-handel.spec.ts: Z03 Geleit verschlechtert keine Beziehung
-e2e:zusammenspiel-handel.spec.ts: Z04 Geleit nimmt das Anliegen der geplünderten Route aus dem Schieber
-e2e:zusammenspiel-handel.spec.ts: Z05 Nest ausheben kostet Ansehen beim Schutzherrn Kaltmark und bringt Ansehen bei der Gilde
-e2e:zusammenspiel-handel.spec.ts: Z06 Nest ausheben macht die Route wieder befahrbar
-e2e:zusammenspiel-handel.spec.ts: Z07 Nest ausheben lässt den Einfluss wieder fließen
 sim:catch-up
 sim:no-dead-strategy
 sim:no-runaway

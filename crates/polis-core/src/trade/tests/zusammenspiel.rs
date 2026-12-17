@@ -18,6 +18,7 @@
 //   from the system it loads at to its target system, derived from
 //   `World.trade.routes` and not stored in `World.influence.corridors`.
 
+#[cfg(test)]
 use std::collections::BTreeMap;
 
 use polis_config::{GameMs, Param, Settings};
@@ -340,10 +341,10 @@ fn z05_nest_ausheben_kostet_ansehen_beim_schutzherrn_und_bringt_ansehen_bei_der_
         start,
         "only the patron's regard moves"
     );
-    let full = value(&settings, Param::GatesFull);
+    let ceiling = value(&settings, Param::GatesFull);
     assert_eq!(
         guild_standing(&world, &settings),
-        (guild_before + rise).min(full),
+        (guild_before + rise).min(ceiling),
         "the guild thanks it"
     );
     assert_eq!(

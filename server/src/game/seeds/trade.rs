@@ -315,31 +315,34 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
                 }))
                 .await?;
         }
-        "nachschub" => {
-            let (need, store) = numbers.raider;
-            seed.edit(move |world| {
-                let moment = world.settled;
-                polis_core::trade::register(
-                    world,
-                    "flotte:raub",
-                    Consumer {
-                        owner: player,
-                        name: "Raubgeschwader".to_owned(),
-                        system: eisen.system_ref(),
-                        need,
-                        store,
-                        counted: moment,
-                    },
-                );
-            })
-            .await?;
-        }
+        "nachschub" => raider(seed, numbers.raider, eisen).await?,
         "geleit-und-nest" => {
             Box::pin(escort_and_nest(seed, numbers, (aurelia, eisen))).await?;
         }
         _ => {}
     }
     Ok(())
+}
+
+/// Scenario nachschub: a Raubgeschwader on Eisenfall that eats fuel cells.
+async fn raider(seed: &Seed, (need, store): (i64, i64), eisen: Place) -> laravel::Result<()> {
+    let player = seed.player;
+    seed.edit(move |world| {
+        let moment = world.settled;
+        polis_core::trade::register(
+            world,
+            "flotte:raub",
+            Consumer {
+                owner: player,
+                name: "Raubgeschwader".to_owned(),
+                system: eisen.system_ref(),
+                need,
+                store,
+                counted: moment,
+            },
+        );
+    })
+    .await
 }
 
 /// Scenario geleit-und-nest (Z01–Z07 of the study, #220): only the

@@ -4140,6 +4140,33 @@ max = 1000
 default = 500
 live = true
 
+[trade.regard_start]
+label = "Ansehen einer Macht bei einer anderen zu Beginn (von 100)"
+system = "trade"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[trade.raid_patron_regard]
+label = "Ansehen, das der Schutzherr eines ausgehobenen Piratennests verliert (Punkte)"
+system = "trade"
+unit = "count"
+min = 1
+max = 100
+default = 10
+live = true
+
+[trade.raid_guild_standing]
+label = "Ansehen bei der Raumfahrergilde, das ein ausgehobenes Piratennest bringt (Punkte)"
+system = "trade"
+unit = "count"
+min = 1
+max = 100
+default = 3
+live = true
+
 [trade.credit_max]
 label = "Höchstbetrag eines Akkreditivs der Hanse (Adamant)"
 system = "trade"
