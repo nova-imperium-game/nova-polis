@@ -38,5 +38,5 @@ sources:
 * „Green“ in the report means „not on `tests/red-list.txt`“ at that
   commit, not a fresh run; the reviewer runs the tests of the requirement
   before accepting.
-* A requirement that changes after its acceptance (a new [E], a reopened
+* A requirement that changes after its acceptance (a new decision of the owner, a reopened
   issue) loses the label and goes back into the review.
