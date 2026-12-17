@@ -1624,7 +1624,12 @@ impl Navy {
             .map(|(_, blow)| blow.lost)
             .sum::<i64>();
         let mut lines = ledger::lines(ledger::Side::Attacker, &attackers, &attack_hits, attack_landed);
-        lines.extend(ledger::lines(ledger::Side::Defender, &defenders, &defence_hits, defence_landed));
+        lines.extend(ledger::lines(
+            ledger::Side::Defender,
+            &defenders,
+            &defence_hits,
+            defence_landed,
+        ));
         let orders = fight
             .orders
             .keys()

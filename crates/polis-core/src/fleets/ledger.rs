@@ -575,6 +575,33 @@ mod tests {
     }
 
     #[test]
+    fn a_fleet_that_joins_later_is_booked_from_its_first_round() {
+        let (mut world, mut settings, lea, tom) = line();
+        settings.change(Param::FleetsBattleRounds, 6, GameMs(0), true).unwrap();
+        station(&mut world, TOM, tom, standard(Hull::Cathedral, 2));
+        let first = station(&mut world, LEA, lea, standard(Hull::Cathedral, 2));
+        bold(&mut world, first);
+        let arrive = attack(&mut world, &settings, first, tom);
+        let round_ms = settings.value(Param::FleetsBattleRoundMs, GameMs(0));
+        world.advance(&settings, GameMs(arrive.0 + round_ms));
+        assert_eq!(world.navy.battles.len(), 1, "the battle runs");
+        let second = station(&mut world, LEA, lea, standard(Hull::Frigate, 4));
+        bold(&mut world, second);
+        let report = fought(&mut world, &settings, second, tom);
+        let rounds = &report.ledger().rounds;
+        let joined = rounds
+            .iter()
+            .position(|round| round.lines.iter().any(|line| line.fleet == second))
+            .expect("the second fleet is booked");
+        assert!(joined > 0, "it joins the running battle, not before it arrived");
+        assert!(
+            rounds[0].lines.iter().any(|line| line.fleet == first),
+            "the first fleet from the first round"
+        );
+        assert_invariant(&report);
+    }
+
+    #[test]
     fn older_rounds_fold_into_one_line() {
         let (mut world, mut settings, lea, tom) = line();
         settings.change(Param::FleetsBattleRounds, 5, GameMs(0), true).unwrap();
