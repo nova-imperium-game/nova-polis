@@ -14,6 +14,7 @@ const GROUPS: { heading: string; entries: Entry[] }[] = [
             { href: '/admin', label: 'Übersicht' },
             { href: '/admin/protokoll', label: 'Protokoll' },
             { href: '/admin/konten', label: 'Konten' },
+            { href: '/admin/mehrfachkonten', label: 'Mehrfachkonten' },
         ],
     },
     {

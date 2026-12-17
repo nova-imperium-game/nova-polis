@@ -7127,6 +7127,24 @@ max = 500
 default = 60
 live = true
 
+[watch.window_days]
+label = "Fenster der Erkennung von Mehrfachkonten (Tage): so lange zählen Adressen und Kontakte"
+system = "watch"
+unit = "d"
+min = 1
+max = 365
+default = 30
+live = true
+
+[watch.case_days]
+label = "Aufbewahrung erledigter Fälle von Mehrfachkonten (Tage nach dem Schließen)"
+system = "watch"
+unit = "d"
+min = 1
+max = 365
+default = 30
+live = true
+
 # Accounts and login (issue #169, okf/architecture/accounts.md). Wall-clock
 # times, not game time; the numbers of the newest running round apply.
 
