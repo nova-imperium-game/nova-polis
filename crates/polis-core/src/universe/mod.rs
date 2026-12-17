@@ -309,6 +309,7 @@ impl Universe {
         let planet = self.planets.get_mut(&home)?;
         planet.owner = Some(player);
         planet.slots = value(Param::WorldsCapitalSlots);
+        planet.first_world = true;
         planet.stock = [
             (Good::Adamant, value(Param::WorldsStartAdamant)),
             (Good::Psikristall, value(Param::WorldsStartPsikristall)),

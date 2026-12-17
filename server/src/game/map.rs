@@ -5,7 +5,7 @@
 //! the windows with the key `auswahl`.
 
 use polis_core::chart::{self, Chart, ChartObject, Kind};
-use polis_core::{Command, Param, PlayerId};
+use polis_core::{Command, Param, PlayerId, stages};
 use serde_json::{Value, json};
 
 use crate::game::Round;
@@ -36,7 +36,13 @@ pub const SELECTION_PARTS: &[PartFn] = &[
 /// the drawing (`chart.*`) are read at the last settled tick.
 #[must_use]
 pub fn chart_of(round: &Round, seat: Option<PlayerId>) -> Chart {
-    chart::chart(&round.world, &round.settings, round.world.settled, seat)
+    let moment = round.world.settled;
+    // The stage of the player at the last settled tick, as the map is drawn.
+    let stage = seat.map_or(stages::LAST, |player| {
+        let derived = stages::stage_of(&round.world, player, &round.settings, moment);
+        stages::with_floor(derived, round.settings.value(Param::StageFloor, round.game_time()))
+    });
+    chart::chart_at(&round.world, &round.settings, moment, seat, stage)
 }
 
 fn kind_label(kind: &Kind) -> &'static str {

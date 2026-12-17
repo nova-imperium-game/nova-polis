@@ -1458,9 +1458,18 @@
       "text": "This is at the same time a kind of tutorial with the hints."
     },
     "E/v3-first-hours/7": {
+      "tests": [
+        "e2e:einstieg-karte.spec.ts: Die erste Welt nimmt jede Werkstatt auf"
+      ],
+      "luecken": [
+        "Hindernisse gibt es im Spiel nicht: die Hürden sind die Art der Welt und die gezogenen Werkplätze; dass die zweite Welt sie behält, prüfen nur der Server- und der Unit-Test"
+      ],
       "text": "Perhaps the first planet can be built on only in a small par"
     },
     "E/v3-first-hours/8": {
+      "tests": [
+        "e2e:einstieg-karte.spec.ts: Die Sternkarte beginnt im eigenen System, die anderen Welten sind grau"
+      ],
       "text": "The star map is limited to the own system at the beginning."
     },
     "E/v3-first-hours/9": {
