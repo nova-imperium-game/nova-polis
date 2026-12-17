@@ -4,11 +4,12 @@ title: Tests first - e2e, simulation and the red list
 description: The e2e tests and the bot simulation written red before the systems, the red list that keeps the CI Gate green and may only shrink, the study scenarios as acceptance tests, and the KPIs (issue #94).
 tags: [tests, e2e, simulation, kpi, red-list]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T23:00:00Z" }
+generated: { by: "agent:claude", at: "2026-12-17T15:00:00Z" }
 sources:
   - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
   - { id: nova-polis-141, resource: "https://github.com/nova-imperium-game/nova-polis/issues/141" }
   - { id: nova-polis-182, resource: "https://github.com/nova-imperium-game/nova-polis/issues/182" }
+  - { id: nova-polis-179, resource: "https://github.com/nova-imperium-game/nova-polis/issues/179" }
 ---
 
 # Decisions of the owner
@@ -113,8 +114,27 @@ sources:
 
 # The study against the game **[V]**
 
-* `tests/study-trace.json` holds one entry per requirement of the V3 study
-  (#141). `scripts/study-trace.ts` reads the requirements from their
+* Every requirement is one file under [okf/requirements/](/requirements/index.md)
+  (owner, 2026-12-16, #179). The file holds only the content: id, system,
+  the number of its GitHub issue, the link to the study and its OKF
+  context, a hand state with its reason, the fingerprint of an E line. The
+  functions of the game the owner discussed (`Sys/<name>`, folder
+  `system/`, with `x-polis-source` and `x-polis-related`) are requirements
+  too, so nothing discussed is lost. A spec is merged on main (an
+  okf/-only pull request) before it is built.
+* The status lives in the issue of the requirement (label `anforderung`, a
+  `system: …` label): `status: in arbeit` while a thread builds it, part
+  pull requests say „Part of #N“ and never „Closes #N“; the acceptance
+  sets `status: abgenommen` and only then closes the issue, a rejection
+  sets `status: abgelehnt` with the finding as a comment. The board of all
+  requirements is the report `node scripts/requirements.ts report` (in the
+  summary of the job); it reads the issues and is never a gate, so CI
+  stays offline. `scripts/requirements.ts check` fails when a requirement
+  has no file or no issue number, a file sits in the wrong place, holds
+  status or tests, or the generated list `okf/requirements/index.md` is
+  not in sync.
+* `tests/study-trace.json` maps requirements to tests (#141; code, outside
+  okf/). `scripts/study-trace.ts` reads the requirements from their
   sources, so a new one cannot be missed:
   * sections 1 to 89 of [the ideas](/features/v3-study-ideas.md) (`§N`) and
     the mechanics of section 90 that were taken (`§90/<name>`; the dropped
@@ -132,19 +152,18 @@ sources:
 * An entry names tests of `tests/inventory.txt` (e2e, simulation, load),
   or prefixes in `muster` that take every test starting with them;
   a scenario of the study counts for the sections in its `req`. The state
-  follows from the red list: offen (no test), rot, teilweise, grün. Grün
-  needs `geprueft` (date and source): someone compared the whole
-  requirement with the game, because a scenario checks only one decision.
-  What is missing or deviates goes into `luecken`. By hand only
-  `verworfen`, `ersetzt` or `prozess` (no requirement of the game), always
-  with `grund`.
-* The check in the job „Format, update log and OKF v0.3“ fails on a requirement
-  without entry, an entry without requirement, an unknown test, a status
-  without reason, a moved decision line, and when the open count in
-  `ratchets/study-open.txt` is not today's or is higher than on the base
-  without the label `owner-review`. So the gate does not block the systems
-  still being built; a new requirement needs a test written red, or a
-  status with a reason. `node scripts/study-trace.ts write` lowers the
-  file, `report` writes the gap report (also in the summary of the job).
-* A system thread that turns a test green maps it to its requirements,
-  compares them with the study and sets `geprueft` or `luecken`.
+  follows from the red list: offen (no test or no entry), rot, teilweise,
+  grün. Grün needs the acceptance in the issue, because a scenario checks
+  only one decision; the report reads it, the gate cannot. What is missing
+  or deviates goes into `luecken`. By hand, in the file, only `verworfen`,
+  `ersetzt` or `prozess` (no requirement of the game), always with a reason.
+* The check in the job „Format, update log and OKF v0.3“ fails on an entry
+  without requirement, an unknown test, a hand state without reason, a
+  moved decision line, and when more of the requirements that exist on the
+  base are open than on the base without the label `owner-review` (the
+  base is evaluated by its own script in a worktree). A new requirement
+  is open, not an error, so an okf/-only pull request passes; `report`
+  writes the gap report (also in the summary of the job).
+* A system thread that turns a test green maps it in
+  `tests/study-trace.json` and records what is missing in `luecken`; a
+  separate checker accepts or rejects in the issue.
