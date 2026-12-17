@@ -10,7 +10,8 @@ use polis_core::{Building, Param, PlayerId, System};
 use serde::Serialize;
 use serde_json::json;
 
-use crate::game::{self, Round, game_time_label, map, master, notices};
+use crate::game::windows::master;
+use crate::game::{self, Round, game_time_label, map, notices};
 use crate::models::User;
 
 /// What a player sees of the home world.

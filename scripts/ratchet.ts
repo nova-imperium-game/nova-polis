@@ -22,6 +22,9 @@
 //   world-copies   copies of the whole world per request of the load run;
 //                  the test server/tests/costs.rs holds the file tight, the
 //                  check here keeps a line from rising.
+//   ci-minutes     runner minutes per CI run and event; scripts/ci-time.ts
+//                  measures them daily, the check here keeps a line from
+//                  rising (#173).
 //
 //   node scripts/ratchet.ts check <base-ref>
 //   node scripts/ratchet.ts mutants <base-ref> <missed.txt>
@@ -261,17 +264,20 @@ function main(args: string[]): number {
       labels,
     );
   });
-  const copies = readCounts(readFileSync('ratchets/world-copies.txt', 'utf8'));
-  const oldCopies = gitShow(base, 'ratchets/world-copies.txt');
-  findings.push(
-    ...compare(
-      'world-copies',
-      copies,
-      copies,
-      oldCopies === null ? null : readCounts(oldCopies),
-      labels,
-    ),
-  );
+  for (const name of ['world-copies', 'ci-minutes']) {
+    const file = `ratchets/${name}.txt`;
+    const listed = readCounts(readFileSync(file, 'utf8'));
+    const old = gitShow(base, file);
+    findings.push(
+      ...compare(
+        name,
+        listed,
+        listed,
+        old === null ? null : readCounts(old),
+        labels,
+      ),
+    );
+  }
   const floor = Number(readFileSync('ratchets/coverage-floor.txt', 'utf8'));
   const oldFloor = Number(gitShow(base, 'ratchets/coverage-floor.txt') ?? 0);
   if (floor < oldFloor && !labels.includes(OWNER_LABEL))

@@ -12,7 +12,8 @@ use laravel::prelude::*;
 use polis_core::gm::{Note, Order};
 use polis_core::{Command, EventKind, Good, Place, PlayerId};
 
-use crate::game::{self, audit, master};
+use crate::game::windows::master;
+use crate::game::{self, audit};
 use crate::models::User;
 
 /// The realm to look at; 0 looks at none.
