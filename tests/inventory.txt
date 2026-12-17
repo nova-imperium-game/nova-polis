@@ -40,7 +40,15 @@ e2e:karte.spec.ts: Die Karte zoomt nahtlos vom Universum bis zu den Welten
 e2e:karte.spec.ts: Ein Klick auf ein System öffnet seine Auswahl
 e2e:karte.spec.ts: Ein Klick ins Leere wählt nichts
 e2e:karte.spec.ts: Handkamera: Ziehen verschiebt die Karte und wählt nichts
+e2e:karte.spec.ts: Langes Drücken öffnet die Schnellaktionen und wählt beim Loslassen nicht noch einmal
+e2e:karte.spec.ts: Rechtsklick ins Leere zeigt kein Menü
+e2e:karte.spec.ts: Rechtsklick: Schnellaktionen am Zeiger mit denselben Zeilen und Ziffern
+e2e:karte.spec.ts: Rechtsklick: eine Ziffer führt die Aktion aus, Escape schließt das Menü
+e2e:karte.spec.ts: Rechtsklick: eine gesperrte Schnellaktion tut nichts
 e2e:karte.spec.ts: Tastatur: ein Ziel der Karte lässt sich ohne Maus wählen
+e2e:karte.spec.ts: Was kann ich hier tun: ein Klick zeigt die Aktionen, die übliche zuerst und hervorgehoben
+e2e:karte.spec.ts: Was kann ich hier tun: eine gesperrte Aktion bleibt sichtbar, grau und mit Grund
+e2e:karte.spec.ts: Was kann ich hier tun: ohne Aktion steht, dass es nichts zu tun gibt
 e2e:karte.spec.ts: „Heimat“ fliegt zur eigenen Welt
 e2e:landkrieg.spec.ts: Die Front steht auf der Karte, ihre Auswahl führt aufs Schlachtfeld
 e2e:landkrieg.spec.ts: Die Schlacht trägt sich nach offenen Regeln aus und steht im Feldbericht
