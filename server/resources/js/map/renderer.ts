@@ -1,7 +1,8 @@
 // The WebGL2 renderer of the map: one instanced quad per mark (a glow, a
 // star, a body, a ring), placed in screen pixels that the scene computes in
 // double precision, so the zoom from the universe to a world keeps its
-// precision. Looks (colours, glow) live in the shaders.
+// precision. The colours are the tokens `--map-*` of the CSS (L-25); the glow
+// and the light live in the shaders.
 
 /** The kinds of marks, by their index in the shader. */
 export const SHAPES = ['glow', 'star', 'body', 'ring'] as const;
@@ -18,6 +19,8 @@ export interface Mark {
     alpha: number;
     shape: Shape;
     tone: Tone;
+    /** The layer of the detail table the mark belongs to (L-24); the tests of rule D13 sweep it per layer. */
+    layer: 'galaxy' | 'orbit' | 'star' | 'planet' | 'mark' | 'select';
 }
 
 // The attributes of one instance and the fields each one takes.
@@ -69,19 +72,9 @@ flat in float v_alpha;
 flat in int v_shape;
 flat in int v_tone;
 out vec4 colour;
-const vec3 PALETTE[9] = vec3[9](
-    vec3(0.42, 0.48, 0.78),  // galaxy
-    vec3(1.00, 0.86, 0.62),  // star
-    vec3(0.55, 0.66, 0.78),  // planet
-    vec3(0.79, 0.64, 0.15),  // own world, the gold of the game
-    vec3(0.55, 0.60, 0.72),  // orbit
-    vec3(0.79, 0.64, 0.15),  // selected
-    vec3(0.91, 0.89, 0.85),  // focus of the keyboard
-    vec3(0.36, 0.38, 0.46),  // a star in the fog
-    vec3(0.88, 0.48, 0.37)   // a mark of a system
-);
+uniform vec3 u_palette[9];
 void main() {
-    vec3 tint = PALETTE[v_tone];
+    vec3 tint = u_palette[v_tone];
     float dist = length(v_local);
     float edge = 1.0;
     float cover = 0.0;
@@ -123,9 +116,12 @@ export class Renderer {
     private readonly instances: WebGLBuffer;
     private readonly array: WebGLVertexArrayObject;
     private readonly sizeSlot: WebGLUniformLocation | null;
+    private readonly paletteSlot: WebGLUniformLocation | null;
+    private readonly context: WebGL2RenderingContext;
     private buffer = new Float32Array(STRIDE);
 
-    constructor(private readonly context: WebGL2RenderingContext) {
+    constructor(context: WebGL2RenderingContext) {
+        this.context = context;
         const program = context.createProgram();
         context.attachShader(program, compile(context, context.VERTEX_SHADER, VERTEX));
         context.attachShader(program, compile(context, context.FRAGMENT_SHADER, FRAGMENT));
@@ -135,6 +131,7 @@ export class Renderer {
         }
         this.program = program;
         this.sizeSlot = context.getUniformLocation(program, 'u_size');
+        this.paletteSlot = context.getUniformLocation(program, 'u_palette');
         this.array = context.createVertexArray();
         context.bindVertexArray(this.array);
         const corners = context.createBuffer();
@@ -158,7 +155,7 @@ export class Renderer {
     }
 
     /** Draws the marks on a canvas of `width` × `height` css px. */
-    draw(marks: Mark[], width: number, height: number, ratio: number): void {
+    draw(marks: Mark[], width: number, height: number, ratio: number, palette: Float32Array): void {
         const context = this.context;
         if (this.buffer.length < marks.length * STRIDE) {
             this.buffer = new Float32Array(marks.length * STRIDE * (1 + 1));
@@ -179,10 +176,32 @@ export class Renderer {
         context.blendFunc(context.ONE, context.ONE_MINUS_SRC_ALPHA);
         context.useProgram(this.program);
         context.uniform2f(this.sizeSlot, width, height);
+        context.uniform3fv(this.paletteSlot, palette);
         context.bindVertexArray(this.array);
         context.bindBuffer(context.ARRAY_BUFFER, this.instances);
         context.bufferData(context.ARRAY_BUFFER, this.buffer.subarray(0, marks.length * STRIDE), context.DYNAMIC_DRAW);
         context.drawArraysInstanced(context.TRIANGLE_STRIP, 0, CORNERS.length, marks.length);
         context.bindVertexArray(null);
     }
+}
+
+const HEX_COLOUR = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
+
+/** A token of the map as the CSS has it: `--map-<name>` as `#rrggbb` (L-25). */
+export function cssColour(name: string, style: CSSStyleDeclaration): string {
+    const value = style.getPropertyValue(`--map-${name}`).trim();
+    if (!HEX_COLOUR.test(value)) throw new Error(`Farbe --map-${name} fehlt oder ist kein #rrggbb`);
+    return value;
+}
+
+/** The token as shader floats. */
+export function mapColour(name: string, style: CSSStyleDeclaration): [number, number, number] {
+    const match = HEX_COLOUR.exec(cssColour(name, style))!;
+    const [red, green, blue] = match.slice(1).map((channel) => Number.parseInt(channel, 16) / 255);
+    return [red!, green!, blue!];
+}
+
+/** The palette for the shader, in the order of `TONES`. */
+export function paletteOf(style: CSSStyleDeclaration): Float32Array {
+    return new Float32Array(TONES.flatMap((tone) => mapColour(tone, style)));
 }

@@ -37,9 +37,6 @@ e2e:ux-fenster.spec.ts: Barrierefreiheit news (Desktop): Neuigkeiten
 e2e:ux-fenster.spec.ts: Barrierefreiheit news (Handy): Neuigkeiten
 e2e:ux-fenster.spec.ts: Barrierefreiheit profil (Desktop): Profil und Logo
 e2e:ux-fenster.spec.ts: Barrierefreiheit profil (Handy): Profil und Logo
-e2e:ux-fenster.spec.ts: Barrierefreiheit spuren (Desktop): Spurenkarte
-e2e:ux-fenster.spec.ts: Barrierefreiheit spuren (Handy): Spurenkarte
-e2e:ux-fenster.spec.ts: Barrierefreiheit tabellen (Handy): Reichsübersicht
 e2e:ux-fenster.spec.ts: Barrierefreiheit verband (Desktop): Verbandsangriff
 e2e:ux-fenster.spec.ts: Barrierefreiheit verband (Handy): Verbandsangriff
 e2e:ux-fenster.spec.ts: Barrierefreiheit waren (Desktop): Waren und Bedarf
@@ -47,39 +44,12 @@ e2e:ux-fenster.spec.ts: Barrierefreiheit waren (Handy): Waren und Bedarf
 e2e:ux-fenster.spec.ts: Designregeln archiv (Desktop): Rundenarchiv
 e2e:ux-fenster.spec.ts: Designregeln archiv (Handy): Rundenarchiv
 e2e:ux-fenster.spec.ts: Designregeln archiv (Tablet): Rundenarchiv
-e2e:ux-fenster.spec.ts: Designregeln aufklaerung (Desktop): Aufklärung
-e2e:ux-fenster.spec.ts: Designregeln aufklaerung (Handy): Aufklärung
-e2e:ux-fenster.spec.ts: Designregeln aufklaerung (Tablet): Aufklärung
-e2e:ux-fenster.spec.ts: Designregeln boerse (Desktop): Börse
-e2e:ux-fenster.spec.ts: Designregeln boerse (Handy): Börse
-e2e:ux-fenster.spec.ts: Designregeln boerse (Tablet): Börse
 e2e:ux-fenster.spec.ts: Designregeln chronik (Desktop): Chronik
 e2e:ux-fenster.spec.ts: Designregeln chronik (Handy): Chronik
 e2e:ux-fenster.spec.ts: Designregeln chronik (Tablet): Chronik
-e2e:ux-fenster.spec.ts: Designregeln cmd (Desktop): Kommandozentrale
-e2e:ux-fenster.spec.ts: Designregeln cmd (Handy): Kommandozentrale
-e2e:ux-fenster.spec.ts: Designregeln cmd (Tablet): Kommandozentrale
-e2e:ux-fenster.spec.ts: Designregeln einfluss (Desktop): Einfluss und Korridore
-e2e:ux-fenster.spec.ts: Designregeln einfluss (Handy): Einfluss und Korridore
-e2e:ux-fenster.spec.ts: Designregeln einfluss (Tablet): Einfluss und Korridore
 e2e:ux-fenster.spec.ts: Designregeln erfolge (Desktop): Erfolge
 e2e:ux-fenster.spec.ts: Designregeln erfolge (Handy): Erfolge
 e2e:ux-fenster.spec.ts: Designregeln erfolge (Tablet): Erfolge
-e2e:ux-fenster.spec.ts: Designregeln flotten (Desktop): Flotten und Kommandeure
-e2e:ux-fenster.spec.ts: Designregeln flotten (Handy): Flotten und Kommandeure
-e2e:ux-fenster.spec.ts: Designregeln flotten (Tablet): Flotten und Kommandeure
-e2e:ux-fenster.spec.ts: Designregeln gilde (Desktop): Gilde
-e2e:ux-fenster.spec.ts: Designregeln gilde (Handy): Gilde
-e2e:ux-fenster.spec.ts: Designregeln gilde (Tablet): Gilde
-e2e:ux-fenster.spec.ts: Designregeln handel (Desktop): Handel und Routen
-e2e:ux-fenster.spec.ts: Designregeln handel (Handy): Handel und Routen
-e2e:ux-fenster.spec.ts: Designregeln handel (Tablet): Handel und Routen
-e2e:ux-fenster.spec.ts: Designregeln handelshaus (Desktop): Handelshaus
-e2e:ux-fenster.spec.ts: Designregeln handelshaus (Handy): Handelshaus
-e2e:ux-fenster.spec.ts: Designregeln handelshaus (Tablet): Handelshaus
-e2e:ux-fenster.spec.ts: Designregeln hanse (Desktop): Geld der Hanse
-e2e:ux-fenster.spec.ts: Designregeln hanse (Handy): Geld der Hanse
-e2e:ux-fenster.spec.ts: Designregeln hanse (Tablet): Geld der Hanse
 e2e:ux-fenster.spec.ts: Designregeln herold (Desktop): Imperialer Herold
 e2e:ux-fenster.spec.ts: Designregeln herold (Handy): Imperialer Herold
 e2e:ux-fenster.spec.ts: Designregeln herold (Tablet): Imperialer Herold
@@ -89,81 +59,35 @@ e2e:ux-fenster.spec.ts: Designregeln highscore (Tablet): Highscore
 e2e:ux-fenster.spec.ts: Designregeln hof (Desktop): Hof und Lagen
 e2e:ux-fenster.spec.ts: Designregeln hof (Handy): Hof und Lagen
 e2e:ux-fenster.spec.ts: Designregeln hof (Tablet): Hof und Lagen
-e2e:ux-fenster.spec.ts: Designregeln inventar (Desktop): Inventar und Ausrüstung
-e2e:ux-fenster.spec.ts: Designregeln inventar (Handy): Inventar und Ausrüstung
-e2e:ux-fenster.spec.ts: Designregeln inventar (Tablet): Inventar und Ausrüstung
 e2e:ux-fenster.spec.ts: Designregeln konto (Desktop): Einstellungen und Konto
 e2e:ux-fenster.spec.ts: Designregeln konto (Handy): Einstellungen und Konto
 e2e:ux-fenster.spec.ts: Designregeln konto (Tablet): Einstellungen und Konto
 e2e:ux-fenster.spec.ts: Designregeln lagebild (Desktop): Was dich braucht
 e2e:ux-fenster.spec.ts: Designregeln lagebild (Handy): Was dich braucht
 e2e:ux-fenster.spec.ts: Designregeln lagebild (Tablet): Was dich braucht
-e2e:ux-fenster.spec.ts: Designregeln landkrieg (Desktop): Bodenkrieg
-e2e:ux-fenster.spec.ts: Designregeln landkrieg (Handy): Bodenkrieg
-e2e:ux-fenster.spec.ts: Designregeln landkrieg (Tablet): Bodenkrieg
 e2e:ux-fenster.spec.ts: Designregeln lex (Desktop): Lexikon
 e2e:ux-fenster.spec.ts: Designregeln lex (Handy): Lexikon
 e2e:ux-fenster.spec.ts: Designregeln lex (Tablet): Lexikon
-e2e:ux-fenster.spec.ts: Designregeln missionen (Desktop): Missionen
-e2e:ux-fenster.spec.ts: Designregeln missionen (Handy): Missionen
-e2e:ux-fenster.spec.ts: Designregeln missionen (Tablet): Missionen
 e2e:ux-fenster.spec.ts: Designregeln mutter (Desktop): Mutterschiffe
 e2e:ux-fenster.spec.ts: Designregeln mutter (Handy): Mutterschiffe
 e2e:ux-fenster.spec.ts: Designregeln mutter (Tablet): Mutterschiffe
 e2e:ux-fenster.spec.ts: Designregeln news (Desktop): Neuigkeiten
 e2e:ux-fenster.spec.ts: Designregeln news (Handy): Neuigkeiten
 e2e:ux-fenster.spec.ts: Designregeln news (Tablet): Neuigkeiten
-e2e:ux-fenster.spec.ts: Designregeln ord (Desktop): Ordal und Richtquarz
-e2e:ux-fenster.spec.ts: Designregeln ord (Handy): Ordal und Richtquarz
-e2e:ux-fenster.spec.ts: Designregeln ord (Tablet): Ordal und Richtquarz
-e2e:ux-fenster.spec.ts: Designregeln politik (Desktop): Hof und Politik
-e2e:ux-fenster.spec.ts: Designregeln politik (Handy): Hof und Politik
-e2e:ux-fenster.spec.ts: Designregeln politik (Tablet): Hof und Politik
 e2e:ux-fenster.spec.ts: Designregeln profil (Desktop): Profil und Logo
 e2e:ux-fenster.spec.ts: Designregeln profil (Handy): Profil und Logo
 e2e:ux-fenster.spec.ts: Designregeln profil (Tablet): Profil und Logo
-e2e:ux-fenster.spec.ts: Designregeln rat (Desktop): Der Rat
-e2e:ux-fenster.spec.ts: Designregeln rat (Handy): Der Rat
-e2e:ux-fenster.spec.ts: Designregeln rat (Tablet): Der Rat
-e2e:ux-fenster.spec.ts: Designregeln reich (Desktop): Das Reich
-e2e:ux-fenster.spec.ts: Designregeln reich (Handy): Das Reich
-e2e:ux-fenster.spec.ts: Designregeln reich (Tablet): Das Reich
-e2e:ux-fenster.spec.ts: Designregeln research (Desktop): Forschung
-e2e:ux-fenster.spec.ts: Designregeln research (Handy): Forschung
-e2e:ux-fenster.spec.ts: Designregeln research (Tablet): Forschung
-e2e:ux-fenster.spec.ts: Designregeln rundgang (Desktop): Rundgang durch eine Runde
-e2e:ux-fenster.spec.ts: Designregeln rundgang (Handy): Rundgang durch eine Runde
-e2e:ux-fenster.spec.ts: Designregeln rundgang (Tablet): Rundgang durch eine Runde
-e2e:ux-fenster.spec.ts: Designregeln soziales (Desktop): Soziales
-e2e:ux-fenster.spec.ts: Designregeln soziales (Handy): Soziales
-e2e:ux-fenster.spec.ts: Designregeln soziales (Tablet): Soziales
 e2e:ux-fenster.spec.ts: Designregeln spuren (Desktop): Spurenkarte
 e2e:ux-fenster.spec.ts: Designregeln spuren (Handy): Spurenkarte
 e2e:ux-fenster.spec.ts: Designregeln spuren (Tablet): Spurenkarte
-e2e:ux-fenster.spec.ts: Designregeln tabellen (Desktop): Reichsübersicht
-e2e:ux-fenster.spec.ts: Designregeln tabellen (Handy): Reichsübersicht
-e2e:ux-fenster.spec.ts: Designregeln tabellen (Tablet): Reichsübersicht
-e2e:ux-fenster.spec.ts: Designregeln tore (Desktop): Sprungtore
-e2e:ux-fenster.spec.ts: Designregeln tore (Handy): Sprungtore
-e2e:ux-fenster.spec.ts: Designregeln tore (Tablet): Sprungtore
 e2e:ux-fenster.spec.ts: Designregeln verband (Desktop): Verbandsangriff
 e2e:ux-fenster.spec.ts: Designregeln verband (Handy): Verbandsangriff
 e2e:ux-fenster.spec.ts: Designregeln verband (Tablet): Verbandsangriff
 e2e:ux-fenster.spec.ts: Designregeln verwalt (Desktop): Reichsverwaltung
-e2e:ux-fenster.spec.ts: Designregeln verwalt (Handy): Reichsverwaltung
 e2e:ux-fenster.spec.ts: Designregeln verwalt (Tablet): Reichsverwaltung
 e2e:ux-fenster.spec.ts: Designregeln waren (Desktop): Waren und Bedarf
 e2e:ux-fenster.spec.ts: Designregeln waren (Handy): Waren und Bedarf
 e2e:ux-fenster.spec.ts: Designregeln waren (Tablet): Waren und Bedarf
-e2e:ux-fenster.spec.ts: Designregeln welten (Desktop): Weltenliste
-e2e:ux-fenster.spec.ts: Designregeln welten (Handy): Weltenliste
-e2e:ux-fenster.spec.ts: Designregeln welten (Tablet): Weltenliste
-e2e:ux-fenster.spec.ts: Designregeln werft (Desktop): Flottenbaukasten
-e2e:ux-fenster.spec.ts: Designregeln werft (Handy): Flottenbaukasten
-e2e:ux-fenster.spec.ts: Designregeln werft (Tablet): Flottenbaukasten
-e2e:ux-fenster.spec.ts: Designregeln ziele (Desktop): Ziele
-e2e:ux-fenster.spec.ts: Designregeln ziele (Handy): Ziele
-e2e:ux-fenster.spec.ts: Designregeln ziele (Tablet): Ziele
 e2e:ux-tempo.spec.ts: Zoom: kein Ziel der Karte springt in der Deckkraft
 e2e:ux-ueberblick.spec.ts: Überblick einfluss: Wo bin ich stark, und wo wird mir der Einfluss streitig gemacht?
 e2e:ux-ueberblick.spec.ts: Überblick gefahr: Wer oder was ist mir gerade gefährlich?
