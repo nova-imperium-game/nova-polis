@@ -1346,6 +1346,11 @@
       "text": "A matrix is created which system interacts"
     },
     "E/v3-interplay-matrix/4": {
+      "tests": [
+        "e2e:zusammenspiel-versorgung.spec.ts: L01 Hunger senkt die Stimmung der Welt und steht in ihren Gründen",
+        "e2e:zusammenspiel-versorgung.spec.ts: L05 Die Raumfahrergilde vorher fragen ist erst ab Ansehen 60 offen und sagt warum",
+        "e2e:zusammenspiel-versorgung.spec.ts: L06 Der Lotse bietet Nahrung an, solange eine Welt hungert"
+      ],
       "text": "Close the missing couplings L01 to L06 and"
     },
     "E/v3-lexicanum-concept/1": {

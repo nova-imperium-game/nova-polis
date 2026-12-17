@@ -850,3 +850,6 @@ mod tests {
         assert_eq!(capital_adamant(&world, PlayerId(2)), 0);
     }
 }
+
+#[cfg(test)]
+mod lotse_tests;

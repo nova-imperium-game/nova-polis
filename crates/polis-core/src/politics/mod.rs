@@ -833,3 +833,6 @@ mod tests {
         assert!(unruly(&world, capital));
     }
 }
+
+#[cfg(test)]
+mod hunger_tests;

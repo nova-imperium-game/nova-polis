@@ -463,6 +463,9 @@ e2e:zusammenspiel-handel.spec.ts: Z04 Geleit nimmt das Anliegen der geplünderte
 e2e:zusammenspiel-handel.spec.ts: Z05 Nest ausheben kostet Ansehen beim Schutzherrn Kaltmark und bringt Ansehen bei der Gilde
 e2e:zusammenspiel-handel.spec.ts: Z06 Nest ausheben macht die Route wieder befahrbar
 e2e:zusammenspiel-handel.spec.ts: Z07 Nest ausheben lässt den Einfluss wieder fließen
+e2e:zusammenspiel-versorgung.spec.ts: L01 Hunger senkt die Stimmung der Welt und steht in ihren Gründen
+e2e:zusammenspiel-versorgung.spec.ts: L05 Die Raumfahrergilde vorher fragen ist erst ab Ansehen 60 offen und sagt warum
+e2e:zusammenspiel-versorgung.spec.ts: L06 Der Lotse bietet Nahrung an, solange eine Welt hungert
 load:actions
 load:failover
 load:tick
