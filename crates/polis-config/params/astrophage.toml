@@ -1,0 +1,16 @@
+[astrophage.onset_ms]
+label = "Astrophagen befallen die erste Sonne ab (ms Spielzeit seit Rundenstart)"
+system = "astrophage"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 2073600000
+live = true
+[astrophage.energy_loss_permille]
+label = "Astrophagen: weniger Solarenergie im befallenen System (‰)"
+system = "astrophage"
+unit = "permille"
+min = 0
+max = 1000
+default = 150
+live = true

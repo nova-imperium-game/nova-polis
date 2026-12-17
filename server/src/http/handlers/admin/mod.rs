@@ -6,10 +6,12 @@ pub mod accounts;
 pub mod clock;
 pub mod invitations;
 pub mod log;
+pub mod mehrfachkonten;
 pub mod numbers;
 pub mod overview;
 pub mod players;
 pub mod rounds;
+pub mod stages;
 
 use laravel::auth::Auth;
 use laravel::prelude::*;
@@ -21,7 +23,8 @@ use crate::models::User;
 ///
 /// # Errors
 ///
-/// 403 for guests and players, 404 for an admin without a round.
+/// 403 for guests and players, a redirect to the setup for an admin
+/// without a second factor, 404 for an admin without a round.
 pub async fn admin(auth: &Auth<User>) -> laravel::Result<(User, i64)> {
     let user = auth
         .user()
@@ -29,6 +32,10 @@ pub async fn admin(auth: &Auth<User>) -> laravel::Result<(User, i64)> {
         .ok_or_else(|| laravel::abort(StatusCode::FORBIDDEN))?;
     if !user.is_admin() {
         return Err(laravel::abort(StatusCode::FORBIDDEN));
+    }
+    if user.second_factor_at.is_none() {
+        // An admin always has a second factor (issue #169).
+        return Err(laravel::abort(StatusCode::SEE_OTHER).with_header("Location", "/konto/zweiter-faktor"));
     }
     let round = user.round_id.ok_or_else(|| laravel::abort(StatusCode::NOT_FOUND))?;
     Ok((user, round))

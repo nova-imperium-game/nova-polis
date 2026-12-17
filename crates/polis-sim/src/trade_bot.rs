@@ -60,7 +60,7 @@ pub fn decide(
 }
 
 /// The nearest world of another realm in the galaxy of `home`.
-fn nearest_market(world: &World, player: PlayerId, home: Place) -> Option<Place> {
+pub(crate) fn nearest_market(world: &World, player: PlayerId, home: Place) -> Option<Place> {
     world
         .universe
         .planets

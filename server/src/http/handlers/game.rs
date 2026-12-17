@@ -9,7 +9,7 @@ use polis_core::{Building, Param, PlayerId, System};
 use serde::Serialize;
 use serde_json::json;
 
-use crate::game::{self, Round, game_time_label, map, notices};
+use crate::game::{self, Round, game_time_label, map, menu, notices};
 use crate::models::User;
 
 /// What a player sees of the home world.
@@ -58,14 +58,26 @@ pub async fn show(auth: Auth<User>) -> laravel::Result<Page> {
     let feed = feed(&round).await?;
     let clock = json!({ "running": round.clock.frozen.is_none(), "time": game_time_label(moment) });
     let chart = chart_view(&round, seat);
+    let menu = match (seat, user_id) {
+        (Some(seat), Some(owner)) => Some(menu::view(&round, seat, menu::show_all(owner).await?)),
+        _ => None,
+    };
+    let step = seat.and_then(|seat| next_step(&round, seat));
     let notices = match (seat, user_id) {
         (Some(seat), Some(owner)) => notices::collect(&round, seat, &notices::marks(owner).await?),
         _ => Vec::new(),
     };
     Ok(inertia::render(
         "Spiel",
-        props! { systems => systems, round => round_id, player => player, home => home, feed => feed, clock => clock, notices => notices, chart => chart },
+        props! { systems => systems, round => round_id, player => player, home => home, feed => feed, clock => clock, notices => notices, chart => chart, menu => menu, step => step },
     ))
+}
+
+/// The next good step of a realm in its first hours, for the strip above the
+/// windows; `None` once it stands on its own feet.
+fn next_step(round: &Round, seat: PlayerId) -> Option<serde_json::Value> {
+    let step = polis_core::research::guide(&round.world_now(), seat, &round.settings, round.game_time())?;
+    Some(json!({ "what": step.what, "reason": step.reason, "window": step.window }))
 }
 
 /// The map of `seat` with the numbers of the map (`map.*`) as they are now,

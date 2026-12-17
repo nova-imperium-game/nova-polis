@@ -166,7 +166,7 @@ async fn the_admin_changes_a_number_from_now_on(app: Application) {
         .await
         .assert_inertia()
         .component("Admin/Zahlen")
-        .equals("rows.0.code", "admin.log_rows");
+        .equals("rows.0.code", "account.code_failures_per_minute");
     app.put("/admin/zahlen/clock.tick_ms")
         .acting_as(&admin)
         .form([("value", "500")])
@@ -317,6 +317,7 @@ async fn fast_forward_is_refused_on_production(app: Application) -> laravel::Res
         password: "geheim-genug",
         role: "admin",
         round_id: round,
+        second_factor_at: laravel::now(),
     })
     .await?;
     app.post("/admin/uhr/vorspulen")
@@ -336,12 +337,12 @@ async fn the_admin_invites_a_player(app: Application) {
     let admin = account(&seeded, "admin").await;
     app.post("/admin/einladungen")
         .acting_as(&admin)
-        .form([("name", "Mara")])
+        .form([("name", "Mara"), ("email", "mara@example.org")])
         .await
         .assert_redirect_to("/admin/einladungen");
     app.post("/admin/einladungen")
         .acting_as(&admin)
-        .form([("name", "M".repeat(41))])
+        .form([("name", "M".repeat(41)), ("email", "lang@example.org".to_owned())])
         .follow_redirects()
         .await
         .assert_inertia()
@@ -362,10 +363,10 @@ async fn the_admin_invites_a_player(app: Application) {
 
 #[laravel::test]
 async fn the_console_starts_a_round_with_its_admin(app: Application) {
-    app.command("polis:start Ada")
+    app.command("polis:start Ada ada@example.org")
         .await
         .assert_successful()
-        .assert_output_contains("Anmeldung für Ada:");
+        .assert_output_contains("Passwort setzen für Ada:");
     let admin = User::query()
         .filter(User::name.eq("Ada"))
         .first()

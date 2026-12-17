@@ -1,6 +1,6 @@
 //! The home world of a player: its ore, its mines and what they yield per
 //! tick of the game clock. Every number comes from the settings
-//! (`economy.*` in params.toml); a tick uses the numbers valid at its start.
+//! (`economy.*` in crates/polis-config/params/); a tick uses the numbers valid at its start.
 
 use polis_config::{GameMs, Param, Settings};
 

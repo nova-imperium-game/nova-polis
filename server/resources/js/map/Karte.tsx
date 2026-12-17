@@ -4,15 +4,18 @@
 // data-renderer), one invisible button per target `[data-ziel]` whose box is
 // the hit area (rule D26) and whose data-x/data-y is its centre on the page,
 // and the event `polis:karte-flug` ({ ziel, stufe }) that flies the camera.
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera } from './camera';
-import { Renderer, type Mark } from './renderer';
+import { cssColour, paletteOf, Renderer } from './renderer';
+import { marksOf } from './marks';
+import { Schnellmenue, type MenuAt } from './Schnellmenue';
 import {
     buildScene,
     collect,
     fitAll,
     HALF,
     hitTest,
+    mainObject,
     Numbers,
     PAIR,
     viewFor,
@@ -45,56 +48,9 @@ interface Press {
     lastX: number;
     lastY: number;
     moved: boolean;
+    /** The finger lay so long that it opened the quick menu. */
+    long: boolean;
     samples: { time: number; screenX: number; screenY: number }[];
-}
-
-function marksOf(shown: Shown[], scale: number, selected: string | null, focused: string | null): Mark[] {
-    const marks: Mark[] = [];
-    for (const entry of shown) {
-        const { body, screenX, screenY, drawn, alpha, opened } = entry;
-        if (body.object.kind === 'gal') {
-            marks.push({
-                screenX,
-                screenY,
-                radius: drawn,
-                alpha: alpha * (1 - opened * HALF),
-                shape: 'glow',
-                tone: 'galaxy',
-            });
-        } else if (body.object.kind === 'sys') {
-            if (opened > 0) {
-                for (const child of body.children) {
-                    const radius = child.object.orbit * scale;
-                    marks.push({ screenX, screenY, radius, alpha: alpha * opened, shape: 'ring', tone: 'orbit' });
-                }
-            }
-            const tone = body.object.known ? 'star' : 'fog';
-            marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'star', tone });
-        } else if (body.object.kind === 'planet') {
-            const tone = body.object.owned ? 'own' : 'planet';
-            marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'body', tone });
-        } else {
-            // an area (a pirate area) glows over its whole extent around its
-            // place; the target itself may sit off it on its orbit
-            if (body.object.extent > body.object.radius) {
-                const centreX = screenX - (body.posX - body.object.pos_x) * scale;
-                const centreY = screenY - (body.posY - body.object.pos_y) * scale;
-                const reach = body.object.extent * scale;
-                marks.push({ screenX: centreX, screenY: centreY, radius: reach, alpha, shape: 'glow', tone: 'mark' });
-            }
-            marks.push({ screenX, screenY, radius: drawn, alpha, shape: 'body', tone: 'mark' });
-        }
-    }
-    for (const entry of shown) {
-        if (entry.hit <= 0) continue;
-        const ring = entry.hit;
-        const { screenX, screenY } = entry;
-        if (entry.body.target === selected)
-            marks.push({ screenX, screenY, radius: ring, alpha: 1, shape: 'ring', tone: 'selected' });
-        if (entry.body.target === focused)
-            marks.push({ screenX, screenY, radius: ring + PAIR, alpha: 1, shape: 'ring', tone: 'focus' });
-    }
-    return marks;
 }
 
 function drawLabels(
@@ -103,6 +59,7 @@ function drawLabels(
     numbers: Numbers,
     ratio: number,
     size: [number, number],
+    colours: { label: string; own: string },
 ): void {
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, size[0], size[1]);
@@ -131,8 +88,8 @@ function drawLabels(
         );
         if (overlaps) continue;
         taken.push(rect);
-        context.globalAlpha = entry.alpha;
-        context.fillStyle = entry.body.object.owned ? '#c9a227' : '#e8e4d8';
+        context.globalAlpha = entry.alpha * entry.prominence;
+        context.fillStyle = entry.body.object.owned ? colours.own : colours.label;
         context.fillText(text, left, upper + fontPx * HALF);
         count += 1;
     }
@@ -155,6 +112,15 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
     const wholeRef = useRef<() => void>(() => undefined);
     onSelectRef.current = onSelect;
     const hiddenRef = useRef(hidden);
+    const [menu, setMenu] = useState<MenuAt | null>(null);
+    const menuRef = useRef(setMenu);
+    menuRef.current = setMenu;
+    const menuOpenRef = useRef(false);
+    menuOpenRef.current = menu !== null;
+    const closeMenu = useCallback((refocus: boolean) => {
+        setMenu(null);
+        if (refocus) frameRef.current?.focus({ preventScroll: true });
+    }, []);
 
     useEffect(() => {
         hiddenRef.current = hidden;
@@ -202,10 +168,15 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             const bounds = frame.getBoundingClientRect();
             // the marks of the systems are few; they keep their buttons first
             const targets = shown.filter((entry) => entry.hit > 0);
+            // the main object of the view always keeps its button
+            const main = mainObject(shown, camera.view());
             const listed = [
+                ...(main ? [main] : []),
                 ...targets.filter((entry) => !BASE_KINDS.has(entry.body.object.kind)),
                 ...targets.filter((entry) => BASE_KINDS.has(entry.body.object.kind)),
-            ].slice(0, numbers.get('targets_max'));
+            ]
+                .filter((entry, index, all) => all.indexOf(entry) === index)
+                .slice(0, numbers.get('targets_max'));
             const keep = new Set<string>();
             for (const entry of listed) {
                 const target = entry.body.target;
@@ -237,12 +208,22 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                 button.dataset.x = String(Math.round(bounds.left + entry.screenX));
                 button.dataset.y = String(Math.round(bounds.top + entry.screenY));
                 button.dataset.eigen = String(entry.body.object.owned);
+                // the opacity the map draws it with (rule D13 is measured on it)
+                button.dataset.alpha = String(entry.alpha * entry.prominence);
             }
             for (const [target, button] of buttons) {
                 if (keep.has(target) || document.activeElement === button) continue;
                 button.remove();
                 buttons.delete(target);
             }
+        };
+
+        // the tokens are read once, not per frame; a missing one fails here,
+        // not inside the draw loop
+        const style = getComputedStyle(document.documentElement);
+        const colours = {
+            palette: paletteOf(style),
+            labels: { label: cssColour('label', style), own: cssColour('label-own', style) },
         };
 
         const draw = () => {
@@ -255,8 +236,10 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                 camera.width,
                 camera.height,
                 ratio,
+                colours.palette,
             );
-            drawLabels(labels, shown, numbers, ratio, [camera.width, camera.height]);
+            drawLabels(labels, shown, numbers, ratio, [camera.width, camera.height], colours.labels);
+            frame.setAttribute('data-hauptobjekt', mainObject(shown, camera.view())?.body.target ?? '');
             syncTargets();
             frame.setAttribute('data-zoom', String(camera.scale));
         };
@@ -318,9 +301,48 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             wake();
         };
 
-        const local = (event: PointerEvent | WheelEvent) => {
+        const local = (event: MouseEvent) => {
             const bounds = frame.getBoundingClientRect();
             return { screenX: event.clientX - bounds.left, screenY: event.clientY - bounds.top };
+        };
+
+        // the quick menu: select what is under the pointer and list its actions
+        const openMenu = (event: MouseEvent, keyed?: string) => {
+            const point = local(event);
+            // a menu key on a focused target names its target; a pointer hits one
+            const found = keyed
+                ? scene.byTarget.get(keyed)
+                : hitTest(
+                      collect(scene, camera.view(), numbers, touch).filter(
+                          (entry) => !hiddenRef.current.has(entry.body.object.kind),
+                      ),
+                      point.screenX,
+                      point.screenY,
+                  )?.body;
+            if (!found) {
+                menuRef.current(null);
+                return;
+            }
+            select(found.target);
+            menuRef.current({
+                target: found.target,
+                clientX: event.clientX,
+                clientY: event.clientY,
+                pageX: event.pageX,
+                pageY: event.pageY,
+            });
+        };
+        let longTimer = 0;
+        const onContext = (event: MouseEvent) => {
+            event.preventDefault();
+            // the browser also fires this after a long touch: the press is the menu's
+            if (press?.long) return;
+            if (press && touch) {
+                press.long = true;
+                window.clearTimeout(longTimer);
+            }
+            const keyed = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-ziel]') : null;
+            openMenu(event, keyed?.dataset.ziel);
         };
 
         const onFlight = (event: Event) => {
@@ -357,9 +379,19 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                           lastX: point.screenX,
                           lastY: point.screenY,
                           moved: false,
+                          long: false,
                           samples: [{ time: event.timeStamp, ...point }],
                       }
                     : null;
+            window.clearTimeout(longTimer);
+            if (press && touch) {
+                const held = press;
+                longTimer = window.setTimeout(() => {
+                    if (held.moved || held !== press) return;
+                    held.long = true;
+                    openMenu(event);
+                }, numbers.get('long_press_ms'));
+            }
             wake();
         };
 
@@ -369,7 +401,10 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             const point = local(event);
             if (pointers.size === 1 && press) {
                 const distance = Math.hypot(point.screenX - press.startX, point.screenY - press.startY);
-                if (!press.moved && distance > numbers.get('click_slop_px')) press.moved = true;
+                if (!press.moved && distance > numbers.get('click_slop_px')) {
+                    press.moved = true;
+                    window.clearTimeout(longTimer);
+                }
                 if (press.moved) camera.panBy(point.screenX - press.lastX, point.screenY - press.lastY);
                 press.lastX = point.screenX;
                 press.lastY = point.screenY;
@@ -395,8 +430,11 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
         const onUp = (event: PointerEvent) => {
             if (!pointers.delete(event.pointerId)) return;
             const point = local(event);
+            window.clearTimeout(longTimer);
             if (press && pointers.size === 0) {
-                if (!press.moved) {
+                if (press.long) {
+                    // the menu opened and selected already
+                } else if (!press.moved) {
                     const found = hitTest(collect(scene, camera.view(), numbers, touch), point.screenX, point.screenY);
                     select(found ? found.body.target : null);
                 } else {
@@ -429,8 +467,11 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             else if (event.key === '+' || event.key === '=')
                 camera.zoomAt(camera.width * HALF, camera.height * HALF, zoom, numbers);
             else if (event.key === '-') camera.zoomAt(camera.width * HALF, camera.height * HALF, 1 / zoom, numbers);
-            else if (event.key === 'Escape') select(null);
-            else return;
+            else if (event.key === 'Escape') {
+                // Escape closes the quick menu first, the choice only the next time
+                if (menuOpenRef.current) return;
+                select(null);
+            } else return;
             event.preventDefault();
             wake();
         };
@@ -444,6 +485,7 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
         frame.addEventListener('pointerup', onUp);
         frame.addEventListener('pointercancel', onUp);
         frame.addEventListener('keydown', onKey);
+        frame.addEventListener('contextmenu', onContext);
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => {
             observer.disconnect();
@@ -455,6 +497,8 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             frame.removeEventListener('pointerup', onUp);
             frame.removeEventListener('pointercancel', onUp);
             frame.removeEventListener('keydown', onKey);
+            frame.removeEventListener('contextmenu', onContext);
+            window.clearTimeout(longTimer);
             window.removeEventListener('scroll', onScroll);
             for (const button of buttons.values()) button.remove();
         };
@@ -471,7 +515,7 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                 tabIndex={0}
                 aria-roledescription="Karte"
                 aria-label="Karte des Universums: ziehen verschiebt, Mausrad zoomt, Pfeiltasten und + − ebenso"
-                className="relative min-h-0 flex-1 touch-none overflow-hidden bg-[#05060a] outline-none select-none focus-visible:ring-2 focus-visible:ring-[#c9a227]"
+                className="relative min-h-0 flex-1 touch-none overflow-hidden bg-black outline-none select-none focus-visible:ring-2 focus-visible:ring-[var(--map-label-own)]"
             >
                 <canvas ref={glRef} className="absolute inset-0 h-full w-full" />
                 <canvas
@@ -485,12 +529,13 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                     className="pointer-events-none absolute inset-0"
                 />
             </div>
+            {menu && <Schnellmenue at={menu} onClose={closeMenu} />}
             <div className="flex gap-2 py-2">
                 <button
                     type="button"
                     data-karte-heim=""
                     disabled={!chart.home}
-                    className="min-h-11 rounded border border-[#c9a227]/40 px-3 disabled:opacity-50"
+                    className="min-h-11 rounded border border-[var(--map-label-own)]/40 px-3 disabled:opacity-50"
                     onClick={() => homeRef.current()}
                 >
                     Heimat
@@ -498,7 +543,7 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                 <button
                     type="button"
                     data-karte-universum=""
-                    className="min-h-11 rounded border border-[#c9a227]/40 px-3"
+                    className="min-h-11 rounded border border-[var(--map-label-own)]/40 px-3"
                     onClick={() => wholeRef.current()}
                 >
                     Universum

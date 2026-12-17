@@ -18,7 +18,7 @@ use std::fmt;
 
 use polis_config::{GameMs, Param, Settings};
 
-use crate::universe::{Good, PER_MILLE, Place, Price, Universe};
+use crate::universe::{Good, PER_MILLE, Place, Price, SystemRef, Universe};
 use crate::world::PlayerId;
 use battle::{Class, Focus, Group};
 use design::{Design, Hull, Part, Rules, Stats};
@@ -785,6 +785,9 @@ pub struct Stage<'world> {
     pub universe: &'world mut Universe,
     /// The capitals of the players.
     pub capitals: BTreeMap<PlayerId, Place>,
+    /// How long a flight of the commanding player takes, in ‰ of the usual
+    /// time (the marshal's loyalty, §87).
+    pub pace: i64,
 }
 
 impl Navy {
@@ -862,6 +865,22 @@ impl Navy {
             .map(|(model, _)| self.stats(*model, rules).speed)
             .min()
             .unwrap_or_default()
+    }
+
+    /// Whether `player` has a Bergungsschiff ([`Hull::Salvage`], standard
+    /// or own design) in a fleet that stands in `system`, not in flight:
+    /// what a claim of the asteroid belt there needs (belts part 2).
+    #[must_use]
+    pub fn salvage_in(&self, player: PlayerId, system: SystemRef) -> bool {
+        self.fleets.values().any(|fleet| {
+            fleet.owner == player
+                && fleet.place.system_ref() == system
+                && !matches!(fleet.task, Task::Flight(_))
+                && fleet
+                    .ships
+                    .iter()
+                    .any(|(model, count)| *count > 0 && self.hull(*model) == Some(Hull::Salvage))
+        })
     }
 
     /// The fleets of a player.
@@ -1207,6 +1226,7 @@ impl Navy {
             return Err(FleetRefusal::BadTarget);
         }
         let (span, fuel) = self.flight(found, target, stage.universe, rules);
+        let span = span.saturating_mul(stage.pace) / PER_MILLE;
         let tank = [found.place, found.home]
             .into_iter()
             .find(|place| {
@@ -1930,6 +1950,15 @@ mod tests {
         }
         let lea = world.players[&LEA].capital.unwrap();
         let tom = world.players[&TOM].capital.unwrap();
+        for seat in [LEA, TOM] {
+            world
+                .research
+                .realms
+                .entry(seat)
+                .or_default()
+                .done
+                .insert(crate::research::Tech::Communication1);
+        }
         for place in [lea, tom] {
             let planet = world.universe.planets.get_mut(&place).unwrap();
             planet.facilities.clear();
@@ -2541,6 +2570,37 @@ mod tests {
             .navy
             .flight(&near.navy.fleets[&id], tom, &near.universe, rules(&settings, 0));
         assert_eq!(short, 600_000, "never shorter than the shortest flight");
+    }
+
+    #[test]
+    fn a_grumbling_marshal_lengthens_a_flight() {
+        let (mut world, settings, lea, tom) = line();
+        let id = station(&mut world, LEA, lea, Hull::Frigate, 10);
+        let advisor = crate::politics::realm_mut(&mut world, LEA)
+            .council
+            .get_mut(&crate::politics::Office::Marshal)
+            .unwrap();
+        advisor.loyalty = settings.value(Param::PoliticsLoyaltyOutput, GameMs(0)) - 1;
+        let (span, _) = world
+            .navy
+            .flight(&world.navy.fleets[&id], tom, &world.universe, rules(&settings, 0));
+        let launched = fleet(
+            &mut world,
+            &settings,
+            100,
+            FleetCommand::Launch {
+                player: LEA,
+                fleet: id,
+                target: tom,
+                mission: Mission::Assault,
+            },
+        )
+        .unwrap();
+        let FleetEvent::Launched { arrive, .. } = launched else {
+            panic!("not launched: {launched:?}")
+        };
+        let slower = span * settings.value(Param::PoliticsOutputMalus, GameMs(0)) / PER_MILLE;
+        assert_eq!(arrive, GameMs(100 + span + slower));
     }
 
     #[test]
@@ -3788,5 +3848,140 @@ mod tests {
             orders: BTreeMap::new(),
         };
         assert_eq!(world.navy.focus_of(5, &fight, false), Focus::Towers);
+    }
+
+    /// The refusal of a command of the space flight before Kommunikation 1
+    /// (first hours, stage „Erster Flug“, E/v3-first-hours/3).
+    const NO_FLIGHT: &str = "Die Raumfahrt beginnt erst mit Kommunikation 1";
+
+    /// The line of two realms before the first flight: nobody knows
+    /// Kommunikation 1 yet.
+    fn bare_line() -> (World, Settings, Place, Place) {
+        let (mut world, settings, lea, tom) = line();
+        world.research.realms.clear();
+        (world, settings, lea, tom)
+    }
+
+    fn learn(world: &mut World, player: PlayerId, tech: crate::research::Tech) {
+        world.research.realms.entry(player).or_default().done.insert(tech);
+    }
+
+    fn refusal(outcome: Result<FleetEvent, Refusal>) -> String {
+        match outcome {
+            Ok(done) => panic!("allowed: {done:?}"),
+            Err(refused) => refused.to_string(),
+        }
+    }
+
+    #[test]
+    fn without_communication_one_no_ship_is_drafted_built_or_launched() {
+        let (mut world, settings, lea, tom) = bare_line();
+        let home = station(&mut world, LEA, lea, Hull::Frigate, 10);
+        let adamant = stock(&world, lea, Good::Adamant);
+        let draft = FleetCommand::Draft {
+            player: LEA,
+            hull: Hull::Interceptor,
+            name: "Stachelschwein".to_owned(),
+        };
+        assert_eq!(refusal(fleet(&mut world, &settings, 0, draft)), NO_FLIGHT);
+        let yard = FleetCommand::OrderShips {
+            player: LEA,
+            world: lea,
+            model: Model::Standard(Hull::Interceptor),
+            count: 1,
+        };
+        assert_eq!(refusal(fleet(&mut world, &settings, 0, yard)), NO_FLIGHT);
+        let launch = FleetCommand::Launch {
+            player: LEA,
+            fleet: home,
+            target: tom,
+            mission: Mission::Assault,
+        };
+        assert_eq!(refusal(fleet(&mut world, &settings, 0, launch)), NO_FLIGHT);
+        assert!(world.navy.designs.is_empty(), "no draft");
+        assert_eq!(stock(&world, lea, Good::Adamant), adamant, "nothing paid");
+        assert_eq!(world.navy.fleets[&home].task, Task::Idle, "the fleet stays home");
+        learn(&mut world, LEA, crate::research::Tech::Communication2);
+        learn(&mut world, LEA, crate::research::Tech::Communication3);
+        let still = FleetCommand::OrderShips {
+            player: LEA,
+            world: lea,
+            model: Model::Standard(Hull::Interceptor),
+            count: 1,
+        };
+        assert_eq!(
+            refusal(fleet(&mut world, &settings, 0, still)),
+            NO_FLIGHT,
+            "only Kommunikation 1 itself opens the yard"
+        );
+    }
+
+    #[test]
+    fn without_communication_one_the_home_still_defends_itself() {
+        let (mut world, settings, lea, _) = bare_line();
+        let home = station(&mut world, LEA, lea, Hull::Frigate, 10);
+        let stance = FleetCommand::SetStance {
+            player: LEA,
+            fleet: home,
+            stance: Stance::Hold,
+        };
+        assert!(fleet(&mut world, &settings, 0, stance).is_ok());
+        let ring = FleetCommand::RaiseRing {
+            player: LEA,
+            world: lea,
+        };
+        assert!(fleet(&mut world, &settings, 0, ring).is_ok());
+    }
+
+    #[test]
+    fn communication_one_opens_the_yard_and_the_first_flight() {
+        let (mut world, settings, lea, tom) = bare_line();
+        learn(&mut world, LEA, crate::research::Tech::Communication1);
+        let drafted = fleet(
+            &mut world,
+            &settings,
+            0,
+            FleetCommand::Draft {
+                player: LEA,
+                hull: Hull::Interceptor,
+                name: "Stachelschwein".to_owned(),
+            },
+        );
+        assert!(matches!(drafted, Ok(FleetEvent::Drafted { .. })), "{drafted:?}");
+        let ordered = fleet(
+            &mut world,
+            &settings,
+            0,
+            FleetCommand::OrderShips {
+                player: LEA,
+                world: lea,
+                model: Model::Standard(Hull::Interceptor),
+                count: 1,
+            },
+        );
+        assert!(matches!(ordered, Ok(FleetEvent::ShipsOrdered { .. })), "{ordered:?}");
+        let home = station(&mut world, LEA, lea, Hull::Frigate, 10);
+        let launched = fleet(
+            &mut world,
+            &settings,
+            0,
+            FleetCommand::Launch {
+                player: LEA,
+                fleet: home,
+                target: tom,
+                mission: Mission::Assault,
+            },
+        );
+        assert!(matches!(launched, Ok(FleetEvent::Launched { .. })), "{launched:?}");
+        let other = FleetCommand::Draft {
+            player: TOM,
+            hull: Hull::Interceptor,
+            name: "Igel".to_owned(),
+        };
+        assert_eq!(
+            refusal(fleet(&mut world, &settings, 0, other)),
+            NO_FLIGHT,
+            "the research of one realm opens nothing for another"
+        );
     }
 }

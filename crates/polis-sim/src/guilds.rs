@@ -142,6 +142,7 @@ mod tests {
                     },
                 )
                 .unwrap();
+            polis_core::research::teach(&mut world, PlayerId(seat), polis_core::research::Tech::Communication3);
         }
         (world, settings)
     }

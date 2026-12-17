@@ -1,6 +1,6 @@
 //! Every tunable number of Nova Polis.
 //!
-//! The numbers are data (`params.toml`), never literals in the rules. The admin
+//! The numbers are data (`params/`), never literals in the rules. The admin
 //! may change a `live` number during a running round; a change applies from
 //! the game time it is made at and is never retroactive, so a replay of the
 //! event log gives the same world (okf/architecture/config.md).
@@ -159,6 +159,11 @@ impl Settings {
     pub fn carried(&self, moment: GameMs) -> Self {
         let mut next = Self::defaults();
         for param in Param::ALL {
+            // The stage floor is a jump of the owner in one round; a new round
+            // starts at the landing again.
+            if *param == Param::StageFloor {
+                continue;
+            }
             let value = self.value(*param, moment);
             if value != param.spec().default {
                 let version = next.version() + 1;
@@ -220,6 +225,18 @@ impl Settings {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_new_round_starts_at_the_landing_whatever_the_floor_was() {
+        let mut settings = Settings::defaults();
+        settings.change(Param::StageFloor, 4, GameMs(0), true).unwrap();
+        assert_eq!(settings.value(Param::StageFloor, GameMs(1)), 4);
+        let next = settings.carried(GameMs(1));
+        assert_eq!(
+            next.value(Param::StageFloor, GameMs(1)),
+            Param::StageFloor.spec().default
+        );
+    }
+
     use super::*;
 
     #[test]

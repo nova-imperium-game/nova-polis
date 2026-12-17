@@ -178,9 +178,12 @@ fn freshness_label(freshness: Freshness) -> &'static str {
 }
 
 /// „◆ Bestand · ■ Ausbau frisch · ▲ Flotte altert“ for a report `elapsed` ms old.
-fn knowledge_line(round: &Round, elapsed: i64) -> String {
+fn knowledge_line(round: &Round, world: &World, seat: PlayerId, elapsed: i64) -> String {
     let settings = &round.settings;
-    let moment = round.world.settled;
+    let moment = world.settled;
+    // A spymaster who works less lets reports age faster (§87).
+    let pace = polis_core::politics::aging_pace(world, settings, moment, seat);
+    let elapsed = elapsed.saturating_mul(pace) / polis_core::universe::PER_MILLE;
     Category::ALL
         .iter()
         .map(|category| {
@@ -480,7 +483,7 @@ fn world_part(viewer: Viewer<'_>, place: Place) -> Option<Value> {
             format!(
                 "Bericht {} · {}",
                 notices::ago_label(elapsed),
-                knowledge_line(round, elapsed)
+                knowledge_line(round, &world, seat, elapsed)
             )
         },
     ));
@@ -573,7 +576,7 @@ fn report_view(viewer: Viewer<'_>, id: u64) -> Option<Value> {
                         holder_label(round, (*holder).into()),
                         notices::ago_label(elapsed)
                     )),
-                    line(knowledge_line(round, elapsed)),
+                    line(knowledge_line(round, &world, viewer.seat, elapsed)),
                 ],
             ));
             sections.push(section("ROHSTOFFE", goods_lines(stock)));

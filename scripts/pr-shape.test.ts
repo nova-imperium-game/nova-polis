@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { counted, judge } from './pr-shape.ts';
+import { counted, judge, mixed } from './pr-shape.ts';
 
 const HOUR = 3_600_000;
 const now = Date.parse('2026-12-17T12:00:00Z');
@@ -58,4 +58,28 @@ test('no commit of its own is no age', () => {
     judge({ lines: 0, firstCommit: null, now, labels: [] }).failed,
     false,
   );
+});
+
+test('a pull request changes okf/ or code, never both', () => {
+  assert.equal(mixed(['okf/a.md', 'okf/log/x.md']), false);
+  assert.equal(mixed(['server/src/a.rs', 'tests/red-list.txt']), false);
+  assert.equal(mixed(['okf/a.md', 'server/src/a.rs']), true);
+  assert.equal(mixed(['okf/a.md', 'AGENTS.md']), true);
+  assert.equal(mixed([]), false);
+});
+
+test('a mixed pull request fails, unless the owner allows it', () => {
+  const base = {
+    lines: 10,
+    firstCommit: now - HOUR,
+    now,
+    labels: [] as string[],
+  };
+  assert.equal(judge({ ...base, mixed: true }).failed, true);
+  assert.match(judge({ ...base, mixed: true }).errors[0]!, /okf/);
+  assert.equal(
+    judge({ ...base, mixed: true, labels: ['owner-review'] }).failed,
+    false,
+  );
+  assert.equal(judge({ ...base, mixed: false }).failed, false);
 });

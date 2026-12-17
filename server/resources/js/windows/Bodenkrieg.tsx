@@ -139,19 +139,14 @@ function Designer({ builder }: { builder: Builder }) {
             <label className="mt-1 block text-sm">
                 Name des Entwurfs{' '}
                 <input
-                    className="border border-[#5a4630] bg-transparent px-1"
+                    className="input-small"
                     value={name}
                     maxLength={builder.nameMax}
                     onChange={(event) => setName(event.target.value)}
                 />
             </label>
             {PICKS.map((pick) => (
-                <div
-                    key={pick}
-                    className="mt-1 flex flex-wrap items-center gap-1"
-                    role="group"
-                    aria-label={PICK_TITLES[pick]}
-                >
+                <div key={pick} className="btn-stack mt-1" role="group" aria-label={PICK_TITLES[pick]}>
                     <span className="text-sm">{PICK_TITLES[pick]}:</span>
                     {builder[pick].map((choice) => (
                         <button
@@ -400,7 +395,7 @@ function Field({ view }: { view: WindowView }) {
                         </span>
                     </div>
                     <Regiments regiments={army.regiments} />
-                    <div className="mt-1 flex flex-wrap items-center gap-1" role="group" aria-label="Haltung">
+                    <div className="btn-stack mt-1" role="group" aria-label="Haltung">
                         <span className="text-sm">Haltung:</span>
                         {stances.map((stance) => (
                             <button
