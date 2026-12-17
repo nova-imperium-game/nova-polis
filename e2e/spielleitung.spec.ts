@@ -195,6 +195,10 @@ test('Der GM schreibt dem Spieler eine Nachricht', async ({
   const form = desk.getByRole('form', { name: 'Nachricht' });
   await form.getByLabel('Text').fill('Wir haben den Fehler behoben.');
   await form.getByRole('button', { name: 'Senden' }).click();
+  // the message is stored before the player looks: no race with the request
+  await expect(desk.getByRole('region', { name: 'Eingriffe' })).toContainText(
+    'Wir haben den Fehler behoben.',
+  );
   await enter(page, seeded, 'spieler');
   await openRadio(page, 'Spielleitung: Nachricht');
   await expect(page.getByText('Wir haben den Fehler behoben.')).toBeVisible();
