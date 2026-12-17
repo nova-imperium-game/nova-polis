@@ -233,8 +233,7 @@ fn parts_of(look: &Look<'_>, model: Model) -> Parts {
             .navy()
             .designs
             .get(&design)
-            .map(|found| found.parts.clone())
-            .unwrap_or_default(),
+            .map_or_default(|found| found.parts.clone()),
     }
 }
 
