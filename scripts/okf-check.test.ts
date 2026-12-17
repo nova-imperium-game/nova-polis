@@ -112,6 +112,16 @@ test('YAML 1.2 core: duplicate keys, no mapping and custom tags fail', () => {
     'front matter is no YAML mapping (§4)',
   ]);
   assert.match(parseHead('type: !thing a\n').errors[0]!, /§4/);
+  assert.match(
+    parseHead('a:\n  - !thing b\n').errors[0]!,
+    /Unresolved tag: !thing/,
+  );
+  for (const plain of [
+    'description: Watch out !Now\n',
+    'title: "a !b"\n',
+    'x: !!str c\n',
+  ])
+    assert.deepEqual(parseHead(plain).errors, [], plain);
   // Core schema: yes stays a string, 0.3 a number.
   assert.deepEqual(parseHead('type: yes\nv: 0.3\n').fields, {
     type: 'yes',

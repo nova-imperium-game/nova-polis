@@ -516,7 +516,8 @@ fn outliers(
     for (round, scores) in rounds_played.iter().zip(finals) {
         let mut sorted: Vec<i64> = scores.values().copied().collect();
         sorted.sort_unstable();
-        let Some(median) = sorted.get(sorted.len() / (1 + 1)).copied() else {
+        // A median of zero or below says nothing about outgrowing the others.
+        let Some(median) = sorted.get(sorted.len() / (1 + 1)).copied().filter(|median| *median > 0) else {
             continue;
         };
         if let Some((player, top)) = winner(scores)
@@ -894,6 +895,24 @@ mod tests {
         log.daily_scores = vec![BTreeMap::from([(PlayerId(1), 9), (PlayerId(2), 1), (PlayerId(3), 3)])];
         let report = judge("f", &focus(Vec::new(), 1, 3), &LIMITS, &[log], true);
         assert!(texts(&report, Kind::Exploit).is_empty(), "exactly the factor is fine");
+    }
+
+    #[test]
+    fn a_round_with_a_median_of_zero_or_below_has_no_outlier() {
+        let mut log = round(&[(10, 1)]);
+        log.strategies.insert(PlayerId(3), Strategy::Trader);
+        for (median, top) in [(0, 1), (-2, 0)] {
+            log.daily_scores = vec![BTreeMap::from([
+                (PlayerId(1), top),
+                (PlayerId(2), median),
+                (PlayerId(3), median),
+            ])];
+            let report = judge("f", &focus(Vec::new(), 1, 3), &LIMITS, &[log.clone()], true);
+            assert!(texts(&report, Kind::Exploit).is_empty(), "median {median}");
+        }
+        log.daily_scores = vec![BTreeMap::from([(PlayerId(1), 4), (PlayerId(2), 1), (PlayerId(3), 1)])];
+        let report = judge("f", &focus(Vec::new(), 1, 3), &LIMITS, &[log], true);
+        assert_eq!(texts(&report, Kind::Exploit).len(), 1, "median 1 still counts");
     }
 
     #[test]
