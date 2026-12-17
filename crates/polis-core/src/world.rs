@@ -635,9 +635,16 @@ impl World {
             .iter()
             .filter_map(|(seat, player)| player.capital.map(|capital| (*seat, capital)))
             .collect();
+        // Only a launch needs it, and only for the player who gives it.
+        let pace = if matches!(order, FleetCommand::Launch { .. }) {
+            crate::politics::flight_pace(self, settings, moment, order.player())
+        } else {
+            crate::universe::PER_MILLE
+        };
         let mut stage = Stage {
             universe: &mut self.universe,
             capitals,
+            pace,
         };
         let done = self.navy.apply(&mut stage, Rules { settings, moment }, order)?;
         Ok(vec![self.event(settings, moment, EventKind::Fleet(done))])

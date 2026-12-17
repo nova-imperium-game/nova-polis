@@ -898,15 +898,20 @@
     },
     "Z/Z42": {
       "tests": [
-        "e2e:gesetzesflut.spec.ts: Unter Tyrannei blockiert der Rat aus Angst nicht; unter 15 Treue flieht der Kämmerer, die übrigen Berater laufen über"
+        "e2e:gesetzesflut.spec.ts: Unter Tyrannei blockiert der Rat aus Angst nicht; unter 15 Treue flieht der Kämmerer, die übrigen Berater laufen über",
+        "e2e:hofwirkung.spec.ts: Unter Tyrannei lässt ein Kämmerer unter 30 die Steuern durch; unter 15 flieht er, die Späherin läuft über"
       ],
       "luecken": [
-        "Unter Tyrannei verlassen Berater unter 15 Treue nur den Hof; Überlaufen (mit Wissen zu einem Feind, vgl. Z51) fehlt"
+        "Das Wissen, das ein Überläufer mitnimmt, fehlt noch (Z51); Kaltmark ist keine Welt im Spiel, die Meldung nennt es nur"
       ]
     },
     "Z/Z52": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Unter Tyrannei sabotiert kein Berater (drakonische Strafen): unter 30 Treue bleibt es bei −10 %"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Geprüft ist nur: unter Tyrannei kostet ein Sitz unter 30 Treue −10 %; die Stufe unter 15 und der leere Sitz sind in Rust-Tests belegt, nicht in e2e",
+        "Intel-Sonden fliegen im gewohnten Tempo, der Marschall bremst nur Flotten"
       ]
     },
     "Z/Z43": {
@@ -922,38 +927,57 @@
       "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z45": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Wird die Herrscherwelt eine Volksherrschaft, steigt die Stimmung der Volksherrschaft Nox dauerhaft; unter Tyrannei sinkt sie"
+      ],
+      "geprueft": "2026-12-17, e2e hofwirkung.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z46": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Der Umzug des Sitzes nennt, wie die Form am neuen Sitz auf jede Welt wirkt, und genau das tritt ein"
+      ],
+      "geprueft": "2026-12-17, e2e hofwirkung.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z47": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt die Treue des Marschalls unter 50, dauert jeder Flug 10 % länger, und der Flugauftrag sagt es"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Zurückkehrende Flotten fliegen im gewohnten Tempo; nur der Start eines Flugs wird langsamer",
+        "Die Flugzeit zeigt nur die größte Einheit (3 h): 10 % sieht man nur am Hinweis „+10 % Marschall“"
       ]
     },
     "Z/Z48": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Sabotiert die Späherin (Treue unter 30), altern Berichte um ein Viertel schneller"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Gemessen an der Frische (■ Ausbau, ▲ Flotte und Lager), nicht an der Altersangabe „vor 20 h“, die die echte Zeit zeigt"
       ]
     },
     "Z/Z49": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt die Treue der Astronomin unter 50, dauert neue Forschung 10 % länger"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Die Dauer zeigt nur die größte Einheit: 10 % sieht man am Hinweis „+10 % Astronomin“"
       ]
     },
     "Z/Z50": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt die Treue des Sprechers des Herolds unter 50, wirken Feste und Steuergeschenke schwächer"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Der Test prüft nur, dass das Geschenk bei murrendem Sprecher schwächer wirkt; die Zahlen der Studie (13 und 11 statt 14) sind nicht Punkt für Punkt verglichen"
       ]
     },
     "Z/Z51": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt ein Berater (nicht der Kämmerer) unter 15, läuft er zu Kaltmark über und nimmt Wissen mit; sein Bereich leistet 25 % weniger, bis du neu besetzt"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Das Wissen, das der Überläufer mitnimmt (E/v3-politics/13), und eine Welt „Kaltmark“ als Ziel fehlen; die Meldung nennt es nur",
+        "Die −25 % im Bereich des leeren Marschall-Sitzes sind an Flügen gemessen (Z47), an anderen Bereichen nicht"
       ]
     },
     "Z/Z53": {

@@ -337,6 +337,45 @@
             },
             "council": {}
         },
+        "herold-murrt": {
+            "council": {
+                "herald": {
+                    "loyalty": 45
+                }
+            }
+        },
+        "rat-ueberlauf": {
+            "laws": {
+                "recht": 1,
+                "wehr": 1
+            },
+            "council": {
+                "marshal": {
+                    "loyalty": 15
+                }
+            }
+        },
+        "tyrannei-ueberlauf": {
+            "laws": {
+                "zoll": 1,
+                "wehr": 1,
+                "recht": 1,
+                "quiet": 1
+            },
+            "worlds": {
+                "Aurelia": {
+                    "form": "tyr"
+                }
+            },
+            "council": {
+                "treasurer": {
+                    "loyalty": 16
+                },
+                "spymaster": {
+                    "loyalty": 16
+                }
+            }
+        },
         "volk-flut": {
             "laws": {
                 "steuer": 2,

@@ -41,6 +41,9 @@ pub const SCENARIOS: &[&str] = &[
     "flut-tyrannei",
     "tyrannei",
     "volk-flut",
+    "herold-murrt",
+    "rat-ueberlauf",
+    "tyrannei-ueberlauf",
 ];
 
 /// The data of every scenario.

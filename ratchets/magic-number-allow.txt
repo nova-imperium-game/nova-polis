@@ -18,3 +18,4 @@ server/src/game/windows/research.rs 10  # ‰ per %, a unit
 server/src/game/windows/gates.rs 100  # percent, a unit
 crates/polis-core/src/politics/mod.rs 2   # rounding to the nearest point
 crates/polis-core/src/politics/orders.rs 2   # rounding half up
+server/src/game/windows/fleets.rs 10   # ‰ per %, a unit

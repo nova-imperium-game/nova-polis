@@ -605,6 +605,62 @@ pub fn output_share(world: &World, settings: &Settings, moment: GameMs, place: P
     council * sector / PER_MILLE
 }
 
+/// The share of its work the council seat of `office` leaves, in ‰: the
+/// loyalty of the advisor decides (§87); a seat that stands empty after a
+/// defection works as badly as a sabotaging one, only the treasurer's empty
+/// seat has its own number. Under tyranny nobody sabotages a seat that is
+/// held, but an empty one still costs.
+#[must_use]
+pub fn office_share(world: &World, settings: &Settings, moment: GameMs, player: PlayerId, office: Office) -> i64 {
+    let stored = world.politics.realms.get(&player);
+    let drawn = stored
+        .filter(|entry| entry.undrawn.is_some())
+        .map(|_| realm(world, player));
+    let stored = drawn.as_ref().or(stored);
+    let standing = stored.map_or(Some(Standing::Loyal), |entry| {
+        entry
+            .council
+            .get(&office)
+            .map(|advisor| advisor.standing(settings, moment))
+    });
+    let form = seat_form(world, player);
+    if standing.is_none() && office != Office::Treasurer {
+        // Even under tyranny: an empty seat is no sabotage but a loss (jsZ60).
+        return PER_MILLE - settings.value(Param::PoliticsSabotageMalus, moment);
+    }
+    court::output_share(standing, form, settings, moment)
+}
+
+/// The loyalty of the advisor in `office` now, if the seat is held.
+#[must_use]
+pub fn loyalty_of(world: &World, settings: &Settings, moment: GameMs, player: PlayerId, office: Office) -> Option<i64> {
+    realm(world, player)
+        .council
+        .get(&office)
+        .map(|advisor| advisor.loyalty_at(settings, moment))
+}
+
+/// How fast the reports of `player` age, in ‰ of the usual pace: the less the
+/// spymaster works, the faster (§87, a quarter faster at a sabotaging one).
+#[must_use]
+pub fn aging_pace(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> i64 {
+    PER_MILLE.saturating_add(PER_MILLE - office_share(world, settings, moment, player, Office::Spymaster))
+}
+
+/// How long new research of `player` takes, in ‰ of the usual time: the less
+/// the astronomer works, the longer (§87, 10 % at a grumbling one).
+#[must_use]
+pub fn research_pace(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> i64 {
+    PER_MILLE.saturating_add(PER_MILLE - office_share(world, settings, moment, player, Office::Astronomer))
+}
+
+/// How long a flight of `player` takes, in ‰ of the usual time: the less the
+/// marshal works, the longer (§87, 10 % at a grumbling one).
+#[must_use]
+pub fn flight_pace(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> i64 {
+    PER_MILLE.saturating_add(PER_MILLE - office_share(world, settings, moment, player, Office::Marshal))
+}
+
 fn polity_form(world: &World, place: Place) -> Form {
     world
         .politics

@@ -305,6 +305,9 @@ pub enum Deed {
         name: String,
         /// Whether he rebelled.
         rebelled: bool,
+        /// Whether he went over to the enemy (every advisor but the treasurer
+        /// who does not rebel).
+        defected: bool,
     },
     /// A sector was cut.
     SectorCut {
@@ -754,6 +757,13 @@ pub fn feast_weight(world: &World, settings: &Settings, moment: GameMs, place: P
     }
 }
 
+/// `weight` as the herald's loyalty lets it work: feasts and gifts weigh less
+/// when the spokesman grumbles or sabotages (§87).
+fn heralded(world: &World, settings: &Settings, moment: GameMs, player: PlayerId, weight: i64) -> i64 {
+    (weight.saturating_mul(super::office_share(world, settings, moment, player, Office::Herald)) + PER_MILLE / 2)
+        / PER_MILLE
+}
+
 fn take_measure(
     world: &mut World,
     settings: &Settings,
@@ -766,7 +776,13 @@ fn take_measure(
     let value = |param| settings.value(param, moment);
     match measure {
         Measure::Feast => {
-            let weight = feast_weight(world, settings, moment, place);
+            let weight = heralded(
+                world,
+                settings,
+                moment,
+                player,
+                feast_weight(world, settings, moment, place),
+            );
             remember(world, settings, place, Cause::Feast, weight, moment);
         }
         Measure::TaxGift => {
@@ -775,7 +791,7 @@ fn take_measure(
                 settings,
                 place,
                 Cause::TaxGift,
-                value(Param::PoliticsTaxgiftMood),
+                heralded(world, settings, moment, player, value(Param::PoliticsTaxgiftMood)),
                 moment,
             );
             for other in worlds_of(world, player) {
@@ -1069,6 +1085,7 @@ fn departures(world: &mut World, settings: &Settings, moment: GameMs, player: Pl
             office,
             name: advisor.name,
             rebelled,
+            defected: !rebelled && office != Office::Treasurer,
         });
     }
     deeds
@@ -1425,6 +1442,239 @@ mod tests {
         assert_eq!(minds(&realm, nox, 1), 0, "a quarter of a point is nothing");
         let (one, two) = (minds(&realm, nox, 1), minds(&realm, nox, 2));
         assert!(two >= one && two > 0, "the displeasure grows with the law");
+    }
+
+    #[test]
+    fn a_seat_works_by_the_loyalty_of_its_advisor_and_the_form_of_the_seat() {
+        let mut realm = realm3();
+        let value = |realm: &Realm3, param| realm.settings.value(param, GameMs(0));
+        let (grumble, block, leave) = (
+            value(&realm, Param::PoliticsLoyaltyOutput),
+            value(&realm, Param::PoliticsLoyaltyBlock),
+            value(&realm, Param::PoliticsLoyaltyLeave),
+        );
+        let (mild, harsh) = (
+            value(&realm, Param::PoliticsOutputMalus),
+            value(&realm, Param::PoliticsSabotageMalus),
+        );
+        let share = |realm: &Realm3| {
+            crate::politics::office_share(&realm.world, &realm.settings, GameMs(0), LEA, Office::Marshal)
+        };
+        let set = |realm: &mut Realm3, loyalty| {
+            crate::politics::realm_mut(&mut realm.world, LEA)
+                .council
+                .get_mut(&Office::Marshal)
+                .unwrap()
+                .loyalty = loyalty;
+        };
+        let full = PER_MILLE;
+        assert_eq!(share(&realm), full);
+        set(&mut realm, grumble - 1);
+        assert_eq!(share(&realm), full - mild);
+        set(&mut realm, block - 1);
+        assert_eq!(share(&realm), full - harsh);
+        set(&mut realm, leave - 1);
+        assert_eq!(share(&realm), full - harsh);
+        crate::politics::realm_mut(&mut realm.world, LEA)
+            .council
+            .remove(&Office::Marshal);
+        assert_eq!(
+            share(&realm),
+            full - harsh,
+            "a vacated seat works as badly as a sabotaging one"
+        );
+        let pace = |realm: &Realm3| crate::politics::flight_pace(&realm.world, &realm.settings, GameMs(0), LEA);
+        assert_eq!(pace(&realm), full + harsh);
+        let aurelia = realm.aurelia;
+        realm.world.politics.make_mut().worlds.entry(aurelia).or_default().form = Form::Tyranny;
+        assert_eq!(share(&realm), full - harsh, "an empty seat costs even under tyranny");
+        assert_eq!(pace(&realm), full + harsh);
+        crate::politics::realm_mut(&mut realm.world, LEA).draw(LEA);
+        let held = |realm: &mut Realm3, loyalty| {
+            let council = &mut crate::politics::realm_mut(&mut realm.world, LEA).council;
+            let advisor = council
+                .entry(Office::Marshal)
+                .or_insert_with(|| Advisor::drawn(Office::Marshal, 1, loyalty, GameMs(0)));
+            advisor.loyalty = loyalty;
+        };
+        for loyalty in [block - 1, leave - 1] {
+            held(&mut realm, loyalty);
+            assert_eq!(
+                share(&realm),
+                full - mild,
+                "nobody sabotages under tyranny at {loyalty}"
+            );
+        }
+        assert_eq!(pace(&realm), full + mild);
+        let treasurer = |realm: &Realm3| {
+            crate::politics::office_share(&realm.world, &realm.settings, GameMs(0), LEA, Office::Treasurer)
+        };
+        crate::politics::realm_mut(&mut realm.world, LEA)
+            .council
+            .remove(&Office::Treasurer);
+        assert_eq!(
+            treasurer(&realm),
+            full - value(&realm, Param::PoliticsEmptySeatMalus),
+            "the treasurer's empty seat has its own number"
+        );
+    }
+
+    #[test]
+    fn the_spymaster_and_the_astronomer_set_the_pace_of_reports_and_research() {
+        let mut realm = realm3();
+        let slow = realm.settings.value(Param::PoliticsSabotageMalus, GameMs(0));
+        for (office, pace) in [
+            (
+                Office::Spymaster,
+                crate::politics::aging_pace as fn(&World, &Settings, GameMs, PlayerId) -> i64,
+            ),
+            (Office::Astronomer, crate::politics::research_pace),
+        ] {
+            assert_eq!(pace(&realm.world, &realm.settings, GameMs(0), LEA), PER_MILLE);
+            crate::politics::realm_mut(&mut realm.world, LEA)
+                .council
+                .remove(&office);
+            assert_eq!(pace(&realm.world, &realm.settings, GameMs(0), LEA), PER_MILLE + slow);
+        }
+        assert_eq!(
+            crate::politics::loyalty_of(&realm.world, &realm.settings, GameMs(0), LEA, Office::Herald),
+            Some(realm.settings.value(Param::PoliticsLoyaltyStart, GameMs(0)))
+        );
+        assert_eq!(
+            crate::politics::loyalty_of(&realm.world, &realm.settings, GameMs(0), LEA, Office::Astronomer),
+            None
+        );
+    }
+
+    #[test]
+    fn a_herald_who_works_less_weakens_feasts_and_gifts() {
+        let mood_after = |herald_gone: bool| {
+            let mut realm = realm3();
+            if herald_gone {
+                crate::politics::realm_mut(&mut realm.world, LEA)
+                    .council
+                    .remove(&Office::Herald);
+            }
+            let (kestrel, base) = (
+                realm.kestrel,
+                mood(&realm.world, &realm.settings, GameMs(0), realm.kestrel),
+            );
+            order(
+                &mut realm,
+                0,
+                Order::Measure {
+                    world: kestrel,
+                    measure: Measure::TaxGift,
+                },
+            )
+            .unwrap();
+            mood(&realm.world, &realm.settings, GameMs(0), kestrel) - base
+        };
+        let (full, weak) = (mood_after(false), mood_after(true));
+        assert!(full > 0 && weak > 0 && weak < full, "{weak} against {full}");
+    }
+
+    #[test]
+    fn a_weight_is_weakened_by_the_herald_and_rounded_to_the_nearest_point() {
+        let mut realm = realm3();
+        let weigh = |realm: &Realm3, weight| heralded(&realm.world, &realm.settings, GameMs(0), LEA, weight);
+        assert_eq!(weigh(&realm, 14), 14);
+        crate::politics::realm_mut(&mut realm.world, LEA)
+            .council
+            .remove(&Office::Herald);
+        let kept = PER_MILLE - realm.settings.value(Param::PoliticsSabotageMalus, GameMs(0));
+        assert_eq!(weigh(&realm, 14), (14 * kept + PER_MILLE / 2) / PER_MILLE);
+        assert_eq!(weigh(&realm, 1), (kept + PER_MILLE / 2) / PER_MILLE);
+        assert_eq!(weigh(&realm, 0), 0);
+    }
+
+    #[test]
+    fn a_herald_who_works_less_weakens_a_feast_too() {
+        let moods = |herald_gone: bool| {
+            let mut realm = realm3();
+            if herald_gone {
+                crate::politics::realm_mut(&mut realm.world, LEA)
+                    .council
+                    .remove(&Office::Herald);
+            }
+            let (kestrel, capital) = (realm.kestrel, realm.aurelia);
+            let price = Measure::Feast.price(&realm.settings, GameMs(0));
+            realm
+                .world
+                .universe
+                .planets
+                .get_mut(&capital)
+                .unwrap()
+                .stock
+                .insert(Good::Psikristall, price.psikristall);
+            order(
+                &mut realm,
+                0,
+                Order::Measure {
+                    world: kestrel,
+                    measure: Measure::Feast,
+                },
+            )
+            .unwrap();
+            mood(&realm.world, &realm.settings, GameMs(0), kestrel)
+        };
+        assert!(moods(true) < moods(false));
+    }
+
+    #[test]
+    fn an_ambitious_advisor_defects_under_tyranny_instead_of_rebelling() {
+        let mut realm = realm3();
+        let aurelia = realm.aurelia;
+        realm.world.politics.make_mut().worlds.entry(aurelia).or_default().form = Form::Tyranny;
+        let council = &mut crate::politics::realm_mut(&mut realm.world, LEA).council;
+        let advisor = council.get_mut(&Office::Spymaster).unwrap();
+        advisor.traits = vec![Trait::Ambitious];
+        advisor.loyalty = 5;
+        let events = order(
+            &mut realm,
+            0,
+            Order::Silence {
+                office: Office::Marshal,
+            },
+        )
+        .unwrap();
+        assert!(deeds(&events).iter().any(|deed| matches!(
+            deed,
+            Deed::Left {
+                office: Office::Spymaster,
+                rebelled: false,
+                defected: true,
+                ..
+            }
+        )));
+    }
+
+    #[test]
+    fn an_advisor_who_does_not_rebel_goes_over_to_the_enemy_but_the_treasurer_only_leaves() {
+        let mut realm = realm3();
+        let council = &mut crate::politics::realm_mut(&mut realm.world, LEA).council;
+        for office in [Office::Marshal, Office::Treasurer] {
+            let advisor = council.get_mut(&office).unwrap();
+            advisor.traits = vec![Trait::Pragmatic];
+            advisor.loyalty = 10;
+        }
+        let events = order(
+            &mut realm,
+            0,
+            Order::Silence {
+                office: Office::Spymaster,
+            },
+        )
+        .unwrap();
+        let left: Vec<(Office, bool)> = deeds(&events)
+            .iter()
+            .filter_map(|deed| match deed {
+                Deed::Left { office, defected, .. } => Some((*office, *defected)),
+                _ => None,
+            })
+            .collect();
+        assert!(left.contains(&(Office::Marshal, true)), "{left:?}");
+        assert!(left.contains(&(Office::Treasurer, false)), "{left:?}");
     }
 
     #[test]

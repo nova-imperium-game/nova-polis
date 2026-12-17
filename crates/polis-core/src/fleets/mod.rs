@@ -785,6 +785,9 @@ pub struct Stage<'world> {
     pub universe: &'world mut Universe,
     /// The capitals of the players.
     pub capitals: BTreeMap<PlayerId, Place>,
+    /// How long a flight of the commanding player takes, in ‰ of the usual
+    /// time (the marshal's loyalty, §87).
+    pub pace: i64,
 }
 
 impl Navy {
@@ -1207,6 +1210,7 @@ impl Navy {
             return Err(FleetRefusal::BadTarget);
         }
         let (span, fuel) = self.flight(found, target, stage.universe, rules);
+        let span = span.saturating_mul(stage.pace) / PER_MILLE;
         let tank = [found.place, found.home]
             .into_iter()
             .find(|place| {
@@ -2541,6 +2545,37 @@ mod tests {
             .navy
             .flight(&near.navy.fleets[&id], tom, &near.universe, rules(&settings, 0));
         assert_eq!(short, 600_000, "never shorter than the shortest flight");
+    }
+
+    #[test]
+    fn a_grumbling_marshal_lengthens_a_flight() {
+        let (mut world, settings, lea, tom) = line();
+        let id = station(&mut world, LEA, lea, Hull::Frigate, 10);
+        let advisor = crate::politics::realm_mut(&mut world, LEA)
+            .council
+            .get_mut(&crate::politics::Office::Marshal)
+            .unwrap();
+        advisor.loyalty = settings.value(Param::PoliticsLoyaltyOutput, GameMs(0)) - 1;
+        let (span, _) = world
+            .navy
+            .flight(&world.navy.fleets[&id], tom, &world.universe, rules(&settings, 0));
+        let launched = fleet(
+            &mut world,
+            &settings,
+            100,
+            FleetCommand::Launch {
+                player: LEA,
+                fleet: id,
+                target: tom,
+                mission: Mission::Assault,
+            },
+        )
+        .unwrap();
+        let FleetEvent::Launched { arrive, .. } = launched else {
+            panic!("not launched: {launched:?}")
+        };
+        let slower = span * settings.value(Param::PoliticsOutputMalus, GameMs(0)) / PER_MILLE;
+        assert_eq!(arrive, GameMs(100 + span + slower));
     }
 
     #[test]

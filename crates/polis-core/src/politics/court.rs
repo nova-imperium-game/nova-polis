@@ -259,7 +259,9 @@ pub fn output_share(standing: Option<Standing>, seat_form: Form, settings: &Sett
     match standing {
         Some(Standing::Loyal) => full,
         Some(Standing::Grumbling) => full - value(Param::PoliticsOutputMalus),
-        Some(Standing::Blocking) if seat_form == Form::Tyranny => full - value(Param::PoliticsOutputMalus),
+        Some(Standing::Blocking | Standing::Leaving) if seat_form == Form::Tyranny => {
+            full - value(Param::PoliticsOutputMalus)
+        }
         Some(Standing::Blocking | Standing::Leaving) => full - value(Param::PoliticsSabotageMalus),
         None => full - value(Param::PoliticsEmptySeatMalus),
     }
