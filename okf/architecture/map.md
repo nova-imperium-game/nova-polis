@@ -4,9 +4,11 @@ title: The map
 description: The map of the game in React and WebGL2 - seamless zoom, hand camera, flights, the hit test, rule D26, the stable handles for the tests the universe with fog and the registers of the systems (issue #108).
 tags: [architecture, map, webgl, frontend, tests]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T06:28:48Z" }
+generated: { by: "agent:claude", at: "2026-12-17T16:30:00Z" }
 sources:
   - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
+  - { id: nova-polis-386, resource: "https://github.com/nova-imperium-game/nova-polis/issues/386" }
+  - { id: nova-polis-194, resource: "https://github.com/nova-imperium-game/nova-polis/issues/194" }
 ---
 
 # Decisions of the owner
@@ -89,7 +91,8 @@ sources:
 
 * `[data-karte]`: `data-renderer` (`webgl2`), `data-zoom` (px per map
   unit), `data-ruht` (`true` when the camera stands still), `data-auswahl`
-  (the chosen target or empty).
+  (the chosen target or empty), `data-hauptobjekt` (the main object of the
+  view).
 * `[data-ziel="<art>:<id>"]`: one button per target on screen with the
   kinds of the study (`gal`, `sys`, `planet`; later systems add theirs, such
   as `battle`, `astro`, `dring`, `thing`). Its box is the hit area, its
@@ -138,6 +141,67 @@ sources:
   actions as buttons with `data-n`/`data-a`; they go to `POST /handeln` with
   the window `auswahl`, answered by the system's `WindowSystem` with that
   key.
+
+# Prominence, detail table and colours **[V]**
+
+Built in `Karte und Ansichten` part 1 (requirements #194, #187, #18, #27,
+#28, #313).
+
+* **Prominence follows the zoom, not the camera.** Every shown body has a
+  `prominence` of 0 to 1. The home chain (the home world and its
+  ancestors), an owned galaxy, star or world, and every planet are 1. A
+  galaxy, a star or a mark is `map.context_permille` / 1000 (350) blended to
+  1 by how far it is opened (`opened`). So the neighbour galaxies are
+  context until the player zooms into them. The mark of a layer is drawn
+  with `alpha × prominence`; the orbit ring keeps its own `opened` ramp,
+  because a product of two ramps would break D13.
+* **One main object per view** (`mainObject` in `scene.ts`): among the
+  targets that are no marks, the deepest whose circle holds the view centre;
+  otherwise the most prominent, then the nearest, then the shallowest. A
+  mark counts only when there is no other target. It is the handle
+  `data-hauptobjekt` and its button always stays among the targets.
+* **One detail table** (`levels.ts`, `detailTable`): per kind (galaxy,
+  system, world) from which size of its parent it appears
+  (`map.reveal_px`), where it is fully there (at least twice that, so the
+  opacity changes by at most 0.2 per zoom step of 1.1, rule D13) and until
+  which size it is a target (`map.hide_px`). `collect` and the drawers
+  (`marks.ts`, the names) read it.
+* **Marks by layer** (`marks.ts`, `marksOf`): `galaxy`, `orbit`, `star`,
+  `planet`, `mark`, `select`; the tests sweep the zoom per layer
+  (`scripts/map-zoom.test.ts`), also with the wheel zoom around the mouse.
+* **Colours are tokens.** The tones of the map are `color.map.*` in
+  [Design tokens](/design/tokens.md) and the CSS variables `--map-*` of
+  `app.css` (one test holds them equal). The renderer reads them once at the
+  start into the uniform `u_palette`; the names use `--map-label` and
+  `--map-label-own`.
+
+# Actions on a thing of the map **[V]**
+
+Built in part 2 (requirement #386, [Actions on every thing of the map](/features/v3-study-ideas.md),
+section 27).
+
+* The view of the window `auswahl` has one list `actions` of all parts, in
+  part order: `{ n, a, label, detail?, lock?, main }`. `main` is the first
+  action without a lock and stays when the list is cut to
+  `map.actions_max` (7). A part gives `detail` (cost or effect) and `lock`
+  (the reason) as text; `enabled: false` without a reason becomes the lock
+  „Im Moment nicht möglich“. A row without text for `n`, `a` or `label` is
+  dropped.
+* The window draws the card „Was kann ich hier tun?“ (`[data-aktionen]`; the
+  main action has `data-haupt`; a locked one is disabled and its reason in
+  `[data-grund]`; without actions `[data-keine-aktion]`). The actions are not
+  drawn again in the parts (D9).
+* A right click on a target selects it and opens `[data-kartenmenue]`
+  (`role="menu"`) at the pointer with the same rows; the digits 1 to 9 run
+  the row through the shell like a click; Escape closes it first (the choice
+  only the next time), a click outside closes it too. A menu key on a
+  focused target opens it as well. A long press on touch
+  (`map.long_press_ms`, 500) does the same, and the lift does not select
+  again. A right click in the void opens nothing. The hit test respects the
+  Kartenfilter.
+* Not built: lock reasons for the actions of the existing parts (the
+  influence part still drops disabled buttons), flags and a menu in the
+  void, a „Mehr …“ row beyond the cap, arrow keys inside the menu.
 
 # Kartenfilter **[V]**
 
