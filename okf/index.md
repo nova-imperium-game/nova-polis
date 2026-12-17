@@ -11,7 +11,7 @@ license: LicenseRef-UNLICENSED
 * [Open points](/open-points.md) - what the owner still decides or checks
 * [Working rules of nova-polis](/ops/working-rules.md) - How the study and the OKF are changed - language, markers, checks before a commit, publishing, tests per rule and coupling.
 * [Acceptance of a requirement](/ops/acceptance.md) - When a requirement counts as done - an Opus reviewer accepts it as a whole against the study, in its GitHub issue, every night; tests alone do not close it.
-* [How the work on Nova Polis is organised](/ops/way-of-working.md) - main task and new requirements, work loop, models, mutation run, conflict hotspots, weekly audits, dependency updates, admin port, cost of permanent mechanics
+* [How the work on Nova Polis is organised](/ops/way-of-working.md) - main task and new requirements, work loop, models, mutation run, conflict hotspots, nightly review, weekly pattern analysis, dependency updates, admin port, cost of permanent mechanics
 
 # The game Nova Polis
 
@@ -63,6 +63,7 @@ license: LicenseRef-UNLICENSED
 * [Justified exceptions to the v3 design rules](/design/exceptions.md) - Every place where a design rule of v3 does not apply, why, and how the measure skips it.
 * [Evaluation of the v3 study against the design system](/design/evaluation.md) - tooling (automatable or manual), measured findings per rule on desktop, tablet and phone, findings from the screenshots, conclusions
 * [Click paths of the v3 study](/design/click-paths.md) - how scenario clicks are counted, fixes of 2026-12-10, gaps left, questions to the owner
+* [UX checks of the game](/design/ux-checks.md) - click limit, decision readiness, design rules, accessibility, overview questions, speed and zoom as e2e tests and ratchets
 * [Economy and trade in v3](/features/v3-economy-hansa.md) - three depths of trade, price memory, convoys, couplings, the loops to close
 * [Fleets and commanders](/features/v3-fleets-commanders.md) - three levels of command, the commander, supply
 * [Classic and modern](/features/v3-mode-switch.md) - rule set per round, interface per player, list form, presets, what carries over

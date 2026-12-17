@@ -1,0 +1,14 @@
+{
+  "_quelle": "okf/design/ux-checks.md (#143). Tempo: die Grenzen „gut“ der Core Web Vitals (web.dev). Reife: wie die Studie (messen.js, ueberblick.js) [V].",
+  "entscheidungsreife_min": 60,
+  "ueberblicksreife_min": 60,
+  "lcp_ms": 2500,
+  "inp_ms": 200,
+  "cls": 0.1,
+  "zoom_sprung": 0.2,
+  "geraete": {
+    "Desktop": { "width": 1400, "height": 900, "mobil": false },
+    "Tablet": { "width": 820, "height": 1180, "mobil": true },
+    "Handy": { "width": 390, "height": 800, "mobil": true }
+  }
+}

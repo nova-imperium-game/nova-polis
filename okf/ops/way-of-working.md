@@ -1,10 +1,10 @@
 ---
 type: Rules
 title: How the work on Nova Polis is organised
-description: Main task and new requirements, work loop, which model does what, mutation run, conflict hotspots, weekly audits, dependency updates, admin port, cost of permanent mechanics - the owner's rules of 2026-12-16.
+description: Main task and new requirements, work loop, which model does what, mutation run, conflict hotspots, nightly review, weekly pattern analysis, dependency updates, admin port, cost of permanent mechanics - the owner's rules of 2026-12-16.
 tags: [ops, rules, ci, process]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T23:05:00Z" }
+generated: { by: "agent:claude", at: "2026-12-17T04:15:00Z" }
 sources:
   - { id: nova-polis-172, resource: "https://github.com/nova-imperium-game/nova-polis/issues/172" }
   - { id: nova-polis-173, resource: "https://github.com/nova-imperium-game/nova-polis/issues/173" }
@@ -35,6 +35,11 @@ The general rules (language, markers, checks before a commit) stay in
   of the V3 study (`ratchets/study-open.txt`, see
   [Code checks](/ops/code-checks.md)). At most 4 threads build at the same
   time (owner, 2026-12-16).
+* **[E]** The order of the work comes from `node scripts/next-work.ts --json`.
+  It sorts in tiers: requirements of the study before requirements from
+  talks, then what blocks others, then a system already in work, then the
+  smallest, then the id. The loop hands its bundles to the building threads
+  (owner, 2026-12-16, #172).
 
 ## Models
 
@@ -62,13 +67,11 @@ The general rules (language, markers, checks before a commit) stay in
 * **[E]** Before a pull request goes into the merge queue, Opus reviews it
   with the review skills (code review and security review) against the code
   quality standards of the game. This makes security and code quality checks
-  happen on every pull request, not only in the weekly audits, so that the
+  happen on every pull request, not only in the nightly and weekly reviews, so that the
   game can iterate faster (owner, 2026-12-16, #172).
 * **[E]** In addition one more Opus call looks at everything merged since the
   last such check together. It looks only at the interplay of the changes,
-  not at single lines of code (owner, 2026-12-16, #172). **[V]** It runs
-  daily after the nightly run, as a security review and a code quality
-  review; the weekly Fable runs over the whole repository stay (#172).
+  not at single lines of code (owner, 2026-12-16, #172).
 * **[E]** About 1,500 changed lines is a soft mark: above it the check only
   warns, so that a review stays manageable (owner, 2026-12-16, #173).
 * **[E]** Changes of the documentation come in their own pull requests that
@@ -77,12 +80,26 @@ The general rules (language, markers, checks before a commit) stay in
 * **[V]** The update log is generated, so that such pull requests do not
   collide with each other (#172).
 
-## Weekly audits
+## Nightly review
 
-* **[E]** Two separate Fable runs a week (03:00 the owner's time, UTC+1):
-  a security audit on Thursday and a code quality and architecture review on
-  Monday, with the focus high cohesion and loose coupling. Their fixes are
-  merged automatically when the CI is green (owner, 2026-12-16).
+* **[E]** Every night at 03:30 Berlin time Opus reviews what was merged, split
+  into a security review and a code quality review. Each merged pull request
+  is reviewed on its own, plus one pass only on the interplay, based on
+  summaries and changed interfaces (owner, 2026-12-16, #172).
+* **[E]** Small fixes go into their own pull request; larger findings become
+  public issues with the label `nacht-review`. The report goes to
+  `okf/reports/nacht-review/` (owner, 2026-12-16, #172).
+
+## Weekly pattern analysis
+
+* **[E]** Fable analyses the results of the nightly reviews for patterns once
+  a week: security on Thursday 05:00, code quality on Monday 05:00 Berlin
+  time. It only opens issues: no fixes and no full code review (owner,
+  2026-12-16, #172). This replaces the earlier weekly Fable audits with
+  automatically merged fixes.
+* **[E]** The one-off review of the existing code is done; its findings are
+  public issues with the label `altbestand-review`, #347 to #516 (owner,
+  2026-12-16, #172).
 
 ## Dependency updates
 
