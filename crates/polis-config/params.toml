@@ -1791,6 +1791,60 @@ max = 2592000000
 default = 14400000
 live = true
 
+[fleets.salvage_size]
+label = "Bergungsschiff: Größe (Faktor der Teile)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 2
+live = true
+
+[fleets.salvage_structure]
+label = "Bergungsschiff: Rumpf (Treffer bis zur Zerstörung)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 10000000
+default = 1200
+live = true
+
+[fleets.salvage_cost]
+label = "Bergungsschiff: Preis des Rumpfs (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 6000
+live = true
+
+[fleets.salvage_slots]
+label = "Bergungsschiff: Aufnahmen für Teile"
+system = "fleets"
+unit = "count"
+min = 1
+max = 100
+default = 2
+live = true
+
+[fleets.salvage_speed]
+label = "Bergungsschiff: Tempo des Rumpfs (Karteneinheiten je Stunde)"
+system = "fleets"
+unit = "map"
+min = 1
+max = 1000000
+default = 700
+live = true
+
+[fleets.salvage_build_ms]
+label = "Bergungsschiff: Bauzeit je Schiff (ms)"
+system = "fleets"
+unit = "ms"
+min = 1000
+max = 2592000000
+default = 600000
+live = true
+
 [fleets.standard_interceptor_blaster]
 label = "Standardentwurf Abfangjäger: Blaster"
 system = "fleets"
@@ -1964,6 +2018,15 @@ live = true
 
 [fleets.standard_mothership_flak]
 label = "Standardentwurf Mutterschiff: Flak"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100
+default = 1
+live = true
+
+[fleets.standard_salvage_drive]
+label = "Standardentwurf Bergungsschiff: Triebwerke"
 system = "fleets"
 unit = "count"
 min = 0
@@ -3795,7 +3858,7 @@ system = "trade"
 unit = "permille"
 min = 0
 max = 1000
-default = 50
+default = 64
 live = true
 
 [trade.saturation_per_load]
@@ -3822,7 +3885,7 @@ system = "trade"
 unit = "permille"
 min = 0
 max = 1000
-default = 10
+default = 4
 live = true
 
 [trade.exchange_fee_permille]
@@ -5577,6 +5640,24 @@ max = 520
 default = 6
 live = true
 
+[politics.flood_people_long_after]
+label = "Gesetzesflut unter Volksherrschaft: ab so vielen Gesetzen zählen sie länger"
+system = "politics"
+unit = "count"
+min = 0
+max = 50
+default = 5
+live = true
+
+[politics.flood_people_long_window_weeks]
+label = "Gesetzesflut unter Volksherrschaft: bei einer langen Flut zählt ein Gesetz (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 12
+live = true
+
 [politics.flood_people_repeal_weight]
 label = "Gesetzesflut unter Volksherrschaft: ein Aufheben zählt wie so viele Gesetze (−1 beruhigt)"
 system = "politics"
@@ -5926,6 +6007,159 @@ unit = "permille"
 min = 0
 max = 1000
 default = 250
+live = true
+
+[politics.empty_seat_malus]
+label = "Weniger Ertrag, solange ein Ratssitz leer ist (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[politics.flood_aff_people_people]
+label = "Gesetzesflut: wie stark eine Welt unter Volksherrschaft murrt, wenn der Herrschersitz unter Volksherrschaft steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 250
+live = true
+
+[politics.flood_aff_people_estates]
+label = "Gesetzesflut: wie stark eine Welt unter Volksherrschaft murrt, wenn der Herrschersitz unter Ständerat steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 750
+live = true
+
+[politics.flood_aff_people_governor]
+label = "Gesetzesflut: wie stark eine Welt unter Volksherrschaft murrt, wenn der Herrschersitz unter Statthalter steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 1000
+live = true
+
+[politics.flood_aff_people_tyranny]
+label = "Gesetzesflut: wie stark eine Welt unter Volksherrschaft murrt, wenn der Herrschersitz unter Tyrannei steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 1500
+live = true
+
+[politics.flood_aff_estates_people]
+label = "Gesetzesflut: wie stark eine Welt unter Ständerat murrt, wenn der Herrschersitz unter Volksherrschaft steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 750
+live = true
+
+[politics.flood_aff_estates_estates]
+label = "Gesetzesflut: wie stark eine Welt unter Ständerat murrt, wenn der Herrschersitz unter Ständerat steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 500
+live = true
+
+[politics.flood_aff_estates_governor]
+label = "Gesetzesflut: wie stark eine Welt unter Ständerat murrt, wenn der Herrschersitz unter Statthalter steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 1000
+live = true
+
+[politics.flood_aff_estates_tyranny]
+label = "Gesetzesflut: wie stark eine Welt unter Ständerat murrt, wenn der Herrschersitz unter Tyrannei steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 1500
+live = true
+
+[politics.flood_aff_governor_people]
+label = "Gesetzesflut: wie stark eine Welt unter Statthalter murrt, wenn der Herrschersitz unter Volksherrschaft steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 500
+live = true
+
+[politics.flood_aff_governor_estates]
+label = "Gesetzesflut: wie stark eine Welt unter Statthalter murrt, wenn der Herrschersitz unter Ständerat steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 500
+live = true
+
+[politics.flood_aff_governor_governor]
+label = "Gesetzesflut: wie stark eine Welt unter Statthalter murrt, wenn der Herrschersitz unter Statthalter steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 0
+live = true
+
+[politics.flood_aff_governor_tyranny]
+label = "Gesetzesflut: wie stark eine Welt unter Statthalter murrt, wenn der Herrschersitz unter Tyrannei steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 500
+live = true
+
+[politics.flood_aff_tyranny_people]
+label = "Gesetzesflut: wie stark eine Welt unter Tyrannei murrt, wenn der Herrschersitz unter Volksherrschaft steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 0
+live = true
+
+[politics.flood_aff_tyranny_estates]
+label = "Gesetzesflut: wie stark eine Welt unter Tyrannei murrt, wenn der Herrschersitz unter Ständerat steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 0
+live = true
+
+[politics.flood_aff_tyranny_governor]
+label = "Gesetzesflut: wie stark eine Welt unter Tyrannei murrt, wenn der Herrschersitz unter Statthalter steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 0
+live = true
+
+[politics.flood_aff_tyranny_tyranny]
+label = "Gesetzesflut: wie stark eine Welt unter Tyrannei murrt, wenn der Herrschersitz unter Tyrannei steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 0
 live = true
 
 [politics.seat_cost_adamant]
@@ -7171,6 +7405,279 @@ min = 0
 max = 500
 default = 60
 live = true
+
+# The sky of the systems: star kinds with a plus and a minus, asteroid belts
+# (okf/features/v3-study-ideas.md §2 and §12).
+
+[sky.yellow_dwarf_weight]
+label = "Gewicht des Sternentyps Gelbe Sonne beim Ziehen"
+system = "sky"
+unit = "count"
+min = 0
+max = 10000
+default = 300
+live = false
+
+[sky.yellow_dwarf_energy]
+label = "Energie der Sonnenkathedralen bei Gelbe Sonne (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 1000
+live = false
+
+[sky.yellow_dwarf_mine]
+label = "Förderung der Minen bei Gelbe Sonne (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 1000
+live = false
+
+[sky.twin_star_weight]
+label = "Gewicht des Sternentyps Zwillingsstern beim Ziehen"
+system = "sky"
+unit = "count"
+min = 0
+max = 10000
+default = 120
+live = false
+
+[sky.twin_star_energy]
+label = "Energie der Sonnenkathedralen bei Zwillingsstern (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 1250
+live = false
+
+[sky.twin_star_mine]
+label = "Förderung der Minen bei Zwillingsstern (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 900
+live = false
+
+[sky.red_dwarf_weight]
+label = "Gewicht des Sternentyps Roter Zwerg beim Ziehen"
+system = "sky"
+unit = "count"
+min = 0
+max = 10000
+default = 250
+live = false
+
+[sky.red_dwarf_energy]
+label = "Energie der Sonnenkathedralen bei Roter Zwerg (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 850
+live = false
+
+[sky.red_dwarf_mine]
+label = "Förderung der Minen bei Roter Zwerg (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 1150
+live = false
+
+[sky.cold_giant_weight]
+label = "Gewicht des Sternentyps Kalter Riese beim Ziehen"
+system = "sky"
+unit = "count"
+min = 0
+max = 10000
+default = 80
+live = false
+
+[sky.cold_giant_energy]
+label = "Energie der Sonnenkathedralen bei Kalter Riese (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 800
+live = false
+
+[sky.cold_giant_mine]
+label = "Förderung der Minen bei Kalter Riese (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 1250
+live = false
+
+[sky.blue_giant_weight]
+label = "Gewicht des Sternentyps Blauer Riese beim Ziehen"
+system = "sky"
+unit = "count"
+min = 0
+max = 10000
+default = 60
+live = false
+
+[sky.blue_giant_energy]
+label = "Energie der Sonnenkathedralen bei Blauer Riese (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 1400
+live = false
+
+[sky.blue_giant_mine]
+label = "Förderung der Minen bei Blauer Riese (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 900
+live = false
+
+[sky.white_dwarf_weight]
+label = "Gewicht des Sternentyps Weißer Zwerg beim Ziehen"
+system = "sky"
+unit = "count"
+min = 0
+max = 10000
+default = 80
+live = false
+
+[sky.white_dwarf_energy]
+label = "Energie der Sonnenkathedralen bei Weißer Zwerg (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 900
+live = false
+
+[sky.white_dwarf_mine]
+label = "Förderung der Minen bei Weißer Zwerg (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 1100
+live = false
+
+[sky.pulsar_weight]
+label = "Gewicht des Sternentyps Pulsar beim Ziehen"
+system = "sky"
+unit = "count"
+min = 0
+max = 10000
+default = 30
+live = false
+
+[sky.pulsar_energy]
+label = "Energie der Sonnenkathedralen bei Pulsar (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 1200
+live = false
+
+[sky.pulsar_mine]
+label = "Förderung der Minen bei Pulsar (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 800
+live = false
+
+[sky.nebula_weight]
+label = "Gewicht des Sternentyps Protostern im Nebel beim Ziehen"
+system = "sky"
+unit = "count"
+min = 0
+max = 10000
+default = 30
+live = false
+
+[sky.nebula_energy]
+label = "Energie der Sonnenkathedralen bei Protostern im Nebel (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 700
+live = false
+
+[sky.nebula_mine]
+label = "Förderung der Minen bei Protostern im Nebel (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 5000
+default = 1200
+live = false
+
+[sky.belt_chance]
+label = "Chance, dass ein System einen Asteroidengürtel hat (‰)"
+system = "sky"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = false
+
+[sky.belt_open_ms]
+label = "Ab wann Asteroidengürtel abgebaut werden dürfen (ms Spielzeit)"
+system = "sky"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 864000000
+live = false
+
+[sky.belt_adamant]
+label = "Adamant je Takt aus einem beanspruchten Asteroidengürtel"
+system = "sky"
+unit = "count"
+min = 0
+max = 100000
+default = 40
+live = false
+
+[sky.belt_mark_offset]
+label = "Karte: Asteroidengürtel südlich neben seinem Stern, Abstand (Karteneinheiten)"
+system = "sky"
+unit = "units"
+min = 0
+max = 1000000
+default = 24
+live = false
+
+[sky.belt_map_radius]
+label = "Halbmesser des Asteroidengürtels auf der Karte (Karteneinheiten)"
+system = "sky"
+unit = "units"
+min = 1
+max = 1000000
+default = 14
+live = false
+
+[sky.stars_effect]
+label = "Sterntypen wirken auf Kathedralen und Förderer (1 an, 0 aus)"
+system = "sky"
+unit = "count"
+min = 0
+max = 1
+default = 0
+live = false
 
 [watch.window_days]
 label = "Fenster der Erkennung von Mehrfachkonten (Tage): so lange zählen Adressen und Kontakte"

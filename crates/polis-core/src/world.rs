@@ -15,7 +15,7 @@ use crate::ground::{Ground, GroundEvent, GroundOrder};
 use crate::intel::{Intel, IntelCommand, IntelEvent, IntelRefusal};
 use crate::system::System;
 use crate::trade::{self, Terms, Trade, TradeCommand, TradeEvent};
-use crate::universe::{Facility, Good, Place, Price, Rates, Universe};
+use crate::universe::{BeltError, Facility, Good, Place, Price, Rates, SystemRef, Universe};
 
 /// The seat of a player in the round (1, 2, …).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
@@ -118,6 +118,14 @@ pub enum Command {
     Fleet(FleetCommand),
     /// A realm names a friend or ends a friendship.
     Friends(crate::friends::Order),
+    /// Claim the asteroid belt of a system: needs an own world and a
+    /// Bergungsschiff of the realm there (§12, E/v3-politics/6).
+    ClaimBelt {
+        /// Who claims.
+        player: PlayerId,
+        /// The system of the belt.
+        system: SystemRef,
+    },
     /// A command of a system.
     Act(Act),
 }
@@ -140,7 +148,7 @@ impl Command {
             Command::Research(_) => Some(System::Research),
             Command::Gates(_) => Some(System::Gates),
             Command::Ordal(_) => Some(System::Ordal),
-            Command::Fleet(_) => Some(System::Fleets),
+            Command::Fleet(_) | Command::ClaimBelt { .. } => Some(System::Fleets),
             Command::Act(act) => Some(act.system),
             Command::Join { .. }
             | Command::Build { .. }
@@ -259,6 +267,15 @@ pub enum EventKind {
     Fleet(FleetEvent),
     /// A friend named or a friendship ended.
     Friends(crate::friends::Happened),
+    /// A realm claimed the asteroid belt of a system; from then on it yields
+    /// to the realm alone. The only way a belt is claimed, so a rebuild from
+    /// the stored commands claims it again.
+    BeltClaimed {
+        /// Who claimed.
+        player: PlayerId,
+        /// The system of the belt.
+        system: SystemRef,
+    },
 }
 
 /// An event with its place in the history.
@@ -464,6 +481,12 @@ pub enum Refusal {
     /// Friends refused.
     #[error(transparent)]
     Friends(#[from] crate::friends::Refusal),
+    /// The asteroid belt cannot be claimed.
+    #[error(transparent)]
+    Belt(#[from] BeltError),
+    /// No Bergungsschiff of the realm stands in the system of the belt.
+    #[error("Kein Bergungsschiff im System")]
+    NoSalvageShip,
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -531,6 +554,11 @@ pub struct World {
     /// held in the server futures, which `clippy::large_futures` caps.
     #[serde(default)]
     pub navy: Box<Navy>,
+}
+
+/// The next line of a grid of `span` ms that lies after `moment`.
+fn next_grid_line(moment: GameMs, span: i64) -> i64 {
+    (moment.0 / span).saturating_add(1).saturating_mul(span)
 }
 
 impl World {
@@ -618,6 +646,7 @@ impl World {
                 crate::research::sky::relight(self, settings, moment);
                 Ok(vec![self.event(settings, moment, EventKind::Friends(happened))])
             }
+            Command::ClaimBelt { player, system } => self.claim_belt(settings, moment, *player, *system),
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }?;
         if settled.is_empty() {
@@ -648,9 +677,16 @@ impl World {
             .iter()
             .filter_map(|(seat, player)| player.capital.map(|capital| (*seat, capital)))
             .collect();
+        // Only a launch needs it, and only for the player who gives it.
+        let pace = if matches!(order, FleetCommand::Launch { .. }) {
+            crate::politics::flight_pace(self, settings, moment, order.player())
+        } else {
+            crate::universe::PER_MILLE
+        };
         let mut stage = Stage {
             universe: &mut self.universe,
             capitals,
+            pace,
         };
         let done = self.navy.apply(&mut stage, Rules { settings, moment }, order)?;
         Ok(vec![self.event(settings, moment, EventKind::Fleet(done))])
@@ -737,7 +773,16 @@ impl World {
     fn advance_ticks(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
-            let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
+            // A stretch ends at the next change of a number or at the next
+            // week of the clock (a fixed grid, so how often the world is
+            // advanced does not change it): what a world keeps of its output
+            // moves with loyalty and mood.
+            let span = settings.value(Param::PoliticsWeekMs, self.settled).max(tick);
+            let week = next_grid_line(self.settled, span);
+            let change = settings
+                .next_change_after(self.settled)
+                .map_or(GameMs(week), |next| GameMs(next.0.min(week)));
+            let ticks = ticks_between(self.settled, until, Some(change), tick);
             if ticks == 0 {
                 break;
             }
@@ -747,14 +792,27 @@ impl World {
             }
             let rates = Rates::valid_at(settings, self.settled);
             let houses = &self.houses;
-            for (_, planet) in self
+            let kept: Vec<(Place, i64)> = self
                 .universe
                 .planets
-                .iter_mut()
+                .iter()
                 .filter(|(place, planet)| planet.owner.is_some() && !houses.is_lost(planet.owner, **place))
-            {
-                planet.pass(&rates, ticks);
+                .map(|(place, _)| {
+                    (
+                        *place,
+                        crate::politics::output_share(self, settings, self.settled, *place),
+                    )
+                })
+                .collect();
+            for (place, share) in kept {
+                if let Some(planet) = self.universe.planets.get_mut(&place) {
+                    planet.pass(&rates.kept(share), ticks);
+                }
             }
+            self.universe
+                .yield_belts(settings, self.settled, &rates, ticks, |owner, place| {
+                    !self.houses.is_lost(Some(owner), place)
+                });
             self.settled = GameMs(self.settled.0 + ticks * tick);
             crate::gates::pass(self, settings, self.settled);
         }
@@ -975,6 +1033,39 @@ impl World {
         )])
     }
 
+    /// Claims the asteroid belt of `system` for `player`
+    /// ([`Universe::claim_belt`]) when a Bergungsschiff of the realm stands
+    /// there, as the event [`EventKind::BeltClaimed`].
+    fn claim_belt(
+        &mut self,
+        settings: &Settings,
+        moment: GameMs,
+        player: PlayerId,
+        system: SystemRef,
+    ) -> Result<Vec<Event>, Refusal> {
+        if !self.players.contains_key(&player) {
+            return Err(Refusal::UnknownPlayer);
+        }
+        self.universe.claim_belt(settings, moment, player, system)?;
+        let kept = self
+            .universe
+            .worlds_of(player)
+            .any(|(place, _)| place.system_ref() == system && !self.houses.is_lost(Some(player), *place));
+        if !kept {
+            self.universe.belt_claims.remove(&system);
+            return Err(BeltError::NoWorldHere.into());
+        }
+        if !self.navy.salvage_in(player, system) {
+            self.universe.belt_claims.remove(&system);
+            return Err(Refusal::NoSalvageShip);
+        }
+        Ok(vec![self.event(
+            settings,
+            moment,
+            EventKind::BeltClaimed { player, system },
+        )])
+    }
+
     pub(crate) fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
         self.seq += 1;
         Event {
@@ -988,6 +1079,16 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_grid_line_after_a_moment_is_the_next_multiple_of_its_span() {
+        let line = |moment: i64| super::next_grid_line(GameMs(moment), 10);
+        assert_eq!(line(0), 10);
+        assert_eq!(line(9), 10);
+        assert_eq!(line(10), 20);
+        assert_eq!(line(15), 20);
+        assert_eq!(line(i64::MAX), i64::MAX, "the end of time does not overflow");
+    }
+
     use polis_config::Param;
 
     use super::*;
@@ -1379,6 +1480,8 @@ mod tests {
     #[test]
     fn owned_worlds_mine_with_the_clock() {
         let (mut world, settings, capital) = realm();
+        // The yield here is counted in whole levels: no star plus or minus.
+        world.universe.planets.get_mut(&capital).unwrap().star_mine_permille = 1000;
         let start = world.universe.planets[&capital].stock_of(Good::Adamant);
         let free = *world
             .universe

@@ -153,6 +153,9 @@ fn settle_at(world: &mut World, player: PlayerId, name: &str, target: Place) {
         world.universe.systems.entry(target.system_ref()).or_insert(star);
         world.universe.planets.insert(target, planet);
         world.universe.reveal(player, target.system_ref());
+        if let Some(entry) = world.universe.sky.get_mut(&target.system_ref()) {
+            entry.belt = false;
+        }
     }
 }
 

@@ -305,6 +305,9 @@ pub enum Deed {
         name: String,
         /// Whether he rebelled.
         rebelled: bool,
+        /// Whether he went over to the enemy (every advisor but the treasurer
+        /// who does not rebel).
+        defected: bool,
     },
     /// A sector was cut.
     SectorCut {
@@ -555,9 +558,17 @@ fn sector_of(world: &mut World, player: PlayerId, index: usize) -> Result<&mut S
         .ok_or_else(|| refuse("Diesen Sektor gibt es nicht"))
 }
 
-/// Why `law` cannot be set now, if it cannot.
+/// Why `statute` cannot be set to `option` now, if it cannot. A repeal (back
+/// to the start) is never blocked by the houses of an estates council.
 #[must_use]
-pub fn blocked(world: &World, settings: &Settings, moment: GameMs, player: PlayerId, statute: Law) -> Option<String> {
+pub fn blocked(
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    statute: Law,
+    option: usize,
+) -> Option<String> {
     let form = seat_form(world, player);
     let stored = realm(world, player);
     if form != Form::Tyranny {
@@ -572,7 +583,7 @@ pub fn blocked(world: &World, settings: &Settings, moment: GameMs, player: Playe
             }
         }
     }
-    if statute.touches_estates() {
+    if statute.touches_estates() && option != statute.start() {
         let limit = settings.value(Param::PoliticsEstatesBlockMood, moment);
         for place in worlds_of(world, player) {
             if polity(world, place).form == Form::Estates && mood(world, settings, moment, place) < limit {
@@ -587,11 +598,34 @@ pub fn blocked(world: &World, settings: &Settings, moment: GameMs, player: Playe
     None
 }
 
+/// How much a flood law that costs `cost` takes from the mood of `place`,
+/// before the traits weigh it: each world measures it by its own form
+/// against the form of the seat world; the seat world itself is spared.
+#[must_use]
+pub fn world_minds(
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    place: Place,
+    cost: i64,
+) -> i64 {
+    if seat(world, player) == Some(place) {
+        return 0;
+    }
+    let affect = super::laws::flood_affect(polity(world, place).form, seat_form(world, player), settings, moment);
+    (cost.saturating_mul(affect) + PER_MILLE / 2) / PER_MILLE
+}
+
 /// The number of laws that count now and what the next one costs.
 #[must_use]
 pub fn flood(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> (Temper, i64, i64) {
-    let temper = Temper::under(seat_form(world, player), settings, moment);
     let stored = realm(world, player);
+    let temper = Temper::under(seat_form(world, player), settings, moment).stretched(
+        &stored.enacted,
+        moment,
+        settings.value(Param::PoliticsWeekMs, moment),
+    );
     let count = temper.count(&stored.enacted, moment);
     (temper, count, temper.cost(count + 1))
 }
@@ -631,7 +665,7 @@ fn enact(
             statute.options()[option]
         )));
     }
-    if let Some(reason) = blocked(world, settings, moment, player, statute) {
+    if let Some(reason) = blocked(world, settings, moment, player, statute, option) {
         return Err(refuse(reason));
     }
     let (temper, _count, next) = flood(world, settings, moment, player);
@@ -643,8 +677,9 @@ fn enact(
         if effect != 0 {
             remember(world, settings, *place, Cause::Law, effect, moment);
         }
-        if cost > 0 && polity(world, *place).form == Form::Estates {
-            remember(world, settings, *place, Cause::Law, -cost, moment);
+        let minds = world_minds(world, settings, moment, player, *place, cost);
+        if minds > 0 {
+            remember(world, settings, *place, Cause::Law, -minds, moment);
         }
     }
     let entry = world.politics.make_mut().realms.entry(player).or_default();
@@ -722,6 +757,13 @@ pub fn feast_weight(world: &World, settings: &Settings, moment: GameMs, place: P
     }
 }
 
+/// `weight` as the herald's loyalty lets it work: feasts and gifts weigh less
+/// when the spokesman grumbles or sabotages (§87).
+fn heralded(world: &World, settings: &Settings, moment: GameMs, player: PlayerId, weight: i64) -> i64 {
+    (weight.saturating_mul(super::office_share(world, settings, moment, player, Office::Herald)) + PER_MILLE / 2)
+        / PER_MILLE
+}
+
 fn take_measure(
     world: &mut World,
     settings: &Settings,
@@ -734,7 +776,13 @@ fn take_measure(
     let value = |param| settings.value(param, moment);
     match measure {
         Measure::Feast => {
-            let weight = feast_weight(world, settings, moment, place);
+            let weight = heralded(
+                world,
+                settings,
+                moment,
+                player,
+                feast_weight(world, settings, moment, place),
+            );
             remember(world, settings, place, Cause::Feast, weight, moment);
         }
         Measure::TaxGift => {
@@ -743,7 +791,7 @@ fn take_measure(
                 settings,
                 place,
                 Cause::TaxGift,
-                value(Param::PoliticsTaxgiftMood),
+                heralded(world, settings, moment, player, value(Param::PoliticsTaxgiftMood)),
                 moment,
             );
             for other in worlds_of(world, player) {
@@ -1037,6 +1085,7 @@ fn departures(world: &mut World, settings: &Settings, moment: GameMs, player: Pl
             office,
             name: advisor.name,
             rebelled,
+            defected: !rebelled && office != Office::Treasurer,
         });
     }
     deeds
@@ -1325,6 +1374,372 @@ mod tests {
 
     fn week(realm: &Realm3) -> i64 {
         realm.settings.value(Param::PoliticsWeekMs, GameMs(0))
+    }
+
+    #[test]
+    fn an_empty_seat_costs_a_share_of_the_yield_of_every_world() {
+        let (ticks, deep) = (3, 40);
+        let yielded = |vacant: bool| {
+            let mut realm = realm3();
+            if vacant {
+                crate::politics::realm_mut(&mut realm.world, LEA)
+                    .council
+                    .remove(&Office::Treasurer);
+            }
+            let aurelia = realm.aurelia;
+            let planet = realm.world.universe.planets.get_mut(&aurelia).unwrap();
+            planet.stock.insert(Good::Adamant, 0);
+            planet.facilities.insert(Facility::AdamantDrill, deep);
+            planet.facilities.insert(Facility::SunCathedral, deep);
+            let tick = realm.settings.value(Param::ClockTickMs, GameMs(0));
+            realm.world.advance(&realm.settings, GameMs(tick * ticks));
+            let stock = |place: Place| {
+                realm.world.universe.planets[&place]
+                    .stock
+                    .get(&Good::Adamant)
+                    .copied()
+                    .unwrap_or(0)
+            };
+            (stock(realm.aurelia), 0)
+        };
+        let (full, _) = yielded(false);
+        let (less, _) = yielded(true);
+        let malus = realm3().settings.value(Param::PoliticsEmptySeatMalus, GameMs(0));
+        assert!(less < full, "the world yields less: {full} against {less}");
+        assert!(
+            (full - less) * PER_MILLE >= full * (malus - malus / 4)
+                && (full - less) * PER_MILLE <= full * (malus + malus / 4),
+            "about the malus of the seat: {full} against {less}"
+        );
+    }
+
+    #[test]
+    fn a_flood_law_is_measured_by_each_world_and_spares_the_seat() {
+        let mut realm = realm3();
+        let (seat, nox) = (realm.aurelia, realm.nox);
+        let minds =
+            |realm: &Realm3, place, cost| world_minds(&realm.world, &realm.settings, GameMs(0), LEA, place, cost);
+        let form_of = |realm: &Realm3, place| polity(&realm.world, place).form;
+        assert_eq!(minds(&realm, seat, 9), 0, "the seat world is spared");
+        let affect = |realm: &Realm3| {
+            super::super::laws::flood_affect(
+                form_of(realm, nox),
+                seat_form(&realm.world, LEA),
+                &realm.settings,
+                GameMs(0),
+            )
+        };
+        realm.world.politics.make_mut().worlds.entry(nox).or_default().form = Form::People;
+        let affected = affect(&realm);
+        assert!(affected > 0);
+        assert_eq!(minds(&realm, nox, 0), 0);
+        assert_eq!(minds(&realm, nox, 4), (4 * affected + PER_MILLE / 2) / PER_MILLE);
+        realm
+            .settings
+            .change(Param::PoliticsFloodAffPeopleGovernor, 250, GameMs(0), false)
+            .unwrap();
+        assert_eq!(minds(&realm, nox, 2), 1, "half a point rounds up");
+        assert_eq!(minds(&realm, nox, 1), 0, "a quarter of a point is nothing");
+        let (one, two) = (minds(&realm, nox, 1), minds(&realm, nox, 2));
+        assert!(two >= one && two > 0, "the displeasure grows with the law");
+    }
+
+    #[test]
+    fn a_seat_works_by_the_loyalty_of_its_advisor_and_the_form_of_the_seat() {
+        let mut realm = realm3();
+        let value = |realm: &Realm3, param| realm.settings.value(param, GameMs(0));
+        let (grumble, block, leave) = (
+            value(&realm, Param::PoliticsLoyaltyOutput),
+            value(&realm, Param::PoliticsLoyaltyBlock),
+            value(&realm, Param::PoliticsLoyaltyLeave),
+        );
+        let (mild, harsh) = (
+            value(&realm, Param::PoliticsOutputMalus),
+            value(&realm, Param::PoliticsSabotageMalus),
+        );
+        let share = |realm: &Realm3| {
+            crate::politics::office_share(&realm.world, &realm.settings, GameMs(0), LEA, Office::Marshal)
+        };
+        let set = |realm: &mut Realm3, loyalty| {
+            crate::politics::realm_mut(&mut realm.world, LEA)
+                .council
+                .get_mut(&Office::Marshal)
+                .unwrap()
+                .loyalty = loyalty;
+        };
+        let full = PER_MILLE;
+        assert_eq!(share(&realm), full);
+        set(&mut realm, grumble - 1);
+        assert_eq!(share(&realm), full - mild);
+        set(&mut realm, block - 1);
+        assert_eq!(share(&realm), full - harsh);
+        set(&mut realm, leave - 1);
+        assert_eq!(share(&realm), full - harsh);
+        crate::politics::realm_mut(&mut realm.world, LEA)
+            .council
+            .remove(&Office::Marshal);
+        assert_eq!(
+            share(&realm),
+            full - harsh,
+            "a vacated seat works as badly as a sabotaging one"
+        );
+        let pace = |realm: &Realm3| crate::politics::flight_pace(&realm.world, &realm.settings, GameMs(0), LEA);
+        assert_eq!(pace(&realm), full + harsh);
+        let aurelia = realm.aurelia;
+        realm.world.politics.make_mut().worlds.entry(aurelia).or_default().form = Form::Tyranny;
+        assert_eq!(share(&realm), full - harsh, "an empty seat costs even under tyranny");
+        assert_eq!(pace(&realm), full + harsh);
+        crate::politics::realm_mut(&mut realm.world, LEA).draw(LEA);
+        let held = |realm: &mut Realm3, loyalty| {
+            let council = &mut crate::politics::realm_mut(&mut realm.world, LEA).council;
+            let advisor = council
+                .entry(Office::Marshal)
+                .or_insert_with(|| Advisor::drawn(Office::Marshal, 1, loyalty, GameMs(0)));
+            advisor.loyalty = loyalty;
+        };
+        for loyalty in [block - 1, leave - 1] {
+            held(&mut realm, loyalty);
+            assert_eq!(
+                share(&realm),
+                full - mild,
+                "nobody sabotages under tyranny at {loyalty}"
+            );
+        }
+        assert_eq!(pace(&realm), full + mild);
+        let treasurer = |realm: &Realm3| {
+            crate::politics::office_share(&realm.world, &realm.settings, GameMs(0), LEA, Office::Treasurer)
+        };
+        crate::politics::realm_mut(&mut realm.world, LEA)
+            .council
+            .remove(&Office::Treasurer);
+        assert_eq!(
+            treasurer(&realm),
+            full - value(&realm, Param::PoliticsEmptySeatMalus),
+            "the treasurer's empty seat has its own number"
+        );
+    }
+
+    #[test]
+    fn the_spymaster_and_the_astronomer_set_the_pace_of_reports_and_research() {
+        let mut realm = realm3();
+        let slow = realm.settings.value(Param::PoliticsSabotageMalus, GameMs(0));
+        for (office, pace) in [
+            (
+                Office::Spymaster,
+                crate::politics::aging_pace as fn(&World, &Settings, GameMs, PlayerId) -> i64,
+            ),
+            (Office::Astronomer, crate::politics::research_pace),
+        ] {
+            assert_eq!(pace(&realm.world, &realm.settings, GameMs(0), LEA), PER_MILLE);
+            crate::politics::realm_mut(&mut realm.world, LEA)
+                .council
+                .remove(&office);
+            assert_eq!(pace(&realm.world, &realm.settings, GameMs(0), LEA), PER_MILLE + slow);
+        }
+        assert_eq!(
+            crate::politics::loyalty_of(&realm.world, &realm.settings, GameMs(0), LEA, Office::Herald),
+            Some(realm.settings.value(Param::PoliticsLoyaltyStart, GameMs(0)))
+        );
+        assert_eq!(
+            crate::politics::loyalty_of(&realm.world, &realm.settings, GameMs(0), LEA, Office::Astronomer),
+            None
+        );
+    }
+
+    #[test]
+    fn a_herald_who_works_less_weakens_feasts_and_gifts() {
+        let mood_after = |herald_gone: bool| {
+            let mut realm = realm3();
+            if herald_gone {
+                crate::politics::realm_mut(&mut realm.world, LEA)
+                    .council
+                    .remove(&Office::Herald);
+            }
+            let (kestrel, base) = (
+                realm.kestrel,
+                mood(&realm.world, &realm.settings, GameMs(0), realm.kestrel),
+            );
+            order(
+                &mut realm,
+                0,
+                Order::Measure {
+                    world: kestrel,
+                    measure: Measure::TaxGift,
+                },
+            )
+            .unwrap();
+            mood(&realm.world, &realm.settings, GameMs(0), kestrel) - base
+        };
+        let (full, weak) = (mood_after(false), mood_after(true));
+        assert!(full > 0 && weak > 0 && weak < full, "{weak} against {full}");
+    }
+
+    #[test]
+    fn a_weight_is_weakened_by_the_herald_and_rounded_to_the_nearest_point() {
+        let mut realm = realm3();
+        let weigh = |realm: &Realm3, weight| heralded(&realm.world, &realm.settings, GameMs(0), LEA, weight);
+        assert_eq!(weigh(&realm, 14), 14);
+        crate::politics::realm_mut(&mut realm.world, LEA)
+            .council
+            .remove(&Office::Herald);
+        let kept = PER_MILLE - realm.settings.value(Param::PoliticsSabotageMalus, GameMs(0));
+        assert_eq!(weigh(&realm, 14), (14 * kept + PER_MILLE / 2) / PER_MILLE);
+        assert_eq!(weigh(&realm, 1), (kept + PER_MILLE / 2) / PER_MILLE);
+        assert_eq!(weigh(&realm, 0), 0);
+    }
+
+    #[test]
+    fn a_herald_who_works_less_weakens_a_feast_too() {
+        let moods = |herald_gone: bool| {
+            let mut realm = realm3();
+            if herald_gone {
+                crate::politics::realm_mut(&mut realm.world, LEA)
+                    .council
+                    .remove(&Office::Herald);
+            }
+            let (kestrel, capital) = (realm.kestrel, realm.aurelia);
+            let price = Measure::Feast.price(&realm.settings, GameMs(0));
+            realm
+                .world
+                .universe
+                .planets
+                .get_mut(&capital)
+                .unwrap()
+                .stock
+                .insert(Good::Psikristall, price.psikristall);
+            order(
+                &mut realm,
+                0,
+                Order::Measure {
+                    world: kestrel,
+                    measure: Measure::Feast,
+                },
+            )
+            .unwrap();
+            mood(&realm.world, &realm.settings, GameMs(0), kestrel)
+        };
+        assert!(moods(true) < moods(false));
+    }
+
+    #[test]
+    fn an_ambitious_advisor_defects_under_tyranny_instead_of_rebelling() {
+        let mut realm = realm3();
+        let aurelia = realm.aurelia;
+        realm.world.politics.make_mut().worlds.entry(aurelia).or_default().form = Form::Tyranny;
+        let council = &mut crate::politics::realm_mut(&mut realm.world, LEA).council;
+        let advisor = council.get_mut(&Office::Spymaster).unwrap();
+        advisor.traits = vec![Trait::Ambitious];
+        advisor.loyalty = 5;
+        let events = order(
+            &mut realm,
+            0,
+            Order::Silence {
+                office: Office::Marshal,
+            },
+        )
+        .unwrap();
+        assert!(deeds(&events).iter().any(|deed| matches!(
+            deed,
+            Deed::Left {
+                office: Office::Spymaster,
+                rebelled: false,
+                defected: true,
+                ..
+            }
+        )));
+    }
+
+    #[test]
+    fn an_advisor_who_does_not_rebel_goes_over_to_the_enemy_but_the_treasurer_only_leaves() {
+        let mut realm = realm3();
+        let council = &mut crate::politics::realm_mut(&mut realm.world, LEA).council;
+        for office in [Office::Marshal, Office::Treasurer] {
+            let advisor = council.get_mut(&office).unwrap();
+            advisor.traits = vec![Trait::Pragmatic];
+            advisor.loyalty = 10;
+        }
+        let events = order(
+            &mut realm,
+            0,
+            Order::Silence {
+                office: Office::Spymaster,
+            },
+        )
+        .unwrap();
+        let left: Vec<(Office, bool)> = deeds(&events)
+            .iter()
+            .filter_map(|deed| match deed {
+                Deed::Left { office, defected, .. } => Some((*office, *defected)),
+                _ => None,
+            })
+            .collect();
+        assert!(left.contains(&(Office::Marshal, true)), "{left:?}");
+        assert!(left.contains(&(Office::Treasurer, false)), "{left:?}");
+    }
+
+    #[test]
+    fn a_vacant_treasurer_seat_keeps_the_share_of_the_malus() {
+        let mut realm = realm3();
+        let full = output_share_of(&realm, realm.aurelia);
+        crate::politics::realm_mut(&mut realm.world, LEA)
+            .council
+            .remove(&Office::Treasurer);
+        let malus = realm.settings.value(Param::PoliticsEmptySeatMalus, GameMs(0));
+        assert_eq!(output_share_of(&realm, realm.aurelia), full - malus);
+    }
+
+    #[test]
+    fn how_often_the_world_is_advanced_does_not_change_the_yield() {
+        let vault = 100_000;
+        let make = || {
+            let mut realm = realm3();
+            let treasurer = crate::politics::realm_mut(&mut realm.world, LEA)
+                .council
+                .get_mut(&Office::Treasurer)
+                .unwrap();
+            let block = realm.settings.value(Param::PoliticsLoyaltyBlock, GameMs(0));
+            treasurer.loyalty = block - 1;
+            // The seat grows loyal again after three weeks: the share changes twice.
+            realm
+                .settings
+                .change(Param::PoliticsLoyaltyOutput, block + 5, GameMs(0), false)
+                .unwrap();
+            let drilled = realm.world.universe.planets.get_mut(&realm.aurelia).unwrap();
+            drilled.stock.insert(Good::Adamant, 0);
+            drilled.facilities.insert(Facility::AdamantDrill, 1);
+            drilled.facilities.insert(Facility::SunCathedral, 40);
+            drilled.facilities.insert(Facility::Vault, vault);
+            realm
+        };
+        let weeks = 6;
+        let end = GameMs(week(&make()) * weeks);
+        let (mut once, mut often) = (make(), make());
+        once.world.advance(&once.settings, end);
+        let step = week(&often) / 3 + 1;
+        let mut moment = 0;
+        while moment < end.0 {
+            moment = (moment + step).min(end.0);
+            often.world.advance(&often.settings, GameMs(moment));
+        }
+        let stock = |realm: &Realm3| realm.world.universe.planets[&realm.aurelia].stock[&Good::Adamant];
+        assert_eq!(stock(&once), stock(&often));
+        // Each week of the clock yields by the share its first moment has.
+        let reference = make();
+        let tick = reference.settings.value(Param::ClockTickMs, GameMs(0));
+        let valid = crate::universe::Rates::valid_at(&reference.settings, GameMs(0));
+        let planet = &reference.world.universe.planets[&reference.aurelia];
+        let expected: i64 = (0..weeks)
+            .map(|nth| {
+                let share = crate::politics::output_share(
+                    &reference.world,
+                    &reference.settings,
+                    GameMs(nth * week(&reference)),
+                    reference.aurelia,
+                );
+                planet.output(Good::Adamant, &valid.kept(share)) * (week(&reference) / tick)
+            })
+            .sum();
+        assert_eq!(stock(&once), expected);
     }
 
     #[test]
@@ -1952,13 +2367,20 @@ mod tests {
         let mut realm = realm3();
         let (_, _, nox) = (realm.aurelia, realm.kestrel, realm.nox);
         let line = value(&realm, Param::PoliticsEstatesBlockMood);
-        let blocked_now = |realm: &Realm3| blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Taxes).is_some();
+        let harsher = 1 - Law::Taxes.start();
+        let blocked_now =
+            |realm: &Realm3| blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Taxes, harsher).is_some();
         set_mood(&mut realm, nox, line - 1);
         assert!(!blocked_now(&realm), "a governor world does not block");
         realm.world.politics.make_mut().worlds.entry(nox).or_default().form = Form::Estates;
         set_mood(&mut realm, nox, line - 1);
         assert!(blocked_now(&realm));
-        assert!(blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Peoples).is_none());
+        let repeal = Law::Taxes.start();
+        assert!(
+            blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Taxes, repeal).is_none(),
+            "a repeal is never blocked by the houses"
+        );
+        assert!(blocked(&realm.world, &realm.settings, GameMs(0), LEA, Law::Peoples, 1).is_none());
         set_mood(&mut realm, nox, line);
         assert!(!blocked_now(&realm));
         set_mood(&mut realm, nox, line + 1);
