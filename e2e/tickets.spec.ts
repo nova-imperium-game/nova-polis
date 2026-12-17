@@ -144,7 +144,12 @@ test('GM und Spieler schreiben im Ticket hin und her, die Antwort kommt im Funk'
   await expect(own.getByText('Mara')).toHaveCount(0);
   const reply = own.getByRole('form', { name: 'Antworten' });
   await reply.getByLabel('Text').fill('Die Hauptwelt');
+  // The answer must be stored before the next login takes the session.
+  const stored = page.waitForResponse((answer) =>
+    answer.url().endsWith('/antworten'),
+  );
   await reply.getByRole('button', { name: 'Senden' }).click();
+  expect((await stored).ok()).toBe(true);
   await expect(own).toContainText('Die Hauptwelt');
 
   ticket = await openTicket(page, seeded, 'Mir fehlen 300 Adamant');
@@ -186,37 +191,47 @@ test('Der Admin pflegt die Kategorien, eine abgeschaltete wird nicht angeboten',
       list.getByRole('row', { name: new RegExp(name) }),
     ).toBeVisible();
   }
+  // The categories are global: the test works on categories of its own, so
+  // tests beside it keep the start list.
+  const own = Date.now().toString(36);
   const add = page.getByRole('form', { name: 'Kategorie anlegen' });
-  await add.getByLabel('Name').fill('Zahlung');
-  await add.getByRole('button', { name: 'Anlegen' }).click();
-  await expect(list.getByRole('row', { name: /Zahlung/ })).toBeVisible();
-  const question = list.getByRole('row', { name: /Frage/ });
-  await question.getByLabel('Name').fill('Frage zum Spiel');
-  await question.getByRole('button', { name: 'Umbenennen' }).click();
-  await expect(
-    list.getByRole('row', { name: /Frage zum Spiel/ }),
-  ).toBeVisible();
-  await list
-    .getByRole('row', { name: /Sonstiges/ })
-    .getByRole('button', { name: 'Abschalten' })
-    .click();
-  await expect(list.getByRole('row', { name: /Sonstiges/ })).toContainText(
-    'aus',
+  for (const name of [`Zahlung ${own}`, `Lob ${own}`, `Alt ${own}`]) {
+    await add.getByLabel('Name').fill(name);
+    await add.getByRole('button', { name: 'Anlegen' }).click();
+    await expect(list.getByRole('row', { name })).toBeVisible();
+  }
+  const praise = list.getByRole('row', { name: `Lob ${own}` });
+  await praise.getByLabel('Name').fill(`Lob ${own} zum Spiel`);
+  const saved = page.waitForResponse(
+    (answer) =>
+      answer.url().includes('/admin/tickets/') &&
+      answer.request().method() === 'POST',
   );
+  await praise.getByRole('button', { name: 'Umbenennen' }).click();
+  await saved;
+  await page.reload();
+  await expect(
+    list.getByRole('row', { name: `Lob ${own} zum Spiel` }),
+  ).toBeVisible();
+  const old = list.getByRole('row', { name: `Alt ${own}` });
+  await old.getByRole('button', { name: 'Abschalten' }).click();
+  await expect(old).toContainText('aus');
 
   await enter(page, seeded, 'spieler');
   await openWindow(page, 'ticket');
   const choice = page.locator('[data-window="ticket"]').getByLabel('Kategorie');
-  await expect(choice.locator('option', { hasText: 'Zahlung' })).toHaveCount(1);
   await expect(
-    choice.locator('option', { hasText: 'Frage zum Spiel' }),
+    choice.locator('option', { hasText: `Zahlung ${own}` }),
   ).toHaveCount(1);
-  await expect(choice.locator('option', { hasText: 'Sonstiges' })).toHaveCount(
+  await expect(
+    choice.locator('option', { hasText: `Lob ${own} zum Spiel` }),
+  ).toHaveCount(1);
+  await expect(choice.locator('option', { hasText: `Alt ${own}` })).toHaveCount(
     0,
   );
-  await fileTicket(page, seeded, 'Doppelt bezahlt', 'Zahlung');
+  await fileTicket(page, seeded, 'Doppelt bezahlt', `Zahlung ${own}`);
   const ticket = await openTicket(page, seeded, 'Doppelt bezahlt');
-  await expect(ticket).toContainText('Zahlung');
+  await expect(ticket).toContainText(`Zahlung ${own}`);
 
   await enter(page, seeded, 'admin');
   await page.goto('/admin/protokoll');
@@ -236,6 +251,7 @@ test('Melden, Antworten und Schließen stehen im Protokoll', async ({
   await answer.getByLabel('Text').fill('Erledigt');
   await answer.getByRole('button', { name: 'Senden' }).click();
   await ticket.getByRole('button', { name: 'Schließen' }).click();
+  await expect(ticket).toContainText('geschlossen');
   await enter(page, seeded, 'admin');
   await page.goto('/admin/protokoll');
   await expect(
@@ -259,13 +275,18 @@ test('Spieler kommen nicht an die Ticketliste, ein GM meldet keine Tickets', asy
   expect(
     (await page.request.get('/admin/tickets')).status(),
   ).toBeGreaterThanOrEqual(400);
+  // A browser marks its own requests; without the mark the framework's
+  // protection against forged requests refuses before the handler.
+  const browser = { 'Sec-Fetch-Site': 'same-origin' };
   const empty = await page.request.post('/tickets', {
     data: { category: 1, text: '' },
+    headers: browser,
   });
   expect(empty.status()).toBe(422);
   await enter(page, seeded, 'gm');
   const join = await page.request.post('/tickets', {
     data: { category: 1, text: 'GM meldet' },
+    headers: browser,
   });
   expect(join.status()).toBe(403);
 });

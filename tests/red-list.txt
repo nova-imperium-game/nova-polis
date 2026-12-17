@@ -14,7 +14,6 @@ e2e:scenarios.spec.ts: Szenario schieber-abloesen: Schieber: als Fenster ablöse
 e2e:scenarios.spec.ts: Szenario schieber-handy: Schieber am Handy: was braucht mich
 e2e:scenarios.spec.ts: Szenario schieber-liste: Schieber: alles sehen, was mich braucht
 e2e:scenarios.spec.ts: Szenario verband: Verbandsangriff starten
-e2e:tickets.spec.ts: Spieler kommen nicht an die Ticketliste, ein GM meldet keine Tickets
 e2e:ux-fenster.spec.ts: Barrierefreiheit archiv (Desktop): Rundenarchiv
 e2e:ux-fenster.spec.ts: Barrierefreiheit archiv (Handy): Rundenarchiv
 e2e:ux-fenster.spec.ts: Barrierefreiheit chronik (Desktop): Chronik
