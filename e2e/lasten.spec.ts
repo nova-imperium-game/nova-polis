@@ -21,6 +21,7 @@ import {
   expect,
   test,
   type APIRequestContext,
+  type Browser,
   type Page,
 } from '@playwright/test';
 import { enter, seed, type Seeded } from './support';
@@ -125,17 +126,31 @@ async function allPages(page: Page): Promise<WindowView['table'][]> {
   return pages;
 }
 
-async function advance(page: Page, seeded: Seeded, by: string): Promise<void> {
-  await enter(page, seeded, 'admin');
-  await page.goto('/admin/uhr');
-  const before = await page.getByTestId('spielzeit').textContent();
-  await page.getByLabel('Vorspulen um').fill(by);
-  await page.getByRole('button', { name: 'Vorspulen' }).click();
-  await expect(page.getByTestId('spielzeit')).not.toHaveText(before ?? '');
-  await enter(page, seeded, 'spieler');
+/**
+ * Fast-forwards the clock as the admin in a context of its own: switching the
+ * player's page to the admin login raced with requests of the player's page
+ * still in flight, which set the player's session again (403 on /admin/uhr).
+ */
+async function advance(
+  browser: Browser,
+  page: Page,
+  seeded: Seeded,
+  by: string,
+): Promise<void> {
+  const context = await browser.newContext();
+  const admin = await context.newPage();
+  await enter(admin, seeded, 'admin');
+  await admin.goto('/admin/uhr');
+  const before = await admin.getByTestId('spielzeit').textContent();
+  await admin.getByLabel('Vorspulen um').fill(by);
+  await admin.getByRole('button', { name: 'Vorspulen' }).click();
+  await expect(admin.getByTestId('spielzeit')).not.toHaveText(before ?? '');
+  await context.close();
+  await page.reload();
 }
 
 test('Hunderte Welten: das Band zeigt nur die Ausnahmen, nicht jede Welt', async ({
+  browser,
   page,
   request,
 }) => {
@@ -147,7 +162,7 @@ test('Hunderte Welten: das Band zeigt nur die Ausnahmen, nicht jede Welt', async
   expect(perWorld(await notices(page))).toHaveLength(EXCEPTIONS);
   // Three game days: every routine demand passes its deadline; the governors
   // settle them, no world of a sector with a free hand rises one by one.
-  await advance(page, seeded, '72h');
+  await advance(browser, page, seeded, '72h');
   const after = perWorld(await notices(page));
   // the seat may hear of an uprising and ask too
   expect(after.length).toBeLessThanOrEqual(EXCEPTIONS + 1);
