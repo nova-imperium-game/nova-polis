@@ -661,6 +661,7 @@ fn enact(
         cost,
         repeal,
     });
+    crate::ledger::note_law(world, settings, moment, player, &statute, option, effect);
     Ok(Deed::Enacted { statute, option, cost })
 }
 

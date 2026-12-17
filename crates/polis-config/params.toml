@@ -6964,3 +6964,149 @@ min = 0
 max = 500
 default = 60
 live = true
+
+# The ledger of facts and the director (okf/features/v3-systemic-interplay.md, sections 1-6). All [V].
+
+[ledger.facts_per_subject]
+label = "Fakten je Reich im Gedächtnis; darüber fallen die schwächsten und ältesten"
+system = "ledger"
+unit = "count"
+min = 1
+max = 100000
+default = 200
+live = true
+
+[director.pace]
+label = "Tempo der Regie (0 ruhig, 1 stetig, 2 hart)"
+system = "director"
+unit = "count"
+min = 0
+max = 2
+default = 1
+live = true
+
+[director.major_per_day]
+label = "Große Ereignisse der Regie je Reich und Spieltag, höchstens"
+system = "director"
+unit = "count"
+min = 1
+max = 10
+default = 1
+live = true
+
+[director."calm.rest_ms"]
+label = "Ruhe nach einem schweren Ereignis, Tempo ruhig (ms Spielzeit)"
+system = "director"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 259200000
+live = true
+
+[director."calm.chance_per_day"]
+label = "Chance der Regie je Reich und Spieltag, Tempo ruhig (‰)"
+system = "director"
+unit = "permille"
+min = 0
+max = 1000
+default = 100
+live = true
+
+[director."steady.rest_ms"]
+label = "Ruhe nach einem schweren Ereignis, Tempo stetig (ms Spielzeit)"
+system = "director"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 172800000
+live = true
+
+[director."steady.chance_per_day"]
+label = "Chance der Regie je Reich und Spieltag, Tempo stetig (‰)"
+system = "director"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[director."harsh.rest_ms"]
+label = "Ruhe nach einem schweren Ereignis, Tempo hart (ms Spielzeit)"
+system = "director"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 86400000
+live = true
+
+[director."harsh.chance_per_day"]
+label = "Chance der Regie je Reich und Spieltag, Tempo hart (‰)"
+system = "director"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[director.day_ms]
+label = "Länge eines Spieltags für die Regie (ms Spielzeit)"
+system = "director"
+unit = "ms"
+min = 1000
+max = 31536000000
+default = 86400000
+live = false
+
+[director.smoothing]
+label = "Anteil des Abstands, den die geglättete Stärke je Spieltag nachholt (‰)"
+system = "director"
+unit = "permille"
+min = 1
+max = 1000
+default = 300
+live = true
+
+[director.mine_strength]
+label = "Stärke einer Mine für die Regie"
+system = "director"
+unit = "count"
+min = 0
+max = 1000000
+default = 500
+live = true
+
+[director.world_strength]
+label = "Stärke einer Welt für die Regie"
+system = "director"
+unit = "count"
+min = 0
+max = 1000000
+default = 1000
+live = true
+
+[director.threat_base]
+label = "Grundwucht eines Ereignisses der Regie (Stimmungspunkte)"
+system = "director"
+unit = "count"
+min = 1
+max = 100
+default = 6
+live = true
+
+[director.group_unit]
+label = "Stärke der Gruppe, die die Wucht um einen Punkt erhöht"
+system = "director"
+unit = "count"
+min = 1
+max = 100000000
+default = 2000
+live = true
+
+[director.weak_relief]
+label = "Wucht, die ein ganz schwaches Reich weniger trifft (Stimmungspunkte)"
+system = "director"
+unit = "count"
+min = 0
+max = 100
+default = 4
+live = true

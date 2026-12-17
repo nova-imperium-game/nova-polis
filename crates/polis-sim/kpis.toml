@@ -60,3 +60,20 @@ battles_min = 20
 title = "Abwehr wirkt, lähmt aber nicht: an bewachten Welten 20 % bis 50 % der Späher abgefangen"
 share_min = 200
 share_max = 500
+
+# The director and the ledger (okf/features/v3-systemic-interplay.md,
+# sections 4 and 6; okf/features/v3-gaps.md G3, L13, A2). [V] of Claude,
+# 2026-12-16.
+[kpi.director-determinism]
+title = "Regie: gleicher Seed, gleiche Ereignisse; anderer Seed, andere"
+
+[kpi.director-pace]
+title = "Regie: höchstens ein großes Ereignis je Reich und Spieltag, Ruhe nach einem schweren, Bedrohung nach Lage statt Uhr, ruhig < stetig < hart"
+major_per_day_max = 1
+scaling_violations_max = 50
+pace_rounds = 20
+
+[kpi.no-fact-spiral]
+title = "Keine Spirale: kein Gegenstand über seinem Deckel, keine Regel vor ihrer Abklingzeit, keine sich selbst nährende Flut von Fakten"
+growth_max = 3000
+spiral_rounds_max = 50

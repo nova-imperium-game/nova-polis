@@ -542,7 +542,16 @@
     "Kat/L-02": {},
     "Kat/L-03": {},
     "Kat/L-04": {},
-    "Kat/L-05": {},
+    "Kat/L-05": {
+      "tests": [
+        "e2e:regie.spec.ts: Die Chronik listet die Fakten des eigenen Reiches aus allen Systemen in einem Rahmen",
+        "e2e:regie.spec.ts: Warum? führt eine Folge Schritt für Schritt bis zum Gesetz des Spielers zurück"
+      ],
+      "geprueft": "2026-12-16, Abgleich gegen polis_core::director und ::ledger (#243)",
+      "luecken": [
+        "Der gemeinsame Rahmen steht, doch erst drei Quellen schreiben hinein (Gesetze, Bauten, Regie)."
+      ]
+    },
     "Kat/L-06": {},
     "Kat/L-07": {},
     "Kat/L-08": {
@@ -607,8 +616,33 @@
     "Kat/A7": {},
     "Gap/G1": {},
     "Gap/G2": {},
-    "Gap/G3": {},
-    "Gap/G4": {},
+    "Gap/G3": {
+      "tests": [
+        "e2e:regie.spec.ts: Ein Ereignis der Regie hat die Regie als Täter und eine benannte Regel als Ursache",
+        "e2e:regie.spec.ts: Die Bedrohung der Regie folgt der Schwäche des Reiches und der Stärke der Gruppe, nicht der Uhr",
+        "e2e:regie.spec.ts: Nach einem schweren Ereignis hat das Reich Ruhe, danach höchstens ein großes Ereignis je Spieltag",
+        "e2e:regie.spec.ts: Vorspulen in einem Sprung oder in zweien bringt dieselben Ereignisse der Regie",
+        "sim:director-determinism",
+        "sim:director-pace"
+      ],
+      "geprueft": "2026-12-16, Abgleich gegen polis_core::director und ::ledger (#243)",
+      "luecken": [
+        "Nur schlechte große Ereignisse; keine guten, keine kleinen. Die Wirkung ist die Stimmung der Hauptwelt.",
+        "Der Boden der Regie je Epoche fehlt (G8, Teil 2)."
+      ]
+    },
+    "Gap/G4": {
+      "tests": [
+        "e2e:regie.spec.ts: Die Chronik listet die Fakten des eigenen Reiches aus allen Systemen in einem Rahmen",
+        "e2e:regie.spec.ts: Die Chronik zeigt nichts aus dem Reich eines anderen, auch nicht in ihren Daten",
+        "e2e:regie.spec.ts: Warum? führt eine Folge Schritt für Schritt bis zum Gesetz des Spielers zurück",
+        "e2e:regie.spec.ts: Ein Ereignis der Regie hat die Regie als Täter und eine benannte Regel als Ursache"
+      ],
+      "geprueft": "2026-12-16, Abgleich gegen polis_core::director und ::ledger (#243)",
+      "luecken": [
+        "Nur Gesetze, Bauten und die Regie schreiben Fakten; Handel, Flotten, Missionen, Hof folgen je System."
+      ]
+    },
     "Gap/G5": {},
     "Gap/G6": {
       "status": "verworfen",
@@ -653,13 +687,29 @@
     "Gap/L10": {},
     "Gap/L11": {},
     "Gap/L12": {},
-    "Gap/L13": {},
+    "Gap/L13": {
+      "tests": [
+        "e2e:regie.spec.ts: Die Zahlen der Regie und des Gedächtnisses der Fakten stehen im Reiter Zahlen",
+        "sim:no-fact-spiral"
+      ],
+      "geprueft": "2026-12-16, Abgleich gegen polis_core::director und ::ledger (#243)",
+      "luecken": [
+        "Fakten verblassen nicht nach Art; der Deckel je Reich und die Ruhe der Regie bremsen die Schleifen."
+      ]
+    },
     "Gap/L14": {},
     "Gap/L15": {},
     "Gap/L16": {},
     "Gap/L17": {},
     "Gap/A1": {},
-    "Gap/A2": {},
+    "Gap/A2": {
+      "tests": [
+        "e2e:regie.spec.ts: Der Admin stellt das Tempo der Regie für die Runde ein: ruhig, stetig, hart",
+        "e2e:regie.spec.ts: Die Zahlen der Regie und des Gedächtnisses der Fakten stehen im Reiter Zahlen",
+        "sim:director-pace"
+      ],
+      "geprueft": "2026-12-16, Abgleich gegen polis_core::director und ::ledger (#243)"
+    },
     "Gap/A3": {},
     "Gap/A4": {},
     "Gap/A5": {},

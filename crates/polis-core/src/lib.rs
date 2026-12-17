@@ -7,6 +7,7 @@
 
 pub mod chart;
 pub mod clock;
+pub mod director;
 pub mod economy;
 pub mod fleets;
 pub mod friends;
@@ -16,6 +17,7 @@ pub mod guilds;
 pub mod houses;
 pub mod influence;
 pub mod intel;
+pub mod ledger;
 pub mod missions;
 pub mod monuments;
 pub mod ordal;

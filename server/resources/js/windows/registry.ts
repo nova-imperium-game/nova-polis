@@ -1,5 +1,6 @@
 // Every window of the game. A system adds its windows with one line: the
 // array exported by its own file in this folder (okf/architecture/shell.md).
+import { chronicleWindows } from './Chronik';
 import { groundWindows } from './Bodenkrieg';
 import { guildWindows, missionWindows } from './Gilde';
 import { intelWindows } from './Aufklaerung';
@@ -34,6 +35,7 @@ export const WINDOWS: WindowDef[] = [
     ...fleetWindows,
     ...battleWindows,
     ...socialWindows,
+    ...chronicleWindows,
 ];
 
 /** The window registered for a key: exact, else the longest prefix. */

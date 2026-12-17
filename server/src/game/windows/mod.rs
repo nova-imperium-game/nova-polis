@@ -9,6 +9,7 @@ use serde_json::Value;
 use crate::game::Round;
 
 pub mod battle;
+pub mod chronik;
 pub mod fleets;
 pub mod gates;
 pub mod ground;
@@ -141,6 +142,11 @@ pub const SYSTEMS: &[WindowSystem] = &[
         keys: fleets::KEYS,
         view: fleets::view,
         action: fleets::action,
+    },
+    WindowSystem {
+        keys: chronik::KEYS,
+        view: chronik::view,
+        action: chronik::action,
     },
     WindowSystem {
         keys: battle::KEYS,

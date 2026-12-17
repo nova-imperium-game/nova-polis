@@ -52,6 +52,15 @@ e2e:landkrieg.spec.ts: Vor der Schlacht: Kräfte, Gelände, Taktik des Gegners u
 e2e:landkrieg.spec.ts: Wer die Festung nimmt, hat die Welt
 e2e:realtime.spec.ts: Ein Beitritt erscheint beim anderen Spieler ohne Neuladen
 e2e:realtime.spec.ts: Eine Zahl, die der Admin ändert, erreicht den Spieler ohne Neuladen
+e2e:regie.spec.ts: Der Admin stellt das Tempo der Regie für die Runde ein: ruhig, stetig, hart
+e2e:regie.spec.ts: Die Bedrohung der Regie folgt der Schwäche des Reiches und der Stärke der Gruppe, nicht der Uhr
+e2e:regie.spec.ts: Die Chronik listet die Fakten des eigenen Reiches aus allen Systemen in einem Rahmen
+e2e:regie.spec.ts: Die Chronik zeigt nichts aus dem Reich eines anderen, auch nicht in ihren Daten
+e2e:regie.spec.ts: Die Zahlen der Regie und des Gedächtnisses der Fakten stehen im Reiter Zahlen
+e2e:regie.spec.ts: Ein Ereignis der Regie hat die Regie als Täter und eine benannte Regel als Ursache
+e2e:regie.spec.ts: Nach einem schweren Ereignis hat das Reich Ruhe, danach höchstens ein großes Ereignis je Spieltag
+e2e:regie.spec.ts: Vorspulen in einem Sprung oder in zweien bringt dieselben Ereignisse der Regie
+e2e:regie.spec.ts: Warum? führt eine Folge Schritt für Schritt bis zum Gesetz des Spielers zurück
 e2e:round.spec.ts: Die laufende Runde hat keinen Rewind
 e2e:round.spec.ts: Ein Spieler sieht den Runden-Rewind einer beendeten Runde
 e2e:round.spec.ts: „Neue Runde“ schließt die alte automatisch ab
@@ -137,10 +146,13 @@ load:failover
 load:tick
 sim:catch-up
 sim:determinism
+sim:director-determinism
+sim:director-pace
 sim:ground-conquests
 sim:ground-tactics
 sim:intel-intercepts
 sim:no-dead-strategy
+sim:no-fact-spiral
 sim:no-runaway
 sim:richtquarz-concentration
 sim:systems-built

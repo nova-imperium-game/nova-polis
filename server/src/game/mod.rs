@@ -272,7 +272,10 @@ pub async fn insert_round(
     let started_ms = laravel::now().timestamp().as_millisecond();
     let state = RUNNING;
     let clock = serde_json::to_value(GameClock::default())?;
-    let world = serde_json::to_value(World::default())?;
+    // The director of the round is seeded once, with the start of the round.
+    let mut fresh = World::default();
+    fresh.ledger.seed = u64::try_from(started_ms).unwrap_or_default();
+    let world = serde_json::to_value(fresh)?;
     let settings = serde_json::to_value(settings)?;
     let number = previous.map_or(1, |round| round.number + 1);
     let world_key = laravel::str::uuid().to_string();
