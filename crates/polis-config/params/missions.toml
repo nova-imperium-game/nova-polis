@@ -1,0 +1,106 @@
+# ---- Missions and guilds (B6, okf/features/missions-guilds.md); all [V] ----
+
+[missions.decide_ms]
+label = "Frist je Missionsschritt; danach wählt der Sprecher den sicheren Weg (ms)"
+system = "missions"
+unit = "ms"
+min = 3600000
+max = 7776000000
+default = 432000000
+live = true
+[missions.eis_offer_ms]
+label = "„Das Signal im Eis“ kommt so lange nach dem Beitritt (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 86400000
+live = true
+[missions.eis_probe_ms]
+label = "„Das Signal im Eis“: Flug der Auspex-Sonde (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 7776000000
+default = 259200000
+live = true
+[missions.eis_drill_ms]
+label = "„Das Signal im Eis“: Bohrtrupp bis zur Sonde (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 7776000000
+default = 86400000
+live = true
+[missions.eis_drill_adamant]
+label = "„Das Signal im Eis“: Kosten des Bohrtrupps (Adamant)"
+system = "missions"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+[missions.eis_listen_ms]
+label = "„Das Signal im Eis“: Zuhören, bis die Sonde schweigt (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 7776000000
+default = 172800000
+live = true
+[missions.eis_guild_standing]
+label = "„Das Signal im Eis“: Ansehen in der Gilde für die Meldung"
+system = "missions"
+unit = "count"
+min = 0
+max = 100
+default = 15
+live = true
+[missions.lotse_offer_ms]
+label = "„Der Lotse ohne Gilde“ kommt so lange nach dem Beitritt (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 259200000
+live = true
+[missions.lotse_quiet_ms]
+label = "„Der Lotse ohne Gilde“: so lange trägt die stille Route (ms)"
+system = "missions"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 1814400000
+live = true
+[missions.lotse_ask_standing]
+label = "„Der Lotse ohne Gilde“: Die Raumfahrergilde fragen ist offen ab Ansehen"
+system = "missions"
+unit = "count"
+min = 0
+max = 100
+default = 60
+live = true
+[missions.lotse_ask_gain]
+label = "„Der Lotse ohne Gilde“: Ansehen bei der Raumfahrergilde fürs Fragen"
+system = "missions"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+[missions.lotse_food_mood]
+label = "„Der Lotse ohne Gilde“: Stimmung der Welt, der er Nahrung bringt"
+system = "missions"
+unit = "count"
+min = -100
+max = 100
+default = 5
+live = true
+[missions.lotse_food_weeks]
+label = "„Der Lotse ohne Gilde“: So viele Wochen hungert die versorgte Welt nicht"
+system = "missions"
+unit = "count"
+min = 0
+max = 520
+default = 4
+live = true

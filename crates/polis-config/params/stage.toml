@@ -1,0 +1,8 @@
+[stage.sector_worlds]
+label = "Stadium „Sektoren“ ab so vielen eigenen Welten"
+system = "stage"
+unit = "count"
+min = 1
+max = 10000
+default = 8
+live = true
