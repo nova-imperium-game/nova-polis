@@ -229,12 +229,9 @@ test('Z62: Wer Ordal dem Schürferbund wieder abnimmt, verliert bei jedem Haus A
   await expect(ordal).toContainText('Unruhe der Schürfer 60 von 100');
   const houses = await politics(page, 'politik:haeuser');
   await expect(houses).toContainText(/Schürferbund von Ordal\s*Gegenspieler/);
-  expect(await captured(houses, /Haus Veyr[^]*?Ansehen (\d+)/)).toBeLessThan(
-    50,
-  );
-  expect(
-    await captured(houses, /Glutsippe Askar[^]*?Ansehen (\d+)/),
-  ).toBeLessThan(56);
+  // the retake costs 10 with every house (ordal.retake_standing), nothing else
+  expect(await captured(houses, /Haus Veyr[^]*?Ansehen (\d+)/)).toBe(40);
+  expect(await captured(houses, /Glutsippe Askar[^]*?Ansehen (\d+)/)).toBe(46);
 });
 
 test('Z63: Unter der Tyrannei gibt es auf Ordal keinen Ältestenrat; unter der Volksherrschaft kostet die Garnison das Doppelte', async ({

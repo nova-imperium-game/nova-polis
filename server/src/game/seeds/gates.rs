@@ -201,10 +201,10 @@ fn furnish_realm(world: &mut World, player: PlayerId, stage: &Scene) {
             continue;
         };
         if let Some(realm) = world.houses.realms.get_mut(&player) {
-            realm.houses.insert(
-                house,
-                super::houses::relation(moment, polis_core::houses::Stance::Rival, *standing, None),
-            );
+            let mut relation = super::houses::relation(moment, polis_core::houses::Stance::Rival, *standing, None);
+            // no envoys during the scenario: only the deeds of the test move the standing
+            relation.last_plea = GameMs(moment.0 + Settings::defaults().value(Param::GatesPulseMs, moment) * 365);
+            realm.houses.insert(house, relation);
         }
     }
     world.houses.quiet.forget();

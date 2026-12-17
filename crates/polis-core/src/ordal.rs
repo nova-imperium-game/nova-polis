@@ -478,7 +478,7 @@ pub fn pulse(world: &mut World, settings: &Settings, moment: GameMs) {
     if before < seethe && ordal.unrest >= seethe {
         told.push(What::Seethes);
     }
-    let mut won = false;
+    let mut victory = false;
     match ordal.rising {
         None if ordal.unrest >= milli(value(Param::OrdalRise)) && ordal.holder != Holder::Free => {
             ordal.rising = Some(moment);
@@ -499,7 +499,7 @@ pub fn pulse(world: &mut World, settings: &Settings, moment: GameMs) {
             ordal.share = false;
             ordal.unrest = milli(value(Param::OrdalUnrestStart));
             told.push(What::Won);
-            won = true;
+            victory = true;
         }
         _ => {}
     }
@@ -510,7 +510,7 @@ pub fn pulse(world: &mut World, settings: &Settings, moment: GameMs) {
     for what in told {
         world.gates.tell(settings, Entry { happened: moment, what });
     }
-    if won {
+    if victory {
         wave(world, settings, moment);
         crate::houses::arise_bund(world, settings, moment);
     }
@@ -1452,7 +1452,7 @@ mod tests {
     fn a_won_uprising_sends_a_wave_on_unhappy_worlds_and_a_sixth_house() {
         let (mut world, settings) = held_by_lea();
         crate::houses::settle(&mut world, &settings, GameMs(0));
-        let low = set_base(&mut world, LEA, 10);
+        let gloomy = set_base(&mut world, LEA, 10);
         let high = set_base(&mut world, TOM, 90);
         let below = settings.value(Param::OrdalWaveBelow, GameMs(0));
         let mood = crate::politics::mood(&world, &settings, GameMs(5 * WEEK), high);
@@ -1462,10 +1462,10 @@ mod tests {
         world.ordal.rising = Some(GameMs(0));
         world.advance(&settings, GameMs(5 * WEEK));
         assert_eq!(world.ordal.holder, Holder::Bund);
-        assert!(waved(&world, low), "an unhappy world feels the wave");
+        assert!(waved(&world, gloomy), "an unhappy world feels the wave");
         assert!(!waved(&world, high), "a world exactly at the line does not");
         let weight = settings.value(Param::OrdalWaveWeight, GameMs(0));
-        let wave = crate::politics::polity(&world, low)
+        let wave = crate::politics::polity(&world, gloomy)
             .memories
             .into_iter()
             .find(|memory| memory.cause == crate::politics::Cause::Ordal)
