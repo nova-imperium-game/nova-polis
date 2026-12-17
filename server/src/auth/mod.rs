@@ -9,7 +9,7 @@ pub mod totp;
 use polis_core::Param;
 use sha2::{Digest, Sha256};
 
-use crate::config::site::Site;
+use crate::config::polis::polis;
 use crate::game::{self, audit};
 use crate::models::User;
 
@@ -64,8 +64,7 @@ pub fn now_ms() -> i64 {
 pub fn site_for(user: &User) -> String {
     let game = laravel::config().app.url.clone();
     let base = if user.needs_second_factor() {
-        laravel::config()
-            .section::<Site>()
+        polis()
             .admin_url
             .clone()
             .filter(|address| !address.trim().is_empty())

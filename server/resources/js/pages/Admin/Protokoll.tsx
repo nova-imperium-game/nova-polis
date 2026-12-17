@@ -1,56 +1,155 @@
-import { useState } from 'react';
+import { Link, router } from '@inertiajs/react';
+import { type FormEvent, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout';
+import LogTable, { type LogLine, ROLE_NAMES } from '../../components/admin/LogTable';
 
-interface Line {
-    key: string;
-    when: string;
+interface Filters {
     role: string;
     actor: string;
     action: string;
-    subject: string;
-    detail: string;
+    text: string;
+    from: string;
+    until: string;
 }
 
-export default function Protokoll({ lines }: { lines: Line[] }) {
-    const [who, setWho] = useState('');
-    const wanted = who.trim().toLowerCase();
-    const shown = wanted
-        ? lines.filter((line) => line.role !== 'admin' && line.actor.toLowerCase().includes(wanted))
-        : lines;
+/** The query of the page for `filters`, empty fields left out. */
+function query(filters: Filters, page?: number): Record<string, string> {
+    const entries: [string, string][] = [
+        ['rolle', filters.role],
+        ['wer', filters.actor],
+        ['aktion', filters.action],
+        ['suche', filters.text],
+        ['von', filters.from],
+        ['bis', filters.until],
+    ];
+    const kept = Object.fromEntries(entries.filter(([, value]) => value.trim() !== ''));
+    return page && page > 1 ? { ...kept, seite: String(page) } : kept;
+}
+
+function search(filters: Filters, page?: number): string {
+    return new URLSearchParams(query(filters, page)).toString();
+}
+
+const FIELD = 'min-h-11 rounded border border-[#c9a227]/40 bg-transparent px-2';
+
+/**
+ * The Protokoll (#170): admin actions, interventions of the game masters
+ * and player actions, filtered and paged on the server.
+ */
+export default function Protokoll({
+    lines,
+    filters,
+    page,
+    per_page: perPage,
+    more,
+}: {
+    lines: LogLine[];
+    filters: Filters;
+    page: number;
+    per_page: number;
+    more: boolean;
+}) {
+    const [draft, setDraft] = useState<Filters>(filters);
+    const change = (name: keyof Filters) => (value: string) => setDraft({ ...draft, [name]: value });
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        router.get('/admin/protokoll', query(draft));
+    };
+    const exported = search(filters);
     return (
         <AdminLayout title="Protokoll">
-            <label className="flex items-center gap-2">
-                Spieler
-                <input
-                    className="rounded border border-[#c9a227]/40 bg-transparent px-2"
-                    value={who}
-                    onChange={(event) => setWho(event.target.value)}
-                />
-            </label>
-            <table className="mt-4 w-full text-left">
-                <thead>
-                    <tr>
-                        <th>Zeit</th>
-                        <th>Rolle</th>
-                        <th>Wer</th>
-                        <th>Aktion</th>
-                        <th>Betreff</th>
-                        <th>Einzelheiten</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {shown.map((line) => (
-                        <tr key={line.key} className="border-t border-[#c9a227]/20">
-                            <td className="pr-4 text-sm">{line.when}</td>
-                            <td className="pr-4">{line.role}</td>
-                            <td className="pr-4">{line.actor}</td>
-                            <td className="pr-4 font-mono text-sm">{line.action}</td>
-                            <td className="pr-4">{line.subject}</td>
-                            <td>{line.detail}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+            <form onSubmit={submit} aria-label="Filter" className="flex flex-wrap items-end gap-3">
+                <label className="grid gap-1 text-sm">
+                    Rolle
+                    <select
+                        className={FIELD}
+                        value={draft.role}
+                        onChange={(event) => change('role')(event.target.value)}
+                    >
+                        <option value="">alle</option>
+                        {Object.entries(ROLE_NAMES).map(([value, name]) => (
+                            <option key={value} value={value}>
+                                {name}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <label className="grid gap-1 text-sm">
+                    Wer
+                    <input
+                        className={FIELD}
+                        value={draft.actor}
+                        onChange={(event) => change('actor')(event.target.value)}
+                    />
+                </label>
+                <label className="grid gap-1 text-sm">
+                    Aktion beginnt mit
+                    <input
+                        className={FIELD}
+                        value={draft.action}
+                        onChange={(event) => change('action')(event.target.value)}
+                    />
+                </label>
+                <label className="grid gap-1 text-sm">
+                    Suche
+                    <input
+                        className={FIELD}
+                        value={draft.text}
+                        onChange={(event) => change('text')(event.target.value)}
+                    />
+                </label>
+                <label className="grid gap-1 text-sm">
+                    Von
+                    <input
+                        type="date"
+                        className={FIELD}
+                        value={draft.from}
+                        onChange={(event) => change('from')(event.target.value)}
+                    />
+                </label>
+                <label className="grid gap-1 text-sm">
+                    Bis
+                    <input
+                        type="date"
+                        className={FIELD}
+                        value={draft.until}
+                        onChange={(event) => change('until')(event.target.value)}
+                    />
+                </label>
+                <button type="submit" className="btn-small">
+                    Anzeigen
+                </button>
+                <a
+                    className="btn-small inline-flex items-center"
+                    href={`/admin/protokoll/export${exported ? `?${exported}` : ''}`}
+                >
+                    Als CSV herunterladen
+                </a>
+            </form>
+            <p className="mt-4 text-sm text-[#e8e4d8]/60" aria-live="polite">
+                Seite {page}, je Seite {perPage} Zeilen
+            </p>
+            <div className="mt-2">
+                <LogTable caption="Protokoll" lines={lines} />
+            </div>
+            <nav aria-label="Seiten" className="mt-4 flex gap-3">
+                {page > 1 && (
+                    <Link
+                        className="btn-small inline-flex items-center"
+                        href={`/admin/protokoll?${search(filters, page - 1)}`}
+                    >
+                        Neuere
+                    </Link>
+                )}
+                {more && (
+                    <Link
+                        className="btn-small inline-flex items-center"
+                        href={`/admin/protokoll?${search(filters, page + 1)}`}
+                    >
+                        Ältere
+                    </Link>
+                )}
+            </nav>
         </AdminLayout>
     );
 }

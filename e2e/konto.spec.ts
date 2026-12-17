@@ -101,6 +101,6 @@ test('Ein Admin richtet beim ersten Login den zweiten Faktor ein', async ({
   ).toHaveCount(10);
   await page.goto('/admin/einladungen');
   await expect(
-    page.getByRole('heading', { name: 'Verwaltung: Einladungen' }),
+    page.getByRole('heading', { name: 'Einladungen', level: 1 }),
   ).toBeVisible();
 });

@@ -23,6 +23,7 @@ e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware
 e2e:hanse.spec.ts: Ein Fest hebt die Stimmung einer Welt, in einer Republik mehr
 e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen
 e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen
+e2e:hanse.spec.ts: Ein Kreditgeber-Haus leiht statt der Hanse
 e2e:hanse.spec.ts: Ein Monopol in mehreren Märkten macht die berührten Welten unruhig
 e2e:hanse.spec.ts: Ein System mit zwei fremden Welten ist ein Markt mit einer Zeile
 e2e:hanse.spec.ts: Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt

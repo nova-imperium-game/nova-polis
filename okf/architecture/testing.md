@@ -4,10 +4,11 @@ title: Tests first - e2e, simulation and the red list
 description: The e2e tests and the bot simulation written red before the systems, the red list that keeps the CI Gate green and may only shrink, the study scenarios as acceptance tests, and the KPIs (issue #94).
 tags: [tests, e2e, simulation, kpi, red-list]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-15T21:28:20Z" }
+generated: { by: "agent:claude", at: "2026-12-16T23:00:00Z" }
 sources:
   - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
   - { id: nova-polis-141, resource: "https://github.com/nova-imperium-game/nova-polis/issues/141" }
+  - { id: nova-polis-182, resource: "https://github.com/nova-imperium-game/nova-polis/issues/182" }
 ---
 
 # Decisions of the owner
@@ -18,6 +19,10 @@ sources:
   2026-12-11, #94).
 * **[E]** The whole V3 study is compared with the game, checkable in the
   CI Gate, so nothing is forgotten (owner, 2026-12-14, #141).
+* **[E]** Regular play-test rounds: bots play a whole round on focuses and
+  strategies Claude chooses, and a report shows how they acted (anomalies,
+  balance, stuck states, exploits) so the owner can look in (owner,
+  2026-12-16, #182).
 * **[E]** A red list of expected failures that may only shrink; one e2e
   test per system plus the 76 scenarios of the study as acceptance tests;
   the simulation on two levels (bots against the rules for balance, a load
@@ -82,6 +87,29 @@ sources:
 * The load KPIs over the API (`load:tick`, `load:actions`, `load:failover`)
   are measured by `scripts/load.ts` against the release build with limits in
   `tests/load-kpis.json` ([Load and high availability](/architecture/ha.md)).
+
+# Play-test rounds **[V]**
+
+* `cargo run --release -p polis-sim -- testrunde
+  crates/polis-sim/playtests.toml reports/testrunde` plays every focus of
+  the file and writes `bericht.md` and `bericht.json` (#182). A focus has a
+  title, the question it asks, its run (rounds, seats, steps a day, first
+  seed) and the strategies its seats take in turn (`seats`, empty is all).
+* The findings: Auffälligkeit (rules not deterministic, a system the bots
+  want that is not built, no score yet), Balance (a strategy that never
+  wins, or wins more than `dominance_factor` times its share of seats),
+  Festgefahren (a system that refuses more than `refusal_share_max`, a
+  strategy idle in more than `idle_share_max` of its steps, a seat whose
+  score stands still for `stagnation_days`, a seat without one taken
+  command) and Exploit-Verdacht (a winner above `outlier_factor` times the
+  median of its round in more than `outlier_rounds_max` of the rounds). The
+  limits are in the `[limits]` table of the file. Findings are hints of the
+  bots, not verdicts; they are not a gate.
+* `.github/workflows/testrunde.yml` runs it every Saturday 04:41 UTC and on
+  demand, and files the report as an issue with the label `testrunde`, in
+  the job summary and as an artifact. Claude reads the newest report,
+  writes its reading as a comment, turns real problems into requirements
+  and chooses the focuses of the next week in `playtests.toml`.
 
 # The study against the game **[V]**
 
