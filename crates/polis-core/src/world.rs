@@ -742,12 +742,12 @@ impl World {
     /// not change what a world ate in a week.
     fn advance_ticks(&mut self, settings: &Settings, until: GameMs) {
         loop {
-            let (index, end) = crate::politics::hunger::next_week(self, settings);
-            if end > until {
+            let week_end = crate::politics::hunger::next_week(self, settings);
+            if week_end > until {
                 break;
             }
-            self.yield_ticks(settings, end);
-            crate::politics::hunger::settle(self, settings, index, end);
+            self.yield_ticks(settings, week_end);
+            crate::politics::hunger::settle(self, settings, week_end);
         }
         self.yield_ticks(settings, until);
         crate::politics::orders::settle(self, settings, until);

@@ -325,6 +325,11 @@ fn is_zero(value: &i64) -> bool {
     *value == 0
 }
 
+#[expect(clippy::trivially_copy_pass_by_ref, reason = "the signature serde asks for")]
+fn is_start(value: &GameMs) -> bool {
+    value.0 == 0
+}
+
 /// What develops on a world and asks for a stance (§55).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Situation {
@@ -464,9 +469,9 @@ pub struct Politics {
     /// Each realm.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub realms: BTreeMap<PlayerId, Realm>,
-    /// The last week of politics whose hunger was settled.
-    #[serde(default, skip_serializing_if = "is_zero")]
-    pub hunger_week: i64,
+    /// The end of the last week of politics whose hunger was settled.
+    #[serde(default, skip_serializing_if = "is_start")]
+    pub hunger_settled: GameMs,
 }
 
 /// One line of the sum that makes a mood.
@@ -863,9 +868,4 @@ mod tests {
 }
 
 #[cfg(test)]
-#[allow(
-    clippy::assert_is_empty,
-    clippy::manual_midpoint,
-    reason = "the red tests of #331 are kept as written"
-)]
 mod hunger_tests;

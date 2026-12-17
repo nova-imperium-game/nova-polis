@@ -893,5 +893,4 @@ mod tests {
 }
 
 #[cfg(test)]
-#[allow(clippy::assert_is_empty, reason = "the red tests of #331 are kept as written")]
 mod lotse_tests;

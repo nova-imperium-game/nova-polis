@@ -22,18 +22,21 @@ fn week(settings: &Settings, moment: GameMs) -> i64 {
     settings.value(Param::PoliticsWeekMs, moment).max(1)
 }
 
-/// The index and the end of the next week that is not settled yet: weeks
-/// that lie before the time the world was settled to are not caught up.
+/// The end of the next week that is not settled yet: the first end of a
+/// week (a multiple of the week of now) after both the end of the last
+/// settled week and the time the world was settled to. Weeks that lie before
+/// that time are not caught up. The end is kept as a moment, not as an index,
+/// so a week made longer or shorter live neither stalls nor repeats it.
 #[must_use]
-pub fn next_week(world: &World, settings: &Settings) -> (i64, GameMs) {
+pub fn next_week(world: &World, settings: &Settings) -> GameMs {
     let length = week(settings, world.settled);
-    let index = world.politics.hunger_week.max(world.settled.0 / length) + 1;
-    (index, GameMs(index.saturating_mul(length)))
+    let from = world.politics.hunger_settled.max(world.settled).0;
+    GameMs((from / length).saturating_add(1).saturating_mul(length))
 }
 
-/// Ends the week `index` at `moment`: moves the Hunger memory of every own
+/// Ends the week that ends at `moment`: moves the Hunger memory of every own
 /// world by what it ate.
-pub fn settle(world: &mut World, settings: &Settings, index: i64, moment: GameMs) {
+pub fn settle(world: &mut World, settings: &Settings, moment: GameMs) {
     let value = |param| settings.value(param, moment);
     let places: Vec<Place> = world
         .universe
@@ -89,7 +92,7 @@ pub fn settle(world: &mut World, settings: &Settings, index: i64, moment: GameMs
             }),
         }
     }
-    world.politics.make_mut().hunger_week = index;
+    world.politics.make_mut().hunger_settled = moment;
 }
 
 /// The own worlds of `player` that were fed under the line in the last full

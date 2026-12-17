@@ -148,7 +148,10 @@ fn hunger_weight(realm: &Realm, place: Place) -> i64 {
 
 /// A share between the bad line and the fed line.
 fn thin(realm: &Realm) -> i64 {
-    (value(realm, Param::PoliticsHungerBadPermille) + value(realm, Param::PoliticsHungerFedPermille)) / 2
+    i64::midpoint(
+        value(realm, Param::PoliticsHungerBadPermille),
+        value(realm, Param::PoliticsHungerFedPermille),
+    )
 }
 
 #[test]
@@ -252,10 +255,10 @@ fn a_world_without_food_wants_never_hungers() {
     for number in 1..4 {
         pass_week(&mut realm, number, 0, 0);
     }
-    assert!(hunger_of(&realm, first).is_empty());
-    assert!(hunger_of(&realm, second).is_empty());
+    assert_eq!(hunger_of(&realm, first), []);
+    assert_eq!(hunger_of(&realm, second), []);
     let moment = realm.world.settled;
-    assert!(hunger::hungry(&realm.world, &realm.settings, moment, LEA).is_empty());
+    assert_eq!(hunger::hungry(&realm.world, &realm.settings, moment, LEA), []);
 }
 
 #[test]
@@ -314,5 +317,79 @@ fn the_hungriest_world_comes_first() {
     assert!(
         hunger_weight(&realm, realm.kestrel) < 0,
         "the memory fades only by halves"
+    );
+}
+
+#[test]
+fn a_longer_week_set_live_does_not_stall_the_hunger() {
+    let mut realm = realm();
+    let short = week(&realm);
+    for number in 1..=3 {
+        pass_week(&mut realm, number, 0, PER_MILLE);
+    }
+    let moment = realm.world.settled;
+    realm
+        .settings
+        .change(Param::PoliticsWeekMs, short * 2, moment, false)
+        .unwrap();
+    let before = hunger_weight(&realm, realm.aurelia);
+    let end = hunger::next_week(&realm.world, &realm.settings);
+    assert!(
+        end.0 <= moment.0 + 2 * short,
+        "next week ends at {end:?}, settled {moment:?}"
+    );
+    let first = realm.aurelia;
+    stock(&mut realm, first, 0);
+    realm.world.advance(&realm.settings, GameMs(moment.0 + 2 * short));
+    assert!(hunger_weight(&realm, realm.aurelia) < before, "the hunger goes on");
+}
+
+#[test]
+fn a_tick_longer_than_the_week_does_not_hang() {
+    let mut realm = realm();
+    let week_ms = 1000;
+    realm
+        .settings
+        .change(Param::PoliticsWeekMs, week_ms, GameMs(0), false)
+        .unwrap();
+    realm
+        .settings
+        .change(Param::ClockTickMs, week_ms * 3 / 2, GameMs(0), false)
+        .unwrap();
+    realm.world.advance(&realm.settings, GameMs(week_ms * 10));
+    assert!(realm.world.politics.hunger_settled >= GameMs(week_ms * 9));
+}
+
+#[test]
+fn the_weekly_step_does_not_hang_on_how_often_the_world_is_advanced() {
+    let mut once = realm();
+    let mut often = realm();
+    let share = thin(&once);
+    let weeks = 3;
+    for realm in [&mut once, &mut often] {
+        let (first, second) = (realm.aurelia, realm.kestrel);
+        stock(realm, first, share * weeks);
+        stock(realm, second, PER_MILLE * weeks);
+    }
+    let until = GameMs(weeks * week(&once) + week(&once) / 3);
+    once.world.advance(&once.settings, until);
+    // Steps that end off the weeks and off each other.
+    let step = week(&often) / 5 + value(&often, Param::ClockTickMs) * 7;
+    let mut moment = 0;
+    while moment < until.0 {
+        moment = (moment + step).min(until.0);
+        often.world.advance(&often.settings, GameMs(moment));
+    }
+    for place in [once.aurelia, once.kestrel] {
+        assert_eq!(hunger_of(&once, place), hunger_of(&often, place));
+        assert_eq!(
+            polity(&once.world, place).memories,
+            polity(&often.world, place).memories
+        );
+    }
+    assert_eq!(once.world.politics.hunger_settled, often.world.politics.hunger_settled);
+    assert_eq!(
+        once.world.universe.planets[&once.aurelia].meal,
+        often.world.universe.planets[&often.aurelia].meal
     );
 }

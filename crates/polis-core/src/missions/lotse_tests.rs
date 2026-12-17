@@ -325,7 +325,7 @@ fn flying_food_feeds_the_hungriest_world() {
         1,
         "the other world still hungers"
     );
-    assert!(memories(&realm, second, Cause::Fed).is_empty());
+    assert_eq!(memories(&realm, second, Cause::Fed), []);
     assert!(ended(&events), "{events:?}");
 }
 
