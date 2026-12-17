@@ -1067,7 +1067,7 @@ fn set_free_hand(
 ) -> Result<Deed, Refusal> {
     sector_of(world, player, sector)?.free_hand = free;
     if free {
-        settle_open_demands(world, settings, moment, player);
+        settle_open_demands(world, settings, moment, player, sector);
     }
     Ok(Deed::FreeHandSet { sector, free })
 }
@@ -1080,10 +1080,14 @@ fn governor_settles(world: &mut World, settings: &Settings, moment: GameMs, plac
     calm(world, settings, moment, place);
 }
 
-/// With a free hand given, the governors settle the open demands of their
-/// sectors (uprisings stay with the ruler).
-fn settle_open_demands(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId) {
-    for place in worlds_of(world, player) {
+/// With a free hand given, the governor of `sector` settles the open demands
+/// of its worlds (uprisings stay with the ruler; other sectors keep theirs).
+fn settle_open_demands(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId, sector: usize) {
+    let places = realm(world, player)
+        .sectors
+        .get(sector)
+        .map_or_default(|entry| entry.worlds.clone());
+    for place in places {
         let demanding = matches!(polity(world, place).situation, Some(Situation::Demand { .. }));
         if demanding && free_hand(world, player, place) {
             governor_settles(world, settings, moment, place);
@@ -2334,6 +2338,30 @@ mod tests {
         ));
         assert!(matches!(
             polity(&realm.world, aurelia).situation,
+            Some(Situation::Demand { .. })
+        ));
+        assert_eq!(memories_of(&realm, kestrel, Cause::Granted), Vec::<i64>::new());
+    }
+
+    #[test]
+    fn a_free_hand_settles_nothing_in_another_sector() {
+        let mut realm = realm3();
+        let (kestrel, nox) = (realm.kestrel, realm.nox);
+        cut_rand(&mut realm, vec![nox]);
+        order(
+            &mut realm,
+            0,
+            Order::CutSector {
+                name: "Mark".to_owned(),
+                worlds: vec![kestrel],
+            },
+        )
+        .unwrap();
+        order(&mut realm, 0, Order::FreeHand { sector: 1, free: true }).unwrap();
+        demand(&mut realm, kestrel);
+        order(&mut realm, 0, Order::FreeHand { sector: 0, free: true }).unwrap();
+        assert!(matches!(
+            polity(&realm.world, kestrel).situation,
             Some(Situation::Demand { .. })
         ));
         assert_eq!(memories_of(&realm, kestrel, Cause::Granted), Vec::<i64>::new());

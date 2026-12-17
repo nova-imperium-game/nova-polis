@@ -1574,7 +1574,9 @@ fn table(court: &Court<'_>, argument: Option<&str>) -> Option<Value> {
         ("psikristall", "Psikristall/h", Some("sum")),
         ("promethium", "Promethium/h", Some("sum")),
         ("sitz", "Sitz", None),
+        ("sektor", "Sektor", None),
     ];
+    let stored = realm(&court.world, court.player);
     if let Some((key, _)) = &request.order
         && !columns.iter().any(|(column, _, _)| column == key)
     {
@@ -1599,6 +1601,7 @@ fn table(court: &Court<'_>, argument: Option<&str>) -> Option<Value> {
                     "psikristall": rate(Good::Psikristall),
                     "promethium": rate(Good::Promethium),
                     "sitz": if Some(place) == seat_place { "Sitz" } else { "" },
+                    "sektor": stored.sector_of(place).map_or("", |index| stored.sectors[index].name.as_str()),
                 },
                 "critical": court.mood(place) < court.value(Param::PoliticsDemandMood),
             }))
@@ -2148,6 +2151,19 @@ mod tests {
             moods.iter().any(|mood| *mood > 0),
             "a mean of moods that are all zero would prove nothing"
         );
+        // behind the bundled sectors, every world names its sector here
+        let sectored = (1..=8)
+            .flat_map(|number| {
+                let page = page_of(&round, Some(&format!("seite:{number}:sektor:ab")));
+                page["rows"].as_array().unwrap().clone()
+            })
+            .filter(|row| {
+                row["cells"]["sektor"]
+                    .as_str()
+                    .is_some_and(|name| name.starts_with("Sektor "))
+            })
+            .count();
+        assert_eq!(sectored, 296);
         assert!(first["sums"].get("form").is_none());
         assert!(first["sort"].is_null());
         let mut sorted = page_of(&round, Some("seite:1:stimmung:ab"));
