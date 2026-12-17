@@ -92,9 +92,11 @@ test('Die Sternkarte beginnt im eigenen System, die anderen Welten sind grau', a
   ).toEqual([]);
   const own = landing.objects.find((object) => object.path === home);
   expect(own?.owned).toBe(true);
-  for (const other of landing.objects.filter(
+  const neighbours = landing.objects.filter(
     (object) => object.kind === 'planet' && object.path !== home,
-  )) {
+  );
+  expect(neighbours.length, 'andere Welten im eigenen System').toBeGreaterThan(0);
+  for (const other of neighbours) {
     expect(other.known, `${other.path} ist grau`).toBe(false);
     expect(GREY_NAMES, `${other.path} ohne echten Namen`).toContain(other.name);
   }
@@ -121,6 +123,7 @@ test('Die Sternkarte beginnt im eigenen System, die anderen Welten sind grau', a
       object.parent === system &&
       object.path !== home,
   );
+  expect(greyWorlds.length, 'graue Welten').toBeGreaterThan(0);
   for (const other of greyWorlds) {
     expect(other.known, `${other.path} bleibt grau`).toBe(false);
     const target = ziel(page, `planet:${other.path}`);
@@ -131,12 +134,14 @@ test('Die Sternkarte beginnt im eigenen System, die anderen Welten sind grau', a
   await jump(admin, 2);
   await page.reload();
   const flight = await chartProp(page);
-  for (const other of flight.objects.filter(
+  const known = flight.objects.filter(
     (object) =>
       object.kind === 'planet' &&
       object.parent === system &&
       object.path !== home,
-  )) {
+  );
+  expect(known.length, 'Welten nach dem ersten Flug').toBeGreaterThan(0);
+  for (const other of known) {
     expect(other.known, `${other.path} nach dem ersten Flug`).toBe(true);
     expect(GREY_NAMES).not.toContain(other.name);
   }

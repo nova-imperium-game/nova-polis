@@ -186,10 +186,7 @@ fn assert_grey(chart: &serde_json::Value, capital: Place, outermost: Place, name
     );
     let text = chart.to_string();
     for name in names {
-        assert!(
-            !text.contains(&format!("\"{name}\"")),
-            "the real name {name} is not on the page"
-        );
+        assert!(!text.contains(name.as_str()), "the real name {name} is not on the page");
     }
 }
 
@@ -379,4 +376,33 @@ async fn the_first_world_takes_every_workshop_the_second_has_its_hurdles(app: Ap
         Err(Refusal::WrongWorld(barred.label())),
         "the kind of the second world is a hurdle"
     );
+}
+
+#[laravel::test(app = test_instance)]
+async fn the_detail_of_a_grey_world_and_of_the_own_system_names_no_holder(app: Application) {
+    let seeded = seed(&app, "szenario-einstieg-start").await;
+    let player = account(&seeded, "spieler").await;
+    let seat = seat_of(&seeded);
+    let (capital, outermost) = crowd_the_own_system(&seat).await;
+    let other = PlayerId(seat.player.0 + 1);
+    seat.edit(move |world| {
+        world.universe.planets.get_mut(&outermost).expect("the world").owner = Some(other);
+    })
+    .await
+    .expect("the store");
+    let names = real_names(&seat, capital).await;
+    assert!(names.len() >= 2, "other worlds to hide");
+    for target in [format!("planet:{outermost}"), format!("sys:{}", capital.system_ref())] {
+        let shown = app.get(format!("/fenster/auswahl?a={target}")).acting_as(&player).await;
+        shown.assert_ok();
+        let text = shown.text();
+        for name in &names {
+            assert!(!text.contains(name.as_str()), "{target} names {name}: {text}");
+        }
+        assert!(!text.contains("Ausspähen"), "{target} offers a spy action: {text}");
+        assert!(
+            !text.contains("Frei, kein Besitzer"),
+            "{target} tells who holds it: {text}"
+        );
+    }
 }

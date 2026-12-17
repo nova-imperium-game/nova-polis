@@ -152,15 +152,27 @@ fn chart_at_with(
             object.path == galaxy || object.path == system || object.parent.as_deref() == Some(system.as_str())
         });
     }
-    let mut grey: Vec<usize> = drawn
-        .objects
-        .iter()
-        .enumerate()
-        .filter(|(_index, object)| object.kind == Kind::Planet && object.parent.as_deref() == Some(system.as_str()))
-        .filter(|(_index, object)| !object.owned)
-        .map(|(index, _object)| index)
+    let unknown_worlds = |objects: &[ChartObject]| -> Vec<usize> {
+        objects
+            .iter()
+            .enumerate()
+            .filter(|(_index, object)| {
+                object.kind == Kind::Planet && object.parent.as_deref() == Some(system.as_str()) && !object.owned
+            })
+            .map(|(index, _object)| index)
+            .collect()
+    };
+    // What happens on a world the player does not know yet (a battle, a
+    // campaign) is not drawn either: its mark would name the world.
+    let hidden: Vec<String> = unknown_worlds(&drawn.objects)
+        .into_iter()
+        .map(|index| drawn.objects[index].path.clone())
         .collect();
+    drawn
+        .objects
+        .retain(|object| !matches!(object.kind, Kind::Mark(_)) || !hidden.contains(&object.path));
     // The outermost worlds ask a question, like Pluto; the others are unknown.
+    let mut grey = unknown_worlds(&drawn.objects);
     grey.sort_by_key(|index| std::cmp::Reverse(drawn.objects[*index].orbit));
     let questions = usize::try_from(settings.value(Param::ChartQuestionWorlds, moment)).unwrap_or(0);
     for (rank, index) in grey.into_iter().enumerate() {
@@ -496,6 +508,52 @@ mod tests {
             .into_iter()
             .filter(|planet| planet.parent.as_deref() == Some(system.as_str()) && planet.path != capital.to_string())
             .collect()
+    }
+
+    /// A mark that sits on another world of the system of Lea, as a battle does.
+    fn mark_on_a_neighbour(world: &World, _: &Settings, _: GameMs, viewer: Option<PlayerId>) -> Vec<ChartObject> {
+        let capital = viewer
+            .and_then(|player| world.players.get(&player))
+            .and_then(|player| player.capital);
+        let Some(capital) = capital else {
+            return Vec::new();
+        };
+        world
+            .universe
+            .planets
+            .iter()
+            .filter(|(place, planet)| {
+                place.system_ref() == capital.system_ref() && **place != capital && planet.owner.is_none()
+            })
+            .map(|(place, planet)| ChartObject {
+                kind: Kind::Mark("battle".to_owned()),
+                path: place.to_string(),
+                parent: Some(capital.system_ref().to_string()),
+                pos_x: 0,
+                pos_y: 0,
+                radius: 0,
+                extent: 0,
+                orbit: 0,
+                angle_step: 0,
+                name: format!("Schlacht um {}", planet.name),
+                owned: false,
+                known: true,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_mark_on_a_world_not_known_yet_is_not_drawn() {
+        let (world, settings, _, _) = own_system();
+        let marked = |stage| {
+            chart_at_with(&[mark_on_a_neighbour], &world, &settings, GameMs(0), Some(LEA), stage)
+                .objects
+                .iter()
+                .filter(|object| matches!(object.kind, Kind::Mark(_)))
+                .count()
+        };
+        assert_eq!(marked(COORDINATES), 0, "it would name the world");
+        assert!(marked(FLIGHT) > 0, "after the first flight the worlds are known");
     }
 
     #[test]

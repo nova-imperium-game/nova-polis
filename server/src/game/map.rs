@@ -66,9 +66,23 @@ fn view_with(parts: &[PartFn], viewer: Viewer<'_>, argument: Option<&str>) -> Op
     let chart = chart_of(viewer.round, Some(viewer.seat));
     let object = chart
         .objects
-        .into_iter()
-        .find(|object| object.path == path && art_of(&object.kind) == kind)?;
-    let parts: Vec<Value> = parts.iter().filter_map(|part| part(viewer, &object)).collect();
+        .iter()
+        .find(|object| object.path == path && art_of(&object.kind) == kind)?
+        .clone();
+    // A world or a system with a world the player does not know yet shows
+    // its header only: the parts look the real world up by its path and
+    // would name its holder (the first hours, okf/features/v3-first-hours.md).
+    let hides = !object.known && object.kind == Kind::Planet
+        || object.kind == Kind::System
+            && chart
+                .objects
+                .iter()
+                .any(|other| other.kind == Kind::Planet && !other.known && other.parent.as_deref() == Some(path));
+    let parts: Vec<Value> = if hides {
+        Vec::new()
+    } else {
+        parts.iter().filter_map(|part| part(viewer, &object)).collect()
+    };
     let moment = viewer.round.game_time();
     let most = usize::try_from(viewer.round.settings.value(Param::MapActionsMax, moment)).unwrap_or(usize::MAX);
     let actions = actions_of(&parts, most);
