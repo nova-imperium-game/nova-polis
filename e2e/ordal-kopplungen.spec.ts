@@ -4,7 +4,7 @@
 // as a player sees them in the windows „ord“ (Ordal), „tore“ (Sprungtore)
 // and „Hof und Politik“. Written red first (okf/architecture/testing.md).
 //
-// The numbers are those of crates/polis-config/params.toml, not the study.
+// The numbers are those of crates/polis-config/params/, not the study.
 // The situations `kopplung-*` are new scenarios of server/seeds/gates.json
 // (seeded as `szenario-kopplung-*`); they need these new keys besides the
 // existing ones: ordal.holder ("bund"), ordal.contract, ordal.rising_days_ago,

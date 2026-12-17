@@ -2,7 +2,7 @@
 //! them in chains (study jsZ39, „Waren und Bedarf“). The chains are rules, not
 //! numbers: which inputs a good needs, in which workshop it is made, on which
 //! kinds of world, and which estate of the people wants it. How much a
-//! workshop makes and uses is in params.toml (`worlds.workshop_*`).
+//! workshop makes and uses is in crates/polis-config/params/ (`worlds.workshop_*`).
 
 /// The kind of a world; some goods grow only on some kinds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]

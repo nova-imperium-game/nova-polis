@@ -1,0 +1,51 @@
+# Research, astronomy, megastructures and the stages of the round
+# (okf/features/research-astronomy.md). All values are [V] first guesses.
+
+[research.cost_adamant]
+label = "Adamant einer Forschung der ersten Reihe"
+system = "research"
+unit = "count"
+min = 0
+max = 1000000000
+default = 1500
+live = true
+[research.cost_psikristall]
+label = "Psikristall einer Forschung der ersten Reihe"
+system = "research"
+unit = "count"
+min = 0
+max = 1000000000
+default = 900
+live = true
+[research.cost_growth_permille]
+label = "Kosten je weiterer Reihe des Forschungsbaums (‰ der vorigen)"
+system = "research"
+unit = "permille"
+min = 1000
+max = 100000
+default = 2500
+live = true
+[research.duration_ms]
+label = "Dauer einer Forschung der ersten Reihe (ms Spielzeit)"
+system = "research"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 1200000
+live = true
+[research.duration_growth_permille]
+label = "Dauer je weiterer Reihe des Forschungsbaums (‰ der vorigen)"
+system = "research"
+unit = "permille"
+min = 1000
+max = 100000
+default = 2500
+live = true
+[research.energetics_permille]
+label = "Machina-Energetik: mehr Energie der Sonnenkathedralen (‰)"
+system = "research"
+unit = "permille"
+min = 0
+max = 10000
+default = 100
+live = true

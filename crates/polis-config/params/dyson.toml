@@ -1,0 +1,80 @@
+[dyson.levels]
+label = "Stufen eines Dyson-Schwarms bis zur geschlossenen Sphäre"
+system = "dyson"
+unit = "count"
+min = 1
+max = 20
+default = 5
+live = false
+[dyson.energy_permille]
+label = "Dyson-Schwarm: mehr Energie je Stufe für die Empfänger (‰)"
+system = "dyson"
+unit = "permille"
+min = 0
+max = 10000
+default = 200
+live = true
+[dyson.shadow_permille]
+label = "Dyson-Schwarm: weniger Solarenergie je Stufe im Schatten (‰)"
+system = "dyson"
+unit = "permille"
+min = 0
+max = 1000
+default = 80
+live = true
+[dyson.cost_adamant]
+label = "Adamant je Stufe des Dyson-Schwarms (mal die Stufe)"
+system = "dyson"
+unit = "count"
+min = 0
+max = 1000000000
+default = 400000
+live = true
+[dyson.cost_psikristall]
+label = "Psikristall je Stufe des Dyson-Schwarms (mal die Stufe)"
+system = "dyson"
+unit = "count"
+min = 0
+max = 1000000000
+default = 150000
+live = true
+[dyson.duration_ms]
+label = "Bauzeit je Stufe des Dyson-Schwarms (mal die Stufe, ms Spielzeit)"
+system = "dyson"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 259200000
+live = true
+[dyson.mark_offset]
+label = "Karte: Dyson-Schwarm westlich neben seinem Stern, Abstand (Karteneinheiten)"
+system = "dyson"
+unit = "units"
+min = 0
+max = 1000000
+default = 24
+live = true
+[dyson.share_adamant]
+label = "Anteil an einem Dyson-Schwarm: Adamant je Stufe für eine Laufzeit"
+system = "dyson"
+unit = "count"
+min = 0
+max = 100000000
+default = 40000
+live = true
+[dyson.share_ms]
+label = "Anteil an einem Dyson-Schwarm: Laufzeit (ms Spielzeit)"
+system = "dyson"
+unit = "ms"
+min = 1
+max = 31536000000
+default = 604800000
+live = true
+[dyson.map_radius]
+label = "Halbmesser des Dyson-Schwarms auf der Karte (Karteneinheiten)"
+system = "dyson"
+unit = "units"
+min = 1
+max = 1000000
+default = 18
+live = true
