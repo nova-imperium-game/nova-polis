@@ -95,7 +95,9 @@ test('Die Sternkarte beginnt im eigenen System, die anderen Welten sind grau', a
   const neighbours = landing.objects.filter(
     (object) => object.kind === 'planet' && object.path !== home,
   );
-  expect(neighbours.length, 'andere Welten im eigenen System').toBeGreaterThan(0);
+  expect(neighbours.length, 'andere Welten im eigenen System').toBeGreaterThan(
+    0,
+  );
   for (const other of neighbours) {
     expect(other.known, `${other.path} ist grau`).toBe(false);
     expect(GREY_NAMES, `${other.path} ohne echten Namen`).toContain(other.name);
