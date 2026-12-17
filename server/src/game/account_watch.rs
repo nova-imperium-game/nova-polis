@@ -85,6 +85,16 @@ fn read_salt(path: &Path) -> io::Result<Vec<u8>> {
     Ok(salt.as_bytes().to_vec())
 }
 
+/// A new file only its owner may read and write (`0600` on Unix): the salt
+/// is a secret of the server.
+fn private_file(path: &Path) -> io::Result<std::fs::File> {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options.open(path)
+}
+
 /// Reads the salt file; makes it first, atomically, when it is missing (no
 /// other process ever reads a half-written file). An empty or broken file is
 /// an error, so a start stops instead of marking with a weak salt.
@@ -98,7 +108,7 @@ pub fn load_salt(path: &Path) -> io::Result<Vec<u8>> {
             std::fs::create_dir_all(parent)?;
         }
         let scratch = path.with_extension(format!("neu-{}", laravel::str::uuid().simple()));
-        let mut file = std::fs::File::create_new(&scratch)?;
+        let mut file = private_file(&scratch)?;
         file.write_all(fresh().as_bytes())?;
         file.sync_all()?;
         let linked = std::fs::hard_link(&scratch, path);
@@ -599,12 +609,22 @@ pub async fn open_cases() -> laravel::Result<Vec<Case>> {
 /// Fails when the store does.
 pub async fn close(admin: &User, round: i64, case: i64) -> laravel::Result<Option<(String, String)>> {
     let moment = wall_ms();
-    let closed = db::query!(
-        "UPDATE account_cases SET closed_ms = {moment} WHERE id = {case} AND closed_ms IS NULL
-         RETURNING (SELECT name FROM users WHERE id = account_a) AS name_a,
-                   (SELECT name FROM users WHERE id = account_b) AS name_b"
-    )
-    .insert_returning()
+    // Under the lock of the sweep: a sweep that already read the case open
+    // never counts new contacts into it after it closed.
+    let closed = db::transaction(async |transaction| {
+        let guard = SWITCH;
+        db::query!(transaction, "SELECT pg_advisory_xact_lock(hashtext({guard}))")
+            .select()
+            .await?;
+        db::query!(
+            transaction,
+            "UPDATE account_cases SET closed_ms = {moment} WHERE id = {case} AND closed_ms IS NULL
+             RETURNING (SELECT name FROM users WHERE id = account_a) AS name_a,
+                       (SELECT name FROM users WHERE id = account_b) AS name_b"
+        )
+        .insert_returning()
+        .await
+    })
     .await?;
     let Some(closed) = closed else {
         return Ok(None);

@@ -16,8 +16,15 @@ use crate::models::User;
 const ACTIONS: &str = "/handeln";
 
 /// The address a request came from: the peer, or behind a trusted proxy the
-/// client it names (`X-Forwarded-For`, which the framework resolves, or
-/// `X-Real-IP`).
+/// client it names (`X-Forwarded-For`, which the framework resolves to its
+/// last entry that is not the proxy, or `X-Real-IP` only when no
+/// `X-Forwarded-For` arrived).
+///
+/// With `POLIS_TRUST_PROXY` the operator's proxy must set `X-Forwarded-For`
+/// itself (append the peer, as nginx's `$proxy_add_x_forwarded_for` and Caddy
+/// do); a proxy that sets only `X-Real-IP` and passes a client's own
+/// `X-Forwarded-For` through lets a player choose the address that counts.
+/// The players' port must be reachable through the proxy only.
 #[must_use]
 pub fn client(request: &Request, trust_proxy: bool) -> IpAddr {
     if trust_proxy && request.header("x-forwarded-for").is_none() {

@@ -183,6 +183,12 @@ fn the_salt_is_made_at_the_first_start_and_kept() {
     let salt = account_watch::load_salt(&path).expect("a new salt");
     assert!(salt.len() >= 32, "{} bytes", salt.len());
     assert!(path.exists(), "the salt file is written");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(&path).expect("the salt file").permissions().mode();
+        assert_eq!(mode & 0o777, 0o600, "only the owner reads the salt");
+    }
     assert_eq!(account_watch::load_salt(&path).expect("the same salt"), salt);
 }
 
