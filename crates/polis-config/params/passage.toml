@@ -1,0 +1,76 @@
+# The routes through the void: Kernpassage, Schlundpassage and Stromroute
+# (okf/features/v3-study-ideas.md §2). Times and Promethium in ‰ of the usual
+# flight, losses in ‰ of the ships of the fleet.
+
+[passage.core_time]
+label = "Flugzeit auf der Kernpassage (‰ der üblichen)"
+system = "passage"
+unit = "permille"
+min = 10
+max = 5000
+default = 600
+live = false
+[passage.core_loss]
+label = "Verluste auf der Kernpassage (‰ der Schiffe)"
+system = "passage"
+unit = "permille"
+min = 0
+max = 1000
+default = 80
+live = false
+[passage.core_burn]
+label = "Promethium auf der Kernpassage (‰ des üblichen)"
+system = "passage"
+unit = "permille"
+min = 0
+max = 5000
+default = 1000
+live = false
+[passage.gulf_time]
+label = "Flugzeit auf der Schlundpassage (‰ der üblichen)"
+system = "passage"
+unit = "permille"
+min = 10
+max = 5000
+default = 500
+live = false
+[passage.gulf_loss]
+label = "Verluste auf der Schlundpassage (‰ der Schiffe)"
+system = "passage"
+unit = "permille"
+min = 0
+max = 1000
+default = 120
+live = false
+[passage.gulf_burn]
+label = "Promethium auf der Schlundpassage (‰ des üblichen)"
+system = "passage"
+unit = "permille"
+min = 0
+max = 5000
+default = 1000
+live = false
+[passage.stream_time]
+label = "Flugzeit auf der Stromroute (‰ der üblichen)"
+system = "passage"
+unit = "permille"
+min = 10
+max = 5000
+default = 1100
+live = false
+[passage.stream_loss]
+label = "Verluste auf der Stromroute (‰ der Schiffe)"
+system = "passage"
+unit = "permille"
+min = 0
+max = 1000
+default = 0
+live = false
+[passage.stream_burn]
+label = "Promethium auf der Stromroute (‰ des üblichen)"
+system = "passage"
+unit = "permille"
+min = 0
+max = 5000
+default = 700
+live = false

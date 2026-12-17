@@ -126,6 +126,20 @@ pub enum Command {
         /// The system of the belt.
         system: SystemRef,
     },
+    /// Send a fleet on a route through the void: the Kernpassage, the
+    /// Schlundpassage or the Stromroute (okf/features/v3-study-ideas.md §2).
+    Pass {
+        /// Who sends.
+        player: PlayerId,
+        /// The fleet.
+        fleet: u32,
+        /// Where to.
+        target: Place,
+        /// Why.
+        mission: crate::fleets::Mission,
+        /// The route.
+        route: crate::passage::Route,
+    },
     /// A command of a system.
     Act(Act),
 }
@@ -148,7 +162,7 @@ impl Command {
             Command::Research(_) => Some(System::Research),
             Command::Gates(_) => Some(System::Gates),
             Command::Ordal(_) => Some(System::Ordal),
-            Command::Fleet(_) | Command::ClaimBelt { .. } => Some(System::Fleets),
+            Command::Fleet(_) | Command::ClaimBelt { .. } | Command::Pass { .. } => Some(System::Fleets),
             Command::Act(act) => Some(act.system),
             Command::Join { .. }
             | Command::Build { .. }
@@ -659,6 +673,13 @@ impl World {
                 Ok(vec![self.event(settings, moment, EventKind::Friends(happened))])
             }
             Command::ClaimBelt { player, system } => self.claim_belt(settings, moment, *player, *system),
+            Command::Pass {
+                player,
+                fleet,
+                target,
+                mission,
+                route,
+            } => self.pass(settings, moment, (*player, *fleet), (*target, *mission), *route),
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }?;
         if settled.is_empty() {
@@ -674,6 +695,19 @@ impl World {
     }
 
     fn fleet(&mut self, settings: &Settings, moment: GameMs, order: &FleetCommand) -> Result<Vec<Event>, Refusal> {
+        let usual = crate::universe::PER_MILLE;
+        self.fleet_passing(settings, moment, order, (usual, usual))
+    }
+
+    /// A fleet order whose flight takes `(time, burn)` ‰ of the usual time
+    /// and Promethium (a route of [`crate::passage`]).
+    pub(crate) fn fleet_passing(
+        &mut self,
+        settings: &Settings,
+        moment: GameMs,
+        order: &FleetCommand,
+        (time, burn): (i64, i64),
+    ) -> Result<Vec<Event>, Refusal> {
         if !self.players.contains_key(&order.player()) {
             return Err(Refusal::UnknownPlayer);
         }
@@ -699,6 +733,8 @@ impl World {
             universe: &mut self.universe,
             capitals,
             pace,
+            time,
+            burn,
         };
         let done = self.navy.apply(&mut stage, Rules { settings, moment }, order)?;
         Ok(vec![self.event(settings, moment, EventKind::Fleet(done))])

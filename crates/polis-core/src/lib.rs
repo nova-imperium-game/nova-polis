@@ -21,6 +21,7 @@ pub mod missions;
 pub mod monuments;
 pub mod ordal;
 pub mod outside;
+pub mod passage;
 pub mod politics;
 pub mod republic;
 pub mod research;

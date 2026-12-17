@@ -8,7 +8,7 @@
     },
     "§2": {
       "luecken": [
-        "Sterntypen mit Plus/Minus gebaut, aber per Admin-Schalter sky.stars_effect aus (mit Sternen kippt die 5-Lauf-Kennzahl der Queue auf Median 4; die 31-Lauf-Messung im Volllauf zeigt keine Konzentration: Median 3 an wie aus); Galaxientypen (3), Kern-Schwarze-Löcher, Schlund und Aschenkrone sind Daten und Kartenmarken je nach Astronomie, der Dunkle-Materie-Strom steht bei den Toren; Routen (Kernpassage, Schlundpassage, Stromroute), Pulsarwind und Nebel-Flugzeit, Expeditionen und Dunkle Materie als Gut fehlen"
+        "Sterntypen mit Plus/Minus gebaut, aber per Admin-Schalter sky.stars_effect aus (mit Sternen kippt die 5-Lauf-Kennzahl der Queue auf Median 4; die 31-Lauf-Messung im Volllauf zeigt keine Konzentration: Median 3 an wie aus); Galaxientypen (3), Kern-Schwarze-Löcher, Schlund und Aschenkrone sind Daten und Kartenmarken je nach Astronomie, der Dunkle-Materie-Strom steht bei den Toren; Routen (Kernpassage, Schlundpassage, Stromroute) sind als Befehl „Passage“ gebaut (Zeit, Promethium, Verluste, Astronomie-Stufe, Chronik), aber ohne Fenster, Kartenziel und Bots; Pulsarwind und Nebel-Flugzeit, unsichtbare Stromroute, Expeditionen und Dunkle Materie als Gut fehlen"
       ]
     },
     "§3": {
