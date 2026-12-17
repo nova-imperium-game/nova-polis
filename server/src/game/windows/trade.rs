@@ -1519,6 +1519,61 @@ mod tests {
         ));
     }
 
+    /// Z04 (studie-v3/metrik/zusammenspiel.js, #220): an escorted route
+    /// leaves the sheet; its need comes back when the escort is taken off.
+    #[test]
+    fn z04_geleit_nimmt_das_anliegen_der_gepluenderten_route_aus_dem_schieber() {
+        let (mut round, eisen) = round();
+        let capital = round.world.players[&LEA].capital.unwrap();
+        play(
+            &mut round,
+            TradeCommand::OpenRoute {
+                player: LEA,
+                from: capital,
+                target: Target::World(eisen),
+                good: Good::Promethium,
+                cargo: 4000,
+            },
+        );
+        let id = round.world.trade.last_id;
+        let route = round.world.trade.routes.get_mut(&id).unwrap();
+        route.name = "Aschenweg".to_owned();
+        route.last = Some(Trip {
+            cargo: 4000,
+            lost: 2800,
+            delivered: 1200,
+            area: Some(1),
+            ..Trip::default()
+        });
+        let key = format!("route:{id}:pluender");
+        let needs = |round: &Round| {
+            notices(round, LEA)
+                .into_iter()
+                .filter(|notice| notice.key == key)
+                .map(|notice| notice.title)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(needs(&round), ["Aschenweg wird geplündert"]);
+        play(
+            &mut round,
+            TradeCommand::Escort {
+                player: LEA,
+                route: id,
+                active: true,
+            },
+        );
+        assert_eq!(needs(&round), Vec::<String>::new(), "escorted: no need in the sheet");
+        play(
+            &mut round,
+            TradeCommand::Escort {
+                player: LEA,
+                route: id,
+                active: false,
+            },
+        );
+        assert_eq!(needs(&round), ["Aschenweg wird geplündert"], "back without the escort");
+    }
+
     #[test]
     fn a_flight_shows_in_the_band_and_can_be_called_back() {
         let (mut round, _) = round();

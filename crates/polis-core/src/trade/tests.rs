@@ -11,6 +11,7 @@ use crate::universe::{Planet, PlanetKind, StarSystem};
 use crate::world::{Command, EventKind, Player};
 
 mod money;
+mod zusammenspiel;
 
 pub(super) const HOUR: i64 = 3_600_000;
 pub(super) const LEA: PlayerId = PlayerId(1);
