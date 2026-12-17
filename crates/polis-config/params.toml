@@ -7327,3 +7327,12 @@ min = 1
 max = 1000000
 default = 14
 live = false
+
+[sky.stars_effect]
+label = "Sterntypen wirken auf Kathedralen und Förderer (1 an, 0 aus)"
+system = "sky"
+unit = "count"
+min = 0
+max = 1
+default = 0
+live = false

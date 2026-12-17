@@ -178,6 +178,5 @@ e2e:ux-ueberblick.spec.ts: Überblick wirtschaft: Wie steht meine Wirtschaft?
 sim:catch-up
 sim:no-dead-strategy
 sim:no-runaway
-sim:richtquarz-concentration
 sim:systems-built
 sim:uprisings

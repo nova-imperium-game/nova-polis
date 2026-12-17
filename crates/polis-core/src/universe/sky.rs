@@ -254,6 +254,10 @@ impl Universe {
             let belt = draw(&mut random, PER_MILLE) < chance;
             self.sky.insert(system, SystemSky { kind, belt });
         }
+        // Off until the sim shows the stars keep the balance (Richtquarz KPI).
+        if value(Param::SkyStarsEffect) == 0 {
+            return;
+        }
         for (place, planet) in &mut self.planets {
             if let Some(sky) = self.sky.get(&place.system_ref()) {
                 planet.star_energy_permille = value(sky.kind.energy_param());
@@ -529,8 +533,23 @@ mod tests {
     const DEFAULT_PRINT: u64 = 0xe696_c61e_9713_942b;
 
     #[test]
-    fn worlds_carry_the_numbers_of_their_star() {
+    fn the_stars_do_not_act_unless_the_admin_switches_them_on() {
         let settings = Settings::defaults();
+        assert_eq!(settings.value(Param::SkyStarsEffect, GameMs(0)), 0);
+        let universe = Universe::generate(&settings, GameMs(0));
+        assert!(universe.sky.values().any(|entry| entry.kind != StarKind::YellowDwarf));
+        assert!(
+            universe
+                .planets
+                .values()
+                .all(|planet| { planet.star_energy_permille == PER_MILLE && planet.star_mine_permille == PER_MILLE })
+        );
+    }
+
+    #[test]
+    fn worlds_carry_the_numbers_of_their_star() {
+        let mut settings = Settings::defaults();
+        settings.change(Param::SkyStarsEffect, 1, GameMs(0), false).unwrap();
         let universe = Universe::generate(&settings, GameMs(0));
         assert!(!universe.planets.is_empty());
         for (place, planet) in &universe.planets {

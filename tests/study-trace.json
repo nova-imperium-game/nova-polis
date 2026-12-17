@@ -8,7 +8,7 @@
     },
     "§2": {
       "luecken": [
-        "Sterntypen mit Plus/Minus gebaut (sky.*, nur Unit-Tests); Galaxientypen, Schlund, Dunkle Materie, Aschenkrone, Routen (Kernpassage u. a.) und Anzeige fehlen"
+        "Sterntypen mit Plus/Minus gebaut, aber per Admin-Schalter sky.stars_effect aus (sie kippten das Richtquarz-KPI, eigener PR sucht die Ursache); Galaxientypen, Schlund, Dunkle Materie, Aschenkrone, Routen und Anzeige fehlen"
       ]
     },
     "§3": {
