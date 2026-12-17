@@ -66,5 +66,222 @@
             "unrest": 42
         },
         "adamant": 500000
+    },
+    "kopplung-z54": {
+        "replace_bridges": true,
+        "gates": [
+            {
+                "from": "1:27",
+                "target": "2:11",
+                "span": "bridge",
+                "condition": [70, 70]
+            }
+        ],
+        "guild_quartz": 0,
+        "ordal": {
+            "player_holds": true,
+            "unrest": 90,
+            "rising_days_ago": 0,
+            "contract": 25000
+        },
+        "adamant": 500000
+    },
+    "kopplung-aufstand-siegt": {
+        "ordal": {
+            "player_holds": true,
+            "unrest": 95,
+            "rising_days_ago": 20
+        },
+        "capital_mood": 40
+    },
+    "kopplung-z57": {
+        "ordal": {
+            "player_holds": true,
+            "unrest": 86,
+            "rising_days_ago": 1
+        },
+        "adamant": 200000
+    },
+    "kopplung-strom": {
+        "replace_bridges": true,
+        "streams": [
+            {
+                "between": "1-2",
+                "matter": 2
+            }
+        ]
+    },
+    "kopplung-z59": {
+        "replace_bridges": true,
+        "gates": [
+            {
+                "from": "1:27",
+                "target": "2:11",
+                "span": "bridge",
+                "condition": [78, 78]
+            }
+        ],
+        "guild_quartz": 0,
+        "ordal": {
+            "player_holds": true,
+            "stock": 60,
+            "unrest": 42
+        },
+        "adamant": 500000
+    },
+    "kopplung-z61": {
+        "ordal": {
+            "stock": 100
+        }
+    },
+    "kopplung-z62": {
+        "ordal": {
+            "holder": "bund",
+            "unrest": 30
+        },
+        "houses": {
+            "veyr": 50,
+            "askar": 56
+        }
+    },
+    "kopplung-z63-tyrannei": {
+        "ordal": {
+            "player_holds": true,
+            "unrest": 42
+        },
+        "capital_form": "tyrannei",
+        "adamant": 500000
+    },
+    "kopplung-z63-volk": {
+        "ordal": {
+            "player_holds": true,
+            "unrest": 42
+        },
+        "capital_form": "volksherrschaft",
+        "adamant": 500000
+    },
+    "kopplung-z65": {
+        "replace_bridges": true,
+        "gates": [
+            {
+                "from": "1:27",
+                "target": "2:11",
+                "span": "bridge",
+                "condition": [100, 100],
+                "freight": [35000, 0]
+            }
+        ]
+    },
+    "kopplung-z66": {
+        "replace_bridges": true,
+        "gates": [
+            {
+                "from": "1:27",
+                "target": "2:11",
+                "span": "bridge",
+                "condition": [50, 20]
+            }
+        ]
+    },
+    "kopplung-z67": {
+        "replace_bridges": true,
+        "gates": [
+            {
+                "from": "1:27",
+                "target": "2:11",
+                "span": "bridge",
+                "condition": [3, 90]
+            }
+        ],
+        "guild_quartz": 0
+    },
+    "kopplung-z68": {
+        "replace_bridges": true,
+        "gates": [
+            {
+                "from": "1:27",
+                "target": "2:11",
+                "span": "bridge",
+                "condition": [100, 100],
+                "freight": [3500, 3500]
+            },
+            {
+                "from": "1:30",
+                "target": "2:20",
+                "span": "bridge",
+                "condition": [100, 100],
+                "freight": [31500, 17500]
+            }
+        ]
+    },
+    "kopplung-z69": {
+        "replace_bridges": true,
+        "gates": [
+            {
+                "from": "1:27",
+                "target": "2:11",
+                "span": "bridge",
+                "condition": [50, 88]
+            },
+            {
+                "from": "1:30",
+                "target": "2:20",
+                "span": "bridge",
+                "condition": [50, 88],
+                "overdue_ms": 2419200000
+            }
+        ],
+        "guild_quartz": 0,
+        "adamant": 1000000
+    },
+    "kopplung-z70": {
+        "replace_bridges": true,
+        "gates": [
+            {
+                "from": "1:27",
+                "target": "2:11",
+                "span": "bridge",
+                "condition": [100, 100],
+                "locked": true
+            }
+        ]
+    },
+    "kopplung-z71": {
+        "replace_bridges": true,
+        "gates": [
+            {
+                "from": "1:27",
+                "target": "2:11",
+                "span": "bridge",
+                "condition": [100, 100]
+            }
+        ],
+        "exit_target": {
+            "system": "3:5",
+            "share_of_limit": 750
+        }
+    },
+    "kopplung-streik": {
+        "replace_bridges": true,
+        "gates": [
+            {
+                "from": "1:27",
+                "target": "2:11",
+                "span": "bridge",
+                "condition": [100, 100]
+            }
+        ],
+        "ordal": {
+            "player_holds": true,
+            "stock": 60,
+            "unrest": 42,
+            "contract": 20000,
+            "contract_since_days": 20
+        },
+        "strike_members": {
+            "members": 4,
+            "for": 3
+        },
+        "adamant": 500000
     }
 }
