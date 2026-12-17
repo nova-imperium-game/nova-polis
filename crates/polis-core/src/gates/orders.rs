@@ -238,6 +238,9 @@ fn jump(
     if found.locked && !member(world, found.keeper, player) && !hacked {
         return Err(refused("Die Gilde hat dieses Tor gesperrt"));
     }
+    if world.gates.strike.is_some() && found.keeper == super::guild::MAIN {
+        return Err(refused("Die Raumfahrergilde streikt"));
+    }
     let side = found
         .side(from)
         .ok_or_else(|| refused("Dieses Tor beginnt nicht dort"))?;

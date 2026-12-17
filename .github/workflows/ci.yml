@@ -236,7 +236,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:18-alpine
+        image: ghcr.io/nova-imperium-game/nova-polis/postgres:18-alpine
         env:
           POSTGRES_PASSWORD: password
           POSTGRES_DB: laravel
@@ -371,7 +371,7 @@ jobs:
         ports:
           - 6001:6001
       postgres:
-        image: postgres:18-alpine
+        image: ghcr.io/nova-imperium-game/nova-polis/postgres:18-alpine
         env:
           POSTGRES_PASSWORD: password
           POSTGRES_DB: laravel
@@ -445,7 +445,7 @@ jobs:
         ports:
           - 6001:6001
       postgres:
-        image: postgres:18-alpine
+        image: ghcr.io/nova-imperium-game/nova-polis/postgres:18-alpine
         env:
           POSTGRES_PASSWORD: password
           POSTGRES_DB: laravel

@@ -48,3 +48,32 @@ test('an entry before 2026-11-15 keeps the date only', () => {
   );
   assert.equal(e.time, undefined);
 });
+
+test('the code changes come from the squash commits of main', async () => {
+  const { historyEntries } = await import('./okf-log.ts');
+  const entries = historyEntries(
+    [
+      '2026-12-16T21:28:29+00:00\tTrade part 3: letters of credit (B1, #154) (#155)',
+      '2026-12-16T19:00:00+01:00\tA commit without pull request',
+      '2026-12-16T18:55:12Z\tRepublic trades better (#144) (#163)',
+    ].join('\n'),
+  );
+  assert.deepEqual(entries, [
+    {
+      name: 'pr-155',
+      date: '2026-12-16',
+      time: '21:28',
+      kind: 'Code',
+      issues: [154, 155],
+      text: 'Trade part 3: letters of credit (B1, #154) (#155)',
+    },
+    {
+      name: 'pr-163',
+      date: '2026-12-16',
+      time: '18:55',
+      kind: 'Code',
+      issues: [144, 163],
+      text: 'Republic trades better (#144) (#163)',
+    },
+  ]);
+});
