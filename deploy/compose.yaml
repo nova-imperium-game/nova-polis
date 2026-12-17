@@ -30,7 +30,7 @@ x-sockudo: &sockudo
 
 services:
   postgres:
-    image: postgres:18-alpine
+    image: ghcr.io/nova-imperium-game/nova-polis/postgres:18-alpine
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
@@ -39,7 +39,7 @@ services:
     volumes: [postgres:/var/lib/postgresql]
 
   redis:
-    image: redis:8-alpine
+    image: ghcr.io/nova-imperium-game/nova-polis/redis:8-alpine
     restart: unless-stopped
 
   sockudo-a:
