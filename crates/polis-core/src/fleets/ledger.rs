@@ -774,4 +774,56 @@ mod tests {
         ledger.book(booked(1, 0), 3);
         assert_eq!((ledger.earlier, ledger.rounds.len()), (None, 1));
     }
+
+    fn shot(dealt: i64) -> Line {
+        Line {
+            side: Side::Attacker,
+            fleet: 1,
+            model: None,
+            ships: 1,
+            dealt,
+            absorbed: 0,
+            taken: 0,
+            lost: 0,
+        }
+    }
+
+    #[test]
+    fn the_landed_fire_is_shared_by_firepower() {
+        let mut lines = [shot(10), shot(20), shot(30)];
+        share(&mut lines, 120);
+        assert_eq!(lines.map(|line| line.dealt), [20, 40, 60]);
+    }
+
+    #[test]
+    fn a_side_that_fired_nothing_shares_nothing() {
+        let mut lines = [shot(0), shot(0)];
+        share(&mut lines, 50);
+        assert_eq!(lines.map(|line| line.dealt), [0, 0]);
+    }
+
+    #[test]
+    fn a_group_without_ships_has_no_line() {
+        let gone = battle::Group {
+            key: "fleet:gone".to_owned(),
+            class: battle::Class::Small,
+            count: 0,
+            attack: 10,
+            shield: 0,
+            structure: 10,
+        };
+        let here = battle::Group {
+            key: "fleet:here".to_owned(),
+            count: 2,
+            ..gone.clone()
+        };
+        let found = lines(Side::Defender, &[(1, gone), (2, here)], &BTreeMap::new(), 20);
+        assert_eq!(
+            found
+                .iter()
+                .map(|line| (line.fleet, line.ships, line.dealt))
+                .collect::<Vec<_>>(),
+            [(2, 2, 20)]
+        );
+    }
 }

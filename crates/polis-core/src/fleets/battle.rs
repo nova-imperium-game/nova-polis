@@ -326,6 +326,15 @@ mod tests {
     }
 
     #[test]
+    fn a_wiped_group_took_only_what_it_could_hold() {
+        let mut wear = BTreeMap::new();
+        let mut targets = [group("a", Class::Small, 2, 0, 10), group("b", Class::Small, 5, 0, 10)];
+        let hits = fire_hits(45, Focus::Small, 0, &mut targets, &mut wear);
+        assert_eq!(hits["a"].taken, 20, "two ships of 10 hold 20, the rest goes on");
+        assert_eq!(hits["b"].taken, 25);
+    }
+
+    #[test]
     fn a_scratch_is_no_loss() {
         let mut wear = BTreeMap::new();
         let mut targets = [group("a", Class::Small, 2, 0, 10)];
