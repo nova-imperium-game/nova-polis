@@ -676,10 +676,14 @@ mod tests {
 
     #[test]
     fn the_roll_mixes_seed_day_and_seat_by_exclusive_or() {
-        let (seed, index, seat) = (0b1100_u64, 0b0110_i64, PlayerId(0b0101));
-        let mixed = Rng::new(seed ^ 0b0110).next_u64() ^ u64::from(seat.0);
-        let expected = i64::try_from(Rng::new(mixed).below(1000)).unwrap();
-        assert_eq!(rolls(seed, index, seat), expected);
+        for number in 1..=64_u32 {
+            let (seed, index, seat) = (0b1100_u64, 0b0110_i64, PlayerId(number));
+            let mixed = Rng::new(seed ^ 0b0110).next_u64() ^ u64::from(number);
+            let expected = i64::try_from(Rng::new(mixed).below(1000)).unwrap();
+            assert_eq!(rolls(seed, index, seat), expected);
+        }
+        let draws: std::collections::BTreeSet<i64> = (1..=64_u32).map(|number| rolls(7, 3, PlayerId(number))).collect();
+        assert!(draws.len() > 32, "seats get different rolls");
     }
 
     #[test]
