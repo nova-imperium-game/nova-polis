@@ -198,7 +198,8 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
     play_with(spec, seed, seats, &Settings::defaults())
 }
 
-/// Plays one round with the numbers `settings`.
+/// Plays one round like [`play_seated`] with the numbers of `settings`
+/// (`polis-sim sterne` plays the same seeds with the stars off and on).
 #[must_use]
 pub fn play_with(spec: &RunSpec, seed: u64, seats: &[Strategy], settings: &Settings) -> RoundLog {
     let mut world = World::default();

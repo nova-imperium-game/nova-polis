@@ -3,12 +3,12 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use polis_config::GameMs;
+use polis_config::{GameMs, Param, Settings};
 use polis_core::ground::{GroundEvent, Tactic};
 use polis_core::{EventKind, PlayerId, System};
 
 use crate::bots::Strategy;
-use crate::round::{DAY_MS, PACES, RoundLog, RunSpec, play, play_paced, play_seated};
+use crate::round::{DAY_MS, PACES, RoundLog, RunSpec, play, play_paced, play_seated, play_with};
 
 /// The file `kpis.toml`.
 #[derive(Debug, serde::Deserialize)]
@@ -515,6 +515,76 @@ fn no_fact_spiral(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), K
             "{over_cap} Runden über dem Deckel je Gegenstand, {hasty} Fakten vor der Abklingzeit ihrer Regel, {flooded} ‰ der Runden mit wachsender Flut"
         ),
     ))
+}
+
+/// The longest reign of one run with the effect of the star kinds off and on
+/// (`sky.stars_effect`), per seed.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct StarsRun {
+    /// The seed of the run's first round.
+    pub seed: u64,
+    /// Days of the longest reign with the stars off, `None` without Richtquarz.
+    pub stars_off: Option<i64>,
+    /// The same with the stars on.
+    pub stars_on: Option<i64>,
+}
+
+/// Plays `seeds` runs of `plan` (run `k` starts at `seed + k × rounds`) once
+/// with the stars off and once on, over `threads` threads; the Richtquarz
+/// KPI of the merge queue stays at its 5 runs, this is the wide measurement
+/// of the daily run (#793).
+///
+/// # Errors
+/// The switch refuses its value, or a thread of a run panicked.
+pub fn stars_comparison(plan: &RunSpec, seeds: u64, share_max: i64, threads: usize) -> Result<Vec<StarsRun>, String> {
+    let mut stars_on = Settings::defaults();
+    stars_on
+        .change(Param::SkyStarsEffect, 1, GameMs(0), false)
+        .map_err(|error| format!("Schalter der Sterne: {error:?}"))?;
+    let stars_off = Settings::defaults();
+    let next = std::sync::atomic::AtomicU64::new(0);
+    let runs: Result<Vec<Vec<StarsRun>>, String> = std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..threads.max(1))
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut done = Vec::new();
+                    loop {
+                        let index = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        if index >= seeds {
+                            return done;
+                        }
+                        let start = plan.seed + index * u64::from(plan.rounds);
+                        let reign = |settings: &Settings| {
+                            let logs: Vec<RoundLog> = (0..plan.rounds)
+                                .map(|round| play_with(plan, start + u64::from(round), Strategy::ALL, settings))
+                                .collect();
+                            longest_reign(share_max, &logs).map(|(days, _)| days)
+                        };
+                        done.push(StarsRun {
+                            seed: start,
+                            stars_off: reign(&stars_off),
+                            stars_on: reign(&stars_on),
+                        });
+                    }
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .map(|worker| worker.join().map_err(|_| "ein Lauf ist abgestürzt".to_owned()))
+            .collect()
+    });
+    let mut runs: Vec<StarsRun> = runs?.into_iter().flatten().collect();
+    runs.sort_by_key(|result| result.seed);
+    Ok(runs)
+}
+
+/// The median of the days of one side; `None` when no run had Richtquarz.
+#[must_use]
+pub fn median_days(days: &[Option<i64>]) -> Option<i64> {
+    let mut sorted: Vec<i64> = days.iter().flatten().copied().collect();
+    sorted.sort_unstable();
+    sorted.get(sorted.len() / HALVES).copied()
 }
 
 fn determinism(plan: &RunSpec) -> (bool, String) {
@@ -1700,5 +1770,43 @@ mod tests {
                 .any(|strategy| *strategy == Strategy::Looper)
         );
         assert_ne!(logs[0], logs[1]);
+    }
+
+    #[test]
+    fn the_star_comparison_plays_each_seed_with_the_stars_off_and_on() {
+        let plan = RunSpec {
+            rounds: 3,
+            players: 8,
+            steps_per_day: 1,
+            seed: 7,
+        };
+        let one = stars_comparison(&plan, 3, 150, 1).unwrap();
+        let seeds: Vec<u64> = one.iter().map(|result| result.seed).collect();
+        assert_eq!(seeds, vec![7, 10, 13]);
+        // The threads change nothing about the result, none is one.
+        assert_eq!(stars_comparison(&plan, 3, 150, 2).unwrap(), one);
+        assert_eq!(stars_comparison(&plan, 3, 150, 0).unwrap(), one);
+        let mut with_stars = Settings::defaults();
+        with_stars.change(Param::SkyStarsEffect, 1, GameMs(0), false).unwrap();
+        let by_hand = |settings: &Settings, start: u64| {
+            let logs: Vec<RoundLog> = (0..3)
+                .map(|round| play_with(&plan, start + round, Strategy::ALL, settings))
+                .collect();
+            longest_reign(150, &logs).map(|(days, _)| days)
+        };
+        assert_eq!(one[1].stars_off, by_hand(&Settings::defaults(), 10));
+        assert_eq!(one[1].stars_on, by_hand(&with_stars, 10));
+        let off: Vec<Option<i64>> = one.iter().map(|result| result.stars_off).collect();
+        let on: Vec<Option<i64>> = one.iter().map(|result| result.stars_on).collect();
+        assert_eq!(off, vec![Some(28), Some(25), Some(28)]);
+        assert_eq!(on, off);
+        assert_eq!(stars_comparison(&plan, 0, 150, 2).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn the_median_of_the_days_skips_the_runs_without_quartz() {
+        assert_eq!(median_days(&[Some(5), None, Some(1), Some(3)]), Some(3));
+        assert_eq!(median_days(&[Some(4), Some(2)]), Some(4));
+        assert_eq!(median_days(&[None]), None);
     }
 }
