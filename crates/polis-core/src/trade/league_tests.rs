@@ -11,6 +11,9 @@ use crate::guilds::{Doctrine, GuildId, Order};
 use crate::world::Command;
 
 fn guild(world: &mut World, settings: &Settings, doctrine: Doctrine) -> GuildId {
+    for seat in [LEA, VOSS] {
+        crate::research::teach(world, seat, crate::research::Tech::Communication3);
+    }
     let found = Order::Found {
         player: LEA,
         name: "Bund".to_owned(),

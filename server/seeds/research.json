@@ -43,6 +43,7 @@
         "neighbour": { "realm": "Nox", "world": "Brandstatt" },
         "befriended": true
     },
+    "kommunikation-gesperrt": { "worlds": "eine-welt", "astronomy": 1 },
     "schwarm-anteil": {
         "worlds": "mine-ausbauen",
         "neighbour": { "realm": "Kaltmark", "world": "Brandstatt" },

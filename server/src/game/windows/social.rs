@@ -235,6 +235,9 @@ mod tests {
             player: PlayerId(3),
             guild: polis_core::guilds::GuildId(1),
         };
+        for seat in [PlayerId(1), PlayerId(2), PlayerId(3)] {
+            polis_core::research::teach(&mut round.world, seat, polis_core::research::Tech::Communication3);
+        }
         let settings = round.settings.clone();
         for order in [found, join] {
             round.world.apply(&settings, GameMs(0), &Command::Guild(order)).unwrap();
