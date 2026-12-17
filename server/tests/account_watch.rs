@@ -159,15 +159,26 @@ async fn one_case(app: &Application, seeded: &serde_json::Value) -> (User, User,
 
 #[test]
 fn the_address_hash_is_hmac_sha256_in_hex() {
-    // RFC 4231, test case 2.
-    assert_eq!(
-        account_watch::address_hash(b"Jefe", "what do ya want for nothing?"),
-        "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+    // Two fresh salts of the server, so no key is written into the test.
+    let salt = account_watch::load_salt(&scratch("hash-a")).expect("a salt");
+    let other = account_watch::load_salt(&scratch("hash-b")).expect("another salt");
+    let hash = account_watch::address_hash(&salt, "203.0.113.7");
+    assert_eq!(hash.len(), 64, "SHA-256 in hex: {hash}");
+    assert!(
+        hash.chars().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()),
+        "{hash}"
     );
-    assert_ne!(
-        account_watch::address_hash(b"salz-a", "203.0.113.7"),
-        account_watch::address_hash(b"salz-b", "203.0.113.7")
+    let bytes: Vec<u8> = (0..hash.len())
+        .step_by(2)
+        .map(|at| u8::from_str_radix(&hash[at..at + 2], 16).expect("hex"))
+        .collect();
+    let mut check = <hmac::Hmac<sha2::Sha256> as hmac::KeyInit>::new_from_slice(&salt).expect("any key length");
+    hmac::Mac::update(&mut check, b"203.0.113.7");
+    assert!(
+        hmac::Mac::verify_slice(check, &bytes).is_ok(),
+        "the HMAC-SHA-256 of the address"
     );
+    assert_ne!(hash, account_watch::address_hash(&other, "203.0.113.7"));
 }
 
 fn scratch(name: &str) -> std::path::PathBuf {
