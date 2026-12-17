@@ -1,0 +1,48 @@
+[economy.start_ore]
+label = "Erz einer neuen Heimatwelt"
+system = "economy"
+unit = "count"
+min = 0
+max = 1000000
+default = 200
+live = true
+[economy.base_output]
+label = "Erzförderung einer Heimatwelt ohne Mine (pro Takt)"
+system = "economy"
+unit = "count"
+min = 0
+max = 10000
+default = 2
+live = true
+[economy.mine_output]
+label = "Erzförderung je Mine (pro Takt)"
+system = "economy"
+unit = "count"
+min = 0
+max = 10000
+default = 3
+live = true
+[economy.mine_cost]
+label = "Erz für die erste Mine"
+system = "economy"
+unit = "count"
+min = 0
+max = 1000000
+default = 100
+live = true
+[economy.mine_cost_growth]
+label = "Mehrkosten je weiterer Mine (Erz)"
+system = "economy"
+unit = "count"
+min = 0
+max = 1000000
+default = 50
+live = true
+[economy.mine_slots]
+label = "Bauplätze für Minen je Heimatwelt"
+system = "economy"
+unit = "count"
+min = 0
+max = 1000
+default = 10
+live = true
