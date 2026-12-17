@@ -366,6 +366,71 @@ mod tests {
     }
 
     #[test]
+    fn the_long_flood_starts_beyond_its_line_and_only_when_longer() {
+        let mut settings = Settings::defaults();
+        let week = settings.value(Param::PoliticsWeekMs, GameMs(0));
+        let done = |index: i64| Enactment {
+            statute: Law::Taxes,
+            option: 0,
+            moment: GameMs(index * week),
+            cost: 0,
+            repeal: false,
+        };
+        let people = Temper::under(Form::People, &settings, GameMs(0));
+        let laws = |count: i64| (0..count).map(done).collect::<Vec<_>>();
+        assert_eq!(
+            people
+                .stretched(&laws(people.long_after), GameMs(week), week)
+                .window_weeks,
+            people.window_weeks,
+            "exactly the line is not yet a flood"
+        );
+        assert_eq!(
+            people
+                .stretched(&laws(people.long_after + 1), GameMs(week), week)
+                .window_weeks,
+            people.long_weeks
+        );
+        settings
+            .change(
+                Param::PoliticsFloodPeopleLongWindowWeeks,
+                people.window_weeks,
+                GameMs(0),
+                false,
+            )
+            .unwrap();
+        let same = Temper::under(Form::People, &settings, GameMs(0));
+        assert_eq!(same.stretched(&laws(same.long_after + 9), GameMs(week), week), same);
+    }
+
+    #[test]
+    fn every_pair_of_forms_reads_its_own_number() {
+        let mut settings = Settings::defaults();
+        let forms = [
+            (Form::People, "people"),
+            (Form::Estates, "estates"),
+            (Form::Governor, "governor"),
+            (Form::Tyranny, "tyranny"),
+        ];
+        let mut marked = 0;
+        for (_, world) in forms {
+            for (_, seat) in forms {
+                let param = Param::from_code(&format!("politics.flood_aff_{world}_{seat}")).unwrap();
+                marked += 7;
+                settings.change(param, marked, GameMs(0), false).unwrap();
+            }
+        }
+        let mut seen: Vec<i64> = Vec::new();
+        for (world, _) in forms {
+            for (seat, _) in forms {
+                seen.push(flood_affect(world, seat, &settings, GameMs(0)));
+            }
+        }
+        let expected: Vec<i64> = (1..=16).map(|nth| nth * 7).collect();
+        assert_eq!(seen, expected, "each pair reads its own number, in order");
+    }
+
+    #[test]
     fn a_world_measures_the_flood_by_its_form_against_the_seat() {
         let settings = Settings::defaults();
         let affect = |world, seat| flood_affect(world, seat, &settings, GameMs(0));

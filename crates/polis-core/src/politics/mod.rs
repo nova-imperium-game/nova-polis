@@ -583,8 +583,12 @@ pub fn output_share(world: &World, settings: &Settings, moment: GameMs, place: P
     let Some(player) = world.universe.planets.get(&place).and_then(|planet| planet.owner) else {
         return PER_MILLE;
     };
-    let drawn = world.politics.realms.get(&player).map(|_| realm(world, player));
-    let stored = drawn.as_ref();
+    // A drawn realm is only borrowed: this runs for every world of every stretch.
+    let stored = world.politics.realms.get(&player);
+    let drawn = stored
+        .filter(|entry| entry.undrawn.is_some())
+        .map(|_| realm(world, player));
+    let stored = drawn.as_ref().or(stored);
     let treasurer = stored.map_or(Some(Standing::Loyal), |realm| {
         realm
             .council

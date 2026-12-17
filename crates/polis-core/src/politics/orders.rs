@@ -611,7 +611,7 @@ pub fn world_minds(
         return 0;
     }
     let affect = super::laws::flood_affect(polity(world, place).form, seat_form(world, player), settings, moment);
-    (cost * affect + PER_MILLE / 2) / PER_MILLE
+    (cost.saturating_mul(affect) + PER_MILLE / 2) / PER_MILLE
 }
 
 /// The number of laws that count now and what the next one costs.
@@ -1394,6 +1394,72 @@ mod tests {
                 && (full - less) * PER_MILLE <= full * (malus + malus / 4),
             "about the malus of the seat: {full} against {less}"
         );
+    }
+
+    #[test]
+    fn a_flood_law_is_measured_by_each_world_and_spares_the_seat() {
+        let mut realm = realm3();
+        let (seat, nox) = (realm.aurelia, realm.nox);
+        let minds =
+            |realm: &Realm3, place, cost| world_minds(&realm.world, &realm.settings, GameMs(0), LEA, place, cost);
+        let form_of = |realm: &Realm3, place| polity(&realm.world, place).form;
+        assert_eq!(minds(&realm, seat, 9), 0, "the seat world is spared");
+        let affect = |realm: &Realm3| {
+            super::super::laws::flood_affect(
+                form_of(realm, nox),
+                seat_form(&realm.world, LEA),
+                &realm.settings,
+                GameMs(0),
+            )
+        };
+        realm.world.politics.make_mut().worlds.entry(nox).or_default().form = Form::People;
+        let affected = affect(&realm);
+        assert!(affected > 0);
+        assert_eq!(minds(&realm, nox, 0), 0);
+        assert_eq!(minds(&realm, nox, 4), (4 * affected + PER_MILLE / 2) / PER_MILLE);
+        let (one, two) = (minds(&realm, nox, 1), minds(&realm, nox, 2));
+        assert!(two >= one && two > 0, "the displeasure grows with the law");
+    }
+
+    #[test]
+    fn a_vacant_treasurer_seat_keeps_the_share_of_the_malus() {
+        let mut realm = realm3();
+        let full = output_share_of(&realm, realm.aurelia);
+        crate::politics::realm_mut(&mut realm.world, LEA)
+            .council
+            .remove(&Office::Treasurer);
+        let malus = realm.settings.value(Param::PoliticsEmptySeatMalus, GameMs(0));
+        assert_eq!(output_share_of(&realm, realm.aurelia), full - malus);
+    }
+
+    #[test]
+    fn how_often_the_world_is_advanced_does_not_change_the_yield() {
+        let make = || {
+            let mut realm = realm3();
+            let treasurer = crate::politics::realm_mut(&mut realm.world, LEA)
+                .council
+                .get_mut(&Office::Treasurer)
+                .unwrap();
+            treasurer.loyalty = realm.settings.value(Param::PoliticsLoyaltyBlock, GameMs(0)) - 1;
+            let drilled = realm.world.universe.planets.get_mut(&realm.aurelia).unwrap();
+            drilled.stock.insert(Good::Adamant, 0);
+            drilled.facilities.insert(Facility::AdamantDrill, 40);
+            drilled.facilities.insert(Facility::SunCathedral, 40);
+            realm
+        };
+        let weeks = 6;
+        let end = GameMs(week(&make()) * weeks);
+        let (mut once, mut often) = (make(), make());
+        once.world.advance(&once.settings, end);
+        let step = week(&often) / 3 + 1;
+        let mut moment = 0;
+        while moment < end.0 {
+            moment = (moment + step).min(end.0);
+            often.world.advance(&often.settings, GameMs(moment));
+        }
+        let stock = |realm: &Realm3| realm.world.universe.planets[&realm.aurelia].stock[&Good::Adamant];
+        assert_eq!(stock(&once), stock(&often));
+        assert!(stock(&once) > 0);
     }
 
     #[test]

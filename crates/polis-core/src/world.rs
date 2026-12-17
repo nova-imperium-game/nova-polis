@@ -719,12 +719,12 @@ impl World {
     fn advance_ticks(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
-            // A stretch ends at the next change of a number or the next week:
-            // what a world keeps of its output moves with loyalty and mood.
-            let week = self
-                .settled
-                .0
-                .saturating_add(settings.value(Param::PoliticsWeekMs, self.settled).max(tick));
+            // A stretch ends at the next change of a number or at the next
+            // week of the clock (a fixed grid, so how often the world is
+            // advanced does not change it): what a world keeps of its output
+            // moves with loyalty and mood.
+            let span = settings.value(Param::PoliticsWeekMs, self.settled).max(tick);
+            let week = (self.settled.0 / span).saturating_add(1).saturating_mul(span);
             let change = settings
                 .next_change_after(self.settled)
                 .map_or(GameMs(week), |next| GameMs(next.0.min(week)));

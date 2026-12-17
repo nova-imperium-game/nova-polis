@@ -445,7 +445,7 @@ fn laws_page(court: &Court<'_>) -> Vec<Section> {
                 court.moment,
                 court.player,
                 *statute,
-                1 - stored.option_of(*statute),
+                usize::from(stored.option_of(*statute) == 0),
             );
             let state = if holds { "GILT" } else { "AUS" };
             let note = match &blocked {

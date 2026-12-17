@@ -330,10 +330,14 @@ impl Planet {
     /// What the extractor of `good` mines per tick with the energy there is.
     #[must_use]
     pub fn output(&self, good: Good, rates: &Rates) -> i64 {
-        self.full_output(good, rates)
-            .saturating_mul(self.energy(rates).share)
-            .saturating_mul(rates.kept)
-            / (PER_MILLE * PER_MILLE)
+        let base = self.full_output(good, rates).saturating_mul(self.energy(rates).share) / PER_MILLE;
+        let kept = base.saturating_mul(rates.kept) / PER_MILLE;
+        // A small yield is cut by its share but never to nothing.
+        if kept == 0 && base > 0 && rates.kept > 0 {
+            1
+        } else {
+            kept
+        }
     }
 
     /// One tick; returns what it did.
