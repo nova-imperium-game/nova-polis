@@ -44,6 +44,11 @@ async function politics(page: Page, key: string) {
 async function forward(page: Page, seeded: Seeded, by: string) {
   await enter(page, seeded, 'admin');
   await page.goto('/admin/uhr');
+  if (!(await page.getByTestId('spielzeit').isVisible())) {
+    // the session cookie of the login may not be set yet under load: once more
+    await enter(page, seeded, 'admin');
+    await page.goto('/admin/uhr');
+  }
   const before = await page.getByTestId('spielzeit').textContent();
   await page.getByLabel('Vorspulen um').fill(by);
   await page.getByRole('button', { name: 'Vorspulen' }).click();
