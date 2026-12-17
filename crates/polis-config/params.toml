@@ -3445,6 +3445,51 @@ max = 100
 default = 60
 live = true
 
+[ordal.wave_below]
+label = "Welle aus Ordal trifft Welten unter dieser Stimmung"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 50
+live = true
+
+[ordal.wave_weight]
+label = "Stimmung, die die Welle aus Ordal nimmt"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 15
+live = true
+
+[ordal.retake_standing]
+label = "Ansehen bei jedem Haus, das die Rückeroberung von Ordal kostet"
+system = "ordal"
+unit = "count"
+min = 0
+max = 100
+default = 10
+live = true
+
+[houses.standing_bund]
+label = "Ansehen des Schürferbunds bei einem Reich am Anfang"
+system = "houses"
+unit = "count"
+min = 0
+max = 100
+default = 40
+live = true
+
+[ordal.people_garrison]
+label = "Garnison unter Volksherrschaft kostet (‰)"
+system = "ordal"
+unit = "permille"
+min = 1000
+max = 10000
+default = 2000
+live = true
+
 [gates.full]
 label = "Zustand eines heilen Tors (Punkte), Unruhe höchstens"
 system = "gates"
@@ -7170,4 +7215,13 @@ unit = "permille"
 min = 0
 max = 500
 default = 60
+live = true
+
+[map.context_permille]
+label = "Deckkraft des Kontexts auf der Karte: Nachbarn treten zurück (Promille)"
+system = "map"
+unit = "permille"
+min = 0
+max = 1000
+default = 350
 live = true

@@ -1,0 +1,3 @@
+# Ratchet ci-minutes: runner minutes per CI run (median of the last green runs, scripts/ci-time.ts); a line may only fall, the owner raises it (owner-review).
+merge_group 50
+pull_request 35

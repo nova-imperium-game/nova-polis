@@ -38,7 +38,7 @@ side; phase C sets the balance with the KPIs of the simulation.
 
 * Each system keeps its rules in its own module of `polis-core`, its
   numbers in its own section of `params.toml`, its seeds, windows and
-  notices in its own files, and adds one line to each register of the
-  shell. Each adds its bots to `polis-sim`.
+  notices in its own files, which the registers of the shell find by a
+  scan of their folders (#173). Each adds its bots to `polis-sim`.
 * The schieber scenarios (schieber-*, tagesbeginn-handy) turn green with
   the notices of the systems named in them; the shell carries them.
