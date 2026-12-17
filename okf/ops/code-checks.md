@@ -41,7 +41,7 @@ All of them run in the CI and count for the CI Gate.
 | frontend | job Frontend | `tsc`, `vp check` (lint and format of vite-plus), build, `npm audit` |
 | red list | jobs Simulation and E2E | [Tests first](/architecture/testing.md) |
 | UX checks | job E2E, `scripts/ux-score.ts`, `ratchets/ux-mean.txt` | [UX checks](/design/ux-checks.md): click limit, decision readiness (mean may not sink), design rules, axe, overview questions, speed, zoom |
-| study against the game | job Format, update log and OKF v0.3, `scripts/study-trace.ts`, `ratchets/study-open.txt` | every requirement of the V3 study has an entry; the open ones may only shrink ([Tests first](/architecture/testing.md)) |
+| study against the game | job Format, update log and OKF v0.3, `scripts/requirements.ts`, `scripts/study-trace.ts` | every requirement has a file in `okf/requirements/` and an issue; among the requirements of the base the open ones may only shrink; the board from the issues is a report ([Tests first](/architecture/testing.md)) |
 | OKF v0.3 | job Format, update log and OKF v0.3, `scripts/okf-check.ts` | `okf/` follows the [Open Knowledge Format v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md): root metadata, YAML 1.2 front matter with a `type`, own keys start with `x-`, timestamps, actors, sources and footnotes, links that resolve, every concept in an `index.md` except the update log (owner, 2026-12-15, #150) |
 
 * **[V]** As in nova-imperium, a ratchet file is tight (a file has exactly
