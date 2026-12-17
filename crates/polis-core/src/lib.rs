@@ -7,6 +7,7 @@
 
 pub mod chart;
 pub mod clock;
+pub mod contacts;
 pub mod director;
 pub mod economy;
 pub mod fleets;
