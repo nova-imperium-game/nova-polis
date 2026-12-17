@@ -1,0 +1,9 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>Fast geschafft, {{ name }}</h1>
+    <p>Bestätige deine E-Mail-Adresse, dann kannst du dich anmelden.</p>
+    {{ mail.button("Adresse bestätigen", link) }}
+    <p>Der Link gilt {{ hours }} Stunden. Wenn du dich nicht registriert hast, ignoriere diese Mail.</p>
+{% endblock %}

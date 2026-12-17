@@ -3,7 +3,8 @@ cost:mix
 e2e:admin.spec.ts: Admin ändert eine Zahl in der laufenden Runde, sie gilt ab sofort
 e2e:admin.spec.ts: Das Protokoll zeigt die Aktionen eines Spielers
 e2e:admin.spec.ts: Das Protokoll zeigt eine Änderung mit Vorher und Nachher
-e2e:admin.spec.ts: Der Admin lädt einen Spieler ein, sein Link setzt ihn in die Runde
+e2e:admin.spec.ts: Der Admin lädt einen Spieler per E-Mail ein und sieht den Stand
+e2e:admin.spec.ts: Der Admin öffnet die Selbstregistrierung
 e2e:admin.spec.ts: Ein Spieler kommt nicht in die Verwaltung
 e2e:admin.spec.ts: Eine Zahl außerhalb ihres Bereichs wird abgelehnt
 e2e:admin.spec.ts: Eine feste Zahl wartet auf die nächste Runde
@@ -40,9 +41,19 @@ e2e:karte.spec.ts: Die Karte zoomt nahtlos vom Universum bis zu den Welten
 e2e:karte.spec.ts: Ein Klick auf ein System öffnet seine Auswahl
 e2e:karte.spec.ts: Ein Klick ins Leere wählt nichts
 e2e:karte.spec.ts: Handkamera: Ziehen verschiebt die Karte und wählt nichts
+e2e:karte.spec.ts: Langes Drücken öffnet die Schnellaktionen und wählt beim Loslassen nicht noch einmal
+e2e:karte.spec.ts: Rechtsklick ins Leere zeigt kein Menü
+e2e:karte.spec.ts: Rechtsklick: Schnellaktionen am Zeiger mit denselben Zeilen und Ziffern
+e2e:karte.spec.ts: Rechtsklick: eine Ziffer führt die Aktion aus, Escape schließt das Menü
+e2e:karte.spec.ts: Rechtsklick: eine gesperrte Schnellaktion tut nichts
 e2e:karte.spec.ts: Tastatur: ein Ziel der Karte lässt sich ohne Maus wählen
+e2e:karte.spec.ts: Was kann ich hier tun: ein Klick zeigt die Aktionen, die übliche zuerst und hervorgehoben
+e2e:karte.spec.ts: Was kann ich hier tun: eine gesperrte Aktion bleibt sichtbar, grau und mit Grund
+e2e:karte.spec.ts: Was kann ich hier tun: ohne Aktion steht, dass es nichts zu tun gibt
 e2e:karte.spec.ts: „Heimat“ fliegt zur eigenen Welt
 e2e:kommunikation.spec.ts: Ohne Kommunikation 3 gründet ein neues Reich keine Gilde, die Kommandozentrale nennt Kommunikation 1
+e2e:konto.spec.ts: Ein Admin richtet beim ersten Login den zweiten Faktor ein
+e2e:konto.spec.ts: Ein eingeladener Spieler setzt sein Passwort und meldet sich wieder an
 e2e:landkrieg.spec.ts: Die Front steht auf der Karte, ihre Auswahl führt aufs Schlachtfeld
 e2e:landkrieg.spec.ts: Die Schlacht trägt sich nach offenen Regeln aus und steht im Feldbericht
 e2e:landkrieg.spec.ts: Eine Landung auf einer eigenen Welt braucht dich
@@ -444,6 +455,13 @@ e2e:ux-ueberblick.spec.ts: Überblick naechste-stunden: Was geschieht in den nä
 e2e:ux-ueberblick.spec.ts: Überblick seit-weg: Was ist passiert, seit ich weg war?
 e2e:ux-ueberblick.spec.ts: Überblick stimmung: Wie zufrieden sind meine Welten und warum?
 e2e:ux-ueberblick.spec.ts: Überblick wirtschaft: Wie steht meine Wirtschaft?
+e2e:zusammenspiel-handel.spec.ts: Z01 Geleit senkt den Verlust im Piratengebiet
+e2e:zusammenspiel-handel.spec.ts: Z02 Geleit hebt den Einfluss entlang der Route und beendet den Streit
+e2e:zusammenspiel-handel.spec.ts: Z03 Geleit verschlechtert keine Beziehung
+e2e:zusammenspiel-handel.spec.ts: Z04 Geleit nimmt das Anliegen der geplünderten Route aus dem Schieber
+e2e:zusammenspiel-handel.spec.ts: Z05 Nest ausheben kostet Ansehen beim Schutzherrn Kaltmark und bringt Ansehen bei der Gilde
+e2e:zusammenspiel-handel.spec.ts: Z06 Nest ausheben macht die Route wieder befahrbar
+e2e:zusammenspiel-handel.spec.ts: Z07 Nest ausheben lässt den Einfluss wieder fließen
 load:actions
 load:failover
 load:tick
