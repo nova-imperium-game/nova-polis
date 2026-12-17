@@ -49,7 +49,7 @@ Not a feature but the foundation every system needs, through all layers:
   panel shows the admin's own round, so parallel e2e tests do not touch each
   other. A login link (`/anmelden/{token}`) signs an account in; an account
   invited under a name takes its seat on the first visit.
-* **Numbers.** New numbers in `params.toml`: `economy.*` (start ore, base
+* **Numbers.** New numbers in `params/`: `economy.*` (start ore, base
   output, output per mine, cost of the first mine, extra cost per mine,
   slots), `round.name_max_chars`, `game.feed_rows`, `admin.log_rows`. The
   values are first guesses; the simulation lets 20 bots fill their slots.
