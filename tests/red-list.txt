@@ -16,8 +16,6 @@ e2e:scenarios.spec.ts: Szenario schieber-liste: Schieber: alles sehen, was mich 
 e2e:scenarios.spec.ts: Szenario verband: Verbandsangriff starten
 e2e:ux-fenster.spec.ts: Barrierefreiheit archiv (Desktop): Rundenarchiv
 e2e:ux-fenster.spec.ts: Barrierefreiheit archiv (Handy): Rundenarchiv
-e2e:ux-fenster.spec.ts: Barrierefreiheit chronik (Desktop): Chronik
-e2e:ux-fenster.spec.ts: Barrierefreiheit chronik (Handy): Chronik
 e2e:ux-fenster.spec.ts: Barrierefreiheit erfolge (Desktop): Erfolge
 e2e:ux-fenster.spec.ts: Barrierefreiheit erfolge (Handy): Erfolge
 e2e:ux-fenster.spec.ts: Barrierefreiheit herold (Desktop): Imperialer Herold
