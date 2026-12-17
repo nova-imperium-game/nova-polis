@@ -381,10 +381,10 @@
     },
     "§91/Trading house": {
       "tests": [
-        "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen"
+        "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen",
+        "e2e:hanse.spec.ts: Ein Kreditgeber-Haus leiht statt der Hanse"
       ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::{league,firm} (#144)",
-      "luecken": ["Kreditgeber wirkt erst mit den Kreditbriefen (#154/#155)"]
+      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::{firm,money} (#144)"
     },
     "§91/Republic of a world": {
       "tests": [
