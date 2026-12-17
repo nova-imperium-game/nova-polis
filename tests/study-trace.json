@@ -6,7 +6,11 @@
         "Verschmutzung, Wolkendecke, Schildtor-Ring nicht gebaut"
       ]
     },
-    "§2": {},
+    "§2": {
+      "luecken": [
+        "Sterntypen mit Plus/Minus gebaut, aber per Admin-Schalter sky.stars_effect aus (sie kippten das Richtquarz-KPI, eigener PR sucht die Ursache); Galaxientypen, Schlund, Dunkle Materie, Aschenkrone, Routen und Anzeige fehlen"
+      ]
+    },
     "§3": {
       "luecken": [
         "Ausbreitung der Astrophagen, Suche des Gegenmittels per Expedition, Energie anderer stehlen: [U] in research-astronomy.md",
@@ -37,7 +41,7 @@
     "§11": {},
     "§12": {
       "luecken": [
-        "ein Werk je Schwarzes Loch, Nebel, Asteroidengürtel fehlt; nur Dyson-Schwarm (das Universum hat diese Körper noch nicht)"
+        "ein Werk je Schwarzes Loch und Nebel fehlt; Asteroidengürtel nur als Anspruch mit Ertrag (kein Kartenziel); sonst nur Dyson-Schwarm"
       ]
     },
     "§13": {
@@ -178,7 +182,12 @@
         "Reiter Anzeige/Karte, Anmeldung, Benachrichtigungen, Aktivität, Hilfe nicht geprüft"
       ]
     },
-    "§57": {},
+    "§57": {
+      "luecken": [
+        "Sternennetz: nur das Durchforschen des Ziels ist gebaut (Rust- und Fenstertests, kein e2e); Forschung von jeder Welt, Zahlung aus dem Reichslager und die Forschungsliste fehlen",
+        "Kogitator-Doktrin: alle Stufen (Bauschleifen, Vorlagen, Nachschub, Daueraufträge, Statthalter) fehlen"
+      ]
+    },
     "§58": {},
     "§59": {
       "luecken": ["Kacheln der Kommandozentrale ohne Lücken: kein Test"]
@@ -417,7 +426,15 @@
       "status": "verworfen",
       "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
     },
-    "Kat/Q-02": {},
+    "Kat/Q-02": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten",
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt"
+      ],
+      "luecken": [
+        "Freischaltung nach Schwerpunkt (Herrscher, Kriegsherr, Erforscher, Händler, Nomade) fehlt; Teil 1 schaltet nur nach Forschung, Größe und Ereignis"
+      ]
+    },
     "Kat/Q-03": {},
     "Kat/Q-04": {},
     "Kat/Q-05": {},
@@ -476,7 +493,12 @@
         "e2e:scenarios.spec.ts: Szenario route-neu: Neue Handelsroute ziehen",
         "e2e:scenarios.spec.ts: Szenario route-gepluendert: Aschenweg wird geplündert",
         "e2e:scenarios.spec.ts: Szenario konvoi: Eigenen Flug prüfen oder zurückrufen",
-        "e2e:scenarios.spec.ts: Szenario piraten: Piraten plündern Konvois"
+        "e2e:scenarios.spec.ts: Szenario piraten: Piraten plündern Konvois",
+        "sim:trade-loop-sink",
+        "e2e:hanse.spec.ts: Eine Republik handelt besser: weniger Zoll, billigerer Handelsposten",
+        "e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen",
+        "e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft",
+        "e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware"
       ]
     },
     "Kat/S-05": {
@@ -542,7 +564,14 @@
       "luecken": ["Lautstärke je Kanal: nur Musik geprüft"]
     },
     "Kat/S-16": {},
-    "Kat/L-01": {},
+    "Kat/L-01": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten"
+      ],
+      "luecken": [
+        "Schwerpunkt sortiert, sperrt nie: nur in den Unit-Tests von polis_core::stages, der Schwerpunkt selbst fehlt"
+      ]
+    },
     "Kat/L-02": {},
     "Kat/L-03": {},
     "Kat/L-04": {},
@@ -562,7 +591,15 @@
         "Raids mit Mindestgröße, Belagerungsschutz, NPC-Skalierung fehlen"
       ]
     },
-    "Kat/L-10": {},
+    "Kat/L-10": {
+      "tests": [
+        "e2e:mehrfachkonten.spec.ts: Der Admin sieht einen Fall von Mehrfachkonten und schließt ihn"
+      ],
+      "luecken": [
+        "Teil 1 (#13): nur die Erkennung von Mehrfachkonten (Adresse und Kontakt), Rust-Tests in server/tests/account_watch.rs und crates/polis-core/tests/contacts.rs",
+        "Absprachen über Vasallen, Heirat und Berater-Wechsel, Wechselsperren und Wissensverfall fehlen (#633)"
+      ]
+    },
     "Kat/L-11": {
       "tests": [
         "sim:no-runaway",
@@ -577,8 +614,15 @@
     "Kat/L-14": {},
     "Kat/L-15": {},
     "Kat/L-16": {
-      "tests": ["load:tick", "load:actions"],
-      "luecken": ["Sektorberechnung nur mit Ausnahmen wartet auf B4"]
+      "tests": [
+        "load:tick",
+        "load:actions",
+        "sim:sector-tick",
+        "sim:sector-exceptions",
+        "e2e:lasten.spec.ts: Hunderte Welten: das Band zeigt nur die Ausnahmen, nicht jede Welt",
+        "e2e:lasten.spec.ts: Hunderte Welten: Reich, Sektoren und Meldungen bleiben je Sektor gebündelt",
+        "e2e:lasten.spec.ts: Hunderte Welten: die Reichsübersicht schickt eine Seite, die Summen über alle Welten"
+      ]
     },
     "Kat/L-17": {},
     "Kat/L-18": {},
@@ -599,12 +643,21 @@
     },
     "Kat/L-24": {},
     "Kat/L-25": {},
-    "Kat/A1": {},
+    "Kat/A1": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt",
+        "e2e:einstieg.spec.ts: Der nächste Schritt führt mit einem Knopf zu seinem Fenster"
+      ]
+    },
     "Kat/A2": {
       "status": "verworfen",
       "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
     },
-    "Kat/A3": {},
+    "Kat/A3": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Alles zeigen: ein gesperrter Menüpunkt ist grau und nennt den Grund"
+      ]
+    },
     "Kat/A4": {},
     "Kat/A5": {},
     "Kat/A6": {},
@@ -638,7 +691,12 @@
       "tests": ["sim:determinism", "sim:systems-built", "sim:no-runaway"]
     },
     "Gap/G13": {},
-    "Gap/G14": {},
+    "Gap/G14": {
+      "tests": ["sim:trade-loop-sink"],
+      "luecken": [
+        "Waren über die drei Rohstoffe und die vorhandenen Fertigwaren hinaus fehlen (§5: drei plus fünf abgeleitete, Wachstum je Epoche, bewusst nicht in diesem Teil)"
+      ]
+    },
     "Gap/G15": {},
     "Gap/G16": {},
     "Gap/G17": {},
@@ -671,38 +729,38 @@
     "Gap/A7": {},
     "Gap/A8": {},
     "Z/Z01": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z01 Geleit senkt den Verlust im Piratengebiet"
       ]
     },
     "Z/Z02": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z02 Geleit hebt den Einfluss entlang der Route und beendet den Streit"
       ]
     },
     "Z/Z03": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z03 Geleit verschlechtert keine Beziehung"
       ]
     },
     "Z/Z04": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z04 Geleit nimmt das Anliegen der geplünderten Route aus dem Schieber"
       ]
     },
     "Z/Z05": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z05 Nest ausheben kostet Ansehen beim Schutzherrn Kaltmark und bringt Ansehen bei der Gilde"
       ]
     },
     "Z/Z06": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z06 Nest ausheben macht die Route wieder befahrbar"
       ]
     },
     "Z/Z07": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:zusammenspiel-handel.spec.ts: Z07 Nest ausheben lässt den Einfluss wieder fließen"
       ]
     },
     "Z/Z08": {
@@ -801,133 +859,187 @@
       ]
     },
     "Z/Z27": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Ab dem dritten Gesetz in acht Wochen sinkt die Haltung jedes Beraters, und das Gesetz gilt trotzdem"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js",
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Einen Hof getrennt vom Rat gibt es im Spiel nicht: die Haltung der Berater ist die Treue der fünf Ratssitze („Haltung bei Rat und Hof“)"
       ]
     },
     "Z/Z28": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Die ersten zwei Gesetze nimmt der Rat hin, ab dem dritten sinkt die Treue jedes Ratssitzes"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z29": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Jede Welt misst die Flut an ihrer eigenen Form: unter einem Statthalter murren Volksherrschaft und Ständerat, Statthalter-Welten nicht"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Teil zwei (unter Volksherrschaft am Sitz murrt die Demokratie Nox kaum) steckt im Test nur über die Tabelle der Formen; ein eigener Test mit Volksherrschaft am Sitz fehlt"
       ]
     },
     "Z/Z30": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Nach acht Wochen zählt ein Gesetz nicht mehr: das nächste kostet wieder nichts"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z31": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Das Bild des Rates murrt erst, wenn mehr Gesetze zählen, als er hinnimmt"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z32": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Was die Gesetzesflut vorher zeigt, tritt genau so ein (Treue und Ständerat)"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z33": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Das Wesen wirkt mit: der gründliche Kämmerer verliert mehr Treue als der treue Marschall"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z34": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Ein Verwaltungsgesetz zählt wie jedes Gesetz: das dritte kostet Haltung"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z35": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter 30 Treue blockiert ein Sitz die Gesetze seines Bereichs: der Kämmerer lässt keine Steuern durch"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z36": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter 15 Treue fällt ein Sitz ab: der Kämmerer geht, die Förderung sinkt um 20 %, neu besetzen hebt das auf"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Ein leerer Kämmerer-Sitz kostet 20 %, ein sabotierender (Treue unter 30) 25 %: das Gehen ist milder als das Bleiben (Peters Werte, nicht angepasst)"
       ]
     },
     "Z/Z37": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Eine ehrgeizige Ratsherrin rebelliert statt zu gehen: jede Welt verliert Stimmung"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js",
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Die Erinnerung der Welten heißt „Gehört aus dem Reich“, nicht Aufruhr; den Grund sieht nur die Chronik („rebelliert und verlässt“)"
       ]
     },
     "Z/Z38": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Jede Woche gewinnt ein Sitz 2 Treue zurück, höchstens bis zum Anfangswert"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z39": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Die Form am Herrschersitz bestimmt die Schwelle: unter Volksherrschaft kostet erst das vierte Gesetz, unter Ständerat schon das zweite"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z40": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter Volksherrschaft beruhigt ein Aufheben: ein Gesetz fällt aus der Zählung"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z41": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter Ständerat blockieren die Häuser Gesetze zu ihren Rechten, solange ihre Stimmung unter 50 liegt; Aufheben geht"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z42": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter Tyrannei blockiert der Rat aus Angst nicht; unter 15 Treue flieht der Kämmerer, die übrigen Berater laufen über",
+        "e2e:hofwirkung.spec.ts: Unter Tyrannei lässt ein Kämmerer unter 30 die Steuern durch; unter 15 flieht er, die Späherin läuft über"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Das Wissen, das ein Überläufer mitnimmt, fehlt noch (Z51); Kaltmark ist keine Welt im Spiel, die Meldung nennt es nur"
       ]
     },
     "Z/Z52": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Unter Tyrannei sabotiert kein Berater (drakonische Strafen): unter 30 Treue bleibt es bei −10 %"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Geprüft ist nur: unter Tyrannei kostet ein Sitz unter 30 Treue −10 %; die Stufe unter 15 und der leere Sitz sind in Rust-Tests belegt, nicht in e2e",
+        "Intel-Sonden fliegen im gewohnten Tempo, der Marschall bremst nur Flotten"
       ]
     },
     "Z/Z43": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter Tyrannei zählt ein Aufheben doppelt"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z44": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter Volksherrschaft merkt sich das Volk eine Flut länger: über fünf Gesetze zählen sie 12 statt 6 Wochen"
+      ],
+      "geprueft": "2026-12-16, e2e gesetzesflut.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z45": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Wird die Herrscherwelt eine Volksherrschaft, steigt die Stimmung der Volksherrschaft Nox dauerhaft; unter Tyrannei sinkt sie"
+      ],
+      "geprueft": "2026-12-17, e2e hofwirkung.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z46": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
-      ]
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Der Umzug des Sitzes nennt, wie die Form am neuen Sitz auf jede Welt wirkt, und genau das tritt ein"
+      ],
+      "geprueft": "2026-12-17, e2e hofwirkung.spec.ts gegen studie-v3/metrik/zusammenspiel.js"
     },
     "Z/Z47": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt die Treue des Marschalls unter 50, dauert jeder Flug 10 % länger, und der Flugauftrag sagt es"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Zurückkehrende Flotten fliegen im gewohnten Tempo; nur der Start eines Flugs wird langsamer",
+        "Die Flugzeit zeigt nur die größte Einheit (3 h): 10 % sieht man nur am Hinweis „+10 % Marschall“"
       ]
     },
     "Z/Z48": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Sabotiert die Späherin (Treue unter 30), altern Berichte um ein Viertel schneller"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Gemessen an der Frische (■ Ausbau, ▲ Flotte und Lager), nicht an der Altersangabe „vor 20 h“, die die echte Zeit zeigt"
       ]
     },
     "Z/Z49": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt die Treue der Astronomin unter 50, dauert neue Forschung 10 % länger"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Die Dauer zeigt nur die größte Einheit: 10 % sieht man am Hinweis „+10 % Astronomin“"
       ]
     },
     "Z/Z50": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt die Treue des Sprechers des Herolds unter 50, wirken Feste und Steuergeschenke schwächer"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Der Test prüft nur, dass das Geschenk bei murrendem Sprecher schwächer wirkt; die Zahlen der Studie (13 und 11 statt 14) sind nicht Punkt für Punkt verglichen"
       ]
     },
     "Z/Z51": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt ein Berater (nicht der Kämmerer) unter 15, läuft er zu Kaltmark über und nimmt Wissen mit; sein Bereich leistet 25 % weniger, bis du neu besetzt"
+      ],
       "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+        "Das Wissen, das der Überläufer mitnimmt (E/v3-politics/13), und eine Welt „Kaltmark“ als Ziel fehlen; die Meldung nennt es nur",
+        "Die −25 % im Bereich des leeren Marschall-Sitzes sind an Flügen gemessen (Z47), an anderen Bereichen nicht"
       ]
     },
     "Z/Z53": {
@@ -1269,6 +1381,43 @@
       "text": "The design system follows established"
     },
     "E/v3-economy-hansa/1": {
+      "tests": [
+        "e2e:hanse.spec.ts: Die Versorgung eigener Welten geht vor Gewinnrouten",
+        "e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware",
+        "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen",
+        "e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen",
+        "e2e:hanse.spec.ts: Ein Kreditgeber-Haus leiht statt der Hanse",
+        "e2e:hanse.spec.ts: Ein Monopol in mehreren Märkten macht die berührten Welten unruhig",
+        "e2e:hanse.spec.ts: Ein System mit zwei fremden Welten ist ein Markt mit einer Zeile",
+        "e2e:hanse.spec.ts: Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt",
+        "e2e:hanse.spec.ts: Eine Hanse-Gilde ist eine Liga mit Zusammenhalt",
+        "e2e:hanse.spec.ts: Eine Republik handelt besser: weniger Zoll, billigerer Handelsposten",
+        "e2e:hanse.spec.ts: Expertise in einer Ware überdauert den Herrscher",
+        "e2e:hanse.spec.ts: Freie Kapitäne sind je Reich begrenzt",
+        "e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft",
+        "e2e:zusammenspiel-handel.spec.ts: Z01 Geleit senkt den Verlust im Piratengebiet",
+        "e2e:zusammenspiel-handel.spec.ts: Z02 Geleit hebt den Einfluss entlang der Route und beendet den Streit",
+        "e2e:zusammenspiel-handel.spec.ts: Z03 Geleit verschlechtert keine Beziehung",
+        "e2e:zusammenspiel-handel.spec.ts: Z04 Geleit nimmt das Anliegen der geplünderten Route aus dem Schieber",
+        "e2e:zusammenspiel-handel.spec.ts: Z05 Nest ausheben kostet Ansehen beim Schutzherrn Kaltmark und bringt Ansehen bei der Gilde",
+        "e2e:zusammenspiel-handel.spec.ts: Z06 Nest ausheben macht die Route wieder befahrbar",
+        "e2e:zusammenspiel-handel.spec.ts: Z07 Nest ausheben lässt den Einfluss wieder fließen",
+        "e2e:scenarios.spec.ts: Szenario boerse: An der Börse tauschen",
+        "e2e:scenarios.spec.ts: Szenario route-neu: Neue Handelsroute ziehen",
+        "e2e:scenarios.spec.ts: Szenario route-gepluendert: Aschenweg wird geplündert",
+        "e2e:scenarios.spec.ts: Szenario konvoi: Eigenen Flug prüfen oder zurückrufen",
+        "e2e:scenarios.spec.ts: Szenario piraten: Piraten plündern Konvois",
+        "e2e:scenarios.spec.ts: Szenario piratengebiet: Piratengebiet auf der Karte entscheiden",
+        "e2e:scenarios.spec.ts: Szenario kartenfilter: Karte auf Handel umstellen",
+        "e2e:ux-ueberblick.spec.ts: Überblick handelswege: Wo sind meine Handelswege gefährdet?",
+        "sim:trade-loop-sink"
+      ],
+      "luecken": [
+        "Preisgedächtnis je Ware über den Kurs der Börse hinaus fehlt: der Markt einer Route folgt dem Kurs nicht (G14)",
+        "Ansehen in einem Markt nur als Grundwert, Vertragsbruch und Handelsposten (§91), kein Ansehen aus dem Handel selbst",
+        "Monopole und Ligen über §91 hinaus fehlen (Deckel je Kategorie und Zeit, Zusammenhalt sinkt beim Unterbieten)",
+        "Waren über die drei Rohstoffe und die vorhandenen Fertigwaren hinaus fehlen"
+      ],
       "text": "trade on fixed routes with the guild of"
     },
     "E/v3-first-hours/1": {
@@ -1286,17 +1435,27 @@
     },
     "E/v3-first-hours/3": {
       "tests": [
+        "e2e:kommunikation.spec.ts: Ohne Kommunikation 3 gründet ein neues Reich keine Gilde, die Kommandozentrale nennt Kommunikation 1",
         "e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt"
       ],
       "luecken": [
-        "Satelliten, Nachrichten und Gilde als Freischaltung von Kommunikation: kein Test"
+        "Satelliten und Nachrichten als Freischaltung von Kommunikation 2: kein Test (Nachrichten gibt es noch nicht)",
+        "Schiffsschmiede und erster Flug erst mit Kommunikation 1: nur Rust-Tests in crates/polis-core/src/fleets/mod.rs, kein e2e"
       ],
       "text": "Communication technology unlocks first the first space fligh"
     },
     "E/v3-first-hours/4": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt",
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten"
+      ],
+      "luecken": ["Lexikanum nur mit dem Wesentlichen fehlt"],
       "text": "The systems of the game open slowly, and the interface is"
     },
     "E/v3-first-hours/5": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Alles zeigen: ein gesperrter Menüpunkt ist grau und nennt den Grund"
+      ],
       "luecken": ["Option „alles zeigen“ fehlt"],
       "text": "In the options this can be switched off: then everything is"
     },
@@ -1310,9 +1469,20 @@
       "text": "The star map is limited to the own system at the beginning."
     },
     "E/v3-first-hours/9": {
-      "text": "Some star systems have asteroid belts that can be mined late"
+      "text": "Some star systems have asteroid belts that can be mined late",
+      "luecken": [
+        "Bergungsschiff, Befehl, Kartenziel und Fenster gebaut; Bots beanspruchen noch keine Gürtel (sim:belt-claims rot, Rundenlänge = Öffnungszeit); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
+      ],
+      "tests": [
+        "e2e:guertel.spec.ts: Lea nimmt mit dem Bergungsschiff einen Asteroidengürtel und bekommt Adamant",
+        "e2e:guertel.spec.ts: Ein zweites Reich sieht den vergebenen Gürtel und kann ihn nicht nehmen",
+        "sim:belt-claims"
+      ]
     },
     "E/v3-first-hours/10": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Der Admin springt zwischen den Stufen, das Menü wächst mit"
+      ],
       "luecken": ["Admin-Sprung zwischen Stufen fehlt"],
       "text": "For trying it out the study gets a switch in an admin window"
     },
@@ -1377,7 +1547,15 @@
       "text": "Between players this does not work as such, but a player can"
     },
     "E/v3-politics/6": {
-      "text": "Asteroid belts in some systems, mined by salvage ship or liv"
+      "text": "Asteroid belts in some systems, mined by salvage ship or liv",
+      "luecken": [
+        "Bergungsschiff, Befehl, Kartenziel und Fenster gebaut; Bots beanspruchen noch keine Gürtel (sim:belt-claims rot, Rundenlänge = Öffnungszeit); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
+      ],
+      "tests": [
+        "e2e:guertel.spec.ts: Lea nimmt mit dem Bergungsschiff einen Asteroidengürtel und bekommt Adamant",
+        "e2e:guertel.spec.ts: Ein zweites Reich sieht den vergebenen Gürtel und kann ihn nicht nehmen",
+        "sim:belt-claims"
+      ]
     },
     "E/v3-politics/7": {
       "text": "The owner's words for the whole: „a turn-based 4X building"
@@ -1469,6 +1647,12 @@
       "text": "Line 24: gates need maintenance by the"
     },
     "E/v3-progressive-disclosure/1": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt",
+        "e2e:einstieg.spec.ts: Alles zeigen: ein gesperrter Menüpunkt ist grau und nennt den Grund",
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten"
+      ],
+      "luecken": ["Tiefe Glance/Manage/Master nach Schwerpunkt fehlt"],
       "text": "the systems open slowly, the"
     },
     "E/v3-study-status/1": {

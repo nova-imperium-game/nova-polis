@@ -4,8 +4,9 @@ title: Working rules of nova-polis
 description: How the study and the OKF are changed - language, markers, checks before a commit, publishing, tests per rule and coupling.
 tags: [ops, rules]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-15T11:02:03Z" }
+generated: { by: "agent:claude", at: "2026-12-17T15:40:00Z" }
 sources:
+  - { id: nova-polis-173, resource: "https://github.com/nova-imperium-game/nova-polis/issues/173" }
   - { id: nova-polis-150, resource: "https://github.com/nova-imperium-game/nova-polis/issues/150" }
 ---
 
@@ -28,8 +29,12 @@ Taken over from the hand-over of the V3 interface study (owner, 2026-12-09).
   (owner, 2026-12-09).
 * **[E]** Design decisions go into the OKF: [E] only for what the owner
   said himself, in the form `**[E]** (owner, YYYY-MM-DD)`, [V] for
-  proposals, [U] for open points; every change gets an entry in `okf/log/`
-  (owner, 2026-12-09).
+  proposals, [U] for open points; every change of the OKF gets an entry
+  in `okf/log/` (owner, 2026-12-09). Since 2026-12-16 a pull request changes
+  either `okf/` or code, never both, so documentation never conflicts with
+  the work on the code; a code pull request writes no log entry, its squash
+  commit on main is its entry (`node scripts/okf-log.ts page`) (owner,
+  2026-12-16, #173).
 * **[E]** `okf/` follows the Open Knowledge Format v0.3
   (<https://github.com/open-knowledge-format/open-knowledge-format>); the CI
   checks it with `scripts/okf-check.ts`. A new page is listed in an

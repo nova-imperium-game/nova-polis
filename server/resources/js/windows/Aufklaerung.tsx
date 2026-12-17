@@ -67,7 +67,7 @@ function TraceMap({ view }: { view: WindowView }) {
         <div>
             <p className="text-sm">{typeof view.intro === 'string' ? view.intro : ''}</p>
             <p className="text-sm">{typeof view.reward === 'string' ? view.reward : ''}</p>
-            <div className="mt-2 grid grid-cols-2 gap-1 sm:grid-cols-4" role="group" aria-label="Spurenkarte">
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Spurenkarte">
                 {fields.map((field) => (
                     <button
                         key={field.id}

@@ -32,7 +32,7 @@ sources:
   `polis_core::ordal`. Commands `Command::Gates`, `Command::Ordal`; events
   `EventKind::Gates`, `EventKind::Ordal`; refusals with a German reason
   `Refusal::Forbidden`.
-* Numbers: params.toml section „Jump gates, the guild of navigators, Ordal
+* Numbers: params/ section „Jump gates, the guild of navigators, Ordal
   and Richtquarz“ (`gates.*`, `ordal.*`), all [V] guesses.
 * Server: window `server/src/game/windows/gates.rs` (keys `tore`, `ord`,
   and the selection `auswahl` with `tor:<id>:<side>`), notices in the same

@@ -8,6 +8,8 @@ use polis_core::{Command, Event, PlayerId, Refusal, World};
 
 use crate::game;
 
+pub mod belts;
+pub mod einstieg;
 pub mod fleets;
 pub mod gates;
 pub mod ground;

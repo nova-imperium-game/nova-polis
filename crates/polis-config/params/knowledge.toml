@@ -1,0 +1,32 @@
+[knowledge.slow_fresh_ms]
+label = "Wissen über Ausbau und Besitz: so lange frisch"
+system = "intel"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 86400000
+live = true
+[knowledge.slow_stale_ms]
+label = "Wissen über Ausbau und Besitz: ab da veraltet"
+system = "intel"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 777600000
+live = true
+[knowledge.fleeting_fresh_ms]
+label = "Wissen über Lager und Flotte: so lange frisch"
+system = "intel"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 7200000
+live = true
+[knowledge.fleeting_stale_ms]
+label = "Wissen über Lager und Flotte: ab da veraltet"
+system = "intel"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 86400000
+live = true

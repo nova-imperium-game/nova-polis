@@ -1,11 +1,12 @@
 ---
 type: Architecture
 title: Every number in the admin panel
-description: The registry of all tunable numbers (params.toml), changes during a running round from now on, audit with before and after, and the ratchet against magic numbers (issue #94).
+description: The registry of all tunable numbers (params/), changes during a running round from now on, audit with before and after, and the ratchet against magic numbers (issue #94).
 tags: [architecture, config, admin, audit]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-12T11:53:36Z" }
+generated: { by: "agent:claude", at: "2026-12-17T17:40:00Z" }
 sources:
+  - { id: nova-polis-173, resource: "https://github.com/nova-imperium-game/nova-polis/issues/173" }
   - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
 ---
 
@@ -24,8 +25,10 @@ sources:
 
 # How it is built **[V]**
 
-* `crates/polis-config/params.toml` holds every number with label (German),
-  system, unit, range, default and `live`. `build.rs` makes the typed
+* `crates/polis-config/params/<group>.toml` holds every number with label
+  (German), system, unit, range, default and `live`; one file per group
+  (`trade.toml` holds `trade.*`), so systems built in parallel touch no
+  common file (#173). `build.rs` makes the typed
   `Param` enum from it, so a missing key does not compile.
 * `Settings::change(param, value, from, round_running)` refuses a value
   outside the range, a number with `live = false` during a round („nur

@@ -73,11 +73,20 @@ function ActionButton({ button }: { button: Button }) {
             className="btn-small disabled:opacity-50"
             data-n={button.name}
             data-a={button.argument}
+            data-next-step={button.name === 'nextstep' ? '' : undefined}
             disabled={!button.enabled}
         >
             {button.label}
         </button>
     );
+}
+
+/** The buttons of a line form one segmented control (D5 names it as the way to offer more than three choices). */
+function ButtonRow({ buttons }: { buttons: Button[] }) {
+    const items = buttons.map((button) => <ActionButton key={`${button.name}${button.argument}`} button={button} />);
+    const [, second] = items;
+    if (!second) return <>{items}</>;
+    return <span className="seg btn-stack">{items}</span>;
 }
 
 export function Sections({ sections }: { sections: Section[] }) {
@@ -96,9 +105,7 @@ export function Sections({ sections }: { sections: Section[] }) {
                                     {line.text}
                                     {line.note && <small className="block opacity-80">{line.note}</small>}
                                 </span>
-                                {(line.buttons ?? []).map((button) => (
-                                    <ActionButton key={`${button.name}${button.argument}`} button={button} />
-                                ))}
+                                <ButtonRow buttons={line.buttons ?? []} />
                             </li>
                         ))}
                     </ul>

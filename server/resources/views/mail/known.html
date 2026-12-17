@@ -1,0 +1,10 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>Deine Adresse hat schon ein Konto</h1>
+    <p>Jemand wollte sich mit deiner Adresse bei Nova Polis registrieren. Du hast schon ein Konto; ein zweites gibt es nicht.</p>
+    <p>Hast du dein Passwort vergessen, setze es hier neu:</p>
+    {{ mail.button("Passwort vergessen", link) }}
+    <p>Warst du es nicht, ignoriere diese Mail.</p>
+{% endblock %}
