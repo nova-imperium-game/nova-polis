@@ -178,7 +178,12 @@
         "Reiter Anzeige/Karte, Anmeldung, Benachrichtigungen, Aktivität, Hilfe nicht geprüft"
       ]
     },
-    "§57": {},
+    "§57": {
+      "luecken": [
+        "Sternennetz: nur das Durchforschen des Ziels ist gebaut (Rust- und Fenstertests, kein e2e); Forschung von jeder Welt, Zahlung aus dem Reichslager und die Forschungsliste fehlen",
+        "Kogitator-Doktrin: alle Stufen (Bauschleifen, Vorlagen, Nachschub, Daueraufträge, Statthalter) fehlen"
+      ]
+    },
     "§58": {},
     "§59": {
       "luecken": ["Kacheln der Kommandozentrale ohne Lücken: kein Test"]
