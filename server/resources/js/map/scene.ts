@@ -178,7 +178,11 @@ export function collect(scene: Scene, view: View, numbers: Numbers, touch: boole
         const region = body.object.kind === 'gal';
         const drawn = region ? reach : Math.max(body.object.radius * view.scale, dotPx);
         const opened = body.children.length ? ramp(reach, reveal, full) : 0;
-        const important = scene.homeChain.has(body.target) || (body.object.owned && !isMark(body.object));
+        // a planet is the detail of an opened system: no context dimming
+        const important =
+            body.object.kind === 'planet' ||
+            scene.homeChain.has(body.target) ||
+            (body.object.owned && !isMark(body.object));
         const prominence = important ? 1 : context + (1 - context) * opened;
         const target = alpha > 0 && reach < hide && !(region && opened >= 1);
         shown.push({

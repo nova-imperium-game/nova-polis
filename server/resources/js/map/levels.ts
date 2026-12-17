@@ -3,14 +3,14 @@
 // (L-24). `collect` and the drawers read this one table.
 import { fullPx, type Numbers } from './scene.ts';
 
-export interface Row {
+export interface DetailRow {
     kind: 'gal' | 'sys' | 'planet';
     appearsAtParentPx: number;
     fullAtParentPx: number;
     clickableUntilPx: number;
 }
 
-export function detailTable(numbers: Numbers): Row[] {
+export function detailTable(numbers: Numbers): DetailRow[] {
     const reveal = numbers.get('reveal_px');
     const full = fullPx(numbers);
     const hide = numbers.get('hide_px');

@@ -6,7 +6,8 @@
 //              follows importance for the player, not nearness; neighbour
 //              galaxies stay context;
 //              prominence is 1 on the home chain (home world and ancestors)
-//              and for an owned star or world, else
+//              and for an owned galaxy, star or world, and for every planet
+//              (detail of an opened system, no extra context dimming), else
 //              context + (1 - context) * opened: it follows the zoom only,
 //              never the view centre, so a wheel zoom around the mouse keeps
 //              D13; the main object is chosen among the targets that are no
@@ -336,21 +337,26 @@ function centreDistance(entry: Shown, at: View): number {
   );
 }
 
-/** The prominence of the contract: 1 on the home chain and for an owned
- * galaxy, star or world; else context, blended toward 1 by opened. It does
- * not depend on the view centre. */
+/** The prominence of the contract: 1 on the home chain, for an owned galaxy,
+ * star or world, and for every planet (a planet is detail of an opened
+ * system and carries no extra context dimming); else (galaxies, systems,
+ * marks) context, blended toward 1 by the body's opened (0 for a childless
+ * mark). It does not depend on the view centre. */
 function prominenceOf(
+  _module: SceneModule,
   built: Scene & { home?: string | null },
   entry: Shown,
-  context: number,
+  numbers: Numbers,
 ): number {
   const kind = entry.body.object.kind;
   const universe = kind === 'gal' || kind === 'sys' || kind === 'planet';
   if (
+    kind === 'planet' ||
     homeChain(built).has(entry.body.target) ||
     (entry.body.object.owned && universe)
   )
     return 1;
+  const context = numbers.get('context_permille') / 1000;
   return context + (1 - context) * entry.opened;
 }
 
@@ -733,7 +739,7 @@ test('A5/Q-05: in der Sicht aufs Universum ist die Heimatgalaxie voll da, Nachba
   const galaxies = shown.filter((entry) => entry.body.object.kind === 'gal');
   assert.equal(galaxies.length, 3);
   for (const entry of shown) {
-    const expected = prominenceOf(built, entry, context);
+    const expected = prominenceOf(module, built, entry, numbers);
     assert.ok(
       Math.abs(entry.prominence - expected) < EPSILON,
       `${entry.body.target}: Prominenz ${entry.prominence}, erwartet ${expected}`,
@@ -756,7 +762,6 @@ test('A5/Q-05: in der Sicht aufs Universum ist die Heimatgalaxie voll da, Nachba
 test('A5/L-15: im System einer Nachbargalaxie ist deren Kette voll da, die Prominenz folgt dem Vertrag', async () => {
   const module = await map();
   const numbers = new module.Numbers(mapDefaults());
-  const context = numbers.get('context_permille') / 1000;
   const built = module.buildScene(chart(mapDefaults()));
   const neighbour = body(built, `sys:${NEIGHBOUR_SYSTEM}`);
   const goal = module.viewFor(
@@ -774,9 +779,9 @@ test('A5/L-15: im System einer Nachbargalaxie ist deren Kette voll da, die Promi
   const byTarget = new Map(shown.map((entry) => [entry.body.target, entry]));
   assert.equal(byTarget.get(`sys:${NEIGHBOUR_SYSTEM}`)?.prominence, 1);
   assert.equal(byTarget.get('gal:1')?.prominence, 1);
-  // every other body: context, blended toward 1 by its opened
+  // every other body: a planet 1, else context blended toward 1 by its opened
   for (const entry of shown) {
-    const expected = prominenceOf(built, entry, context);
+    const expected = prominenceOf(module, built, entry, numbers);
     assert.ok(
       Math.abs(entry.prominence - expected) < EPSILON,
       `${entry.body.target}: Prominenz ${entry.prominence}, erwartet ${expected}`,
@@ -805,7 +810,7 @@ test('A5/L-15: im System einer Nachbargalaxie ist deren Kette voll da, die Promi
   );
   assert.ok(siblings.length > 0, 'Nachbarsysteme sichtbar');
   for (const entry of siblings) {
-    const expected = prominenceOf(built, entry, context);
+    const expected = prominenceOf(module, built, entry, numbers);
     assert.ok(
       Math.abs(entry.prominence - expected) < EPSILON,
       `${entry.body.target}: Prominenz ${entry.prominence}, erwartet ${expected}`,
@@ -820,10 +825,59 @@ test('A5/L-15: im System einer Nachbargalaxie ist deren Kette voll da, die Promi
   );
 });
 
+test('A5: ein fremder Planet in der Weltsicht ist voll da, nicht Kontext', async () => {
+  const module = await map();
+  const numbers = new module.Numbers(mapDefaults());
+  const built = module.buildScene(chart(mapDefaults()));
+  const target = `planet:${NEIGHBOUR_SYSTEM}:5`;
+  const planet = body(built, target);
+  // a leaf of someone else, off the home chain
+  assert.equal(planet.children.length, 0);
+  assert.equal(planet.object.owned, false);
+  assert.ok(
+    !homeChain(built).has(target),
+    `${target} nicht auf der Heimatkette`,
+  );
+  const goal = module.viewFor(
+    built,
+    planet,
+    'welt',
+    view(0, 0, 1),
+    numbers,
+    false,
+  );
+  const at = view(goal.centerX, goal.centerY, goal.scale);
+  const shown = module.collect(built, at, numbers, false);
+  const entry = shown.find((one) => one.body.target === target);
+  assert.ok(entry, `${target} in der Weltsicht gezeigt`);
+  // opened stays 0 for a leaf; a planet carries no context dimming
+  assert.equal(entry.opened, 0);
+  assert.ok(
+    Math.abs(entry.prominence - 1) < EPSILON,
+    `${target}: Prominenz ${entry.prominence} (Reichweite ${entry.reach} px), erwartet 1`,
+  );
+  assert.ok(
+    Math.abs(entry.prominence - prominenceOf(module, built, entry, numbers)) <
+      EPSILON,
+    `${target}: Prominenz nach dem Vertrag`,
+  );
+  // it can be the main object and is drawn at full brightness
+  assert.ok(entry.hit > 0, `${target} ist ein Ziel`);
+  assert.equal(module.mainObject(shown, at)?.body.target, target);
+  const marks = module
+    .marksOf([entry], at.scale, null, null)
+    .filter((mark) => mark.layer === 'planet');
+  assert.ok(marks.length > 0, `${target} hat eine Marke der Ebene planet`);
+  for (const mark of marks)
+    assert.ok(
+      Math.abs(mark.alpha - entry.alpha) < EPSILON,
+      `${target}: Deckkraft ${mark.alpha}, erwartet ${entry.alpha}`,
+    );
+});
+
 test('A5/Q-05: jede Zoomstufe hat ein Hauptobjekt, kein Ziel ist prominenter', async () => {
   const module = await map();
   const numbers = new module.Numbers(mapDefaults());
-  const context = numbers.get('context_permille') / 1000;
   const built = module.buildScene(chart(mapDefaults()));
   const views: [string, View][] = [];
   for (const [where, centerX, centerY] of sweepCentres(
@@ -898,7 +952,7 @@ test('A5/Q-05: jede Zoomstufe hat ein Hauptobjekt, kein Ziel ist prominenter', a
         entry.prominence >= 0 && entry.prominence <= 1,
         `${where}: ${entry.body.target} Prominenz in 0..1`,
       );
-      const expected = prominenceOf(built, entry, context);
+      const expected = prominenceOf(module, built, entry, numbers);
       assert.ok(
         Math.abs(entry.prominence - expected) < EPSILON,
         `${where}: ${entry.body.target} Prominenz ${entry.prominence}, erwartet ${expected}`,
