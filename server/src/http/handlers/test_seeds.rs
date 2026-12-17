@@ -10,6 +10,9 @@ use polis_core::trade::{TradeCommand, TradeEvent};
 use polis_core::{Building, Command, EventKind, Good, Param, PlayerId};
 use serde_json::json;
 
+use laravel::time::ToSpan;
+
+use crate::auth::{self, links::Purpose};
 use crate::config::polis::polis;
 use crate::game::seeds::{self, Seed};
 use crate::game::{self, account_watch, accounts, rounds};
@@ -48,6 +51,7 @@ enum Kind {
     RoundClosed,
     Watch,
     WatchCase,
+    Invitations,
 }
 
 impl Kind {
@@ -62,6 +66,7 @@ impl Kind {
             "runde-beendet" => Kind::RoundClosed,
             "mehrfachkonten" => Kind::Watch,
             "mehrfachkonten-fall" => Kind::WatchCase,
+            "einladungen" => Kind::Invitations,
             _ => return None,
         })
     }
@@ -86,6 +91,7 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
     let admin = account(round, "admin", ROLE_ADMIN, None).await?;
     logins.insert("admin".to_owned(), link(&admin));
     match kind {
+        Kind::Invitations => return invitations(round, &admin).await,
         Kind::Running | Kind::NumberChanged | Kind::PlayerActed | Kind::RoundClosed => {
             let player = account(round, "spieler", ROLE_PLAYER, None).await?;
             let _ = seats::join(&player, round, "Lea").await?;
@@ -209,6 +215,32 @@ async fn account_watch(round: i64, logins: &mut BTreeMap<String, String>, case: 
     Ok(offers)
 }
 
+/// Two open invitations by mail (issue #169): a player and a second admin,
+/// at addresses unique to the round. Hands back the links of the mails
+/// (`links`) and the addresses (`emails`).
+async fn invitations(round: i64, admin: &User) -> laravel::Result<Json<serde_json::Value>> {
+    let mut links = BTreeMap::new();
+    let mut emails = BTreeMap::new();
+    for (seat, name, role) in [("spieler", "Mara", ROLE_PLAYER), ("verwalter", "Ada", ROLE_ADMIN)] {
+        let address = format!("{seat}-{round}@example.org");
+        let invited = (role == ROLE_PLAYER).then_some(name);
+        let account = accounts::open(round, name, &address, role, invited)
+            .await?
+            .map_err(laravel::Error::msg)?;
+        let token = auth::links::issue(
+            account.id,
+            Purpose::Invite,
+            Param::AccountInviteHours.spec().default.hours(),
+        )
+        .await?;
+        links.insert(seat, format!("/konto/passwort/{token}"));
+        emails.insert(seat, address);
+    }
+    Ok(Json(
+        json!({ "round": round, "logins": { "admin": link(admin) }, "links": links, "emails": emails }),
+    ))
+}
+
 /// Puts the first `members` seats into guilds of `size`: the first seat of
 /// each group founds one, the others join it. Played on the world directly,
 /// as a thousand commands would not fit the request.
@@ -288,7 +320,7 @@ async fn scenario(id: &str, numbers: &BTreeMap<String, i64>) -> laravel::Result<
 }
 
 async fn account(round: i64, name: &str, role: &str, invited: Option<&str>) -> laravel::Result<User> {
-    accounts::open(round, name, role, invited).await
+    accounts::seeded(round, name, role, invited).await
 }
 
 fn link(user: &User) -> String {
