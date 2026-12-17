@@ -1095,4 +1095,79 @@ mod tests {
             "ten ticks of 40 Adamant"
         );
     }
+
+    /// The sky of the default round, pinned: the seed mixed with its own
+    /// salt, the weights and the chance all show in these numbers.
+    #[test]
+    fn the_default_sky_is_pinned() {
+        let settings = Settings::defaults();
+        let universe = Universe::generate(&settings, GameMs(0));
+        let mut counts = BTreeMap::new();
+        for entry in universe.sky.values() {
+            *counts.entry(entry.kind.code()).or_insert(0) += 1;
+        }
+        assert_eq!(
+            counts,
+            BTreeMap::from([
+                ("blau", 64),
+                ("gelb", 393),
+                ("kalt", 91),
+                ("nebel", 42),
+                ("pulsar", 36),
+                ("rot", 305),
+                ("weiss", 115),
+                ("zwilling", 154),
+            ])
+        );
+        assert_eq!(universe.sky.values().filter(|entry| entry.belt).count(), 296);
+    }
+
+    #[test]
+    fn without_any_weight_every_star_is_yellow_and_belts_follow_the_chance() {
+        let mut settings = Settings::defaults();
+        for kind in StarKind::ALL {
+            settings.change(kind.weight_param(), 0, GameMs(0), false).unwrap();
+        }
+        settings.change(Param::SkyBeltChance, 500, GameMs(0), false).unwrap();
+        let universe = Universe::generate(&settings, GameMs(0));
+        assert!(universe.sky.values().all(|entry| entry.kind == StarKind::YellowDwarf));
+        assert_eq!(universe.sky.values().filter(|entry| entry.belt).count(), 577);
+        settings.change(Param::SkyBeltChance, 0, GameMs(0), false).unwrap();
+        let none = Universe::generate(&settings, GameMs(0));
+        assert!(none.sky.values().all(|entry| !entry.belt), "chance 0 is never");
+    }
+
+    #[test]
+    fn a_ship_count_of_zero_is_no_salvage_ship() {
+        let (mut world, _, capital) = round_with_salvage();
+        world.navy.fleets.clear();
+        station(&mut world, PlayerId(1), capital, Hull::Salvage, 0);
+        assert!(!world.navy.salvage_in(PlayerId(1), capital.system_ref()));
+        station(&mut world, PlayerId(1), capital, Hull::Salvage, 1);
+        assert!(world.navy.salvage_in(PlayerId(1), capital.system_ref()));
+    }
+
+    #[test]
+    fn a_lost_world_does_not_hold_the_claim_even_when_another_world_is_kept() {
+        let (mut world, settings, capital) = round_with_salvage();
+        let elsewhere = *world
+            .universe
+            .planets
+            .iter()
+            .find(|(place, planet)| place.system_ref() != capital.system_ref() && planet.owner.is_none())
+            .unwrap()
+            .0;
+        world.universe.grant(elsewhere, Some(PlayerId(1)));
+        world.houses.realms.get_mut(&PlayerId(1)).unwrap().seceded.extend(
+            world
+                .universe
+                .worlds_of(PlayerId(1))
+                .filter(|(place, _)| place.system_ref() == capital.system_ref())
+                .map(|(place, _)| (*place, None))
+                .collect::<Vec<_>>(),
+        );
+        let refused = world.apply(&settings, GameMs(10_000), &claim(PlayerId(1), capital.system_ref()));
+        assert_eq!(refused, Err(Refusal::Belt(BeltError::NoWorldHere)));
+        assert!(world.universe.belt_claims.is_empty());
+    }
 }
