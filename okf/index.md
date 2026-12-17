@@ -62,6 +62,7 @@ license: LicenseRef-UNLICENSED
 * [Justified exceptions to the v3 design rules](/design/exceptions.md) - Every place where a design rule of v3 does not apply, why, and how the measure skips it.
 * [Evaluation of the v3 study against the design system](/design/evaluation.md) - tooling (automatable or manual), measured findings per rule on desktop, tablet and phone, findings from the screenshots, conclusions
 * [Click paths of the v3 study](/design/click-paths.md) - how scenario clicks are counted, fixes of 2026-12-10, gaps left, questions to the owner
+* [UX checks of the game](/design/ux-checks.md) - click limit, decision readiness, design rules, accessibility, overview questions, speed and zoom as e2e tests and ratchets
 * [Economy and trade in v3](/features/v3-economy-hansa.md) - three depths of trade, price memory, convoys, couplings, the loops to close
 * [Fleets and commanders](/features/v3-fleets-commanders.md) - three levels of command, the commander, supply
 * [Classic and modern](/features/v3-mode-switch.md) - rule set per round, interface per player, list form, presets, what carries over
