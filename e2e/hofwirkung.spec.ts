@@ -118,9 +118,11 @@ async function anyLaw(page: Page, avoid: string[]) {
     await laws.locator(`[data-a="gz:${code}"]`).click();
     const detail = page.locator(`[data-window="gz:${code}"]`);
     await expect(detail).toContainText('DEINE MÖGLICHKEITEN');
-    const button = detail
-      .locator(`[data-n="gesetz"][data-a^="${code}:"]:enabled`)
-      .first();
+    // The buttons render after the text: wait for them (enabled or not)
+    // before counting the enabled ones, or a slow run sees none.
+    const options = detail.locator(`[data-n="gesetz"][data-a^="${code}:"]`);
+    await expect(options.first()).toBeVisible();
+    const button = options.and(page.locator(':enabled')).first();
     if ((await button.count()) === 0) continue;
     await button.click();
     await expect
