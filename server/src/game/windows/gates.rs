@@ -1046,7 +1046,13 @@ impl Look<'_> {
         let lines = Means::ALL
             .iter()
             .map(|means| {
-                let effect = ordal::means_effect(state, &self.round.settings, self.moment, *means);
+                let effect = ordal::means_effect(
+                    state,
+                    &self.round.settings,
+                    self.moment,
+                    *means,
+                    ordal::form_of_holder(&self.world, self.seat),
+                );
                 let (label, text) = match means {
                     Means::Garrison => ("Garnison", "Gewalt: ein Groll bleibt, der jede Woche Unruhe bringt."),
                     Means::Share => ("Anteil", "Geld: jede Einheit wird teurer."),
@@ -1060,8 +1066,16 @@ impl Look<'_> {
                         "Gemeinsam mit der Gilde, nur während des Aufstands.",
                     ),
                 };
+                let tyranny = *means == Means::Elders
+                    && ordal::form_of_holder(&self.world, self.seat) == Some(polis_core::politics::Form::Tyranny);
                 let note = effect.map_or_else(
-                    || "geht jetzt nicht".to_owned(),
+                    || {
+                        if tyranny {
+                            "Unter der Tyrannei gibt es keinen Ältestenrat.".to_owned()
+                        } else {
+                            "geht jetzt nicht".to_owned()
+                        }
+                    },
                     |(change, price)| format!("Unruhe {}, {} Adamant", signed(change), grouped(price.adamant)),
                 );
                 Line {

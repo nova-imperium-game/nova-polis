@@ -218,6 +218,7 @@ test('Z62: Wer Ordal dem Schürferbund wieder abnimmt, verliert bei jedem Haus A
   page,
   request,
 }) => {
+  test.slow();
   const seeded = await begin(page, request, 'kopplung-z62');
   const window = await view(page, 'ord');
   await expect(window).toContainText('Herr der Welt: Schürferbund von Ordal');

@@ -83,6 +83,9 @@ pub struct OrdalSpec {
     /// The contract price with the main guild (Adamant a unit).
     #[serde(default)]
     pub contract: Option<i64>,
+    /// `bund`: Ordal belongs to the Schürferbund (the sixth house arises).
+    #[serde(default)]
+    pub holder: Option<String>,
     /// The miners have risen this many days ago.
     #[serde(default)]
     pub rising_days_ago: Option<i64>,
@@ -124,6 +127,15 @@ pub struct Scene {
     /// Ordal.
     #[serde(default)]
     pub ordal: Option<OrdalSpec>,
+    /// The mood of the capital (study points).
+    #[serde(default)]
+    pub capital_mood: Option<i64>,
+    /// The form of rule of the capital: `tyrannei` or `volksherrschaft`.
+    #[serde(default)]
+    pub capital_form: Option<String>,
+    /// Houses the realm knows, by code, with their standing.
+    #[serde(default)]
+    pub houses: BTreeMap<String, i64>,
     /// A system placed at a share of the exit limit from the first bridge.
     #[serde(default)]
     pub exit_target: Option<ExitSpec>,
@@ -165,6 +177,37 @@ fn resolve(world: &World, home: SystemRef, text: &str) -> Option<SystemRef> {
         "near" => nearest(world, home),
         other => other.parse().ok(),
     }
+}
+
+/// The capital's mood and form of rule and the houses a scenario names.
+fn furnish_realm(world: &mut World, player: PlayerId, stage: &Scene) {
+    let settings = Settings::defaults();
+    let moment = world.settled;
+    if let Some(capital) = world.players.get(&player).and_then(|seat| seat.capital) {
+        let form = match stage.capital_form.as_deref() {
+            Some("tyrannei") => Some(polis_core::politics::Form::Tyranny),
+            Some("volksherrschaft") => Some(polis_core::politics::Form::People),
+            _ => None,
+        };
+        if let Some(form) = form {
+            world.politics.make_mut().worlds.entry(capital).or_default().form = form;
+        }
+        if let Some(target) = stage.capital_mood {
+            super::politics::tune(world, &settings, moment, capital, target);
+        }
+    }
+    for (code, standing) in &stage.houses {
+        let Some(house) = polis_core::houses::HouseId::from_code(code) else {
+            continue;
+        };
+        if let Some(realm) = world.houses.realms.get_mut(&player) {
+            realm.houses.insert(
+                house,
+                super::houses::relation(moment, polis_core::houses::Stance::Rival, *standing, None),
+            );
+        }
+    }
+    world.houses.quiet.forget();
 }
 
 /// Moves the system of `spec` beside the middle of the first bridge of `stage`,
@@ -266,6 +309,10 @@ pub fn furnish(world: &mut World, player: PlayerId, stage: &Scene) {
         if let Some(unrest) = spec.unrest {
             world.ordal.unrest = milli(unrest);
         }
+        if spec.holder.as_deref() == Some("bund") {
+            world.ordal.holder = Holder::Bund;
+            polis_core::houses::arise_bund(world, &Settings::defaults(), moment);
+        }
         world.ordal.contract = spec.contract.or(world.ordal.contract);
         if let Some(days) = spec.rising_days_ago {
             world.ordal.rising = Some(GameMs(
@@ -273,6 +320,7 @@ pub fn furnish(world: &mut World, player: PlayerId, stage: &Scene) {
             ));
         }
     }
+    furnish_realm(world, player, stage);
     if let Some(spec) = &stage.exit_target {
         place_beside_bridge(world, stage, home, spec);
     }
@@ -299,7 +347,11 @@ pub fn furnish(world: &mut World, player: PlayerId, stage: &Scene) {
 pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
     let stage = stage_of(scenario)?;
     let player = seed.player;
-    seed.edit(move |world| furnish(world, player, &stage)).await
+    seed.edit_with(move |world, settings, moment| {
+        *world = world.as_of(settings, moment);
+        furnish(world, player, &stage);
+    })
+    .await
 }
 
 #[cfg(test)]

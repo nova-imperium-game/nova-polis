@@ -13,6 +13,7 @@ use polis_config::{GameMs, Param, Settings};
 use crate::gates::chronicle::What;
 use crate::gates::guild::{self, GuildId};
 use crate::gates::{Entry, Span, drift, milli, per_pulse, purse, share_of};
+use crate::politics::Form;
 use crate::rng::Rng;
 use crate::universe::{Good, PER_MILLE, Place, Price};
 use crate::world::{PlayerId, Refusal, World};
@@ -435,6 +436,14 @@ fn purchase(world: &mut World, buyer: GuildId, amount: i64, price: i64) -> i64 {
     bought
 }
 
+/// The form of rule of the capital of `player`, whose miners and elders the
+/// forms of rule change (ideas §89).
+#[must_use]
+pub fn form_of_holder(world: &World, player: PlayerId) -> Option<Form> {
+    let capital = world.players.get(&player)?.capital?;
+    Some(crate::politics::polity(world, capital).form)
+}
+
 /// One pulse of Ordal: the siege, mining, Raubbau, unrest, the uprising and
 /// the decay of hoarded Richtquarz.
 pub fn pulse(world: &mut World, settings: &Settings, moment: GameMs) {
@@ -469,6 +478,7 @@ pub fn pulse(world: &mut World, settings: &Settings, moment: GameMs) {
     if before < seethe && ordal.unrest >= seethe {
         told.push(What::Seethes);
     }
+    let mut won = false;
     match ordal.rising {
         None if ordal.unrest >= milli(value(Param::OrdalRise)) && ordal.holder != Holder::Free => {
             ordal.rising = Some(moment);
@@ -489,6 +499,7 @@ pub fn pulse(world: &mut World, settings: &Settings, moment: GameMs) {
             ordal.share = false;
             ordal.unrest = milli(value(Param::OrdalUnrestStart));
             told.push(What::Won);
+            won = true;
         }
         _ => {}
     }
@@ -498,6 +509,28 @@ pub fn pulse(world: &mut World, settings: &Settings, moment: GameMs) {
     }
     for what in told {
         world.gates.tell(settings, Entry { happened: moment, what });
+    }
+    if won {
+        wave(world, settings, moment);
+        crate::houses::arise_bund(world, settings, moment);
+    }
+}
+
+/// The wave of a won uprising: every owned world with a mood under
+/// `ordal.wave_below` grows unhappier by `ordal.wave_weight` (ideas §89).
+fn wave(world: &mut World, settings: &Settings, moment: GameMs) {
+    let below = settings.value(Param::OrdalWaveBelow, moment);
+    let weight = settings.value(Param::OrdalWaveWeight, moment);
+    let unhappy: Vec<Place> = world
+        .universe
+        .planets
+        .iter()
+        .filter(|(_, planet)| planet.owner.is_some())
+        .map(|(place, _)| *place)
+        .filter(|place| crate::politics::mood(world, settings, moment, *place) < below)
+        .collect();
+    for place in unhappy {
+        crate::politics::remember(world, settings, place, crate::politics::Cause::Ordal, -weight, moment);
     }
 }
 
@@ -533,6 +566,8 @@ fn take(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId
     ordal.unrest = (ordal.unrest + milli(value(Param::OrdalOccupyUnrest))).min(milli(value(Param::GatesFull)));
     if retaken {
         ordal.unrest = ordal.unrest.max(milli(value(Param::OrdalRetakeUnrest)));
+        let loss = value(Param::OrdalRetakeStanding);
+        crate::houses::lose_standing(world, player, loss);
     }
 }
 
@@ -719,19 +754,32 @@ fn sell(
 /// What `means` does at `moment`: the change of unrest in points and the
 /// price; `None` when it is not possible now.
 #[must_use]
-pub fn means_effect(ordal: &Ordal, settings: &Settings, moment: GameMs, means: Means) -> Option<(i64, Price)> {
+pub fn means_effect(
+    ordal: &Ordal,
+    settings: &Settings,
+    moment: GameMs,
+    means: Means,
+    form: Option<Form>,
+) -> Option<(i64, Price)> {
     let value = |param| settings.value(param, moment);
     let adamant = |amount| Price {
         adamant: amount,
         psikristall: 0,
     };
     match means {
-        Means::Garrison => Some((
-            -value(Param::OrdalGarrisonCalm),
-            adamant(value(Param::OrdalGarrisonCost)),
-        )),
+        Means::Garrison => {
+            let cost = value(Param::OrdalGarrisonCost);
+            let cost = if form == Some(Form::People) {
+                share_of(cost, value(Param::OrdalPeopleGarrison))
+            } else {
+                cost
+            };
+            Some((-value(Param::OrdalGarrisonCalm), adamant(cost)))
+        }
         Means::Share if !ordal.share => Some((-value(Param::OrdalShareCalm), adamant(0))),
-        Means::Elders if !ordal.elders => Some((-value(Param::OrdalEldersCalm), adamant(0))),
+        Means::Elders if !ordal.elders && form != Some(Form::Tyranny) => {
+            Some((-value(Param::OrdalEldersCalm), adamant(0)))
+        }
         Means::Ringleaders => Some((-value(Param::OrdalRingleadersCalm), adamant(0))),
         Means::Guild if ordal.rising.is_some() => {
             Some((-value(Param::OrdalGuildCalm), adamant(value(Param::OrdalGuildCost))))
@@ -748,8 +796,8 @@ fn calm(
     means: Means,
 ) -> Result<Vec<Happening>, Refusal> {
     holder(world, player)?;
-    let (mut change, price) =
-        means_effect(&world.ordal, settings, moment, means).ok_or_else(|| refused("Dieses Mittel geht jetzt nicht"))?;
+    let (mut change, price) = means_effect(&world.ordal, settings, moment, means, form_of_holder(world, player))
+        .ok_or_else(|| refused("Dieses Mittel geht jetzt nicht"))?;
     if !purse::spend(world, player, Good::Adamant, price.adamant) {
         return Err(Refusal::CannotPay(price));
     }
@@ -1385,6 +1433,128 @@ mod tests {
         calm(&mut world, &settings, GameMs(0), LEA, Means::Guild).unwrap();
         assert_eq!(world.ordal.rising, None);
         assert_eq!(told(&world).last(), Some(&What::Calmed));
+    }
+
+    fn set_base(world: &mut World, player: PlayerId, base: i64) -> crate::universe::Place {
+        let capital = world.players[&player].capital.unwrap();
+        world.politics.make_mut().worlds.entry(capital).or_default().base = Some(base);
+        capital
+    }
+
+    fn waved(world: &World, place: crate::universe::Place) -> bool {
+        crate::politics::polity(world, place)
+            .memories
+            .iter()
+            .any(|memory| memory.cause == crate::politics::Cause::Ordal)
+    }
+
+    #[test]
+    fn a_won_uprising_sends_a_wave_on_unhappy_worlds_and_a_sixth_house() {
+        let (mut world, settings) = held_by_lea();
+        crate::houses::settle(&mut world, &settings, GameMs(0));
+        let low = set_base(&mut world, LEA, 10);
+        let high = set_base(&mut world, TOM, 90);
+        let below = settings.value(Param::OrdalWaveBelow, GameMs(0));
+        let mood = crate::politics::mood(&world, &settings, GameMs(5 * WEEK), high);
+        set_base(&mut world, TOM, 90 + below - mood);
+        assert_eq!(crate::politics::mood(&world, &settings, GameMs(5 * WEEK), high), below);
+        world.ordal.unrest = 99_000;
+        world.ordal.rising = Some(GameMs(0));
+        world.advance(&settings, GameMs(5 * WEEK));
+        assert_eq!(world.ordal.holder, Holder::Bund);
+        assert!(waved(&world, low), "an unhappy world feels the wave");
+        assert!(!waved(&world, high), "a world exactly at the line does not");
+        let weight = settings.value(Param::OrdalWaveWeight, GameMs(0));
+        let wave = crate::politics::polity(&world, low)
+            .memories
+            .into_iter()
+            .find(|memory| memory.cause == crate::politics::Cause::Ordal)
+            .unwrap();
+        assert_eq!(wave.weight, -weight);
+        for player in [LEA, TOM] {
+            let bund = &world.houses.realms[&player].houses[&crate::houses::HouseId::Bund];
+            assert!(bund.greeted);
+            assert_eq!(bund.stance, crate::houses::Stance::Rival);
+            assert_eq!(bund.standing, settings.value(Param::HousesStandingBund, GameMs(0)));
+        }
+        world
+            .houses
+            .realms
+            .get_mut(&LEA)
+            .unwrap()
+            .houses
+            .get_mut(&crate::houses::HouseId::Bund)
+            .unwrap()
+            .standing = 1;
+        crate::houses::arise_bund(&mut world, &settings, GameMs(WEEK));
+        assert_eq!(
+            world.houses.realms[&LEA].houses[&crate::houses::HouseId::Bund].standing,
+            1,
+            "the house arises once"
+        );
+    }
+
+    #[test]
+    fn retaking_ordal_costs_standing_with_every_house() {
+        let (mut world, settings) = held_by_lea();
+        crate::houses::settle(&mut world, &settings, GameMs(0));
+        world.ordal.holder = Holder::Bund;
+        let houses = &mut world.houses.realms.get_mut(&LEA).unwrap().houses;
+        for (house, standing) in [(crate::houses::HouseId::Veyr, 50), (crate::houses::HouseId::Askar, 4)] {
+            houses.entry(house).or_insert_with(|| crate::houses::Relation {
+                appeared: GameMs(0),
+                greeted: true,
+                stance: crate::houses::Stance::Rival,
+                standing,
+                claim: None,
+                plea: None,
+                last_plea: GameMs(0),
+                last_tribute: GameMs(0),
+                council_seat: false,
+                levied: false,
+            });
+            houses.get_mut(&house).unwrap().standing = standing;
+        }
+        take(&mut world, &settings, GameMs(0), LEA);
+        let loss = settings.value(Param::OrdalRetakeStanding, GameMs(0));
+        let houses = &world.houses.realms[&LEA].houses;
+        assert_eq!(houses[&crate::houses::HouseId::Veyr].standing, 50 - loss);
+        assert_eq!(houses[&crate::houses::HouseId::Askar].standing, 0, "never below zero");
+    }
+
+    #[test]
+    fn the_form_of_rule_changes_the_means() {
+        let (mut world, settings) = held_by_lea();
+        let capital = world.players[&LEA].capital.unwrap();
+        let forms = [
+            (
+                Form::Tyranny,
+                false,
+                settings.value(Param::OrdalGarrisonCost, GameMs(0)),
+            ),
+            (Form::Estates, true, settings.value(Param::OrdalGarrisonCost, GameMs(0))),
+            (
+                Form::People,
+                true,
+                share_of(
+                    settings.value(Param::OrdalGarrisonCost, GameMs(0)),
+                    settings.value(Param::OrdalPeopleGarrison, GameMs(0)),
+                ),
+            ),
+        ];
+        for (form, elders, garrison) in forms {
+            world.politics.make_mut().worlds.entry(capital).or_default().form = form;
+            let held = form_of_holder(&world, LEA);
+            assert_eq!(held, Some(form));
+            let effect = |means| means_effect(&world.ordal, &settings, GameMs(0), means, held);
+            assert_eq!(effect(Means::Elders).is_some(), elders, "{form:?}");
+            assert_eq!(effect(Means::Garrison).unwrap().1.adamant, garrison, "{form:?}");
+        }
+        assert_eq!(form_of_holder(&world, PlayerId(99)), None);
+        let (mut calm_world, settings) = held_by_lea();
+        let capital = calm_world.players[&LEA].capital.unwrap();
+        calm_world.politics.make_mut().worlds.entry(capital).or_default().form = Form::Tyranny;
+        assert!(calm(&mut calm_world, &settings, GameMs(0), LEA, Means::Elders).is_err());
     }
 
     #[test]
