@@ -156,10 +156,15 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             const bounds = frame.getBoundingClientRect();
             // the marks of the systems are few; they keep their buttons first
             const targets = shown.filter((entry) => entry.hit > 0);
+            // the main object of the view always keeps its button
+            const main = mainObject(shown, camera.view());
             const listed = [
+                ...(main ? [main] : []),
                 ...targets.filter((entry) => !BASE_KINDS.has(entry.body.object.kind)),
                 ...targets.filter((entry) => BASE_KINDS.has(entry.body.object.kind)),
-            ].slice(0, numbers.get('targets_max'));
+            ]
+                .filter((entry, index, all) => all.indexOf(entry) === index)
+                .slice(0, numbers.get('targets_max'));
             const keep = new Set<string>();
             for (const entry of listed) {
                 const target = entry.body.target;
@@ -191,6 +196,8 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                 button.dataset.x = String(Math.round(bounds.left + entry.screenX));
                 button.dataset.y = String(Math.round(bounds.top + entry.screenY));
                 button.dataset.eigen = String(entry.body.object.owned);
+                // the opacity the map draws it with (rule D13 is measured on it)
+                button.dataset.alpha = String(entry.alpha * entry.prominence);
             }
             for (const [target, button] of buttons) {
                 if (keep.has(target) || document.activeElement === button) continue;
