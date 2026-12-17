@@ -29,6 +29,11 @@ pub struct Polis {
     /// `polis:serve` opens beside the players' port (okf/architecture/surfaces.md).
     #[env("POLIS_ADMIN_PORT")]
     pub admin_port: Option<u16>,
+    /// The address that port listens on; without it only this machine
+    /// (`127.0.0.1`), so the administration is reached through the proxy
+    /// alone (nacht-review 2026-12-17).
+    #[env("POLIS_ADMIN_HOST")]
+    pub admin_host: Option<String>,
     /// The address of the administration's site, such as
     /// `https://verwaltung.example.org`; the players' port sends admins there.
     #[env("POLIS_ADMIN_URL")]
