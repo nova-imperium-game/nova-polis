@@ -29,7 +29,7 @@ sources:
 # How it is built **[V]**
 
 `polis_core::trade` (state `World.trade`), commands `Command::Trade`,
-events `EventKind::Trade`. Every number is in `params.toml`, section
+events `EventKind::Trade`. Every number is in `params/`, section
 `trade.*`.
 
 * **Freighters and escorts.** A realm starts with

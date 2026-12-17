@@ -41,6 +41,9 @@ days_max = 3
 # The median over 5 runs without a common round: one run swung between 1 and
 # 7 days with the seed alone (O61, 2026-12-13).
 seeds = 5
+# The wide measurement of the daily run (`polis-sim sterne`, #793): runs with
+# the star kinds off and on, reported, never judged.
+stars_seeds = 31
 
 [kpi.no-dead-strategy]
 title = "Keine tote Strategie: jede gewinnt mindestens 5 % der Runden"
