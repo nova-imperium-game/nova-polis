@@ -3,12 +3,14 @@
 #![allow(missing_docs, reason = "the macros of Laravel for Rust generate undocumented items")]
 
 mod app;
+pub mod auth;
 pub mod config;
 mod console;
 pub mod events;
 pub mod game;
 pub mod http;
 pub mod listeners;
+pub mod mail;
 pub mod models;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]

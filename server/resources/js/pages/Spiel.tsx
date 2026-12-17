@@ -122,10 +122,18 @@ export default function Spiel({ systems, round, player, home, feed, clock, notic
     const header = (
         <>
             <h1 className="text-3xl">Nova Polis</h1>
-            {round && menu?.header.archive !== false && (
+            {round ? (
                 <nav aria-label="Spiel">
-                    <Link href="/archiv" className="underline">
-                        Rundenarchiv
+                    {menu?.header.archive !== false && (
+                        <Link href="/archiv" className="underline">
+                            Rundenarchiv
+                        </Link>
+                    )}
+                </nav>
+            ) : (
+                <nav aria-label="Konto">
+                    <Link href="/anmelden" className="underline">
+                        Anmelden
                     </Link>
                 </nav>
             )}
