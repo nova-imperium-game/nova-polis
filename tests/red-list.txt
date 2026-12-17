@@ -53,9 +53,6 @@ e2e:ux-fenster.spec.ts: Designregeln highscore (Tablet): Highscore
 e2e:ux-fenster.spec.ts: Designregeln hof (Desktop): Hof und Lagen
 e2e:ux-fenster.spec.ts: Designregeln hof (Handy): Hof und Lagen
 e2e:ux-fenster.spec.ts: Designregeln hof (Tablet): Hof und Lagen
-e2e:ux-fenster.spec.ts: Designregeln konto (Desktop): Einstellungen und Konto
-e2e:ux-fenster.spec.ts: Designregeln konto (Handy): Einstellungen und Konto
-e2e:ux-fenster.spec.ts: Designregeln konto (Tablet): Einstellungen und Konto
 e2e:ux-fenster.spec.ts: Designregeln lagebild (Desktop): Was dich braucht
 e2e:ux-fenster.spec.ts: Designregeln lagebild (Handy): Was dich braucht
 e2e:ux-fenster.spec.ts: Designregeln lagebild (Tablet): Was dich braucht
@@ -71,14 +68,9 @@ e2e:ux-fenster.spec.ts: Designregeln news (Tablet): Neuigkeiten
 e2e:ux-fenster.spec.ts: Designregeln profil (Desktop): Profil und Logo
 e2e:ux-fenster.spec.ts: Designregeln profil (Handy): Profil und Logo
 e2e:ux-fenster.spec.ts: Designregeln profil (Tablet): Profil und Logo
-e2e:ux-fenster.spec.ts: Designregeln spuren (Desktop): Spurenkarte
-e2e:ux-fenster.spec.ts: Designregeln spuren (Handy): Spurenkarte
-e2e:ux-fenster.spec.ts: Designregeln spuren (Tablet): Spurenkarte
 e2e:ux-fenster.spec.ts: Designregeln verband (Desktop): Verbandsangriff
 e2e:ux-fenster.spec.ts: Designregeln verband (Handy): Verbandsangriff
 e2e:ux-fenster.spec.ts: Designregeln verband (Tablet): Verbandsangriff
-e2e:ux-fenster.spec.ts: Designregeln verwalt (Desktop): Reichsverwaltung
-e2e:ux-fenster.spec.ts: Designregeln verwalt (Tablet): Reichsverwaltung
 e2e:ux-fenster.spec.ts: Designregeln waren (Desktop): Waren und Bedarf
 e2e:ux-fenster.spec.ts: Designregeln waren (Handy): Waren und Bedarf
 e2e:ux-fenster.spec.ts: Designregeln waren (Tablet): Waren und Bedarf

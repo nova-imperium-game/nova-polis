@@ -1,0 +1,9 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>Neuer zweiter Faktor, {{ name }}</h1>
+    <p>Die Verwaltung von Nova Polis hat den zweiten Faktor deines Kontos zurückgesetzt. Über diesen Link richtest du mit deinem Passwort einen neuen ein.</p>
+    {{ mail.button("Zweiten Faktor einrichten", link) }}
+    <p>Der Link gilt {{ hours }} Stunden und nur einmal. Hast du nicht darum gebeten, melde dich bei der Verwaltung.</p>
+{% endblock %}
