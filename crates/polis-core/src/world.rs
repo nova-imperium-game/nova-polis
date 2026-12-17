@@ -422,6 +422,17 @@ pub enum Refusal {
     /// No escort ship is free.
     #[error("Kein Geleitschiff frei")]
     NoEscort,
+    /// The pirate area does not exist.
+    #[error("Dieses Piratengebiet gibt es nicht")]
+    UnknownArea,
+    /// Too few fighters stand idle to raid a nest.
+    #[error("Zum Ausheben braucht es {needed} Jäger, es stehen {have} bereit")]
+    FewFighters {
+        /// Needed.
+        needed: i64,
+        /// Idle fighters.
+        have: i64,
+    },
     /// The toll is above the highest.
     #[error("Der Zoll darf höchstens {0} % sein")]
     TollTooHigh(i64),

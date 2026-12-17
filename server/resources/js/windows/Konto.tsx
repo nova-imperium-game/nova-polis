@@ -1,4 +1,6 @@
-// The window „Einstellungen und Konto“ (`konto`): the sound of this device.
+// The window „Einstellungen und Konto“ (`konto`): the sound of this device,
+// the second factor and logging out (issue #169).
+import { router } from '@inertiajs/react';
 import { useNumbers, useSound, type Level, type SoundNumbers } from '../shell/sound';
 import type { WindowDef } from './types';
 
@@ -69,10 +71,34 @@ function Sound({ numbers }: { numbers: SoundNumbers }) {
     );
 }
 
+function Account() {
+    return (
+        <div className="mt-4">
+            <h3 className="text-sm tracking-wide">KONTO</h3>
+            <SettingRow
+                title="Zweiter Faktor"
+                hint="Eine Authenticator-App schützt dein Konto zusätzlich zum Passwort."
+            >
+                <a href="/konto/zweiter-faktor" className="btn-small">
+                    Verwalten
+                </a>
+            </SettingRow>
+            <button type="button" className="btn-small mt-3" onClick={() => router.post('/abmelden')}>
+                Abmelden
+            </button>
+        </div>
+    );
+}
+
 export const accountWindows: WindowDef[] = [
     {
         key: 'konto',
         title: () => 'Einstellungen und Konto',
-        render: (view) => <Sound numbers={(view.numbers ?? {}) as SoundNumbers} />,
+        render: (view) => (
+            <>
+                <Sound numbers={(view.numbers ?? {}) as SoundNumbers} />
+                <Account />
+            </>
+        ),
     },
 ];

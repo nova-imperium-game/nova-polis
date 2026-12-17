@@ -323,6 +323,20 @@ pub async fn load(id: i64) -> laravel::Result<Round> {
     Ok(rebuilt)
 }
 
+/// The newest running round without its world: enough for its numbers
+/// (the login reads them before it knows an account, issue #169).
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn newest_running() -> laravel::Result<Option<Round>> {
+    let state = RUNNING;
+    let record = db::query!("SELECT id, state, started_ms, realm_id, number, closed_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE state = {state} ORDER BY id DESC LIMIT 1")
+        .select_one()
+        .await?;
+    record.as_ref().map(decode).transpose()
+}
+
 /// Reads a round and locks its record until the transaction ends.
 ///
 /// # Errors
@@ -663,6 +677,13 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
             format!("{who} zieht die Route {name} mit {cargo} {} je Fahrt", good.label())
         }
         TradeEvent::RouteClosed { route, .. } => format!("{who} schließt die Route {route}"),
+        TradeEvent::NestRaided { patron, .. } => match patron {
+            Some(holder) => format!(
+                "{who} hebt ein Piratennest aus; {} nimmt es übel",
+                round.name_of(*holder)
+            ),
+            None => format!("{who} hebt ein Piratennest aus"),
+        },
         TradeEvent::RouteChanged {
             route, what, active, ..
         } => {
