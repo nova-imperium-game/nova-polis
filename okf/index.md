@@ -10,10 +10,12 @@ license: LicenseRef-UNLICENSED
 * [Overview and legend](/overview.md) - what nova-polis is, where it came from, legend of the markers (E/V/U)
 * [Open points](/open-points.md) - what the owner still decides or checks
 * [Working rules of nova-polis](/ops/working-rules.md) - How the study and the OKF are changed - language, markers, checks before a commit, publishing, tests per rule and coupling.
+* [How the work on Nova Polis is organised](/ops/way-of-working.md) - main task and new requirements, work loop, models, mutation run, conflict hotspots, weekly audits, dependency updates, admin port, cost of permanent mechanics
 
 # The game Nova Polis
 
 * [System architecture](/architecture/system.md) - the crates, determinism, Laravel for Rust as the shell, Postgres, realtime, HA from 10 to 2,000 players, hosting
+* [Two surfaces, two ports](/architecture/surfaces.md) - players' port and the administration's port (admin, game master) behind two subdomains; the admin panel with overview, Protokoll and accounts; setup behind NPM Plus
 * [Every number in the admin panel](/architecture/config.md) - the registry of all numbers, live changes from now on, audit with before and after, no magic numbers
 * [Round end, Runden-Rewind and game time](/architecture/round-and-clock.md) - what is taken over from nova-imperium
 * [The first vertical slice](/architecture/first-slice.md) - game clock, home world with ore per tick, building a mine, numbers live, the log, Postgres and the websocket push
@@ -39,6 +41,7 @@ license: LicenseRef-UNLICENSED
 * [Load and high availability](/architecture/ha.md) - command log, snapshots every N events, world leader with lease and failover, the load run with 2,000 players and its measured values
 * [Tests first](/architecture/testing.md) - e2e tests and simulation written red, the red list, the study scenarios as acceptance tests, the KPIs
 * [Code checks of the game](/ops/code-checks.md) - clippy, mutation tests, coverage floor, cargo-deny, ratchets, architecture tests
+* [Dependency updates](/ops/dependency-updates.md) - Renovate patch and minor updates merge by themselves through the merge queue, grouped once a week; majors by hand
 
 # Concept and study of V3
 

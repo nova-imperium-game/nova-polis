@@ -333,6 +333,8 @@ mod tests {
         assert_eq!(*stock, before + 300);
         assert_eq!(note.reason, "Fehler im Handel");
         assert_eq!(world.gm.notices_of(seat).len(), 1);
+        assert!(!world.gm.is_empty());
+        assert!(Desk::default().is_empty());
         assert_eq!(world.gm.notices_of(seat)[0].number, events[0].seq);
     }
 
@@ -381,6 +383,8 @@ mod tests {
             Err(Refusal::NoReason)
         );
         let longest = settings.value(Param::GmReasonMaxChars, GameMs(0));
+        let fits = "x".repeat(usize::try_from(longest).expect("small"));
+        assert!(apply(&mut world, &settings, GameMs(0), &message(seat, &fits)).is_ok());
         let long = "x".repeat(usize::try_from(longest).expect("small") + 1);
         assert_eq!(
             apply(&mut world, &settings, GameMs(0), &message(seat, &long)),
@@ -446,6 +450,16 @@ mod tests {
             apply(&mut world, &settings, GameMs(0), &away),
             Err(Refusal::BelowZero(before + 40))
         );
+        let empty = Order::AdjustOre {
+            player: seat,
+            delta: -(before + 40),
+            note: note("x", true),
+        };
+        assert!(
+            apply(&mut world, &settings, GameMs(0), &empty).is_ok(),
+            "down to zero is allowed"
+        );
+        assert_eq!(world.players[&seat].home.ore, 0);
         let zero = Order::AdjustOre {
             player: seat,
             delta: 0,

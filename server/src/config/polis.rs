@@ -25,6 +25,14 @@ pub struct Polis {
     /// `http` or `https`.
     #[env("REVERB_SCHEME")]
     pub socket_scheme: Option<String>,
+    /// The port of the administration (admin and game master) that
+    /// `polis:serve` opens beside the players' port (okf/architecture/surfaces.md).
+    #[env("POLIS_ADMIN_PORT")]
+    pub admin_port: Option<u16>,
+    /// The address of the administration's site, such as
+    /// `https://verwaltung.example.org`; the players' port sends admins there.
+    #[env("POLIS_ADMIN_URL")]
+    pub admin_url: Option<String>,
 }
 
 /// The instance kinds that may fast-forward the game clock.

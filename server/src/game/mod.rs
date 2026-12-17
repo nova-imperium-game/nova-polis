@@ -20,6 +20,7 @@ pub mod map;
 pub mod master;
 pub mod notices;
 pub mod numbers;
+pub mod overview;
 pub mod rounds;
 pub mod seeds;
 pub mod windows;

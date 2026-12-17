@@ -5,6 +5,7 @@
 //! are German; the frontend only draws them.
 
 use polis_core::ordal::{self, Holder};
+use polis_core::trade::firm::Bent;
 use polis_core::trade::money::{self, Deal};
 use polis_core::trade::{Terms, TradeCommand};
 use polis_core::universe::PER_MILLE;
@@ -24,6 +25,8 @@ pub const KEYS: &[&str] = &[WINDOW];
 
 /// Borrow (`data-a` = the amount).
 pub const BORROW: &str = "leihen";
+/// Borrow from a realm with the bent Kreditgeber (`data-a` = `seat:amount`).
+pub const BORROW_FROM: &str = "leihen-bei";
 /// Pay back (`data-a` = the amount).
 pub const REPAY: &str = "tilgen";
 /// Offer Richtquarz on a future (`data-a` = units).
@@ -59,7 +62,8 @@ impl Look<'_> {
             let highest = self.round.value(Param::TradeCreditMax);
             let rate = money::interest(&self.world, &terms, self.seat);
             let half = highest / (1 + 1);
-            return vec![
+            let lenders = self.lender_lines(highest);
+            return [
                 line(
                     format!("Die Hanse leiht dir bis {} Adamant", grouped(highest)),
                     Some(format!(
@@ -87,12 +91,18 @@ impl Look<'_> {
                         ),
                     ],
                 },
-            ];
+            ]
+            .into_iter()
+            .chain(lenders)
+            .collect();
         };
         let payment = money::next_payment(credit);
+        let creditor = credit
+            .lender
+            .map_or_else(|| "der Hanse".to_owned(), |giver| self.round.name_of(giver));
         let mut lines = vec![line(
             format!(
-                "Schuld bei der Hanse: {} Adamant auf {}",
+                "Schuld bei {creditor}: {} Adamant auf {}",
                 grouped(credit.debt),
                 world_name(&self.world, credit.world)
             ),
@@ -141,6 +151,39 @@ impl Look<'_> {
             )],
         });
         lines
+    }
+
+    /// The realms with a trading house of the bent Kreditgeber that lend
+    /// instead of the Hanse, up to what their capital holds.
+    fn lender_lines(&self, highest: i64) -> Vec<Line> {
+        self.world
+            .trade
+            .hanse
+            .firms
+            .iter()
+            .filter(|(giver, found)| **giver != self.seat && found.bent == Bent::Lender)
+            .map(|(giver, _)| {
+                let held = self
+                    .world
+                    .players
+                    .get(giver)
+                    .and_then(|seat| seat.capital)
+                    .map_or(0, |home| stock(&self.world, home, Good::Adamant));
+                let most = highest.min(held);
+                let name = self.round.name_of(*giver);
+                Line {
+                    text: format!("{name} leiht als Kreditgeber bis {} Adamant", grouped(most)),
+                    note: Some("Gleicher Zins wie bei der Hanse; die Raten gehen an das Reich".to_owned()),
+                    warn: false,
+                    buttons: vec![button(
+                        format!("Bei {name} leihen"),
+                        BORROW_FROM,
+                        format!("{}:{most}", giver.0),
+                        most > 0,
+                    )],
+                }
+            })
+            .collect()
     }
 
     fn quartz(&self) -> i64 {
@@ -335,7 +378,19 @@ pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, 
                 player,
                 world: capital,
                 amount: number(argument)?,
+                lender: None,
             },
+            BORROW_FROM => {
+                let (giver, amount) = argument
+                    .split_once(':')
+                    .ok_or_else(|| format!("Kein Kreditgeber: {argument}"))?;
+                TradeCommand::Borrow {
+                    player,
+                    world: capital,
+                    amount: number(amount)?,
+                    lender: Some(PlayerId(number(giver)?)),
+                }
+            }
             REPAY => TradeCommand::Repay {
                 player,
                 amount: number(argument)?,
@@ -485,6 +540,54 @@ mod tests {
     }
 
     #[test]
+    fn a_house_of_lenders_offers_its_letter_and_is_named_as_creditor() {
+        let mut round = round();
+        assert!(!shown(&round, LEA).contains("leiht als Kreditgeber"));
+        round.world.trade.hanse.firms.insert(
+            KALT,
+            polis_core::trade::firm::Firm {
+                bent: Bent::Lender,
+                chosen: GameMs(0),
+            },
+        );
+        let text = shown(&round, LEA);
+        assert!(
+            text.contains("Kaltmark leiht als Kreditgeber bis 20.000 Adamant"),
+            "{text}"
+        );
+        assert!(text.contains("Bei Kaltmark leihen"), "{text}");
+        assert!(!shown(&round, KALT).contains("leiht als Kreditgeber"));
+        let theirs = capital(&round, KALT);
+        let planet = round.world.universe.planets.get_mut(&theirs).unwrap();
+        planet.stock.insert(Good::Adamant, 1234);
+        let text = shown(&round, LEA);
+        assert!(text.contains("bis 1.234 Adamant"), "{text}");
+        let home = capital(&round, LEA);
+        assert_eq!(
+            act(&round, BORROW_FROM, "2:500"),
+            Ok(Command::Trade(TradeCommand::Borrow {
+                player: LEA,
+                world: home,
+                amount: 500,
+                lender: Some(KALT),
+            }))
+        );
+        assert_eq!(act(&round, BORROW_FROM, "500"), Err("Kein Kreditgeber: 500".to_owned()));
+        assert_eq!(act(&round, BORROW_FROM, "x:500"), Err("Keine Zahl: x".to_owned()));
+        play(
+            &mut round,
+            TradeCommand::Borrow {
+                player: LEA,
+                world: home,
+                amount: 500,
+                lender: Some(KALT),
+            },
+        );
+        let text = shown(&round, LEA);
+        assert!(text.contains("Schuld bei Kaltmark: 500 Adamant"), "{text}");
+    }
+
+    #[test]
     fn the_window_offers_a_letter_and_answers_its_actions() {
         let round = round();
         let text = shown(&round, LEA);
@@ -519,7 +622,8 @@ mod tests {
             Ok(Command::Trade(TradeCommand::Borrow {
                 player: LEA,
                 world: home,
-                amount: 500
+                amount: 500,
+                lender: None,
             }))
         );
         assert_eq!(
@@ -573,6 +677,7 @@ mod tests {
                 player: LEA,
                 world: home,
                 amount: 20_000,
+                lender: None,
             },
         );
         let text = shown(&round, LEA);
