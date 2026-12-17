@@ -78,6 +78,7 @@ e2e:karte.spec.ts: Was kann ich hier tun: ein Klick zeigt die Aktionen, die übl
 e2e:karte.spec.ts: Was kann ich hier tun: eine gesperrte Aktion bleibt sichtbar, grau und mit Grund
 e2e:karte.spec.ts: Was kann ich hier tun: ohne Aktion steht, dass es nichts zu tun gibt
 e2e:karte.spec.ts: „Heimat“ fliegt zur eigenen Welt
+e2e:kommunikation.spec.ts: Ohne Kommunikation 3 gründet ein neues Reich keine Gilde, die Kommandozentrale nennt Kommunikation 1
 e2e:konto.spec.ts: Ein Admin richtet beim ersten Login den zweiten Faktor ein
 e2e:konto.spec.ts: Ein eingeladener Spieler setzt sein Passwort und meldet sich wieder an
 e2e:landkrieg.spec.ts: Die Front steht auf der Karte, ihre Auswahl führt aufs Schlachtfeld
@@ -89,6 +90,7 @@ e2e:landkrieg.spec.ts: Landung: eine Armee landet auf einer fremden Welt, das Sc
 e2e:landkrieg.spec.ts: Truppen-Baukasten: ein Regiment entwerfen und auf einer Welt ausheben
 e2e:landkrieg.spec.ts: Vor der Schlacht: Kräfte, Gelände, Taktik des Gegners und vier Taktiken mit ihrem Ausgang
 e2e:landkrieg.spec.ts: Wer die Festung nimmt, hat die Welt
+e2e:mehrfachkonten.spec.ts: Der Admin sieht einen Fall von Mehrfachkonten und schließt ihn
 e2e:monumente.spec.ts: Ein Nachbar wird Freund und bekommt die freigegebene Energie
 e2e:monumente.spec.ts: Ein Reich kauft einen Anteil am fremden Schwarm auf der Karte
 e2e:ordal-kopplungen.spec.ts: Konjunktion: Zwei Galaxien nähern sich für einige Tage, Brücken verschleißen weniger, brauchen halb so viel Quarz, der Preis fällt; angekündigt Wochen vorher

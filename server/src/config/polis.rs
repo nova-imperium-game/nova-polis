@@ -34,6 +34,11 @@ pub struct Polis {
     /// alone (nacht-review 2026-12-17).
     #[env("POLIS_ADMIN_HOST")]
     pub admin_host: Option<String>,
+    /// Whether a reverse proxy in front of the server names the client
+    /// address (`X-Forwarded-For`, `X-Real-IP`); without it only the peer
+    /// counts, as any client could send those headers.
+    #[env("POLIS_TRUST_PROXY", default = false)]
+    pub trust_proxy: bool,
     /// The address of the administration's site, such as
     /// `https://verwaltung.example.org`; the players' port sends admins there.
     #[env("POLIS_ADMIN_URL")]
