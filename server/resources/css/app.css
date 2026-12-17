@@ -13,6 +13,20 @@
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 }
 
+:root {
+    --map-galaxy: #6b7ac7;
+    --map-star: #ffdb9e;
+    --map-planet: #8ca8c7;
+    --map-own: #c9a326;
+    --map-orbit: #8c99b8;
+    --map-selected: #c9a326;
+    --map-focus: #e8e3d9;
+    --map-fog: #5c6175;
+    --map-mark: #e07a5e;
+    --map-label: #e8e4d8;
+    --map-label-own: #c9a227;
+}
+
 /* A small button of the shell; 44 px high for touch (okf/design, D2). */
 @layer components {
     .input-small {
