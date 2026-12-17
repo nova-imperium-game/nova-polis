@@ -9,8 +9,8 @@
 use polis_config::{GameMs, Param, Settings};
 
 use super::{Terms, Trade};
-use crate::fleets::Task;
 use crate::fleets::design::Hull;
+use crate::fleets::{Fleet, Task};
 use crate::gates::guild;
 use crate::world::{PlayerId, Refusal, World};
 
@@ -40,6 +40,33 @@ impl Trade {
     }
 }
 
+/// How far east of the star of its centre the nest of a pirate area sits:
+/// half its radius (the orbit of its mark on the map).
+#[must_use]
+pub const fn offset(radius: i64) -> i64 {
+    radius / (1 + 1)
+}
+
+/// The map position of the nest of `area`; none for an unknown area or a
+/// centre without a star.
+#[must_use]
+pub fn nest(world: &World, area: u32) -> Option<(i64, i64)> {
+    let found = world.trade.areas.get(&area)?;
+    let (east, south) = super::star(world, found.centre)?;
+    Some((east.saturating_add(offset(found.radius)), south))
+}
+
+/// The fighters of one fleet: interceptors and hunters (standard or of an
+/// own design).
+fn fighters_of(world: &World, fleet: &Fleet) -> i64 {
+    fleet
+        .ships
+        .iter()
+        .filter(|(model, _)| matches!(world.navy.hull(**model), Some(Hull::Interceptor | Hull::Hunter)))
+        .map(|(_, count)| (*count).max(0))
+        .fold(0, i64::saturating_add)
+}
+
 /// The fighters of `player`: interceptors and hunters (standard or of an own
 /// design) of fleets standing idle.
 #[must_use]
@@ -49,10 +76,31 @@ pub fn fighters(world: &World, player: PlayerId) -> i64 {
         .fleets
         .values()
         .filter(|fleet| fleet.owner == player && fleet.task == Task::Idle)
-        .flat_map(|fleet| fleet.ships.iter())
-        .filter(|(model, _)| matches!(world.navy.hull(**model), Some(Hull::Interceptor | Hull::Hunter)))
-        .map(|(_, count)| (*count).max(0))
+        .map(|fleet| fighters_of(world, fleet))
         .fold(0, i64::saturating_add)
+}
+
+/// Whether the star of the fleet is at most `range` map units (whole units,
+/// floored) from `nest`.
+fn within(world: &World, fleet: &Fleet, nest: (i64, i64), range: i64) -> bool {
+    let Some((east, south)) = super::star(world, fleet.place.system_ref()) else {
+        return false;
+    };
+    let (across, down) = (i128::from(east - nest.0), i128::from(south - nest.1));
+    i64::try_from((across * across + down * down).isqrt()).is_ok_and(|apart| apart <= range)
+}
+
+/// The idle fleets of `player` with fighters within `range` of `nest`, by
+/// number, with their fighters.
+fn in_reach(world: &World, player: PlayerId, nest: (i64, i64), range: i64) -> Squadrons {
+    world
+        .navy
+        .fleets
+        .iter()
+        .filter(|(_, fleet)| fleet.owner == player && fleet.task == Task::Idle && within(world, fleet, nest, range))
+        .map(|(id, fleet)| (*id, fighters_of(world, fleet)))
+        .filter(|(_, count)| *count > 0)
+        .collect()
 }
 
 /// The fighters it takes to raid the nest of `area`.
@@ -65,18 +113,58 @@ pub fn fighters_needed(terms: &Terms<'_>, pressure: i64) -> i64 {
     })
 }
 
+/// Fleets by number with their fighters.
+type Squadrons = Vec<(u32, i64)>;
+
+fn total(fleets: &[(u32, i64)]) -> i64 {
+    fleets.iter().map(|(_, count)| *count).fold(0, i64::saturating_add)
+}
+
+/// The fleets of `player` with fighters in range of the nest of `area`, the
+/// rested ones and the tired ones, each with its fighters.
+fn readiness(world: &World, terms: &Terms<'_>, player: PlayerId, area: u32) -> (Squadrons, Squadrons) {
+    let moment = terms.moment();
+    let reach = match nest(world, area) {
+        Some(spot) => in_reach(world, player, spot, terms.value(Param::TradeRaidRange)),
+        None => Vec::new(),
+    };
+    reach
+        .into_iter()
+        .partition(|(id, _)| world.trade.tired.get(id).is_none_or(|until| *until <= moment))
+}
+
+/// The fighters of `player` in range of the nest of `area`: the rested ones
+/// and the ones of tired fleets.
+#[must_use]
+pub fn ready(world: &World, terms: &Terms<'_>, player: PlayerId, area: u32) -> (i64, i64) {
+    let (rested, tired) = readiness(world, terms, player, area);
+    (total(&rested), total(&tired))
+}
+
 /// Raids the nest of `area`; returns its patron.
 ///
 /// # Errors
 ///
-/// Refuses an unknown area and too few idle fighters.
+/// Refuses an unknown area and too few rested fighters in range of the nest;
+/// the fleets whose fighters counted are tired for `trade.raid_cooldown_ms`.
 pub fn raid(world: &mut World, terms: &Terms<'_>, player: PlayerId, area: u32) -> Result<Option<PlayerId>, Refusal> {
     let found = world.trade.areas.get(&area).ok_or(Refusal::UnknownArea)?;
     let (pressure, patron) = (found.pressure, found.patron);
     let needed = fighters_needed(terms, pressure);
-    let have = fighters(world, player);
+    let moment = terms.moment();
+    let (rested, tired) = readiness(world, terms, player, area);
+    let have = total(&rested);
+    let tired = total(&tired);
     if have < needed {
-        return Err(Refusal::FewFighters { needed, have });
+        return Err(if have.saturating_add(tired) >= needed {
+            Refusal::FleetsTired { needed, have, tired }
+        } else {
+            Refusal::FewFighters { needed, have }
+        });
+    }
+    let until = GameMs(moment.0.saturating_add(terms.value(Param::TradeRaidCooldownMs)));
+    for (id, _) in rested {
+        world.trade.tired.insert(id, until);
     }
     world.trade.areas.remove(&area);
     // whoever raids a nest under his own hand takes nothing ill of himself

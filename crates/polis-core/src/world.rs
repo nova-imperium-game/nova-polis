@@ -408,13 +408,25 @@ pub enum Refusal {
     /// The pirate area does not exist.
     #[error("Dieses Piratengebiet gibt es nicht")]
     UnknownArea,
-    /// Too few fighters stand idle to raid a nest.
-    #[error("Zum Ausheben braucht es {needed} Jäger, es stehen {have} bereit")]
+    /// Too few rested fighters stand idle in range of the nest.
+    #[error("Zum Ausheben braucht es {needed} Jäger in Reichweite des Nests, es stehen {have} bereit")]
     FewFighters {
         /// Needed.
         needed: i64,
         /// Idle fighters.
         have: i64,
+    },
+    /// Too few rested fighters in range, but waiting for tired ones helps.
+    #[error(
+        "Zum Ausheben braucht es {needed} Jäger in Reichweite des Nests, es stehen {have} bereit, {tired} sind vom letzten Ausheben noch erschöpft"
+    )]
+    FleetsTired {
+        /// Needed.
+        needed: i64,
+        /// Rested fighters in range.
+        have: i64,
+        /// Fighters of tired fleets in range.
+        tired: i64,
     },
     /// The toll is above the highest.
     #[error("Der Zoll darf höchstens {0} % sein")]
