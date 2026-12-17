@@ -10,7 +10,8 @@ use polis_config::{GameMs, Param, Settings};
 use crate::chart::{ChartObject, Kind};
 use crate::gates::drift::centre;
 use crate::research::astronomy;
-use crate::research::astronomy::{cluster_level, galaxy_level};
+use crate::research::astronomy::{cluster_level, galaxy_level, neighbour_level};
+use crate::universe::GalaxyKind;
 use crate::world::{PlayerId, World};
 
 /// The art of the mark of a galaxy's core black hole; its path is
@@ -39,6 +40,12 @@ fn object(style: &str, path: String, name: String, spot: (i64, i64), radius: i64
     }
 }
 
+/// Whether Astronomie of `level` shows the galaxy `number` below the
+/// Galaxienhaufen: the own galaxy from its level, the next one a level later.
+fn reaches(level: i64, home: u32, number: u32) -> bool {
+    (number == home && level >= galaxy_level()) || (number == home.saturating_add(1) && level >= neighbour_level())
+}
+
 /// The places in the void `viewer` sees, by what its Astronomie shows.
 #[must_use]
 pub fn marks(world: &World, settings: &Settings, moment: GameMs, viewer: Option<PlayerId>) -> Vec<ChartObject> {
@@ -50,6 +57,11 @@ pub fn marks(world: &World, settings: &Settings, moment: GameMs, viewer: Option<
     let value = |param| settings.value(param, moment);
     let universe = &world.universe;
     let everything = level >= cluster_level();
+    let home = world
+        .players
+        .get(&player)
+        .and_then(|realm| realm.capital)
+        .map(|capital| capital.galaxy);
     let mut objects = Vec::new();
     let mut centres = Vec::new();
     for (number, galaxy) in &universe.galaxies {
@@ -57,16 +69,14 @@ pub fn marks(world: &World, settings: &Settings, moment: GameMs, viewer: Option<
             continue;
         };
         centres.push((*number, middle, galaxy.width));
-        let sees_own = level >= galaxy_level()
-            && universe
-                .systems
-                .keys()
-                .any(|system| system.galaxy == *number && universe.knows(player, *system));
-        if everything || sees_own {
+        if everything || home.is_some_and(|home| reaches(level, home, *number)) {
             objects.push(object(
                 CORE_ART,
                 format!("{CORE_ART}:{number}"),
-                format!("Schwarzes Loch im Kern der Galaxie {number} ({})", galaxy.kind.label()),
+                format!(
+                    "Schwarzes Loch im Kern der Galaxie {number} ({})",
+                    GalaxyKind::of_galaxy(*number).label()
+                ),
                 middle,
                 radius,
             ));
@@ -154,10 +164,6 @@ mod tests {
         assert_eq!(GalaxyKind::of_galaxy(3), GalaxyKind::Elliptical);
         assert_eq!(GalaxyKind::of_galaxy(4), GalaxyKind::Spiral);
         assert_eq!(GalaxyKind::of_galaxy(0), GalaxyKind::Spiral);
-        let (world, _) = world_at(0);
-        for (number, galaxy) in &world.universe.galaxies {
-            assert_eq!(galaxy.kind, GalaxyKind::of_galaxy(*number));
-        }
         assert_eq!(GalaxyKind::Spiral.label(), "Spiralgalaxie");
         assert_eq!(GalaxyKind::IrregularDwarf.label(), "Irreguläre Zwerggalaxie");
         assert_eq!(GalaxyKind::Elliptical.label(), "Elliptische Galaxie");
@@ -228,15 +234,33 @@ mod tests {
     }
 
     #[test]
-    fn a_realm_that_knows_no_system_of_a_galaxy_sees_no_core_there_below_the_haufen() {
+    fn the_next_galaxy_shows_its_core_one_level_later_and_no_further_one() {
         let (mut world, settings) = world_at(neighbour_level());
         let home = world.players[&LEA].capital.unwrap().galaxy;
-        world
-            .universe
-            .knowledge
-            .entry(LEA)
-            .or_default()
-            .retain(|system| system.galaxy != home);
-        assert_eq!(marks(&world, &settings, GameMs(0), Some(LEA)), Vec::new());
+        let paths = |world: &World| -> Vec<String> {
+            marks(world, &settings, GameMs(0), Some(LEA))
+                .into_iter()
+                .map(|object| object.path)
+                .collect()
+        };
+        assert_eq!(
+            paths(&world),
+            vec![format!("kern:{home}"), format!("kern:{}", home + 1)]
+        );
+        world.research.realms.entry(LEA).or_default().astronomy = galaxy_level();
+        assert_eq!(paths(&world), vec![format!("kern:{home}")]);
+        world.players.get_mut(&LEA).unwrap().capital = None;
+        assert_eq!(paths(&world), Vec::<String>::new());
+    }
+
+    #[test]
+    fn the_marks_are_on_the_map() {
+        let (world, settings) = world_at(cluster_level());
+        let objects = crate::chart::chart(&world, &settings, GameMs(0), Some(LEA)).objects;
+        for art in [CORE_ART, GULF_ART, ASH_ART] {
+            let found = objects.iter().find(|object| object.kind == Kind::Mark(art.to_owned()));
+            let found = found.unwrap_or_else(|| panic!("{art} is not on the map"));
+            assert_eq!(found.extent, found.radius);
+        }
     }
 }

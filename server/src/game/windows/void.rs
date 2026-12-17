@@ -73,4 +73,31 @@ mod tests {
         system.kind = Kind::System;
         assert_eq!(selection(viewer, &system), None);
     }
+
+    #[test]
+    fn the_window_of_the_map_answers_for_a_place_in_the_void() {
+        use polis_core::{Command, GameMs};
+        let mut round = Round::for_tests();
+        round.clock.frozen = Some(GameMs(0));
+        round
+            .world
+            .apply(&round.settings, GameMs(0), &Command::Join { name: "Lea".to_owned() })
+            .unwrap();
+        round.world.research.realms.entry(PlayerId(1)).or_default().astronomy =
+            polis_core::research::astronomy::cluster_level();
+        let viewer = Viewer {
+            round: &round,
+            seat: PlayerId(1),
+        };
+        let shown = (crate::game::map::WINDOWS.view)(viewer, crate::game::map::SELECTION, Some("schlund:schlund:1-2"))
+            .expect("the Schlund is on the map");
+        assert_eq!(shown["name"], "Der Schlund");
+        assert_eq!(shown["parts"][0]["title"], "Der Schlund");
+        assert!(
+            shown["parts"][0]["lines"][0]
+                .as_str()
+                .unwrap()
+                .contains("zwischen den Galaxien")
+        );
+    }
 }
