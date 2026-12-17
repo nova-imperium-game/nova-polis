@@ -151,8 +151,14 @@ impl Seen<'_> {
             ));
         }
         let fighters = raid::fighters_needed(self.terms, area.pressure);
+        let (have, tired) = raid::ready(self.world, self.terms, self.seat, id);
+        let worn = if tired > 0 {
+            format!(", {tired} erschöpft vom letzten Ausheben")
+        } else {
+            String::new()
+        };
         lines.push(format!(
-            "Nest ausheben braucht {fighters} Jäger; danach ist das Gebiet fort."
+            "Nest ausheben braucht {fighters} Jäger in Reichweite des Nests (bereit: {have}{worn}); danach ist das Gebiet fort."
         ));
         lines.extend(self.raid_consequence(area));
         actions.push(action(RAID, &id.to_string(), "Nest ausheben"));

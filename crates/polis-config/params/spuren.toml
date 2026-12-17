@@ -1,0 +1,16 @@
+[spuren.signal_after_ms]
+label = "Spurenkarte: das erste Signal erscheint nach"
+system = "intel"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 1728000000
+live = true
+[spuren.share_renown]
+label = "Ansehen für eine eingetragene Spur"
+system = "intel"
+unit = "count"
+min = 0
+max = 1000000
+default = 10
+live = true

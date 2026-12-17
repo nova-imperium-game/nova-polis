@@ -1,0 +1,8 @@
+[stardate.ms_per_tenth]
+label = "Sternzeit: ms Spielzeit je Zehntel (ein Zehntel sind hundert Jahre)"
+system = "stardate"
+unit = "ms"
+min = 1
+max = 86400000
+default = 259200
+live = false

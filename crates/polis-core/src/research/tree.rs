@@ -1,7 +1,7 @@
 //! The research tree: what each research needs and what it opens
 //! (okf/features/research-astronomy.md). The row of a research follows from
 //! what it needs, so the tree carries no numbers; cost and time come from the
-//! row and `params.toml`.
+//! row and `params/`.
 
 use polis_config::{GameMs, Param, Settings};
 

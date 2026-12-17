@@ -195,6 +195,22 @@ impl Court<'_> {
         self.world.universe.handle(place)
     }
 
+    /// The names of at most `politics.bundle_names` worlds, then „und N
+    /// weitere“: what a view of hundreds of worlds names per sector.
+    fn bundled(&self, places: &[Place]) -> String {
+        let shown = usize::try_from(self.value(Param::PoliticsBundleNames)).unwrap_or(1);
+        let names = places
+            .iter()
+            .take(shown)
+            .map(|place| self.name(*place))
+            .collect::<Vec<_>>()
+            .join(", ");
+        match places.len().checked_sub(shown) {
+            Some(rest) if rest > 0 => format!("{names} und {rest} weitere"),
+            _ => names,
+        }
+    }
+
     fn place(&self, handle: &str) -> Option<Place> {
         self.world.universe.by_handle(self.player, handle)
     }
@@ -280,7 +296,7 @@ fn window(title: &str, tab_list: &[Tab], sections: &[Section]) -> Value {
 
 /// What a window of politics shows.
 #[must_use]
-pub fn view(viewer: Viewer<'_>, window_key: &str, _argument: Option<&str>) -> Option<Value> {
+pub fn view(viewer: Viewer<'_>, window_key: &str, argument: Option<&str>) -> Option<Value> {
     let court = court_of(viewer);
     court.world.players.get(&court.player)?;
     match window_key {
@@ -315,7 +331,7 @@ pub fn view(viewer: Viewer<'_>, window_key: &str, _argument: Option<&str>) -> Op
             &tabs(REALM_TABS, window_key),
             &sectors_page(&court),
         )),
-        "tabellen" => Some(table(&court)),
+        "tabellen" => table(&court, argument),
         _ => keyed(&court, window_key),
     }
 }
@@ -1428,11 +1444,10 @@ fn sectors_page(court: &Court<'_>) -> Vec<Section> {
         sections.push(sector_section(court, index, sector));
     }
     let seat_place = court.seat();
-    let loose: Vec<String> = court
+    let loose: Vec<Place> = court
         .worlds()
         .into_iter()
         .filter(|place| stored.sector_of(*place).is_none() && Some(*place) != seat_place)
-        .map(|place| court.name(place))
         .collect();
     sections.push(section(
         "WELTEN OHNE SEKTOR",
@@ -1440,7 +1455,7 @@ fn sectors_page(court: &Court<'_>) -> Vec<Section> {
             if loose.is_empty() {
                 "Jede Welt außer dem Herrschersitz liegt in einem Sektor.".to_owned()
             } else {
-                loose.join(", ")
+                court.bundled(&loose)
             },
             Some(format!(
                 "Ein Statthalter trägt {} Punkte Verwaltung; eine Welt unter Statthalter wiegt {}, unter Volksherrschaft {}, unter Tyrannei {}.",
@@ -1467,12 +1482,7 @@ fn sector_section(court: &Court<'_>, index: usize, sector: &polis_core::politics
         court.moment,
     );
     let share = sector.output_share(load, court.settings, court.moment);
-    let worlds = sector
-        .worlds
-        .iter()
-        .map(|place| court.name(*place))
-        .collect::<Vec<_>>()
-        .join(", ");
+    let worlds = court.bundled(&sector.worlds);
     let governor = sector.governor.as_ref().map_or_else(
         || "Statthalter: keiner. Der Sektor läuft nur zur Hälfte.".to_owned(),
         |person| {
@@ -1560,10 +1570,65 @@ fn halves(court: &Court<'_>, value: i64) -> String {
     }
 }
 
-fn table(court: &Court<'_>) -> Value {
+/// What the client asked of the empire overview: `seite:<n>` (from 1), and
+/// after it `:<column>:auf` or `:<column>:ab` when it sorted.
+struct TableRequest {
+    page: usize,
+    order: Option<(String, bool)>,
+}
+
+fn table_request(argument: Option<&str>) -> Option<TableRequest> {
+    let Some(argument) = argument.filter(|text| !text.is_empty()) else {
+        return Some(TableRequest { page: 1, order: None });
+    };
+    let mut parts = argument.split(':');
+    if parts.next()? != "seite" {
+        return None;
+    }
+    let page = parts.next()?.parse::<usize>().ok().filter(|page| *page > 0)?;
+    let order = match (parts.next(), parts.next()) {
+        (None, _) => None,
+        (Some(key), Some("auf")) => Some((key.to_owned(), true)),
+        (Some(key), Some("ab")) => Some((key.to_owned(), false)),
+        _ => return None,
+    };
+    parts.next().is_none().then_some(TableRequest { page, order })
+}
+
+fn cell_order(left: &Value, right: &Value) -> std::cmp::Ordering {
+    match (left.as_i64(), right.as_i64()) {
+        (Some(first), Some(second)) => first.cmp(&second),
+        _ => left
+            .as_str()
+            .unwrap_or_default()
+            .to_lowercase()
+            .cmp(&right.as_str().unwrap_or_default().to_lowercase()),
+    }
+}
+
+/// The empire overview: one page of the worlds, sorted as asked, with the
+/// sums over every world (hundreds of worlds do not travel at once).
+fn table(court: &Court<'_>, argument: Option<&str>) -> Option<Value> {
+    let request = table_request(argument)?;
     let valid = Rates::valid_at(court.settings, court.moment);
     let seat_place = court.seat();
-    let rows: Vec<Value> = court
+    let columns = [
+        ("einwohner", "Einwohner", Some("sum")),
+        ("stimmung", "Stimmung", Some("mean")),
+        ("form", "Form", None),
+        ("adamant", "Adamant/h", Some("sum")),
+        ("psikristall", "Psikristall/h", Some("sum")),
+        ("promethium", "Promethium/h", Some("sum")),
+        ("sitz", "Sitz", None),
+        ("sektor", "Sektor", None),
+    ];
+    let stored = realm(&court.world, court.player);
+    if let Some((key, _)) = &request.order
+        && !columns.iter().any(|(column, _, _)| column == key)
+    {
+        return None;
+    }
+    let mut rows: Vec<Value> = court
         .worlds()
         .into_iter()
         .filter_map(|place| {
@@ -1583,26 +1648,56 @@ fn table(court: &Court<'_>) -> Value {
                     "psikristall": rate(Good::Psikristall),
                     "promethium": rate(Good::Promethium),
                     "sitz": if Some(place) == seat_place { "Sitz" } else { "" },
+                    "sektor": stored.sector_of(place).map_or("", |index| stored.sectors[index].name.as_str()),
                 },
                 "critical": court.mood(place) < court.value(Param::PoliticsDemandMood),
             }))
         })
         .collect();
-    json!({
+    let total = rows.len();
+    let mut sums = serde_json::Map::new();
+    for (key, _, kind) in &columns {
+        let amount: i64 = rows.iter().filter_map(|entry| entry["cells"][*key].as_i64()).sum();
+        match *kind {
+            Some("sum") => sums.insert((*key).to_owned(), json!(amount)),
+            Some(_) => {
+                let worlds = i64::try_from(total).unwrap_or(1).max(1);
+                sums.insert((*key).to_owned(), json!(amount.div_euclid(worlds)))
+            }
+            None => None,
+        };
+    }
+    if let Some((key, up)) = &request.order {
+        rows.sort_by(|left, right| {
+            let order = cell_order(&left["cells"][key.as_str()], &right["cells"][key.as_str()]);
+            (if *up { order } else { order.reverse() }).then_with(|| cell_order(&left["name"], &right["name"]))
+        });
+    }
+    let page_rows = usize::try_from(court.value(Param::PoliticsTablePageRows))
+        .unwrap_or(1)
+        .max(1);
+    let pages = total.div_ceil(page_rows).max(1);
+    let page = request.page.min(pages);
+    let shown: Vec<Value> = rows.into_iter().skip((page - 1) * page_rows).take(page_rows).collect();
+    Some(json!({
         "title": "Reichsübersicht",
         "table": {
-            "columns": [
-                { "key": "einwohner", "label": "Einwohner", "sum": "sum" },
-                { "key": "stimmung", "label": "Stimmung", "sum": "mean" },
-                { "key": "form", "label": "Form" },
-                { "key": "adamant", "label": "Adamant/h", "sum": "sum" },
-                { "key": "psikristall", "label": "Psikristall/h", "sum": "sum" },
-                { "key": "promethium", "label": "Promethium/h", "sum": "sum" },
-                { "key": "sitz", "label": "Sitz" },
-            ],
-            "rows": rows,
+            "columns": columns
+                .iter()
+                .map(|(key, label, kind)| match kind {
+                    Some(sum) => json!({ "key": key, "label": label, "sum": sum }),
+                    None => json!({ "key": key, "label": label }),
+                })
+                .collect::<Vec<_>>(),
+            "rows": shown,
+            "page": page,
+            "pages": pages,
+            "page_rows": page_rows,
+            "total": total,
+            "sums": sums,
+            "sort": request.order.map(|(key, up)| json!({ "key": key, "up": up })),
         },
-    })
+    }))
 }
 
 /// The command of an action in a window of politics.
@@ -2054,6 +2149,122 @@ mod tests {
         assert!(shown.contains(&format!("klingt ab {}", in_label(fade))), "{shown}");
         round.clock.frozen = Some(GameMs(fade));
         assert!(!text(&round, "politik:welten").contains("klingt ab"), "faded");
+    }
+
+    fn moods_of(table: &Value) -> Vec<i64> {
+        table["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row["cells"]["stimmung"].as_i64().unwrap())
+            .collect()
+    }
+
+    fn page_of(round: &Round, argument: Option<&str>) -> Value {
+        view(viewer(round), "tabellen", argument).unwrap()["table"].clone()
+    }
+
+    #[test]
+    fn the_overview_sends_one_sorted_page_with_the_sums_of_every_world() {
+        let mut round = round_for_tests("hunderte-welten");
+        round
+            .settings
+            .change(Param::PoliticsTablePageRows, 40, GameMs(0), false)
+            .unwrap();
+        let first = page_of(&round, None);
+        assert_eq!(first["total"], 300);
+        assert_eq!(
+            (
+                first["page"].clone(),
+                first["pages"].clone(),
+                first["page_rows"].clone()
+            ),
+            (json!(1), json!(8), json!(40))
+        );
+        assert_eq!(first["rows"].as_array().unwrap().len(), 40);
+        let last = page_of(&round, Some("seite:8"));
+        assert_eq!(last["rows"].as_array().unwrap().len(), 20);
+        assert_eq!(page_of(&round, Some("seite:99"))["page"], 8);
+        let people: i64 = (1..=8)
+            .flat_map(|number| {
+                let page = page_of(&round, Some(&format!("seite:{number}")));
+                page["rows"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|row| row["cells"]["einwohner"].as_i64().unwrap())
+                    .collect::<Vec<_>>()
+            })
+            .sum();
+        assert_eq!(first["sums"]["einwohner"], people);
+        let moods: Vec<i64> = (1..=8)
+            .flat_map(|number| moods_of(&page_of(&round, Some(&format!("seite:{number}")))))
+            .collect();
+        assert_eq!(
+            first["sums"]["stimmung"].as_i64().unwrap(),
+            moods.iter().sum::<i64>() / 300
+        );
+        assert!(
+            moods.iter().any(|mood| *mood > 0),
+            "a mean of moods that are all zero would prove nothing"
+        );
+        // behind the bundled sectors, every world names its sector here
+        let sectored = (1..=8)
+            .flat_map(|number| {
+                let page = page_of(&round, Some(&format!("seite:{number}:sektor:ab")));
+                page["rows"].as_array().unwrap().clone()
+            })
+            .filter(|row| {
+                row["cells"]["sektor"]
+                    .as_str()
+                    .is_some_and(|name| name.starts_with("Sektor "))
+            })
+            .count();
+        assert_eq!(sectored, 296);
+        assert!(first["sums"].get("form").is_none());
+        assert!(first["sort"].is_null());
+        let mut sorted = page_of(&round, Some("seite:1:stimmung:ab"));
+        assert_eq!(sorted["sort"], json!({ "key": "stimmung", "up": false }));
+        let down = moods_of(&sorted);
+        assert!(down.windows(2).all(|pair| pair[0] >= pair[1]));
+        sorted = page_of(&round, Some("seite:1:stimmung:auf"));
+        let up = moods_of(&sorted);
+        assert!(up.windows(2).all(|pair| pair[0] <= pair[1]));
+        assert_ne!(up, down);
+        let named = page_of(&round, Some("seite:1:form:auf"));
+        let forms: Vec<String> = named["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| row["cells"]["form"].as_str().unwrap().to_lowercase())
+            .collect();
+        assert!(forms.windows(2).all(|pair| pair[0] <= pair[1]));
+        for bad in [
+            "seite:0",
+            "seite:x",
+            "blatt:1",
+            "seite:1:nirgends:auf",
+            "seite:1:stimmung:quer",
+            "seite:1:stimmung:auf:mehr",
+        ] {
+            assert!(view(viewer(&round), "tabellen", Some(bad)).is_none(), "{bad}");
+        }
+        assert_eq!(page_of(&round, Some(""))["page"], 1);
+    }
+
+    #[test]
+    fn the_sectors_name_a_few_worlds_and_count_the_rest() {
+        let round = round_for_tests("hunderte-welten");
+        let shown = text(&round, "reich:sektoren");
+        assert_eq!(shown.matches("SEKTOR ").count(), 6);
+        assert!(shown.contains(" und 47 weitere"), "{shown}");
+        assert!(shown.contains(" und 43 weitere"), "{shown}");
+        let court = court_of(viewer(&round));
+        let places = court.worlds();
+        assert_eq!(court.bundled(&places[..3]).matches(',').count(), 2);
+        assert!(!court.bundled(&places[..3]).contains("weitere"));
+        assert!(court.bundled(&places[..4]).ends_with(" und 1 weitere"));
+        assert_eq!(court.bundled(&[]), "");
     }
 
     #[test]

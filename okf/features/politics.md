@@ -139,6 +139,14 @@ sources:
   the governor carries (`carry_person`, `carry_talent`); an overload costs
   `overload_malus` ‰ and `overload_mood`. `load_scale` units are one shown
   point.
+* Hundreds of worlds (Kat/L-16, #19): giving a sector's governor a free hand
+  settles at once the open demands of that sector's worlds only, as
+  „Delegieren“ does (mood `governor_settle_mood`, then calm for
+  `demand_weeks`); a demand that reaches its deadline in a free-hand sector is
+  settled by the governor and becomes no uprising. Uprisings stay with the
+  ruler.
+* „Sektoren“ names at most `politics.bundle_names` worlds per sector and of
+  the worlds without a sector, then „und N weitere“.
 
 # Load **[V]**
 
@@ -155,6 +163,14 @@ sources:
   tabs Thronfolge and Häuser belong to B5), `gz:<law>`, `gz:flut`, `rat`,
   `rat:<office>`, `reich`, `reich:meldungen`, `reich:sektoren`,
   `forderung:<world>`, `aufstand:<world>`, the sortable table `tabellen`.
+* `tabellen` is sent one page at a time (#19): `a=seite:<n>[:<column>:auf|ab]`,
+  n from 1, a page past the end shows the last one, a malformed argument or
+  unknown column opens nothing; sorted on the server (ties by name); page size
+  `politics.table_page_rows` (default 100); `page`, `pages`, `page_rows`,
+  `total`, `sums` (sums and the whole-number mean over all worlds) and
+  `sort`; a column „Sektor“. Seed `hunderte-welten`: 300 worlds, 6 free-hand
+  sectors, four exceptions. KPIs `sim:sector-tick` (real time) and
+  `sim:sector-exceptions`.
 * Seeds in `server/seeds/politics.json` for the twelve scenarios of B4 and
   `fest` (§91); `republik-welt` and `republik-reich` are seeded with the
   houses of the study in `server/src/game/seeds/houses.rs`.

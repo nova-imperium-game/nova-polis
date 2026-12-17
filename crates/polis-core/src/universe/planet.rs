@@ -95,7 +95,7 @@ impl Facility {
     }
 }
 
-/// The numbers of the worlds valid at one moment (`worlds.*` in params.toml).
+/// The numbers of the worlds valid at one moment (`worlds.*` in crates/polis-config/params/).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Rates {
     /// Adamant per level of the drill and tick.
