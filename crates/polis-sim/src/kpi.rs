@@ -164,13 +164,16 @@ fn sector_tick(spec: &KpiSpec, plan: &RunSpec) -> Result<(bool, String), KpiErro
     let large_time = crate::realm_load::median_day_time(worlds, loose, steps, repeats).ok_or(unbuilt)?;
     let small_time = crate::realm_load::median_day_time(small, loose, steps, repeats)
         .ok_or(KpiError::NotMeasurable("das kleine Reich ließ sich nicht gründen"))?;
-    let micros = |time: std::time::Duration| i64::try_from(time.as_micros()).unwrap_or(i64::MAX);
-    let to_count = |count: usize| i64::try_from(count).unwrap_or(i64::MAX).max(1);
-    let per_world_large = micros(large_time).saturating_mul(PER_MILLE) / to_count(worlds);
-    let per_world_small = (micros(small_time).saturating_mul(PER_MILLE) / to_count(small)).max(1);
-    let ratio = per_world_large.saturating_mul(PER_MILLE) / per_world_small;
-    let day_ms = micros(large_time) / PER_MILLE;
-    let passed = ratio <= ratio_max && day_ms <= day_ms_max;
+    let (passed, ratio) = tick_verdict(
+        TickTimes {
+            large: large_time,
+            worlds,
+            small: small_time,
+            worlds_small: small,
+        },
+        ratio_max,
+        day_ms_max,
+    );
     Ok((
         passed,
         format!(
@@ -179,6 +182,41 @@ fn sector_tick(spec: &KpiSpec, plan: &RunSpec) -> Result<(bool, String), KpiErro
             micros(small_time)
         ),
     ))
+}
+
+/// The measured game days of `sim:sector-tick`.
+#[derive(Clone, Copy, Debug)]
+struct TickTimes {
+    /// The game day of the large realm.
+    large: std::time::Duration,
+    /// The worlds of the large realm.
+    worlds: usize,
+    /// The game day of the small realm.
+    small: std::time::Duration,
+    /// The worlds of the small realm.
+    worlds_small: usize,
+}
+
+fn micros(time: std::time::Duration) -> i64 {
+    i64::try_from(time.as_micros()).unwrap_or(i64::MAX)
+}
+
+/// The verdict of `sim:sector-tick` on measured times, without a clock:
+/// whether the cost per world of the large realm stays within `ratio_max` ‰
+/// of the small one and its day within `day_ms_max` ms, and that ratio.
+fn tick_verdict(times: TickTimes, ratio_max: i64, day_ms_max: i64) -> (bool, i64) {
+    let to_count = |count: usize| i64::try_from(count).unwrap_or(i64::MAX).max(1);
+    let per_world_large = micros(times.large).saturating_mul(PER_MILLE) / to_count(times.worlds);
+    let per_world_small = (micros(times.small).saturating_mul(PER_MILLE) / to_count(times.worlds_small)).max(1);
+    let ratio = per_world_large.saturating_mul(PER_MILLE) / per_world_small;
+    let day_ms = micros(times.large) / PER_MILLE;
+    (ratio <= ratio_max && day_ms <= day_ms_max, ratio)
+}
+
+/// The verdict of `sim:sector-exceptions`: no world of a sector with a free
+/// hand asks, and at most the `outside` worlds outside the sectors do.
+fn exceptions_passed(in_free: usize, asking: usize, outside: usize) -> bool {
+    in_free == 0 && asking <= outside
 }
 
 /// Kat/L-16: in a realm of `worlds` worlds whose worlds all fell under the
@@ -205,7 +243,7 @@ fn sector_exceptions(spec: &KpiSpec, plan: &RunSpec) -> Result<(bool, String), K
     let (in_free, all) = realm.asking();
     let outside = realm.loose.len() + 1;
     Ok((
-        in_free == 0 && all <= outside,
+        exceptions_passed(in_free, all, outside),
         format!(
             "{} Welten forderten vor der freien Hand; nach {days} Tagen fragen {all} Welten, davon {in_free} in Sektoren mit freier Hand (Ausnahmen höchstens {outside})",
             raised.1
@@ -808,6 +846,46 @@ mod tests {
                 .map(|(name, value)| ((*name).to_owned(), *value))
                 .collect(),
         }
+    }
+
+    fn times(large_us: u64, worlds: usize, small_us: u64, worlds_small: usize) -> TickTimes {
+        TickTimes {
+            large: std::time::Duration::from_micros(large_us),
+            worlds,
+            small: std::time::Duration::from_micros(small_us),
+            worlds_small,
+        }
+    }
+
+    #[test]
+    fn the_tick_compares_the_cost_per_world() {
+        // 3500 µs for 350 worlds and 300 µs for 30 worlds: 10 µs a world each.
+        let even = times(3500, 350, 300, 30);
+        assert_eq!(tick_verdict(even, 1000, 3), (true, 1000));
+        assert_eq!(tick_verdict(even, 999, 3), (false, 1000));
+        assert_eq!(tick_verdict(even, 1000, 2), (false, 1000));
+        assert_eq!(tick_verdict(even, 999, 2), (false, 1000));
+        // twice the cost a world in the large realm
+        assert_eq!(tick_verdict(times(7000, 350, 300, 30), 2000, 7), (true, 2000));
+        // the small realm cheaper a world: 5 µs
+        assert_eq!(tick_verdict(times(3500, 350, 150, 30), 2000, 3), (true, 2000));
+        // the day counts whole ms of the large realm
+        assert!(tick_verdict(times(3999, 350, 300, 30), 2000, 3).0);
+        assert!(!tick_verdict(times(4000, 350, 300, 30), 2000, 3).0);
+    }
+
+    #[test]
+    fn a_tick_too_short_to_measure_divides_by_one() {
+        assert_eq!(tick_verdict(times(1, 1, 0, 1), i64::MAX, 0), (true, 1_000_000));
+        assert_eq!(tick_verdict(times(1, 0, 0, 0), i64::MAX, 0), (true, 1_000_000));
+    }
+
+    #[test]
+    fn only_the_worlds_outside_the_sectors_may_ask() {
+        assert!(exceptions_passed(0, 4, 4));
+        assert!(exceptions_passed(0, 0, 4));
+        assert!(!exceptions_passed(0, 5, 4));
+        assert!(!exceptions_passed(1, 1, 4));
     }
 
     #[test]

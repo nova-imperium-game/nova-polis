@@ -129,8 +129,7 @@ impl Realm {
     ///
     /// The refusal of the rules, as text.
     pub fn command(&mut self, moment: GameMs, turn: usize) -> Result<(), String> {
-        let office = Office::ALL[turn % Office::ALL.len()];
-        self.order(moment, Order::Silence { office })
+        self.order(moment, Order::Silence { office: silenced(turn) })
     }
 
     fn order(&mut self, moment: GameMs, order: Order) -> Result<(), String> {
@@ -167,27 +166,45 @@ impl Realm {
     }
 }
 
-/// The real time of one game day of a realm of `worlds` worlds with free
-/// hands and every world but the seat under the line of demands, in `steps`
-/// steps with one command each; `None` when the realm cannot be built.
-#[must_use]
-pub fn day_time(worlds: usize, loose: usize, steps: i64) -> Option<Duration> {
+/// The seat of the council the ruler silences on his `turn`: the seats in
+/// turn.
+fn silenced(turn: usize) -> Office {
+    Office::ALL[turn % Office::ALL.len()]
+}
+
+/// A realm of `worlds` worlds with free hands and every world but the seat
+/// just under the line of demands; `None` when it cannot be built.
+fn under_the_line(worlds: usize, loose: usize) -> Option<Realm> {
     let mut realm = found(worlds, loose)?;
     let start = GameMs::default();
     let line = realm.settings.value(Param::PoliticsDemandMood, start);
     realm.sink(start, line - 1);
     realm.free_hands(start).ok()?;
+    Some(realm)
+}
+
+/// The real time of one game day of a realm of `worlds` worlds with free
+/// hands and every world but the seat under the line of demands, in `steps`
+/// steps with one command each; `None` when the realm cannot be built.
+#[must_use]
+pub fn day_time(worlds: usize, loose: usize, steps: i64) -> Option<Duration> {
+    let mut realm = under_the_line(worlds, loose)?;
     let clock = Instant::now();
-    realm.play_days(start, 1, steps).ok()?;
+    realm.play_days(GameMs::default(), 1, steps).ok()?;
     Some(clock.elapsed())
 }
 
 /// The median real time of `repeats` game days (see [`day_time`]).
 #[must_use]
 pub fn median_day_time(worlds: usize, loose: usize, steps: i64, repeats: usize) -> Option<Duration> {
-    let mut times = (0..repeats.max(1))
+    let times = (0..repeats.max(1))
         .map(|_| day_time(worlds, loose, steps))
         .collect::<Option<Vec<_>>>()?;
+    median(times)
+}
+
+/// The median of `times`: the upper middle of an even count.
+fn median(mut times: Vec<Duration>) -> Option<Duration> {
     times.sort_unstable();
     times.get(times.len() / (1 + 1)).copied()
 }
@@ -207,6 +224,68 @@ mod tests {
         assert_eq!(stored.sectors.len(), 6);
         assert!(stored.sectors.iter().all(|sector| sector.governor.is_some()));
         assert_eq!(stored.sector_of(realm.seat), None);
+    }
+
+    #[test]
+    fn a_realm_larger_than_the_universe_is_not_founded() {
+        let planets = found(2, 0).unwrap().world.universe.planets.len();
+        assert!(found(planets, 0).is_some());
+        assert!(found(planets + 1, 0).is_none());
+        assert!(found(0, 0).is_none());
+    }
+
+    fn moods(realm: &Realm) -> Vec<i64> {
+        realm
+            .loose
+            .iter()
+            .chain(&realm.sectored)
+            .map(|place| politics::mood(&realm.world, &realm.settings, GameMs::default(), *place))
+            .collect()
+    }
+
+    #[test]
+    fn the_worlds_sink_to_the_target() {
+        let mut realm = found(12, 2).unwrap();
+        let start = GameMs::default();
+        let seat = politics::mood(&realm.world, &realm.settings, start, realm.seat);
+        realm.sink(start, 20);
+        assert_eq!(moods(&realm), vec![20; 11]);
+        realm.sink(start, 70);
+        assert_eq!(moods(&realm), vec![70; 11]);
+        assert_eq!(politics::mood(&realm.world, &realm.settings, start, realm.seat), seat);
+    }
+
+    #[test]
+    fn the_timed_realm_sits_just_under_the_line_of_demands() {
+        let realm = under_the_line(12, 2).unwrap();
+        let line = realm.settings.value(Param::PoliticsDemandMood, GameMs::default());
+        // the governors with a free hand lift the moods of their sectors
+        let loose: Vec<i64> = moods(&realm).into_iter().take(realm.loose.len()).collect();
+        assert_eq!(loose, vec![line - 1; 2]);
+        assert!(under_the_line(0, 0).is_none());
+    }
+
+    #[test]
+    fn the_seats_fall_silent_in_turn() {
+        for (turn, office) in Office::ALL.iter().chain(Office::ALL.iter()).enumerate() {
+            assert_eq!(silenced(turn), *office);
+        }
+    }
+
+    #[test]
+    fn a_game_day_takes_time() {
+        assert!(day_time(12, 2, 4).unwrap() > Duration::ZERO);
+        assert!(median_day_time(12, 2, 4, 2).unwrap() > Duration::ZERO);
+        assert_eq!(day_time(0, 0, 4), None);
+        assert_eq!(median_day_time(0, 0, 4, 2), None);
+    }
+
+    #[test]
+    fn the_median_is_the_upper_middle() {
+        let ms = |values: &[u64]| values.iter().map(|value| Duration::from_millis(*value)).collect();
+        assert_eq!(median(ms(&[4, 1, 3, 2])), Some(Duration::from_millis(3)));
+        assert_eq!(median(ms(&[5, 1, 9])), Some(Duration::from_millis(5)));
+        assert_eq!(median(Vec::new()), None);
     }
 
     #[test]
