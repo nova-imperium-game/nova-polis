@@ -11,6 +11,7 @@ import {
   scenarioTests,
   stateOf,
   tableRequirements,
+  testsOf,
   type Requirement,
 } from './study-trace.ts';
 
@@ -78,6 +79,34 @@ test('an [E] line keeps a fingerprint without owner and date', () => {
       ['E/v3-x/2', 'two'],
     ],
   );
+});
+
+test('a decision of okf/design keeps its path in the id', () => {
+  assert.deepEqual(
+    decisionRequirements(
+      '* **[E]** (owner, 2026-12-10) four',
+      'okf/design/components/dock.md',
+    ).map((item) => item.id),
+    ['E/design/components/dock/1'],
+  );
+});
+
+test('a prefix takes every test that starts with it', () => {
+  const inventory = ['e2e:u.spec.ts: A x', 'e2e:u.spec.ts: A y', 'sim:z'];
+  assert.deepEqual(
+    testsOf('r', { muster: ['e2e:u.spec.ts: A '] }, new Map(), inventory),
+    ['e2e:u.spec.ts: A x', 'e2e:u.spec.ts: A y'],
+  );
+  const result = evaluate(
+    [requirement('r')],
+    [],
+    { entries: { r: { muster: ['e2e:none '] } } },
+    inventory,
+    [],
+  );
+  assert.deepEqual(result.findings, [
+    'Muster trifft keinen Test im Inventar: e2e:none  in r',
+  ]);
 });
 
 test('a scenario counts for every section it names', () => {
