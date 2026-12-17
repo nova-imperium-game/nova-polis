@@ -395,4 +395,72 @@ mod tests {
         assert_eq!(shown(4, 0, true), Shown::Locked);
         assert_eq!(shown(4, 3, true), Shown::Locked);
     }
+
+    #[test]
+    fn every_stage_name_is_the_place_of_its_constant() {
+        for (stage, expected) in [
+            (LANDING, "Landung"),
+            (super::COORDINATES, "Koordinaten"),
+            (FLIGHT, "Erster Flug"),
+            (CONTACT, "Erster Kontakt"),
+            (super::COLONIES, "Kolonien"),
+            (SHIELD, "Schild und Dock"),
+            (GALAXY, "Galaxie"),
+            (BETWEEN, "Zwischen den Galaxien"),
+            (SECTORS, "Sektoren"),
+            (MONUMENTS, "Monumente"),
+            (SIGNS, "Zeichen"),
+            (LAST, "Der Sturm"),
+        ] {
+            assert_eq!(name(stage), Some(expected));
+        }
+    }
+
+    #[test]
+    fn the_later_reasons_name_their_research_size_or_event() {
+        let settings = Settings::defaults();
+        let galaxy = research::astronomy::galaxy_level();
+        let sectors = settings.value(Param::StageSectorWorlds, START);
+        assert_eq!(
+            reason(SHIELD, &settings, START),
+            format!("Öffnet mit {}", Tech::ShieldDome.name())
+        );
+        assert_eq!(
+            reason(GALAXY, &settings, START),
+            format!("Öffnet mit Astronomie {galaxy}")
+        );
+        assert_eq!(
+            reason(BETWEEN, &settings, START),
+            format!("Öffnet mit Astronomie {}", galaxy + 1)
+        );
+        assert_eq!(
+            reason(SECTORS, &settings, START),
+            format!("Öffnet mit {sectors} eigenen Welten")
+        );
+        assert_eq!(
+            reason(MONUMENTS, &settings, START),
+            format!("Öffnet mit Astronomie {}", research::deepest())
+        );
+        assert_eq!(
+            reason(SIGNS, &settings, START),
+            "Öffnet mit den ersten Zeichen der Astrophagen"
+        );
+        assert_eq!(
+            reason(LAST, &settings, START),
+            "Öffnet mit dem Sturm der Macht von außen"
+        );
+    }
+
+    #[test]
+    fn a_guild_alone_does_not_end_the_guide_of_the_first_hours() {
+        let (mut world, settings, lea) = round();
+        join_guild(&mut world, &settings, lea);
+        assert_eq!(stage_of(&world, lea, &settings, START), CONTACT);
+        assert!(
+            research::guide(&world, lea, &settings, START).is_some(),
+            "the drill is still to build"
+        );
+        learn(&mut world, lea, Tech::Communication3);
+        assert!(research::guide(&world, lea, &settings, START).is_none());
+    }
 }
