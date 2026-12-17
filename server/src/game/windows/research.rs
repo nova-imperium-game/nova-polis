@@ -124,11 +124,38 @@ impl Desk {
 
     fn running_line(&self) -> Option<Line> {
         self.studies.running.map(|running| {
+            let auto = if running.auto {
+                " · vom Sternennetz gestartet"
+            } else {
+                ""
+            };
             noted(
                 format!("Läuft gerade: {}", running.project.label()),
-                format!("fertig {}", left_label(running.finishes.0 - self.moment.0)),
+                format!("fertig {}{auto}", left_label(running.finishes.0 - self.moment.0)),
             )
         })
+    }
+
+    /// Why the goal does not go on by itself (§57): what is missing, or the
+    /// rule against it.
+    fn wait_line(&self) -> Option<Line> {
+        let wait = self.studies.waits.as_ref()?;
+        let what = if let Some(reason) = &wait.blocked {
+            reason.clone()
+        } else {
+            let mut missing = Vec::new();
+            if wait.missing.adamant > 0 {
+                missing.push(format!("{} Adamant", grouped(wait.missing.adamant)));
+            }
+            if wait.missing.psikristall > 0 {
+                missing.push(format!("{} Psikristall", grouped(wait.missing.psikristall)));
+            }
+            format!("es fehlen {}", missing.join(" und "))
+        };
+        Some(noted(
+            format!("Ziel wartet: {}, {what}", wait.tech.name()),
+            "Das Sternennetz startet nichts, was es nicht bezahlen kann. Starte den Schritt von Hand.",
+        ))
     }
 
     fn cost_note(&self, price: Price, duration: i64, paced: bool) -> String {
@@ -163,6 +190,7 @@ impl Desk {
         let research = &self.world.research;
         let mut head_lines = Vec::new();
         head_lines.extend(self.running_line());
+        head_lines.extend(self.wait_line());
         match self.studies.goal.filter(|goal| !self.studies.knows(*goal)) {
             Some(goal) => {
                 let path = research.path(self.seat, goal);
@@ -1018,6 +1046,85 @@ mod tests {
             star_name(&round.world, PlayerId(1), SystemRef { galaxy: 9, system: 9 }),
             "der Stern bei 9:9"
         );
+    }
+
+    // §57 slice 1: the Sternennetz researches the goal through, never silently.
+
+    /// Lea of „forschung“ (goal Plasma-Lehre) with the Sternennetz, Warp-Theorie
+    /// started by hand; returns when it ends.
+    fn star_net_round() -> (Round, GameMs) {
+        let mut round = round_of("forschung");
+        research::teach(&mut round.world, PlayerId(1), Tech::StarNet);
+        let planet = round.world.universe.planets.get_mut(&capital(&round)).unwrap();
+        planet.stock.insert(Good::Adamant, i64::MAX / 4);
+        planet.stock.insert(Good::Psikristall, i64::MAX / 4);
+        play(&mut round, RESEARCH, "warp-theorie");
+        let ended = round.world.research.studies_of(PlayerId(1)).running.unwrap().finishes;
+        (round, ended)
+    }
+
+    #[test]
+    fn a_step_started_by_the_star_net_says_so() {
+        let (mut round, ended) = star_net_round();
+        round.clock.frozen = Some(GameMs(ended.0 + 1));
+        let text = shown(&round, PlayerId(1), "research");
+        assert!(text.contains("Läuft gerade: Ionen-Lehre"), "{text}");
+        assert!(text.contains("vom Sternennetz gestartet"), "{text}");
+        assert!(!text.contains("Ziel wartet:"), "{text}");
+    }
+
+    #[test]
+    fn a_goal_that_cannot_be_paid_waits_visibly_until_a_start_by_hand() {
+        let (mut round, ended) = star_net_round();
+        let settings = round.settings.clone();
+        round.world.advance(&settings, GameMs(ended.0 - 1));
+        let mut manual = settings.clone();
+        manual.change(Param::ResearchAutoGoal, 0, GameMs(0), true).unwrap();
+        // What the last moment brings, then exactly the plain price at the
+        // end: enough by hand, too little with the surcharge.
+        let mut probe = round.world.clone();
+        probe
+            .universe
+            .planets
+            .get_mut(&capital(&round))
+            .unwrap()
+            .stock
+            .insert(Good::Adamant, 0);
+        let gathered = probe.as_of(&manual, ended).universe.planets[&capital(&round)].stock_of(Good::Adamant);
+        let price = Tech::IonLore.price(&settings, ended).adamant;
+        assert!(
+            gathered < price,
+            "the realm must be too poor for the test: gathers {gathered}"
+        );
+        let planet = round.world.universe.planets.get_mut(&capital(&round)).unwrap();
+        planet.stock.insert(Good::Adamant, price - gathered);
+        let permille = settings.value(Param::ResearchAutoSurchargePermille, ended);
+        let missing = (price * (PER_MILLE + permille) + PER_MILLE - 1) / PER_MILLE - price;
+        assert!(missing > 0);
+        round.world.advance(&settings, ended);
+        round.clock.frozen = Some(ended);
+        let text = shown(&round, PlayerId(1), "research");
+        assert!(!text.contains("Läuft gerade"), "{text}");
+        let wait = text
+            .split('"')
+            .find(|part| part.starts_with("Ziel wartet:"))
+            .unwrap_or_else(|| panic!("no line „Ziel wartet:“ in {text}"));
+        assert!(wait.contains("Ionen-Lehre"), "{wait}");
+        assert!(
+            wait.contains(&format!("es fehlen {} Adamant", grouped(missing))),
+            "{wait}"
+        );
+        assert!(!wait.contains("Psikristall"), "{wait}");
+        let planet = round.world.universe.planets.get_mut(&capital(&round)).unwrap();
+        planet.stock.insert(Good::Adamant, i64::MAX / 4);
+        play(&mut round, RESEARCH, "ionen");
+        let text = shown(&round, PlayerId(1), "research");
+        assert!(text.contains("Läuft gerade: Ionen-Lehre"), "{text}");
+        assert!(
+            !text.contains("Ziel wartet:"),
+            "a start by hand clears the wait: {text}"
+        );
+        assert!(!text.contains("vom Sternennetz gestartet"), "{text}");
     }
 
     #[test]
