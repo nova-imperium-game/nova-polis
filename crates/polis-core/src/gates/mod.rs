@@ -223,6 +223,17 @@ impl Stream {
     }
 }
 
+/// A strike of the main guild: its gates stay shut until `ends`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Strike {
+    /// When the gates open again.
+    pub ends: GameMs,
+    /// How many members voted for it.
+    pub voted: i64,
+    /// How many members the guild had.
+    pub members: i64,
+}
+
 /// The gates, guilds and streams of a round.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Gates {
@@ -236,6 +247,9 @@ pub struct Gates {
     pub guilds: BTreeMap<GuildId, Guild>,
     /// The dark matter streams.
     pub streams: Vec<Stream>,
+    /// The strike of the main guild under way, if any.
+    #[serde(default)]
+    pub strike: Option<Strike>,
     /// The careers of the navigators.
     pub careers: BTreeMap<PlayerId, Career>,
     /// What the Herold and the chronicle tell, newest last.
@@ -1446,6 +1460,34 @@ pub(crate) mod tests {
                 "seq {seq}"
             );
         }
+    }
+
+    #[test]
+    fn a_strike_shuts_the_gates_of_the_main_guild_only() {
+        let (mut world, settings) = fixture();
+        let jump = Order::Jump {
+            player: LEA,
+            gate: GateId(1),
+            from: sys(1, 1),
+            cargo: 0,
+        };
+        world.gates.strike = Some(Strike {
+            ends: GameMs(2000),
+            voted: 3,
+            members: 4,
+        });
+        assert_eq!(
+            play(&mut world, &settings, 1000, jump.clone()),
+            Err(Refusal::Forbidden("Die Raumfahrergilde streikt".to_owned()))
+        );
+        world.gates.gates.get_mut(&GateId(1)).unwrap().keeper = guild::PILOTS;
+        assert!(
+            play(&mut world, &settings, 1000, jump.clone()).is_ok(),
+            "other guilds go on"
+        );
+        world.gates.strike = None;
+        world.gates.gates.get_mut(&GateId(1)).unwrap().keeper = guild::MAIN;
+        assert!(play(&mut world, &settings, 1000, jump).is_ok());
     }
 
     #[test]

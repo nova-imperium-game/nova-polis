@@ -74,6 +74,10 @@ pub enum What {
     /// The uprising won: Ordal belongs to the Schürferbund, a wave of
     /// uprisings goes out.
     Won,
+    /// The main guild went on strike: its gates are shut.
+    Strike,
+    /// The strike of the main guild is over.
+    StrikeEnded,
     /// Ordal changed hands.
     Taken {
         /// The new holder; `None` is the Schürferbund.
