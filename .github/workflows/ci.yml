@@ -475,6 +475,12 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: node scripts/red-list.ts check "$BASE" reports/e2e.json
+      # The mean decision readiness of the scenarios may not sink
+      # (okf/design/ux-checks.md, ratchets/ux-mean.txt). It runs after a red
+      # list finding too, so one run shows both.
+      - name: Decision readiness of the scenarios (scripts/ux-score.ts)
+        if: ${{ !cancelled() && hashFiles('reports/e2e.json') != '' }}
+        run: node scripts/ux-score.ts check reports/e2e.json
 
   # The load run over the API (okf/architecture/ha.md): 2,000 players on two
   # web nodes of the release build, Sockudo for the pushes, two world leaders

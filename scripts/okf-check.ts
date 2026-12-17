@@ -147,7 +147,9 @@ export function parseHead(head: string): { fields?: Fields; errors: string[] } {
   const fields = doc.toJS() as Value;
   if (!isMap(fields))
     return { errors: ['front matter is no YAML mapping (§4)'] };
-  if (Object.keys(doc.tags ?? {}).length || /(^|\s)!\w/.test(head))
+  // A local tag (`!thing`) is already an "Unresolved tag" warning above;
+  // a `!` inside text is no tag.
+  if (Object.keys(doc.tags ?? {}).length)
     return { errors: ['front matter uses a custom YAML tag (§4)'] };
   return { fields, errors: [] };
 }
