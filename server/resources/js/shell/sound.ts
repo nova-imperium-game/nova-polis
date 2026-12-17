@@ -68,7 +68,11 @@ export function soundAction(argument: string) {
     notify();
 }
 
-/** The numbers come with the window `konto`; a device that never opened it asks once. */
+/**
+ * The numbers come with the window `konto`; a device that never opened it
+ * asks once per page load. A failed request stays silent and is not
+ * repeated on every click: the numbers come when the window opens.
+ */
 function learn() {
     if (asked || typeof fetch === 'undefined') return;
     asked = true;
@@ -76,12 +80,10 @@ function learn() {
         .then(async (response) => {
             if (!response.ok) return;
             const view = (await response.json()) as { numbers?: SoundNumbers };
-            numbers = view.numbers ?? {};
+            if (view.numbers) numbers = view.numbers;
             apply();
         })
-        .catch(() => {
-            asked = false;
-        });
+        .catch(() => undefined);
 }
 
 /** Whether effects may sound, and how loud (for the battle view). */
