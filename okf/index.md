@@ -39,6 +39,7 @@ license: LicenseRef-UNLICENSED
 * [Load and high availability](/architecture/ha.md) - command log, snapshots every N events, world leader with lease and failover, the load run with 2,000 players and its measured values
 * [Tests first](/architecture/testing.md) - e2e tests and simulation written red, the red list, the study scenarios as acceptance tests, the KPIs
 * [Code checks of the game](/ops/code-checks.md) - clippy, mutation tests, coverage floor, cargo-deny, ratchets, architecture tests
+* [Dependency updates](/ops/dependency-updates.md) - Renovate patch and minor updates merge by themselves through the merge queue, grouped once a week; majors by hand
 
 # Concept and study of V3
 
