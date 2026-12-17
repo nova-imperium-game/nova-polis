@@ -223,12 +223,12 @@ impl Blight {
         if self.grown {
             return None;
         }
-        let due = GameMs(
+        let when = GameMs(
             self.since
                 .0
                 .saturating_add(settings.value(Param::AstrophageSpreadMs, self.since)),
         );
-        (settings.value(Param::AstrophageSpread, due) != 0).then_some(due)
+        (settings.value(Param::AstrophageSpread, when) != 0).then_some(when)
     }
 }
 
