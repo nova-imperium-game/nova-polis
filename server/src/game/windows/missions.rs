@@ -477,6 +477,11 @@ mod tests {
             sigil: "EIS".to_owned(),
             doctrine: polis_core::guilds::Doctrine::Schwurbund,
         };
+        polis_core::research::teach(
+            &mut round.world,
+            PlayerId(1),
+            polis_core::research::Tech::Communication3,
+        );
         round
             .world
             .apply(&round.settings, GameMs(0), &Command::Guild(found))

@@ -169,6 +169,7 @@ async fn guilds(round: i64, members: u32, size: u32) -> laravel::Result<()> {
         let mut current = None;
         for seat in 1..=members {
             let player = PlayerId(seat);
+            polis_core::research::teach(world, player, polis_core::research::Tech::Communication3);
             let order = match current {
                 Some(guild) if (seat - 1) % size != 0 => Order::Join { player, guild },
                 _ => Order::Found {
