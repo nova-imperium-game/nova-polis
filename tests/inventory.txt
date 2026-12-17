@@ -54,6 +54,27 @@ e2e:landkrieg.spec.ts: Wer die Festung nimmt, hat die Welt
 e2e:mehrfachkonten.spec.ts: Der Admin sieht einen Fall von Mehrfachkonten und schließt ihn
 e2e:monumente.spec.ts: Ein Nachbar wird Freund und bekommt die freigegebene Energie
 e2e:monumente.spec.ts: Ein Reich kauft einen Anteil am fremden Schwarm auf der Karte
+e2e:ordal-kopplungen.spec.ts: Konjunktion: Zwei Galaxien nähern sich für einige Tage, Brücken verschleißen weniger, brauchen halb so viel Quarz, der Preis fällt; angekündigt Wochen vorher
+e2e:ordal-kopplungen.spec.ts: Streik: Bleibt der Richtquarz-Preis wochenlang unter dem gerechten, schließt die Gilde ihre Tore für einige Tage
+e2e:ordal-kopplungen.spec.ts: Z53: Harter Abbau auf Ordal treibt die Unruhe der Schürfer und macht jede Einheit teurer
+e2e:ordal-kopplungen.spec.ts: Z54: Im Aufstand fließt kein Richtquarz, die Brücke zwischen den Galaxien verliert ihre Ausrichtung
+e2e:ordal-kopplungen.spec.ts: Z55: Siegt der Aufstand, trifft eine Welle jede unzufriedene Welt
+e2e:ordal-kopplungen.spec.ts: Z56: Ein siegreicher Aufstand bringt ein sechstes Haus hervor
+e2e:ordal-kopplungen.spec.ts: Z57: Die Gilde zu Hilfe rufen beendet den Aufstand und kostet Adamant
+e2e:ordal-kopplungen.spec.ts: Z58: Ist der Dunkle-Materie-Strom leer geschürft, bricht er zusammen
+e2e:ordal-kopplungen.spec.ts: Z59: Ohne Vertrag mit der Gilde fließt kein Richtquarz; ein angenommener Preis bringt Adamant und hält die Brücke
+e2e:ordal-kopplungen.spec.ts: Z60: Wer Richtquarz an Kaltmark verkauft, damit es ihn hortet, verliert Ansehen bei der Raumfahrergilde
+e2e:ordal-kopplungen.spec.ts: Z61: Gehorteter Richtquarz verliert 5 % je Woche, solange er in keinem Tor steckt
+e2e:ordal-kopplungen.spec.ts: Z62: Wer Ordal dem Schürferbund wieder abnimmt, verliert bei jedem Haus Ansehen und beginnt mit 60 Unruhe
+e2e:ordal-kopplungen.spec.ts: Z63: Unter der Tyrannei gibt es auf Ordal keinen Ältestenrat; unter der Volksherrschaft kostet die Garnison das Doppelte
+e2e:ordal-kopplungen.spec.ts: Z64: Ein zusammengebrochener Strom fehlt im Flugauftrag zwischen den Galaxien
+e2e:ordal-kopplungen.spec.ts: Z65: Jede Seite einer Brücke verschleißt nach der Fracht, die von ihr abfliegt
+e2e:ordal-kopplungen.spec.ts: Z66: Unter 60 springen Flotten langsamer durch die Brücke, unter 30 droht Verlust
+e2e:ordal-kopplungen.spec.ts: Z67: Erreicht eine Seite 0, bricht die ganze Brücke zusammen und fehlt im Flugauftrag
+e2e:ordal-kopplungen.spec.ts: Z68: Die Gilde wartet mit Richtquarz nach Verschleiß: mehr Fracht, mehr Quarz
+e2e:ordal-kopplungen.spec.ts: Z69: Andere helfen mit Adamant um höchstens 10 je Woche; ohne Quarz verdoppelt sich der Preis alle zwei Wochen
+e2e:ordal-kopplungen.spec.ts: Z70: Wer die Sperre der Gilde hackt, verliert 10 Ansehen und fliegt langsamer
+e2e:ordal-kopplungen.spec.ts: Z71: Die Grenze der Abfahrt ist ein Fünftel des mittleren Galaxienabstands; der Kleine Reif liegt darunter
 e2e:realtime.spec.ts: Ein Beitritt erscheint beim anderen Spieler ohne Neuladen
 e2e:realtime.spec.ts: Eine Zahl, die der Admin ändert, erreicht den Spieler ohne Neuladen
 e2e:round.spec.ts: Die laufende Runde hat keinen Rewind

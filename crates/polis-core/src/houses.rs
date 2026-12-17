@@ -28,6 +28,9 @@ pub enum HouseId {
     Nekh,
     /// A brood mother.
     Skarr,
+    /// The Schürferbund von Ordal: the sixth house, born of a won uprising
+    /// (ideas §89). It never appears by time (not in [`HouseId::ALL`]).
+    Bund,
 }
 
 impl HouseId {
@@ -49,13 +52,18 @@ impl HouseId {
             HouseId::Thal => "thal",
             HouseId::Nekh => "nekh",
             HouseId::Skarr => "skarr",
+            HouseId::Bund => "bund",
         }
     }
 
     /// The house of a key.
     #[must_use]
     pub fn from_code(code: &str) -> Option<Self> {
-        Self::ALL.iter().copied().find(|house| house.code() == code)
+        Self::ALL
+            .iter()
+            .copied()
+            .chain([HouseId::Bund])
+            .find(|house| house.code() == code)
     }
 
     /// The name.
@@ -67,6 +75,7 @@ impl HouseId {
             HouseId::Thal => "Hain von Thal",
             HouseId::Nekh => "Dynastie Nekh-Amun",
             HouseId::Skarr => "Brutmutter Skarr",
+            HouseId::Bund => "Schürferbund von Ordal",
         }
     }
 
@@ -79,6 +88,7 @@ impl HouseId {
             HouseId::Thal => "Sprecherin Yllin",
             HouseId::Nekh => "Der Erwachte Nekh-Amun",
             HouseId::Skarr => "Die Stimme der Brutmutter",
+            HouseId::Bund => "Der Rat der Schürfer",
         }
     }
 
@@ -93,6 +103,9 @@ impl HouseId {
                 "Eine Dynastie der Ewigen ist erwacht. Sie zählt in Jahrtausenden und hält deine Welten für ihre alten Gruftwelten."
             }
             HouseId::Skarr => "Ein Schwarm ohne Hof und ohne Verträge. Er wächst, solange ihn niemand aufhält.",
+            HouseId::Bund => {
+                "Die Schürfer von Ordal haben sich erhoben und gesiegt. Sie halten die einzige Quelle von Richtquarz."
+            }
         }
     }
 
@@ -105,6 +118,7 @@ impl HouseId {
             HouseId::Thal => "dass niemand in ihrem System schürft",
             HouseId::Nekh => "ihre alte Gruftwelt zurück",
             HouseId::Skarr => "Raum zum Wachsen",
+            HouseId::Bund => "dass niemand sie wieder in die Stollen zwingt",
         }
     }
 
@@ -114,7 +128,7 @@ impl HouseId {
         match self {
             HouseId::Askar => Stance::Vassal,
             HouseId::Thal => Stance::Neutral,
-            HouseId::Veyr | HouseId::Nekh | HouseId::Skarr => Stance::Rival,
+            HouseId::Veyr | HouseId::Nekh | HouseId::Skarr | HouseId::Bund => Stance::Rival,
         }
     }
 
@@ -131,6 +145,7 @@ impl HouseId {
             HouseId::Thal => Param::HousesStandingThal,
             HouseId::Nekh => Param::HousesStandingNekh,
             HouseId::Skarr => Param::HousesStandingSkarr,
+            HouseId::Bund => Param::HousesStandingBund,
         }
     }
 }
@@ -1095,6 +1110,36 @@ fn meet(
             },
         ));
     }
+}
+
+/// The Schürferbund von Ordal arises as a sixth house: every realm knows it
+/// at once, as a rival (ideas §89, a won uprising).
+pub fn arise_bund(world: &mut World, settings: &Settings, moment: GameMs) {
+    for realm in world.houses.realms.values_mut() {
+        realm.houses.entry(HouseId::Bund).or_insert_with(|| Relation {
+            appeared: moment,
+            greeted: true,
+            stance: HouseId::Bund.first_stance(),
+            standing: settings.value(HouseId::Bund.start_standing(), moment),
+            claim: None,
+            plea: None,
+            last_plea: moment,
+            last_tribute: moment,
+            council_seat: false,
+            levied: false,
+        });
+    }
+    world.houses.quiet.forget();
+}
+
+/// Every house a realm knows thinks less of it by `loss` points.
+pub fn lose_standing(world: &mut World, player: PlayerId, loss: i64) {
+    if let Some(realm) = world.houses.realms.get_mut(&player) {
+        for relation in realm.houses.values_mut() {
+            relation.standing = (relation.standing - loss).max(0);
+        }
+    }
+    world.houses.quiet.forget();
 }
 
 fn envoys(
@@ -2272,6 +2317,7 @@ mod tests {
         for reunion in Reunion::ALL {
             assert_eq!(Reunion::from_code(reunion.code()), Some(*reunion));
         }
+        assert_eq!(HouseId::from_code("bund"), Some(HouseId::Bund));
         assert_eq!(HouseId::from_code("x"), None);
     }
 

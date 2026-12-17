@@ -1,0 +1,57 @@
+name: Mirror images to GHCR
+
+# Every container image of nova-polis comes from ghcr.io, none from Docker
+# Hub (owner, 2026-12-16, #173): anonymous Docker Hub pulls failed about 13
+# runs of the merge queue (2026-12-16, 20:10 to 20:27 UTC, "authentication
+# required" / 429). gitleaks and sockudo publish to ghcr.io themselves; the
+# official images below exist only on Docker Hub, so this workflow copies
+# them to ghcr.io/<owner>/nova-polis/<name> (all platforms, same digests).
+# Only this workflow talks to Docker Hub; when it fails, CI keeps the last
+# copy. Weekly, on a change of this file on main, and on demand.
+on:
+  schedule:
+    - cron: '29 6 * * 1'
+  push:
+    branches: [main]
+    paths: [.github/workflows/mirror-images.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-images
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: Copy ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['postgres:18-alpine', 'redis:8-alpine']
+    steps:
+      - name: Log in to ghcr.io
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+      - name: Copy every platform of the image
+        env:
+          IMAGE: ${{ matrix.image }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          target="ghcr.io/${OWNER,,}/nova-polis/${IMAGE}"
+          for attempt in 1 2 3 4; do
+            if docker buildx imagetools create --tag "$target" "docker.io/library/${IMAGE}"; then
+              docker buildx imagetools inspect "$target" | head -n 3
+              exit 0
+            fi
+            echo "::warning::attempt $attempt failed, retrying"
+            sleep $((attempt * 30))
+          done
+          echo "::error::could not copy ${IMAGE}; CI keeps the last copy"
+          exit 1

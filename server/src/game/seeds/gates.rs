@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 
 use polis_core::gates::{Gate, GateId, Span, Stage, drift, guild, milli};
 use polis_core::ordal::Holder;
-use polis_core::universe::SystemRef;
-use polis_core::{GameMs, PlayerId, World};
+use polis_core::universe::{PER_MILLE, SystemRef};
+use polis_core::{GameMs, Param, PlayerId, Settings, World};
 use serde::Deserialize;
 
 use super::Seed;
@@ -21,6 +21,23 @@ pub const SCENARIOS: &[&str] = &[
     "weg-zwischen-galaxien",
     "ordal",
     "ordal-preis",
+    "kopplung-z54",
+    "kopplung-aufstand-siegt",
+    "kopplung-z57",
+    "kopplung-strom",
+    "kopplung-z59",
+    "kopplung-z61",
+    "kopplung-z62",
+    "kopplung-z63-tyrannei",
+    "kopplung-z63-volk",
+    "kopplung-z65",
+    "kopplung-z66",
+    "kopplung-z67",
+    "kopplung-z68",
+    "kopplung-z69",
+    "kopplung-z70",
+    "kopplung-z71",
+    "kopplung-streik",
 ];
 
 const DATA: &str = include_str!("../../../seeds/gates.json");
@@ -46,6 +63,9 @@ pub struct GateSpec {
     /// Overdue for so long, in ms of game time.
     #[serde(default)]
     pub overdue_ms: Option<i64>,
+    /// Whether the guild locked it.
+    #[serde(default)]
+    pub locked: bool,
 }
 
 /// Ordal in a scenario.
@@ -60,6 +80,33 @@ pub struct OrdalSpec {
     /// The unrest in points.
     #[serde(default)]
     pub unrest: Option<i64>,
+    /// The contract price with the main guild (Adamant a unit).
+    #[serde(default)]
+    pub contract: Option<i64>,
+    /// `bund`: Ordal belongs to the Schürferbund (the sixth house arises).
+    #[serde(default)]
+    pub holder: Option<String>,
+    /// The miners have risen this many days ago.
+    #[serde(default)]
+    pub rising_days_ago: Option<i64>,
+}
+
+/// A system moved beside the first bridge of a scenario.
+#[derive(Clone, Debug, Deserialize)]
+pub struct ExitSpec {
+    /// The system to move, `g:s`.
+    pub system: String,
+    /// Its distance from the bridge as a share (‰) of the exit limit.
+    pub share_of_limit: i64,
+}
+
+/// A stream of dark matter in a scenario.
+#[derive(Clone, Debug, Deserialize)]
+pub struct StreamSpec {
+    /// The two galaxies as `a-b`.
+    pub between: String,
+    /// The dark matter left in units.
+    pub matter: i64,
 }
 
 /// One scenario.
@@ -80,6 +127,21 @@ pub struct Scene {
     /// Ordal.
     #[serde(default)]
     pub ordal: Option<OrdalSpec>,
+    /// The mood of the capital (study points).
+    #[serde(default)]
+    pub capital_mood: Option<i64>,
+    /// The form of rule of the capital: `tyrannei` or `volksherrschaft`.
+    #[serde(default)]
+    pub capital_form: Option<String>,
+    /// Houses the realm knows, by code, with their standing.
+    #[serde(default)]
+    pub houses: BTreeMap<String, i64>,
+    /// A system placed at a share of the exit limit from the first bridge.
+    #[serde(default)]
+    pub exit_target: Option<ExitSpec>,
+    /// The streams of dark matter left in the scenario.
+    #[serde(default)]
+    pub streams: Vec<StreamSpec>,
     /// Adamant on the capital of the player.
     #[serde(default)]
     pub adamant: Option<i64>,
@@ -114,6 +176,66 @@ fn resolve(world: &World, home: SystemRef, text: &str) -> Option<SystemRef> {
         "home" => Some(home),
         "near" => nearest(world, home),
         other => other.parse().ok(),
+    }
+}
+
+/// The capital's mood and form of rule and the houses a scenario names.
+fn furnish_realm(world: &mut World, player: PlayerId, stage: &Scene) {
+    let settings = Settings::defaults();
+    let moment = world.settled;
+    if let Some(capital) = world.players.get(&player).and_then(|seat| seat.capital) {
+        let form = match stage.capital_form.as_deref() {
+            Some("tyrannei") => Some(polis_core::politics::Form::Tyranny),
+            Some("volksherrschaft") => Some(polis_core::politics::Form::People),
+            _ => None,
+        };
+        if let Some(form) = form {
+            world.politics.make_mut().worlds.entry(capital).or_default().form = form;
+        }
+        if let Some(target) = stage.capital_mood {
+            super::politics::tune(world, &settings, moment, capital, target);
+        }
+    }
+    for (code, standing) in &stage.houses {
+        let Some(house) = polis_core::houses::HouseId::from_code(code) else {
+            continue;
+        };
+        if let Some(realm) = world.houses.realms.get_mut(&player) {
+            let mut relation = super::houses::relation(moment, polis_core::houses::Stance::Rival, *standing, None);
+            // no envoys during the scenario: only the deeds of the test move the standing
+            relation.last_plea = GameMs(moment.0 + i64::from(i32::MAX));
+            realm.houses.insert(house, relation);
+        }
+    }
+    world.houses.quiet.forget();
+}
+
+/// Moves the system of `spec` beside the middle of the first bridge of `stage`,
+/// as far from it as the share of the exit limit says.
+fn place_beside_bridge(world: &mut World, stage: &Scene, home: SystemRef, spec: &ExitSpec) {
+    let Some(gate) = stage.gates.first() else { return };
+    let (Some(from), Some(target), Some(moved)) = (
+        resolve(world, home, &gate.from),
+        resolve(world, home, &gate.target),
+        resolve(world, home, &spec.system),
+    ) else {
+        return;
+    };
+    let (Some(start), Some(end)) = (world.universe.systems.get(&from), world.universe.systems.get(&target)) else {
+        return;
+    };
+    let (east, south) = (end.east - start.east, end.south - start.south);
+    let along = drift::length(east, south).max(1);
+    let wanted = polis_core::gates::orders::exit_limit(world, &polis_core::Settings::defaults(), world.settled)
+        * spec.share_of_limit
+        / PER_MILLE;
+    let middle = (
+        i64::midpoint(start.east, end.east),
+        i64::midpoint(start.south, end.south),
+    );
+    if let Some(star) = world.universe.systems.get_mut(&moved) {
+        star.east = middle.0 - south * wanted / along;
+        star.south = middle.1 + east * wanted / along;
     }
 }
 
@@ -155,6 +277,7 @@ pub fn furnish(world: &mut World, player: PlayerId, stage: &Scene) {
         if spec.wreck {
             gate.stage = Stage::Wreck;
         }
+        gate.locked = spec.locked;
         gate.overdue = spec.overdue_ms.map(|overdue_for| GameMs(moment.0 - overdue_for));
         if let Some(overdue_for) = spec.overdue_ms {
             gate.fed_at = GameMs(moment.0 - overdue_for);
@@ -186,6 +309,33 @@ pub fn furnish(world: &mut World, player: PlayerId, stage: &Scene) {
         if let Some(unrest) = spec.unrest {
             world.ordal.unrest = milli(unrest);
         }
+        if spec.holder.as_deref() == Some("bund") {
+            world.ordal.holder = Holder::Bund;
+            polis_core::houses::arise_bund(world, &Settings::defaults(), moment);
+        }
+        world.ordal.contract = spec.contract.or(world.ordal.contract);
+        if let Some(days) = spec.rising_days_ago {
+            world.ordal.rising = Some(GameMs(
+                moment.0 - days * Settings::defaults().value(Param::GatesPulseMs, moment),
+            ));
+        }
+    }
+    furnish_realm(world, player, stage);
+    if let Some(spec) = &stage.exit_target {
+        place_beside_bridge(world, stage, home, spec);
+    }
+    for spec in &stage.streams {
+        let Some((first, second)) = spec.between.split_once('-') else {
+            continue;
+        };
+        let (Ok(first), Ok(second)) = (first.parse::<u32>(), second.parse::<u32>()) else {
+            continue;
+        };
+        for stream in &mut world.gates.streams {
+            if (stream.first, stream.second) == (first, second) {
+                stream.matter = milli(spec.matter);
+            }
+        }
     }
 }
 
@@ -197,7 +347,11 @@ pub fn furnish(world: &mut World, player: PlayerId, stage: &Scene) {
 pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
     let stage = stage_of(scenario)?;
     let player = seed.player;
-    seed.edit(move |world| furnish(world, player, &stage)).await
+    seed.edit_with(move |world, settings, moment| {
+        *world = world.as_of(settings, moment);
+        furnish(world, player, &stage);
+    })
+    .await
 }
 
 #[cfg(test)]
