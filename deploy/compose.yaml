@@ -14,7 +14,7 @@
 name: nova-polis
 
 x-sockudo: &sockudo
-  image: sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
+  image: ghcr.io/sockudo/sockudo:5.3.0@sha256:e8b49d8390c834a5522cc81245ff3970c8aec62b864c097e9f5cdf0aae221d3c
   restart: unless-stopped
   depends_on: [redis]
   environment: &sockudo-env

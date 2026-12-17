@@ -275,10 +275,14 @@
       "tests": ["sim:intel-intercepts"],
       "luecken": ["Abwehr ist noch kein Sitz am Hof (intel.md [U])"]
     },
-    "§90/Strike of the guild": {},
+    "§90/Strike of the guild": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Streik: Bleibt der Richtquarz-Preis wochenlang unter dem gerechten, schließt die Gilde ihre Tore für einige Tage"
+      ]
+    },
     "§90/Drift conjunctions": {
-      "luecken": [
-        "in polis_core::gates gebaut, nur Kerntests; kein e2e- oder Sim-Test"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Konjunktion: Zwei Galaxien nähern sich für einige Tage, Brücken verschleißen weniger, brauchen halb so viel Quarz, der Preis fällt; angekündigt Wochen vorher"
       ]
     },
     "§90/Succession": {},
@@ -927,98 +931,98 @@
       ]
     },
     "Z/Z53": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z53: Harter Abbau auf Ordal treibt die Unruhe der Schürfer und macht jede Einheit teurer"
       ]
     },
     "Z/Z54": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z54: Im Aufstand fließt kein Richtquarz, die Brücke zwischen den Galaxien verliert ihre Ausrichtung"
       ]
     },
     "Z/Z55": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z55: Siegt der Aufstand, trifft eine Welle jede unzufriedene Welt"
       ]
     },
     "Z/Z56": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z56: Ein siegreicher Aufstand bringt ein sechstes Haus hervor"
       ]
     },
     "Z/Z57": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z57: Die Gilde zu Hilfe rufen beendet den Aufstand und kostet Adamant"
       ]
     },
     "Z/Z58": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z58: Ist der Dunkle-Materie-Strom leer geschürft, bricht er zusammen"
       ]
     },
     "Z/Z59": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z59: Ohne Vertrag mit der Gilde fließt kein Richtquarz; ein angenommener Preis bringt Adamant und hält die Brücke"
       ]
     },
     "Z/Z60": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z60: Wer Richtquarz an Kaltmark verkauft, damit es ihn hortet, verliert Ansehen bei der Raumfahrergilde"
       ]
     },
     "Z/Z61": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z61: Gehorteter Richtquarz verliert 5 % je Woche, solange er in keinem Tor steckt"
       ]
     },
     "Z/Z62": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z62: Wer Ordal dem Schürferbund wieder abnimmt, verliert bei jedem Haus Ansehen und beginnt mit 60 Unruhe"
       ]
     },
     "Z/Z63": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z63: Unter der Tyrannei gibt es auf Ordal keinen Ältestenrat; unter der Volksherrschaft kostet die Garnison das Doppelte"
       ]
     },
     "Z/Z64": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z64: Ein zusammengebrochener Strom fehlt im Flugauftrag zwischen den Galaxien"
       ]
     },
     "Z/Z65": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z65: Jede Seite einer Brücke verschleißt nach der Fracht, die von ihr abfliegt"
       ]
     },
     "Z/Z66": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z66: Unter 60 springen Flotten langsamer durch die Brücke, unter 30 droht Verlust"
       ]
     },
     "Z/Z67": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z67: Erreicht eine Seite 0, bricht die ganze Brücke zusammen und fehlt im Flugauftrag"
       ]
     },
     "Z/Z68": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z68: Die Gilde wartet mit Richtquarz nach Verschleiß: mehr Fracht, mehr Quarz"
       ]
     },
     "Z/Z69": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z69: Andere helfen mit Adamant um höchstens 10 je Woche; ohne Quarz verdoppelt sich der Preis alle zwei Wochen"
       ]
     },
     "Z/Z70": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z70: Wer die Sperre der Gilde hackt, verliert 10 Ansehen und fliegt langsamer"
       ]
     },
     "Z/Z71": {
-      "luecken": [
-        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z71: Die Grenze der Abfahrt ist ein Fünftel des mittleren Galaxienabstands; der Kleine Reif liegt darunter"
       ]
     },
     "D/D1": {
