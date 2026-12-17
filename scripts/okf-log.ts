@@ -19,8 +19,16 @@
 // the time is RFC 3339 with seconds and "Z".
 //
 //   node scripts/okf-log.ts check   every entry of okf/log well-formed (CI)
+//   node scripts/okf-log.ts page    the whole log page: the entries of
+//                                   okf/log and every squash commit of main
+//
+// Since #173 (owner, 2026-12-16) a pull request changes either okf/ or code.
+// A code pull request writes no entry: its squash commit on main ("<title>
+// (#N)") is its entry, read by historyEntries(). okf/log keeps the entries of
+// the specification.
 //
 // The website (website/lib/log.mjs) renders the page with logMarkdown().
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -227,10 +235,46 @@ export function readLog(dir: string): LogEntry[] {
   );
 }
 
+/**
+ * The entries of the squash commits of main, from lines "<ISO time>\t<title>"
+ * (git log --first-parent --format=%cI%x09%s); only a title that ends with
+ * "(#N)" is the commit of a pull request.
+ */
+export function historyEntries(gitLog: string): LogEntry[] {
+  return gitLog.split('\n').flatMap((row) => {
+    const [stamp, title] = row.split('\t');
+    const pull = title ? /\(#(\d+)\)$/.exec(title) : null;
+    if (!stamp || !title || !pull) return [];
+    const utc = new Date(stamp).toISOString();
+    return [
+      {
+        name: `pr-${pull[1]}`,
+        date: utc.slice(0, 10),
+        time: utc.slice(11, 16),
+        kind: 'Code' as Kind,
+        issues: textIssues(title),
+        text: title,
+      },
+    ];
+  });
+}
+
 if (import.meta.main) {
   const [command] = process.argv.slice(2);
+  if (command === 'page') {
+    const dir = path.resolve(import.meta.dirname, '../okf/log');
+    const history = execFileSync(
+      'git',
+      ['log', '--first-parent', '--format=%cI%x09%s', 'HEAD'],
+      { encoding: 'utf8' },
+    );
+    process.stdout.write(
+      logMarkdown([...readLog(dir), ...historyEntries(history)]),
+    );
+    process.exit(0);
+  }
   if (command !== 'check') {
-    console.error('usage: node scripts/okf-log.ts check');
+    console.error('usage: node scripts/okf-log.ts check | page');
     process.exit(2);
   }
   const dir = path.resolve(import.meta.dirname, '../okf/log');

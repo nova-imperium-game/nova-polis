@@ -181,6 +181,9 @@ pub struct Ordal {
     pub stock: BTreeMap<PlayerId, i64>,
     /// Richtquarz of the Schürferbund (milli-units).
     pub bund: i64,
+    /// Since when the contract price lies under the fair price.
+    #[serde(default)]
+    pub underpaid: Option<GameMs>,
     /// The last delivery to the main guild under contract: milli-units of
     /// Richtquarz and the Adamant paid for them.
     #[serde(default)]
@@ -510,10 +513,81 @@ pub fn pulse(world: &mut World, settings: &Settings, moment: GameMs) {
     for what in told {
         world.gates.tell(settings, Entry { happened: moment, what });
     }
+    strike_step(world, settings, moment);
     if victory {
         wave(world, settings, moment);
         crate::houses::arise_bund(world, settings, moment);
     }
+}
+
+/// The strike of the main guild (ideas §90): a contract under the fair price
+/// for `ordal.strike_weeks` weeks, and a quorum of the members who may vote
+/// (the holder of Ordal, the other side of the contract, does not), shuts its
+/// gates for `gates.strike_ms`; the guild then loses standing with every
+/// realm and the weeks start anew.
+fn strike_step(world: &mut World, settings: &Settings, moment: GameMs) {
+    let value = |param| settings.value(param, moment);
+    if let Some(strike) = world.gates.strike
+        && strike.ends <= moment
+    {
+        world.gates.strike = None;
+        world.gates.tell(
+            settings,
+            Entry {
+                happened: moment,
+                what: What::StrikeEnded,
+            },
+        );
+    }
+    let fair = spot_price(world, settings, moment);
+    let underpaid = world.ordal.contract.is_some_and(|price| price < fair);
+    if !underpaid || world.gates.strike.is_some() {
+        world.ordal.underpaid = None;
+        return;
+    }
+    let since = *world.ordal.underpaid.get_or_insert(moment);
+    let waited = moment.0 - since.0 >= value(Param::GatesWeekMs).saturating_mul(value(Param::OrdalStrikeWeeks));
+    if !waited {
+        return;
+    }
+    let holder = match world.ordal.holder {
+        Holder::Realm(player) => Some(player),
+        _ => None,
+    };
+    let Some(members) = world.gates.guilds.get(&guild::MAIN).map(|kept| {
+        // only navigators with a living career vote: a few players cannot stop a
+        // server of thousands, and members who left long ago do not count
+        kept.members
+            .iter()
+            .copied()
+            .filter(|member| world.gates.is_navigator(settings, moment, *member))
+            .collect::<Vec<PlayerId>>()
+    }) else {
+        return;
+    };
+    let total = i64::try_from(members.len()).unwrap_or(i64::MAX);
+    let voted = i64::try_from(members.iter().filter(|member| Some(**member) != holder).count()).unwrap_or(0);
+    if voted.saturating_mul(PER_MILLE) < total.saturating_mul(value(Param::GatesStrikeQuorum)) || total == 0 {
+        return;
+    }
+    world.gates.strike = Some(crate::gates::Strike {
+        ends: GameMs(moment.0.saturating_add(value(Param::GatesStrikeMs))),
+        voted,
+        members: total,
+    });
+    world.ordal.underpaid = None;
+    let loss = value(Param::GatesStrikeStanding);
+    let players: Vec<PlayerId> = world.players.keys().copied().collect();
+    for player in players {
+        world.gates.shift_standing(settings, moment, guild::MAIN, player, -loss);
+    }
+    world.gates.tell(
+        settings,
+        Entry {
+            happened: moment,
+            what: What::Strike,
+        },
+    );
 }
 
 /// The wave of a won uprising: every owned world with a mood under
@@ -1555,6 +1629,89 @@ mod tests {
         let capital = calm_world.players[&LEA].capital.unwrap();
         calm_world.politics.make_mut().worlds.entry(capital).or_default().form = Form::Tyranny;
         assert!(calm(&mut calm_world, &settings, GameMs(0), LEA, Means::Elders).is_err());
+    }
+
+    fn striking_guild() -> (World, Settings) {
+        let (mut world, settings) = held_by_lea();
+        world.ordal.contract = Some(20_000);
+        world.ordal.underpaid = Some(GameMs(-20 * DAY));
+        let main = world.gates.guilds.get_mut(&MAIN).unwrap();
+        main.members = [LEA, TOM, PlayerId(7), PlayerId(8)].into_iter().collect();
+        for member in [LEA, TOM, PlayerId(7), PlayerId(8)] {
+            world.gates.careers.insert(
+                member,
+                crate::gates::guild::Career {
+                    deeds: 1,
+                    last: GameMs(0),
+                },
+            );
+        }
+        (world, settings)
+    }
+
+    #[test]
+    fn a_contract_under_the_fair_price_for_weeks_makes_the_guild_strike() {
+        let (mut world, settings) = striking_guild();
+        world.advance(&settings, GameMs(DAY));
+        assert_eq!(told(&world).last(), Some(&What::Strike));
+        let strike = world.gates.strike.unwrap();
+        assert_eq!((strike.voted, strike.members), (3, 4), "the holder does not vote");
+        assert_eq!(strike.ends.0, DAY + settings.value(Param::GatesStrikeMs, GameMs(0)));
+        let loss = settings.value(Param::GatesStrikeStanding, GameMs(0));
+        for player in [LEA, TOM] {
+            assert_eq!(
+                world.gates.standing(&settings, GameMs(DAY), MAIN, player),
+                settings.value(Param::GatesStandingStart, GameMs(0)) - loss
+            );
+        }
+        assert_eq!(world.ordal.underpaid, None, "the weeks start anew");
+        world.advance(&settings, GameMs(3 * DAY));
+        assert!(world.gates.strike.is_some(), "still on strike before its end");
+        world.advance(&settings, GameMs(4 * DAY));
+        assert_eq!(world.gates.strike, None, "over at the moment it ends");
+        assert_eq!(told(&world).last(), Some(&What::StrikeEnded));
+    }
+
+    #[test]
+    fn no_strike_without_weeks_quorum_or_underpayment() {
+        let (mut world, settings) = striking_guild();
+        world.ordal.underpaid = Some(GameMs(-18 * DAY));
+        world.advance(&settings, GameMs(DAY));
+        assert_eq!(world.gates.strike, None, "19 days are under three weeks");
+        assert!(world.ordal.underpaid.is_some());
+        let (mut fair, settings) = striking_guild();
+        fair.ordal.contract = Some(spot_price(&fair, &settings, GameMs(0)));
+        fair.advance(&settings, GameMs(DAY));
+        assert_eq!(fair.gates.strike, None);
+        assert_eq!(fair.ordal.underpaid, None, "a fair contract is no grievance");
+        let (mut small, settings) = striking_guild();
+        small.gates.guilds.get_mut(&MAIN).unwrap().members =
+            [LEA, TOM, PlayerId(7), PlayerId(8)].into_iter().take(1).collect();
+        small.advance(&settings, GameMs(DAY));
+        assert_eq!(small.gates.strike, None, "the holder alone has no quorum");
+        let (mut half, settings) = striking_guild();
+        half.gates.guilds.get_mut(&MAIN).unwrap().members = [LEA, TOM].into_iter().collect();
+        half.advance(&settings, GameMs(DAY));
+        assert!(half.gates.strike.is_some(), "exactly the quorum is enough");
+        let (mut retired, settings) = striking_guild();
+        retired
+            .gates
+            .careers
+            .retain(|player, _| *player == LEA || *player == TOM);
+        retired.advance(&settings, GameMs(DAY));
+        assert_eq!(
+            retired.gates.strike.map(|strike| (strike.voted, strike.members)),
+            Some((1, 2)),
+            "members without a career are not counted"
+        );
+        let (mut lapsed, settings) = striking_guild();
+        lapsed.gates.careers.retain(|player, _| *player == LEA);
+        lapsed.advance(&settings, GameMs(DAY));
+        assert_eq!(lapsed.gates.strike, None, "the holder alone has no quorum");
+        let (mut empty, settings) = striking_guild();
+        empty.gates.guilds.get_mut(&MAIN).unwrap().members.clear();
+        empty.advance(&settings, GameMs(DAY));
+        assert_eq!(empty.gates.strike, None);
     }
 
     #[test]

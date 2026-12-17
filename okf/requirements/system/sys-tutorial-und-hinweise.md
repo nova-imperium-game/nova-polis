@@ -1,0 +1,20 @@
+---
+type: requirement
+title: "Tutorial und Hinweise"
+description: "Funktion des fertigen Spiels (Einstieg): Tutorial und Hinweise"
+status: draft
+generated: { by: "agent:claude", at: "2026-12-16T22:30:00Z" }
+x-polis-id: "Sys/Tutorial und Hinweise"
+x-polis-system: "Einstieg"
+x-polis-issue: 733
+x-polis-source: "Peter 2026-12-16 (#179): alle Funktionen der Systemliste als Anforderung; Tutorial und Hinweise (E first-hours/6) — offen"
+x-polis-related: ["E/v3-first-hours/6"]
+---
+
+# Tutorial und Hinweise
+
+System: Einstieg. From the list of all systems of the finished game (owner, 2026-12-16, #179); state there: offen.
+
+Requirements of the study it rests on:
+
+* E/v3-first-hours/6

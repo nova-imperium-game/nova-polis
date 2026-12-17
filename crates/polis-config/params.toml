@@ -3490,6 +3490,42 @@ max = 10000
 default = 2000
 live = true
 
+[ordal.strike_weeks]
+label = "Wochen unter dem gerechten Preis, bis die Gilde streiken kann"
+system = "ordal"
+unit = "count"
+min = 1
+max = 52
+default = 3
+live = true
+
+[gates.strike_ms]
+label = "Streik der Gilde dauert (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 259200000
+live = true
+
+[gates.strike_quorum]
+label = "Anteil der Mitglieder, der für den Streik stimmen muss (‰)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[gates.strike_standing]
+label = "Ansehen, das die Gilde mit dem Streik bei jedem Reich verliert"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 5
+live = true
+
 [gates.full]
 label = "Zustand eines heilen Tors (Punkte), Unruhe höchstens"
 system = "gates"
@@ -7062,4 +7098,13 @@ unit = "d"
 min = 1
 max = 365
 default = 30
+live = true
+
+[map.context_permille]
+label = "Deckkraft des Kontexts auf der Karte: Nachbarn treten zurück (Promille)"
+system = "map"
+unit = "permille"
+min = 0
+max = 1000
+default = 350
 live = true

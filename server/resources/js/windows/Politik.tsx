@@ -84,57 +84,63 @@ function Overview({ view }: { view: WindowView }) {
         order?.key !== key ? { key, up: true } : order.up ? { key, up: false } : null;
     const rows = sorted(data.rows, order);
     return (
-        <table className="w-full text-sm">
-            <thead>
-                <tr>
-                    <th className="text-left">Welt</th>
-                    {data.columns.map((column) => {
-                        const active = order?.key === column.key;
-                        return (
-                            <th
-                                key={column.key}
-                                className="text-right"
-                                aria-sort={active ? (order.up ? 'ascending' : 'descending') : 'none'}
-                            >
-                                <button type="button" className="uppercase" onClick={() => setOrder(next(column.key))}>
-                                    {column.label}
-                                    {active ? (order.up ? ' ▲' : ' ▼') : ''}
-                                </button>
-                            </th>
-                        );
-                    })}
-                </tr>
-            </thead>
-            <tbody>
-                {rows.map((entry) => (
-                    <tr key={entry.name} className={entry.critical ? 'font-bold text-[#f0a080]' : ''}>
-                        <td>
-                            <button type="button" className="btn-small" data-n="p6wgo" data-a={entry.open}>
-                                {entry.name}
-                            </button>
-                        </td>
+        <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+                <thead>
+                    <tr>
+                        <th className="text-left">Welt</th>
                         {data.columns.map((column) => {
-                            const cell = entry.cells[column.key];
+                            const active = order?.key === column.key;
                             return (
-                                <td key={column.key} className="text-right">
-                                    {typeof cell === 'number' ? cell.toLocaleString('de-DE') : cell}
-                                </td>
+                                <th
+                                    key={column.key}
+                                    className="text-right"
+                                    aria-sort={active ? (order.up ? 'ascending' : 'descending') : 'none'}
+                                >
+                                    <button
+                                        type="button"
+                                        className="btn-text uppercase"
+                                        onClick={() => setOrder(next(column.key))}
+                                    >
+                                        {column.label}
+                                        {active ? (order.up ? ' ▲' : ' ▼') : ''}
+                                    </button>
+                                </th>
                             );
                         })}
                     </tr>
-                ))}
-            </tbody>
-            <tfoot>
-                <tr>
-                    <td>{rows.length} Welten</td>
-                    {data.columns.map((column) => (
-                        <td key={column.key} className="text-right">
-                            {total(rows, column)}
-                        </td>
+                </thead>
+                <tbody>
+                    {rows.map((entry) => (
+                        <tr key={entry.name} className={entry.critical ? 'font-bold text-[#f0a080]' : ''}>
+                            <td>
+                                <button type="button" className="btn-small" data-n="p6wgo" data-a={entry.open}>
+                                    {entry.name}
+                                </button>
+                            </td>
+                            {data.columns.map((column) => {
+                                const cell = entry.cells[column.key];
+                                return (
+                                    <td key={column.key} className="text-right">
+                                        {typeof cell === 'number' ? cell.toLocaleString('de-DE') : cell}
+                                    </td>
+                                );
+                            })}
+                        </tr>
                     ))}
-                </tr>
-            </tfoot>
-        </table>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td>{rows.length} Welten</td>
+                        {data.columns.map((column) => (
+                            <td key={column.key} className="text-right">
+                                {total(rows, column)}
+                            </td>
+                        ))}
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
     );
 }
 
