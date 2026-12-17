@@ -72,11 +72,13 @@ const LEVELS: Level[] = ['leise', 'mittel', 'laut'];
 /** A click is short: at most this long. */
 const SHORT_MS = 200;
 
-/** The `[sound.*]` sections of params.toml: code → default. */
+/** The `[sound.*]` sections of params/sound.toml: code → default. */
 function soundDefaults(): Record<string, number> {
   const values: Record<string, number> = {};
   let section: string | null = null;
-  for (const line of read('crates/polis-config/params.toml').split('\n')) {
+  for (const line of read('crates/polis-config/params/sound.toml').split(
+    '\n',
+  )) {
     const head = /^\[([^\]]+)\]/.exec(line);
     if (head) {
       section = head[1]!.startsWith('sound.') ? head[1]! : null;
