@@ -492,7 +492,12 @@ fn look<'view>(world: &'view World, round: &'view Round, seat: PlayerId, handle:
         place,
         planet,
         handle: handle.to_owned(),
-        rates: Rates::valid_at(&round.settings, round.game_time()),
+        rates: Rates::valid_at(&round.settings, round.game_time()).kept(polis_core::politics::output_share(
+            world,
+            &round.settings,
+            round.game_time(),
+            place,
+        )),
     })
 }
 
