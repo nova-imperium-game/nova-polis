@@ -441,6 +441,24 @@ max = 10000
 default = 10
 live = true
 
+[map.actions_max]
+label = "Höchstzahl der Aktionen in der Karte „Was kann ich hier tun?“"
+system = "map"
+unit = "count"
+min = 1
+max = 24
+default = 7
+live = true
+
+[map.long_press_ms]
+label = "Dauer des langen Drückens auf der Karte, bis das Schnellmenü erscheint (ms)"
+system = "map"
+unit = "ms"
+min = 100
+max = 5000
+default = 500
+live = true
+
 # ---- Universe and worlds (A1, okf/features/universe-worlds.md) ----
 
 [universe.seed]
@@ -3551,6 +3569,42 @@ unit = "permille"
 min = 1000
 max = 10000
 default = 2000
+live = true
+
+[ordal.strike_weeks]
+label = "Wochen unter dem gerechten Preis, bis die Gilde streiken kann"
+system = "ordal"
+unit = "count"
+min = 1
+max = 52
+default = 3
+live = true
+
+[gates.strike_ms]
+label = "Streik der Gilde dauert (ms Spielzeit)"
+system = "gates"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 259200000
+live = true
+
+[gates.strike_quorum]
+label = "Anteil der Mitglieder, der für den Streik stimmen muss (‰)"
+system = "gates"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[gates.strike_standing]
+label = "Ansehen, das die Gilde mit dem Streik bei jedem Reich verliert"
+system = "gates"
+unit = "count"
+min = 0
+max = 100
+default = 5
 live = true
 
 [gates.full]
