@@ -13,7 +13,7 @@
     },
     "§3": {
       "luecken": [
-        "Ausbreitung der Astrophagen, Suche des Gegenmittels per Expedition, Energie anderer stehlen: [U] in research-astronomy.md",
+        "Ausbreitung der Astrophagen von System zu System ist gebaut (Rust-Tests, kein e2e); Suche des Gegenmittels per Expedition und Energie anderer stehlen bleiben [U] in research-astronomy.md",
         "alte Dyson-Sphären in neuen Galaxien: Tiefer Raum hat keine Systeme"
       ]
     },
