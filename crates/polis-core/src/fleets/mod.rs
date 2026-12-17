@@ -1638,15 +1638,16 @@ impl Navy {
         fight.round += 1;
         fight.next = GameMs(rules.moment.0.saturating_add(rules.value(Param::FleetsBattleRoundMs)));
         let retreats = self.retreat(id, &fight, rules, universe);
-        fight.ledger.rounds.push(ledger::Round {
-            number: fight.round,
-            lines,
-            orders,
-            retreats,
-        });
-        fight
-            .ledger
-            .fold(usize::try_from(rules.value(Param::FleetsLedgerRoundsKept)).unwrap_or(1));
+        let kept = usize::try_from(rules.value(Param::FleetsLedgerRoundsKept)).unwrap_or(1);
+        fight.ledger.book(
+            ledger::Round {
+                number: fight.round,
+                lines,
+                orders,
+                retreats,
+            },
+            kept,
+        );
         let attack_left = self
             .fleets
             .values()

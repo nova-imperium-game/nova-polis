@@ -116,6 +116,16 @@ impl Summary {
 }
 
 impl Ledger {
+    /// Books a finished round and folds the ledger down to `kept` rounds in
+    /// detail. The first round of a battle starts a fresh ledger.
+    pub fn book(&mut self, round: Round, kept: usize) {
+        if round.number == 1 {
+            *self = Ledger::default();
+        }
+        self.rounds.push(round);
+        self.fold(kept);
+    }
+
     /// Keeps the last `kept` rounds in detail and folds the older ones into
     /// [`Ledger::earlier`] (merged with what was folded before).
     pub fn fold(&mut self, kept: usize) {
@@ -653,5 +663,17 @@ mod tests {
         );
         assert_invariant(&unshielded);
         assert_invariant(&guarded);
+    }
+
+    #[test]
+    fn the_first_round_starts_a_fresh_ledger() {
+        let mut ledger = Ledger {
+            earlier: None,
+            rounds: (1..=3).map(|number| booked(number, 1)).collect(),
+        };
+        ledger.book(booked(4, 1), 3);
+        assert_eq!(ledger.earlier.as_ref().map(|summary| summary.last), Some(1));
+        ledger.book(booked(1, 0), 3);
+        assert_eq!((ledger.earlier, ledger.rounds.len()), (None, 1));
     }
 }

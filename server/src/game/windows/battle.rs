@@ -5,13 +5,15 @@
 
 use polis_core::chart::{ChartObject, Kind};
 use polis_core::fleets::battle::Focus;
+use polis_core::fleets::design::{Part, Parts};
+use polis_core::fleets::ledger::{Ledger, Line as Booked, Round as Played, Side, Summary};
 use polis_core::fleets::marks::{BATTLE, RING as RING_MARK};
 use polis_core::fleets::orders::{Energy, Position, Sheet};
-use polis_core::fleets::{Battle, Fleet, FleetCommand, Task};
+use polis_core::fleets::{Battle, Fleet, FleetCommand, Model, Outcome, Report, Task};
 use polis_core::{Command, Param, Place, PlayerId};
 use serde_json::{Value, json};
 
-use super::fleets::{Look, RING, button, hours, line, noted, percent, price_label, section};
+use super::fleets::{Look, RING, button, hours, line, noted, percent, plural, price_label, section};
 use super::universe::{Line, grouped};
 use super::{Action, Viewer};
 use crate::game::map::SELECTION;
@@ -19,10 +21,14 @@ use crate::game::notices::largest_unit;
 
 /// The window keys of the battle: the battle and the actions of the parts
 /// of the map's window `auswahl`.
-pub const KEYS: &[&str] = &["schlacht:", SELECTION];
+pub const KEYS: &[&str] = &["schlacht:", "schlachtbericht:", SELECTION];
 
 /// The key of the window of a battle.
 const WINDOW: &str = "schlacht:";
+/// The window of the report of a finished battle.
+const REPORT: &str = "schlachtbericht:";
+/// The tab of the step-by-step history of a report.
+const HISTORY: &str = "verlauf";
 /// The tab of the orders.
 const ORDERS_TAB: &str = "befehl";
 /// Give orders (`data-a` = `<battle>:<rueck|gedeih>:<position>:<focus>:<energy>`).
@@ -204,6 +210,68 @@ fn ring_part(look: &Look<'_>, place: Place) -> Option<Value> {
         "lines": lines,
         "actions": actions,
     }))
+}
+
+/// The parts of a model that act in battle: weapons, shields, armour.
+fn acting(parts: &Parts) -> String {
+    Part::ALL
+        .iter()
+        .filter(|part| !matches!(part, Part::Drive | Part::Wing))
+        .filter_map(|part| {
+            let many = parts.get(part).copied().filter(|many| *many > 0)?;
+            let name = if many == 1 { part.label() } else { plural(*part) };
+            Some(format!("{many} {name}"))
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn parts_of(look: &Look<'_>, model: Model) -> Parts {
+    match model {
+        Model::Standard(hull) => hull.standard(look.rules()),
+        Model::Custom(design) => look
+            .navy()
+            .designs
+            .get(&design)
+            .map(|found| found.parts.clone())
+            .unwrap_or_default(),
+    }
+}
+
+/// What a line of the ledger did: „X Schaden, Y von Schilden gefangen, Z verloren“.
+fn deeds(booked: &Booked) -> String {
+    format!(
+        "{} Schaden, {} von Schilden gefangen, {} verloren",
+        grouped(booked.dealt),
+        grouped(booked.absorbed),
+        grouped(booked.lost)
+    )
+}
+
+/// Every design of every fleet in the battle with the parts that act and
+/// what it did in the last round.
+fn designs_section(look: &Look<'_>, id: u32, fight: &Battle) -> Vec<Line> {
+    let last = fight.ledger().rounds.last();
+    look.navy()
+        .fleets
+        .iter()
+        .filter(|(_, fleet)| fleet.task == Task::Battle(id))
+        .flat_map(|(fleet_id, fleet)| fleet.ships.keys().map(move |model| (*fleet_id, fleet, *model)))
+        .map(|(fleet_id, fleet, model)| {
+            let text = format!("{}: {}", look.navy().model_name(model), acting(&parts_of(look, model)));
+            let did = last.and_then(|round| {
+                round
+                    .lines
+                    .iter()
+                    .find(|booked| booked.fleet == fleet_id && booked.model == Some(model))
+            });
+            let note = did.map_or_else(
+                || fleet.name.clone(),
+                |booked| format!("{} · Letzte Runde: {}", fleet.name, deeds(booked)),
+            );
+            noted(text, note)
+        })
+        .collect()
 }
 
 fn tabs(id: u32, orders: bool) -> Value {
@@ -423,6 +491,7 @@ fn battle_view(look: &Look<'_>, id: u32, orders: bool) -> Option<Value> {
     let sections = vec![
         section("LAGE", head_lines(look, id, fight)),
         section("FLOTTEN", sides_section(look, id, fight)),
+        section("ENTWÜRFE", designs_section(look, id, fight)),
     ];
     Some(json!({ "title": title, "tabs": tabs(id, false), "sections": sections }))
 }
@@ -430,6 +499,9 @@ fn battle_view(look: &Look<'_>, id: u32, orders: bool) -> Option<Value> {
 /// The windows of the battle; the window `auswahl` belongs to the map.
 #[must_use]
 pub fn view(viewer: Viewer<'_>, window_key: &str, _argument: Option<&str>) -> Option<Value> {
+    if let Some(rest) = window_key.strip_prefix(REPORT) {
+        return report_view(&Look::new(viewer), rest);
+    }
     let rest = window_key.strip_prefix(WINDOW)?;
     let (id, orders) = match rest.split_once(':') {
         Some((id, ORDERS_TAB)) => (id, true),
@@ -479,6 +551,282 @@ pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, 
         _ => return None,
     };
     Some(command.map(Command::Fleet))
+}
+
+/// The key of the window of a report.
+#[must_use]
+pub fn report_key(report: &Report) -> String {
+    format!("{REPORT}{}:{}", report.place, report.ended.0)
+}
+
+fn outcome_text(look: &Look<'_>, report: &Report) -> String {
+    let attacker = look.round.name_of(report.attacker);
+    let defender = look.owner_name(report.defender);
+    match report.outcome {
+        Outcome::AttackerWon => format!("{attacker} hat die Verteidigung von {defender} gebrochen"),
+        Outcome::DefenderHeld => format!("{defender} hat gehalten, {attacker} zog ab oder fiel"),
+        Outcome::Undecided => format!("Unentschieden zwischen {attacker} und {defender}"),
+    }
+}
+
+fn report_tabs(key: &str, history: bool) -> Value {
+    json!([
+        { "key": key, "label": "Ergebnis", "active": !history },
+        { "key": format!("{key}:{HISTORY}"), "label": "Verlauf", "active": history },
+    ])
+}
+
+fn result_sections(look: &Look<'_>, report: &Report) -> Vec<super::universe::Section> {
+    let mut lines = vec![
+        line(outcome_text(look, report)),
+        line(if report.rounds == 1 {
+            "1 Runde".to_owned()
+        } else {
+            format!("{} Runden", report.rounds)
+        }),
+        line(format!(
+            "Verluste: Angreifer {}, Verteidiger {}",
+            grouped(report.lost.attacker),
+            grouped(report.lost.defender)
+        )),
+    ];
+    if report.lances_lost > 0 {
+        lines.push(line(format!("Lichtlanzen verloren: {}", grouped(report.lances_lost))));
+    }
+    for (good, amount) in &report.loot {
+        lines.push(line(format!("Beute: {} {}", grouped(*amount), good.label())));
+    }
+    vec![section("ERGEBNIS", lines)]
+}
+
+/// One step of the history: the rounds folded into one line, or one round.
+enum Step<'ledger> {
+    Folded(&'ledger Summary),
+    Played(&'ledger Played),
+}
+
+impl Step<'_> {
+    /// The first round it covers: how a step is addressed.
+    fn first(&self) -> i64 {
+        match self {
+            Step::Folded(summary) => summary.first,
+            Step::Played(round) => round.number,
+        }
+    }
+
+    fn covers(&self, number: i64) -> bool {
+        match self {
+            Step::Folded(summary) => (summary.first..=summary.last).contains(&number),
+            Step::Played(round) => round.number == number,
+        }
+    }
+
+    fn lines(&self) -> &[Booked] {
+        match self {
+            Step::Folded(summary) => &summary.lines,
+            Step::Played(round) => &round.lines,
+        }
+    }
+}
+
+fn steps(ledger: &Ledger) -> Vec<Step<'_>> {
+    ledger
+        .earlier
+        .iter()
+        .map(Step::Folded)
+        .chain(ledger.rounds.iter().map(Step::Played))
+        .collect()
+}
+
+/// The lines of a step by fleet: a section per side and fleet, a line per
+/// design with what it did.
+fn fleet_sections(look: &Look<'_>, lines: &[Booked]) -> Vec<super::universe::Section> {
+    let mut groups: Vec<((Side, u32), Vec<Line>)> = Vec::new();
+    for booked in lines {
+        let name = match booked.model {
+            Some(model) => format!("{} {}", grouped(booked.ships), look.navy().model_name(model)),
+            None => format!("{} Lichtlanzen", grouped(booked.ships)),
+        };
+        let entry = noted(name, deeds(booked));
+        let key = (booked.side, booked.fleet);
+        match groups.iter_mut().find(|(held, _)| *held == key) {
+            Some((_, found)) => found.push(entry),
+            None => groups.push((key, vec![entry])),
+        }
+    }
+    groups
+        .into_iter()
+        .map(|((side, fleet), found)| {
+            let side = match side {
+                Side::Attacker => "ANGREIFER",
+                Side::Defender => "VERTEIDIGER",
+            };
+            let name = if fleet == 0 {
+                "Verteidigungsring".to_owned()
+            } else {
+                look.navy()
+                    .fleets
+                    .get(&fleet)
+                    .map_or_else(|| format!("Flotte {fleet}"), |held| held.name.clone())
+            };
+            section(&format!("{side} · {name}"), found)
+        })
+        .collect()
+}
+
+/// Ships of both sides after a stretch of rounds: those that were there
+/// less those lost (the ring is no ship).
+fn standing(lines: &[Booked]) -> (i64, i64) {
+    lines
+        .iter()
+        .filter(|booked| booked.model.is_some())
+        .fold((0, 0), |(attack, defence), booked| {
+            let left = booked.ships - booked.lost;
+            match booked.side {
+                Side::Attacker => (attack + left, defence),
+                Side::Defender => (attack, defence + left),
+            }
+        })
+}
+
+fn step_view(look: &Look<'_>, key: &str, report: &Report, steps: &[Step<'_>], at: usize) -> Value {
+    let step = &steps[at];
+    let go = |index: Option<usize>, label: &str| {
+        let target = index.and_then(|index| steps.get(index));
+        button(
+            label,
+            OPEN,
+            format!("{key}:{HISTORY}:{}", target.map_or(step.first(), Step::first)),
+            target.is_some(),
+        )
+    };
+    let nav = |text: String| Line {
+        buttons: vec![go(at.checked_sub(1), "Zurück"), go(at.checked_add(1), "Weiter")],
+        ..line(text)
+    };
+    let mut sections = Vec::new();
+    match step {
+        Step::Folded(summary) => {
+            let lost = |side| {
+                summary
+                    .lines
+                    .iter()
+                    .filter(|booked| booked.side == side && (side == Side::Attacker || booked.model.is_some()))
+                    .map(|booked| booked.lost)
+                    .sum::<i64>()
+            };
+            sections.push(section(
+                "VERLAUF",
+                vec![
+                    Line {
+                        note: Some(format!("von {} Runden", report.rounds)),
+                        ..nav(format!("Runden {} bis {} zusammengefasst", summary.first, summary.last))
+                    },
+                    line(format!(
+                        "Verluste in diesen Runden: Angreifer {}, Verteidiger {}",
+                        grouped(lost(Side::Attacker)),
+                        grouped(lost(Side::Defender))
+                    )),
+                ],
+            ));
+        }
+        Step::Played(round) => {
+            let (attack, defence) = standing(&round.lines);
+            sections.push(section(
+                "VERLAUF",
+                vec![
+                    nav(format!("Runde {} von {}", round.number, report.rounds)),
+                    line(format!(
+                        "Stand nach Runde {}: Angreifer {} Schiffe, Verteidiger {} Schiffe",
+                        round.number,
+                        grouped(attack),
+                        grouped(defence)
+                    )),
+                ],
+            ));
+            let mut orders: Vec<Line> = round
+                .orders
+                .iter()
+                .map(|(player, sheet)| {
+                    line(format!(
+                        "Befehl von {}: {}, {}",
+                        look.round.name_of(*player),
+                        sheet.focus.label(),
+                        if sheet.hold {
+                            "auf Gedeih und Verderb"
+                        } else {
+                            "Rückzug nach Doktrin"
+                        }
+                    ))
+                })
+                .collect();
+            for fleet in &round.retreats {
+                let name = look
+                    .navy()
+                    .fleets
+                    .get(fleet)
+                    .map_or_else(|| format!("Flotte {fleet}"), |held| held.name.clone());
+                orders.push(line(format!("{name} zieht ab")));
+            }
+            if !orders.is_empty() {
+                sections.push(section("BEFEHLE UND RÜCKZUG", orders));
+            }
+        }
+    }
+    sections.extend(fleet_sections(look, step.lines()));
+    json!({
+        "title": format!("Schlacht um {}", look.world_name(report.place)),
+        "tabs": report_tabs(key, true),
+        "sections": sections,
+    })
+}
+
+/// The window of a report (`<g:s:p>:<ended>[:verlauf[:<round>]]`): only for
+/// the players who got it.
+fn report_view(look: &Look<'_>, rest: &str) -> Option<Value> {
+    let parts: Vec<&str> = rest.split(':').collect();
+    let (place, ended, tail) = match parts.as_slice() {
+        [galaxy, system, planet, ended, tail @ ..] => (
+            format!("{galaxy}:{system}:{planet}").parse::<Place>().ok()?,
+            ended.parse::<i64>().ok()?,
+            tail,
+        ),
+        _ => return None,
+    };
+    let report = look
+        .navy()
+        .reports
+        .get(&look.seat)?
+        .iter()
+        .find(|held| held.place == place && held.ended.0 == ended)?;
+    let key = report_key(report);
+    let title = format!("Schlacht um {}", look.world_name(place));
+    match tail {
+        [] => {
+            Some(json!({ "title": title, "tabs": report_tabs(&key, false), "sections": result_sections(look, report) }))
+        }
+        [HISTORY, rest @ ..] => {
+            let ledger = report.ledger();
+            let all = steps(ledger);
+            let at = match rest {
+                [] => 0,
+                [number] => {
+                    let number = number.parse::<i64>().ok()?;
+                    all.iter().position(|step| step.covers(number))?
+                }
+                _ => return None,
+            };
+            if all.is_empty() {
+                return Some(json!({
+                    "title": title,
+                    "tabs": report_tabs(&key, true),
+                    "sections": [section("VERLAUF", vec![line("Von dieser Schlacht gibt es kein Schlachtbuch")])],
+                }));
+            }
+            Some(step_view(look, &key, report, &all, at))
+        }
+        _ => None,
+    }
 }
 
 #[cfg(test)]

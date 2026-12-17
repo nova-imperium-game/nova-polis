@@ -93,18 +93,22 @@
         "round": 19,
         "next_minutes": 40,
         "lost": { "attacker": 14, "defender": 9 },
-        "attacker": { "name": "Sturmflotte Kaltmark", "ships": { "aj": 46, "fr": 12 }, "start": 72, "focus": "large" },
+        "attacker": { "name": "Sturmflotte Kaltmark", "ships": { "aj": 46, "fr": 12 }, "start": 72, "focus": "large", "lost": 14, "last_lost": 3 },
         "ally_fleet": {
             "name": "Wacht von Brennstein",
             "ships": { "aj": 40, "fr": 6, "ks": 2 },
             "start": 52,
-            "focus": "small"
+            "focus": "small",
+            "lost": 6,
+            "last_lost": 2
         },
         "own_fleet": {
             "name": "Staffel Aurelia",
             "ships": { "aj": 9, "fr": 3, "ks": 1 },
             "start": 15,
-            "focus": "small"
+            "focus": "small",
+            "lost": 3,
+            "last_lost": 1
         }
     }
 }

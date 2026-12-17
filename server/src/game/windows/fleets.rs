@@ -316,7 +316,7 @@ fn change_label(change: i64, part: Part) -> String {
     }
 }
 
-fn plural(part: Part) -> &'static str {
+pub(super) fn plural(part: Part) -> &'static str {
     match part {
         Part::Blaster => "Blaster",
         Part::Lance => "Lichtlanzen",
@@ -1040,7 +1040,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             ),
             deadline: None,
             happened: Some(report.ended),
-            window: Some("flotten".to_owned()),
+            window: Some(super::battle::report_key(report)),
             category: Some("Kampf".to_owned()),
             ..Notice::default()
         });
