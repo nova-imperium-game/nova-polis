@@ -13,6 +13,42 @@ use crate::world::PlayerId;
 /// Mixed into the seed so that the sky has a random stream of its own.
 const SKY_SALT: u64 = u64::from_le_bytes(*b"nova-sky");
 
+/// The kind of a galaxy (study jsO): the galaxies of a round take the kinds in
+/// turn, so a round with three galaxies has one of each.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum GalaxyKind {
+    /// A spiral galaxy.
+    #[default]
+    Spiral,
+    /// An irregular dwarf galaxy.
+    IrregularDwarf,
+    /// An elliptical galaxy.
+    Elliptical,
+}
+
+impl GalaxyKind {
+    /// Every galaxy kind, in the order the galaxies take them.
+    pub const ALL: &[GalaxyKind] = &[GalaxyKind::Spiral, GalaxyKind::IrregularDwarf, GalaxyKind::Elliptical];
+
+    /// The kind of galaxy number `galaxy` (1, 2, …).
+    #[must_use]
+    pub fn of_galaxy(galaxy: u32) -> Self {
+        let turn = usize::try_from(galaxy.saturating_sub(1)).unwrap_or(0);
+        Self::ALL[turn % Self::ALL.len()]
+    }
+
+    /// The German name.
+    #[must_use]
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Spiral => "Spiralgalaxie",
+            Self::IrregularDwarf => "Irreguläre Zwerggalaxie",
+            Self::Elliptical => "Elliptische Galaxie",
+        }
+    }
+}
+
 /// The kind of the star of a system (study jsO, `STYPE`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
