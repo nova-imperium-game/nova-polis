@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use polis_core::universe::{Facility, Good, PlanetKind};
+use polis_core::universe::{Facility, Good, PER_MILLE, PlanetKind};
 use polis_core::{Place, PlayerId, World};
 use serde::Deserialize;
 
@@ -85,6 +85,13 @@ pub fn furnish(world: &mut World, player: PlayerId, specs: &[WorldSpec]) {
             planet.facilities.clone_from(&spec.facilities);
             planet.workshops.clone_from(&spec.workshops);
             planet.wants.clone_from(&spec.wants);
+            // The numbers of the scenarios are counted without a star's plus or minus.
+            planet.star_energy_permille = PER_MILLE;
+            planet.star_mine_permille = PER_MILLE;
+        }
+        // No belt under the worlds of a scenario; the scenario of the belts sets its own.
+        if let Some(entry) = world.universe.sky.get_mut(&place.system_ref()) {
+            entry.belt = false;
         }
     }
 }

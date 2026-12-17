@@ -61,6 +61,10 @@ title = "Abwehr wirkt, lähmt aber nicht: an bewachten Welten 20 % bis 50 % der 
 share_min = 200
 share_max = 500
 
+[kpi.belt-claims]
+title = "Asteroidengürtel: in mindestens 30 % der Runden beansprucht ein Bot mit Bergungsschiff einen Gürtel"
+rounds_min = 300
+
 [kpi.trade-loop-sink]
 title = "Handelsschleifen zahlen sich nicht aus"
 # Strict: in every round each loop bot gets back less than it put into its
