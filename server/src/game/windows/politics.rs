@@ -103,6 +103,35 @@ fn section(heading: &str, lines: Vec<Line>) -> Section {
     }
 }
 
+/// How the form of rule at a new seat changes the fit of every world (§85).
+fn fit_note(court: &Court<'_>, target: Place) -> String {
+    let before = polis_core::politics::seat_form(&court.world, court.player);
+    let after = polity(&court.world, target).form;
+    let seat_before = court.seat();
+    // The seat world has its bonus instead of a fit (§85).
+    let fitted = |place: Place, seat_form: Form, seat_at: Option<Place>| {
+        if Some(place) == seat_at {
+            0
+        } else {
+            court.value(polity(&court.world, place).form.fitness(seat_form))
+        }
+    };
+    let changes: Vec<String> = court
+        .worlds()
+        .into_iter()
+        .filter_map(|place| {
+            let change = fitted(place, after, Some(target)) - fitted(place, before, seat_before);
+            (change != 0).then(|| format!("{} {}", court.name(place), signed(change)))
+        })
+        .collect();
+    let told = if changes.is_empty() {
+        "keine Welt spürt es".to_owned()
+    } else {
+        changes.join(" · ")
+    };
+    format!("Herrschaftsform am Sitz wird {}: {told}.", after.label())
+}
+
 fn signed(value: i64) -> String {
     match value {
         0 => "±0".to_owned(),
@@ -439,7 +468,14 @@ fn laws_page(court: &Court<'_>) -> Vec<Section> {
         .filter(|statute| statute.administrative())
         .map(|statute| {
             let holds = stored.option_of(*statute) == 1;
-            let blocked = orders::blocked(&court.world, court.settings, court.moment, court.player, *statute);
+            let blocked = orders::blocked(
+                &court.world,
+                court.settings,
+                court.moment,
+                court.player,
+                *statute,
+                usize::from(stored.option_of(*statute) == 0),
+            );
             let state = if holds { "GILT" } else { "AUS" };
             let note = match &blocked {
                 Some(reason) => format!("{} Stand: {state}. {reason}.", statute.gains()[0]),
@@ -483,12 +519,13 @@ fn who_minds(court: &Court<'_>, cost: i64) -> Vec<Line> {
     }
     for place in court.worlds() {
         let entry = polity(&court.world, place);
-        if entry.form == Form::Estates {
+        let minds = orders::world_minds(&court.world, court.settings, court.moment, court.player, place, cost);
+        if minds > 0 {
             let today = court.mood(place);
             let factor = polis_core::politics::trait_factor(court.settings, court.moment, &entry.traits);
-            let after = today - cost * factor / polis_core::universe::PER_MILLE;
+            let after = today - minds * factor / polis_core::universe::PER_MILLE;
             lines.push(line(
-                format!("{}: Ständerat", court.name(place)),
+                format!("{}: {}", court.name(place), entry.form.label()),
                 Some(format!(
                     "Stimmung heute {today}, danach {after}: {}",
                     if after < court.value(Param::PoliticsDemandMood) {
@@ -520,7 +557,6 @@ fn law_page(court: &Court<'_>, statute: Law) -> Vec<Section> {
     let stored = realm(&court.world, court.player);
     let current = stored.option_of(statute);
     let (temper, laws, next) = orders::flood(&court.world, court.settings, court.moment, court.player);
-    let blocked = orders::blocked(&court.world, court.settings, court.moment, court.player, statute);
     let head = line(
         format!(
             "gilt: {} · Gesetze in {} Wochen: {laws}",
@@ -535,6 +571,7 @@ fn law_page(court: &Court<'_>, statute: Law) -> Vec<Section> {
         if index == current {
             continue;
         }
+        let blocked = orders::blocked(&court.world, court.settings, court.moment, court.player, statute, index);
         let effect = orders::law_effect(&court.world, court.settings, court.moment, court.player, statute, index);
         let moods = court
             .worlds()
@@ -733,6 +770,8 @@ fn worlds_page(court: &Court<'_>) -> Vec<Section> {
                 grouped(price.adamant),
                 grouped(price.psikristall)
             );
+            note.push(' ');
+            note.push_str(&fit_note(court, place));
             if let Some(why) = &reason {
                 note.push(' ');
                 note.push_str(why);
@@ -868,7 +907,14 @@ fn council_page(court: &Court<'_>) -> Vec<Section> {
                     Some(format!(
                         "{}: −{} ‰ Ertrag, bis jemand den Sitz übernimmt (Treue {}).",
                         office.domain(),
-                        court.value(Param::PoliticsSabotageMalus),
+                        polis_core::universe::PER_MILLE
+                            - polis_core::politics::office_share(
+                                &court.world,
+                                court.settings,
+                                court.moment,
+                                court.player,
+                                *office
+                            ),
                         court.value(Param::PoliticsLoyaltyRestaff)
                     )),
                     vec![button("Besetzen", APPOINT, office.code(), true)],
@@ -1515,7 +1561,7 @@ fn halves(court: &Court<'_>, value: i64) -> String {
 }
 
 fn table(court: &Court<'_>) -> Value {
-    let rates = Rates::valid_at(court.settings, court.moment);
+    let valid = Rates::valid_at(court.settings, court.moment);
     let seat_place = court.seat();
     let rows: Vec<Value> = court
         .worlds()
@@ -1523,7 +1569,8 @@ fn table(court: &Court<'_>) -> Value {
         .filter_map(|place| {
             let planet = court.world.universe.planets.get(&place)?;
             let entry = polity(&court.world, place);
-            let tick = planet.clone().step(&rates);
+            let kept = polis_core::politics::output_share(&court.world, court.settings, court.moment, place);
+            let tick = planet.clone().step(&valid.kept(kept));
             let rate = |good: Good| court.per_hour(tick.made.get(&good).copied().unwrap_or(0));
             Some(json!({
                 "name": planet.name,
@@ -1726,6 +1773,26 @@ pub fn notices(round: &Round, seat_player: PlayerId) -> Vec<Notice> {
     found
 }
 
+/// What the log says of an advisor who left.
+fn left_text(actor: &str, person: &str, office: Office, rebelled: bool, defected: bool) -> String {
+    if defected {
+        format!(
+            "{person} ({}) läuft zu Kaltmark über und verlässt den Hof von {actor}",
+            office.label()
+        )
+    } else {
+        format!(
+            "{person} ({}) {} den Hof von {actor}",
+            office.label(),
+            if rebelled {
+                "rebelliert und verlässt"
+            } else {
+                "verlässt"
+            }
+        )
+    }
+}
+
 /// The action and the German sentence of a deed of politics for the log.
 #[must_use]
 pub fn describe(round: &Round, player: PlayerId, deed: &Deed) -> (&'static str, String) {
@@ -1787,18 +1854,8 @@ pub fn describe(round: &Round, player: PlayerId, deed: &Deed) -> (&'static str, 
             office,
             name: person,
             rebelled,
-        } => (
-            "Rat",
-            format!(
-                "{person} ({}) {} den Hof von {actor}",
-                office.label(),
-                if *rebelled {
-                    "rebelliert und verlässt"
-                } else {
-                    "verlässt"
-                }
-            ),
-        ),
+            defected,
+        } => ("Rat", left_text(&actor, person, *office, *rebelled, *defected)),
         Deed::SectorCut {
             name: sector,
             worlds,
