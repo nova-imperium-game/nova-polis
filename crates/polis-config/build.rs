@@ -1,4 +1,11 @@
-//! Generates the typed `Param` enum and the `SPECS` table from `params.toml`.
+//! Generates the typed `Param` enum and the `SPECS` table from the files of
+//! `params/`: every number of the game lives there, never as a literal in the
+//! code (ratchets/magic-numbers.txt, okf/architecture/config.md). One file per
+//! group, named after it (`params/trade.toml` holds `trade.*`), so systems
+//! built in parallel touch no common file (#173). All values are whole
+//! numbers: fractions are per mille (‰), times are ms of game time.
+//! `live = true` may change during a running round; a change applies from the
+//! game time it is made at, never backwards.
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::PathBuf;
@@ -27,9 +34,28 @@ fn variant(key: &str) -> String {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("cargo::rerun-if-changed=params");
     println!("cargo::rerun-if-changed=params.toml");
-    let text = fs::read_to_string("params.toml")?;
-    let groups: BTreeMap<String, BTreeMap<String, Raw>> = toml::from_str(&text)?;
+    if fs::metadata("params.toml").is_ok() {
+        return Err("params.toml is split into params/<group>.toml (#173): move its sections there".into());
+    }
+    let mut groups: BTreeMap<String, BTreeMap<String, Raw>> = BTreeMap::new();
+    for entry in fs::read_dir("params")? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|found| found != "toml") {
+            continue;
+        }
+        let stem = path
+            .file_stem()
+            .map_or_default(|stem| stem.to_string_lossy().into_owned());
+        let file: BTreeMap<String, BTreeMap<String, Raw>> = toml::from_str(&fs::read_to_string(&path)?)?;
+        for (group, entries) in file {
+            if group != stem {
+                return Err(format!("params/{stem}.toml holds `{group}.*`: put it into params/{group}.toml").into());
+            }
+            groups.insert(group, entries);
+        }
+    }
     let mut params = Vec::new();
     for (group, entries) in groups {
         for (name, raw) in entries {
@@ -40,7 +66,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             params.push((key, raw));
         }
     }
-    let mut out = String::from("/// A tunable number of the game, generated from `params.toml`.\n");
+    let mut out = String::from("/// A tunable number of the game, generated from `params/`.\n");
     out.push_str(
         "#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]\n",
     );
@@ -52,7 +78,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             variant(key)
         )?;
     }
-    out.push_str("}\n\n/// The specs of every parameter, in the order of `Param::ALL`.\n#[allow(clippy::unreadable_literal, reason = \"generated from params.toml\")]\npub static SPECS: &[Spec] = &[\n");
+    out.push_str("}\n\n/// The specs of every parameter, in the order of `Param::ALL`.\n#[allow(clippy::unreadable_literal, reason = \"generated from params/\")]\npub static SPECS: &[Spec] = &[\n");
     for (key, raw) in &params {
         writeln!(
             out,

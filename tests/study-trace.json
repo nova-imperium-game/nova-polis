@@ -609,8 +609,15 @@
     "Kat/L-14": {},
     "Kat/L-15": {},
     "Kat/L-16": {
-      "tests": ["load:tick", "load:actions"],
-      "luecken": ["Sektorberechnung nur mit Ausnahmen wartet auf B4"]
+      "tests": [
+        "load:tick",
+        "load:actions",
+        "sim:sector-tick",
+        "sim:sector-exceptions",
+        "e2e:lasten.spec.ts: Hunderte Welten: das Band zeigt nur die Ausnahmen, nicht jede Welt",
+        "e2e:lasten.spec.ts: Hunderte Welten: Reich, Sektoren und Meldungen bleiben je Sektor gebündelt",
+        "e2e:lasten.spec.ts: Hunderte Welten: die Reichsübersicht schickt eine Seite, die Summen über alle Welten"
+      ]
     },
     "Kat/L-17": {},
     "Kat/L-18": {},

@@ -1,0 +1,8 @@
+[game.feed_rows]
+label = "Meldungen auf der Spielseite"
+system = "game"
+unit = "count"
+min = 1
+max = 500
+default = 20
+live = true

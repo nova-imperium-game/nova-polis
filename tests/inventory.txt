@@ -97,6 +97,9 @@ e2e:landkrieg.spec.ts: Landung: eine Armee landet auf einer fremden Welt, das Sc
 e2e:landkrieg.spec.ts: Truppen-Baukasten: ein Regiment entwerfen und auf einer Welt ausheben
 e2e:landkrieg.spec.ts: Vor der Schlacht: Kräfte, Gelände, Taktik des Gegners und vier Taktiken mit ihrem Ausgang
 e2e:landkrieg.spec.ts: Wer die Festung nimmt, hat die Welt
+e2e:lasten.spec.ts: Hunderte Welten: Reich, Sektoren und Meldungen bleiben je Sektor gebündelt
+e2e:lasten.spec.ts: Hunderte Welten: das Band zeigt nur die Ausnahmen, nicht jede Welt
+e2e:lasten.spec.ts: Hunderte Welten: die Reichsübersicht schickt eine Seite, die Summen über alle Welten
 e2e:mehrfachkonten.spec.ts: Der Admin sieht einen Fall von Mehrfachkonten und schließt ihn
 e2e:monumente.spec.ts: Ein Nachbar wird Freund und bekommt die freigegebene Energie
 e2e:monumente.spec.ts: Ein Reich kauft einen Anteil am fremden Schwarm auf der Karte
@@ -509,6 +512,8 @@ sim:intel-intercepts
 sim:no-dead-strategy
 sim:no-runaway
 sim:richtquarz-concentration
+sim:sector-exceptions
+sim:sector-tick
 sim:systems-built
 sim:trade-loop-sink
 sim:uprisings
