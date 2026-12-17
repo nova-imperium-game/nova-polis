@@ -557,10 +557,20 @@ pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, 
     Some(command.map(Command::Fleet))
 }
 
-/// The key of the window of a report.
+/// The key of the window of a report among the reports `held` of a player:
+/// `<g:s:p>:<ended>`, with `-<attacker>` after the moment when two battles
+/// at the same world ended at the same moment.
 #[must_use]
-pub fn report_key(report: &Report) -> String {
-    format!("{REPORT}{}:{}", report.place, report.ended.0)
+pub fn report_key(held: &[Report], report: &Report) -> String {
+    let twins = held
+        .iter()
+        .filter(|found| found.place == report.place && found.ended == report.ended)
+        .count();
+    if twins > 1 {
+        format!("{REPORT}{}:{}-{}", report.place, report.ended.0, report.attacker.0)
+    } else {
+        format!("{REPORT}{}:{}", report.place, report.ended.0)
+    }
 }
 
 fn outcome_text(look: &Look<'_>, report: &Report) -> String {
@@ -792,21 +802,23 @@ fn step_view(look: &Look<'_>, base: &str, report: &Report, steps: &[Step<'_>], h
 /// the players who got it.
 fn report_view(look: &Look<'_>, rest: &str) -> Option<Value> {
     let parts: Vec<&str> = rest.split(':').collect();
-    let (place, ended, tail) = match parts.as_slice() {
-        [galaxy, system, planet, ended, tail @ ..] => (
+    let (place, moment, tail) = match parts.as_slice() {
+        [galaxy, system, planet, moment, tail @ ..] => (
             format!("{galaxy}:{system}:{planet}").parse::<Place>().ok()?,
-            ended.parse::<i64>().ok()?,
+            *moment,
             tail,
         ),
         _ => return None,
     };
-    let report = look
-        .navy()
-        .reports
-        .get(&look.seat)?
-        .iter()
-        .find(|held| held.place == place && held.ended.0 == ended)?;
-    let base = report_key(report);
+    let (ended, attacker) = match moment.split_once('-') {
+        Some((ended, attacker)) => (ended.parse::<i64>().ok()?, Some(attacker.parse::<u32>().ok()?)),
+        None => (moment.parse::<i64>().ok()?, None),
+    };
+    let held = look.navy().reports.get(&look.seat)?;
+    let report = held.iter().find(|found| {
+        found.place == place && found.ended.0 == ended && attacker.is_none_or(|attacker| found.attacker.0 == attacker)
+    })?;
+    let base = report_key(held, report);
     let title = format!("Schlacht um {}", look.world_name(place));
     match tail {
         [] => Some(
@@ -1044,6 +1056,46 @@ mod tests {
             "no such report"
         );
         assert!(KEYS.contains(&"schlachtbericht:"));
+    }
+
+    #[test]
+    fn two_battles_ended_at_one_world_at_one_moment_open_their_own_reports() {
+        let mut round = round();
+        let report = fought(&mut round, 3, 12);
+        let twin = polis_core::fleets::Report {
+            attacker: PlayerId(7),
+            rounds: 99,
+            ..report.clone()
+        };
+        round.world.navy.reports.get_mut(&LEA).unwrap().push(twin);
+        let windows: Vec<String> = crate::game::windows::fleets::notices(&round, LEA)
+            .into_iter()
+            .filter(|notice| notice.title.starts_with("Schlacht bei Brennstein"))
+            .filter_map(|notice| notice.window)
+            .collect();
+        assert_eq!(windows.len(), 2, "{windows:?}");
+        assert_ne!(windows[0], windows[1], "each report its own window");
+        let texts: Vec<String> = windows
+            .iter()
+            .map(|key| opened(&round, LEA, key).expect("the report").to_string())
+            .collect();
+        assert!(texts.iter().any(|text| text.contains("\"3 Runden\"")), "{texts:?}");
+        assert!(texts.iter().any(|text| text.contains("\"99 Runden\"")), "{texts:?}");
+        let base = report_key(&report);
+        for malformed in [
+            format!("{base}-"),
+            format!("{base}-x"),
+            format!("{base}-99999999999999999999"),
+            format!("{base}0000000000000000000000"),
+            "schlachtbericht:1:31:5:-1".to_owned(),
+            "schlachtbericht:1:31:5".to_owned(),
+            "schlachtbericht:99999999999:31:5:1".to_owned(),
+            format!("{base}:verlauf:99999999999999999999999"),
+            format!("{base}:verlauf:1:2"),
+            format!("{base}:anders"),
+        ] {
+            assert!(opened(&round, LEA, &malformed).is_none(), "{malformed}");
+        }
     }
 
     #[test]

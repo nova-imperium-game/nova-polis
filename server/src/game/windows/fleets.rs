@@ -1012,7 +1012,8 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             });
         }
     }
-    for report in world.navy.reports.get(&seat).into_iter().flatten() {
+    let reports = world.navy.reports.get(&seat).map_or(&[][..], Vec::as_slice);
+    for report in reports {
         let ours = report.attacker == seat;
         let result = match (report.outcome, ours) {
             (Outcome::AttackerWon, true) => "gewonnen",
@@ -1040,7 +1041,7 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             ),
             deadline: None,
             happened: Some(report.ended),
-            window: Some(super::battle::report_key(report)),
+            window: Some(super::battle::report_key(reports, report)),
             category: Some("Kampf".to_owned()),
             ..Notice::default()
         });
