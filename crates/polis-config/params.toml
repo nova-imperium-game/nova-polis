@@ -3750,7 +3750,7 @@ system = "trade"
 unit = "permille"
 min = 0
 max = 1000
-default = 50
+default = 64
 live = true
 
 [trade.saturation_per_load]
@@ -3777,7 +3777,7 @@ system = "trade"
 unit = "permille"
 min = 0
 max = 1000
-default = 10
+default = 4
 live = true
 
 [trade.exchange_fee_permille]

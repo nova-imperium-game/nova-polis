@@ -269,12 +269,24 @@ fn a_good_sold_through_the_own_market_costs_at_least_the_exchange_fee() {
 }
 
 #[test]
-fn a_good_sold_where_no_toll_is_asked_and_a_post_raises_the_price_costs_at_least_the_exchange_fee() {
+fn a_good_sold_where_no_toll_is_asked_costs_at_least_the_exchange_fee() {
+    // the price bonus of a post (§91) is a paid investment and left out
+    // (#443, decision 8): the rule holds on a market that asks no toll
     let (mut world, settings) = quiet();
-    friendly_market(&mut world, &settings);
+    play(
+        &mut world,
+        &settings,
+        0,
+        TradeCommand::SetToll {
+            player: KALT,
+            world: place(3),
+            percent: 0,
+        },
+    )
+    .unwrap();
     let (cost, charge) = route_cost_and_fee(&mut world, &settings);
     assert!(
         cost >= charge,
-        "with no toll and a post for price the route cost {cost}, the Börse takes {charge}"
+        "with no toll the route cost {cost}, the Börse takes {charge}"
     );
 }
