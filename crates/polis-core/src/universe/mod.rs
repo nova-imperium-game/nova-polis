@@ -17,7 +17,7 @@ use crate::rng::Rng;
 use crate::world::PlayerId;
 pub use goods::{Estate, Good, PlanetKind};
 pub use planet::{Energy, Facility, Planet, Price, Rates, Tick};
-pub use sky::{BeltError, StarKind, SystemSky};
+pub use sky::{BeltError, GalaxyKind, StarKind, SystemSky};
 
 /// One thousand: the unit of shares in ‰.
 pub const PER_MILLE: i64 = 1000;

@@ -30,6 +30,7 @@ pub mod stages;
 pub mod system;
 pub mod trade;
 pub mod universe;
+pub mod void;
 pub mod world;
 
 pub use economy::{Building, HomeWorld};
