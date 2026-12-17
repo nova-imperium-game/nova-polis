@@ -5,6 +5,7 @@ pub mod archive;
 pub mod buildings;
 pub mod factor;
 pub mod game;
+pub mod konto;
 pub mod login;
 pub mod logins;
 pub mod password;

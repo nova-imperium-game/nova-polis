@@ -73,6 +73,7 @@ function ActionButton({ button }: { button: Button }) {
             className="btn-small disabled:opacity-50"
             data-n={button.name}
             data-a={button.argument}
+            data-next-step={button.name === 'nextstep' ? '' : undefined}
             disabled={!button.enabled}
         >
             {button.label}
