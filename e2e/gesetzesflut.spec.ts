@@ -127,13 +127,16 @@ async function reload(page: Page) {
   await openWindow(page, 'politik');
 }
 
-function everyLower(
-  before: Record<string, number>,
-  after: Record<string, number>,
-) {
+/** Waits until every seat shows less loyalty than in `before`: the window
+ * „Der Rat“ may still show the old numbers right after a law counts. */
+async function everyLower(page: Page, before: Record<string, number>) {
   expect(Object.keys(before)).toHaveLength(OFFICES.length);
-  for (const office of OFFICES)
-    expect(after[office], office).toBeLessThan(before[office]!);
+  await expect
+    .poll(async () => {
+      const after = await loyalties(page);
+      return OFFICES.filter((office) => !(after[office]! < before[office]!));
+    })
+    .toEqual([]);
 }
 
 test('Ab dem dritten Gesetz in acht Wochen sinkt die Haltung jedes Beraters, und das Gesetz gilt trotzdem', async ({
@@ -143,7 +146,7 @@ test('Ab dem dritten Gesetz in acht Wochen sinkt die Haltung jedes Beraters, und
   await begin(page, request, 'flut-rat');
   const before = await loyalties(page);
   await enact(page, 'steuer', 2);
-  everyLower(before, await loyalties(page));
+  await everyLower(page, before);
   await expect(await tab(page, 'politik:gesetze')).toContainText(
     'Steuern: hoch',
   );
@@ -159,7 +162,7 @@ test('Die ersten zwei Gesetze nimmt der Rat hin, ab dem dritten sinkt die Treue 
   await enact(page, 'wehr', 1);
   expect(await loyalties(page)).toEqual(start);
   await enact(page, 'zoll', 1);
-  everyLower(start, await loyalties(page));
+  await everyLower(page, start);
 });
 
 test('Jede Welt misst die Flut an ihrer eigenen Form: unter einem Statthalter murren Volksherrschaft und Ständerat, Statthalter-Welten nicht', async ({
@@ -273,7 +276,7 @@ test('Ein Verwaltungsgesetz zählt wie jedes Gesetz: das dritte kostet Haltung',
   const before = await loyalties(page);
   await enact(page, 'build', 0);
   expect((await flood(page)).laws).toBe(3);
-  everyLower(before, await loyalties(page));
+  await everyLower(page, before);
 });
 
 test('Unter 30 Treue blockiert ein Sitz die Gesetze seines Bereichs: der Kämmerer lässt keine Steuern durch', async ({
