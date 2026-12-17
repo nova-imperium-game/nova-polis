@@ -1024,6 +1024,29 @@ mod tests {
     }
 
     #[test]
+    fn a_sun_the_astrophages_jumped_to_is_listed_too() {
+        let mut round = round_of("schieber-universum");
+        let settings = round.settings.clone();
+        let since = round.world.research.blights.values().next().unwrap().since;
+        let systems: Vec<SystemRef> = round.world.universe.systems.keys().copied().collect();
+        for system in systems {
+            round.world.universe.reveal(PlayerId(1), system);
+        }
+        let due = GameMs(since.0 + settings.value(Param::AstrophageSpreadMs, since));
+        round.world.advance(&settings, due);
+        round.clock.frozen = Some(due);
+        let darkened: Vec<Notice> = notices(&round, PlayerId(1))
+            .into_iter()
+            .filter(|notice| notice.key.starts_with("astrophagen:"))
+            .collect();
+        assert_eq!(darkened.len(), 2, "{darkened:?}");
+        assert!(
+            darkened.iter().any(|notice| notice.happened == Some(due)),
+            "{darkened:?}"
+        );
+    }
+
+    #[test]
     fn wrong_arguments_are_refused_and_other_actions_pass() {
         let round = round_of("forschung");
         assert!(pressed(&round, RESEARCH, "gibt-es-nicht").unwrap().is_err());
