@@ -7,7 +7,7 @@ use polis_core::ground::{GroundEvent, Tactic};
 use polis_core::{EventKind, PlayerId, System};
 
 use crate::bots::Strategy;
-use crate::round::{RoundLog, RunSpec, play};
+use crate::round::{RoundLog, RunSpec, play, play_seated};
 
 /// The file `kpis.toml`.
 #[derive(Debug, serde::Deserialize)]
@@ -75,6 +75,15 @@ pub fn play_all(plan: &RunSpec) -> Vec<RoundLog> {
         .collect()
 }
 
+/// Plays every round of a run with the loop bot at the table as well
+/// (`sim:trade-loop-sink`); the seats of the other bots are the same.
+#[must_use]
+pub fn play_all_with_loopers(plan: &RunSpec) -> Vec<RoundLog> {
+    (0..plan.rounds)
+        .map(|round| play_seated(plan, plan.seed + u64::from(round), Strategy::WITH_LOOPER))
+        .collect()
+}
+
 /// Plays the rounds of `file.run` and judges every KPI of the file.
 #[must_use]
 pub fn evaluate(file: &KpiFile) -> Vec<KpiResult> {
@@ -108,7 +117,7 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "ground-tactics" => ground_tactics(spec, logs),
         "uprisings" => uprisings(spec, logs),
         "intel-intercepts" => intel_intercepts(spec, logs),
-        "trade-loop-sink" => trade_loop_sink(spec, logs),
+        "trade-loop-sink" => trade_loop_sink(spec, &play_all_with_loopers(plan)),
         "richtquarz-concentration" => richtquarz_concentration(spec, &runs_of(spec, plan, logs)?),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
     }

@@ -144,6 +144,12 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
     let step_ms = DAY_MS / i64::from(spec.steps_per_day.max(1));
     let mut broken_out = std::collections::BTreeSet::new();
     let mut seen_reports = 0;
+    let mut loopers: BTreeMap<PlayerId, crate::looper::LoopBot> = record
+        .strategies
+        .iter()
+        .filter(|(_, strategy)| **strategy == Strategy::Looper)
+        .map(|(player, _)| (*player, crate::looper::LoopBot::default()))
+        .collect();
     for day_index in 0..days {
         for step in 0..i64::from(spec.steps_per_day) {
             let moment = GameMs(day_index * DAY_MS + step * step_ms);
@@ -157,7 +163,16 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
-                let command = strategy.decide(&world, &settings, moment, player, &mut random);
+                let command = if let Some(bot) = loopers.get(&player) {
+                    let Some(command) = bot.command(&world, &settings, moment, player) else {
+                        record.idle += 1;
+                        record.seats.entry(player).or_default().idle += 1;
+                        continue;
+                    };
+                    command
+                } else {
+                    strategy.decide(&world, &settings, moment, player, &mut random)
+                };
                 let Some(system) = command.system() else { continue };
                 let seat = record.seats.entry(player).or_default();
                 if matches!(&command, Command::Act(act) if act.system.built()) {
@@ -165,7 +180,14 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
                     seat.idle += 1;
                     continue;
                 }
-                match world.apply(&settings, moment, &command) {
+                let looked = loopers
+                    .contains_key(&player)
+                    .then(|| crate::looper::LoopBot::look(&world, &settings, moment, &command));
+                let applied = world.apply(&settings, moment, &command);
+                if let (Some(bot), Some(looked)) = (loopers.get_mut(&player), looked) {
+                    bot.note(&looked, applied.is_ok());
+                }
+                match applied {
                     Ok(events) => {
                         *record.accepted.entry(system).or_default() += 1;
                         seat.accepted += 1;
@@ -195,6 +217,7 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
         }
         record.daily_quartz.push(quartz_shares(&world));
     }
+    record.loop_ledgers = loopers.iter().map(|(player, bot)| (*player, bot.closed())).collect();
     record.uprisings = world
         .ordal
         .uprisings
