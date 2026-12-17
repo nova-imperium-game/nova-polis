@@ -10,5 +10,6 @@ pub mod houses;
 pub mod kpi;
 pub mod playtest;
 pub mod politics;
+pub mod realm_load;
 pub mod round;
 pub mod trade_bot;
