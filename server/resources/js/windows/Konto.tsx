@@ -10,7 +10,7 @@ const LEVELS: [Level, string][] = [
 
 function Switch({ code, value }: { code: string; value: boolean }) {
     return (
-        <div className="flex gap-1">
+        <div className="flex gap-2">
             <button type="button" className="btn-small" data-n="ton" data-a={`${code}:1`} aria-pressed={value}>
                 An
             </button>
@@ -46,7 +46,7 @@ function Sound({ numbers }: { numbers: SoundNumbers }) {
                 <Switch code="sfx" value={sound.effects} />
             </SettingRow>
             <SettingRow title="Lautstärke" hint="Gilt für Musik und Effekte.">
-                <div className="flex gap-1">
+                <div className="flex gap-2">
                     {LEVELS.map(([level, title]) => (
                         <button
                             key={level}
