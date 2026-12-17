@@ -112,7 +112,7 @@ pub fn as_csv(lines: &[Line]) -> String {
 /// does not run it as a formula; `;`, quotes and line breaks are quoted.
 #[must_use]
 pub fn cell_of(text: &str) -> String {
-    let defused = if text.starts_with(['=', '+', '-', '@']) {
+    let defused = if text.starts_with(['=', '+', '-', '@', '\t', '\r']) {
         format!("'{text}")
     } else {
         text.to_owned()
@@ -135,6 +135,8 @@ mod tests {
         assert_eq!(cell_of("+1"), "'+1");
         assert_eq!(cell_of("-1"), "'-1");
         assert_eq!(cell_of("@sum"), "'@sum");
+        assert_eq!(cell_of("\t=1"), "'\t=1");
+        assert_eq!(cell_of("\r=1"), "\"'\r=1\"");
         assert_eq!(cell_of("a;b"), "\"a;b\"");
         assert_eq!(cell_of("er sagt \"ja\""), "\"er sagt \"\"ja\"\"\"");
         assert_eq!(cell_of("zwei\nZeilen"), "\"zwei\nZeilen\"");
