@@ -41,6 +41,31 @@ fn fighters_count_idle_interceptors_and_hunters_of_the_owner_only() {
 }
 
 #[test]
+fn fighters_of_an_own_design_count_by_their_hull() {
+    let (mut world, _) = sample();
+    let design = world.navy.add_design(crate::fleets::design::Design {
+        owner: LEA,
+        name: "Eigener Jagdkreuzer".to_owned(),
+        hull: Hull::Hunter,
+        parts: crate::fleets::design::Parts::new(),
+        ordered: None,
+        ready: None,
+    });
+    world.navy.add_fleet(Fleet {
+        owner: LEA,
+        name: "Eigene Jäger".to_owned(),
+        home: place(1),
+        place: place(1),
+        ships: std::iter::once((Model::Custom(design), 4)).collect(),
+        stance: Stance::default(),
+        focus: crate::fleets::battle::Focus::default(),
+        commander: None,
+        task: Task::Idle,
+    });
+    assert_eq!(fighters(&world, LEA), 4);
+}
+
+#[test]
 fn the_regard_is_kept_once_set_and_moves_from_the_start_value() {
     let (mut world, settings) = sample();
     let start = settings.value(Param::TradeRegardStart, NOW);

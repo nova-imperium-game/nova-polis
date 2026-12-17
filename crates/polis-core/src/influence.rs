@@ -251,13 +251,13 @@ pub fn loss(influence: &Influence, settings: &Settings, moment: GameMs, corridor
 /// `World.trade.routes` on the fly and never stored: plundered while the
 /// route crosses a pirate area that takes anything and no detour flies round
 /// it, escorted with its escort. A closed route is gone with them.
-fn trade_lanes(world: &World, settings: &Settings, moment: GameMs, player: Option<PlayerId>) -> Vec<Corridor> {
+fn trade_lanes(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> Vec<Corridor> {
     let terms = crate::trade::Terms::new(settings, moment);
     world
         .trade
         .routes
         .iter()
-        .filter(|(_, route)| player.is_none_or(|owner| route.owner == owner))
+        .filter(|(_, route)| route.owner == player)
         .filter(|(_, route)| matches!(route.target, crate::trade::Target::World(_)))
         .filter_map(|(_, route)| {
             let until = crate::trade::routes::target_system(world, &route.target)?;
@@ -284,7 +284,7 @@ fn lanes_of(world: &World, settings: &Settings, moment: GameMs, player: PlayerId
         .filter(|corridor| corridor.owner == player)
         .cloned()
         .collect();
-    found.extend(trade_lanes(world, settings, moment, Some(player)));
+    found.extend(trade_lanes(world, settings, moment, player));
     found
 }
 
@@ -325,16 +325,27 @@ pub fn reach(world: &World, settings: &Settings, moment: GameMs, player: PlayerI
 
 /// The realms that can have influence in `system`: a capital there or a
 /// corridor touching it.
-fn realms_in(world: &World, settings: &Settings, moment: GameMs, system: SystemRef) -> BTreeSet<PlayerId> {
+fn realms_in(world: &World, system: SystemRef) -> BTreeSet<PlayerId> {
     let mut found: BTreeSet<PlayerId> = world
         .influence
         .corridors
         .iter()
-        .cloned()
-        .chain(trade_lanes(world, settings, moment, None))
         .filter(|corridor| corridor.touches(system))
         .map(|corridor| corridor.owner)
         .collect();
+    // the ends of the trade lanes, without weighing their danger
+    found.extend(
+        world
+            .trade
+            .routes
+            .values()
+            .filter(|route| matches!(route.target, crate::trade::Target::World(_)))
+            .filter(|route| {
+                crate::trade::routes::target_system(world, &route.target)
+                    .is_some_and(|until| until == system || route.from.system_ref() == system)
+            })
+            .map(|route| route.owner),
+    );
     found.extend(
         world
             .players
@@ -349,7 +360,7 @@ fn realms_in(world: &World, settings: &Settings, moment: GameMs, system: SystemR
 #[must_use]
 pub fn shares(world: &World, settings: &Settings, moment: GameMs, system: SystemRef) -> Vec<(Holder, i64)> {
     let full = settings.value(Param::InfluenceSource, moment);
-    let mut found: Vec<(Holder, i64)> = realms_in(world, settings, moment, system)
+    let mut found: Vec<(Holder, i64)> = realms_in(world, system)
         .into_iter()
         .filter_map(|seat| {
             reach(world, settings, moment, seat)

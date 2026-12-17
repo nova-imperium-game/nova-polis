@@ -9,8 +9,8 @@
 use polis_config::{GameMs, Param, Settings};
 
 use super::{Terms, Trade};
+use crate::fleets::Task;
 use crate::fleets::design::Hull;
-use crate::fleets::{Model, Task};
 use crate::gates::guild;
 use crate::world::{PlayerId, Refusal, World};
 
@@ -40,7 +40,8 @@ impl Trade {
     }
 }
 
-/// The fighters of `player`: interceptors and hunters of fleets standing idle.
+/// The fighters of `player`: interceptors and hunters (standard or of an own
+/// design) of fleets standing idle.
 #[must_use]
 pub fn fighters(world: &World, player: PlayerId) -> i64 {
     world
@@ -49,9 +50,9 @@ pub fn fighters(world: &World, player: PlayerId) -> i64 {
         .values()
         .filter(|fleet| fleet.owner == player && fleet.task == Task::Idle)
         .flat_map(|fleet| fleet.ships.iter())
-        .filter(|(model, _)| matches!(model, Model::Standard(Hull::Interceptor | Hull::Hunter)))
-        .map(|(_, count)| *count)
-        .sum()
+        .filter(|(model, _)| matches!(world.navy.hull(**model), Some(Hull::Interceptor | Hull::Hunter)))
+        .map(|(_, count)| (*count).max(0))
+        .fold(0, i64::saturating_add)
 }
 
 /// The fighters it takes to raid the nest of `area`.
