@@ -1166,3 +1166,19 @@ min = 1
 max = 10000
 default = 50
 live = true
+[politics.table_page_rows]
+label = "Zeilen einer Seite der Reichsübersicht"
+system = "politics"
+unit = "count"
+min = 1
+max = 100
+default = 100
+live = true
+[politics.bundle_names]
+label = "Welten, die eine Bündelung je Sektor beim Namen nennt"
+system = "politics"
+unit = "count"
+min = 1
+max = 20
+default = 3
+live = true
