@@ -59,6 +59,24 @@ pub struct RoundLog {
     pub seats: BTreeMap<PlayerId, SeatLog>,
     /// How often the rules refused a command, by system and reason.
     pub refusals: BTreeMap<(System, String), u64>,
+    /// What each seat of a loop bot put into round trips of trade and what
+    /// came back (G14, `sim:trade-loop-sink`); empty while no loop bot plays.
+    pub loop_ledgers: BTreeMap<PlayerId, LoopLedger>,
+}
+
+/// The finished round trips of one loop bot in a round, at the base worth of
+/// the goods in Adamant (`polis_core::trade::Terms::worth`); production,
+/// every other income and a round trip still running at the end are left
+/// out.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct LoopLedger {
+    /// Adamant given to the Börse for round trips.
+    pub staked: i64,
+    /// What came back: the proceeds of the routes and what came home unsold.
+    pub returned: i64,
+    /// Homecomings of a route between two steps of the bot: their proceeds
+    /// went by unbooked, so the ledger cannot show a loss.
+    pub unseen: u32,
 }
 
 /// What one seat did in a round.
@@ -136,6 +154,12 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
     let step_ms = DAY_MS / i64::from(spec.steps_per_day.max(1));
     let mut broken_out = std::collections::BTreeSet::new();
     let mut seen_reports = 0;
+    let mut loopers: BTreeMap<PlayerId, crate::looper::LoopBot> = record
+        .strategies
+        .iter()
+        .filter(|(_, strategy)| **strategy == Strategy::Looper)
+        .map(|(player, _)| (*player, crate::looper::LoopBot::default()))
+        .collect();
     for day_index in 0..days {
         for step in 0..i64::from(spec.steps_per_day) {
             let moment = GameMs(day_index * DAY_MS + step * step_ms);
@@ -149,7 +173,14 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
                     record.mines_built += 1;
                     record.events.extend(events);
                 }
-                let command = strategy.decide(&world, &settings, moment, player, &mut random);
+                let command = if let Some(bot) = loopers.get(&player) {
+                    let Some(command) = looper_command(bot, &world, &settings, moment, player, &mut record) else {
+                        continue;
+                    };
+                    command
+                } else {
+                    strategy.decide(&world, &settings, moment, player, &mut random)
+                };
                 let Some(system) = command.system() else { continue };
                 let seat = record.seats.entry(player).or_default();
                 if matches!(&command, Command::Act(act) if act.system.built()) {
@@ -157,7 +188,14 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
                     seat.idle += 1;
                     continue;
                 }
-                match world.apply(&settings, moment, &command) {
+                let looked = loopers
+                    .contains_key(&player)
+                    .then(|| crate::looper::LoopBot::look(&world, &settings, moment, &command));
+                let applied = world.apply(&settings, moment, &command);
+                if let (Some(bot), Some(looked)) = (loopers.get_mut(&player), looked) {
+                    bot.note(&looked, applied.is_ok());
+                }
+                match applied {
                     Ok(events) => {
                         *record.accepted.entry(system).or_default() += 1;
                         seat.accepted += 1;
@@ -187,11 +225,29 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
         }
         record.daily_quartz.push(quartz_shares(&world));
     }
+    record.loop_ledgers = loopers.iter().map(|(player, bot)| (*player, bot.closed())).collect();
     record.uprisings = world
         .ordal
         .uprisings
         .saturating_add(u32::try_from(broken_out.len()).unwrap_or(u32::MAX));
     record
+}
+
+/// The command of a loop bot this step; a step without one counts as idle.
+fn looper_command(
+    looper: &crate::looper::LoopBot,
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    record: &mut RoundLog,
+) -> Option<Command> {
+    let command = looper.command(world, settings, moment, player);
+    if command.is_none() {
+        record.idle += 1;
+        record.seats.entry(player).or_default().idle += 1;
+    }
+    command
 }
 
 /// Counts the reports filed since `seen`: caught probes, and probes that
@@ -433,5 +489,14 @@ mod tests {
         let mut fresh = RoundLog::default();
         count_intel(&world, &mut fresh, &mut 0);
         assert_eq!(fresh.intel_caught, 2);
+    }
+
+    #[test]
+    fn a_loop_bot_without_a_command_is_idle() {
+        let played = play_seated(&SPEC, 1, &[Strategy::Looper]);
+        let idle = |seat: &SeatLog| seat.idle;
+        assert!(played.idle > 0);
+        assert_eq!(played.seats.values().map(idle).sum::<u64>(), played.idle);
+        assert!(played.seats.values().any(|seat| seat.idle > 0), "{:?}", played.seats);
     }
 }

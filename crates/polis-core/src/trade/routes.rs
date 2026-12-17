@@ -130,11 +130,31 @@ pub fn leg_ms(world: &World, terms: &Terms<'_>, from: Place, target: &Target, de
 }
 
 /// The price a market pays for one unit of `good` (‰ Adamant), after its
-/// memory.
+/// memory and at the Kurs of the Börse (G14, #443).
 #[must_use]
 pub fn market_price(world: &World, terms: &Terms<'_>, place: Place, good: Good) -> i64 {
     let sated = world.trade.saturation(terms, place, good);
-    scaled(terms.worth(good), PER_MILLE - sated)
+    scaled(worth_at_kurs(world, terms, good), PER_MILLE - sated)
+}
+
+/// The worth of one unit of `good` at the Kurs of the Börse: worth × Kurs of
+/// the good / Kurs of Adamant, so a raw good bought cheap at the Börse does
+/// not sell at its full worth on a route. Never above the worth: the Kurs a
+/// player's own purchase pushes up (and Adamant's down) must not pay on a
+/// route, or a big enough loop earns. Goods the Börse does not trade keep
+/// their worth.
+fn worth_at_kurs(world: &World, terms: &Terms<'_>, good: Good) -> i64 {
+    let worth = terms.worth(good);
+    if !good.is_raw() {
+        return worth;
+    }
+    let adamant = super::exchange::kurs(world, terms, Good::Adamant);
+    let traded = super::exchange::kurs(world, terms, good).max(0);
+    if adamant <= 0 || traded >= adamant {
+        return worth;
+    }
+    // traded < adamant: the result lies between 0 and the worth
+    i64::try_from(i128::from(worth) * i128::from(traded) / i128::from(adamant)).unwrap_or(worth)
 }
 
 /// What a sale of `amount` brings in a foreign market: revenue, toll, fee.

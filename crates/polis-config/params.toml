@@ -3750,7 +3750,7 @@ system = "trade"
 unit = "permille"
 min = 0
 max = 1000
-default = 50
+default = 64
 live = true
 
 [trade.saturation_per_load]
@@ -3777,7 +3777,7 @@ system = "trade"
 unit = "permille"
 min = 0
 max = 1000
-default = 10
+default = 4
 live = true
 
 [trade.exchange_fee_permille]
@@ -5532,6 +5532,24 @@ max = 520
 default = 6
 live = true
 
+[politics.flood_people_long_after]
+label = "Gesetzesflut unter Volksherrschaft: ab so vielen Gesetzen zählen sie länger"
+system = "politics"
+unit = "count"
+min = 0
+max = 50
+default = 5
+live = true
+
+[politics.flood_people_long_window_weeks]
+label = "Gesetzesflut unter Volksherrschaft: bei einer langen Flut zählt ein Gesetz (Wochen)"
+system = "politics"
+unit = "count"
+min = 1
+max = 520
+default = 12
+live = true
+
 [politics.flood_people_repeal_weight]
 label = "Gesetzesflut unter Volksherrschaft: ein Aufheben zählt wie so viele Gesetze (−1 beruhigt)"
 system = "politics"
@@ -5881,6 +5899,159 @@ unit = "permille"
 min = 0
 max = 1000
 default = 250
+live = true
+
+[politics.empty_seat_malus]
+label = "Weniger Ertrag, solange ein Ratssitz leer ist (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 200
+live = true
+
+[politics.flood_aff_people_people]
+label = "Gesetzesflut: wie stark eine Welt unter Volksherrschaft murrt, wenn der Herrschersitz unter Volksherrschaft steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 250
+live = true
+
+[politics.flood_aff_people_estates]
+label = "Gesetzesflut: wie stark eine Welt unter Volksherrschaft murrt, wenn der Herrschersitz unter Ständerat steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 750
+live = true
+
+[politics.flood_aff_people_governor]
+label = "Gesetzesflut: wie stark eine Welt unter Volksherrschaft murrt, wenn der Herrschersitz unter Statthalter steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 1000
+live = true
+
+[politics.flood_aff_people_tyranny]
+label = "Gesetzesflut: wie stark eine Welt unter Volksherrschaft murrt, wenn der Herrschersitz unter Tyrannei steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 1500
+live = true
+
+[politics.flood_aff_estates_people]
+label = "Gesetzesflut: wie stark eine Welt unter Ständerat murrt, wenn der Herrschersitz unter Volksherrschaft steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 750
+live = true
+
+[politics.flood_aff_estates_estates]
+label = "Gesetzesflut: wie stark eine Welt unter Ständerat murrt, wenn der Herrschersitz unter Ständerat steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 500
+live = true
+
+[politics.flood_aff_estates_governor]
+label = "Gesetzesflut: wie stark eine Welt unter Ständerat murrt, wenn der Herrschersitz unter Statthalter steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 1000
+live = true
+
+[politics.flood_aff_estates_tyranny]
+label = "Gesetzesflut: wie stark eine Welt unter Ständerat murrt, wenn der Herrschersitz unter Tyrannei steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 1500
+live = true
+
+[politics.flood_aff_governor_people]
+label = "Gesetzesflut: wie stark eine Welt unter Statthalter murrt, wenn der Herrschersitz unter Volksherrschaft steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 500
+live = true
+
+[politics.flood_aff_governor_estates]
+label = "Gesetzesflut: wie stark eine Welt unter Statthalter murrt, wenn der Herrschersitz unter Ständerat steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 500
+live = true
+
+[politics.flood_aff_governor_governor]
+label = "Gesetzesflut: wie stark eine Welt unter Statthalter murrt, wenn der Herrschersitz unter Statthalter steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 0
+live = true
+
+[politics.flood_aff_governor_tyranny]
+label = "Gesetzesflut: wie stark eine Welt unter Statthalter murrt, wenn der Herrschersitz unter Tyrannei steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 500
+live = true
+
+[politics.flood_aff_tyranny_people]
+label = "Gesetzesflut: wie stark eine Welt unter Tyrannei murrt, wenn der Herrschersitz unter Volksherrschaft steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 0
+live = true
+
+[politics.flood_aff_tyranny_estates]
+label = "Gesetzesflut: wie stark eine Welt unter Tyrannei murrt, wenn der Herrschersitz unter Ständerat steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 0
+live = true
+
+[politics.flood_aff_tyranny_governor]
+label = "Gesetzesflut: wie stark eine Welt unter Tyrannei murrt, wenn der Herrschersitz unter Statthalter steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 0
+live = true
+
+[politics.flood_aff_tyranny_tyranny]
+label = "Gesetzesflut: wie stark eine Welt unter Tyrannei murrt, wenn der Herrschersitz unter Tyrannei steht (‰ des Unmuts)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 5000
+default = 0
 live = true
 
 [politics.seat_cost_adamant]

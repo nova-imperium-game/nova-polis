@@ -8,6 +8,7 @@ pub mod ground;
 pub mod guilds;
 pub mod houses;
 pub mod kpi;
+pub mod looper;
 pub mod playtest;
 pub mod politics;
 pub mod realm_load;
