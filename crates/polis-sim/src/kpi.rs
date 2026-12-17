@@ -108,6 +108,7 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "ground-tactics" => ground_tactics(spec, logs),
         "uprisings" => uprisings(spec, logs),
         "intel-intercepts" => intel_intercepts(spec, logs),
+        "trade-loop-sink" => trade_loop_sink(spec, logs),
         "richtquarz-concentration" => richtquarz_concentration(spec, &runs_of(spec, plan, logs)?),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
     }
@@ -230,6 +231,43 @@ fn intel_intercepts(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String),
     Ok((
         (share_min..=share_max).contains(&measured),
         format!("{measured} ‰ abgefangen ({caught} von {})", caught + through),
+    ))
+}
+
+/// The rounds in which every loop bot got back less than it put into its
+/// round trips (G14): a loop of trade must not pay.
+fn trade_loop_sink(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let rounds_min = spec.limit("rounds_min")?;
+    let played: Vec<&RoundLog> = logs
+        .iter()
+        .filter(|round| round.loop_ledgers.values().any(|ledger| ledger.staked > 0))
+        .collect();
+    if played.is_empty() {
+        return Err(KpiError::NotMeasurable("kein Schleifenhändler spielte eine Runde"));
+    }
+    let sunk = played
+        .iter()
+        .filter(|round| {
+            round
+                .loop_ledgers
+                .values()
+                .all(|ledger| ledger.returned < ledger.staked)
+        })
+        .count();
+    let staked: i64 = played
+        .iter()
+        .flat_map(|round| round.loop_ledgers.values())
+        .map(|ledger| ledger.staked)
+        .sum();
+    let returned: i64 = played
+        .iter()
+        .flat_map(|round| round.loop_ledgers.values())
+        .map(|ledger| ledger.returned)
+        .sum();
+    let measured = share(sunk, played.len());
+    Ok((
+        measured >= rounds_min,
+        format!("{measured} ‰ der Runden mit Verlust der Schleifen ({returned} von {staked} Adamant zurück)"),
     ))
 }
 
@@ -474,6 +512,11 @@ mod tests {
             ),
             ("sim:systems-built", false, "ohne angenommenen Befehl: [Energy]"),
             (
+                "sim:trade-loop-sink",
+                false,
+                "nicht messbar: kein Schleifenhändler spielte eine Runde",
+            ),
+            (
                 "sim:uprisings",
                 false,
                 "0 ‰ Aufstände je Runde, 1000 ‰ der Runden ohne Aufstand",
@@ -484,6 +527,61 @@ mod tests {
             .map(|(id, passed, detail)| ((*id).to_owned(), *passed, (*detail).to_owned()))
             .collect();
         assert_eq!(details, expected);
+    }
+
+    #[test]
+    fn a_loop_must_lose_in_every_round() {
+        use crate::round::LoopLedger;
+        let limits = spec(&[("rounds_min", 1000)]);
+        let round = |ledgers: &[(i64, i64)]| RoundLog {
+            loop_ledgers: ledgers
+                .iter()
+                .enumerate()
+                .map(|(index, (staked, returned))| {
+                    (
+                        PlayerId(u32::try_from(index).unwrap() + 1),
+                        LoopLedger {
+                            staked: *staked,
+                            returned: *returned,
+                        },
+                    )
+                })
+                .collect(),
+            ..RoundLog::default()
+        };
+        assert_eq!(
+            trade_loop_sink(&limits, &[round(&[(3000, 2474)]), round(&[(3000, 2999), (100, 90)])]),
+            Ok((
+                true,
+                "1000 ‰ der Runden mit Verlust der Schleifen (5563 von 6100 Adamant zurück)".to_owned()
+            ))
+        );
+        assert!(
+            !trade_loop_sink(&limits, &[round(&[(3000, 2474)]), round(&[(3000, 3000)])])
+                .unwrap()
+                .0,
+            "breaking even is no loss"
+        );
+        assert!(
+            !trade_loop_sink(&limits, &[round(&[(3000, 2474), (3000, 3042)])])
+                .unwrap()
+                .0,
+            "one winning loop bot spoils the round"
+        );
+        let half = spec(&[("rounds_min", 500)]);
+        assert!(
+            trade_loop_sink(&half, &[round(&[(10, 9)]), round(&[(10, 11)]), round(&[])])
+                .unwrap()
+                .0
+        );
+        assert_eq!(
+            trade_loop_sink(&limits, &[round(&[]), round(&[(0, 0)])]),
+            Err(KpiError::NotMeasurable("kein Schleifenhändler spielte eine Runde"))
+        );
+        assert_eq!(
+            trade_loop_sink(&spec(&[]), &[round(&[(10, 9)])]),
+            Err(KpiError::MissingLimit("rounds_min".to_owned()))
+        );
     }
 
     #[test]

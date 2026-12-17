@@ -60,3 +60,10 @@ battles_min = 20
 title = "Abwehr wirkt, lähmt aber nicht: an bewachten Welten 20 % bis 50 % der Späher abgefangen"
 share_min = 200
 share_max = 500
+
+[kpi.trade-loop-sink]
+title = "Handelsschleifen zahlen sich nicht aus"
+# Strict: in every round each loop bot gets back less than it put into its
+# round trips (G14, #443: fees, tolls and the memory of the markets sink
+# what a loop could gain).
+rounds_min = 1000

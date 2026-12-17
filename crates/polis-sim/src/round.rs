@@ -58,6 +58,21 @@ pub struct RoundLog {
     pub seats: BTreeMap<PlayerId, SeatLog>,
     /// How often the rules refused a command, by system and reason.
     pub refusals: BTreeMap<(System, String), u64>,
+    /// What each seat of a loop bot put into round trips of trade and what
+    /// came back (G14, `sim:trade-loop-sink`); empty while no loop bot plays.
+    pub loop_ledgers: BTreeMap<PlayerId, LoopLedger>,
+}
+
+/// The round trips of one loop bot in a round, at the base worth of the
+/// goods in Adamant (`polis_core::trade::Terms::worth`); production and every
+/// other income are left out.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct LoopLedger {
+    /// Adamant given to the Börse for round trips.
+    pub staked: i64,
+    /// What came back: the proceeds of the routes, a toll that reached an own
+    /// seat, and what is still unsold or on the way at the end of the round.
+    pub returned: i64,
 }
 
 /// What one seat did in a round.

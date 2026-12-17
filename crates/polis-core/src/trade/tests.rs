@@ -10,6 +10,7 @@ use crate::economy::HomeWorld;
 use crate::universe::{Planet, PlanetKind, StarSystem};
 use crate::world::{Command, EventKind, Player};
 
+mod loops;
 mod money;
 mod raid;
 mod zusammenspiel;
