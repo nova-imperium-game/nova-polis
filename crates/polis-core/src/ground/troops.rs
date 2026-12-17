@@ -1,7 +1,7 @@
 //! Troops of the ground war: five classes, three parts per regiment (weapon,
 //! armour, gear) and the designs a player makes from them (§81). The values
 //! of a regiment follow from its class and parts, all numbers from
-//! `params.toml` (okf/features/ground-war.md).
+//! `params/` (okf/features/ground-war.md).
 
 use polis_config::{GameMs, Param, Settings};
 

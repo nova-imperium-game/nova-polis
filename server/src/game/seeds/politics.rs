@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use laravel::time::SignedDuration;
-use polis_core::politics::{self, Advisor, Enactment, Focus, Form, Law, Sector, Situation, Trait};
+use polis_core::politics::{self, Advisor, Enactment, Focus, Form, Law, Office, Sector, Situation, Trait};
 use polis_core::universe::Facility;
 use polis_core::{GameMs, Param, Place, PlayerId, Settings, World};
 use serde::Deserialize;
@@ -30,6 +30,21 @@ pub const SCENARIOS: &[&str] = &[
     "schieber-spaeter",
     "schieber-liste",
     "schieber-handy",
+    "flut-rat",
+    "flut-leer",
+    "rat-blockiert",
+    "rat-faellt-ab",
+    "rat-aufruhr",
+    "rat-erholt",
+    "flut-volk",
+    "flut-staende",
+    "flut-tyrannei",
+    "tyrannei",
+    "volk-flut",
+    "herold-murrt",
+    "rat-ueberlauf",
+    "tyrannei-ueberlauf",
+    "hunderte-welten",
 ];
 
 /// The data of every scenario.
@@ -41,6 +56,8 @@ struct Data {
     realm: Vec<WorldSpec>,
     people: BTreeMap<String, i64>,
     traits: BTreeMap<String, Vec<Trait>>,
+    /// The traits of the study's council, for the scenarios that name one.
+    council: BTreeMap<Office, SeatSpec>,
     scenarios: BTreeMap<String, Scenario>,
 }
 
@@ -53,6 +70,32 @@ struct Scenario {
     laws: BTreeMap<String, usize>,
     #[serde(default)]
     sectors: Vec<SectorSpec>,
+    /// A realm of hundreds of worlds, cut into sectors by the seed.
+    hundreds: Option<Hundreds>,
+    /// The study's council with these changes, drawn otherwise.
+    council: Option<BTreeMap<Office, SeatSpec>>,
+}
+
+/// A realm of hundreds of worlds (Kat/L-16): the seat, `loose` worlds outside
+/// every sector, the rest in sectors of the largest size the numbers allow,
+/// every governor with a free hand. Every world but the seat lies at `mood`
+/// (under the line of demands); the loose worlds have a demand and the first
+/// world of the first sector an uprising: the exceptions.
+#[derive(Clone, Copy, Debug, Deserialize)]
+struct Hundreds {
+    worlds: usize,
+    loose: usize,
+    mood: i64,
+    demand_hours: i64,
+    uprising_hours: i64,
+    strength: i64,
+}
+
+/// A seat of the council in a scenario.
+#[derive(Clone, Debug, Default, Deserialize)]
+struct SeatSpec {
+    loyalty: Option<i64>,
+    traits: Option<Vec<Trait>>,
 }
 
 /// The politics of one world in a scenario.
@@ -105,6 +148,10 @@ pub(crate) fn tune(world: &mut World, settings: &Settings, moment: GameMs, place
 
 /// Builds the politics of `scenario` into `world`.
 fn shape(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId, data: &Data, scenario: &Scenario) {
+    if let Some(hundreds) = scenario.hundreds {
+        found_hundreds(world, settings, moment, player, hundreds);
+        return;
+    }
     furnish(world, player, &data.realm);
     for (name, people) in &data.people {
         if let Some(place) = by_name(world, player, name) {
@@ -161,6 +208,9 @@ fn shape(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerI
             (None, None) => None,
         };
     }
+    if let Some(changes) = &scenario.council {
+        seat_council(world, moment, player, &data.council, changes);
+    }
     for spec in &scenario.sectors {
         let worlds: Vec<Place> = spec
             .worlds
@@ -187,6 +237,85 @@ fn shape(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerI
     for (name, spec) in &scenario.worlds {
         if let (Some(place), Some(target)) = (by_name(world, player, name), spec.mood) {
             tune(world, settings, moment, place, target);
+        }
+    }
+}
+
+/// Gives `player` a realm of hundreds of worlds (see [`Hundreds`]).
+fn found_hundreds(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId, spec: Hundreds) {
+    let free: Vec<Place> = world
+        .universe
+        .planets
+        .iter()
+        .filter(|(_, planet)| planet.owner.is_none())
+        .map(|(place, _)| *place)
+        .take(spec.worlds.saturating_sub(1))
+        .collect();
+    for place in &free {
+        world.universe.grant(*place, Some(player));
+    }
+    let (outside, inside) = free.split_at(spec.loose.min(free.len()));
+    let size = usize::try_from(settings.value(Param::PoliticsSectorMaxWorlds, moment))
+        .unwrap_or(1)
+        .max(1);
+    let loyalty = settings.value(Param::PoliticsLoyaltyStart, moment);
+    for (index, chunk) in inside.chunks(size).enumerate() {
+        world
+            .politics
+            .make_mut()
+            .realms
+            .entry(player)
+            .or_default()
+            .sectors
+            .push(Sector {
+                name: format!("Sektor {}", index + 1),
+                worlds: chunk.to_vec(),
+                governor: Some(Advisor::governor(u64::try_from(index).unwrap_or(0), loyalty, moment)),
+                focus: Focus::default(),
+                free_hand: true,
+            });
+    }
+    for place in &free {
+        tune(world, settings, moment, *place, spec.mood);
+    }
+    for place in outside {
+        world.politics.make_mut().worlds.entry(*place).or_default().situation = Some(Situation::Demand {
+            since: moment,
+            deadline: GameMs(moment.0 + hours(spec.demand_hours)),
+        });
+    }
+    if let Some(place) = inside.first() {
+        world.politics.make_mut().worlds.entry(*place).or_default().situation = Some(Situation::Uprising {
+            since: moment,
+            deadline: GameMs(moment.0 + hours(spec.uprising_hours)),
+            strength: spec.strength,
+        });
+    }
+}
+
+/// Draws the council of `player` and gives each seat the traits of the
+/// study, then the loyalty and traits of `changes`.
+fn seat_council(
+    world: &mut World,
+    moment: GameMs,
+    player: PlayerId,
+    study: &BTreeMap<Office, SeatSpec>,
+    changes: &BTreeMap<Office, SeatSpec>,
+) {
+    let entry = world.politics.make_mut().realms.entry(player).or_default();
+    entry.draw(player);
+    for spec in [study, changes] {
+        for (office, seat) in spec {
+            let Some(advisor) = entry.council.get_mut(office) else {
+                continue;
+            };
+            if let Some(traits) = &seat.traits {
+                advisor.traits.clone_from(traits);
+            }
+            if let Some(loyalty) = seat.loyalty {
+                advisor.loyalty = loyalty;
+                advisor.since = moment;
+            }
         }
     }
 }
@@ -237,7 +366,6 @@ pub fn round_for_tests(scenario: &str) -> crate::game::Round {
 #[cfg(test)]
 mod tests {
     use polis_core::Command;
-    use polis_core::politics::Office;
     use polis_core::politics::orders::{self, Proposed};
 
     use super::*;
@@ -294,6 +422,60 @@ mod tests {
         let aurelia = place(&world, "Aurelia");
         let price = orders::seat_price(&settings, GameMs(0));
         assert!(world.universe.planets[&aurelia].affords(price));
+    }
+
+    #[test]
+    fn hundreds_of_worlds_have_four_exceptions() {
+        let (world, settings) = seeded("hunderte-welten");
+        let owned: Vec<Place> = world.universe.worlds_of(PlayerId(1)).map(|(place, _)| *place).collect();
+        assert_eq!(owned.len(), 300);
+        let names: std::collections::BTreeSet<_> =
+            world.universe.worlds_of(PlayerId(1)).map(|(_, p)| &p.name).collect();
+        assert_eq!(names.len(), 300);
+        let realm = politics::realm(&world, PlayerId(1));
+        assert_eq!(realm.sectors.len(), 6);
+        assert!(
+            realm
+                .sectors
+                .iter()
+                .all(|sector| sector.free_hand && sector.governor.is_some())
+        );
+        assert_eq!(
+            realm.sectors.iter().map(|sector| sector.worlds.len()).sum::<usize>(),
+            296
+        );
+        let line = settings.value(Param::PoliticsDemandMood, GameMs(0));
+        let asking: Vec<Place> = owned
+            .iter()
+            .copied()
+            .filter(|place| politics::polity(&world, *place).situation.is_some())
+            .collect();
+        assert_eq!(asking.len(), 4);
+        let seat = politics::seat(&world, PlayerId(1)).unwrap();
+        for place in owned.iter().filter(|place| **place != seat) {
+            assert!(politics::mood(&world, &settings, GameMs(0), *place) < line);
+        }
+        let uprisings = asking
+            .iter()
+            .filter(|place| {
+                matches!(
+                    politics::polity(&world, **place).situation,
+                    Some(Situation::Uprising { .. })
+                )
+            })
+            .count();
+        assert_eq!(uprisings, 1);
+    }
+
+    #[test]
+    fn a_scenario_seats_the_council_of_the_study() {
+        let (world, settings) = seeded("flut-tyrannei");
+        let council = politics::realm(&world, PlayerId(1)).council;
+        let treasurer = &council[&Office::Treasurer];
+        assert_eq!(treasurer.traits, [Trait::Thorough]);
+        assert!(treasurer.loyalty_at(&settings, GameMs(0)) < treasurer.base);
+        assert_eq!(council[&Office::Spymaster].traits, [Trait::Ambitious]);
+        assert_eq!(politics::seat_form(&world, PlayerId(1)), Form::Tyranny);
     }
 
     #[test]

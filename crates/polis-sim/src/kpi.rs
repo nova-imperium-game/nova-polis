@@ -7,7 +7,7 @@ use polis_core::ground::{GroundEvent, Tactic};
 use polis_core::{EventKind, PlayerId, System};
 
 use crate::bots::Strategy;
-use crate::round::{RoundLog, RunSpec, play};
+use crate::round::{RoundLog, RunSpec, play, play_seated};
 
 /// The file `kpis.toml`.
 #[derive(Debug, serde::Deserialize)]
@@ -75,6 +75,15 @@ pub fn play_all(plan: &RunSpec) -> Vec<RoundLog> {
         .collect()
 }
 
+/// Plays every round of a run with the loop bot at the table as well
+/// (`sim:trade-loop-sink`); the seats of the other bots are the same.
+#[must_use]
+pub fn play_all_with_loopers(plan: &RunSpec) -> Vec<RoundLog> {
+    (0..plan.rounds)
+        .map(|round| play_seated(plan, plan.seed + u64::from(round), Strategy::WITH_LOOPER))
+        .collect()
+}
+
 /// Plays the rounds of `file.run` and judges every KPI of the file.
 #[must_use]
 pub fn evaluate(file: &KpiFile) -> Vec<KpiResult> {
@@ -108,7 +117,11 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "ground-tactics" => ground_tactics(spec, logs),
         "uprisings" => uprisings(spec, logs),
         "intel-intercepts" => intel_intercepts(spec, logs),
+        "belt-claims" => belt_claims(spec, logs),
+        "trade-loop-sink" => trade_loop_sink(spec, &play_all_with_loopers(plan)),
         "richtquarz-concentration" => richtquarz_concentration(spec, &runs_of(spec, plan, logs)?),
+        "sector-tick" => sector_tick(spec, plan),
+        "sector-exceptions" => sector_exceptions(spec, plan),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
     }
 }
@@ -127,6 +140,114 @@ fn uprisings(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiErr
     Ok((
         passed,
         format!("{mean} ‰ Aufstände je Runde, {zero} ‰ der Runden ohne Aufstand"),
+    ))
+}
+
+fn count_limit(spec: &KpiSpec, name: &str) -> Result<usize, KpiError> {
+    usize::try_from(spec.limit(name)?).map_err(|_| KpiError::MissingLimit(name.to_owned()))
+}
+
+/// Kat/L-16: a game day of a realm of `worlds` worlds, nearly all in sectors
+/// with a free hand, costs per world at most `per_world_ratio_max` ‰ of a
+/// game day of a realm of `worlds_small` worlds, and at most `day_ms_max` ms
+/// (the limit of `load:tick`), the median of `repeats` days each. Real time,
+/// as in the load run: the repo has no count of work inside the rules.
+fn sector_tick(spec: &KpiSpec, plan: &RunSpec) -> Result<(bool, String), KpiError> {
+    let worlds = count_limit(spec, "worlds")?;
+    let small = count_limit(spec, "worlds_small")?;
+    let loose = count_limit(spec, "loose")?;
+    let repeats = count_limit(spec, "repeats")?;
+    let ratio_max = spec.limit("per_world_ratio_max")?;
+    let day_ms_max = spec.limit("day_ms_max")?;
+    let steps = i64::from(plan.steps_per_day);
+    let unbuilt = KpiError::NotMeasurable("das Reich mit Sektoren ließ sich nicht gründen");
+    let large_time = crate::realm_load::median_day_time(worlds, loose, steps, repeats).ok_or(unbuilt)?;
+    let small_time = crate::realm_load::median_day_time(small, loose, steps, repeats)
+        .ok_or(KpiError::NotMeasurable("das kleine Reich ließ sich nicht gründen"))?;
+    let (passed, ratio) = tick_verdict(
+        TickTimes {
+            large: large_time,
+            worlds,
+            small: small_time,
+            worlds_small: small,
+        },
+        ratio_max,
+        day_ms_max,
+    );
+    Ok((
+        passed,
+        format!(
+            "ein Spieltag: {worlds} Welten {} µs, {small} Welten {} µs; je Welt {ratio} ‰ des kleinen Reichs",
+            micros(large_time),
+            micros(small_time)
+        ),
+    ))
+}
+
+/// The measured game days of `sim:sector-tick`.
+#[derive(Clone, Copy, Debug)]
+struct TickTimes {
+    /// The game day of the large realm.
+    large: std::time::Duration,
+    /// The worlds of the large realm.
+    worlds: usize,
+    /// The game day of the small realm.
+    small: std::time::Duration,
+    /// The worlds of the small realm.
+    worlds_small: usize,
+}
+
+fn micros(time: std::time::Duration) -> i64 {
+    i64::try_from(time.as_micros()).unwrap_or(i64::MAX)
+}
+
+/// The verdict of `sim:sector-tick` on measured times, without a clock:
+/// whether the cost per world of the large realm stays within `ratio_max` ‰
+/// of the small one and its day within `day_ms_max` ms, and that ratio.
+fn tick_verdict(times: TickTimes, ratio_max: i64, day_ms_max: i64) -> (bool, i64) {
+    let to_count = |count: usize| i64::try_from(count).unwrap_or(i64::MAX).max(1);
+    let per_world_large = micros(times.large).saturating_mul(PER_MILLE) / to_count(times.worlds);
+    let per_world_small = (micros(times.small).saturating_mul(PER_MILLE) / to_count(times.worlds_small)).max(1);
+    let ratio = per_world_large.saturating_mul(PER_MILLE) / per_world_small;
+    let day_ms = micros(times.large) / PER_MILLE;
+    (ratio <= ratio_max && day_ms <= day_ms_max, ratio)
+}
+
+/// The verdict of `sim:sector-exceptions`: no world of a sector with a free
+/// hand asks, and at most the `outside` worlds outside the sectors do.
+fn exceptions_passed(in_free: usize, asking: usize, outside: usize) -> bool {
+    in_free == 0 && asking <= outside
+}
+
+/// Kat/L-16: in a realm of `worlds` worlds whose worlds all fell under the
+/// line of uprisings and raised their demands, the governors with a free hand
+/// settle the demands of their sectors; after `days` game days no world of
+/// such a sector asks the ruler, and the worlds that do are at most those
+/// outside the sectors (`loose` and the seat): the exceptions.
+fn sector_exceptions(spec: &KpiSpec, plan: &RunSpec) -> Result<(bool, String), KpiError> {
+    let worlds = count_limit(spec, "worlds")?;
+    let loose = count_limit(spec, "loose")?;
+    let days = spec.limit("days")?;
+    let unbuilt = KpiError::NotMeasurable("das Reich mit Sektoren ließ sich nicht gründen");
+    let mut realm = crate::realm_load::found(worlds, loose).ok_or(unbuilt)?;
+    let start = polis_config::GameMs::default();
+    let line = realm.settings.value(polis_config::Param::PoliticsUprisingMood, start);
+    realm.sink(start, line - 1);
+    let refused = |_| KpiError::NotMeasurable("die Regeln verweigerten einen Befehl des Herrschers");
+    realm.command(start, 0).map_err(refused)?;
+    let raised = realm.asking();
+    realm.free_hands(start).map_err(refused)?;
+    realm
+        .play_days(start, days, i64::from(plan.steps_per_day))
+        .map_err(refused)?;
+    let (in_free, all) = realm.asking();
+    let outside = realm.loose.len() + 1;
+    Ok((
+        exceptions_passed(in_free, all, outside),
+        format!(
+            "{} Welten forderten vor der freien Hand; nach {days} Tagen fragen {all} Welten, davon {in_free} in Sektoren mit freier Hand (Ausnahmen höchstens {outside})",
+            raised.1
+        ),
     ))
 }
 
@@ -230,6 +351,44 @@ fn intel_intercepts(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String),
     Ok((
         (share_min..=share_max).contains(&measured),
         format!("{measured} ‰ abgefangen ({caught} von {})", caught + through),
+    ))
+}
+
+/// The rounds in which every loop bot got back less than it put into its
+/// round trips (G14): a loop of trade must not pay.
+fn trade_loop_sink(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let rounds_min = spec.limit("rounds_min")?;
+    let played: Vec<&RoundLog> = logs
+        .iter()
+        .filter(|round| round.loop_ledgers.values().any(|ledger| ledger.staked > 0))
+        .collect();
+    if played.is_empty() {
+        return Err(KpiError::NotMeasurable("kein Schleifenhändler spielte eine Runde"));
+    }
+    let sunk = played
+        .iter()
+        .filter(|round| {
+            round
+                .loop_ledgers
+                .values()
+                .filter(|ledger| ledger.staked > 0)
+                .all(|ledger| ledger.returned < ledger.staked && ledger.unseen == 0)
+        })
+        .count();
+    let staked: i64 = played
+        .iter()
+        .flat_map(|round| round.loop_ledgers.values())
+        .map(|ledger| ledger.staked)
+        .sum();
+    let returned: i64 = played
+        .iter()
+        .flat_map(|round| round.loop_ledgers.values())
+        .map(|ledger| ledger.returned)
+        .sum();
+    let measured = share(sunk, played.len());
+    Ok((
+        measured >= rounds_min,
+        format!("{measured} ‰ der Runden mit Verlust der Schleifen ({returned} von {staked} Adamant zurück)"),
     ))
 }
 
@@ -345,6 +504,26 @@ fn ground_conquests(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String),
     Ok((measured >= rounds_min, format!("{measured} ‰ der Runden mit Eroberung")))
 }
 
+/// The rounds in which a bot claimed an asteroid belt with its
+/// Bergungsschiff (belts part 2, §12, E/v3-politics/6).
+fn belt_claims(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let rounds_min = spec.limit("rounds_min")?;
+    let claimed = logs
+        .iter()
+        .filter(|round| {
+            round
+                .events
+                .iter()
+                .any(|event| matches!(event.kind, EventKind::BeltClaimed { .. }))
+        })
+        .count();
+    let measured = share(claimed, logs.len());
+    Ok((
+        measured >= rounds_min,
+        format!("{measured} ‰ der Runden mit Gürtelanspruch"),
+    ))
+}
+
 fn ground_tactics(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
     let (wins_min, wins_max) = (spec.limit("wins_min")?, spec.limit("wins_max")?);
     let battles_min = usize::try_from(spec.limit("battles_min")?).unwrap_or(usize::MAX);
@@ -446,12 +625,18 @@ mod tests {
         shipped.run.rounds = 2;
         shipped.run.players = 5;
         shipped.run.steps_per_day = 1;
-        let details: Vec<(String, bool, String)> = evaluate(&shipped)
+        let results = evaluate(&shipped);
+        // real time: only its form is fixed
+        let tick = result(&results, "sim:sector-tick");
+        assert!(tick.detail.starts_with("ein Spieltag: 300 Welten "), "{}", tick.detail);
+        let details: Vec<(String, bool, String)> = results
             .into_iter()
+            .filter(|result| result.id != "sim:sector-tick")
             .map(|result| (result.id, result.passed, result.detail))
             .collect();
         let points = "nicht messbar: die Regeln kennen noch keine Punkte";
         let expected = [
+            ("sim:belt-claims", true, "1000 ‰ der Runden mit Gürtelanspruch"),
             ("sim:catch-up", false, points),
             ("sim:determinism", true, "zwei Läufe gleich"),
             ("sim:ground-conquests", false, "0 ‰ der Runden mit Eroberung"),
@@ -470,9 +655,19 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft im Median 17 Tage (Reich 5), je Lauf: 12, 18, 22, 15, 17",
+                "längste Vorherrschaft im Median 23 Tage (Reich 5), je Lauf: 11, 18, 25, 24, 23",
+            ),
+            (
+                "sim:sector-exceptions",
+                true,
+                "299 Welten forderten vor der freien Hand; nach 3 Tagen fragen 3 Welten, davon 0 in Sektoren mit freier Hand (Ausnahmen höchstens 4)",
             ),
             ("sim:systems-built", false, "ohne angenommenen Befehl: [Energy]"),
+            (
+                "sim:trade-loop-sink",
+                false,
+                "nicht messbar: kein Schleifenhändler spielte eine Runde",
+            ),
             (
                 "sim:uprisings",
                 false,
@@ -484,6 +679,120 @@ mod tests {
             .map(|(id, passed, detail)| ((*id).to_owned(), *passed, (*detail).to_owned()))
             .collect();
         assert_eq!(details, expected);
+    }
+
+    /// Red (belts part 2): the bots of a short run claim asteroid belts with
+    /// a Bergungsschiff, so the KPI `belt-claims` has something to count.
+    #[test]
+    fn bots_with_a_salvage_ship_claim_belts() {
+        let mut shipped: KpiFile = toml::from_str(include_str!("../kpis.toml")).unwrap();
+        shipped.run.rounds = 2;
+        shipped.run.players = 5;
+        shipped.run.steps_per_day = 1;
+        let logs = play_all(&shipped.run);
+        let claims = logs
+            .iter()
+            .flat_map(|round| &round.events)
+            .filter(|event| matches!(event.kind, EventKind::BeltClaimed { .. }))
+            .count();
+        assert!(claims > 0, "no bot claimed a belt in {} rounds", logs.len());
+        let spec = &shipped.kpi["belt-claims"];
+        assert!(belt_claims(spec, &logs).is_ok());
+    }
+
+    #[test]
+    fn belt_claims_count_the_rounds_with_a_claim() {
+        let spec: KpiSpec = toml::from_str("title = \"B\"\nrounds_min = 500").unwrap();
+        let claimed = polis_core::Event {
+            seq: 1,
+            happened: polis_core::GameMs(0),
+            settings_version: 0,
+            kind: EventKind::BeltClaimed {
+                player: PlayerId(1),
+                system: polis_core::SystemRef { galaxy: 1, system: 1 },
+            },
+        };
+        let with = RoundLog {
+            events: vec![claimed],
+            ..RoundLog::default()
+        };
+        assert_eq!(
+            belt_claims(&spec, &[with.clone(), RoundLog::default()]).unwrap(),
+            (true, "500 ‰ der Runden mit Gürtelanspruch".to_owned())
+        );
+        assert!(
+            !belt_claims(&spec, &[with, RoundLog::default(), RoundLog::default()])
+                .unwrap()
+                .0
+        );
+        let partial: KpiSpec = toml::from_str("title = \"B\"").unwrap();
+        assert!(belt_claims(&partial, &[]).is_err());
+    }
+
+    #[test]
+    fn a_loop_must_lose_in_every_round() {
+        use crate::round::LoopLedger;
+        let limits = spec(&[("rounds_min", 1000)]);
+        let round = |ledgers: &[(i64, i64)]| RoundLog {
+            loop_ledgers: ledgers
+                .iter()
+                .enumerate()
+                .map(|(index, (staked, returned))| {
+                    (
+                        PlayerId(u32::try_from(index).unwrap() + 1),
+                        LoopLedger {
+                            staked: *staked,
+                            returned: *returned,
+                            unseen: 0,
+                        },
+                    )
+                })
+                .collect(),
+            ..RoundLog::default()
+        };
+        assert_eq!(
+            trade_loop_sink(&limits, &[round(&[(3000, 2474)]), round(&[(3000, 2999), (100, 90)])]),
+            Ok((
+                true,
+                "1000 ‰ der Runden mit Verlust der Schleifen (5563 von 6100 Adamant zurück)".to_owned()
+            ))
+        );
+        assert!(
+            !trade_loop_sink(&limits, &[round(&[(3000, 2474)]), round(&[(3000, 3000)])])
+                .unwrap()
+                .0,
+            "breaking even is no loss"
+        );
+        assert!(
+            !trade_loop_sink(&limits, &[round(&[(3000, 2474), (3000, 3042)])])
+                .unwrap()
+                .0,
+            "one winning loop bot spoils the round"
+        );
+        assert!(
+            trade_loop_sink(&limits, &[round(&[(3000, 2474), (0, 0)])]).unwrap().0,
+            "a loop bot that never staked does not spoil the round"
+        );
+        let mut unseen = round(&[(3000, 2474)]);
+        unseen.loop_ledgers.values_mut().for_each(|ledger| ledger.unseen = 1);
+        assert!(
+            !trade_loop_sink(&limits, &[unseen]).unwrap().0,
+            "a homecoming the bot did not see proves no loss"
+        );
+        let half = spec(&[("rounds_min", 500)]);
+        assert!(
+            trade_loop_sink(&half, &[round(&[(10, 9)]), round(&[(10, 11)]), round(&[])])
+                .unwrap()
+                .0
+        );
+        assert_eq!(
+            trade_loop_sink(&limits, &[round(&[]), round(&[(0, 0)])]),
+            Err(KpiError::NotMeasurable("kein Schleifenhändler spielte eine Runde"))
+        );
+        assert_eq!(
+            trade_loop_sink(&spec(&[]), &[round(&[(10, 9)])]),
+            Err(KpiError::MissingLimit("rounds_min".to_owned()))
+        );
     }
 
     #[test]
@@ -537,6 +846,46 @@ mod tests {
                 .map(|(name, value)| ((*name).to_owned(), *value))
                 .collect(),
         }
+    }
+
+    fn times(large_us: u64, worlds: usize, small_us: u64, worlds_small: usize) -> TickTimes {
+        TickTimes {
+            large: std::time::Duration::from_micros(large_us),
+            worlds,
+            small: std::time::Duration::from_micros(small_us),
+            worlds_small,
+        }
+    }
+
+    #[test]
+    fn the_tick_compares_the_cost_per_world() {
+        // 3500 µs for 350 worlds and 300 µs for 30 worlds: 10 µs a world each.
+        let even = times(3500, 350, 300, 30);
+        assert_eq!(tick_verdict(even, 1000, 3), (true, 1000));
+        assert_eq!(tick_verdict(even, 999, 3), (false, 1000));
+        assert_eq!(tick_verdict(even, 1000, 2), (false, 1000));
+        assert_eq!(tick_verdict(even, 999, 2), (false, 1000));
+        // twice the cost a world in the large realm
+        assert_eq!(tick_verdict(times(7000, 350, 300, 30), 2000, 7), (true, 2000));
+        // the small realm cheaper a world: 5 µs
+        assert_eq!(tick_verdict(times(3500, 350, 150, 30), 2000, 3), (true, 2000));
+        // the day counts whole ms of the large realm
+        assert!(tick_verdict(times(3999, 350, 300, 30), 2000, 3).0);
+        assert!(!tick_verdict(times(4000, 350, 300, 30), 2000, 3).0);
+    }
+
+    #[test]
+    fn a_tick_too_short_to_measure_divides_by_one() {
+        assert_eq!(tick_verdict(times(1, 1, 0, 1), i64::MAX, 0), (true, 1_000_000));
+        assert_eq!(tick_verdict(times(1, 0, 0, 0), i64::MAX, 0), (true, 1_000_000));
+    }
+
+    #[test]
+    fn only_the_worlds_outside_the_sectors_may_ask() {
+        assert!(exceptions_passed(0, 4, 4));
+        assert!(exceptions_passed(0, 0, 4));
+        assert!(!exceptions_passed(0, 5, 4));
+        assert!(!exceptions_passed(1, 1, 4));
     }
 
     #[test]
@@ -829,5 +1178,26 @@ mod tests {
             uprisings(&spec(&[]), &rounds(&[1])),
             Err(KpiError::MissingLimit("per_round_min".to_owned()))
         );
+    }
+
+    #[test]
+    fn the_rounds_with_loopers_take_the_seeds_in_turn() {
+        let plan = RunSpec {
+            rounds: 2,
+            players: 6,
+            steps_per_day: 1,
+            seed: 5,
+        };
+        let logs = play_all_with_loopers(&plan);
+        assert_eq!(logs.len(), 2);
+        assert_eq!(logs[0], play_seated(&plan, 5, Strategy::WITH_LOOPER));
+        assert_eq!(logs[1], play_seated(&plan, 6, Strategy::WITH_LOOPER));
+        assert!(
+            logs[0]
+                .strategies
+                .values()
+                .any(|strategy| *strategy == Strategy::Looper)
+        );
+        assert_ne!(logs[0], logs[1]);
     }
 }

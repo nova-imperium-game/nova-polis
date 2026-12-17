@@ -156,12 +156,25 @@ impl Desk {
         ))
     }
 
-    fn cost_note(&self, price: Price, duration: i64) -> String {
+    fn cost_note(&self, price: Price, duration: i64, paced: bool) -> String {
+        // An astronomer who works less makes research last longer (§87); the
+        // swarm is no research and keeps its time.
+        let pace = if paced {
+            polis_core::politics::research_pace(&self.world, &self.settings, self.moment, self.seat)
+        } else {
+            polis_core::universe::PER_MILLE
+        };
+        let slower = pace - polis_core::universe::PER_MILLE;
+        let hint = if slower > 0 {
+            format!(" (+{} % Astronomin)", slower / 10)
+        } else {
+            String::new()
+        };
         format!(
-            "Kosten: {} aus {} · Dauer {}",
+            "Kosten: {} aus {} · Dauer {}{hint}",
             price_text(price),
             self.capital_name(),
-            largest_unit(duration)
+            largest_unit(duration.saturating_mul(pace) / polis_core::universe::PER_MILLE)
         )
     }
 
@@ -196,7 +209,7 @@ impl Desk {
                     let price = next.price(&self.settings, self.moment);
                     head_lines.push(Line {
                         text: format!("Nächster Schritt: {}", next.name()),
-                        note: Some(self.cost_note(price, next.duration(&self.settings, self.moment))),
+                        note: Some(self.cost_note(price, next.duration(&self.settings, self.moment), true)),
                         warn: !self.capital_pays(price),
                         buttons: vec![button(
                             "Nächsten Schritt erforschen",
@@ -243,7 +256,7 @@ impl Desk {
                     note: Some(format!(
                         "{} {}",
                         node.opens,
-                        self.cost_note(price, tech.duration(&self.settings, self.moment))
+                        self.cost_note(price, tech.duration(&self.settings, self.moment), true)
                     )),
                     warn: false,
                     buttons,
@@ -276,7 +289,7 @@ impl Desk {
                 };
                 let mut note = format!("{} {}", stage.reveals, stage.brings);
                 if next {
-                    note = format!("{note} {}", self.cost_note(stage.price, stage.duration_ms));
+                    note = format!("{note} {}", self.cost_note(stage.price, stage.duration_ms, true));
                 }
                 Line {
                     text: format!("{}. {} · {state}", stage.level, stage.name),
@@ -357,7 +370,7 @@ impl Desk {
             let price = Swarm::price(&self.settings, self.moment, next);
             lines.push(Line {
                 text: format!("Stufe {next} bauen"),
-                note: Some(self.cost_note(price, Swarm::duration(&self.settings, self.moment, next))),
+                note: Some(self.cost_note(price, Swarm::duration(&self.settings, self.moment, next), false)),
                 warn: !self.capital_pays(price),
                 buttons: vec![button("Stufe bauen", SWARM, "", self.capital_pays(price))],
             });

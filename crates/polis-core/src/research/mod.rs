@@ -486,6 +486,8 @@ impl World {
             }
         };
         self.pay_from(capital, price)?;
+        let pace = crate::politics::research_pace(self, settings, moment, player);
+        let duration = duration.saturating_mul(pace) / crate::universe::PER_MILLE;
         let finishes = GameMs(moment.0.saturating_add(duration));
         let studies = self.research.realms.entry(player).or_default();
         studies.waits = None;
@@ -666,28 +668,34 @@ impl World {
             adamant: dearer(plain.adamant),
             psikristall: dearer(plain.psikristall),
         };
+        let pace = crate::politics::research_pace(self, settings, ended, player);
+        let duration = tech.duration(settings, ended).saturating_mul(pace) / PER_MILLE;
         let Ok(capital) = self.capital_of(player) else {
             return;
         };
         let Some(planet) = self.universe.planets.get_mut(&capital) else {
             return;
         };
-        let studies = self.research.realms.entry(player).or_default();
-        if planet.affords(price) {
+        let affords = planet.affords(price);
+        let (adamant, psikristall) = (planet.stock_of(Good::Adamant), planet.stock_of(Good::Psikristall));
+        if affords {
             planet.pay_price(price);
+        }
+        let studies = self.research.realms.entry(player).or_default();
+        if affords {
             studies.waits = None;
             studies.running = Some(Running {
                 project: Project::Tech(tech),
                 started: ended,
-                finishes: GameMs(ended.0.saturating_add(tech.duration(settings, ended))),
+                finishes: GameMs(ended.0.saturating_add(duration)),
                 auto: true,
             });
         } else {
             studies.waits = Some(Wait {
                 tech,
                 missing: Price {
-                    adamant: (price.adamant - planet.stock_of(Good::Adamant)).max(0),
-                    psikristall: (price.psikristall - planet.stock_of(Good::Psikristall)).max(0),
+                    adamant: (price.adamant - adamant).max(0),
+                    psikristall: (price.psikristall - psikristall).max(0),
                 },
                 blocked: None,
             });
@@ -756,6 +764,37 @@ mod tests {
 
     fn start(player: PlayerId, project: Project) -> Order {
         Order::Start { player, project }
+    }
+
+    #[test]
+    fn a_grumbling_astronomer_makes_research_last_longer() {
+        let lasts = |loyalty: i64| {
+            let (mut world, settings, lea) = round();
+            let advisor = crate::politics::realm_mut(&mut world, lea)
+                .council
+                .get_mut(&crate::politics::Office::Astronomer)
+                .unwrap();
+            advisor.loyalty = loyalty;
+            let events = order(
+                &mut world,
+                &settings,
+                START,
+                start(lea, Project::Tech(Tech::Communication1)),
+            )
+            .unwrap();
+            let EventKind::Research(Happened::Started { finishes, .. }) = events.last().unwrap().kind else {
+                panic!("not started: {events:?}")
+            };
+            finishes.0 - START.0
+        };
+        let (_, settings, _) = round();
+        let usual = Tech::Communication1.duration(&settings, START);
+        let grumbling = settings.value(Param::PoliticsLoyaltyOutput, START) - 1;
+        assert_eq!(lasts(settings.value(Param::PoliticsLoyaltyOutput, START)), usual);
+        assert_eq!(
+            lasts(grumbling),
+            usual + usual * settings.value(Param::PoliticsOutputMalus, START) / crate::universe::PER_MILLE
+        );
     }
 
     #[test]

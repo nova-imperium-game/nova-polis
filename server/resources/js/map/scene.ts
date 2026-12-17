@@ -83,7 +83,7 @@ export interface View {
     height: number;
 }
 
-/** The numbers of the map by their code in params.toml. */
+/** The numbers of the map by their code in crates/polis-config/params/. */
 export class Numbers {
     private readonly values: Record<string, number>;
 

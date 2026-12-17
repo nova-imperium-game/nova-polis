@@ -22,16 +22,30 @@ pub enum Strategy {
     Diplomat,
     /// Goes for Ordal and its Richtquarz.
     Miner,
+    /// Only runs round trips of trade (G14, `sim:trade-loop-sink`); it is
+    /// played by `crate::looper::LoopBot`, not by `Strategy::decide`.
+    Looper,
 }
 
 impl Strategy {
-    /// Every strategy; the seats of a round take them in turn.
+    /// Every strategy that plays for the score; the seats of a round take
+    /// them in turn.
     pub const ALL: &[Strategy] = &[
         Strategy::Builder,
         Strategy::Trader,
         Strategy::Warlord,
         Strategy::Diplomat,
         Strategy::Miner,
+    ];
+
+    /// `ALL` and the loop bot, for the run of `sim:trade-loop-sink`.
+    pub const WITH_LOOPER: &[Strategy] = &[
+        Strategy::Builder,
+        Strategy::Trader,
+        Strategy::Warlord,
+        Strategy::Diplomat,
+        Strategy::Miner,
+        Strategy::Looper,
     ];
 
     /// The systems this strategy acts in.
@@ -63,6 +77,7 @@ impl Strategy {
                 System::Intel,
             ],
             Strategy::Miner => &[System::Ordal, System::Gates, System::Trade, System::Fleets],
+            Strategy::Looper => &[System::Trade],
         }
     }
 

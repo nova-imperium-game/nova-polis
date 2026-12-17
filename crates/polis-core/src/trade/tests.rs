@@ -10,8 +10,10 @@ use crate::economy::HomeWorld;
 use crate::universe::{Planet, PlanetKind, StarSystem};
 use crate::world::{Command, EventKind, Player};
 
+mod loops;
 mod money;
 mod raid;
+mod raid_range;
 mod zusammenspiel;
 
 pub(super) const HOUR: i64 = 3_600_000;
@@ -150,15 +152,15 @@ fn a_route_through_a_pirate_area_loses_its_share_and_the_patron_gets_loot() {
     assert_eq!(trip.area, Some(1));
     // Kaltmark gets half the loot on his capital (which is also the market)
     assert_eq!(stock(&world, 3, Good::Promethium), kalt_before + 1400);
-    // the sale: 1200 Promethium at 1,2 Adamant = 1440, 10 % toll, 5 % fee
+    // the sale: 1200 Promethium at 1,2 Adamant = 1440, 10 % toll, 6,4 % fee
     assert_eq!(trip.toll, 144);
-    assert_eq!(trip.earned, 1440 - 144 - 72);
-    assert!(matches!(found.stage, Leg::Inbound { proceeds: 1224, .. }));
+    assert_eq!(trip.earned, 1440 - 144 - 92);
+    assert!(matches!(found.stage, Leg::Inbound { proceeds: 1204, .. }));
     let aurelia = stock(&world, 1, Good::Adamant);
     world.advance(&settings, GameMs(way * 2));
     assert_eq!(
         stock(&world, 1, Good::Adamant),
-        aurelia + 1224,
+        aurelia + 1204,
         "the proceeds come home"
     );
     assert_eq!(stock(&world, 1, Good::Promethium), 22_000, "and it loads again");
@@ -254,7 +256,7 @@ fn a_market_remembers_what_it_gets_and_pays_less() {
     world.trade.sate(&terms, place(4), Good::Adamant, 4000);
     assert_eq!(market_price(&world, &terms, place(4), Good::Adamant), 960);
     let later = Terms::new(&settings, GameMs(2 * HOUR));
-    assert_eq!(world.trade.saturation(&later, place(4), Good::Adamant), 20);
+    assert_eq!(world.trade.saturation(&later, place(4), Good::Adamant), 32);
     let much_later = Terms::new(&settings, GameMs(10 * HOUR));
     assert_eq!(world.trade.saturation(&much_later, place(4), Good::Adamant), 0);
 }
@@ -1344,8 +1346,8 @@ fn the_expected_adamant_per_day_counts_sale_loss_and_way() {
     let foreign = open(&mut world, &settings, 1, 3, Good::Promethium);
     let own = open(&mut world, &settings, 1, 2, Good::Promethium);
     let per_day = |id| expected_per_day(&world, &terms, &world.trade.routes[&id], 4000);
-    // 1200 arrive and sell for 1224 net; a trip there and back takes 4 h
-    assert_eq!(per_day(foreign), 1224 * 6);
+    // 1200 arrive and sell for 1204 net; a trip there and back takes 4 h
+    assert_eq!(per_day(foreign), 1204 * 6);
     // 1200 arrive at the own world, worth 1440; there and back 2 h
     assert_eq!(per_day(own), 1440 * 12);
 }

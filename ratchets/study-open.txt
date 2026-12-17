@@ -1,2 +1,2 @@
 # Offene Anforderungen der Studie (scripts/study-trace.ts); darf nur sinken.
-offen 203
+offen 172

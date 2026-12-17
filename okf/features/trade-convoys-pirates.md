@@ -1,13 +1,16 @@
 ---
 type: Specification
 title: Trade, convoys, pirates and supply
-description: The Börse of the Hanse and the offers of players, fixed routes run by convoys, one-off flights, pirate areas with escort, detour and convoy insurance, tolls and the price memory of markets, the automatic supply by a minimum stock, the consumers of fuel cells, letters of credit and futures on Richtquarz (issues #116 and #154, build plan B1).
+description: The Börse of the Hanse and the offers of players, fixed routes run by convoys, one-off flights, pirate areas with escort, detour and convoy insurance, tolls and the price memory of markets, the automatic supply by a minimum stock, the consumers of fuel cells, letters of credit and futures on Richtquarz, raiding a nest, regard between realms, trade corridors of influence and loops that do not pay (issues #116, #154, #220, #443, build plan B1).
 tags: [game, trade, convoys, pirates, supply, boerse]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T22:00:00Z" }
+generated: { by: "agent:claude", at: "2026-12-17T17:30:00Z" }
 sources:
   - { id: nova-polis-116, resource: "https://github.com/nova-imperium-game/nova-polis/issues/116" }
   - { id: nova-polis-144, resource: "https://github.com/nova-imperium-game/nova-polis/issues/144" }
+  - { id: nova-polis-220, resource: "https://github.com/nova-imperium-game/nova-polis/issues/220" }
+  - { id: nova-polis-443, resource: "https://github.com/nova-imperium-game/nova-polis/issues/443" }
+  - { id: nova-polis-797, resource: "https://github.com/nova-imperium-game/nova-polis/issues/797" }
 ---
 
 # Decision of the owner
@@ -61,7 +64,9 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
   choice up to `trade.toll_max_percent`, else `trade.toll_default_percent`)
   and the Hanse its fee `trade.route_fee_permille`; the proceeds fly home.
   The value of a made good is the value of its inputs times
-  `trade.made_markup_permille`.
+  `trade.made_markup_permille`. For the goods the Börse trades the route
+  price follows the Kurs, never above the worth: worth × min(Kurs of the
+  good / Kurs of Adamant, 1); made goods keep their worth (#443).
 * **Pirate areas.** Each galaxy gets `trade.pirate_areas_per_galaxy` areas
   drawn from the seed of the universe, with a radius and a pressure (the
   share of the cargo they take, ‰). A route whose straight way passes an
@@ -73,6 +78,26 @@ events `EventKind::Trade`. Every number is in `params.toml`, section
   premium of `trade.insurance_premium_permille` of the expected loss and
   pays `trade.insurance_payout_permille` of the lost value, never more than
   was lost.
+* **Raiding a nest** (#220, Z05–Z07). „Nest ausheben“ in the selection
+  window of a pirate area needs `trade.raid_fighters_low` fighters, or
+  `trade.raid_fighters_high` when the pressure is at least
+  `trade.raid_strong_permille`: Abfangjäger and Jagdkreuzer (by hull, own
+  designs count) of own fleets that stand within `trade.raid_range` map
+  units of the nest and are not tired: a fleet that raided rests for
+  `trade.raid_cooldown_ms` (#797). The ships are not lost; the area
+  disappears. The patron's regard of the raider falls by
+  `trade.raid_patron_regard`, the raider's standing with the main guild of
+  navigators rises by `trade.raid_guild_standing`.
+* **Regard between realms.** A ledger 0–100 per pair of realms
+  (`trade::regard`, start `trade.regard_start`), shown in the window
+  `handel` („Ansehen bei <Reich>“) and in the selection window of an area
+  with a patron. It has no further effect yet.
+* **Loops do not pay** (#443, G14). The toll, the Hanse fee and the
+  exchange fee of a pure round trip (Börse, own route, sale, buy back)
+  exceed its gain, and each repetition pays less (the market memory decays
+  by `trade.saturation_decay_per_hour`, slower than one loop takes). The
+  same good through an own route costs at least the exchange fee; the price
+  post of §91 is a paid investment and is left out of that rule.
 * **One-off flights** („Versorgungsflug“) carry goods between own worlds
   and can be called back: the flight turns and needs as long as it has
   flown. Pirates hit routes only, because they know them [V].
@@ -255,6 +280,16 @@ of `handel`). Rules of complexity K1–K8 of
   `ordal::transfer` (`polis-core` tests in `trade/tests/money.rs`).
 * Trade × houses and politics (B5, B4): the interest of a letter reads the
   mood through `houses::mood`.
+* Trade × influence (#220, Z02, Z07): every own route to a world is a
+  corridor of lane `Trade` between its two systems, derived from the routes
+  (nothing stored); it is plundered while its way crosses a pirate area
+  that takes a share and escorted while the route has an escort. An escort
+  or a raided nest lifts the influence along the route. An escorted route
+  shows no plunder notice (Z04); an escort changes no relation (Z03).
+  e2e `zusammenspiel-handel.spec.ts` (Z01–Z07, scenario `geleit-und-nest`).
+* Trade × simulation (#443, G14): KPI `trade-loop-sink` („Handelsschleifen
+  zahlen sich nicht aus“) with a loop bot outside the normal strategies;
+  polis-core tests `trade/tests/loops.rs`.
 
 # Open **[U]**
 
@@ -265,10 +300,12 @@ of `handel`). Rules of complexity K1–K8 of
 * The seizure of the next convoy after a missed instalment and the pause
   of a letter in the vacation mode: the game knows no online state yet,
   and gap L3 forbids taking an asset while a player is offline.
-* Clearing a nest with fighters (needs the fleets of B2), the cut of the
-  raids by own influence nearby (needs the influence of B5) and the change
-  of standing with the patron; the window names the fighters needed and
-  says influence does not help yet.
+* The cut of the raids by own influence nearby; the window says influence
+  does not help yet.
+* Tiredness after a raid belongs to the fleet, not the ships: new ships
+  delivered into a tired home fleet wait too (#820).
+* Regard between realms has no effect beyond the windows; route sales do
+  not move the Börse Kurs.
 * Routes as lines on the map: the renderer draws only round marks; a route
   shows as its convoy and its flow halfway.
 * Whether one-off flights may be intercepted too, and how pirate pressure
