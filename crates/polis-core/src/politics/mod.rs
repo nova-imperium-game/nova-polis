@@ -236,6 +236,8 @@ pub enum Cause {
     Monopoly,
     /// The event director struck the realm.
     Director,
+    /// The wave of a won uprising on Ordal (§89).
+    Ordal,
 }
 
 impl Cause {
@@ -257,6 +259,7 @@ impl Cause {
             Cause::Heard => "Gehört aus dem Reich",
             Cause::Monopoly => "Fremdes Monopol",
             Cause::Director => "Ereignis der Regie",
+            Cause::Ordal => "Welle aus Ordal: Stimmung",
         }
     }
 }
