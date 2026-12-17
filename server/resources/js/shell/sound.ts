@@ -4,7 +4,16 @@
 // localStorage. The strength comes from the admin panel (`sound.*`); the
 // pure part is in ./sound-state.ts.
 import { useSyncExternalStore } from 'react';
-import { STORE_KEY, clickTone, defaults, gain, parse, perform, type SoundNumbers, type SoundState } from './sound-state';
+import {
+    STORE_KEY,
+    clickTone,
+    defaults,
+    gain,
+    parse,
+    perform,
+    type SoundNumbers,
+    type SoundState,
+} from './sound-state';
 
 export type { Channel, Level, SoundNumbers, SoundState } from './sound-state';
 
