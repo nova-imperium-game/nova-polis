@@ -315,9 +315,7 @@ test('Die Zahlen der Regie und des Gedächtnisses der Fakten stehen im Reiter Za
   await enter(page, seeded, 'admin');
   await page.goto('/admin/zahlen');
   const value = (code: string): Locator =>
-    page
-      .getByRole('row', { name: new RegExp(code.replace(/\./g, '\\.')) })
-      .getByTestId('wert');
+    page.getByRole('row').filter({ hasText: code }).getByTestId('wert');
   await expect(value('ledger.facts_per_subject')).toHaveText('200');
   await expect(value('director.major_per_day')).toHaveText('1');
   for (const pace of ['calm', 'steady', 'harsh']) {
