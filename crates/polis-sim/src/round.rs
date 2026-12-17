@@ -179,7 +179,11 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
         let scores: Option<BTreeMap<_, _>> = record
             .strategies
             .keys()
-            .map(|player| world.score(*player).map(|score| (*player, score)))
+            .map(|player| {
+                world
+                    .score(&settings, record.last_moment, *player)
+                    .map(|score| (*player, score))
+            })
             .collect();
         if let Some(scores) = scores {
             record.daily_scores.push(scores);
@@ -245,7 +249,13 @@ mod tests {
             .sum::<u64>()
             + log.idle;
         assert_eq!(total, 10 * 2 * 30);
-        assert!(log.daily_scores.is_empty(), "no score exists yet");
+        assert_eq!(log.daily_scores.len(), 30, "a score for every day of the round");
+        assert!(
+            log.daily_scores.iter().all(
+                |day| day.keys().copied().collect::<Vec<_>>() == log.strategies.keys().copied().collect::<Vec<_>>()
+            ),
+            "every seat has a score every day"
+        );
         assert_eq!(log.last_moment, GameMs(29 * 86_400_000 + 43_200_000));
         let built: Vec<System> = log.accepted.keys().copied().collect();
         assert_eq!(
@@ -277,6 +287,31 @@ mod tests {
         assert_eq!(u64::try_from(guild_events).unwrap(), log.accepted[&System::Guilds]);
         assert_eq!(log.daily_quartz.len(), 30);
         assert!(log.daily_quartz.iter().any(|shares| !shares.is_empty()));
+    }
+
+    #[test]
+    fn the_scores_of_builders_never_fall() {
+        // builders research and build mines; they raze nothing and lose no
+        // ships, so no score of theirs may fall from one day to the next
+        let log = play_seated(&SPEC, 1, &[Strategy::Builder]);
+        assert_eq!(log.daily_scores.len(), 30);
+        for player in log.strategies.keys() {
+            let days: Vec<i64> = log.daily_scores.iter().map(|day| day[player]).collect();
+            assert!(days.windows(2).all(|pair| pair[0] <= pair[1]), "{player:?}: {days:?}");
+        }
+        let first: i64 = log.daily_scores[0].values().sum();
+        let last: i64 = log.daily_scores[29].values().sum();
+        assert!(
+            last > first,
+            "the builders gain points over the round: {first} -> {last}"
+        );
+    }
+
+    #[test]
+    fn the_scores_are_the_same_for_the_same_seed() {
+        let log = play(&SPEC, 3);
+        assert_eq!(log.daily_scores.len(), 30);
+        assert_eq!(log.daily_scores, play(&SPEC, 3).daily_scores);
     }
 
     #[test]
