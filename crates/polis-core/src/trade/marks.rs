@@ -97,7 +97,7 @@ fn areas(world: &World, terms: &Terms<'_>, viewer: Option<PlayerId>) -> Vec<Char
                 (size, area.radius),
                 area.name.clone(),
             );
-            object.orbit = area.radius / (1 + 1);
+            object.orbit = super::raid::offset(area.radius);
             object.owned = viewer.is_some() && area.patron == viewer;
             Some(object)
         })
