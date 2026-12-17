@@ -28,7 +28,7 @@ const STATE_CLASS: Record<Field['state'], string> = {
     offen: 'border-[#f1d27a] text-[#f1d27a]',
     mein: 'border-[#8ec3ff] text-[#8ec3ff]',
     fremd: 'border-[#e06050] text-[#e06050]',
-    fehlt: 'border-dashed border-[#5d5348] text-[#8a7d6c]',
+    fehlt: 'border-dashed border-[#8a7d6c] text-[#a99c89]',
 };
 
 function Detail({ field }: { field: Field }) {
@@ -80,7 +80,7 @@ function TraceMap({ view }: { view: WindowView }) {
                         onClick={() => setPicked(field.id)}
                     >
                         <span className="block text-sm">{field.name}</span>
-                        <small className="block opacity-80">{field.sub}</small>
+                        <small className="block">{field.sub}</small>
                     </button>
                 ))}
             </div>

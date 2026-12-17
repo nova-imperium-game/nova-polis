@@ -43,13 +43,13 @@ interface WorldRow {
 function AmountButton({ button }: { button: Button }) {
     const [amount, setAmount] = useState(button.amount ?? 1);
     return (
-        <span className="inline-flex items-center gap-1">
+        <span className="btn-amount inline-flex items-center gap-1">
             <input
                 type="number"
                 min={1}
                 value={amount}
                 aria-label={`Anzahl für ${button.label}`}
-                className="w-16 bg-transparent"
+                className="input-small w-16"
                 onChange={(event) => setAmount(Math.max(1, Math.floor(Number(event.target.value)) || 1))}
             />
             <button
@@ -90,7 +90,7 @@ export function Sections({ sections }: { sections: Section[] }) {
                         {section.lines.map((line) => (
                             <li
                                 key={`${line.text}${line.note ?? ''}`}
-                                className={`mt-1 flex flex-wrap items-center gap-2 ${line.warn ? 'text-[#f0a080]' : ''}`}
+                                className={`btn-stack mt-1 ${line.warn ? 'text-[#f0a080]' : ''}`}
                             >
                                 <span>
                                     {line.text}
@@ -136,9 +136,11 @@ export function WorldRows({ rows }: { rows: WorldRow[] }) {
     return (
         <ul>
             {rows.map((entry) => (
-                <li key={entry.place} className="mt-2 flex flex-wrap items-center gap-2">
-                    <b>{entry.name}</b>
-                    {entry.capital && <small>Hauptwelt</small>}
+                <li key={entry.place} className="btn-stack mt-2">
+                    <span>
+                        <b>{entry.name}</b>
+                        {entry.capital && <small> Hauptwelt</small>}
+                    </span>
                     <button
                         type="button"
                         className="btn-small"

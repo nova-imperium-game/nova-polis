@@ -15,10 +15,47 @@
 
 /* A small button of the shell; 44 px high for touch (okf/design, D2). */
 @layer components {
+    .input-small {
+        min-height: 44px;
+        padding: 0 0.5rem;
+        border: 1px solid #c9a227;
+        border-radius: 0.25rem;
+        background: #11141b;
+    }
+    .btn-text {
+        min-height: 44px;
+        min-width: 44px;
+    }
     .btn-small {
         min-height: 44px;
         padding: 0 0.75rem;
-        border: 1px solid rgb(201 162 39 / 0.5);
+        border: 1px solid #c9a227;
         border-radius: 0.25rem;
+    }
+}
+
+/* D11: buttons that wrap into a stack take the full width, so a stack has one
+   width and one left edge; buttons that share a row split it. */
+@layer components {
+    .btn-stack {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .btn-stack > :not(.btn-small, .btn-amount) {
+        flex: 1 1 100%;
+    }
+    .btn-stack > :where(.btn-small, .btn-amount) {
+        flex: 1 1 9rem;
+        max-width: 100%;
+    }
+}
+
+/* D17 (okf/design/ux-checks.md): every control shows a visible focus ring. */
+@layer base {
+    :where(button, [role='button'], a[href], select, input, textarea):focus {
+        outline: 2px solid #f2d36b;
+        outline-offset: 2px;
     }
 }
