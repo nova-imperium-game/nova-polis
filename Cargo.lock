@@ -2696,11 +2696,13 @@ name = "polis-server"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "hmac",
  "laravel-rust",
  "mimalloc",
  "polis-core",
  "serde",
  "serde_json",
+ "sha2",
  "tokio",
  "tower",
 ]

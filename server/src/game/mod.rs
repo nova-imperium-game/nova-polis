@@ -10,6 +10,7 @@
 //! After the commit the browsers of the round are told over the websocket.
 
 pub mod account;
+pub mod account_watch;
 pub mod accounts;
 pub mod audit;
 pub mod clock;
@@ -521,11 +522,15 @@ async fn play_boxed(round_id: i64, command: Command) -> laravel::Result<Result<V
     let outcome = db::transaction(async |transaction| {
         let mut round = lock(transaction, round_id).await?;
         let moment = round.game_time();
+        let reached = polis_core::contacts::contact(&round.world, &command);
         let events = match round.world.apply(&round.settings, moment, &command) {
             Ok(events) => events,
             Err(refusal) => return Ok(Err(refusal)),
         };
         record(transaction, &mut round, moment, &command).await?;
+        if let Some(contact) = reached {
+            account_watch::record_contact(transaction, round_id, contact).await?;
+        }
         for event in &events {
             append(transaction, &round, event).await?;
         }

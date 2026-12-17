@@ -6,6 +6,7 @@ pub mod accounts;
 pub mod clock;
 pub mod invitations;
 pub mod log;
+pub mod mehrfachkonten;
 pub mod numbers;
 pub mod overview;
 pub mod players;

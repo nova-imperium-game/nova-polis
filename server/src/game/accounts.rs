@@ -76,3 +76,28 @@ pub async fn invitations(round: i64) -> laravel::Result<Vec<Invitation>> {
         })
         .collect()
 }
+
+/// Deletes an account: the cases it is part of close (fewer than two living
+/// accounts), its marks and contacts go with it.
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn delete(account: u64) -> laravel::Result<()> {
+    let account = i64::try_from(account).unwrap_or(i64::MAX);
+    let moment = laravel::now().timestamp().as_millisecond();
+    db::transaction(async |transaction| {
+        db::query!(
+            transaction,
+            "UPDATE account_cases SET closed_ms = {moment}
+             WHERE closed_ms IS NULL AND (account_a = {account} OR account_b = {account})"
+        )
+        .update()
+        .await?;
+        db::query!(transaction, "DELETE FROM users WHERE id = {account}")
+            .update()
+            .await?;
+        Ok(())
+    })
+    .await
+}

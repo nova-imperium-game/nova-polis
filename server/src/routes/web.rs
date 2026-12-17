@@ -2,7 +2,9 @@
 
 use laravel::prelude::*;
 
-use crate::http::handlers::admin::{accounts, clock, invitations, log, numbers, overview, players, rounds};
+use crate::http::handlers::admin::{
+    accounts, clock, invitations, log, mehrfachkonten, numbers, overview, players, rounds,
+};
 use crate::http::handlers::{archive, buildings, game, logins, seats, windows};
 
 /// Registers the web routes.
@@ -19,6 +21,9 @@ pub fn routes(route: &mut Router) {
 
     route.get("/admin", overview::show);
     route.get("/admin/konten", accounts::index);
+    route.get("/admin/mehrfachkonten", mehrfachkonten::index);
+    route.put("/admin/mehrfachkonten/erkennung", mehrfachkonten::switch);
+    route.post("/admin/mehrfachkonten/{id}/erledigt", mehrfachkonten::done);
     route.get("/admin/zahlen", numbers::index);
     route.put("/admin/zahlen/{code}", numbers::update);
     route.get("/admin/protokoll", log::index);
