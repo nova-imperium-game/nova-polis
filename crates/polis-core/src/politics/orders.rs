@@ -1417,6 +1417,12 @@ mod tests {
         assert!(affected > 0);
         assert_eq!(minds(&realm, nox, 0), 0);
         assert_eq!(minds(&realm, nox, 4), (4 * affected + PER_MILLE / 2) / PER_MILLE);
+        realm
+            .settings
+            .change(Param::PoliticsFloodAffPeopleGovernor, 250, GameMs(0), false)
+            .unwrap();
+        assert_eq!(minds(&realm, nox, 2), 1, "half a point rounds up");
+        assert_eq!(minds(&realm, nox, 1), 0, "a quarter of a point is nothing");
         let (one, two) = (minds(&realm, nox, 1), minds(&realm, nox, 2));
         assert!(two >= one && two > 0, "the displeasure grows with the law");
     }
@@ -1434,6 +1440,7 @@ mod tests {
 
     #[test]
     fn how_often_the_world_is_advanced_does_not_change_the_yield() {
+        let vault = 100_000;
         let make = || {
             let mut realm = realm3();
             let treasurer = crate::politics::realm_mut(&mut realm.world, LEA)
@@ -1443,8 +1450,9 @@ mod tests {
             treasurer.loyalty = realm.settings.value(Param::PoliticsLoyaltyBlock, GameMs(0)) - 1;
             let drilled = realm.world.universe.planets.get_mut(&realm.aurelia).unwrap();
             drilled.stock.insert(Good::Adamant, 0);
-            drilled.facilities.insert(Facility::AdamantDrill, 40);
+            drilled.facilities.insert(Facility::AdamantDrill, 1);
             drilled.facilities.insert(Facility::SunCathedral, 40);
+            drilled.facilities.insert(Facility::Vault, vault);
             realm
         };
         let weeks = 6;
@@ -1459,7 +1467,23 @@ mod tests {
         }
         let stock = |realm: &Realm3| realm.world.universe.planets[&realm.aurelia].stock[&Good::Adamant];
         assert_eq!(stock(&once), stock(&often));
-        assert!(stock(&once) > 0);
+        // Each week of the clock yields by the share its first moment has.
+        let reference = make();
+        let tick = reference.settings.value(Param::ClockTickMs, GameMs(0));
+        let valid = crate::universe::Rates::valid_at(&reference.settings, GameMs(0));
+        let planet = &reference.world.universe.planets[&reference.aurelia];
+        let expected: i64 = (0..weeks)
+            .map(|nth| {
+                let share = crate::politics::output_share(
+                    &reference.world,
+                    &reference.settings,
+                    GameMs(nth * week(&reference)),
+                    reference.aurelia,
+                );
+                planet.output(Good::Adamant, &valid.kept(share)) * (week(&reference) / tick)
+            })
+            .sum();
+        assert_eq!(stock(&once), expected);
     }
 
     #[test]

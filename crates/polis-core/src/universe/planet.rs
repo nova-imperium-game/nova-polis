@@ -525,6 +525,40 @@ mod tests {
     }
 
     #[test]
+    fn a_world_keeps_a_share_of_its_yield_but_never_loses_all_of_it() {
+        let rates = rates();
+        let mut planet = world();
+        planet.facilities.insert(Facility::AdamantDrill, 1);
+        planet.facilities.insert(Facility::SunCathedral, 4);
+        let full = planet.output(Good::Adamant, &rates);
+        assert_eq!(full, 3);
+        assert_eq!(planet.output(Good::Adamant, &rates.kept(PER_MILLE)), full);
+        assert_eq!(planet.output(Good::Adamant, &rates.kept(PER_MILLE / 2)), 1);
+        assert_eq!(
+            planet.output(Good::Adamant, &rates.kept(PER_MILLE / 10)),
+            1,
+            "never cut to nothing"
+        );
+        assert_eq!(
+            planet.output(Good::Adamant, &rates.kept(0)),
+            0,
+            "nothing kept is nothing"
+        );
+        assert_eq!(
+            planet.output(Good::Adamant, &rates.kept(-5)),
+            0,
+            "a negative share is none"
+        );
+        planet.facilities.insert(Facility::AdamantDrill, 10);
+        assert_eq!(planet.output(Good::Adamant, &rates.kept(PER_MILLE / 2)), 15);
+        assert_eq!(
+            world().output(Good::Adamant, &rates.kept(PER_MILLE / 2)),
+            0,
+            "no drill, no yield"
+        );
+    }
+
+    #[test]
     fn energy_throttles_the_extractors() {
         let rates = rates();
         let mut planet = world();
