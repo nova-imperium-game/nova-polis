@@ -38,5 +38,3 @@ min = 0
 max = 1
 default = 0
 live = false
-
-# ---- Scouting, espionage, star charts, traces (B3, okf/features/intel.md) ----

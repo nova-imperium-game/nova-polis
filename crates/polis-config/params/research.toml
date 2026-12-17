@@ -1,3 +1,6 @@
+# Research, astronomy, megastructures and the stages of the round
+# (okf/features/research-astronomy.md). All values are [V] first guesses.
+
 [research.cost_adamant]
 label = "Adamant einer Forschung der ersten Reihe"
 system = "research"

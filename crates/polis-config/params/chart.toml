@@ -1,3 +1,6 @@
+# How the map draws the universe (okf/architecture/map.md). Lengths are
+# map units, the units of universe.* .
+
 [chart.star_radius]
 label = "Halbmesser eines Sterns (Karteneinheiten)"
 system = "chart"
@@ -30,5 +33,3 @@ min = 1
 max = 10000000
 default = 8
 live = true
-
-# The map in the browser (okf/architecture/map.md).

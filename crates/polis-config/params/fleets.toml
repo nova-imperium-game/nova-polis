@@ -1,3 +1,5 @@
+# ---- Fleets, battle and ship building (B2, okf/features/fleets-battle.md) ----
+
 [fleets.interceptor_size]
 label = "Abfangjäger: Größe (Faktor der Teile)"
 system = "fleets"
@@ -886,6 +888,3 @@ min = 0
 max = 1000000
 default = 24
 live = true
-
-# Sound of the device (okf/architecture/shell.md, „Sound“). Each device keeps
-# its own setting; these are the levels it chooses from.

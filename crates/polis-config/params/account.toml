@@ -1,3 +1,6 @@
+# Accounts and login (issue #169, okf/architecture/accounts.md). Wall-clock
+# times, not game time; the numbers of the newest running round apply.
+
 [account.self_signup]
 label = "Selbstregistrierung offen (1) oder nur Einladung (0)"
 system = "account"

@@ -1,3 +1,5 @@
+# ---- Universe and worlds (A1, okf/features/universe-worlds.md) ----
+
 [universe.seed]
 label = "Startwert des Universums (gleicher Wert, gleiches Universum)"
 system = "universe"

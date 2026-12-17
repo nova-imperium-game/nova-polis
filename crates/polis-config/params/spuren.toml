@@ -14,5 +14,3 @@ min = 0
 max = 1000000
 default = 10
 live = true
-
-# ---- Missions and guilds (B6, okf/features/missions-guilds.md); all [V] ----

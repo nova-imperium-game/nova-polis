@@ -1,3 +1,6 @@
+# Sound of the device (okf/architecture/shell.md, „Sound“). Each device keeps
+# its own setting; these are the levels it chooses from.
+
 [sound.volume_quiet]
 label = "Lautstärke „Leise“ (‰)"
 system = "sound"
@@ -46,7 +49,3 @@ min = 20
 max = 2000
 default = 165
 live = true
-
-# Jump gates, the guild of navigators, Ordal and Richtquarz
-# (okf/features/gates-ordal.md, sections 16, 30, 35, 37-40, 89, 90 of the
-# ideas; all [V] guesses of Claude until the simulation calibrates them).

@@ -1,3 +1,6 @@
+# Houses, succession and influence (B5, okf/features/houses-succession.md,
+# okf/features/influence.md). All [V] guesses until the simulation measures them.
+
 [houses.standing_veyr]
 label = "Ansehen von Haus Veyr bei der ersten Begegnung"
 system = "houses"

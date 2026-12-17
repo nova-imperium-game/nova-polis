@@ -1,3 +1,5 @@
+# ---- Scouting, espionage, star charts, traces (B3, okf/features/intel.md) ----
+
 [intel.probe_cost_adamant]
 label = "Adamant je Spähschädel"
 system = "intel"

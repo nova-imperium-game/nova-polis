@@ -1,3 +1,5 @@
+# ---- Missions and guilds (B6, okf/features/missions-guilds.md); all [V] ----
+
 [missions.decide_ms]
 label = "Frist je Missionsschritt; danach wählt der Sprecher den sicheren Weg (ms)"
 system = "missions"

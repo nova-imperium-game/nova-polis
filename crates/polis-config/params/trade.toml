@@ -1,3 +1,5 @@
+# ---- Trade, convoys, pirates and supply (B1, okf/features/trade-convoys-pirates.md) ----
+
 [trade.start_freighters]
 label = "Frachtläufer eines neuen Reichs"
 system = "trade"
@@ -662,5 +664,3 @@ min = 0
 max = 1000
 default = 200
 live = true
-# Research, astronomy, megastructures and the stages of the round
-# (okf/features/research-astronomy.md). All values are [V] first guesses.

@@ -22,6 +22,3 @@ min = 100
 max = 60000
 default = 1000
 live = true
-
-# How the map draws the universe (okf/architecture/map.md). Lengths are
-# map units, the units of universe.* .

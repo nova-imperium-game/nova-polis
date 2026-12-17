@@ -764,6 +764,7 @@ mod tests {
     #[test]
     fn a_mission_is_shared_with_the_guild_and_taken_back() {
         let (mut world, settings) = realm();
+        crate::research::teach(&mut world, PlayerId(1), crate::research::Tech::Communication3);
         let share = Command::Mission(Order::Share {
             player: PlayerId(1),
             mission: "eis".to_owned(),
@@ -817,6 +818,7 @@ mod tests {
     #[test]
     fn reporting_to_the_guild_raises_the_standing() {
         let (mut world, settings) = realm();
+        crate::research::teach(&mut world, PlayerId(1), crate::research::Tech::Communication3);
         world
             .apply(
                 &settings,

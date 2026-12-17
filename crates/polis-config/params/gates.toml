@@ -1,3 +1,7 @@
+# Jump gates, the guild of navigators, Ordal and Richtquarz
+# (okf/features/gates-ordal.md, sections 16, 30, 35, 37-40, 89, 90 of the
+# ideas; all [V] guesses of Claude until the simulation calibrates them).
+
 [gates.pulse_ms]
 label = "Takt der Tore, der Gilde und von Ordal (ms Spielzeit)"
 system = "gates"
@@ -478,5 +482,3 @@ min = 0
 max = 31536000000
 default = 2419200000
 live = true
-
-# ---- Trade, convoys, pirates and supply (B1, okf/features/trade-convoys-pirates.md) ----

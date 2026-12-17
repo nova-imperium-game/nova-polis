@@ -158,5 +158,3 @@ min = 0
 max = 100
 default = 6
 live = true
-
-# The power from outside (§43, okf/features/power-from-outside.md). All [V].

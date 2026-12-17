@@ -1014,5 +1014,3 @@ min = 1
 max = 10000
 default = 50
 live = true
-
-# ---- Ground war (B9, okf/features/ground-war.md); all values [V] guesses ----

@@ -1,3 +1,5 @@
+# The power from outside (§43, okf/features/power-from-outside.md). All [V].
+
 [outside.base_percent]
 label = "Stärke der Macht von außen bei ihrem Erscheinen (% eines großen Reiches)"
 system = "outside"
@@ -54,5 +56,3 @@ min = 1
 max = 10000000
 default = 2000
 live = true
-
-# ---- Fleets, battle and ship building (B2, okf/features/fleets-battle.md) ----
