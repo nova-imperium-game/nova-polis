@@ -118,6 +118,8 @@ pub struct Rates {
     pub workshop_output: i64,
     /// Units of each input one made good uses.
     pub workshop_input: i64,
+    /// What the world keeps of its extractors' yield, in ‰ (1000 = all).
+    pub kept: i64,
 }
 
 impl Rates {
@@ -136,6 +138,17 @@ impl Rates {
             goods_store: value(Param::WorldsGoodsStore),
             workshop_output: value(Param::WorldsWorkshopOutput),
             workshop_input: value(Param::WorldsWorkshopInput),
+            kept: PER_MILLE,
+        }
+    }
+
+    /// These numbers when a world keeps `share` ‰ of what its extractors
+    /// yield (the council and the sector decide it, §48, §87).
+    #[must_use]
+    pub fn kept(&self, share: i64) -> Self {
+        Self {
+            kept: share.clamp(0, PER_MILLE),
+            ..*self
         }
     }
 
@@ -339,7 +352,14 @@ impl Planet {
     /// What the extractor of `good` mines per tick with the energy there is.
     #[must_use]
     pub fn output(&self, good: Good, rates: &Rates) -> i64 {
-        self.full_output(good, rates).saturating_mul(self.energy(rates).share) / PER_MILLE
+        let base = self.full_output(good, rates).saturating_mul(self.energy(rates).share) / PER_MILLE;
+        let kept = base.saturating_mul(rates.kept) / PER_MILLE;
+        // A small yield is cut by its share but never to nothing.
+        if kept == 0 && base > 0 && rates.kept > 0 {
+            1
+        } else {
+            kept
+        }
     }
 
     /// One tick; returns what it did.
@@ -529,6 +549,40 @@ mod tests {
         );
         assert_eq!(Facility::extractor_of(Good::Tools), None);
         assert_eq!(Facility::SunCathedral.mines(), None);
+    }
+
+    #[test]
+    fn a_world_keeps_a_share_of_its_yield_but_never_loses_all_of_it() {
+        let rates = rates();
+        let mut planet = world();
+        planet.facilities.insert(Facility::AdamantDrill, 1);
+        planet.facilities.insert(Facility::SunCathedral, 4);
+        let full = planet.output(Good::Adamant, &rates);
+        assert_eq!(full, 3);
+        assert_eq!(planet.output(Good::Adamant, &rates.kept(PER_MILLE)), full);
+        assert_eq!(planet.output(Good::Adamant, &rates.kept(PER_MILLE / 2)), 1);
+        assert_eq!(
+            planet.output(Good::Adamant, &rates.kept(PER_MILLE / 10)),
+            1,
+            "never cut to nothing"
+        );
+        assert_eq!(
+            planet.output(Good::Adamant, &rates.kept(0)),
+            0,
+            "nothing kept is nothing"
+        );
+        assert_eq!(
+            planet.output(Good::Adamant, &rates.kept(-5)),
+            0,
+            "a negative share is none"
+        );
+        planet.facilities.insert(Facility::AdamantDrill, 10);
+        assert_eq!(planet.output(Good::Adamant, &rates.kept(PER_MILLE / 2)), 15);
+        assert_eq!(
+            world().output(Good::Adamant, &rates.kept(PER_MILLE / 2)),
+            0,
+            "no drill, no yield"
+        );
     }
 
     #[test]

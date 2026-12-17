@@ -18,6 +18,24 @@ e2e:gates.spec.ts: Ein Preis über dem gerechten bringt ein Gegenangebot, das si
 e2e:gates.spec.ts: Hilfe bei der Wartung bringt eine Seite der Brücke um 10 zurück
 e2e:gates.spec.ts: Ordal besetzen macht Lea zum Herrn der Welt und die Schürfer unruhiger
 e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer
+e2e:gesetzesflut.spec.ts: Ab dem dritten Gesetz in acht Wochen sinkt die Haltung jedes Beraters, und das Gesetz gilt trotzdem
+e2e:gesetzesflut.spec.ts: Das Bild des Rates murrt erst, wenn mehr Gesetze zählen, als er hinnimmt
+e2e:gesetzesflut.spec.ts: Das Wesen wirkt mit: der gründliche Kämmerer verliert mehr Treue als der treue Marschall
+e2e:gesetzesflut.spec.ts: Die Form am Herrschersitz bestimmt die Schwelle: unter Volksherrschaft kostet erst das vierte Gesetz, unter Ständerat schon das zweite
+e2e:gesetzesflut.spec.ts: Die ersten zwei Gesetze nimmt der Rat hin, ab dem dritten sinkt die Treue jedes Ratssitzes
+e2e:gesetzesflut.spec.ts: Ein Verwaltungsgesetz zählt wie jedes Gesetz: das dritte kostet Haltung
+e2e:gesetzesflut.spec.ts: Eine ehrgeizige Ratsherrin rebelliert statt zu gehen: jede Welt verliert Stimmung
+e2e:gesetzesflut.spec.ts: Jede Welt misst die Flut an ihrer eigenen Form: unter einem Statthalter murren Volksherrschaft und Ständerat, Statthalter-Welten nicht
+e2e:gesetzesflut.spec.ts: Jede Woche gewinnt ein Sitz 2 Treue zurück, höchstens bis zum Anfangswert
+e2e:gesetzesflut.spec.ts: Nach acht Wochen zählt ein Gesetz nicht mehr: das nächste kostet wieder nichts
+e2e:gesetzesflut.spec.ts: Unter 15 Treue fällt ein Sitz ab: der Kämmerer geht, die Förderung sinkt um 20 %, neu besetzen hebt das auf
+e2e:gesetzesflut.spec.ts: Unter 30 Treue blockiert ein Sitz die Gesetze seines Bereichs: der Kämmerer lässt keine Steuern durch
+e2e:gesetzesflut.spec.ts: Unter Ständerat blockieren die Häuser Gesetze zu ihren Rechten, solange ihre Stimmung unter 50 liegt; Aufheben geht
+e2e:gesetzesflut.spec.ts: Unter Tyrannei blockiert der Rat aus Angst nicht; unter 15 Treue flieht der Kämmerer, die übrigen Berater laufen über
+e2e:gesetzesflut.spec.ts: Unter Tyrannei zählt ein Aufheben doppelt
+e2e:gesetzesflut.spec.ts: Unter Volksherrschaft beruhigt ein Aufheben: ein Gesetz fällt aus der Zählung
+e2e:gesetzesflut.spec.ts: Unter Volksherrschaft merkt sich das Volk eine Flut länger: über fünf Gesetze zählen sie 12 statt 6 Wochen
+e2e:gesetzesflut.spec.ts: Was die Gesetzesflut vorher zeigt, tritt genau so ein (Treue und Ständerat)
 e2e:hanse.spec.ts: Die Versorgung eigener Welten geht vor Gewinnrouten
 e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware
 e2e:hanse.spec.ts: Ein Fest hebt die Stimmung einer Welt, in einer Republik mehr
@@ -34,6 +52,15 @@ e2e:hanse.spec.ts: Expertise in einer Ware überdauert den Herrscher
 e2e:hanse.spec.ts: Freie Kapitäne sind je Reich begrenzt
 e2e:hanse.spec.ts: Unter dem Gesetz Republik wählen die Häuser den nächsten Herrscher
 e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft
+e2e:hofwirkung.spec.ts: Der Umzug des Sitzes nennt, wie die Form am neuen Sitz auf jede Welt wirkt, und genau das tritt ein
+e2e:hofwirkung.spec.ts: Fällt die Treue der Astronomin unter 50, dauert neue Forschung 10 % länger
+e2e:hofwirkung.spec.ts: Fällt die Treue des Marschalls unter 50, dauert jeder Flug 10 % länger, und der Flugauftrag sagt es
+e2e:hofwirkung.spec.ts: Fällt die Treue des Sprechers des Herolds unter 50, wirken Feste und Steuergeschenke schwächer
+e2e:hofwirkung.spec.ts: Fällt ein Berater (nicht der Kämmerer) unter 15, läuft er zu Kaltmark über und nimmt Wissen mit; sein Bereich leistet 25 % weniger, bis du neu besetzt
+e2e:hofwirkung.spec.ts: Sabotiert die Späherin (Treue unter 30), altern Berichte um ein Viertel schneller
+e2e:hofwirkung.spec.ts: Unter Tyrannei lässt ein Kämmerer unter 30 die Steuern durch; unter 15 flieht er, die Späherin läuft über
+e2e:hofwirkung.spec.ts: Unter Tyrannei sabotiert kein Berater (drakonische Strafen): unter 30 Treue bleibt es bei −10 %
+e2e:hofwirkung.spec.ts: Wird die Herrscherwelt eine Volksherrschaft, steigt die Stimmung der Volksherrschaft Nox dauerhaft; unter Tyrannei sinkt sie
 e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 24 px groß und so weit trifft der Klick
 e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger
 e2e:karte.spec.ts: Die Karte zeigt das Universum mit WebGL und nennt ihre Ziele
@@ -478,4 +505,5 @@ sim:no-dead-strategy
 sim:no-runaway
 sim:richtquarz-concentration
 sim:systems-built
+sim:trade-loop-sink
 sim:uprisings
