@@ -4,10 +4,11 @@
 // data-renderer), one invisible button per target `[data-ziel]` whose box is
 // the hit area (rule D26) and whose data-x/data-y is its centre on the page,
 // and the event `polis:karte-flug` ({ ziel, stufe }) that flies the camera.
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera } from './camera';
 import { cssColour, paletteOf, Renderer } from './renderer';
 import { marksOf } from './marks';
+import { Schnellmenue, type MenuAt } from './Schnellmenue';
 import {
     buildScene,
     collect,
@@ -47,6 +48,8 @@ interface Press {
     lastX: number;
     lastY: number;
     moved: boolean;
+    /** The finger lay so long that it opened the quick menu. */
+    long: boolean;
     samples: { time: number; screenX: number; screenY: number }[];
 }
 
@@ -109,6 +112,13 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
     const wholeRef = useRef<() => void>(() => undefined);
     onSelectRef.current = onSelect;
     const hiddenRef = useRef(hidden);
+    const [menu, setMenu] = useState<MenuAt | null>(null);
+    const menuRef = useRef(setMenu);
+    menuRef.current = setMenu;
+    const closeMenu = useCallback(() => {
+        setMenu(null);
+        frameRef.current?.focus();
+    }, []);
 
     useEffect(() => {
         hiddenRef.current = hidden;
@@ -289,9 +299,32 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             wake();
         };
 
-        const local = (event: PointerEvent | WheelEvent) => {
+        const local = (event: MouseEvent) => {
             const bounds = frame.getBoundingClientRect();
             return { screenX: event.clientX - bounds.left, screenY: event.clientY - bounds.top };
+        };
+
+        // the quick menu: select what is under the pointer and list its actions
+        const openMenu = (event: MouseEvent) => {
+            const point = local(event);
+            const found = hitTest(collect(scene, camera.view(), numbers, touch), point.screenX, point.screenY);
+            if (!found) {
+                menuRef.current(null);
+                return;
+            }
+            select(found.body.target);
+            menuRef.current({
+                target: found.body.target,
+                clientX: event.clientX,
+                clientY: event.clientY,
+                pageX: event.pageX,
+                pageY: event.pageY,
+            });
+        };
+        let longTimer = 0;
+        const onContext = (event: MouseEvent) => {
+            event.preventDefault();
+            openMenu(event);
         };
 
         const onFlight = (event: Event) => {
@@ -328,9 +361,19 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                           lastX: point.screenX,
                           lastY: point.screenY,
                           moved: false,
+                          long: false,
                           samples: [{ time: event.timeStamp, ...point }],
                       }
                     : null;
+            window.clearTimeout(longTimer);
+            if (press && touch) {
+                const held = press;
+                longTimer = window.setTimeout(() => {
+                    if (held.moved || held !== press) return;
+                    held.long = true;
+                    openMenu(event);
+                }, numbers.get('long_press_ms'));
+            }
             wake();
         };
 
@@ -340,7 +383,10 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             const point = local(event);
             if (pointers.size === 1 && press) {
                 const distance = Math.hypot(point.screenX - press.startX, point.screenY - press.startY);
-                if (!press.moved && distance > numbers.get('click_slop_px')) press.moved = true;
+                if (!press.moved && distance > numbers.get('click_slop_px')) {
+                    press.moved = true;
+                    window.clearTimeout(longTimer);
+                }
                 if (press.moved) camera.panBy(point.screenX - press.lastX, point.screenY - press.lastY);
                 press.lastX = point.screenX;
                 press.lastY = point.screenY;
@@ -366,8 +412,11 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
         const onUp = (event: PointerEvent) => {
             if (!pointers.delete(event.pointerId)) return;
             const point = local(event);
+            window.clearTimeout(longTimer);
             if (press && pointers.size === 0) {
-                if (!press.moved) {
+                if (press.long) {
+                    // the menu opened and selected already
+                } else if (!press.moved) {
                     const found = hitTest(collect(scene, camera.view(), numbers, touch), point.screenX, point.screenY);
                     select(found ? found.body.target : null);
                 } else {
@@ -415,6 +464,7 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
         frame.addEventListener('pointerup', onUp);
         frame.addEventListener('pointercancel', onUp);
         frame.addEventListener('keydown', onKey);
+        frame.addEventListener('contextmenu', onContext);
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => {
             observer.disconnect();
@@ -426,6 +476,8 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             frame.removeEventListener('pointerup', onUp);
             frame.removeEventListener('pointercancel', onUp);
             frame.removeEventListener('keydown', onKey);
+            frame.removeEventListener('contextmenu', onContext);
+            window.clearTimeout(longTimer);
             window.removeEventListener('scroll', onScroll);
             for (const button of buttons.values()) button.remove();
         };
@@ -456,6 +508,7 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                     className="pointer-events-none absolute inset-0"
                 />
             </div>
+            {menu && <Schnellmenue at={menu} onClose={closeMenu} />}
             <div className="flex gap-2 py-2">
                 <button
                     type="button"

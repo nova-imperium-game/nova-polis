@@ -2,6 +2,7 @@
 // was picked on the map, the `#sel` of the study. Its view comes from the
 // server (server/src/game/map.rs); the systems fill it per kind later.
 import { showOnMap } from '../map/Karte';
+import type { CardAction } from '../map/Schnellmenue';
 import type { WindowDef } from './types';
 import { Sections } from './Welt';
 
@@ -11,7 +12,43 @@ type SectionList = Parameters<typeof Sections>[0]['sections'];
 interface Part {
     title?: string;
     lines?: string[];
-    actions?: { n: string; a: string; label: string }[];
+}
+
+/** The card „Was kann ich hier tun?“ (study §27): the usual action first and
+ * marked, each row with its cost or effect, a locked one grey with its reason. */
+function Card({ actions }: { actions: CardAction[] }) {
+    return (
+        <section className="mt-2">
+            <h3 className="font-semibold">Was kann ich hier tun?</h3>
+            {actions.length === 0 ? (
+                <p data-keine-aktion="">Hier gibt es nichts zu tun.</p>
+            ) : (
+                <div data-aktionen="" className="flex flex-col items-start gap-1">
+                    {actions.map((action) => (
+                        <div key={`${action.n}:${action.a}`}>
+                            <button
+                                type="button"
+                                className="btn-small"
+                                data-n={action.n}
+                                data-a={action.a}
+                                data-haupt={action.main ? 'true' : undefined}
+                                disabled={action.lock !== undefined}
+                                aria-disabled={action.lock !== undefined ? 'true' : undefined}
+                            >
+                                {action.label}
+                                {action.detail && <span className="block text-sm">{action.detail}</span>}
+                            </button>
+                            {action.lock !== undefined && (
+                                <p data-grund="" className="text-sm">
+                                    {action.lock}
+                                </p>
+                            )}
+                        </div>
+                    ))}
+                </div>
+            )}
+        </section>
+    );
 }
 
 export const mapWindows: WindowDef[] = [
@@ -31,19 +68,9 @@ export const mapWindows: WindowDef[] = [
                         {(part.lines ?? []).map((line) => (
                             <p key={line}>{line}</p>
                         ))}
-                        {(part.actions ?? []).map((action) => (
-                            <button
-                                key={`${action.n}:${action.a}`}
-                                type="button"
-                                className="btn-small mt-1 mr-2"
-                                data-n={action.n}
-                                data-a={action.a}
-                            >
-                                {action.label}
-                            </button>
-                        ))}
                     </section>
                 ))}
+                <Card actions={(view.actions as CardAction[] | undefined) ?? []} />
                 <button type="button" className="btn-small mt-2" onClick={() => showOnMap(String(view.target))}>
                     Auf der Karte zeigen
                 </button>

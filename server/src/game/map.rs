@@ -5,7 +5,7 @@
 //! the windows with the key `auswahl`.
 
 use polis_core::chart::{self, Chart, ChartObject, Kind};
-use polis_core::{Command, PlayerId};
+use polis_core::{Command, Param, PlayerId};
 use serde_json::{Value, json};
 
 use crate::game::Round;
@@ -62,6 +62,9 @@ fn view_with(parts: &[PartFn], viewer: Viewer<'_>, argument: Option<&str>) -> Op
         .into_iter()
         .find(|object| object.path == path && art_of(&object.kind) == kind)?;
     let parts: Vec<Value> = parts.iter().filter_map(|part| part(viewer, &object)).collect();
+    let moment = viewer.round.game_time();
+    let most = usize::try_from(viewer.round.settings.value(Param::MapActionsMax, moment)).unwrap_or(usize::MAX);
+    let actions = actions_of(&parts, most);
     Some(json!({
         "target": format!("{kind}:{path}"),
         "name": object.name,
@@ -71,7 +74,46 @@ fn view_with(parts: &[PartFn], viewer: Viewer<'_>, argument: Option<&str>) -> Op
         "owned": object.owned,
         "fog": !object.known,
         "parts": parts,
+        "actions": actions,
     }))
+}
+
+/// The reason shown for an action a part marks `enabled: false` without a
+/// reason of its own.
+const NOT_NOW: &str = "Im Moment nicht möglich";
+
+/// The actions of every part in one list, the card „Was kann ich hier tun?“
+/// (study §27): in part order, at most `most` of them, each `{ n, a, label,
+/// detail?, lock?, main }`; `main` is true on the first one without a lock.
+fn actions_of(parts: &[Value], most: usize) -> Vec<Value> {
+    let mut main_taken = false;
+    parts
+        .iter()
+        .filter_map(|part| part["actions"].as_array())
+        .flatten()
+        .take(most)
+        .map(|action| {
+            let mut entry = serde_json::Map::new();
+            for field in ["n", "a", "label", "detail"] {
+                if let Some(value) = action.get(field) {
+                    entry.insert(field.to_owned(), value.clone());
+                }
+            }
+            let lock = match (action.get("lock"), action.get("enabled")) {
+                (Some(reason), _) => Some(reason.clone()),
+                (None, Some(Value::Bool(false))) => Some(json!(NOT_NOW)),
+                _ => None,
+            };
+            let locked = lock.is_some();
+            if let Some(reason) = lock {
+                entry.insert("lock".to_owned(), reason);
+            }
+            let main = !locked && !main_taken;
+            main_taken |= main;
+            entry.insert("main".to_owned(), json!(main));
+            Value::Object(entry)
+        })
+        .collect()
 }
 
 /// What the window `auswahl` shows for the target `<art>:<id>`.
@@ -166,5 +208,157 @@ mod tests {
         assert_eq!(kind_label(&Kind::Mark("battle".to_owned())), "Ziel");
         assert_eq!(art_of(&Kind::Mark("battle".to_owned())), "battle");
         assert_eq!(art_of(&Kind::Planet), "planet");
+    }
+
+    // #386 (study §27): the card „Was kann ich hier tun?“ lists the actions of
+    // every part in one list, the usual one first and marked, a locked one
+    // with its reason, at most `map.actions_max` of them.
+
+    #[expect(clippy::unnecessary_wraps, reason = "the signature of a PartFn")]
+    fn scout(_viewer: Viewer<'_>, _object: &ChartObject) -> Option<Value> {
+        Some(json!({
+            "title": "Aufklärung",
+            "lines": ["Im Nebel."],
+            "actions": [
+                { "n": "sysscout", "a": "1:1", "label": "Erkunden", "detail": "1 Spähschädel · Flug 06:53" },
+                { "n": "spy", "a": "1:1:3", "label": "Ausspähen", "lock": "Erst erkunden" },
+            ],
+        }))
+    }
+
+    #[expect(clippy::unnecessary_wraps, reason = "the signature of a PartFn")]
+    fn influence(_viewer: Viewer<'_>, _object: &ChartObject) -> Option<Value> {
+        Some(json!({
+            "title": "Einfluss",
+            "lines": [],
+            "actions": [{ "n": "open", "a": "einfluss", "label": "Einfluss öffnen" }],
+        }))
+    }
+
+    #[expect(clippy::unnecessary_wraps, reason = "the signature of a PartFn")]
+    fn locked_first(_viewer: Viewer<'_>, _object: &ChartObject) -> Option<Value> {
+        Some(json!({
+            "title": "Gesperrt",
+            "actions": [
+                { "n": "ring", "a": "1:1:3", "label": "Verteidigung ausbauen", "lock": "Zu wenig Adamant" },
+                { "n": "open", "a": "astro", "label": "Astronomie öffnen" },
+                { "n": "open", "a": "flotten", "label": "Flotten öffnen" },
+            ],
+        }))
+    }
+
+    #[expect(clippy::unnecessary_wraps, reason = "the signature of a PartFn")]
+    fn all_locked(_viewer: Viewer<'_>, _object: &ChartObject) -> Option<Value> {
+        Some(json!({
+            "title": "Gesperrt",
+            "actions": [
+                { "n": "ring", "a": "1:1:3", "label": "Verteidigung ausbauen", "lock": "Zu wenig Adamant" },
+                { "n": "spy", "a": "1:1:3", "label": "Ausspähen", "lock": "Erst erkunden" },
+            ],
+        }))
+    }
+
+    #[expect(clippy::unnecessary_wraps, reason = "the signature of a PartFn")]
+    fn many(_viewer: Viewer<'_>, _object: &ChartObject) -> Option<Value> {
+        let actions: Vec<Value> = (1..=10)
+            .map(|index| json!({ "n": "open", "a": format!("w{index}"), "label": format!("Fenster {index}") }))
+            .collect();
+        Some(json!({ "title": "Viele", "actions": actions }))
+    }
+
+    fn param(code: &str) -> polis_core::Param {
+        polis_core::Param::from_code(code).unwrap_or_else(|| panic!("the admin number {code} in params.toml"))
+    }
+
+    fn viewer(round: &Round) -> Viewer<'_> {
+        Viewer {
+            round,
+            seat: PlayerId(1),
+        }
+    }
+
+    #[test]
+    fn the_actions_of_all_parts_are_one_list_in_part_order() {
+        let round = round();
+        let shown = view_with(&[scout, silent, spy, influence], viewer(&round), Some("sys:1:1")).expect("a system");
+        assert_eq!(
+            shown["actions"],
+            json!([
+                { "n": "sysscout", "a": "1:1", "label": "Erkunden", "detail": "1 Spähschädel · Flug 06:53", "main": true },
+                { "n": "spy", "a": "1:1:3", "label": "Ausspähen", "lock": "Erst erkunden", "main": false },
+                { "n": "open", "a": "einfluss", "label": "Einfluss öffnen", "main": false },
+            ]),
+            "flattened in part order, detail and lock passed through, the first unlocked is the main one"
+        );
+    }
+
+    #[test]
+    fn the_main_action_is_the_first_one_without_a_lock() {
+        let round = round();
+        let shown = view_with(&[locked_first], viewer(&round), Some("sys:1:1")).expect("a system");
+        let mains: Vec<bool> = shown["actions"]
+            .as_array()
+            .expect("a list of actions")
+            .iter()
+            .map(|action| action["main"] == true)
+            .collect();
+        assert_eq!(mains, [false, true, false]);
+        assert_eq!(shown["actions"][0]["lock"], "Zu wenig Adamant");
+    }
+
+    #[test]
+    fn with_every_action_locked_there_is_no_main_one() {
+        let round = round();
+        let shown = view_with(&[all_locked], viewer(&round), Some("sys:1:1")).expect("a system");
+        let actions = shown["actions"].as_array().expect("a list of actions");
+        assert_eq!(actions.len(), 2);
+        assert!(actions.iter().all(|action| action["main"] == false));
+    }
+
+    #[test]
+    fn without_actions_the_list_is_empty() {
+        let round = round();
+        let shown = view_with(&[spy, silent], viewer(&round), Some("sys:1:1")).expect("a system");
+        assert_eq!(shown["actions"], json!([]));
+    }
+
+    #[test]
+    fn the_list_has_at_most_map_actions_max_entries() {
+        let mut round = round();
+        let shown = view_with(&[many], viewer(&round), Some("sys:1:1")).expect("a system");
+        let actions = shown["actions"].as_array().expect("a list of actions");
+        assert_eq!(actions.len(), 7, "the default of map.actions_max");
+        assert_eq!(actions[0]["a"], "w1");
+        assert_eq!(actions[6]["a"], "w7");
+        round
+            .settings
+            .change(param("map.actions_max"), 3, GameMs(0), true)
+            .expect("a live number");
+        let shown = view_with(&[locked_first, many], viewer(&round), Some("sys:1:1")).expect("a system");
+        let labels: Vec<&str> = shown["actions"]
+            .as_array()
+            .expect("a list of actions")
+            .iter()
+            .filter_map(|action| action["label"].as_str())
+            .collect();
+        assert_eq!(labels, ["Verteidigung ausbauen", "Astronomie öffnen", "Flotten öffnen"]);
+    }
+
+    #[test]
+    fn the_map_has_the_numbers_of_the_quick_actions() {
+        for (code, default, lowest, highest) in [("map.actions_max", 7, 1, 24), ("map.long_press_ms", 500, 100, 5000)] {
+            let spec = param(code).spec();
+            assert_eq!(spec.system, "map", "{code}");
+            assert_eq!(
+                (spec.default, spec.lowest, spec.highest, spec.live),
+                (default, lowest, highest, true),
+                "{code}"
+            );
+        }
+        // the numbers of the map reach the browser with the chart
+        let round = round();
+        let chart = crate::http::handlers::game::chart_view(&round, Some(PlayerId(1)));
+        assert_eq!(chart["numbers"]["map.long_press_ms"], 500);
+        assert_eq!(chart["numbers"]["map.actions_max"], 7);
     }
 }

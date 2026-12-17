@@ -441,6 +441,24 @@ max = 10000
 default = 10
 live = true
 
+[map.actions_max]
+label = "Höchstzahl der Aktionen in der Karte „Was kann ich hier tun?“"
+system = "map"
+unit = "count"
+min = 1
+max = 24
+default = 7
+live = true
+
+[map.long_press_ms]
+label = "Dauer des langen Drückens auf der Karte, bis das Schnellmenü erscheint (ms)"
+system = "map"
+unit = "ms"
+min = 100
+max = 5000
+default = 500
+live = true
+
 # ---- Universe and worlds (A1, okf/features/universe-worlds.md) ----
 
 [universe.seed]
