@@ -4311,6 +4311,24 @@ max = 100
 default = 50
 live = true
 
+[trade.raid_range]
+label = "Jäger zählen beim Ausheben bis so weit vom Nest (Karteneinheiten)"
+system = "trade"
+unit = "map"
+min = 0
+max = 10000000
+default = 3000
+live = true
+
+[trade.raid_cooldown_ms]
+label = "Eine Flotte, die ein Nest ausgehoben hat, ruht so lange (ms Spielzeit)"
+system = "trade"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 21600000
+live = true
+
 [trade.raid_patron_regard]
 label = "Ansehen, das der Schutzherr eines ausgehobenen Piratennests verliert (Punkte)"
 system = "trade"
