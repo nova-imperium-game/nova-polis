@@ -101,10 +101,24 @@ impl Filter {
         ]
         .iter()
         .filter(|(_, value)| !value.is_empty())
-        .map(|(name, value)| format!("{name}={value}"))
+        .map(|(name, value)| format!("{name}={}", encoded(value)))
         .collect::<Vec<_>>()
         .join("&")
     }
+}
+
+/// `text` percent-encoded for a query, so a value with `&` or `=` cannot
+/// pose as a second filter in the logged export (nacht-review 2026-12-17).
+fn encoded(text: &str) -> String {
+    text.bytes()
+        .map(|byte| {
+            if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
+                char::from(byte).to_string()
+            } else {
+                format!("%{byte:02X}")
+            }
+        })
+        .collect()
 }
 
 /// The start of a day `YYYY-MM-DD` as a time for Postgres, or `fallback`
@@ -230,5 +244,10 @@ mod tests {
         };
         assert_eq!(filter.query(), "rolle=spieler&suche=Erz");
         assert_eq!(Filter::default().query(), "");
+        let posing = Filter {
+            text: "x&rolle=spieler ä-1.0_~".to_owned(),
+            ..Filter::default()
+        };
+        assert_eq!(posing.query(), "suche=x%26rolle%3Dspieler%20%C3%A4-1.0_~");
     }
 }

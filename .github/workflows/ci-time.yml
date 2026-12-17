@@ -1,0 +1,35 @@
+name: CI time
+
+# The runner minutes of the last green CI runs against their budget in
+# ratchets/ci-minutes.txt (owner, 2026-12-16, #173; scripts/ci-time.ts). A
+# median above the budget turns this run red; the log names the slowest
+# jobs. A workflow of its own, so no pull request is red because of the
+# runs before it.
+on:
+  schedule:
+    - cron: '41 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  budget:
+    name: CI within its runner budget
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The date the budget last changed (scripts/ci-time.ts).
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: node scripts/ci-time.ts check

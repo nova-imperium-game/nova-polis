@@ -682,6 +682,29 @@ test('main --issues reads issues from a file and never calls fetchIssues', () =>
   assert.equal(t.out(), JSON.stringify(expectedPlan(), null, 2) + '\n');
 });
 
+test('main --issues reads gh issue list output: upper-case state, label objects', () => {
+  const gh = ghIssues.map((i) => ({
+    ...i,
+    state: i.state.toUpperCase(),
+    labels: i.labels.map((name) => ({ name })),
+  }));
+  const t = makeIo({ ...files, 'tmp/issues.json': JSON.stringify(gh) });
+  assert.equal(main(['--issues', 'tmp/issues.json', '--json'], t.io), 0);
+  assert.equal(t.out(), JSON.stringify(expectedPlan(), null, 2) + '\n');
+  const closed = makeIo({
+    ...files,
+    'tmp/issues.json': JSON.stringify([
+      { ...gh[0], state: 'CLOSED' },
+      ...gh.slice(1),
+    ]),
+  });
+  assert.equal(main(['--issues', 'tmp/issues.json', '--json'], closed.io), 0);
+  assert.ok(
+    !(JSON.parse(closed.out()) as Plan).items.some((i) => i.issue === 1),
+    'CLOSED is closed',
+  );
+});
+
 test('main --system keeps only that bundle', () => {
   const t = makeIo();
   assert.equal(main(['--json', '--system', 'Zwei'], t.io), 0);
