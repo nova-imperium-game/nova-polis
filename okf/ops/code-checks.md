@@ -38,6 +38,7 @@ All of them run in the CI and count for the CI Gate.
 | specification only | job What changed, CI Gate | **[E]** A pull request or merge group that changes only `okf/` runs the light checks only (secrets, format, update log, OKF, sources); CodeQL, Rust, mutants, simulation, frontend, e2e and the load run are skipped and the CI Gate counts that as passed, so a specification lands quickly (owner, 2026-12-16, #173). A push to main and the nightly run always run everything [V] |
 | frontend | job Frontend | `tsc`, `vp check` (lint and format of vite-plus), build, `npm audit` |
 | red list | jobs Simulation and E2E | [Tests first](/architecture/testing.md) |
+| UX checks | job E2E, `scripts/ux-score.ts`, `ratchets/ux-mean.txt` | [UX checks](/design/ux-checks.md): click limit, decision readiness (mean may not sink), design rules, axe, overview questions, speed, zoom |
 | study against the game | job Format, update log and OKF v0.3, `scripts/study-trace.ts`, `ratchets/study-open.txt` | every requirement of the V3 study has an entry; the open ones may only shrink ([Tests first](/architecture/testing.md)) |
 | OKF v0.3 | job Format, update log and OKF v0.3, `scripts/okf-check.ts` | `okf/` follows the [Open Knowledge Format v0.3](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md): root metadata, YAML 1.2 front matter with a `type`, own keys start with `x-`, timestamps, actors, sources and footnotes, links that resolve, every concept in an `index.md` except the update log (owner, 2026-12-15, #150) |
 

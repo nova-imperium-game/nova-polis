@@ -44,6 +44,9 @@ const IDEAS = 'okf/features/v3-study-ideas.md';
 const CATALOG = 'anforderungen/v3-anforderungen.md';
 const GAPS = 'okf/features/v3-gaps.md';
 const FEATURES = 'okf/features';
+const DESIGN = 'okf/design';
+const DESIGN_SYSTEM = 'okf/features/v3-design-system.md';
+const UX_CHECKS = 'okf/design/ux-checks.md';
 const METRIK = 'studie-v3/metrik';
 const SCENARIO_FILE = 'e2e:scenarios.spec.ts';
 /** The sections of the ideas that are split into their mechanics. */
@@ -68,6 +71,8 @@ export interface Requirement {
 /** One entry of the matrix, as written by hand. */
 export interface Entry {
   tests?: string[];
+  /** Prefixes: every test of the inventory that starts with one counts. */
+  muster?: string[];
   status?: HandState;
   grund?: string;
   text?: string;
@@ -179,7 +184,9 @@ export function decisionRequirements(
   text: string,
   file: string,
 ): Requirement[] {
-  const stem = path.basename(file, '.md');
+  const stem = file.startsWith(`${DESIGN}/`)
+    ? file.slice(DESIGN.length - 'design'.length, -'.md'.length)
+    : path.basename(file, '.md');
   return text
     .split('\n')
     .filter((line) => /^(\* )?\*\*\[E\]\*\*/.test(line))
@@ -208,10 +215,11 @@ export function allRequirements(): {
   const scenarios = requireStudy('./szenarien.js') as Scenario[];
   const questions = requireStudy('./fragen.js') as Scenario[];
   const couplings = read(`${METRIK}/zusammenspiel.js`);
-  const rules = read(`${METRIK}/designregeln.js`);
-  const features = execFileSync('git', ['ls-files', `${FEATURES}/v3-*.md`], {
-    encoding: 'utf8',
-  })
+  const features = execFileSync(
+    'git',
+    ['ls-files', `${FEATURES}/v3-*.md`, `${DESIGN}/*.md`, `${DESIGN}/**/*.md`],
+    { encoding: 'utf8' },
+  )
     .split('\n')
     .filter((file) => file && file !== IDEAS);
   const catalog = read(CATALOG);
@@ -233,12 +241,18 @@ export function allRequirements(): {
         new RegExp(`id:'${id}'[^}]*?,t:'([^']+)'`).exec(couplings)?.[1] ?? id,
       source: `${METRIK}/zusammenspiel.js`,
     })),
-    ...scriptIds(rules, /\b(D\d+):\['([^']+)'/g).map((id) => ({
-      id: `D/${id}`,
-      group: 'D',
-      title: new RegExp(`\\b${id}:\\['([^']+)'`).exec(rules)?.[1] ?? id,
-      source: `${METRIK}/designregeln.js`,
-    })),
+    ...tableRequirements(
+      read(DESIGN_SYSTEM),
+      DESIGN_SYSTEM,
+      'D',
+      /^\| (D\d+) \| (.+?) \|/,
+    ),
+    ...tableRequirements(
+      read(UX_CHECKS),
+      UX_CHECKS,
+      'UX',
+      /^\| (UX\d+) \| (.+?) \|/,
+    ),
     ...questions.map((question) => ({
       id: `Frage/${question.id}`,
       group: 'Frage',
@@ -281,9 +295,17 @@ export function testsOf(
   id: string,
   entry: Entry,
   fromScenarios: Map<string, string[]>,
+  inventory: readonly string[],
 ): string[] {
+  const matching = (entry.muster ?? []).flatMap((prefix) =>
+    inventory.filter((test) => test.startsWith(prefix)),
+  );
   return [
-    ...new Set([...(fromScenarios.get(id) ?? []), ...(entry.tests ?? [])]),
+    ...new Set([
+      ...(fromScenarios.get(id) ?? []),
+      ...(entry.tests ?? []),
+      ...matching,
+    ]),
   ];
 }
 
@@ -343,9 +365,18 @@ export function evaluate(
         findings.push(
           `Test nicht im Inventar (${INVENTORY}): ${test} in ${requirement.id}`,
         );
+    for (const prefix of entry.muster ?? [])
+      if (!inventory.some((test) => test.startsWith(prefix)))
+        findings.push(
+          `Muster trifft keinen Test im Inventar: ${prefix} in ${requirement.id}`,
+        );
     states.set(
       requirement.id,
-      stateOf(entry, testsOf(requirement.id, entry, fromScenarios), redSet),
+      stateOf(
+        entry,
+        testsOf(requirement.id, entry, fromScenarios, inventory),
+        redSet,
+      ),
     );
   }
   for (const id of Object.keys(matrix.entries))
@@ -417,7 +448,7 @@ export function report(
     );
     for (const item of list) {
       const entry = matrix.entries[item.id] ?? {};
-      const tests = testsOf(item.id, entry, fromScenarios);
+      const tests = testsOf(item.id, entry, fromScenarios, inventory);
       for (const test of tests) used.add(test);
       const unchecked =
         states.get(item.id) === 'teilweise' &&

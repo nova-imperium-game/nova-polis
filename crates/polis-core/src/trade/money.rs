@@ -30,6 +30,10 @@ pub struct Credit {
     pub overdue: i64,
     /// When the next instalment is due.
     pub payable: GameMs,
+    /// The realm that lent it as a trading house with the bent Kreditgeber
+    /// (§91); without one, the Hanse.
+    #[serde(default)]
+    pub lender: Option<PlayerId>,
 }
 
 /// A future on Richtquarz at the Börse.
@@ -142,7 +146,7 @@ pub fn next_payment(credit: &Credit) -> i64 {
 pub fn borrow(
     world: &mut World,
     terms: &Terms<'_>,
-    player: PlayerId,
+    (player, lender): (PlayerId, Option<PlayerId>),
     place: Place,
     amount: i64,
 ) -> Result<i64, Refusal> {
@@ -164,6 +168,10 @@ pub fn borrow(
     if amount > room {
         return Err(refused("So viel Adamant fasst das Lager nicht"));
     }
+    if let Some(giver) = lender {
+        lends(world, giver, player)?;
+        super::hanse::charge(world, giver, amount)?;
+    }
     let rate = interest(world, terms, player);
     let instalments = terms.value(Param::TradeCreditInstalments).max(1);
     unload(world, terms, place, Good::Adamant, amount);
@@ -177,9 +185,30 @@ pub fn borrow(
             interest: rate,
             overdue: 0,
             payable: GameMs(terms.moment().0 + terms.value(Param::TradeCreditPeriodMs)),
+            lender,
         },
     );
     Ok(rate)
+}
+
+/// Refuses a lender that is the borrower or has no trading house with the
+/// bent Kreditgeber.
+fn lends(world: &World, giver: PlayerId, player: PlayerId) -> Result<(), Refusal> {
+    let lender = super::firm::firm(world, giver).is_some_and(|found| found.bent == super::firm::Bent::Lender);
+    if giver == player || !lender {
+        return Err(refused("Dieses Reich leiht nicht als Kreditgeber"));
+    }
+    Ok(())
+}
+
+/// Hands what a letter of a realm took back to the lender's capital.
+fn pass_on(world: &mut World, terms: &Terms<'_>, credit: &Credit, paid: i64) {
+    let Some(giver) = credit.lender else {
+        return;
+    };
+    if let Some(home) = world.players.get(&giver).and_then(|seat| seat.capital) {
+        unload(world, terms, home, Good::Adamant, paid);
+    }
 }
 
 /// Pays up to `amount` of the letter of `player` from its world: the overdue
@@ -188,7 +217,7 @@ pub fn borrow(
 /// # Errors
 ///
 /// Refuses without a letter, nothing, and a world without Adamant.
-pub fn repay(world: &mut World, player: PlayerId, amount: i64) -> Result<i64, Refusal> {
+pub fn repay(world: &mut World, terms: &Terms<'_>, player: PlayerId, amount: i64) -> Result<i64, Refusal> {
     let credit = world
         .trade
         .credits
@@ -204,6 +233,7 @@ pub fn repay(world: &mut World, player: PlayerId, amount: i64) -> Result<i64, Re
         return Err(Refusal::TooLittle { needed: wanted, stock });
     }
     let paid = load(world, credit.world, Good::Adamant, wanted);
+    pass_on(world, terms, &credit, paid);
     let to_overdue = paid.min(credit.overdue);
     let left = Credit {
         overdue: credit.overdue - to_overdue,
@@ -230,6 +260,7 @@ fn instalment(world: &mut World, terms: &Terms<'_>, player: PlayerId) {
     };
     let payment = next_payment(&credit);
     let paid = load(world, credit.world, Good::Adamant, payment);
+    pass_on(world, terms, &credit, paid);
     let missed = payment - paid;
     let overdue = if missed > 0 {
         world.trade.found(terms, player);
