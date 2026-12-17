@@ -80,10 +80,11 @@ function ActionButton({ button }: { button: Button }) {
     );
 }
 
-/** The buttons of a line: more than three form one segmented control (D5). */
+/** The buttons of a line form one segmented control (D5 names it as the way to offer more than three choices). */
 function ButtonRow({ buttons }: { buttons: Button[] }) {
     const items = buttons.map((button) => <ActionButton key={`${button.name}${button.argument}`} button={button} />);
-    if (buttons.length <= 3) return <>{items}</>;
+    const [, second] = items;
+    if (!second) return <>{items}</>;
     return <span className="seg btn-stack">{items}</span>;
 }
 
