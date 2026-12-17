@@ -1,0 +1,73 @@
+name: Daily complete run
+
+# Everything once a day on main, and on demand with "Run workflow" (owner,
+# 2026-12-16, #173): the complete mutation run and the whole CI with what the
+# pull request and the merge queue leave out (CodeQL, the load run with p95
+# and failover, the whole history for secrets). A release is allowed only on
+# a commit with a green run of this workflow (scripts/mutation-proof.ts).
+# 23:13 UTC: before the night of nova-imperium (ci 01:07, mutation 02:23 for
+# hours, more from 03:41), which shares the 20 runners of the organisation.
+# A red run opens the issue "Täglicher Volllauf rot" (or comments on the
+# open one); a green run closes it. Findings are worked off in bundled
+# follow-up pull requests.
+on:
+  schedule:
+    - cron: '13 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One complete run at a time; a second waits.
+concurrency:
+  group: daily-complete
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository] (actionlint 1.7.12 knows only ./)
+    permissions:
+      contents: read
+      security-events: write
+      issues: read
+      pull-requests: read
+
+  mutants:
+    name: Mutants
+    uses: ./.github/workflows/mutants.yml # zizmor: ignore[self-repository] (actionlint 1.7.12 knows only ./)
+
+  alarm:
+    name: Red run is visible
+    needs: [ci, mutants]
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CI: ${{ needs.ci.result }}
+      MUTANTS: ${{ needs.mutants.result }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SHA: ${{ github.sha }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Open, update or close the issue of a red run
+        run: |
+          title="Täglicher Volllauf rot"
+          open=$(gh api "repos/$REPO/issues?state=open&per_page=100" --jq ".[] | select(.title == \"$title\") | .number" | head -n1)
+          if [ "$CI" = success ] && [ "$MUTANTS" = success ]; then
+            if [ -n "$open" ]; then
+              gh api "repos/$REPO/issues/$open/comments" -f body="Wieder grün auf $SHA: $RUN"
+              gh api -X PATCH "repos/$REPO/issues/$open" -f state=closed
+            fi
+            exit 0
+          fi
+          body="Der tägliche Volllauf auf $SHA endete rot (CI: $CI, Mutanten: $MUTANTS): $RUN. Ohne grünen Lauf auf dem Release-Commit kein Release (#173)."
+          if [ -n "$open" ]; then
+            gh api "repos/$REPO/issues/$open/comments" -f body="$body"
+          else
+            gh api "repos/$REPO/issues" -f title="$title" -f body="$body"
+          fi
+          echo "::error::$body"
+          exit 1
