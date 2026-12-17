@@ -10,6 +10,9 @@ The decisions are an OKF bundle in `okf/`. Load only what the task needs.
 - Architecture: `okf/architecture/system.md`; numbers and admin:
   `okf/architecture/config.md`; tests first and the red list:
   `okf/architecture/testing.md`
+- Requirements: content one file each in `okf/requirements/` (list
+  `okf/requirements/index.md`), status in its GitHub issue (label
+  `anforderung`), test mapping in `tests/study-trace.json`
 - Checks and ratchets: `okf/ops/code-checks.md`; working rules and checks
   before a commit: `okf/ops/working-rules.md`
 - Laravel for Rust notes: `server/.agents/skills/`

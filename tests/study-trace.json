@@ -6,15 +6,12 @@
         "Verschmutzung, Wolkendecke, Schildtor-Ring nicht gebaut"
       ]
     },
-    "§2": {},
     "§3": {
       "luecken": [
         "Ausbreitung der Astrophagen, Suche des Gegenmittels per Expedition, Energie anderer stehlen: [U] in research-astronomy.md",
         "alte Dyson-Sphären in neuen Galaxien: Tiefer Raum hat keine Systeme"
       ]
     },
-    "§4": {},
-    "§5": {},
     "§6": {
       "tests": [
         "e2e:karte.spec.ts: Ein Klick auf ein System öffnet seine Auswahl",
@@ -31,10 +28,6 @@
         "NPC-Mächte, Wandel des Universums (Schlund leer, Galaxien verschmelzen), Hunderte Galaxien (Vorgabe 3 Galaxien), erzeugte Inhalte: nicht gebaut"
       ]
     },
-    "§8": {},
-    "§9": {},
-    "§10": {},
-    "§11": {},
     "§12": {
       "luecken": [
         "ein Werk je Schwarzes Loch, Nebel, Asteroidengürtel fehlt; nur Dyson-Schwarm (das Universum hat diese Körper noch nicht)"
@@ -45,8 +38,6 @@
         "Kartenlegende und gestrichelte, verblassende Zeichnung auf der Karte fehlen (Karte hat noch keine Flottenzeichen)"
       ]
     },
-    "§14": {},
-    "§15": {},
     "§16": {
       "luecken": [
         "Transportschiffe, die eine Flotte tragen",
@@ -54,22 +45,10 @@
         "Blockaden im interstellaren Raum"
       ]
     },
-    "§17": {},
-    "§18": {},
     "§19": {
       "luecken": [
         "Auge des Universums, zweites (Täuschungs-)Signal, letzte Frage, alte Texte als handelbare Fragmente, verlöschende Sterne: nicht gebaut; nur Spurenkarte und Sternzeit"
       ]
-    },
-    "§20": {},
-    "§21": {
-      "status": "prozess",
-      "grund": "Sammelabschnitt ohne eigene Festlegung (studie-v3/metrik/anforderungen.json)"
-    },
-    "§22": {},
-    "§23": {
-      "status": "prozess",
-      "grund": "Liste eingebauter Module; die Module haben eigene Abschnitte"
     },
     "§24": {
       "tests": [
@@ -80,11 +59,6 @@
         "Ring in der Flottenschlacht wartet auf B2"
       ]
     },
-    "§25": {},
-    "§26": {},
-    "§27": {},
-    "§28": {},
-    "§29": {},
     "§30": {
       "luecken": [
         "Sprung als Szene in vier Schritten (Nahansicht) fehlt",
@@ -92,9 +66,6 @@
         "Duldung durch den Besitzer am anderen Ende, Schließen durch den Spieler fehlen"
       ]
     },
-    "§31": {},
-    "§32": {},
-    "§33": {},
     "§34": {
       "luecken": ["ferne Galaxien auf Größe von Galaxie 1 gestreckt: kein Test"]
     },
@@ -104,7 +75,6 @@
         "Konvois nach derselben Regel wartet auf B1"
       ]
     },
-    "§36": {},
     "§37": {
       "tests": [
         "e2e:gates.spec.ts: Hilfe bei der Wartung bringt eine Seite der Brücke um 10 zurück",
@@ -139,26 +109,12 @@
       ],
       "luecken": ["Nahansicht aus der Pose der Karte (3D) fehlt"]
     },
-    "§42": {},
     "§43": {
       "luecken": [
         "was die Macht erscheinen lässt, fallende Welten wartet auf B2",
         "Auge auf der Gegenseite fehlt"
       ]
     },
-    "§44": {},
-    "§45": {
-      "status": "prozess",
-      "grund": "Abgleich der Anforderungen, ein Arbeitsschritt der Studie"
-    },
-    "§46": {
-      "status": "prozess",
-      "grund": "Liste aus dem Abgleich; die Punkte haben eigene Abschnitte"
-    },
-    "§47": {},
-    "§48": {},
-    "§49": {},
-    "§50": {},
     "§51": {
       "luecken": [
         "Folgen für Handel, Politik, Flotten im Aufklappen wartet auf B1/B2/B4",
@@ -170,40 +126,14 @@
         "Rundgang springt nicht durch die Zeit und fragt keine Entscheidung je Stufe; kein Rückblick am Ende"
       ]
     },
-    "§53": {},
-    "§54": {},
-    "§55": {},
     "§56": {
       "luecken": [
         "Reiter Anzeige/Karte, Anmeldung, Benachrichtigungen, Aktivität, Hilfe nicht geprüft"
       ]
     },
-    "§57": {},
-    "§58": {},
     "§59": {
       "luecken": ["Kacheln der Kommandozentrale ohne Lücken: kein Test"]
     },
-    "§60": {},
-    "§61": {},
-    "§62": {},
-    "§63": {},
-    "§64": {},
-    "§65": {},
-    "§66": {},
-    "§67": {
-      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung"
-    },
-    "§68": {},
-    "§69": {},
-    "§70": {},
-    "§71": {},
-    "§72": {},
-    "§73": {},
-    "§74": {},
-    "§75": {},
-    "§76": {},
-    "§77": {},
-    "§78": {},
     "§79": {
       "luecken": [
         "Kopfleiste in Gruppen ab acht Einträgen, Weltenliste als Leiste oder abgelöstes Fenster: kein Test",
@@ -212,7 +142,6 @@
         "neutrales Haus kauft Überschuss fehlt"
       ]
     },
-    "§80": {},
     "§81": {
       "tests": [
         "e2e:landkrieg.spec.ts: Truppen-Baukasten: ein Regiment entwerfen und auf einer Welt ausheben",
@@ -241,11 +170,6 @@
         "frischere Berichte, billigere Konvois, weniger Piraten, treuere Statthalter wartet auf B1/B3/B4 (influence.md, Offen)"
       ]
     },
-    "§84": {},
-    "§85": {},
-    "§86": {},
-    "§87": {},
-    "§88": {},
     "§89": {
       "tests": [
         "e2e:gates.spec.ts: Ein Preis über dem gerechten bringt ein Gegenangebot, das sich annehmen lässt",
@@ -260,12 +184,6 @@
         "Belagerung von Ordal nur ein Zeitgeber wartet auf B2"
       ]
     },
-    "§90/Letters of credit of the Hanse": {},
-    "§90/Convoy insurance": {},
-    "§90/Futures on Richtquarz": {},
-    "§90/Letters of marque": {},
-    "§90/Free captains": {},
-    "§90/Right of salvage": {},
     "§90/Star charts as goods": {
       "luecken": [
         "Karte stehlen gebaut (kein e2e-Test), Karte als Ware an der Börse wartet auf B1, veraltete Torkoordinaten nach Drift fehlen"
@@ -285,12 +203,10 @@
         "e2e:ordal-kopplungen.spec.ts: Konjunktion: Zwei Galaxien nähern sich für einige Tage, Brücken verschleißen weniger, brauchen halb so viel Quarz, der Preis fällt; angekündigt Wochen vorher"
       ]
     },
-    "§90/Succession": {},
     "§91/K1 Coarse, fixed markets": {
       "tests": [
         "e2e:hanse.spec.ts: Ein System mit zwei fremden Welten ist ein Markt mit einer Zeile"
-      ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
+      ]
     },
     "§91/K2 Routes run by themselves": {
       "tests": [
@@ -301,33 +217,28 @@
     "§91/K3 Separate roles": {
       "tests": [
         "e2e:hanse.spec.ts: Die Versorgung eigener Welten geht vor Gewinnrouten"
-      ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
+      ]
     },
     "§91/K4 One number for competition": {
       "tests": [
         "e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft"
-      ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
+      ]
     },
     "§91/K5 One of three": {
       "tests": [
         "e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen",
         "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen"
-      ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::{league,firm} (#144)"
+      ]
     },
     "§91/K6 Binary rights": {
       "tests": [
         "e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware"
-      ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
+      ]
     },
     "§91/K7 Contracts with a fixed term": {
       "tests": [
         "e2e:hanse.spec.ts: Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt"
       ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)",
       "luecken": [
         "Bruch nur als Zähler am Reich (Ansehen), das Ledger der Fakten (v3-systemic-interplay) gibt es noch nicht"
       ]
@@ -335,19 +246,13 @@
     "§91/K8 Progress on the house": {
       "tests": [
         "e2e:hanse.spec.ts: Expertise in einer Ware überdauert den Herrscher"
-      ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
-    },
-    "§91/K9 Leave out": {
-      "status": "prozess",
-      "grund": "Regel, was nicht gebaut wird (Händler ohne Land, Händler je Route, Gesetze über Gesetze)"
+      ]
     },
     "§91/Exclusive right and monopoly": {
       "tests": [
         "e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware",
         "e2e:hanse.spec.ts: Ein Monopol in mehreren Märkten macht die berührten Welten unruhig"
       ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)",
       "luecken": [
         "Monopol [V] = Exklusivrecht in mindestens trade.monopoly_markets Märkten, nicht „alle Märkte eines Sektors“ über einer Anteilsschwelle"
       ]
@@ -356,7 +261,6 @@
       "tests": [
         "e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen"
       ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)",
       "luecken": [
         "Zustimmung des Marktbesitzers fehlt: jedes Reich baut ohne Zustimmung"
       ]
@@ -364,73 +268,48 @@
     "§91/League": {
       "tests": [
         "e2e:hanse.spec.ts: Eine Hanse-Gilde ist eine Liga mit Zusammenhalt"
-      ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::{league,firm} (#144)"
+      ]
     },
     "§91/Commission route": {
       "tests": [
         "e2e:hanse.spec.ts: Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt"
-      ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
+      ]
     },
     "§91/Competitiveness": {
       "tests": [
         "e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft"
-      ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::hanse (#144)"
+      ]
     },
     "§91/Trading house": {
       "tests": [
         "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen",
         "e2e:hanse.spec.ts: Ein Kreditgeber-Haus leiht statt der Hanse"
-      ],
-      "geprueft": "2026-12-16, Abgleich §91 gegen polis_core::trade::{firm,money} (#144)"
+      ]
     },
     "§91/Republic of a world": {
       "tests": [
         "e2e:hanse.spec.ts: Eine Welt als Republik: die Häuser wählen den Statthalter",
         "e2e:hanse.spec.ts: Eine Republik handelt besser: weniger Zoll, billigerer Handelsposten"
-      ],
-      "geprueft": "2026-12-16, Republik und Fest gegen §91 abgeglichen; Handel der Republik ergänzt"
+      ]
     },
     "§91/Republic of the realm": {
       "tests": [
         "e2e:hanse.spec.ts: Unter dem Gesetz Republik wählen die Häuser den nächsten Herrscher"
-      ],
-      "geprueft": "2026-12-16, Republik und Fest gegen §91 abgeglichen"
+      ]
     },
     "§91/Festival": {
       "tests": [
         "e2e:hanse.spec.ts: Ein Fest hebt die Stimmung einer Welt, in einer Republik mehr"
-      ],
-      "geprueft": "2026-12-16, Republik und Fest gegen §91 abgeglichen"
+      ]
     },
     "§91/Mercenary cap": {
       "tests": ["e2e:hanse.spec.ts: Freie Kapitäne sind je Reich begrenzt"],
       "luecken": ["wartet auf freie Kapitäne (§90) und Flotten (B2)"]
     },
-    "§91/Pattern for a long conflict": {
-      "status": "prozess",
-      "grund": "Muster für Erbstreit (§76) und Ordal-Aufstand (§89), kein eigenes System"
-    },
-    "Kat/Q-01": {
-      "status": "verworfen",
-      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
-    },
-    "Kat/Q-02": {},
-    "Kat/Q-03": {},
-    "Kat/Q-04": {},
-    "Kat/Q-05": {},
-    "Kat/Q-06": {},
-    "Kat/Q-07": {},
-    "Kat/Q-08": {},
-    "Kat/Q-09": {},
-    "Kat/Q-10": {},
     "Kat/Q-11": {
       "tests": ["sim:determinism"],
       "luecken": ["Freigabe generierter Inhalte (L-13) fehlt"]
     },
-    "Kat/Q-12": {},
     "Kat/Q-13": {
       "tests": [
         "e2e:karte.spec.ts: Tastatur: ein Ziel der Karte lässt sich ohne Maus wählen",
@@ -441,7 +320,6 @@
         "Reduced Motion, zweiter Kanal statt Farbe für die Alterung: kein Test"
       ]
     },
-    "Kat/Q-14": {},
     "Kat/S-01": {
       "tests": [
         "e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt",
@@ -503,7 +381,6 @@
         "e2e:scenarios.spec.ts: Szenario gegenstand: Gegenstand einer Flotte geben"
       ]
     },
-    "Kat/S-09": {},
     "Kat/S-10": {
       "tests": [
         "e2e:scenarios.spec.ts: Szenario schlacht-karte: Laufende Schlacht auf der Karte: zusehen oder verstärken",
@@ -541,14 +418,6 @@
       ],
       "luecken": ["Lautstärke je Kanal: nur Musik geprüft"]
     },
-    "Kat/S-16": {},
-    "Kat/L-01": {},
-    "Kat/L-02": {},
-    "Kat/L-03": {},
-    "Kat/L-04": {},
-    "Kat/L-05": {},
-    "Kat/L-06": {},
-    "Kat/L-07": {},
     "Kat/L-08": {
       "tests": [
         "e2e:round.spec.ts: „Runde abschließen“ archiviert die Runde, das Spiel läuft bis „Neue Runde“",
@@ -562,7 +431,6 @@
         "Raids mit Mindestgröße, Belagerungsschutz, NPC-Skalierung fehlen"
       ]
     },
-    "Kat/L-10": {},
     "Kat/L-11": {
       "tests": [
         "sim:no-runaway",
@@ -572,17 +440,10 @@
       ],
       "luecken": ["Balancing-Bericht je Epoche fehlt"]
     },
-    "Kat/L-12": {},
-    "Kat/L-13": {},
-    "Kat/L-14": {},
-    "Kat/L-15": {},
     "Kat/L-16": {
       "tests": ["load:tick", "load:actions"],
       "luecken": ["Sektorberechnung nur mit Ausnahmen wartet auf B4"]
     },
-    "Kat/L-17": {},
-    "Kat/L-18": {},
-    "Kat/L-19": {},
     "Kat/L-20": {
       "tests": [
         "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
@@ -591,35 +452,6 @@
         "zwei Bedienvarianten je Stufe, 3D mit Leistungsstufen: kein Test"
       ]
     },
-    "Kat/L-21": {},
-    "Kat/L-22": {},
-    "Kat/L-23": {
-      "status": "verworfen",
-      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
-    },
-    "Kat/L-24": {},
-    "Kat/L-25": {},
-    "Kat/A1": {},
-    "Kat/A2": {
-      "status": "verworfen",
-      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
-    },
-    "Kat/A3": {},
-    "Kat/A4": {},
-    "Kat/A5": {},
-    "Kat/A6": {},
-    "Kat/A7": {},
-    "Gap/G1": {},
-    "Gap/G2": {},
-    "Gap/G3": {},
-    "Gap/G4": {},
-    "Gap/G5": {},
-    "Gap/G6": {
-      "status": "verworfen",
-      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
-    },
-    "Gap/G7": {},
-    "Gap/G8": {},
     "Gap/G9": {
       "tests": [
         "e2e:round.spec.ts: „Runde abschließen“ archiviert die Runde, das Spiel läuft bis „Neue Runde“"
@@ -633,43 +465,9 @@
       ],
       "luecken": ["Listenform jedes modernen Features fehlt"]
     },
-    "Gap/G11": {},
     "Gap/G12": {
       "tests": ["sim:determinism", "sim:systems-built", "sim:no-runaway"]
     },
-    "Gap/G13": {},
-    "Gap/G14": {},
-    "Gap/G15": {},
-    "Gap/G16": {},
-    "Gap/G17": {},
-    "Gap/L1": {},
-    "Gap/L2": {},
-    "Gap/L3": {},
-    "Gap/L4": {},
-    "Gap/L5": {},
-    "Gap/L6": {},
-    "Gap/L7": {
-      "status": "verworfen",
-      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
-    },
-    "Gap/L8": {},
-    "Gap/L9": {},
-    "Gap/L10": {},
-    "Gap/L11": {},
-    "Gap/L12": {},
-    "Gap/L13": {},
-    "Gap/L14": {},
-    "Gap/L15": {},
-    "Gap/L16": {},
-    "Gap/L17": {},
-    "Gap/A1": {},
-    "Gap/A2": {},
-    "Gap/A3": {},
-    "Gap/A4": {},
-    "Gap/A5": {},
-    "Gap/A6": {},
-    "Gap/A7": {},
-    "Gap/A8": {},
     "Z/Z01": {
       "luecken": [
         "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
@@ -1114,14 +912,13 @@
         "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 24 px groß und so weit trifft der Klick",
         "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
       ],
-      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung",
       "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D27": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
       "luecken": [
         "Regel liest den Rahmen der Studie (#top, .win in #wins) und findet im Spiel nichts, bis es dieselben Griffe trägt"
-      ],
-      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+      ]
     },
     "D/D28": {
       "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
@@ -1130,10 +927,10 @@
       "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
     },
     "D/D31": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
       "luecken": [
         "Regel liest den Rahmen der Studie (#top, .win in #wins) und findet im Spiel nichts, bis es dieselben Griffe trägt"
-      ],
-      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+      ]
     },
     "UX/UX1": {
       "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "]
@@ -1197,92 +994,17 @@
     "Frage/handelswege": {
       "muster": ["e2e:ux-ueberblick.spec.ts: Überblick handelswege: "]
     },
-    "E/design/click-paths/1": {
-      "text": "Whether the click paths are optimal is"
-    },
     "E/design/click-paths/2": {
-      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "],
-      "text": "No action takes more than 4 clicks: the"
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "]
     },
     "E/design/click-paths/3": {
-      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "],
-      "text": "Shorter paths are for the most important"
-    },
-    "E/design/click-paths/4": {
-      "text": "Tabs: the overview of a window shows the"
-    },
-    "E/design/click-paths/5": {
-      "text": "„Mein Menü“: the menu shows the tabs of"
-    },
-    "E/design/click-paths/6": {
-      "text": "A player reaches a foreign system through"
-    },
-    "E/design/click-paths/7": {
-      "text": "Detail reports open in a window of their"
-    },
-    "E/design/click-paths/8": {
-      "text": "„Einfluss und Korridore“ is a menu entry"
-    },
-    "E/design/evaluation/1": {
-      "status": "prozess",
-      "grund": "Auftrag, die Bilder der Studie zu bewerten; die Regeln stehen als D1–D31",
-      "text": "Go through the images, evaluate them"
-    },
-    "E/design/evaluation/2": {
-      "text": "Whether the click paths are optimal is"
-    },
-    "E/design/inventory/1": {
-      "status": "prozess",
-      "grund": "Arbeitsweise: das Designsystem folgt bekannten Systemen; die Regeln stehen als D1–D31",
-      "text": "The design system follows established"
-    },
-    "E/v3-advisors-court/1": {
-      "text": "advisors are unlocked by research as in"
-    },
-    "E/v3-concept/1": {
-      "status": "prozess",
-      "grund": "Auftrag zum Gesamtkonzept, keine Spielanforderung",
-      "text": "Peter asked on 2026-12-06 (thread „V3-Gesamtkonzept aus Vorb"
-    },
-    "E/v3-design-system/1": {
-      "status": "prozess",
-      "grund": "Auftrag, ein Designsystem-Dokument anzulegen",
-      "text": "A design system document is created for the"
-    },
-    "E/v3-design-system/2": {
-      "status": "prozess",
-      "grund": "Auftrag, deterministische Prüfungen zu suchen; die Regeln stehen als D1–D31",
-      "text": "Deterministic tests are researched and named"
-    },
-    "E/v3-design-system/3": {
-      "text": "Spacing, the arrangement of buttons and"
-    },
-    "E/v3-design-system/4": {
-      "text": "The same information must not stand twice in"
-    },
-    "E/v3-design-system/5": {
-      "text": "Lines on the star map scale their opacity"
-    },
-    "E/v3-design-system/6": {
-      "status": "prozess",
-      "grund": "Arbeitsweise: das Designsystem folgt bekannten Systemen; die Regeln stehen als D1–D31",
-      "text": "The design system follows established"
-    },
-    "E/v3-economy-hansa/1": {
-      "text": "trade on fixed routes with the guild of"
-    },
-    "E/v3-first-hours/1": {
-      "status": "prozess",
-      "grund": "Einleitung des Abschnitts; die Festlegungen folgen als eigene Zeilen",
-      "text": "The owner's ideas of 2026-12-05 (thread of the interface stu"
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "]
     },
     "E/v3-first-hours/2": {
       "tests": [
         "e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt",
         "e2e:scenarios.spec.ts: Szenario astronomie: Dyson-Schwarm: nächste Stufe bauen"
-      ],
-      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung",
-      "text": "Astronomie unlocks, as its very first level, the coordinate"
+      ]
     },
     "E/v3-first-hours/3": {
       "tests": [
@@ -1290,199 +1012,42 @@
       ],
       "luecken": [
         "Satelliten, Nachrichten und Gilde als Freischaltung von Kommunikation: kein Test"
-      ],
-      "text": "Communication technology unlocks first the first space fligh"
-    },
-    "E/v3-first-hours/4": {
-      "text": "The systems of the game open slowly, and the interface is"
+      ]
     },
     "E/v3-first-hours/5": {
-      "luecken": ["Option „alles zeigen“ fehlt"],
-      "text": "In the options this can be switched off: then everything is"
-    },
-    "E/v3-first-hours/6": {
-      "text": "This is at the same time a kind of tutorial with the hints."
-    },
-    "E/v3-first-hours/7": {
-      "text": "Perhaps the first planet can be built on only in a small par"
-    },
-    "E/v3-first-hours/8": {
-      "text": "The star map is limited to the own system at the beginning."
-    },
-    "E/v3-first-hours/9": {
-      "text": "Some star systems have asteroid belts that can be mined late"
+      "luecken": ["Option „alles zeigen“ fehlt"]
     },
     "E/v3-first-hours/10": {
-      "luecken": ["Admin-Sprung zwischen Stufen fehlt"],
-      "text": "For trying it out the study gets a switch in an admin window"
-    },
-    "E/v3-fleets-commanders/1": {
-      "text": "battles of many rounds, squadrons with traits,"
-    },
-    "E/v3-gaps/1": {
-      "status": "prozess",
-      "grund": "Auftrag, Lücken zu benennen; die Lücken stehen als Gap/G, Gap/L, Gap/A",
-      "text": "name the missing concepts, useful additions and"
-    },
-    "E/v3-interplay-matrix/1": {
-      "text": "A consequence like clearing a pirate nest"
-    },
-    "E/v3-interplay-matrix/2": {
-      "text": "Such complexity can be checked by tests:"
-    },
-    "E/v3-interplay-matrix/3": {
-      "status": "prozess",
-      "grund": "Auftrag, die Matrix anzulegen; die Kopplungen stehen als Z01–Z71",
-      "text": "A matrix is created which system interacts"
-    },
-    "E/v3-interplay-matrix/4": {
-      "text": "Close the missing couplings L01 to L06 and"
-    },
-    "E/v3-lexicanum-concept/1": {
-      "text": "the Lexicanum must be prepared for the new"
-    },
-    "E/v3-long-game/1": {
-      "status": "prozess",
-      "grund": "Einleitung des Abschnitts (Frage des Eigentümers)",
-      "text": "The owner asked on 2026-12-05 (thread of the interface study"
-    },
-    "E/v3-long-game/2": {
-      "text": "About five years at speed 1x until the clash with the powers"
-    },
-    "E/v3-mode-switch/1": {
-      "text": "from round to round one must be able to switch",
-      "status": "verworfen",
-      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
-    },
-    "E/v3-mode-switch/2": {
-      "status": "prozess",
-      "grund": "Die Entscheidung, Klassisch/Modern für Nova Polis zu verwerfen",
-      "text": "Dropped for Nova Polis: the standalone"
-    },
-    "E/v3-politics/1": {
-      "status": "prozess",
-      "grund": "Einleitung des Abschnitts; die Festlegungen folgen als eigene Zeilen",
-      "text": "The owner's ideas of 2026-12-05 (thread of the interface stu"
-    },
-    "E/v3-politics/2": {
-      "text": "Politics comes into the game: with benefits, drawbacks and"
-    },
-    "E/v3-politics/3": {
-      "text": "Intrigue and politics can be influenced through the"
-    },
-    "E/v3-politics/4": {
-      "text": "On worlds that a player takes there are in part already"
-    },
-    "E/v3-politics/5": {
-      "text": "Between players this does not work as such, but a player can"
-    },
-    "E/v3-politics/6": {
-      "text": "Asteroid belts in some systems, mined by salvage ship or liv"
-    },
-    "E/v3-politics/7": {
-      "text": "The owner's words for the whole: „a turn-based 4X building"
-    },
-    "E/v3-politics/8": {
-      "text": "Politics works in systems as in Dwarf Fortress and is not"
-    },
-    "E/v3-politics/9": {
-      "text": "The model for politics is Crusader Kings; the model for miss"
-    },
-    "E/v3-politics/10": {
-      "text": "The form of rule is set per world. In addition there is gene"
-    },
-    "E/v3-politics/11": {
-      "text": "When the player changes things in the whole realm or passes"
-    },
-    "E/v3-politics/12": {
-      "text": "The commander really dies, and the player goes on with the h"
-    },
-    "E/v3-politics/13": {
-      "text": "An advisor who defects takes real knowledge with him: only"
-    },
-    "E/v3-politics/14": {
-      "text": "Advisors, heirs and governors are game characters only. Play"
-    },
-    "E/v3-politics/15": {
-      "text": "Marriages and dynasties: as much as needed, not „lean“ for i"
-    },
-    "E/v3-politics/16": {
-      "text": "The player may start intrigues against other players (bribe"
-    },
-    "E/v3-politics/17": {
-      "text": "Time: one to three political decisions a day. Essential ones"
-    },
-    "E/v3-politics/18": {
-      "text": "When the player is not online, things can develop a dynamic"
-    },
-    "E/v3-politics/19": {
-      "text": "Missions and events on planets must"
-    },
-    "E/v3-principles/1": {
-      "text": "The rule shall be „show, don't tell“:"
-    },
-    "E/v3-principles/2": {
-      "text": "Line 5: a click on a system must offer by"
-    },
-    "E/v3-principles/3": {
-      "text": "Line 10: missions and events on planets and"
-    },
-    "E/v3-principles/4": {
-      "text": "Line 13: the assembly of a ship sets its"
-    },
-    "E/v3-principles/5": {
-      "text": "Line 14: one must be able to switch between",
-      "status": "verworfen",
-      "grund": "Peter 2026-12-14 (#141): Klassisch/Modern pro Runde gilt nicht für das eigenständige Nova Polis; das klassische Spiel läuft in nova-imperium weiter"
-    },
-    "E/v3-principles/6": {
-      "text": "Line 16: everything shall follow one design"
+      "luecken": ["Admin-Sprung zwischen Stufen fehlt"]
     },
     "E/v3-principles/7": {
       "tests": [
         "e2e:scenarios.spec.ts: Szenario tor-auftrag: Sprungtor: nutzen, warten oder in Auftrag geben"
-      ],
-      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung",
-      "text": "Line 18: new jump gates are built by the"
-    },
-    "E/v3-principles/8": {
-      "text": "Line 19: one should be able to zoom"
-    },
-    "E/v3-principles/9": {
-      "text": "Line 20: the proportions must fit; fighters"
-    },
-    "E/v3-principles/10": {
-      "text": "Line 21: the border of the known must match"
-    },
-    "E/v3-principles/11": {
-      "text": "Line 22: slow in the system, fast between"
-    },
-    "E/v3-principles/12": {
-      "text": "Line 23: systems interlock; a customs policy"
+      ]
     },
     "E/v3-principles/13": {
       "tests": [
         "e2e:gates.spec.ts: Hilfe bei der Wartung bringt eine Seite der Brücke um 10 zurück",
         "e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer"
-      ],
-      "geprueft": "2026-12-14, Abgleich der Studie gegen die Umsetzung",
-      "text": "Line 24: gates need maintenance by the"
+      ]
     },
-    "E/v3-progressive-disclosure/1": {
-      "text": "the systems open slowly, the"
+    "Sys/Admin-Panel: Zahlen live, Protokoll, Spieler, Einladungen, Runden, Uhr": {
+      "muster": ["e2e:admin.spec.ts: "]
     },
-    "E/v3-study-status/1": {
-      "status": "prozess",
-      "grund": "Übergabe der Studie, keine Spielanforderung",
-      "text": "The work is brought to an end and the state"
+    "Sys/Lastlauf, Failover, 10–2000 Spieler": {
+      "muster": ["load:"]
     },
-    "E/v3-systemic-interplay/1": {
-      "text": "politics works in systems as in"
+    "Sys/Migration, Seuchen und Quarantäne, Nachrichtenverzögerung": {
+      "luecken": ["zurückgestellt bis zur Simulation (Peter 2026-12-12, §90)"]
     },
-    "E/design/ux-checks/1": {
-      "status": "prozess",
-      "grund": "Auftrag, die sieben UX-Maße zu bauen; die Maße selbst stehen als UX1–UX7",
-      "text": "All seven UX measures of the study"
+    "Sys/Runden-Rewind, Rundenarchiv": {
+      "muster": ["e2e:round.spec.ts: "]
+    },
+    "Sys/Spieluhr, Takt, Vorspulen": {
+      "muster": ["e2e:clock.spec.ts: "]
+    },
+    "Sys/Überblick nach Frage": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: "]
     }
   }
 }
