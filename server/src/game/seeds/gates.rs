@@ -86,6 +86,9 @@ pub struct OrdalSpec {
     /// `bund`: Ordal belongs to the Schürferbund (the sixth house arises).
     #[serde(default)]
     pub holder: Option<String>,
+    /// The contract has lain under the fair price for so many days.
+    #[serde(default)]
+    pub contract_since_days: Option<i64>,
     /// The miners have risen this many days ago.
     #[serde(default)]
     pub rising_days_ago: Option<i64>,
@@ -98,6 +101,13 @@ pub struct ExitSpec {
     pub system: String,
     /// Its distance from the bridge as a share (‰) of the exit limit.
     pub share_of_limit: i64,
+}
+
+/// The members of the main guild in a scenario.
+#[derive(Clone, Debug, Deserialize)]
+pub struct StrikeSpec {
+    /// How many members the guild has.
+    pub members: i64,
 }
 
 /// A stream of dark matter in a scenario.
@@ -139,6 +149,9 @@ pub struct Scene {
     /// A system placed at a share of the exit limit from the first bridge.
     #[serde(default)]
     pub exit_target: Option<ExitSpec>,
+    /// Members of the main guild with a living career (they may strike).
+    #[serde(default)]
+    pub strike_members: Option<StrikeSpec>,
     /// The streams of dark matter left in the scenario.
     #[serde(default)]
     pub streams: Vec<StreamSpec>,
@@ -179,6 +192,37 @@ fn resolve(world: &World, home: SystemRef, text: &str) -> Option<SystemRef> {
     }
 }
 
+/// Ordal as a scenario names it.
+fn furnish_ordal(world: &mut World, player: PlayerId, spec: &OrdalSpec) {
+    let moment = world.settled;
+    if spec.player_holds {
+        world.ordal.holder = Holder::Realm(player);
+    }
+    if spec.stock > 0 {
+        world.ordal.stock.insert(player, milli(spec.stock));
+    }
+    if let Some(unrest) = spec.unrest {
+        world.ordal.unrest = milli(unrest);
+    }
+    if spec.holder.as_deref() == Some("bund") {
+        world.ordal.holder = Holder::Bund;
+        polis_core::houses::arise_bund(world, &Settings::defaults(), moment);
+    }
+    world.ordal.contract = spec.contract.or(world.ordal.contract);
+    if let Some(days) = spec.contract_since_days {
+        // the pulses fall on whole days from the seed, so the weeks count exactly
+        world.gates.pulsed = moment;
+        world.ordal.underpaid = Some(GameMs(
+            moment.0 - days * Settings::defaults().value(Param::GatesPulseMs, moment),
+        ));
+    }
+    if let Some(days) = spec.rising_days_ago {
+        world.ordal.rising = Some(GameMs(
+            moment.0 - days * Settings::defaults().value(Param::GatesPulseMs, moment),
+        ));
+    }
+}
+
 /// The capital's mood and form of rule and the houses a scenario names.
 fn furnish_realm(world: &mut World, player: PlayerId, stage: &Scene) {
     let settings = Settings::defaults();
@@ -208,6 +252,27 @@ fn furnish_realm(world: &mut World, player: PlayerId, stage: &Scene) {
         }
     }
     world.houses.quiet.forget();
+}
+
+/// Fills the main guild up to `members` members, the holder of Ordal and
+/// `player` among them.
+fn fill_guild(world: &mut World, player: PlayerId, members: i64) {
+    let Some(main) = world.gates.guilds.get_mut(&guild::MAIN) else {
+        return;
+    };
+    main.members.insert(player);
+    let mut next = world.players.keys().next_back().map_or(1, |last| last.0 + 1);
+    while i64::try_from(main.members.len()).unwrap_or(i64::MAX) < members {
+        main.members.insert(PlayerId(next));
+        next += 1;
+    }
+    let moment = world.settled;
+    for member in main.members.clone() {
+        world
+            .gates
+            .careers
+            .insert(member, polis_core::gates::guild::Career { deeds: 1, last: moment });
+    }
 }
 
 /// Moves the system of `spec` beside the middle of the first bridge of `stage`,
@@ -300,29 +365,14 @@ pub fn furnish(world: &mut World, player: PlayerId, stage: &Scene) {
         planet.stock.insert(polis_core::universe::Good::Adamant, amount);
     }
     if let Some(spec) = &stage.ordal {
-        if spec.player_holds {
-            world.ordal.holder = Holder::Realm(player);
-        }
-        if spec.stock > 0 {
-            world.ordal.stock.insert(player, milli(spec.stock));
-        }
-        if let Some(unrest) = spec.unrest {
-            world.ordal.unrest = milli(unrest);
-        }
-        if spec.holder.as_deref() == Some("bund") {
-            world.ordal.holder = Holder::Bund;
-            polis_core::houses::arise_bund(world, &Settings::defaults(), moment);
-        }
-        world.ordal.contract = spec.contract.or(world.ordal.contract);
-        if let Some(days) = spec.rising_days_ago {
-            world.ordal.rising = Some(GameMs(
-                moment.0 - days * Settings::defaults().value(Param::GatesPulseMs, moment),
-            ));
-        }
+        furnish_ordal(world, player, spec);
     }
     furnish_realm(world, player, stage);
     if let Some(spec) = &stage.exit_target {
         place_beside_bridge(world, stage, home, spec);
+    }
+    if let Some(strike) = &stage.strike_members {
+        fill_guild(world, player, strike.members);
     }
     for spec in &stage.streams {
         let Some((first, second)) = spec.between.split_once('-') else {
@@ -380,6 +430,22 @@ pub(crate) mod tests {
 
     fn home(world: &World) -> SystemRef {
         world.players[&PlayerId(1)].capital.unwrap().system_ref()
+    }
+
+    #[test]
+    fn the_strike_scenario_ends_in_a_strike_after_a_day() {
+        let mut world = staged("kopplung-streik");
+        assert_eq!(world.gates.guilds[&guild::MAIN].members.len(), 4);
+        assert!(world.ordal.underpaid.is_some());
+        let settings = Settings::defaults();
+        let later = GameMs(world.settled.0 + settings.value(Param::GatesPulseMs, world.settled));
+        world.advance(&settings, later);
+        assert!(
+            world.gates.strike.is_some(),
+            "{:?} {:?}",
+            world.ordal.underpaid,
+            world.ordal.contract
+        );
     }
 
     #[test]
