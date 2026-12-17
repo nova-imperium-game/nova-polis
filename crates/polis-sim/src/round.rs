@@ -173,9 +173,7 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
                     record.events.extend(events);
                 }
                 let command = if let Some(bot) = loopers.get(&player) {
-                    let Some(command) = bot.command(&world, &settings, moment, player) else {
-                        record.idle += 1;
-                        record.seats.entry(player).or_default().idle += 1;
+                    let Some(command) = looper_command(bot, &world, &settings, moment, player, &mut record) else {
                         continue;
                     };
                     command
@@ -232,6 +230,23 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
         .uprisings
         .saturating_add(u32::try_from(broken_out.len()).unwrap_or(u32::MAX));
     record
+}
+
+/// The command of a loop bot this step; a step without one counts as idle.
+fn looper_command(
+    looper: &crate::looper::LoopBot,
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    record: &mut RoundLog,
+) -> Option<Command> {
+    let command = looper.command(world, settings, moment, player);
+    if command.is_none() {
+        record.idle += 1;
+        record.seats.entry(player).or_default().idle += 1;
+    }
+    command
 }
 
 /// Counts the reports filed since `seen`: caught probes, and probes that
@@ -473,5 +488,14 @@ mod tests {
         let mut fresh = RoundLog::default();
         count_intel(&world, &mut fresh, &mut 0);
         assert_eq!(fresh.intel_caught, 2);
+    }
+
+    #[test]
+    fn a_loop_bot_without_a_command_is_idle() {
+        let played = play_seated(&SPEC, 1, &[Strategy::Looper]);
+        let idle = |seat: &SeatLog| seat.idle;
+        assert!(played.idle > 0);
+        assert_eq!(played.seats.values().map(idle).sum::<u64>(), played.idle);
+        assert!(played.seats.values().any(|seat| seat.idle > 0), "{:?}", played.seats);
     }
 }

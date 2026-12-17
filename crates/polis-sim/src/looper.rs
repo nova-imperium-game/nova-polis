@@ -166,6 +166,7 @@ mod tests {
     use super::*;
     use crate::bots::Strategy;
     use crate::round::{RunSpec, play_seated};
+    use polis_core::Place;
 
     #[test]
     fn a_loop_bot_stakes_adamant_and_gets_back_less() {
@@ -246,5 +247,140 @@ mod tests {
             true,
         );
         assert_eq!(bot.closed().unseen, 1);
+    }
+
+    fn table() -> (World, Settings, Place) {
+        let settings = Settings::defaults();
+        let mut world = World::default();
+        for name in ["Eins", "Zwei", "Drei"] {
+            world
+                .apply(&settings, GameMs(0), &Command::Join { name: name.to_owned() })
+                .unwrap();
+        }
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        (world, settings, capital)
+    }
+
+    fn flight(owner: PlayerId, errand: Errand, from: Place) -> polis_core::trade::Flight {
+        polis_core::trade::Flight {
+            owner,
+            errand,
+            from,
+            destination: from,
+            good: Good::Promethium,
+            amount: 1,
+            freighters: 1,
+            departed: GameMs(0),
+            arrives: GameMs(1),
+            recalled: false,
+            abandoned: None,
+        }
+    }
+
+    #[test]
+    fn a_bot_with_nothing_to_give_has_no_command() {
+        let (mut world, settings, capital) = table();
+        let bot = LoopBot::default();
+        let first = bot.command(&world, &settings, GameMs(0), PlayerId(1));
+        assert!(matches!(
+            first,
+            Some(Command::Trade(TradeCommand::Exchange { amount, .. })) if amount > 0
+        ));
+        world
+            .universe
+            .planets
+            .get_mut(&capital)
+            .unwrap()
+            .stock
+            .insert(Good::Adamant, 0);
+        assert_eq!(bot.command(&world, &settings, GameMs(0), PlayerId(1)), None);
+    }
+
+    #[test]
+    fn only_its_own_flight_of_the_exchange_holds_the_bot_back() {
+        let (mut world, settings, capital) = table();
+        let bot = LoopBot::default();
+        let steps = |world: &World| bot.command(world, &settings, GameMs(0), PlayerId(1));
+        assert!(steps(&world).is_some());
+        for (number, owner, errand) in [
+            (1, PlayerId(2), Errand::Exchange),
+            (2, PlayerId(1), Errand::Shipment),
+            (3, PlayerId(2), Errand::Supply),
+        ] {
+            world.trade.flights.insert(number, flight(owner, errand, capital));
+            assert!(steps(&world).is_some(), "flight {number} is not its own exchange");
+        }
+        world
+            .trade
+            .flights
+            .insert(4, flight(PlayerId(1), Errand::Exchange, capital));
+        assert_eq!(steps(&world), None);
+    }
+
+    #[test]
+    fn a_route_opened_at_a_moment_arrives_a_trip_later() {
+        let (world, settings, capital) = table();
+        let market = crate::trade_bot::nearest_market(&world, PlayerId(1), capital).unwrap();
+        let moment = GameMs(7_000);
+        let open = Command::Trade(TradeCommand::OpenRoute {
+            player: PlayerId(1),
+            from: capital,
+            target: Target::World(market),
+            good: Good::Promethium,
+            cargo: 1,
+        });
+        let travel = routes::leg_ms(
+            &world,
+            &Terms::new(&settings, moment),
+            capital,
+            &Target::World(market),
+            false,
+        )
+        .unwrap();
+        assert!(travel > 0);
+        assert_eq!(
+            LoopBot::look(&world, &settings, moment, &open),
+            Seen::Opened(Some(GameMs(7_000 + travel)))
+        );
+    }
+
+    #[test]
+    fn a_route_that_closes_brings_back_its_proceeds_and_its_unsold_goods() {
+        let (mut world, settings, capital) = table();
+        let market = crate::trade_bot::nearest_market(&world, PlayerId(1), capital).unwrap();
+        world.trade.routes.insert(
+            1,
+            polis_core::trade::Route {
+                owner: PlayerId(1),
+                name: "Probe".to_owned(),
+                from: capital,
+                target: Target::World(market),
+                good: Good::Promethium,
+                load: 5,
+                freighters: 1,
+                escorted: false,
+                detour: false,
+                insured: false,
+                stage: Leg::Inbound {
+                    returns: GameMs(9),
+                    proceeds: 100,
+                    returned: 4,
+                },
+                last: None,
+            },
+        );
+        let close = Command::Trade(TradeCommand::CloseRoute {
+            player: PlayerId(1),
+            route: 1,
+        });
+        let unsold = Terms::new(&settings, GameMs(0)).worth_of(Good::Promethium, 4);
+        assert!(unsold > 0);
+        assert_eq!(
+            LoopBot::look(&world, &settings, GameMs(0), &close),
+            Seen::Home {
+                back: 100 + unsold,
+                arrived: None
+            }
+        );
     }
 }

@@ -949,4 +949,25 @@ mod tests {
             Err(KpiError::MissingLimit("per_round_min".to_owned()))
         );
     }
+
+    #[test]
+    fn the_rounds_with_loopers_take_the_seeds_in_turn() {
+        let plan = RunSpec {
+            rounds: 2,
+            players: 6,
+            steps_per_day: 1,
+            seed: 5,
+        };
+        let logs = play_all_with_loopers(&plan);
+        assert_eq!(logs.len(), 2);
+        assert_eq!(logs[0], play_seated(&plan, 5, Strategy::WITH_LOOPER));
+        assert_eq!(logs[1], play_seated(&plan, 6, Strategy::WITH_LOOPER));
+        assert!(
+            logs[0]
+                .strategies
+                .values()
+                .any(|strategy| *strategy == Strategy::Looper)
+        );
+        assert_ne!(logs[0], logs[1]);
+    }
 }

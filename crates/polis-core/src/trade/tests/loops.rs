@@ -362,3 +362,23 @@ fn a_good_the_boerse_does_not_trade_keeps_its_worth_whatever_the_kurs_of_adamant
         "nor does a raw good earn more than its worth when Adamant is cheap"
     );
 }
+
+#[test]
+fn a_raw_good_cheap_at_the_boerse_sells_on_a_route_at_its_kurs_share_of_the_worth() {
+    let (mut world, settings) = quiet();
+    world.trade.kurs.insert(
+        Good::Promethium,
+        Kurs {
+            permille: 500,
+            moved: GameMs(0),
+        },
+    );
+    let terms = Terms::new(&settings, GameMs(0));
+    let worth = terms.worth(Good::Promethium);
+    assert!(worth >= 4, "a worth that halves visibly: {worth}");
+    assert_eq!(
+        routes::market_price(&world, &terms, place(3), Good::Promethium),
+        worth / 2,
+        "worth x Kurs of the good / Kurs of Adamant"
+    );
+}
