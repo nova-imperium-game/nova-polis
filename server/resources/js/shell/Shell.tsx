@@ -16,9 +16,11 @@ interface Props {
     /** The map, once it is built (thread „Karte“). */
     map?: ReactNode;
     children?: ReactNode;
+    /** A game master looks at a realm: it may open and move, not act (#168). */
+    readOnly?: boolean;
 }
 
-export function Shell({ notices, header, map, children }: Props) {
+export function Shell({ notices, header, map, children, readOnly = false }: Props) {
     const [windows, setWindows] = useState<OpenWindow[]>([]);
     const [menuOpen, setMenuOpen] = useState(false);
     const [version, setVersion] = useState(0);
@@ -37,7 +39,9 @@ export function Shell({ notices, header, map, children }: Props) {
                 setWindows((list) => [...list.filter((window) => window.key !== windowKey), { key: windowKey, arg }]);
             },
             close: (windowKey) => setWindows((list) => list.filter((window) => window.key !== windowKey)),
-            act: (windowKey, name, arg) =>
+            act: (windowKey, name, arg) => {
+                // a game master only looks (#168): the server refuses the action anyway
+                if (readOnly) return;
                 router.post(
                     '/handeln',
                     { window: windowKey, name, argument: arg },
@@ -47,11 +51,13 @@ export function Shell({ notices, header, map, children }: Props) {
                         // the own action changed the round: the windows read it again
                         onSuccess: () => setVersion((count) => count + 1),
                     },
-                ),
+                );
+            },
             version,
             notices,
+            windows: windows.map((window) => window.key),
         }),
-        [version, notices],
+        [version, notices, readOnly, windows],
     );
     return (
         <ShellContext.Provider value={shell}>

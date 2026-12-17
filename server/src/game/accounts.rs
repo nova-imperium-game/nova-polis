@@ -7,7 +7,7 @@ use laravel::db;
 use laravel::model::create;
 use serde::Serialize;
 
-use crate::models::{ROLE_PLAYER, User};
+use crate::models::{ROLE_GM, ROLE_PLAYER, User};
 
 /// Makes an account of `round` with a fresh login link.
 ///
@@ -48,18 +48,21 @@ pub struct Invitation {
     pub link: String,
     /// The seat, once the player joined.
     pub seat: Option<i64>,
+    /// `spieler` or `gm`.
+    pub role: String,
 }
 
-/// The invitations of a round, newest first.
+/// The invitations of a round, players and game masters, newest first.
 ///
 /// # Errors
 ///
 /// Fails when the store does.
 pub async fn invitations(round: i64) -> laravel::Result<Vec<Invitation>> {
-    let role = ROLE_PLAYER;
+    let player = ROLE_PLAYER;
+    let master = ROLE_GM;
     let records = db::query!(
-        "SELECT id, invited_name, login_token, seat FROM users
-         WHERE round_id = {round} AND role = {role} AND invited_name IS NOT NULL ORDER BY id DESC"
+        "SELECT id, invited_name, login_token, seat, role FROM users
+         WHERE round_id = {round} AND role IN ({player}, {master}) AND invited_name IS NOT NULL ORDER BY id DESC"
     )
     .select()
     .await?;
@@ -72,6 +75,7 @@ pub async fn invitations(round: i64) -> laravel::Result<Vec<Invitation>> {
                 name: record.try_get::<Option<String>>("invited_name")?.unwrap_or_default(),
                 link: format!("/anmelden/{}", token.unwrap_or_default()),
                 seat: record.try_get("seat")?,
+                role: record.try_get("role")?,
             })
         })
         .collect()

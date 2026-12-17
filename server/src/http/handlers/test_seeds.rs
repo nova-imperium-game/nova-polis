@@ -4,6 +4,7 @@
 
 use std::collections::BTreeMap;
 
+use laravel::db;
 use laravel::prelude::*;
 use polis_core::guilds::{self, Doctrine, Order};
 use polis_core::{Building, Command, Param, PlayerId};
@@ -13,7 +14,7 @@ use crate::config::polis::polis;
 use crate::game::seeds::{self, Seed};
 use crate::game::{self, accounts, rounds};
 use crate::http::handlers::seats;
-use crate::models::{ROLE_ADMIN, ROLE_PLAYER, User};
+use crate::models::{ROLE_ADMIN, ROLE_GM, ROLE_PLAYER, User};
 
 /// The request.
 #[laravel::input]
@@ -45,6 +46,7 @@ enum Kind {
     TwoPlayers,
     Load,
     RoundClosed,
+    GameMaster,
 }
 
 impl Kind {
@@ -57,6 +59,7 @@ impl Kind {
             "zwei-spieler" => Kind::TwoPlayers,
             "lastlauf" => Kind::Load,
             "runde-beendet" => Kind::RoundClosed,
+            "spielleitung" => Kind::GameMaster,
             _ => return None,
         })
     }
@@ -76,15 +79,20 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
     }
     let kind = Kind::named(&form.situation).ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))?;
     let round = game::start_round().await?;
+    forget_tickets(round).await?;
     let mut logins = BTreeMap::new();
     let admin = account(round, "admin", ROLE_ADMIN, None).await?;
     logins.insert("admin".to_owned(), link(&admin));
     match kind {
-        Kind::Running | Kind::NumberChanged | Kind::PlayerActed | Kind::RoundClosed => {
+        Kind::Running | Kind::NumberChanged | Kind::PlayerActed | Kind::RoundClosed | Kind::GameMaster => {
             let player = account(round, "spieler", ROLE_PLAYER, None).await?;
             let _ = seats::join(&player, round, "Lea").await?;
             logins.insert("spieler".to_owned(), link(&player));
-            if matches!(kind, Kind::PlayerActed | Kind::RoundClosed) {
+            if kind == Kind::GameMaster {
+                let master = account(round, "gm", ROLE_GM, Some("Mara")).await?;
+                logins.insert("gm".to_owned(), link(&master));
+            }
+            if matches!(kind, Kind::PlayerActed | Kind::RoundClosed | Kind::GameMaster) {
                 let command = Command::Build {
                     player: PlayerId(1),
                     building: Building::Mine,
@@ -120,6 +128,16 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
         change_numbers(&admin, round, &form.numbers).await?;
     }
     Ok(Json(json!({ "round": round, "logins": logins })))
+}
+
+/// Drops the tickets a former seed left under the same round id, so a fresh
+/// seed starts without any. The categories stay: they are global, and a seed
+/// running beside a test must not change them under its feet.
+async fn forget_tickets(round: i64) -> laravel::Result<()> {
+    db::query!("DELETE FROM support_tickets WHERE round_id = {round}")
+        .delete()
+        .await?;
+    Ok(())
 }
 
 /// Puts the first `members` seats into guilds of `size`: the first seat of
@@ -169,6 +187,7 @@ const SCENARIO: &str = "szenario-";
 /// `spieler`), then the seed of the system that owns the scenario.
 async fn scenario(id: &str, numbers: &BTreeMap<String, i64>) -> laravel::Result<Json<serde_json::Value>> {
     let round = game::start_round().await?;
+    forget_tickets(round).await?;
     let admin = account(round, "admin", ROLE_ADMIN, None).await?;
     let player = account(round, "spieler", ROLE_PLAYER, None).await?;
     let _ = seats::join(&player, round, "Lea").await?;

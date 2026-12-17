@@ -118,6 +118,8 @@ pub enum Command {
     Fleet(FleetCommand),
     /// A realm names a friend or ends a friendship.
     Friends(crate::friends::Order),
+    /// An intervention of the game master (`gm`).
+    Gm(crate::gm::Order),
     /// A command of a system.
     Act(Act),
 }
@@ -143,6 +145,7 @@ impl Command {
             Command::Fleet(_) => Some(System::Fleets),
             Command::Act(act) => Some(act.system),
             Command::Join { .. }
+            | Command::Gm(_)
             | Command::Build { .. }
             | Command::Raise { .. }
             | Command::PlaceWorkshop { .. }
@@ -259,6 +262,8 @@ pub enum EventKind {
     Fleet(FleetEvent),
     /// A friend named or a friendship ended.
     Friends(crate::friends::Happened),
+    /// An intervention of the game master.
+    Gm(crate::gm::Happened),
 }
 
 /// An event with its place in the history.
@@ -453,6 +458,9 @@ pub enum Refusal {
     /// Friends refused.
     #[error(transparent)]
     Friends(#[from] crate::friends::Refusal),
+    /// An intervention of the game master was refused.
+    #[error(transparent)]
+    Gm(#[from] crate::gm::Refusal),
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -520,6 +528,9 @@ pub struct World {
     /// held in the server futures, which `clippy::large_futures` caps.
     #[serde(default)]
     pub navy: Box<Navy>,
+    /// The notices of the game master the realms keep.
+    #[serde(default, skip_serializing_if = "crate::gm::Desk::is_empty")]
+    pub gm: crate::gm::Desk,
 }
 
 impl World {
@@ -606,6 +617,12 @@ impl World {
                 let happened = crate::friends::apply(self, *order)?;
                 crate::research::sky::relight(self, settings, moment);
                 Ok(vec![self.event(settings, moment, EventKind::Friends(happened))])
+            }
+            Command::Gm(order) => {
+                let happened = crate::gm::apply(self, settings, moment, order)?;
+                let event = self.event(settings, moment, EventKind::Gm(happened.clone()));
+                crate::gm::keep(self, settings, moment, event.seq, &happened);
+                Ok(vec![event])
             }
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }?;

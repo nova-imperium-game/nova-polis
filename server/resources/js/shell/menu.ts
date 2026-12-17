@@ -108,6 +108,7 @@ export const MENU: MenuGroup[] = [
                 hint: 'Ton, Anzeige, Meldungen, Spiel, Anmeldung und Hilfe',
             },
             { key: 'archiv', title: 'Rundenarchiv', hint: 'Frühere Runden vergleichen' },
+            { key: 'ticket', title: 'Hilfe und Tickets', hint: 'Der Spielleitung etwas melden, Antworten lesen' },
         ],
     },
 ];

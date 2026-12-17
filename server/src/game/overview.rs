@@ -12,10 +12,7 @@ use serde::Serialize;
 
 use super::Round;
 use super::audit::{self, Line};
-use crate::models::{ROLE_ADMIN, ROLE_PLAYER};
-
-/// The role of a game master in the audit (#168).
-pub const ROLE_MASTER: &str = "gm";
+use crate::models::{ROLE_ADMIN, ROLE_GM, ROLE_PLAYER};
 
 /// The counts of the overview.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
@@ -51,7 +48,7 @@ pub struct Hour {
 pub async fn tiles(round: &Round, window_ms: i64) -> laravel::Result<Tiles> {
     let id = round.id;
     let admin = ROLE_ADMIN;
-    let master = ROLE_MASTER;
+    let master = ROLE_GM;
     let player = ROLE_PLAYER;
     let events = db::query!(
         "SELECT count(*) AS actions, count(DISTINCT actor) AS active FROM game_events
@@ -128,7 +125,7 @@ pub async fn activity(round: i64, hours: i64) -> laravel::Result<Vec<Hour>> {
 /// Fails when the store does.
 pub async fn interventions(round: i64, rows: i64) -> laravel::Result<Vec<Line>> {
     let admin = ROLE_ADMIN;
-    let master = ROLE_MASTER;
+    let master = ROLE_GM;
     let records = db::query!(
         "SELECT id, role, actor, action, subject, detail, created_at FROM audit_entries
          WHERE round_id = {round} AND role IN ({admin}, {master}) AND action NOT LIKE 'admin.%'
@@ -182,7 +179,7 @@ pub struct Account {
 pub fn status(role: &str, seat: Option<i64>) -> &'static str {
     match (role, seat) {
         (ROLE_ADMIN, _) => "Verwaltung",
-        (ROLE_MASTER, _) => "Spielleitung",
+        (ROLE_GM, _) => "Spielleitung",
         (_, Some(_)) => "beigetreten",
         (_, None) => "eingeladen",
     }

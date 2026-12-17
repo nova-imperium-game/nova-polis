@@ -6,10 +6,22 @@ interface Invitation {
     name: string;
     link: string;
     seat: number | null;
+    role: string;
+}
+
+/** The roles an invitation can give (#168): a game master never plays. */
+const ROLES = [
+    { value: 'spieler', label: 'Spieler' },
+    { value: 'gm', label: 'Spielleitung (GM)' },
+];
+
+function state(invitation: Invitation): string {
+    if (invitation.role === 'gm') return 'Spielleitung, ohne Reich';
+    return invitation.seat === null ? 'noch nicht beigetreten' : `Spieler ${invitation.seat}`;
 }
 
 export default function Einladungen({ invitations }: { invitations: Invitation[] }) {
-    const form = useForm({ name: '' });
+    const form = useForm({ name: '', role: 'spieler' });
     const origin = typeof window === 'undefined' ? '' : window.location.origin;
     return (
         <AdminLayout title="Einladungen">
@@ -21,12 +33,26 @@ export default function Einladungen({ invitations }: { invitations: Invitation[]
                 }}
             >
                 <label className="flex items-center gap-2">
-                    Name des Spielers
+                    Name
                     <input
                         className="rounded border border-[#c9a227]/40 bg-transparent px-2"
                         value={form.data.name}
                         onChange={(event) => form.setData('name', event.target.value)}
                     />
+                </label>
+                <label className="flex items-center gap-2">
+                    Rolle
+                    <select
+                        className="rounded border border-[#c9a227]/40 bg-transparent px-2"
+                        value={form.data.role}
+                        onChange={(event) => form.setData('role', event.target.value)}
+                    >
+                        {ROLES.map((role) => (
+                            <option key={role.value} value={role.value}>
+                                {role.label}
+                            </option>
+                        ))}
+                    </select>
                 </label>
                 <button
                     type="submit"
@@ -49,12 +75,12 @@ export default function Einladungen({ invitations }: { invitations: Invitation[]
                         <tr key={invitation.id} className="border-t border-[#c9a227]/20">
                             <td className="pr-4">{invitation.name}</td>
                             <td className="pr-4 font-mono text-sm">
-                                {origin}
-                                {invitation.link}
+                                <a href={invitation.link}>
+                                    {origin}
+                                    {invitation.link}
+                                </a>
                             </td>
-                            <td>
-                                {invitation.seat === null ? 'noch nicht beigetreten' : `Spieler ${invitation.seat}`}
-                            </td>
+                            <td>{state(invitation)}</td>
                         </tr>
                     ))}
                 </tbody>

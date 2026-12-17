@@ -1,4 +1,4 @@
-import { Link, useForm, usePage } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { MapSlot } from '../map/MapSlot';
 import type { Chart } from '../map/scene';
@@ -30,6 +30,8 @@ interface Props {
     clock?: { running: boolean; time: string };
     notices?: Notice[];
     chart?: Chart;
+    /** For a game master (#168): the realm it looks at, read-only. */
+    master?: { viewing: { seat: number; name: string } | null } | null;
 }
 
 /** The ore of the home world, counted on by tick between two reloads. */
@@ -81,7 +83,7 @@ function JoinForm() {
     );
 }
 
-function HomeWorld({ home, running }: { home: Home; running: boolean }) {
+function HomeWorld({ home, running, readOnly }: { home: Home; running: boolean; readOnly: boolean }) {
     const stock = useOre(home, running);
     const form = useForm({ building: 'mine' });
     return (
@@ -100,7 +102,7 @@ function HomeWorld({ home, running }: { home: Home; running: boolean }) {
             <button
                 type="button"
                 className="mt-3 rounded bg-[#c9a227] px-3 py-1 text-[#0b0d12] disabled:opacity-50"
-                disabled={form.processing || !home.mine_slot_free}
+                disabled={readOnly || form.processing || !home.mine_slot_free}
                 onClick={() => form.post('/bauten')}
             >
                 Mine bauen ({home.mine_cost} Erz)
@@ -112,7 +114,22 @@ function HomeWorld({ home, running }: { home: Home; running: boolean }) {
 
 const NO_NOTICES: Notice[] = [];
 
-export default function Spiel({ systems, round, player, home, feed, clock, notices, chart }: Props) {
+/** The bar of a game master who looks at a realm as its player sees it. */
+function MasterBar({ name }: { name: string }) {
+    return (
+        <p role="status" className="mt-4 border border-[#e07a5f]/60 p-2">
+            Ansicht als {name} (Spielleitung, nur ansehen){' '}
+            <Link href="/gm/reiche" className="underline">
+                Zur Spielleitung
+            </Link>{' '}
+            <button type="button" className="btn-small" onClick={() => router.post('/gm/ansehen', { seat: 0 })}>
+                Ansicht beenden
+            </button>
+        </p>
+    );
+}
+
+export default function Spiel({ systems, round, player, home, feed, clock, notices, chart, master }: Props) {
     const built = systems.filter((system) => system.built).length;
     const refusal = usePage().flash.refusal;
     useRound(round, ['player', 'home', 'feed', 'clock', 'notices']);
@@ -147,14 +164,20 @@ export default function Spiel({ systems, round, player, home, feed, clock, notic
     }
     return (
         <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
-            <Shell notices={notices ?? NO_NOTICES} header={header} map={chart && <MapSlot chart={chart} />}>
+            <Shell
+                notices={notices ?? NO_NOTICES}
+                header={header}
+                map={chart && <MapSlot chart={chart} />}
+                readOnly={Boolean(master)}
+            >
+                {master && <MasterBar name={player.name} />}
                 {typeof refusal === 'string' && (
                     <p role="alert" className="mt-4 text-[#e07a5f]">
                         {refusal}
                     </p>
                 )}
                 <p className="mt-6 text-xl">Willkommen, {player.name}</p>
-                {home && <HomeWorld home={home} running={clock?.running ?? false} />}
+                {home && <HomeWorld home={home} running={clock?.running ?? false} readOnly={Boolean(master)} />}
                 {feed && feed.length > 0 && (
                     <section className="mt-6" aria-label="Meldungen">
                         <h2 className="text-xl">Meldungen</h2>

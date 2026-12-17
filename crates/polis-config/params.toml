@@ -148,6 +148,42 @@ max = 100000
 default = 10000
 live = true
 
+[tickets.text_max_chars]
+label = "Längster Text eines Tickets oder einer Antwort (Zeichen)"
+system = "tickets"
+unit = "count"
+min = 10
+max = 20000
+default = 2000
+live = true
+
+[tickets.windows_max]
+label = "Offene Fenster, die ein Ticket als Kontext mitnimmt"
+system = "tickets"
+unit = "count"
+min = 1
+max = 100
+default = 30
+live = true
+
+[tickets.key_max_chars]
+label = "Längster Schlüssel eines Fensters im Kontext (Zeichen)"
+system = "tickets"
+unit = "count"
+min = 4
+max = 200
+default = 60
+live = true
+
+[tickets.list_rows]
+label = "Tickets in der Liste von Spielleitung und Spieler"
+system = "tickets"
+unit = "count"
+min = 5
+max = 5000
+default = 200
+live = true
+
 [game.feed_rows]
 label = "Meldungen auf der Spielseite"
 system = "game"
@@ -6999,4 +7035,31 @@ unit = "permille"
 min = 0
 max = 500
 default = 60
+live = true
+
+[gm.notes_kept]
+label = "Hinweise der Spielleitung, die ein Reich behält"
+system = "gm"
+unit = "count"
+min = 1
+max = 500
+default = 20
+live = true
+
+[gm.action_rows]
+label = "Aktionen eines Reichs im Fenster Spielleitung"
+system = "gm"
+unit = "count"
+min = 1
+max = 1000
+default = 50
+live = true
+
+[gm.reason_max_chars]
+label = "Längster Grund eines Eingriffs der Spielleitung (Zeichen)"
+system = "gm"
+unit = "count"
+min = 1
+max = 5000
+default = 500
 live = true

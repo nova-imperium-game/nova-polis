@@ -14,6 +14,7 @@ import { politicsWindows } from './Politik';
 import { researchWindows } from './Forschung';
 import { socialWindows } from './Soziales';
 import { gateWindows } from './Tore';
+import { ticketWindows } from './Tickets';
 import type { WindowDef } from './types';
 import { worldWindows } from './Welt';
 
@@ -34,6 +35,7 @@ export const WINDOWS: WindowDef[] = [
     ...fleetWindows,
     ...battleWindows,
     ...socialWindows,
+    ...ticketWindows,
 ];
 
 /** The window registered for a key: exact, else the longest prefix. */
