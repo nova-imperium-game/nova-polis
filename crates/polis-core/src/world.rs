@@ -443,6 +443,9 @@ pub enum Refusal {
     /// A rule of a system forbids it; the text says which.
     #[error("{0}")]
     NotAllowed(&'static str),
+    /// A choice of a mission is closed; the text says why.
+    #[error("{0}")]
+    Closed(String),
     /// A rule of scouting and espionage.
     #[error(transparent)]
     Intel(IntelRefusal),
@@ -733,8 +736,24 @@ impl World {
         }
     }
 
-    /// Lets the ticks that end by `until` yield, without trade.
+    /// Lets the ticks that end by `until` yield, without trade, and settles
+    /// the hunger at the end of every week of politics on the way: the ticks
+    /// stop at the end of the week, so how often the world is advanced does
+    /// not change what a world ate in a week.
     fn advance_ticks(&mut self, settings: &Settings, until: GameMs) {
+        loop {
+            let (index, end) = crate::politics::hunger::next_week(self, settings);
+            if end > until {
+                break;
+            }
+            self.yield_ticks(settings, end);
+            crate::politics::hunger::settle(self, settings, index, end);
+        }
+        self.yield_ticks(settings, until);
+        crate::politics::orders::settle(self, settings, until);
+    }
+
+    fn yield_ticks(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
             let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
@@ -758,7 +777,6 @@ impl World {
             self.settled = GameMs(self.settled.0 + ticks * tick);
             crate::gates::pass(self, settings, self.settled);
         }
-        crate::politics::orders::settle(self, settings, until);
     }
 
     /// The world as it stands at `moment`, without changing this one.

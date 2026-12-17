@@ -10,9 +10,11 @@ use std::sync::Arc;
 
 use polis_config::{GameMs, Param, Settings};
 
+use crate::gates::guild::MAIN;
+use crate::politics::hunger;
 use crate::universe::Good;
 use crate::world::{EventKind, PlayerId, Refusal, World};
-pub use catalog::{Choice, Effect, ITEMS, Item, MISSIONS, Mission, Next, Step, item, mission};
+pub use catalog::{Choice, Condition, Effect, ITEMS, Item, MISSIONS, Mission, Next, Step, item, mission};
 
 /// What a player did in a mission.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -155,10 +157,36 @@ impl Open {
     }
 }
 
-/// Whether `choice` is open to a player with `flags`.
+/// Whether the flag a choice needs, if it needs one, is among `flags`; the
+/// other conditions are read from the world by [`closed`].
 #[must_use]
 pub fn allowed(choice: &Choice, flags: &BTreeSet<String>) -> bool {
-    choice.needs.is_none_or(|(flag, _)| flags.contains(flag))
+    match choice.needs {
+        Some(Condition::Flag(flag, _)) => flags.contains(flag),
+        _ => true,
+    }
+}
+
+/// Why `choice` is closed to `player` now, `None` when its condition holds.
+#[must_use]
+pub fn closed(world: &World, settings: &Settings, moment: GameMs, player: PlayerId, choice: &Choice) -> Option<String> {
+    match choice.needs? {
+        Condition::Flag(flag, reason) => {
+            let held = world
+                .journals
+                .get(&player)
+                .is_some_and(|journal| journal.flags.contains(flag));
+            (!held).then(|| reason.to_owned())
+        }
+        Condition::GuildStanding(param) => {
+            let need = settings.value(param, moment);
+            let standing = world.gates.standing(settings, moment, MAIN, player);
+            (standing < need).then(|| format!("Erst ab Ansehen {need} bei der Raumfahrergilde. Jetzt: {standing}."))
+        }
+        Condition::Hunger(reason) => hunger::hungry(world, settings, moment, player)
+            .is_empty()
+            .then(|| reason.to_owned()),
+    }
 }
 
 /// The Adamant a choice costs.
@@ -203,8 +231,8 @@ pub fn take_adamant(world: &mut World, player: PlayerId, amount: i64) -> i64 {
 /// Whether the player can take `choice` now.
 #[must_use]
 pub fn possible(world: &World, settings: &Settings, moment: GameMs, player: PlayerId, choice: &Choice) -> bool {
-    let flags = world.journals.get(&player).map(|journal| &journal.flags);
-    flags.is_some_and(|flags| allowed(choice, flags))
+    world.journals.contains_key(&player)
+        && closed(world, settings, moment, player, choice).is_none()
         && capital_adamant(world, player) >= cost(choice, settings, moment)
 }
 
@@ -385,6 +413,20 @@ fn take(
             Effect::Standing(param) => {
                 crate::guilds::raise_standing(world, settings, moment, player, settings.value(*param, moment));
             }
+            Effect::GuildStanding(param) => {
+                let gain = settings.value(*param, moment);
+                world.gates.shift_standing(settings, moment, MAIN, player, gain);
+            }
+            Effect::Feed { mood, weeks } => {
+                hunger::feed(
+                    world,
+                    settings,
+                    moment,
+                    player,
+                    settings.value(*mood, moment),
+                    settings.value(*weeks, moment),
+                );
+            }
             Effect::Wake(other) => {
                 if let Some(woken) = mission(other) {
                     offer(world, player, woken, moment);
@@ -463,12 +505,11 @@ pub fn apply(world: &mut World, settings: &Settings, moment: GameMs, order: &Ord
             let picked = current_step(world, *player, code)
                 .and_then(|step| step.choices.get(*choice))
                 .ok_or(Refusal::NotAllowed("Diese Wahl gibt es nicht"))?;
-            if !world
-                .journals
-                .get(player)
-                .is_some_and(|journal| allowed(picked, &journal.flags))
-            {
-                return Err(Refusal::NotAllowed(picked.needs.map_or("", |(_, why)| why)));
+            if let Some(reason) = closed(world, settings, moment, *player, picked) {
+                return Err(match picked.needs {
+                    Some(Condition::Flag(_, why)) => Refusal::NotAllowed(why),
+                    _ => Refusal::Closed(reason),
+                });
             }
             if capital_adamant(world, *player) < cost(picked, settings, moment) {
                 return Err(Refusal::NotAllowed("Zu wenig Adamant auf der Hauptwelt"));
@@ -852,4 +893,5 @@ mod tests {
 }
 
 #[cfg(test)]
+#[allow(clippy::assert_is_empty, reason = "the red tests of #331 are kept as written")]
 mod lotse_tests;

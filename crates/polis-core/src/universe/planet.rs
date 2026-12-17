@@ -217,10 +217,31 @@ pub struct Planet {
     /// What the people of the world want per tick.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub wants: BTreeMap<Good, i64>,
+    /// The food wanted and eaten since the last week of politics, for the
+    /// hunger of the world (`politics::hunger`).
+    #[serde(default, skip_serializing_if = "Meal::is_empty")]
+    pub meal: Meal,
     /// The light the Sonnenkathedralen work with, in ‰: research, a Dyson
     /// swarm and the astrophages change it (`polis_core::research::sky`).
     #[serde(default = "full_light", skip_serializing_if = "is_full_light")]
     pub light_permille: i64,
+}
+
+/// The food of a world since the last week of politics.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Meal {
+    /// The food the people wanted.
+    pub wanted: i64,
+    /// The food they got.
+    pub eaten: i64,
+}
+
+impl Meal {
+    /// Whether nothing was wanted or eaten.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.wanted == 0 && self.eaten == 0
+    }
 }
 
 fn full_light() -> i64 {
@@ -246,6 +267,7 @@ impl Planet {
             facilities: BTreeMap::new(),
             workshops: Vec::new(),
             wants: BTreeMap::new(),
+            meal: Meal::default(),
             light_permille: PER_MILLE,
         }
     }
@@ -383,6 +405,11 @@ impl Planet {
                     self.stock
                         .insert(*good, start.saturating_add(change.saturating_mul(stretch)));
                 }
+            }
+            if let Some(wanted) = self.wants.get(&Good::Food).copied().filter(|wanted| *wanted > 0) {
+                self.meal.wanted = self.meal.wanted.saturating_add(wanted.saturating_mul(stretch));
+                let eaten = tick.eaten.get(&Good::Food).copied().unwrap_or(0);
+                self.meal.eaten = self.meal.eaten.saturating_add(eaten.saturating_mul(stretch));
             }
             left -= stretch;
             stretches += 1;

@@ -91,9 +91,6 @@ e2e:ux-ueberblick.spec.ts: Überblick naechste-stunden: Was geschieht in den nä
 e2e:ux-ueberblick.spec.ts: Überblick seit-weg: Was ist passiert, seit ich weg war?
 e2e:ux-ueberblick.spec.ts: Überblick stimmung: Wie zufrieden sind meine Welten und warum?
 e2e:ux-ueberblick.spec.ts: Überblick wirtschaft: Wie steht meine Wirtschaft?
-e2e:zusammenspiel-versorgung.spec.ts: L01 Hunger senkt die Stimmung der Welt und steht in ihren Gründen
-e2e:zusammenspiel-versorgung.spec.ts: L05 Die Raumfahrergilde vorher fragen ist erst ab Ansehen 60 offen und sagt warum
-e2e:zusammenspiel-versorgung.spec.ts: L06 Der Lotse bietet Nahrung an, solange eine Welt hungert
 sim:catch-up
 sim:no-dead-strategy
 sim:no-runaway
