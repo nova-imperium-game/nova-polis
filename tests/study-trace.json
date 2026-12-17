@@ -476,7 +476,12 @@
         "e2e:scenarios.spec.ts: Szenario route-neu: Neue Handelsroute ziehen",
         "e2e:scenarios.spec.ts: Szenario route-gepluendert: Aschenweg wird geplündert",
         "e2e:scenarios.spec.ts: Szenario konvoi: Eigenen Flug prüfen oder zurückrufen",
-        "e2e:scenarios.spec.ts: Szenario piraten: Piraten plündern Konvois"
+        "e2e:scenarios.spec.ts: Szenario piraten: Piraten plündern Konvois",
+        "sim:trade-loop-sink",
+        "e2e:hanse.spec.ts: Eine Republik handelt besser: weniger Zoll, billigerer Handelsposten",
+        "e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen",
+        "e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft",
+        "e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware"
       ]
     },
     "Kat/S-05": {
@@ -680,7 +685,12 @@
       "tests": ["sim:determinism", "sim:systems-built", "sim:no-runaway"]
     },
     "Gap/G13": {},
-    "Gap/G14": {},
+    "Gap/G14": {
+      "tests": ["sim:trade-loop-sink"],
+      "luecken": [
+        "Waren über die drei Rohstoffe und die vorhandenen Fertigwaren hinaus fehlen (§5: drei plus fünf abgeleitete, Wachstum je Epoche, bewusst nicht in diesem Teil)"
+      ]
+    },
     "Gap/G15": {},
     "Gap/G16": {},
     "Gap/G17": {},
@@ -1381,6 +1391,43 @@
       "text": "The design system follows established"
     },
     "E/v3-economy-hansa/1": {
+      "tests": [
+        "e2e:hanse.spec.ts: Die Versorgung eigener Welten geht vor Gewinnrouten",
+        "e2e:hanse.spec.ts: Ein Exklusivrecht sperrt fremde Routen für eine Ware",
+        "e2e:hanse.spec.ts: Ein Handelshaus wählt eine von drei Ausrichtungen",
+        "e2e:hanse.spec.ts: Ein Handelsposten wählt eine von drei Wirkungen",
+        "e2e:hanse.spec.ts: Ein Kreditgeber-Haus leiht statt der Hanse",
+        "e2e:hanse.spec.ts: Ein Monopol in mehreren Märkten macht die berührten Welten unruhig",
+        "e2e:hanse.spec.ts: Ein System mit zwei fremden Welten ist ein Markt mit einer Zeile",
+        "e2e:hanse.spec.ts: Eine Auftragsroute zahlt voraus und ihr Bruch wird vermerkt",
+        "e2e:hanse.spec.ts: Eine Hanse-Gilde ist eine Liga mit Zusammenhalt",
+        "e2e:hanse.spec.ts: Eine Republik handelt besser: weniger Zoll, billigerer Handelsposten",
+        "e2e:hanse.spec.ts: Expertise in einer Ware überdauert den Herrscher",
+        "e2e:hanse.spec.ts: Freie Kapitäne sind je Reich begrenzt",
+        "e2e:hanse.spec.ts: Zwei Routen in einem Markt teilen die Menge nach Wettbewerbskraft",
+        "e2e:zusammenspiel-handel.spec.ts: Z01 Geleit senkt den Verlust im Piratengebiet",
+        "e2e:zusammenspiel-handel.spec.ts: Z02 Geleit hebt den Einfluss entlang der Route und beendet den Streit",
+        "e2e:zusammenspiel-handel.spec.ts: Z03 Geleit verschlechtert keine Beziehung",
+        "e2e:zusammenspiel-handel.spec.ts: Z04 Geleit nimmt das Anliegen der geplünderten Route aus dem Schieber",
+        "e2e:zusammenspiel-handel.spec.ts: Z05 Nest ausheben kostet Ansehen beim Schutzherrn Kaltmark und bringt Ansehen bei der Gilde",
+        "e2e:zusammenspiel-handel.spec.ts: Z06 Nest ausheben macht die Route wieder befahrbar",
+        "e2e:zusammenspiel-handel.spec.ts: Z07 Nest ausheben lässt den Einfluss wieder fließen",
+        "e2e:scenarios.spec.ts: Szenario boerse: An der Börse tauschen",
+        "e2e:scenarios.spec.ts: Szenario route-neu: Neue Handelsroute ziehen",
+        "e2e:scenarios.spec.ts: Szenario route-gepluendert: Aschenweg wird geplündert",
+        "e2e:scenarios.spec.ts: Szenario konvoi: Eigenen Flug prüfen oder zurückrufen",
+        "e2e:scenarios.spec.ts: Szenario piraten: Piraten plündern Konvois",
+        "e2e:scenarios.spec.ts: Szenario piratengebiet: Piratengebiet auf der Karte entscheiden",
+        "e2e:scenarios.spec.ts: Szenario kartenfilter: Karte auf Handel umstellen",
+        "e2e:ux-ueberblick.spec.ts: Überblick handelswege: Wo sind meine Handelswege gefährdet?",
+        "sim:trade-loop-sink"
+      ],
+      "luecken": [
+        "Preisgedächtnis je Ware über den Kurs der Börse hinaus fehlt: der Markt einer Route folgt dem Kurs nicht (G14)",
+        "Ansehen in einem Markt nur als Grundwert, Vertragsbruch und Handelsposten (§91), kein Ansehen aus dem Handel selbst",
+        "Monopole und Ligen über §91 hinaus fehlen (Deckel je Kategorie und Zeit, Zusammenhalt sinkt beim Unterbieten)",
+        "Waren über die drei Rohstoffe und die vorhandenen Fertigwaren hinaus fehlen"
+      ],
       "text": "trade on fixed routes with the guild of"
     },
     "E/v3-first-hours/1": {

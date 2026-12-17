@@ -77,3 +77,10 @@ pace_rounds = 20
 title = "Keine Spirale: kein Gegenstand über seinem Deckel, keine Regel vor ihrer Abklingzeit, keine sich selbst nährende Flut von Fakten"
 growth_max = 3000
 spiral_rounds_max = 50
+
+[kpi.trade-loop-sink]
+title = "Handelsschleifen zahlen sich nicht aus"
+# Strict: in every round each loop bot gets back less than it put into its
+# round trips (G14, #443: fees, tolls and the memory of the markets sink
+# what a loop could gain).
+rounds_min = 1000
