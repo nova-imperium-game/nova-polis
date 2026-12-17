@@ -125,9 +125,10 @@ jobs:
   codeql:
     name: CodeQL
     needs: changes
-    # On main and daily, not in the pull request or the merge queue; a
-    # release needs a green daily run on its commit (owner, 2026-12-16, #173).
-    if: needs.changes.outputs.code == 'true' && github.event_name != 'pull_request' && github.event_name != 'merge_group'
+    # Not in the merge queue (owner, 2026-12-16, #173); in the pull request
+    # still, because the ruleset of main needs code scanning results of its
+    # head (rule code_scanning); on main and daily as well.
+    if: needs.changes.outputs.code == 'true' && github.event_name != 'merge_group' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     env:
       CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
@@ -560,9 +561,9 @@ jobs:
           for pair in "rust:$RUST" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E" "load:$LOAD"; do
             [ "${pair#*:}" = "$heavy" ] || { echo "::error::${pair%%:*} must be $heavy (result: ${pair#*:})"; fail=1; }
           done
-          # CodeQL on main and daily only (#173).
+          # CodeQL not in the merge queue (#173).
           codeql=$heavy
-          if [ "$EVENT" = pull_request ] || [ "$EVENT" = merge_group ]; then codeql=skipped; fi
+          if [ "$EVENT" = merge_group ]; then codeql=skipped; fi
           [ "$CODEQL" = "$codeql" ] || { echo "::error::codeql must be $codeql (result: $CODEQL)"; fail=1; }
           # The mutants run in the merge queue only (#173), and only for code.
           if [ "$EVENT" = merge_group ] && [ "$CODE" = true ]; then
