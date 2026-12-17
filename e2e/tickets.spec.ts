@@ -159,6 +159,7 @@ test('GM und Spieler schreiben im Ticket hin und her, die Antwort kommt im Funk'
   await expect(ticket).toContainText('offen');
   await ticket.getByRole('button', { name: 'Schließen' }).click();
   await expect(ticket).toContainText('geschlossen');
+  await expect(ticket.getByRole('form', { name: 'Antworten' })).toHaveCount(0);
 });
 
 test('Aus dem Ticket springt der GM in die Spieleransicht', async ({

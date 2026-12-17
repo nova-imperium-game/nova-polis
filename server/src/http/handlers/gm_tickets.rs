@@ -70,7 +70,8 @@ pub async fn show(auth: Auth<User>, Params(ticket): Params<i64>) -> laravel::Res
 /// # Errors
 ///
 /// 403 for anyone but a game master or an admin without a seat, 404 for an
-/// unknown ticket, 422 for an empty or too long text; fails when the store does.
+/// unknown ticket, 422 for an empty or too long text; a closed ticket or a
+/// player who left the realm is refused with a note; fails when the store does.
 pub async fn answer(
     auth: Auth<User>,
     Params(ticket): Params<i64>,
@@ -82,6 +83,17 @@ pub async fn answer(
     let text = checked(form.text.as_deref(), longest)?;
     let back = format!("/gm/tickets/{ticket}");
     let seat = u32::try_from(detail.entry.seat).map_err(|_| laravel::abort(StatusCode::NOT_FOUND))?;
+    // the answer goes to the account that filed the ticket, never to a new
+    // holder of its old seat
+    if !tickets::holds(detail.user, round_id, detail.entry.seat).await? {
+        inertia::flash("refusal", "Der Spieler sitzt nicht mehr in diesem Reich".to_owned())?;
+        return Ok(Redirect::to(&back));
+    }
+    // stored first and in one step, so a failing store sends no notice
+    if !tickets::speak(ticket, true, account(&user)?, &text).await? {
+        inertia::flash("refusal", "Das Ticket ist geschlossen".to_owned())?;
+        return Ok(Redirect::to(&back));
+    }
     let note = Note {
         reason: text.clone(),
         notify: true,
@@ -92,9 +104,7 @@ pub async fn answer(
     };
     if let Err(refusal) = game::play(round_id, Command::Gm(order)).await? {
         inertia::flash("refusal", refusal.to_string())?;
-        return Ok(Redirect::to(&back));
     }
-    tickets::speak(ticket, true, account(&user)?, &text).await?;
     audit::record(round_id, &user, "gm.ticket.answer", &detail.entry.realm, &text).await?;
     Ok(Redirect::to(&back))
 }

@@ -216,19 +216,49 @@ async fn write(ticket: i64, master: bool, author: i64, text: &str) -> laravel::R
     Ok(())
 }
 
-/// Adds a message to a ticket; a game master's makes it answered, a
-/// player's makes it open again.
+/// Adds a message to a ticket in one transaction; a game master's makes it
+/// answered, a player's makes it open again. A closed ticket takes no more
+/// messages: the player files a new one.
 ///
 /// # Errors
 ///
 /// Fails when the store does.
-pub async fn speak(ticket: i64, master: bool, author: i64, text: &str) -> laravel::Result<()> {
-    write(ticket, master, author, text).await?;
+pub async fn speak(ticket: i64, master: bool, author: i64, text: &str) -> laravel::Result<bool> {
     let status = if master { ANSWERED } else { OPEN };
-    db::query!("UPDATE support_tickets SET status = {status} WHERE id = {ticket}")
+    let closed = CLOSED;
+    let text = text.to_owned();
+    db::transaction(async move |transaction| {
+        let changed = db::query!(
+            transaction,
+            "UPDATE support_tickets SET status = {status} WHERE id = {ticket} AND status <> {closed}"
+        )
         .update()
         .await?;
-    Ok(())
+        if changed == 0 {
+            return Ok(false);
+        }
+        db::query!(
+            transaction,
+            "INSERT INTO ticket_messages (ticket_id, from_master, author, text)
+             VALUES ({ticket}, {master}, {author}, {text})"
+        )
+        .insert()
+        .await?;
+        Ok(true)
+    })
+    .await
+}
+
+/// Whether the account still holds the seat in the round.
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn holds(user: i64, round: i64, seat: i64) -> laravel::Result<bool> {
+    let found = db::query!("SELECT id FROM users WHERE id = {user} AND round_id = {round} AND seat = {seat}")
+        .select_one()
+        .await?;
+    Ok(found.is_some())
 }
 
 /// Closes a ticket.
@@ -259,15 +289,15 @@ pub async fn of_round(round: i64, rows: i64) -> laravel::Result<Vec<Entry>> {
     records.iter().map(entry_of).collect()
 }
 
-/// The newest tickets of one player.
+/// The newest tickets of one player in a round.
 ///
 /// # Errors
 ///
 /// Fails when the store does.
-pub async fn of_user(user: i64, rows: i64) -> laravel::Result<Vec<Entry>> {
+pub async fn of_user(user: i64, round: i64, rows: i64) -> laravel::Result<Vec<Entry>> {
     let records = db::query!(
         "SELECT t.id, t.text, t.seat, t.status, t.created_at, t.context, c.name AS category FROM support_tickets t JOIN ticket_categories c ON c.id = t.category_id
-         WHERE t.user_id = {user} ORDER BY t.id DESC LIMIT {rows}"
+         WHERE t.user_id = {user} AND t.round_id = {round} ORDER BY t.id DESC LIMIT {rows}"
     )
     .select()
     .await?;

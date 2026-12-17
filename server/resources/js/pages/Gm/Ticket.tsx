@@ -48,40 +48,44 @@ export default function Ticket({ ticket, admin }: { ticket: Detail; admin: boole
                     ))}
                 </ul>
             </section>
-            <form
-                aria-label="Antworten"
-                className="mt-4 grid max-w-xl gap-2"
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    form.post(`/gm/tickets/${ticket.id}/antworten`, {
-                        onSuccess: () => form.reset(),
-                    });
-                }}
-            >
-                <label className="grid gap-1">
-                    Text
-                    <textarea
-                        className="rounded border border-[#c9a227]/40 bg-transparent px-2"
-                        value={form.data.text}
-                        onChange={(event) => form.setData('text', event.target.value)}
-                    />
-                </label>
-                <button
-                    type="submit"
-                    className="rounded bg-[#c9a227] px-3 py-1 text-[#0b0d12] disabled:opacity-50"
-                    disabled={form.processing || form.data.text.trim() === ''}
+            {ticket.status !== 'closed' && (
+                <form
+                    aria-label="Antworten"
+                    className="mt-4 grid max-w-xl gap-2"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        form.post(`/gm/tickets/${ticket.id}/antworten`, {
+                            onSuccess: () => form.reset(),
+                        });
+                    }}
                 >
-                    Senden
-                </button>
-            </form>
+                    <label className="grid gap-1">
+                        Text
+                        <textarea
+                            className="rounded border border-[#c9a227]/40 bg-transparent px-2"
+                            value={form.data.text}
+                            onChange={(event) => form.setData('text', event.target.value)}
+                        />
+                    </label>
+                    <button
+                        type="submit"
+                        className="rounded bg-[#c9a227] px-3 py-1 text-[#0b0d12] disabled:opacity-50"
+                        disabled={form.processing || form.data.text.trim() === ''}
+                    >
+                        Senden
+                    </button>
+                </form>
+            )}
             <div className="mt-4 flex gap-2">
-                <button
-                    type="button"
-                    className="btn-small"
-                    onClick={() => router.post(`/gm/tickets/${ticket.id}/schliessen`)}
-                >
-                    Schließen
-                </button>
+                {ticket.status !== 'closed' && (
+                    <button
+                        type="button"
+                        className="btn-small"
+                        onClick={() => router.post(`/gm/tickets/${ticket.id}/schliessen`)}
+                    >
+                        Schließen
+                    </button>
+                )}
                 <button
                     type="button"
                     className="btn-small"

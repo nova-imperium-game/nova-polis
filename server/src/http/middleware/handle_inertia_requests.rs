@@ -23,7 +23,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             .map(|user| json!({ "name": user.name, "role": user.role, "round": user.round_id }));
         let tickets = waiting(request, user.as_ref()).await?;
         Ok(props! {
-            tickets => tickets,
+            waiting_tickets => tickets,
             name => laravel::config().app.name.clone(),
             account => account,
             realtime => realtime(),

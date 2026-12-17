@@ -95,16 +95,20 @@ function Conversation({ ticket, onChange }: { ticket: Detail; onChange: () => vo
                     </li>
                 ))}
             </ul>
-            <form aria-label="Antworten" className="mt-3 grid gap-2" onSubmit={submit}>
-                <label className="grid gap-1">
-                    Text
-                    <textarea className={FIELD} value={text} onChange={(event) => setText(event.target.value)} />
-                </label>
-                {refused && <p role="alert">Das ging nicht: der Text ist leer oder zu lang.</p>}
-                <button type="submit" className={SUBMIT} disabled={text.trim() === ''}>
-                    Senden
-                </button>
-            </form>
+            {ticket.status === 'closed' ? (
+                <p className="mt-3">Geschlossen. Für etwas Neues melde ein neues Ticket.</p>
+            ) : (
+                <form aria-label="Antworten" className="mt-3 grid gap-2" onSubmit={submit}>
+                    <label className="grid gap-1">
+                        Text
+                        <textarea className={FIELD} value={text} onChange={(event) => setText(event.target.value)} />
+                    </label>
+                    {refused && <p role="alert">Das ging nicht: der Text ist leer oder zu lang.</p>}
+                    <button type="submit" className={SUBMIT} disabled={text.trim() === ''}>
+                        Senden
+                    </button>
+                </form>
+            )}
         </div>
     );
 }

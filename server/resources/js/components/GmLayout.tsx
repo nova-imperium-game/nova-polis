@@ -17,9 +17,9 @@ function labelOf(entry: { href: string; label: string }, waiting: number): strin
 
 /** The frame of the GM surface; an admin also gets the way back to the panel. */
 export default function GmLayout({ title, admin, children }: { title: string; admin: boolean; children: ReactNode }) {
-    const page = usePage<{ tickets?: number | null }>();
+    const page = usePage<{ waiting_tickets?: number | null }>();
     const refusal = page.flash.refusal;
-    const waiting = page.props.tickets ?? 0;
+    const waiting = page.props.waiting_tickets ?? 0;
     return (
         <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
             <h1 className="text-3xl">Spielleitung: {title}</h1>

@@ -81,7 +81,7 @@ pub async fn index(auth: Auth<User>) -> laravel::Result<Json<Value>> {
     let rows = game::load(round).await?.value(Param::TicketsListRows);
     Ok(Json(json!({
         "categories": tickets::categories(false).await?,
-        "tickets": tickets::of_user(account, rows).await?,
+        "tickets": tickets::of_user(account, round, rows).await?,
     })))
 }
 
@@ -149,7 +149,7 @@ pub async fn store(auth: Auth<User>, Valid(form): Valid<NewTicket>) -> laravel::
 /// # Errors
 ///
 /// 403 without a seat, 404 for a ticket of someone else, 422 for an empty or
-/// too long text; fails when the store does.
+/// too long text and for a closed ticket; fails when the store does.
 pub async fn reply(
     auth: Auth<User>,
     Params(ticket): Params<i64>,
@@ -163,6 +163,8 @@ pub async fn reply(
         .await?
         .filter(|found| found.user == account)
         .ok_or_else(|| laravel::abort(StatusCode::NOT_FOUND))?;
-    tickets::speak(ticket, false, account, &text).await?;
+    if !tickets::speak(ticket, false, account, &text).await? {
+        return Err(laravel::abort(StatusCode::UNPROCESSABLE_ENTITY));
+    }
     Ok(Json(json!({ "id": ticket })))
 }
