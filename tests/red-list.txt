@@ -41,9 +41,6 @@ e2e:ux-fenster.spec.ts: Barrierefreiheit waren (Handy): Waren und Bedarf
 e2e:ux-fenster.spec.ts: Designregeln archiv (Desktop): Rundenarchiv
 e2e:ux-fenster.spec.ts: Designregeln archiv (Handy): Rundenarchiv
 e2e:ux-fenster.spec.ts: Designregeln archiv (Tablet): Rundenarchiv
-e2e:ux-fenster.spec.ts: Designregeln chronik (Desktop): Chronik
-e2e:ux-fenster.spec.ts: Designregeln chronik (Handy): Chronik
-e2e:ux-fenster.spec.ts: Designregeln chronik (Tablet): Chronik
 e2e:ux-fenster.spec.ts: Designregeln erfolge (Desktop): Erfolge
 e2e:ux-fenster.spec.ts: Designregeln erfolge (Handy): Erfolge
 e2e:ux-fenster.spec.ts: Designregeln erfolge (Tablet): Erfolge
