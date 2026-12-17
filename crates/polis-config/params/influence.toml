@@ -1,0 +1,162 @@
+[influence.source]
+label = "Einfluss im Heimatsystem (Punkte, zugleich 100 %)"
+system = "influence"
+unit = "count"
+min = 1
+max = 1000
+default = 100
+live = true
+[influence.loss_jump]
+label = "Einflussverlust je Sprung"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 28
+live = true
+[influence.loss_plundered]
+label = "Einflussverlust über eine geplünderte Route ohne Geleit"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 45
+live = true
+[influence.loss_ally]
+label = "Einflussverlust über den Korridor eines Verbündeten"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 18
+live = true
+[influence.loss_stream]
+label = "Einflussverlust durch den Strom in eine andere Galaxie"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 60
+live = true
+[influence.loss_choir]
+label = "Einflussverlust auf dem Sprung zu einem Astropathenchor"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 8
+live = true
+[influence.loss_relay]
+label = "Einflussverlust auf dem Sprung zu einem Relais"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 16
+live = true
+[influence.loss_navigators]
+label = "Einflussverlust auf dem Sprung zu einem Navigatorhaus"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 16
+live = true
+[influence.choir_psikristall]
+label = "Astropathenchor: Psikristall"
+system = "influence"
+unit = "count"
+min = 0
+max = 100000000
+default = 60000
+live = true
+[influence.relay_adamant]
+label = "Relais: Adamant"
+system = "influence"
+unit = "count"
+min = 0
+max = 100000000
+default = 40000
+live = true
+[influence.navigators_adamant]
+label = "Navigatorhaus: Adamant"
+system = "influence"
+unit = "count"
+min = 0
+max = 100000000
+default = 30000
+live = true
+[influence.navigators_promethium]
+label = "Navigatorhaus: Promethium"
+system = "influence"
+unit = "count"
+min = 0
+max = 100000000
+default = 20000
+live = true
+[influence.control]
+label = "Anteil für Kontrolle (Steuern, Bauen) in %"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 50
+live = true
+[influence.say]
+label = "Anteil für Mitsprache (Handelsrechte, Spione, Leuchtfeuer) in %"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 25
+live = true
+[influence.presence]
+label = "Anteil für Präsenz in %"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 10
+live = true
+[influence.contested]
+label = "Anteil, ab dem zwei Mächte ein System umstritten machen, in %"
+system = "influence"
+unit = "count"
+min = 0
+max = 1000
+default = 40
+live = true
+[influence.speed_permille_of_share]
+label = "Flotten fliegen schneller um diesen Teil des eigenen Anteils (‰)"
+system = "influence"
+unit = "permille"
+min = 0
+max = 1000
+default = 150
+live = true
+[influence.navigators_speed_permille]
+label = "Zusätzlich schneller bei eigenem Navigatorhaus (‰)"
+system = "influence"
+unit = "permille"
+min = 0
+max = 1000
+default = 50
+live = true
+[influence.corridor_adamant]
+label = "Warp-Route vermessen: Adamant"
+system = "influence"
+unit = "count"
+min = 0
+max = 100000000
+default = 10000
+live = true
+[influence.contested_weight]
+label = "Stimmung, die ein umstrittenes System jeder eigenen Welt dort kostet"
+system = "influence"
+unit = "count"
+min = 0
+max = 100
+default = 6
+live = true
+
+# The power from outside (§43, okf/features/power-from-outside.md). All [V].

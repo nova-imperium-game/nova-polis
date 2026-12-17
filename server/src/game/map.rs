@@ -278,7 +278,7 @@ mod tests {
     }
 
     fn param(code: &str) -> polis_core::Param {
-        polis_core::Param::from_code(code).unwrap_or_else(|| panic!("the admin number {code} in params.toml"))
+        polis_core::Param::from_code(code).unwrap_or_else(|| panic!("the admin number {code} in params/"))
     }
 
     fn viewer(round: &Round) -> Viewer<'_> {

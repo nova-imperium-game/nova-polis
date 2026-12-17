@@ -1,0 +1,56 @@
+[astronomy.cost_adamant]
+label = "Adamant von Astronomie 1"
+system = "astronomy"
+unit = "count"
+min = 0
+max = 1000000000
+default = 2000
+live = true
+[astronomy.cost_psikristall]
+label = "Psikristall von Astronomie 1"
+system = "astronomy"
+unit = "count"
+min = 0
+max = 1000000000
+default = 1000
+live = true
+[astronomy.cost_growth_permille]
+label = "Kosten je weiterer Stufe der Astronomie (‰ der vorigen)"
+system = "astronomy"
+unit = "permille"
+min = 1000
+max = 100000
+default = 7000
+live = true
+[astronomy.duration_ms]
+label = "Dauer von Astronomie 1 (ms Spielzeit)"
+system = "astronomy"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 1200000
+live = true
+[astronomy.duration_growth_permille]
+label = "Dauer je weiterer Stufe der Astronomie (‰ der vorigen)"
+system = "astronomy"
+unit = "permille"
+min = 1000
+max = 100000
+default = 6000
+live = true
+[astronomy.radius_neighbourhood]
+label = "Astronomie 1 „Nachbarschaft“: Sicht um die Heimat (Karteneinheiten)"
+system = "astronomy"
+unit = "map"
+min = 0
+max = 1000000
+default = 2500
+live = true
+[astronomy.radius_sector]
+label = "Astronomie 2 „Sektor“: Sicht um die Heimat (Karteneinheiten)"
+system = "astronomy"
+unit = "map"
+min = 0
+max = 1000000
+default = 5000
+live = true
