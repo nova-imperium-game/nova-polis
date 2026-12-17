@@ -16,7 +16,9 @@
 //   guild of the gates rises);
 // * every own route to a world is a corridor of influence (`Lane::Trade`)
 //   from the system it loads at to its target system, derived from
-//   `World.trade.routes` and not stored in `World.influence.corridors`.
+//   `World.trade.routes` and not stored in `World.influence.corridors`;
+// * since #797 only fighters of fleets within `trade.raid_range` of the
+//   nest count (tests/raid.rs); every fleet here stands within it.
 
 #[cfg(test)]
 use std::collections::BTreeMap;
@@ -386,7 +388,10 @@ fn a_free_nest_costs_no_regard_and_a_weak_one_needs_fewer_fighters() {
             patron: None,
         },
     );
-    fleet(&mut world, LEA, &[(Hull::Hunter, low)], Task::Idle);
+    // both nests sit on Ferne (1:4), beyond the range of a raid from
+    // Aurelia (1:1): the hunters stand on Ferne (#797)
+    let hunters = fleet(&mut world, LEA, &[(Hull::Hunter, low)], Task::Idle);
+    world.navy.fleets.get_mut(&hunters).unwrap().place = place(4);
     assert_eq!(
         raid(&mut world, &settings, 3),
         Err(Refusal::FewFighters {

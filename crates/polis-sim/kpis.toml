@@ -74,3 +74,23 @@ title = "Handelsschleifen zahlen sich nicht aus"
 # round trips (G14, #443: fees, tolls and the memory of the markets sink
 # what a loop could gain).
 rounds_min = 1000
+
+# Kat/L-16 (issue #19), hundreds of worlds in one realm, all [V] of Claude
+# (2026-12-17): one realm of `worlds` worlds, `loose` of them outside the
+# sectors, the rest in sectors of politics.sector_max_worlds under governors
+# (crates/polis-sim/src/realm_load.rs).
+[kpi.sector-tick]
+title = "Hunderte Welten: ein Spieltag kostet je Welt höchstens das Doppelte eines kleinen Reichs, höchstens 100 ms"
+worlds = 300
+worlds_small = 30
+loose = 3
+repeats = 5
+per_world_ratio_max = 2000
+# the limit of load:tick (tests/load-kpis.json): a game page settles every tick
+day_ms_max = 100
+
+[kpi.sector-exceptions]
+title = "Hunderte Welten: Statthalter mit freier Hand regeln die Forderungen, zu dir kommen nur die Ausnahmen"
+worlds = 300
+loose = 3
+days = 3

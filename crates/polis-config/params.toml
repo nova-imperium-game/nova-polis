@@ -4311,6 +4311,24 @@ max = 100
 default = 50
 live = true
 
+[trade.raid_range]
+label = "Jäger zählen beim Ausheben bis so weit vom Nest (Karteneinheiten)"
+system = "trade"
+unit = "map"
+min = 0
+max = 10000000
+default = 3000
+live = true
+
+[trade.raid_cooldown_ms]
+label = "Eine Flotte, die ein Nest ausgehoben hat, ruht so lange (ms Spielzeit)"
+system = "trade"
+unit = "ms"
+min = 0
+max = 31536000000
+default = 21600000
+live = true
+
 [trade.raid_patron_regard]
 label = "Ansehen, das der Schutzherr eines ausgehobenen Piratennests verliert (Punkte)"
 system = "trade"
@@ -6493,6 +6511,24 @@ unit = "count"
 min = 1
 max = 10000
 default = 50
+live = true
+
+[politics.table_page_rows]
+label = "Zeilen einer Seite der Reichsübersicht"
+system = "politics"
+unit = "count"
+min = 1
+max = 100
+default = 100
+live = true
+
+[politics.bundle_names]
+label = "Welten, die eine Bündelung je Sektor beim Namen nennt"
+system = "politics"
+unit = "count"
+min = 1
+max = 20
+default = 3
 live = true
 
 # ---- Ground war (B9, okf/features/ground-war.md); all values [V] guesses ----
