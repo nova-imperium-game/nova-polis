@@ -2586,6 +2586,42 @@ max = 2000
 default = 165
 live = true
 
+[sound.effects_volume]
+label = "Grundlautstärke der Effekte (‰ von „Laut“)"
+system = "sound"
+unit = "‰"
+min = 0
+max = 1000
+default = 600
+live = true
+
+[sound.interface_volume]
+label = "Grundlautstärke der Oberfläche (‰ von „Laut“)"
+system = "sound"
+unit = "‰"
+min = 0
+max = 1000
+default = 300
+live = true
+
+[sound.interface_hz]
+label = "Ton des Oberflächenklicks (Hz)"
+system = "sound"
+unit = "Hz"
+min = 20
+max = 4000
+default = 880
+live = true
+
+[sound.interface_ms]
+label = "Länge des Oberflächenklicks (ms)"
+system = "sound"
+unit = "ms"
+min = 5
+max = 200
+default = 40
+live = true
+
 # Jump gates, the guild of navigators, Ordal and Richtquarz
 # (okf/features/gates-ordal.md, sections 16, 30, 35, 37-40, 89, 90 of the
 # ideas; all [V] guesses of Claude until the simulation calibrates them).
