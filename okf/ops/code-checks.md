@@ -4,7 +4,7 @@ title: Code checks, ratchets and architecture tests of the game
 description: The checks of the Rust workspace and the frontend that nova-polis takes over from nova-imperium - clippy, mutation tests, coverage floor, cargo-deny, cargo-machete, the ratchets of magic numbers and short names, the architecture tests (issue #94).
 tags: [ci, lint, ratchet, mutation, coverage, architecture]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-16T22:30:00Z" }
+generated: { by: "agent:claude", at: "2026-12-17T15:40:00Z" }
 sources:
   - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
   - { id: nova-polis-150, resource: "https://github.com/nova-imperium-game/nova-polis/issues/150" }
@@ -36,6 +36,8 @@ All of them run in the CI and count for the CI Gate.
 | CI runner time | workflow `ci-time.yml` (daily), `scripts/ci-time.ts`, `ratchets/ci-minutes.txt` | the median runner minutes (time all jobs of a run hold a runner, not the wait) of the last 20 green CI runs per event stay within the budget of `ratchets/ci-minutes.txt`; the log names the five slowest jobs; `scripts/ratchet.ts check` keeps a line from rising without `owner-review` [V] (#173; budget 2026-12-16: pull request 35, merge queue 50, measured 28.8 and 42.0 without the mutants of the pull request) |
 | pull request shape | job Sources of decisions, `scripts/pr-shape.ts`; daily `pr-age.yml` | **[E]** A pull request is in the merge queue at the latest 24 hours after its first commit, else it is split into parts that name their issue with „Part of #N“; more than about 1,500 changed lines only warn, as the model errs more often above that (owner, 2026-12-16, #173). The age check is red on a pull request run whose oldest own commit is older than 24 h, the label `owner-review` excepts it; lockfiles, generated lists, `ratchets/` and `okf/log/` are not counted; the daily run comments once on an open pull request past 24 h [V] |
 | specification only | job What changed, CI Gate | **[E]** A pull request or merge group that changes only `okf/` runs the light checks only (secrets, format, update log, OKF, sources); CodeQL, Rust, mutants, simulation, frontend, e2e and the load run are skipped and the CI Gate counts that as passed, so a specification lands quickly (owner, 2026-12-16, #173). A push to main and the nightly run always run everything [V] |
+| okf/ or code | job Sources of decisions, `scripts/pr-shape.ts` | **[E]** A pull request changes either `okf/` or code, never both: documentation goes into its own okf-only pull request with the light checks (owner, 2026-12-16, #173). Red when the diff mixes `okf/` with any other path; the label `owner-review` excepts it [V] |
+| container images | `scripts/images.test.ts`, workflow `mirror-images.yml` | **[E]** Every container image comes from ghcr.io, none from Docker Hub (owner, 2026-12-16, #173). gitleaks and sockudo from their own ghcr.io packages, actionlint as the checked release binary; `mirror-images.yml` copies the official Postgres and Redis images weekly to `ghcr.io/nova-imperium-game/nova-polis/*` (public); the test fails on any other image [V] |
 | frontend | job Frontend | `tsc`, `vp check` (lint and format of vite-plus), build, `npm audit` |
 | red list | jobs Simulation and E2E | [Tests first](/architecture/testing.md) |
 | UX checks | job E2E, `scripts/ux-score.ts`, `ratchets/ux-mean.txt` | [UX checks](/design/ux-checks.md): click limit, decision readiness (mean may not sink), design rules, axe, overview questions, speed, zoom |
