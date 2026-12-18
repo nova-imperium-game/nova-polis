@@ -5,7 +5,6 @@ import {
   evaluate,
   fingerprint,
   ideasRequirements,
-  parseRatchet,
   ratchetFindings,
   report,
   scenarioTests,
@@ -201,6 +200,4 @@ test('only the requirements of the base count, and only the owner raises', () =>
     [],
   );
   assert.deepEqual(ratchetFindings(now('offen', 'offen'), undefined, []), []);
-  assert.equal(parseRatchet('# x\noffen 12\n'), 12);
-  assert.equal(parseRatchet(''), undefined);
 });
