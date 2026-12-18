@@ -14,6 +14,8 @@ e2e:admin.spec.ts: Eine feste Zahl wartet auf die nächste Runde
 e2e:admin.spec.ts: Jeder Lesezugriff des Admins steht im Protokoll
 e2e:clock.spec.ts: Die Spieluhr steht still und läuft weiter
 e2e:clock.spec.ts: Vorspulen bewegt die Spielzeit auf einer Testinstanz
+e2e:einstieg-karte.spec.ts: Die Sternkarte beginnt im eigenen System, die anderen Welten sind grau
+e2e:einstieg-karte.spec.ts: Die erste Welt nimmt jede Werkstatt auf
 e2e:einstieg.spec.ts: Alles zeigen: ein gesperrter Menüpunkt ist grau und nennt den Grund
 e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten
 e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt

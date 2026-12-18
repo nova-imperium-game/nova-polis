@@ -201,7 +201,7 @@ impl Look<'_> {
     }
 
     fn can_place(&self, good: Good) -> bool {
-        good.can_be_made_on(self.planet.kind)
+        self.planet.may_make(good)
             && self.planet.free_slots() > 0
             && self.planet.stock_of(Good::Adamant) >= self.workshop_price()
     }
@@ -263,7 +263,7 @@ impl Look<'_> {
         choices.extend(
             Good::ALL
                 .iter()
-                .filter(|good| good.can_be_made_on(self.planet.kind))
+                .filter(|good| self.planet.may_make(**good))
                 .map(|good| Line {
                     text: Self::chain(*good),
                     note: Some(format!(
@@ -441,7 +441,7 @@ impl Look<'_> {
                     "macht {}/h · braucht {}/h{}",
                     grouped(self.per_hour(tick.made.get(&good).copied().unwrap_or(0))),
                     grouped(self.per_hour(planet.wants.get(&good).copied().unwrap_or(0))),
-                    if good.can_be_made_on(planet.kind) {
+                    if planet.may_make(good) {
                         ""
                     } else {
                         " · kann es nicht herstellen"
@@ -778,8 +778,8 @@ mod tests {
         assert_eq!(pressed[0], ("Ausbauen".to_owned(), true));
         assert!(pressed.contains(&("Nahrung".to_owned(), true)));
         assert!(
-            !pressed.iter().any(|(label, _)| label == "Sternenwein"),
-            "no wine on a temperate world"
+            pressed.contains(&("Sternenwein".to_owned(), true)),
+            "the first world has no hurdle of its kind (E/v3-first-hours/7)"
         );
         assert!(shown(&round, "world:aur:ueber").contains("Reicht für alle Förderer"));
     }

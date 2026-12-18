@@ -139,6 +139,16 @@ pub fn forget_worlds() {
     WORLDS.lock().unwrap_or_else(PoisonError::into_inner).clear();
 }
 
+/// The default numbers with the stage floor on the last stage: the tests of
+/// the systems play the whole game, not the first hours.
+#[cfg(test)]
+fn every_stage_open() -> Settings {
+    let mut settings = Settings::defaults();
+    let last = i64::try_from(polis_core::stages::LAST).unwrap_or_default();
+    let _ = settings.change(Param::StageFloor, last, GameMs(0), false);
+    settings
+}
+
 impl Round {
     /// Whether the game goes on in the round: running, or closed but not yet
     /// followed by a new round (numbers that are not live wait).
@@ -198,7 +208,8 @@ impl Round {
         self.settings.value(param, self.game_time())
     }
 
-    /// A fresh round at game time 0 with the default numbers, for tests.
+    /// A fresh round at game time 0 with the default numbers (every stage
+    /// open, so the old tests see the whole menu and map), for tests.
     #[cfg(test)]
     #[must_use]
     pub fn for_tests() -> Self {
@@ -211,7 +222,8 @@ impl Round {
             closed_ms: None,
             clock: GameClock::default(),
             world: World::default(),
-            settings: Settings::defaults(),
+            // every stage open, as the old scenarios of the tests play
+            settings: every_stage_open(),
             world_key: String::new(),
             version: 0,
             last_event: 0,
