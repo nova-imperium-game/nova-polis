@@ -201,6 +201,8 @@ mod tests {
     use crate::world::Command;
 
     const LEA: PlayerId = PlayerId(1);
+    /// The seed the draw test gives the universe.
+    const SEED: u64 = 12_345;
 
     /// Lea with a fleet of `ships` frigates and plenty of Promethium.
     fn lea_with(ships: i64, astronomy: i64) -> (World, Settings, u32, Place) {
@@ -441,6 +443,7 @@ mod tests {
     fn the_draw_follows_the_state_of_the_round() {
         let (mut world, mut settings, fleet, capital) = lea_with(1, galaxy_level());
         settings.change(Param::PassageCoreLoss, 500, GameMs(0), false).unwrap();
+        settings.change(Param::UniverseSeed, 12_345, GameMs(0), false).unwrap();
         let target = elsewhere(&world, capital, capital.galaxy);
         let mut outcomes = Vec::new();
         for turn in 0..40 {
@@ -452,6 +455,8 @@ mod tests {
             };
             let again = pass_to(&mut world.clone(), &settings, fleet, target, Route::Core).unwrap();
             assert_eq!(events, again, "the same state draws the same ships");
+            let seed = SEED ^ (copy.seq - 1);
+            assert_eq!(*lost, i64::from(Rng::new(seed).below(1000) < 500), "turn {turn}");
             outcomes.push(*lost);
         }
         assert!(outcomes.contains(&0) && outcomes.contains(&1), "{outcomes:?}");
@@ -489,5 +494,21 @@ mod tests {
         );
         assert_eq!(Route::Gulf.allowed(&world, LEA, first, second), Ok(()));
         assert_eq!(Route::Gulf.allowed(&world, LEA, third, second), Ok(()));
+    }
+
+    #[test]
+    fn a_model_without_ships_left_is_dropped_from_the_fleet() {
+        let (mut world, _, fleet, _) = lea_with(10, 0);
+        let small = Model::Standard(Hull::Interceptor);
+        world.navy.fleets.get_mut(&fleet).unwrap().ships.insert(small, 1);
+        let mut dropped = 0;
+        for seed in 0..50 {
+            let mut copy = world.clone();
+            copy.navy.lose_ships(fleet, 500, Rng::new(seed));
+            let ships = &copy.navy.fleets[&fleet].ships;
+            assert!(ships.values().all(|many| *many > 0), "{ships:?}");
+            dropped += i32::from(!ships.contains_key(&small));
+        }
+        assert!(dropped > 0, "the lone interceptor is lost in some draws");
     }
 }
