@@ -1,0 +1,36 @@
+{
+  "entries": {
+    "Kat/L-10": {
+      "tests": [
+        "e2e:mehrfachkonten.spec.ts: Der Admin sieht einen Fall von Mehrfachkonten und schließt ihn"
+      ],
+      "luecken": [
+        "Teil 1 (#13): nur die Erkennung von Mehrfachkonten (Adresse und Kontakt), Rust-Tests in server/tests/account_watch.rs und crates/polis-core/tests/contacts.rs",
+        "Absprachen über Vasallen, Heirat und Berater-Wechsel, Wechselsperren und Wissensverfall fehlen (#633)"
+      ]
+    },
+    "Kat/L-16": {
+      "tests": [
+        "load:tick",
+        "load:actions",
+        "sim:sector-tick",
+        "sim:sector-exceptions",
+        "e2e:lasten.spec.ts: Hunderte Welten: das Band zeigt nur die Ausnahmen, nicht jede Welt",
+        "e2e:lasten.spec.ts: Hunderte Welten: Reich, Sektoren und Meldungen bleiben je Sektor gebündelt",
+        "e2e:lasten.spec.ts: Hunderte Welten: die Reichsübersicht schickt eine Seite, die Summen über alle Welten"
+      ]
+    },
+    "E/v3-first-hours/10": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Der Admin springt zwischen den Stufen, das Menü wächst mit"
+      ],
+      "luecken": ["Admin-Sprung zwischen Stufen fehlt"]
+    },
+    "Sys/Admin-Panel: Zahlen live, Protokoll, Spieler, Einladungen, Runden, Uhr": {
+      "muster": ["e2e:admin.spec.ts: "]
+    },
+    "Sys/Lastlauf, Failover, 10–2000 Spieler": {
+      "muster": ["load:"]
+    }
+  }
+}

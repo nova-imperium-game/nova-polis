@@ -1,0 +1,270 @@
+{
+  "entries": {
+    "§91/Festival": {
+      "tests": [
+        "e2e:hanse.spec.ts: Ein Fest hebt die Stimmung einer Welt, in einer Republik mehr"
+      ]
+    },
+    "Kat/S-05": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario aufstand: Aufstand auf Golgatha",
+        "e2e:scenarios.spec.ts: Szenario forderung: Forderung einer Welt",
+        "e2e:scenarios.spec.ts: Szenario gesetzesflut: Ein Gesetz erlassen und sehen, wie Rat, Hof und Ständerat es aufnehmen",
+        "e2e:scenarios.spec.ts: Szenario erbstreit: Erbstreit droht",
+        "e2e:scenarios.spec.ts: Szenario thronfolge: Thronfolge regeln",
+        "e2e:scenarios.spec.ts: Szenario haus-bittet: Glutsippe Askar bittet etwas"
+      ]
+    },
+    "Kat/S-06": {
+      "tests": ["e2e:scenarios.spec.ts: Szenario rat: Vorschlag des Rates"]
+    },
+    "Kat/S-12": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario sektor-statthalter: Sektor: Statthalter und Schwerpunkt setzen",
+        "e2e:scenarios.spec.ts: Szenario meldungen: Meldungen der Statthalter"
+      ]
+    },
+    "Z/Z12": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z13": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z14": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z15": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z16": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z17": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z18": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z19": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z20": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z21": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z22": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z23": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z24": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z25": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z26": {
+      "luecken": [
+        "Kopplung nur in der Studie geprüft (zusammenspiel.js), kein Test im Spiel"
+      ]
+    },
+    "Z/Z27": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Ab dem dritten Gesetz in acht Wochen sinkt die Haltung jedes Beraters, und das Gesetz gilt trotzdem"
+      ],
+      "luecken": [
+        "Einen Hof getrennt vom Rat gibt es im Spiel nicht: die Haltung der Berater ist die Treue der fünf Ratssitze („Haltung bei Rat und Hof“)"
+      ]
+    },
+    "Z/Z28": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Die ersten zwei Gesetze nimmt der Rat hin, ab dem dritten sinkt die Treue jedes Ratssitzes"
+      ]
+    },
+    "Z/Z29": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Jede Welt misst die Flut an ihrer eigenen Form: unter einem Statthalter murren Volksherrschaft und Ständerat, Statthalter-Welten nicht"
+      ],
+      "luecken": [
+        "Teil zwei (unter Volksherrschaft am Sitz murrt die Demokratie Nox kaum) steckt im Test nur über die Tabelle der Formen; ein eigener Test mit Volksherrschaft am Sitz fehlt"
+      ]
+    },
+    "Z/Z30": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Nach acht Wochen zählt ein Gesetz nicht mehr: das nächste kostet wieder nichts"
+      ]
+    },
+    "Z/Z31": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Das Bild des Rates murrt erst, wenn mehr Gesetze zählen, als er hinnimmt"
+      ]
+    },
+    "Z/Z32": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Was die Gesetzesflut vorher zeigt, tritt genau so ein (Treue und Ständerat)"
+      ]
+    },
+    "Z/Z33": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Das Wesen wirkt mit: der gründliche Kämmerer verliert mehr Treue als der treue Marschall"
+      ]
+    },
+    "Z/Z34": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Ein Verwaltungsgesetz zählt wie jedes Gesetz: das dritte kostet Haltung"
+      ]
+    },
+    "Z/Z35": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter 30 Treue blockiert ein Sitz die Gesetze seines Bereichs: der Kämmerer lässt keine Steuern durch"
+      ]
+    },
+    "Z/Z36": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter 15 Treue fällt ein Sitz ab: der Kämmerer geht, die Förderung sinkt um 20 %, neu besetzen hebt das auf"
+      ],
+      "luecken": [
+        "Ein leerer Kämmerer-Sitz kostet 20 %, ein sabotierender (Treue unter 30) 25 %: das Gehen ist milder als das Bleiben (Peters Werte, nicht angepasst)"
+      ]
+    },
+    "Z/Z37": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Eine ehrgeizige Ratsherrin rebelliert statt zu gehen: jede Welt verliert Stimmung"
+      ],
+      "luecken": [
+        "Die Erinnerung der Welten heißt „Gehört aus dem Reich“, nicht Aufruhr; den Grund sieht nur die Chronik („rebelliert und verlässt“)"
+      ]
+    },
+    "Z/Z38": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Jede Woche gewinnt ein Sitz 2 Treue zurück, höchstens bis zum Anfangswert"
+      ]
+    },
+    "Z/Z39": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Die Form am Herrschersitz bestimmt die Schwelle: unter Volksherrschaft kostet erst das vierte Gesetz, unter Ständerat schon das zweite"
+      ]
+    },
+    "Z/Z40": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter Volksherrschaft beruhigt ein Aufheben: ein Gesetz fällt aus der Zählung"
+      ]
+    },
+    "Z/Z41": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter Ständerat blockieren die Häuser Gesetze zu ihren Rechten, solange ihre Stimmung unter 50 liegt; Aufheben geht"
+      ]
+    },
+    "Z/Z42": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter Tyrannei blockiert der Rat aus Angst nicht; unter 15 Treue flieht der Kämmerer, die übrigen Berater laufen über",
+        "e2e:hofwirkung.spec.ts: Unter Tyrannei lässt ein Kämmerer unter 30 die Steuern durch; unter 15 flieht er, die Späherin läuft über"
+      ],
+      "luecken": [
+        "Das Wissen, das ein Überläufer mitnimmt, fehlt noch (Z51); Kaltmark ist keine Welt im Spiel, die Meldung nennt es nur"
+      ]
+    },
+    "Z/Z52": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Unter Tyrannei sabotiert kein Berater (drakonische Strafen): unter 30 Treue bleibt es bei −10 %"
+      ],
+      "luecken": [
+        "Geprüft ist nur: unter Tyrannei kostet ein Sitz unter 30 Treue −10 %; die Stufe unter 15 und der leere Sitz sind in Rust-Tests belegt, nicht in e2e",
+        "Intel-Sonden fliegen im gewohnten Tempo, der Marschall bremst nur Flotten"
+      ]
+    },
+    "Z/Z43": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter Tyrannei zählt ein Aufheben doppelt"
+      ]
+    },
+    "Z/Z44": {
+      "tests": [
+        "e2e:gesetzesflut.spec.ts: Unter Volksherrschaft merkt sich das Volk eine Flut länger: über fünf Gesetze zählen sie 12 statt 6 Wochen"
+      ]
+    },
+    "Z/Z45": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Wird die Herrscherwelt eine Volksherrschaft, steigt die Stimmung der Volksherrschaft Nox dauerhaft; unter Tyrannei sinkt sie"
+      ]
+    },
+    "Z/Z46": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Der Umzug des Sitzes nennt, wie die Form am neuen Sitz auf jede Welt wirkt, und genau das tritt ein"
+      ]
+    },
+    "Z/Z47": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt die Treue des Marschalls unter 50, dauert jeder Flug 10 % länger, und der Flugauftrag sagt es"
+      ],
+      "luecken": [
+        "Zurückkehrende Flotten fliegen im gewohnten Tempo; nur der Start eines Flugs wird langsamer",
+        "Die Flugzeit zeigt nur die größte Einheit (3 h): 10 % sieht man nur am Hinweis „+10 % Marschall“"
+      ]
+    },
+    "Z/Z48": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Sabotiert die Späherin (Treue unter 30), altern Berichte um ein Viertel schneller"
+      ],
+      "luecken": [
+        "Gemessen an der Frische (■ Ausbau, ▲ Flotte und Lager), nicht an der Altersangabe „vor 20 h“, die die echte Zeit zeigt"
+      ]
+    },
+    "Z/Z49": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt die Treue der Astronomin unter 50, dauert neue Forschung 10 % länger"
+      ],
+      "luecken": [
+        "Die Dauer zeigt nur die größte Einheit: 10 % sieht man am Hinweis „+10 % Astronomin“"
+      ]
+    },
+    "Z/Z50": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt die Treue des Sprechers des Herolds unter 50, wirken Feste und Steuergeschenke schwächer"
+      ],
+      "luecken": [
+        "Der Test prüft nur, dass das Geschenk bei murrendem Sprecher schwächer wirkt; die Zahlen der Studie (13 und 11 statt 14) sind nicht Punkt für Punkt verglichen"
+      ]
+    },
+    "Z/Z51": {
+      "tests": [
+        "e2e:hofwirkung.spec.ts: Fällt ein Berater (nicht der Kämmerer) unter 15, läuft er zu Kaltmark über und nimmt Wissen mit; sein Bereich leistet 25 % weniger, bis du neu besetzt"
+      ],
+      "luecken": [
+        "Das Wissen, das der Überläufer mitnimmt (E/v3-politics/13), und eine Welt „Kaltmark“ als Ziel fehlen; die Meldung nennt es nur",
+        "Die −25 % im Bereich des leeren Marschall-Sitzes sind an Flügen gemessen (Z47), an anderen Bereichen nicht"
+      ]
+    }
+  }
+}

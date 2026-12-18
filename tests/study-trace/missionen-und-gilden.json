@@ -1,0 +1,15 @@
+{
+  "entries": {
+    "Kat/S-07": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario mission: Mission entscheiden",
+        "e2e:scenarios.spec.ts: Szenario gilde-mission: Gildenmission: beitragen oder nicht"
+      ]
+    },
+    "Kat/S-08": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario gegenstand: Gegenstand einer Flotte geben"
+      ]
+    }
+  }
+}
