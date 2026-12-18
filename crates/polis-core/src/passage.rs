@@ -90,7 +90,9 @@ impl Route {
             Self::Core if level < galaxy_level() => Err(Refusal::NotAllowed(
                 "Die Kernpassage öffnet sich erst mit der Astronomie „Galaxie“",
             )),
-            Self::Gulf if inside => Err(Refusal::NotAllowed("Die Schlundpassage führt zwischen zwei Galaxien")),
+            Self::Gulf if from.galaxy.abs_diff(target.galaxy) != 1 => Err(Refusal::NotAllowed(
+                "Die Schlundpassage führt nur zwischen zwei benachbarten Galaxien",
+            )),
             Self::Gulf if level < cluster_level() => Err(Refusal::NotAllowed(
                 "Die Schlundpassage öffnet sich erst mit der Astronomie „Galaxienhaufen“",
             )),
@@ -145,9 +147,7 @@ impl World {
         };
         let mut events = self.fleet_passing(settings, moment, &order, (effect.time, effect.burn))?;
         let seed = u64::try_from(settings.value(Param::UniverseSeed, moment)).unwrap_or(0) ^ self.seq;
-        let lost = self
-            .navy
-            .lose_ships(fleet, effect.loss, Rng::new(seed ^ u64::from(fleet)));
+        let lost = self.navy.lose_ships(fleet, effect.loss, Rng::new(seed));
         events.push(self.event(
             settings,
             moment,
@@ -176,7 +176,7 @@ impl crate::fleets::Navy {
             let drawn = i64::from(
                 i64::try_from(random.below(u64::try_from(PER_MILLE).unwrap_or(0))).unwrap_or(0) < share % PER_MILLE,
             );
-            let gone = (share / PER_MILLE).saturating_add(drawn).min(*many);
+            let gone = (share / PER_MILLE).saturating_add(drawn);
             *many -= gone;
             taken += gone;
         }
@@ -383,7 +383,7 @@ mod tests {
         };
         assert!(refused(&mut world, near, Route::Core).contains("„Galaxie“"));
         assert!(refused(&mut world, far, Route::Core).contains("eigene Galaxie"));
-        assert!(refused(&mut world, near, Route::Gulf).contains("zwischen zwei Galaxien"));
+        assert!(refused(&mut world, near, Route::Gulf).contains("benachbarten Galaxien"));
         assert!(refused(&mut world, far, Route::Gulf).contains("„Galaxienhaufen“"));
         assert!(refused(&mut world, near, Route::Stream).contains("zwischen zwei Galaxien"));
         assert!(refused(&mut world, far, Route::Stream).contains("„Nachbargalaxie“"));
@@ -420,5 +420,74 @@ mod tests {
         assert_eq!(world.navy.lose_ships(9, 500, Rng::new(1)), 0, "no such fleet");
         assert_eq!(world.navy.lose_ships(fleet, 1000, Rng::new(1)), 3);
         assert!(!world.navy.fleets.contains_key(&fleet), "a fleet without ships is gone");
+    }
+
+    #[test]
+    fn a_draw_on_the_edge_of_the_share_saves_the_ship() {
+        let (world, _, fleet, _) = lea_with(1, 0);
+        let edge = (0..100_000_u64)
+            .find(|seed| Rng::new(*seed).below(1000) == 500)
+            .unwrap();
+        let mut spared = world.clone();
+        assert_eq!(spared.navy.lose_ships(fleet, 500, Rng::new(edge)), 0);
+        let below = (0..100_000_u64)
+            .find(|seed| Rng::new(*seed).below(1000) == 499)
+            .unwrap();
+        let mut hit = world.clone();
+        assert_eq!(hit.navy.lose_ships(fleet, 500, Rng::new(below)), 1);
+    }
+
+    #[test]
+    fn the_draw_follows_the_state_of_the_round() {
+        let (mut world, mut settings, fleet, capital) = lea_with(1, galaxy_level());
+        settings.change(Param::PassageCoreLoss, 500, GameMs(0), false).unwrap();
+        let target = elsewhere(&world, capital, capital.galaxy);
+        let mut outcomes = Vec::new();
+        for turn in 0..40 {
+            world.seq = turn;
+            let mut copy = world.clone();
+            let events = pass_to(&mut copy, &settings, fleet, target, Route::Core).unwrap();
+            let Some(EventKind::Fleet(FleetEvent::Passed { lost, .. })) = events.last().map(|event| &event.kind) else {
+                panic!("{events:?}");
+            };
+            let again = pass_to(&mut world.clone(), &settings, fleet, target, Route::Core).unwrap();
+            assert_eq!(events, again, "the same state draws the same ships");
+            outcomes.push(*lost);
+        }
+        assert!(outcomes.contains(&0) && outcomes.contains(&1), "{outcomes:?}");
+    }
+
+    #[test]
+    fn a_refused_launch_loses_no_ship() {
+        let (mut world, settings, fleet, capital) = lea_with(100, galaxy_level());
+        let target = elsewhere(&world, capital, capital.galaxy);
+        world
+            .universe
+            .planets
+            .get_mut(&capital)
+            .unwrap()
+            .stock
+            .insert(Good::Promethium, 0);
+        assert!(matches!(
+            pass_to(&mut world, &settings, fleet, target, Route::Core),
+            Err(Refusal::Fleet(FleetRefusal::NoFuel(_)))
+        ));
+        assert_eq!(world.navy.fleets[&fleet].size(), 100);
+    }
+
+    #[test]
+    fn the_gulf_leads_only_between_neighbouring_galaxies() {
+        let (world, _, _, capital) = lea_with(10, cluster_level());
+        let first = elsewhere(&world, capital, 1);
+        let second = elsewhere(&world, capital, 2);
+        let third = elsewhere(&world, capital, 3);
+        assert_eq!(
+            Route::Gulf.allowed(&world, LEA, first, third),
+            Err(Refusal::NotAllowed(
+                "Die Schlundpassage führt nur zwischen zwei benachbarten Galaxien"
+            ))
+        );
+        assert_eq!(Route::Gulf.allowed(&world, LEA, first, second), Ok(()));
+        assert_eq!(Route::Gulf.allowed(&world, LEA, third, second), Ok(()));
     }
 }
