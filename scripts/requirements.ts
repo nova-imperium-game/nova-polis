@@ -36,6 +36,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseDocument } from 'yaml';
+import { INVENTORY, RED_LIST, readLists } from './test-lists.ts';
 import {
   allRequirements,
   evaluate,
@@ -53,8 +54,6 @@ export const DIR = 'okf/requirements';
 /** The index of the folders; each folder has its own generated list. */
 export const LIST = `${DIR}/index.md`;
 export const listPath = (folder: string): string => `${DIR}/${folder}/index.md`;
-const INVENTORY = 'tests/inventory.txt';
-const RED_LIST = 'tests/red-list.txt';
 const X = 'x-polis-';
 
 /** The folder of a requirement by the group of its id. */
@@ -512,7 +511,7 @@ export function rowsOf(
 export function report(issues: Map<number, IssueStatus>, json = false): string {
   const files = readFiles();
   const { requirements, scenarios } = allRequirements();
-  const inventory = readList(readFileSync(INVENTORY, 'utf8'));
+  const inventory = readLists(INVENTORY);
   const matrix = matrixOf(
     requirements,
     files,
@@ -531,7 +530,7 @@ export function report(issues: Map<number, IssueStatus>, json = false): string {
     if (issue?.labels.includes('status: abgenommen') && matrix.entries[f.id])
       matrix.entries[f.id].geprueft = `Issue #${f.issue}`;
   }
-  const red = readList(readFileSync(RED_LIST, 'utf8'));
+  const red = readLists(RED_LIST);
   const { states } = evaluate(requirements, scenarios, matrix, inventory, red);
   if (!json) return board(files, states, issues);
   const fromScenarios = scenarioTests(scenarios, inventory);
