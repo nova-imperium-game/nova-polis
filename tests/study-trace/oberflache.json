@@ -1,0 +1,228 @@
+{
+  "entries": {
+    "§51": {
+      "luecken": [
+        "Folgen für Handel, Politik, Flotten im Aufklappen wartet auf B1/B2/B4",
+        "welche Ereignisse ein Spieler sieht: [U]"
+      ]
+    },
+    "§56": {
+      "luecken": [
+        "Reiter Anzeige/Karte, Anmeldung, Benachrichtigungen, Aktivität, Hilfe nicht geprüft"
+      ]
+    },
+    "§79": {
+      "luecken": [
+        "Kopfleiste in Gruppen ab acht Einträgen, Weltenliste als Leiste oder abgelöstes Fenster: kein Test",
+        "Stände steigen und zahlen Tribut wartet auf B4",
+        "vier Konvoilinien wartet auf B1",
+        "neutrales Haus kauft Überschuss fehlt"
+      ]
+    },
+    "Kat/Q-13": {
+      "tests": [
+        "e2e:karte.spec.ts: Tastatur: ein Ziel der Karte lässt sich ohne Maus wählen",
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 24 px groß und so weit trifft der Klick",
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
+      ],
+      "luecken": [
+        "Reduced Motion, zweiter Kanal statt Farbe für die Alterung: kein Test"
+      ]
+    },
+    "Kat/L-20": {
+      "tests": [
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
+      ],
+      "luecken": [
+        "zwei Bedienvarianten je Stufe, 3D mit Leistungsstufen: kein Test"
+      ]
+    },
+    "Gap/G10": {
+      "tests": [
+        "e2e:karte.spec.ts: Tastatur: ein Ziel der Karte lässt sich ohne Maus wählen",
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
+      ],
+      "luecken": ["Listenform jedes modernen Features fehlt"]
+    },
+    "D/D1": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D2": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D3": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D4": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D5": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D6": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D7": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D8": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D9": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D10": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D11": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D12": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D13": {
+      "tests": [
+        "e2e:ux-tempo.spec.ts: Zoom: kein Ziel der Karte springt in der Deckkraft"
+      ]
+    },
+    "D/D14": {
+      "muster": ["e2e:ux-fenster.spec.ts: Barrierefreiheit "]
+    },
+    "D/D15": {
+      "muster": [
+        "e2e:ux-fenster.spec.ts: Barrierefreiheit ",
+        "e2e:ux-fenster.spec.ts: Designregeln "
+      ]
+    },
+    "D/D16": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D17": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D18": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D19": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
+      "luecken": ["prefers-reduced-motion wird im Test nicht eingeschaltet"]
+    },
+    "D/D20": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
+    },
+    "D/D21": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
+    },
+    "D/D22": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
+    },
+    "D/D23": {
+      "muster": ["e2e:ux-fenster.spec.ts: Barrierefreiheit "]
+    },
+    "D/D24": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
+      "luecken": [
+        "Breite 320 px und Textabstände nach 1.4.12 werden nicht eingestellt (Handy 390 px)"
+      ]
+    },
+    "D/D25": {
+      "luecken": ["keine Probe der Studie für diese Regel, kein Test im Spiel"]
+    },
+    "D/D26": {
+      "tests": [
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 24 px groß und so weit trifft der Klick",
+        "e2e:karte.spec.ts: D26: jedes Kartenfeld ist mindestens 44 px groß und so weit trifft der Finger"
+      ],
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D27": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
+      "luecken": [
+        "Regel liest den Rahmen der Studie (#top, .win in #wins) und findet im Spiel nichts, bis es dieselben Griffe trägt"
+      ]
+    },
+    "D/D28": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D30": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "]
+    },
+    "D/D31": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
+      "luecken": [
+        "Regel liest den Rahmen der Studie (#top, .win in #wins) und findet im Spiel nichts, bis es dieselben Griffe trägt"
+      ]
+    },
+    "UX/UX1": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "]
+    },
+    "UX/UX2": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "]
+    },
+    "UX/UX3": {
+      "muster": ["e2e:ux-fenster.spec.ts: Designregeln "],
+      "luecken": [
+        "geprüft im Zustand einer laufenden Runde mit einem Reich, nicht in Stufe 12"
+      ]
+    },
+    "UX/UX4": {
+      "muster": ["e2e:ux-fenster.spec.ts: Barrierefreiheit "]
+    },
+    "UX/UX5": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick "]
+    },
+    "UX/UX6": {
+      "tests": ["e2e:ux-tempo.spec.ts: Tempo: LCP, INP und CLS der Spielseite"],
+      "luecken": [
+        "nur eine Sitzung, ohne gedrosseltes Netz und gedrosselte CPU"
+      ]
+    },
+    "UX/UX7": {
+      "tests": [
+        "e2e:ux-tempo.spec.ts: Zoom: kein Ziel der Karte springt in der Deckkraft"
+      ]
+    },
+    "Frage/militaer": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick militaer: "]
+    },
+    "Frage/hunger": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick hunger: "]
+    },
+    "Frage/wirtschaft": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick wirtschaft: "]
+    },
+    "Frage/gefahr": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick gefahr: "]
+    },
+    "Frage/stimmung": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick stimmung: "]
+    },
+    "Frage/naechste-stunden": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick naechste-stunden: "]
+    },
+    "Frage/leisten": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick leisten: "]
+    },
+    "Frage/golgatha": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick golgatha: "]
+    },
+    "Frage/einfluss": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick einfluss: "]
+    },
+    "Frage/seit-weg": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick seit-weg: "]
+    },
+    "Frage/handelswege": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: Überblick handelswege: "]
+    },
+    "E/design/click-paths/2": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "]
+    },
+    "E/design/click-paths/3": {
+      "muster": ["e2e:scenarios.spec.ts: Entscheidungsreife "]
+    },
+    "Sys/Überblick nach Frage": {
+      "muster": ["e2e:ux-ueberblick.spec.ts: "]
+    }
+  }
+}

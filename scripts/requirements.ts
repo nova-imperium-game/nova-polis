@@ -3,7 +3,7 @@
 // the study and its OKF context, the tests that check it); its status lives
 // in a GitHub issue of its own (label `anforderung`, a system label, status
 // labels, part PRs with "Part of #N", the acceptance). A spec is merged on
-// main before it is built. The test mapping stays in tests/study-trace.json
+// main before it is built. The test mapping stays in tests/study-trace/
 // (code, outside okf/: tests, muster, luecken); okf/requirements/index.md is
 // generated from the files; the board with the status is a report from the
 // issues and never a gate (CI stays offline).
@@ -41,7 +41,9 @@ import {
   evaluate,
   MATRIX,
   readList,
+  readMatrix,
   scenarioTests,
+  type Mapping,
   testsOf,
   type Entry,
   type Matrix,
@@ -121,18 +123,24 @@ const group = (id: string): string =>
   id.startsWith('§') ? '§' : id.split('/')[0];
 
 /** The file name of a requirement: its id in lower case, safe for a path. */
-export function fileOf(id: string): string {
-  const folder = FOLDERS[group(id)] ?? 'other';
-  const slug = id
+const slug = (text: string): string =>
+  text
     .replace(/^§/, 's')
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/ß/g, 'ss')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
-  return `${DIR}/${folder}/${slug}.md`;
+
+export function fileOf(id: string): string {
+  const folder = FOLDERS[group(id)] ?? 'other';
+  return `${DIR}/${folder}/${slug(id)}.md`;
 }
+
+/** The mapping file of a system: one per system, so system PRs do not collide. */
+export const mappingOf = (system: string): string =>
+  `${MATRIX}/${slug(system) || 'ohne-system'}.json`;
 
 const list = (value: unknown): string[] | undefined =>
   Array.isArray(value) && value.length ? value.map(String) : undefined;
@@ -151,7 +159,7 @@ export function entryOf(fields: Record<string, unknown>): Entry {
   return entry;
 }
 
-/** Keys of tests/study-trace.json that belong into the file (#179). */
+/** Keys of the test mapping (tests/study-trace/) that belong into the file (#179). */
 const FILE_KEYS = ['status', 'grund', 'text', 'geprueft'] as const;
 /** Keys of a file that belong into the matrix or the issue (#179). */
 const FOREIGN_KEYS = [
@@ -210,17 +218,25 @@ export function readFiles(): RequirementFile[] {
 }
 
 /**
- * The matrix to evaluate: the test mapping of tests/study-trace.json (code,
- * outside okf/) with the hand state and fingerprint of each file (okf/). A
- * requirement without an entry is open, not an error.
+ * The matrix to evaluate: the test mapping of tests/study-trace/ (code,
+ * outside okf/, one file per system) with the hand state and fingerprint of
+ * each file (okf/). A requirement without an entry is open, not an error.
  */
 export function matrixOf(
   requirements: readonly Requirement[],
   files: readonly RequirementFile[],
-  mapped: Matrix,
+  mapping: Mapping,
   findings: string[],
 ): Matrix {
+  const mapped = mapping.matrix;
   const byId = new Map(files.map((f) => [f.id, f]));
+  for (const [id, file] of mapping.placed) {
+    const own = byId.get(id);
+    if (own && file !== mappingOf(own.system))
+      findings.push(
+        `${id} steht in ${file}, gehört nach ${mappingOf(own.system)} (System ${own.system})`,
+      );
+  }
   const ids = new Set(requirements.map((r) => r.id));
   const entries: Record<string, Entry> = {};
   for (const [id, entry] of Object.entries(mapped.entries)) {
@@ -513,12 +529,7 @@ export function report(issues: Map<number, IssueStatus>, json = false): string {
   const files = readFiles();
   const { requirements, scenarios } = allRequirements();
   const inventory = readList(readFileSync(INVENTORY, 'utf8'));
-  const matrix = matrixOf(
-    requirements,
-    files,
-    JSON.parse(readFileSync(MATRIX, 'utf8')) as Matrix,
-    [],
-  );
+  const matrix = matrixOf(requirements, files, readMatrix(MATRIX, []), []);
   inheritTests(
     matrix,
     files,
@@ -583,4 +594,4 @@ function main(args: string[]): number {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`)
-  process.exit(main(process.argv.slice(2)));
+  process.exitCode = main(process.argv.slice(2));

@@ -20,7 +20,7 @@ const NOT_COUNTED = [
   /(^|\/)Cargo\.lock$/,
   /(^|\/)package-lock\.json$/,
   /^tests\/red-list\.txt$/,
-  /^tests\/study-trace\.json$/,
+  /^tests\/study-trace\//,
   /^ratchets\//,
   /^okf\/log\//,
 ];

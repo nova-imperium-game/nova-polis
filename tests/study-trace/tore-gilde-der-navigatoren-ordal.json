@@ -1,0 +1,182 @@
+{
+  "entries": {
+    "§16": {
+      "luecken": [
+        "Transportschiffe, die eine Flotte tragen",
+        "Route als Ware (Passage, Karte) wartet auf B1/§90 Sternkarten",
+        "Blockaden im interstellaren Raum"
+      ]
+    },
+    "§30": {
+      "luecken": [
+        "Sprung als Szene in vier Schritten (Nahansicht) fehlt",
+        "Material in zwei Konvois als Routen wartet auf B1",
+        "Duldung durch den Besitzer am anderen Ende, Schließen durch den Spieler fehlen"
+      ]
+    },
+    "§35": {
+      "luecken": [
+        "Animation der Flugabschnitte und Nahansicht des Sprungs fehlen",
+        "Konvois nach derselben Regel wartet auf B1"
+      ]
+    },
+    "§37": {
+      "tests": [
+        "e2e:gates.spec.ts: Hilfe bei der Wartung bringt eine Seite der Brücke um 10 zurück",
+        "e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer"
+      ],
+      "luecken": [
+        "Wrack mit Mutterschiff bergen wartet auf B2",
+        "Zeitraffer des Verfalls fehlt"
+      ]
+    },
+    "§38": {
+      "luecken": [
+        "Wurmloch und Schwerkraftschleuder am Schwarzen Loch als Wege fehlen; nur Ströme dunkler Materie"
+      ]
+    },
+    "§39": {
+      "luecken": [
+        "Ladering „lädt n %“ und Abkühlen auf der Karte fehlen (Karte zeigt noch keine Flotten)"
+      ]
+    },
+    "§40": {
+      "tests": [
+        "e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer"
+      ],
+      "luecken": [
+        "andere Laufbahnen (Militär, Handel, Abenteurer), Hinweise zur Laufbahn, Verfall der Dinge bei vernachlässigter Laufbahn, KI-Torhüter: nicht gebaut"
+      ]
+    },
+    "§89": {
+      "tests": [
+        "e2e:gates.spec.ts: Ein Preis über dem gerechten bringt ein Gegenangebot, das sich annehmen lässt",
+        "e2e:gates.spec.ts: Hilfe bei der Wartung bringt eine Seite der Brücke um 10 zurück",
+        "e2e:gates.spec.ts: Ordal besetzen macht Lea zum Herrn der Welt und die Schürfer unruhiger",
+        "e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer",
+        "sim:richtquarz-concentration",
+        "sim:uprisings"
+      ],
+      "luecken": [
+        "Welle von Aufständen auf Welten mit schlechter Stimmung wartet auf B4, sechstes Haus wartet auf B5",
+        "Belagerung von Ordal nur ein Zeitgeber wartet auf B2"
+      ]
+    },
+    "§90/Strike of the guild": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Streik: Bleibt der Richtquarz-Preis wochenlang unter dem gerechten, schließt die Gilde ihre Tore für einige Tage"
+      ]
+    },
+    "§90/Drift conjunctions": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Konjunktion: Zwei Galaxien nähern sich für einige Tage, Brücken verschleißen weniger, brauchen halb so viel Quarz, der Preis fällt; angekündigt Wochen vorher"
+      ]
+    },
+    "Z/Z53": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z53: Harter Abbau auf Ordal treibt die Unruhe der Schürfer und macht jede Einheit teurer"
+      ]
+    },
+    "Z/Z54": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z54: Im Aufstand fließt kein Richtquarz, die Brücke zwischen den Galaxien verliert ihre Ausrichtung"
+      ]
+    },
+    "Z/Z55": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z55: Siegt der Aufstand, trifft eine Welle jede unzufriedene Welt"
+      ]
+    },
+    "Z/Z56": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z56: Ein siegreicher Aufstand bringt ein sechstes Haus hervor"
+      ]
+    },
+    "Z/Z57": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z57: Die Gilde zu Hilfe rufen beendet den Aufstand und kostet Adamant"
+      ]
+    },
+    "Z/Z58": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z58: Ist der Dunkle-Materie-Strom leer geschürft, bricht er zusammen"
+      ]
+    },
+    "Z/Z59": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z59: Ohne Vertrag mit der Gilde fließt kein Richtquarz; ein angenommener Preis bringt Adamant und hält die Brücke"
+      ]
+    },
+    "Z/Z60": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z60: Wer Richtquarz an Kaltmark verkauft, damit es ihn hortet, verliert Ansehen bei der Raumfahrergilde"
+      ]
+    },
+    "Z/Z61": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z61: Gehorteter Richtquarz verliert 5 % je Woche, solange er in keinem Tor steckt"
+      ]
+    },
+    "Z/Z62": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z62: Wer Ordal dem Schürferbund wieder abnimmt, verliert bei jedem Haus Ansehen und beginnt mit 60 Unruhe"
+      ]
+    },
+    "Z/Z63": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z63: Unter der Tyrannei gibt es auf Ordal keinen Ältestenrat; unter der Volksherrschaft kostet die Garnison das Doppelte"
+      ]
+    },
+    "Z/Z64": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z64: Ein zusammengebrochener Strom fehlt im Flugauftrag zwischen den Galaxien"
+      ]
+    },
+    "Z/Z65": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z65: Jede Seite einer Brücke verschleißt nach der Fracht, die von ihr abfliegt"
+      ]
+    },
+    "Z/Z66": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z66: Unter 60 springen Flotten langsamer durch die Brücke, unter 30 droht Verlust"
+      ]
+    },
+    "Z/Z67": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z67: Erreicht eine Seite 0, bricht die ganze Brücke zusammen und fehlt im Flugauftrag"
+      ]
+    },
+    "Z/Z68": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z68: Die Gilde wartet mit Richtquarz nach Verschleiß: mehr Fracht, mehr Quarz"
+      ]
+    },
+    "Z/Z69": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z69: Andere helfen mit Adamant um höchstens 10 je Woche; ohne Quarz verdoppelt sich der Preis alle zwei Wochen"
+      ]
+    },
+    "Z/Z70": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z70: Wer die Sperre der Gilde hackt, verliert 10 Ansehen und fliegt langsamer"
+      ]
+    },
+    "Z/Z71": {
+      "tests": [
+        "e2e:ordal-kopplungen.spec.ts: Z71: Die Grenze der Abfahrt ist ein Fünftel des mittleren Galaxienabstands; der Kleine Reif liegt darunter"
+      ]
+    },
+    "E/v3-principles/7": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario tor-auftrag: Sprungtor: nutzen, warten oder in Auftrag geben"
+      ]
+    },
+    "E/v3-principles/13": {
+      "tests": [
+        "e2e:gates.spec.ts: Hilfe bei der Wartung bringt eine Seite der Brücke um 10 zurück",
+        "e2e:gates.spec.ts: Wer die Wartung übernimmt, wartet das Tor und ist Raumfahrer"
+      ]
+    }
+  }
+}

@@ -4,8 +4,8 @@
 // Every requirement is read from its source; since #179 each one also has a
 // file in okf/requirements/ (its content, hand state and fingerprint; see
 // scripts/requirements.ts), and the functions discussed with the owner
-// (okf/requirements/system/) are requirements too. tests/study-trace.json
-// maps requirements to tests (code, outside okf/): `tests` (ids of
+// (okf/requirements/system/) are requirements too. tests/study-trace/
+// (one file per system) maps requirements to tests (code, outside okf/): `tests` (ids of
 // tests/inventory.txt: e2e, simulation, load), prefixes in `muster`, and
 // `luecken`. The scenarios of the study map themselves: a scenario names its
 // sections (`req` in studie-v3/metrik/szenarien.js), and its e2e test
@@ -45,14 +45,13 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseDocument } from 'yaml';
 import { inheritTests, matrixOf, readFiles } from './requirements.ts';
 
-export const MATRIX = 'tests/study-trace.json';
+/** The test mapping: one file per system (tests/study-trace/<system>.json). */
+export const MATRIX = 'tests/study-trace';
 /** The ratchet file of the bases before #179. */
-export const RATCHET = 'ratchets/study-open.txt';
 export const OWNER_LABEL = 'owner-review';
 const INVENTORY = 'tests/inventory.txt';
 const RED_LIST = 'tests/red-list.txt';
@@ -100,6 +99,36 @@ export interface Entry {
 
 export interface Matrix {
   entries: Record<string, Entry>;
+}
+
+/** The test mapping with the file each entry stands in. */
+export interface Mapping {
+  matrix: Matrix;
+  placed: Map<string, string>;
+}
+
+/** Reads the mapping files of a folder; an id in two files is a finding. */
+export function readMatrix(dir: string, findings: string[]): Mapping {
+  const entries: Record<string, Entry> = {};
+  const placed = new Map<string, string>();
+  const names = existsSync(dir)
+    ? readdirSync(dir)
+        .filter((name) => name.endsWith('.json'))
+        .sort()
+    : [];
+  for (const name of names) {
+    const file = `${dir}/${name}`;
+    const own = (JSON.parse(readFileSync(file, 'utf8')) as Matrix).entries;
+    for (const [id, entry] of Object.entries(own)) {
+      const before = placed.get(id);
+      if (before) findings.push(`${id} steht in ${before} und ${file}`);
+      else {
+        entries[id] = entry;
+        placed.set(id, file);
+      }
+    }
+  }
+  return { matrix: { entries }, placed };
 }
 
 /** A scenario or question of the study with the sections it names. */
@@ -445,7 +474,8 @@ export function ratchetFindings(
 
 /** The states on the base: its own script run in a worktree of it. */
 export function baseStates(ref: string): Map<string, State> | undefined {
-  const dir = mkdtempSync(path.join(tmpdir(), 'study-base-'));
+  // Inside the repository, so the base's scripts find its node_modules.
+  const dir = mkdtempSync(path.join(process.cwd(), '.study-base-'));
   try {
     execFileSync('git', ['worktree', 'add', '--detach', dir, ref], {
       stdio: 'ignore',
@@ -468,12 +498,6 @@ export function baseStates(ref: string): Map<string, State> | undefined {
       rmSync(dir, { recursive: true, force: true });
     }
   }
-}
-
-/** The ratchet before #179: a count in a file on the base. */
-export function parseRatchet(text: string): number | undefined {
-  const match = /^offen (\d+)$/m.exec(text);
-  return match ? Number(match[1]) : undefined;
 }
 
 const ORDER: State[] = [
@@ -542,17 +566,6 @@ export function report(
   return out.join('\n');
 }
 
-function gitShow(ref: string, file: string): string {
-  try {
-    return execFileSync('git', ['show', `${ref}:${file}`], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-  } catch {
-    return '';
-  }
-}
-
 function load(): Evaluation & {
   requirements: Requirement[];
   scenarios: Scenario[];
@@ -563,12 +576,8 @@ function load(): Evaluation & {
   const inventory = readList(read(INVENTORY));
   const files = readFiles();
   const findings: string[] = [];
-  const matrix = matrixOf(
-    requirements,
-    files,
-    JSON.parse(read(MATRIX)) as Matrix,
-    findings,
-  );
+  const mapping = readMatrix(MATRIX, findings);
+  const matrix = matrixOf(requirements, files, mapping, findings);
   inheritTests(
     matrix,
     files,
@@ -605,24 +614,7 @@ function main(args: string[]): number {
     const base = baseStates(argument);
     const findings = [...state.findings];
     if (base) findings.push(...ratchetFindings(state.states, base, labels));
-    else {
-      // The base predates #179: compare with the count it kept in a file,
-      // over the requirements its matrix knew (the new ones are open).
-      const before = parseRatchet(gitShow(argument, RATCHET));
-      const known = Object.keys(
-        (JSON.parse(gitShow(argument, MATRIX) || '{"entries":{}}') as Matrix)
-          .entries,
-      );
-      const open = known.filter((id) => state.states.get(id) === 'offen');
-      if (
-        before !== undefined &&
-        open.length > before &&
-        !labels.includes(OWNER_LABEL)
-      )
-        findings.push(
-          `offene Anforderungen ${before} → ${open.length}: nur der Eigentümer hebt die Ratsche (Label ${OWNER_LABEL})`,
-        );
-    }
+    else findings.push(`Basis ${argument} nicht auswertbar (git worktree)`);
     const tally = ORDER.map(
       (name) =>
         `${name} ${[...state.states.values()].filter((value) => value === name).length}`,

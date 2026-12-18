@@ -203,7 +203,7 @@ jobs:
             *) labels="$PR_LABELS" ;;
           esac
           echo "labels=$labels" >> "$GITHUB_OUTPUT"
-      # tests/study-trace.json maps requirements to tests; among the
+      # tests/study-trace/<system>.json map requirements to tests; among the
       # requirements of the base the open ones may only shrink (the base is
       # evaluated in a worktree). The gap report goes to the summary.
       - name: Study against the game (scripts/study-trace.ts)

@@ -1,0 +1,36 @@
+{
+  "entries": {
+    "§6": {
+      "tests": [
+        "e2e:karte.spec.ts: Ein Klick auf ein System öffnet seine Auswahl",
+        "e2e:karte.spec.ts: Ein Klick ins Leere wählt nichts"
+      ],
+      "luecken": [
+        "Aktionen „Angreifen“, „Im Verband angreifen“, „Belagern“, „Rohstoffe schicken“ wartet auf B2/B1"
+      ]
+    },
+    "§34": {
+      "luecken": ["ferne Galaxien auf Größe von Galaxie 1 gestreckt: kein Test"]
+    },
+    "§41": {
+      "tests": [
+        "e2e:karte.spec.ts: Die Karte zoomt nahtlos vom Universum bis zu den Welten"
+      ],
+      "luecken": ["Nahansicht aus der Pose der Karte (3D) fehlt"]
+    },
+    "§59": {
+      "luecken": ["Kacheln der Kommandozentrale ohne Lücken: kein Test"]
+    },
+    "Kat/S-02": {
+      "tests": [
+        "e2e:karte.spec.ts: Die Karte zeigt das Universum mit WebGL und nennt ihre Ziele",
+        "e2e:karte.spec.ts: Die Karte zoomt nahtlos vom Universum bis zu den Welten",
+        "e2e:karte.spec.ts: Ein Klick auf ein System öffnet seine Auswahl",
+        "e2e:scenarios.spec.ts: Szenario erkunden: System im Nebel erkunden",
+        "e2e:scenarios.spec.ts: Szenario ausspaehen: Feindwelt ausspähen",
+        "e2e:scenarios.spec.ts: Szenario bericht-lesen: Auspex-Bericht lesen",
+        "e2e:scenarios.spec.ts: Szenario eigene-welt-karte: Eigene Welt auf der Karte"
+      ]
+    }
+  }
+}
