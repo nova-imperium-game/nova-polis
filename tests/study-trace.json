@@ -746,7 +746,7 @@
         "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
       ],
       "luecken": [
-        "Ein Link unter der Stufe löst als Stummel auf; Links in Texten und verschachtelte Tooltips fehlen"
+        "Ein Link unter der Stufe löst als Stummel auf, ist aber ungetestet: kein Link führt dorthin; Links in Texten und verschachtelte Tooltips fehlen"
       ]
     },
     "Gap/L12": {},

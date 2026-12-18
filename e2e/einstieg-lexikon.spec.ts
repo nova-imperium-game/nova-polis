@@ -24,6 +24,8 @@ const KEYS = [...MENU.matchAll(/key: '([^']+)',\s*title: '/g)].map(
 
 /** The stage of the first window the Lexikon itself belongs to. */
 const COORDINATES = 1;
+/** The stage of the Börse. */
+const COLONIES = 4;
 
 async function openWindow(page: Page, key: string): Promise<void> {
   const panel = page.locator('[data-menu-panel]');
@@ -116,20 +118,15 @@ test('Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel', a
   await open.click();
   const own = page.locator('[data-article-of="cmd"]');
   await expect(own).toHaveAttribute('data-state', 'open');
-  await expect(
-    own.getByRole('button', { name: 'Fenster öffnen' }),
-  ).toBeVisible();
+  await own.getByRole('button', { name: 'Fenster öffnen' }).click();
+  await expect(page.locator('[data-window="cmd"]')).toBeVisible();
 
   await showAll(page, false);
-  await jump(admin, stageOfEverything());
+  await jump(admin, COLONIES);
   await page.reload();
   await openWindow(page, 'lex');
   await expect(
     page.locator('[data-window="lex"] [data-article="boerse"]'),
   ).toHaveAttribute('data-state', 'open');
+  await admin.context().close();
 });
-
-/** The last stage: every window is open. */
-function stageOfEverything(): number {
-  return 11;
-}
