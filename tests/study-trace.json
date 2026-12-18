@@ -440,7 +440,14 @@
     "Kat/Q-05": {},
     "Kat/Q-06": {},
     "Kat/Q-07": {},
-    "Kat/Q-08": {},
+    "Kat/Q-08": {
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Anpassung an den Spieler (Schwerpunkt, Karriere) fehlt: nur die Stufe filtert"
+      ]
+    },
     "Kat/Q-09": {},
     "Kat/Q-10": {},
     "Kat/Q-11": {
@@ -563,7 +570,14 @@
       ],
       "luecken": ["Lautstärke je Kanal: nur Musik geprüft"]
     },
-    "Kat/S-16": {},
+    "Kat/S-16": {
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Nur Artikel je Fenster; Regeln, Eigenschaften, Gesetze, Anleitungen und Herleitung fehlen"
+      ]
+    },
     "Kat/L-01": {
       "tests": [
         "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten"
@@ -611,7 +625,14 @@
     },
     "Kat/L-12": {},
     "Kat/L-13": {},
-    "Kat/L-14": {},
+    "Kat/L-14": {
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Eigener Strang: Fenster ja; Artikel für Regeln, Mittel, Gesetze, Sitze und Ereignisse fehlen"
+      ]
+    },
     "Kat/L-15": {},
     "Kat/L-16": {
       "tests": [
@@ -658,7 +679,14 @@
         "e2e:einstieg.spec.ts: Alles zeigen: ein gesperrter Menüpunkt ist grau und nennt den Grund"
       ]
     },
-    "Kat/A4": {},
+    "Kat/A4": {
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Artikel je Fenster ja; Artikel je System und Wirkungsvertrag fehlen"
+      ]
+    },
     "Kat/A5": {},
     "Kat/A6": {},
     "Kat/A7": {},
@@ -713,7 +741,14 @@
     "Gap/L8": {},
     "Gap/L9": {},
     "Gap/L10": {},
-    "Gap/L11": {},
+    "Gap/L11": {
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Ein Link unter der Stufe löst als Stummel auf; Links in Texten und verschachtelte Tooltips fehlen"
+      ]
+    },
     "Gap/L12": {},
     "Gap/L13": {},
     "Gap/L14": {},
@@ -1518,7 +1553,13 @@
       "text": "Close the missing couplings L01 to L06 and"
     },
     "E/v3-lexicanum-concept/1": {
-      "text": "the Lexicanum must be prepared for the new"
+      "text": "the Lexicanum must be prepared for the new",
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Drei Schichten, Artikeltypen, Generierung, Hinweise und Prüfungen fehlen; nur Stummel je Fenster"
+      ]
     },
     "E/v3-long-game/1": {
       "status": "prozess",

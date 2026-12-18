@@ -28,8 +28,6 @@ e2e:ux-fenster.spec.ts: Barrierefreiheit hof (Desktop): Hof und Lagen
 e2e:ux-fenster.spec.ts: Barrierefreiheit hof (Handy): Hof und Lagen
 e2e:ux-fenster.spec.ts: Barrierefreiheit lagebild (Desktop): Was dich braucht
 e2e:ux-fenster.spec.ts: Barrierefreiheit lagebild (Handy): Was dich braucht
-e2e:ux-fenster.spec.ts: Barrierefreiheit lex (Desktop): Lexikon
-e2e:ux-fenster.spec.ts: Barrierefreiheit lex (Handy): Lexikon
 e2e:ux-fenster.spec.ts: Barrierefreiheit mutter (Desktop): Mutterschiffe
 e2e:ux-fenster.spec.ts: Barrierefreiheit mutter (Handy): Mutterschiffe
 e2e:ux-fenster.spec.ts: Barrierefreiheit news (Desktop): Neuigkeiten
@@ -61,9 +59,6 @@ e2e:ux-fenster.spec.ts: Designregeln hof (Tablet): Hof und Lagen
 e2e:ux-fenster.spec.ts: Designregeln lagebild (Desktop): Was dich braucht
 e2e:ux-fenster.spec.ts: Designregeln lagebild (Handy): Was dich braucht
 e2e:ux-fenster.spec.ts: Designregeln lagebild (Tablet): Was dich braucht
-e2e:ux-fenster.spec.ts: Designregeln lex (Desktop): Lexikon
-e2e:ux-fenster.spec.ts: Designregeln lex (Handy): Lexikon
-e2e:ux-fenster.spec.ts: Designregeln lex (Tablet): Lexikon
 e2e:ux-fenster.spec.ts: Designregeln mutter (Desktop): Mutterschiffe
 e2e:ux-fenster.spec.ts: Designregeln mutter (Handy): Mutterschiffe
 e2e:ux-fenster.spec.ts: Designregeln mutter (Tablet): Mutterschiffe
