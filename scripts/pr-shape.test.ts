@@ -9,6 +9,9 @@ test('lockfiles, generated lists and the update log are not counted', () => {
   assert.equal(counted('Cargo.lock'), false);
   assert.equal(counted('server/package-lock.json'), false);
   assert.equal(counted('tests/red-list.txt'), false);
+  assert.equal(counted('tests/red-list/e2e-map.txt'), false);
+  assert.equal(counted('tests/inventory/sim.txt'), false);
+  assert.equal(counted('tests/study-trace/system.json'), false);
   assert.equal(counted('tests/study-trace.json'), false);
   assert.equal(counted('ratchets/mutants-missed.txt'), false);
   assert.equal(counted('okf/log/2026-12-16-x.md'), false);

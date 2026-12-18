@@ -174,7 +174,7 @@ test('tests must exist, a hand status needs a reason, [E] text must match', () =
     [],
   );
   assert.deepEqual(result.findings, [
-    'Test nicht im Inventar (tests/inventory.txt): sim:gone in a',
+    'Test nicht im Inventar (tests/inventory): sim:gone in a',
     'Status verworfen ohne Grund: b',
     'Text passt nicht mehr zur Quelle, die Liste hat sich verschoben: c ist jetzt „new text“',
   ]);

@@ -1,5 +1,5 @@
 // The e2e tests of Nova Polis (okf/architecture/testing.md). They run against
-// the real server with Postgres; tests/red-list.txt names those that are
+// the real server with Postgres; tests/red-list/ names those that are
 // expected to fail until their system is built (scripts/red-list.ts).
 import { defineConfig, devices } from '@playwright/test';
 
