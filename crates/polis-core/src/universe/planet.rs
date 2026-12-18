@@ -246,6 +246,11 @@ pub struct Planet {
     /// (`sky.<kind>_mine`).
     #[serde(default = "full_light", skip_serializing_if = "is_full_light")]
     pub star_mine_permille: i64,
+    /// Whether it is the first world of its realm (the first hours): its
+    /// kind is no hurdle, every workshop may stand on its slots
+    /// (okf/features/v3-first-hours.md, part 2 of „Einstieg und Tutorial“).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub first_world: bool,
 }
 
 /// The food of a world since the last week of politics.
@@ -292,7 +297,19 @@ impl Planet {
             light_permille: PER_MILLE,
             star_energy_permille: PER_MILLE,
             star_mine_permille: PER_MILLE,
+            first_world: false,
         }
+    }
+
+    /// Whether a workshop for `good` may stand here: the kind of the world
+    /// decides ([`Good::can_be_made_on`]), except on the first world of a
+    /// realm, which has no such hurdle; a raw good is mined, never made.
+    #[must_use]
+    pub fn may_make(&self, good: Good) -> bool {
+        if self.first_world {
+            return !good.is_raw();
+        }
+        good.can_be_made_on(self.kind)
     }
 
     /// The stock of `good`.
@@ -551,6 +568,28 @@ mod tests {
 
     fn world() -> Planet {
         Planet::unclaimed("Aurelia".to_owned(), PlanetKind::Normal, 0, 5)
+    }
+
+    #[test]
+    fn the_first_world_takes_every_workshop_whatever_its_kind() {
+        for kind in PlanetKind::ALL {
+            let mut first = Planet::unclaimed("Aurelia".to_owned(), *kind, 0, 5);
+            first.first_world = true;
+            let mut other = first.clone();
+            other.first_world = false;
+            for good in Good::ALL {
+                assert_eq!(
+                    first.may_make(*good),
+                    !good.is_raw(),
+                    "{good:?} on a first world of kind {kind:?}: no hurdle of the kind"
+                );
+                assert_eq!(
+                    other.may_make(*good),
+                    good.can_be_made_on(*kind),
+                    "{good:?} on another world of kind {kind:?}: the kind decides"
+                );
+            }
+        }
     }
 
     #[test]

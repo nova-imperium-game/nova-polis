@@ -14,3 +14,19 @@ min = 0
 max = 1000
 default = 150
 live = true
+[astrophage.spread]
+label = "Astrophagen springen auf das nächste bewohnte System über (1 an, 0 aus)"
+system = "astrophage"
+unit = "flag"
+min = 0
+max = 1
+default = 1
+live = true
+[astrophage.spread_ms]
+label = "Astrophagen springen über nach (ms Spielzeit seit dem Befall)"
+system = "astrophage"
+unit = "ms"
+min = 1000
+max = 31536000000
+default = 604800000
+live = true

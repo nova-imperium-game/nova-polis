@@ -210,6 +210,7 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                 button.dataset.eigen = String(entry.body.object.owned);
                 // the opacity the map draws it with (rule D13 is measured on it)
                 button.dataset.alpha = String(entry.alpha * entry.prominence);
+                button.dataset.bekannt = String(entry.body.object.known);
             }
             for (const [target, button] of buttons) {
                 if (keep.has(target) || document.activeElement === button) continue;

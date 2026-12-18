@@ -398,7 +398,8 @@ impl Research {
         let swarms = self.swarms.values().filter_map(|swarm| swarm.building);
         let onset = (!self.struck).then(|| GameMs(settings.value(Param::AstrophageOnsetMs, after)));
         let shares = self.sold.values().flat_map(|buyers| buyers.values().copied());
-        running.chain(swarms).chain(onset).chain(shares).min()
+        let spreads = self.blights.values().filter_map(|blight| blight.spreads_at(settings));
+        running.chain(swarms).chain(onset).chain(shares).chain(spreads).min()
     }
 }
 
@@ -617,6 +618,7 @@ impl World {
         if !self.research.struck && settings.value(Param::AstrophageOnsetMs, moment) <= moment.0 {
             sky::strike(self, settings, moment);
         }
+        sky::spread(self, settings, moment);
         for buyers in self.research.sold.values_mut() {
             buyers.retain(|_, until| *until > moment);
         }
@@ -1671,10 +1673,7 @@ mod tests {
         assert_eq!(at(&world), "Zwischen den Galaxien", "one world short of a sector");
         world.universe.grant(*last, Some(lea));
         assert_eq!(at(&world), "Sektoren");
-        world
-            .research
-            .blights
-            .insert(capital.system_ref(), Blight { since: START });
+        world.research.blights.insert(capital.system_ref(), Blight::new(START));
         assert_eq!(at(&world), "Zeichen");
     }
 
@@ -1968,5 +1967,304 @@ mod tests {
         assert_eq!(dim["light_permille"], 850);
         let back: crate::Planet = serde_json::from_value(full).unwrap();
         assert_eq!(back.light_permille, 1000);
+    }
+
+    /// Lea alone whose capital the astrophages eat since `START` (they have
+    /// come); every star lies far away, the capital's at the centre. Gives
+    /// the other systems of the capital's galaxy, lowest reference first.
+    fn plague() -> (World, Settings, PlayerId, Vec<SystemRef>) {
+        let (mut world, settings, lea) = round();
+        let home = world.players[&lea].capital.unwrap().system_ref();
+        world.research.struck = true;
+        let fresh: Blight = serde_json::from_value(serde_json::json!({ "since": START })).unwrap();
+        world.research.blights.insert(home, fresh);
+        for (system, star) in &mut world.universe.systems {
+            *star = if *system == home {
+                crate::universe::StarSystem { east: 0, south: 0 }
+            } else {
+                crate::universe::StarSystem {
+                    east: 1_000_000_000,
+                    south: 1_000_000_000,
+                }
+            };
+        }
+        let others = world
+            .universe
+            .systems
+            .keys()
+            .copied()
+            .filter(|system| *system != home && system.galaxy == home.galaxy)
+            .collect();
+        (world, settings, lea, others)
+    }
+
+    /// Puts the star of `system` at `east`/`south` of the map.
+    fn place_star(world: &mut World, system: SystemRef, east: i64, south: i64) {
+        world
+            .universe
+            .systems
+            .insert(system, crate::universe::StarSystem { east, south });
+    }
+
+    /// A new world of `owner` in `system`, in orbit `orbit`.
+    fn settle_world(world: &mut World, system: SystemRef, orbit: u32, owner: PlayerId) -> Place {
+        let place = Place {
+            galaxy: system.galaxy,
+            system: system.system,
+            position: orbit,
+        };
+        world.universe.planets.insert(
+            place,
+            crate::Planet::unclaimed("Brandstatt".to_owned(), crate::universe::PlanetKind::Normal, 0, 0),
+        );
+        world.universe.grant(place, Some(owner));
+        place
+    }
+
+    fn spread_ms(settings: &Settings) -> i64 {
+        settings.value(Param::AstrophageSpreadMs, START)
+    }
+
+    /// Whether the blight in `system` has spread already (read through
+    /// serde, the field is new).
+    fn grown(world: &World, system: SystemRef) -> bool {
+        serde_json::to_value(world.research.blights[&system])
+            .unwrap()
+            .get("grown")
+            == Some(&serde_json::Value::Bool(true))
+    }
+
+    #[test]
+    fn the_astrophages_spread_once_to_the_nearest_owned_system_when_their_time_has_come() {
+        let (mut world, settings, lea, others) = plague();
+        let home = world.players[&lea].capital.unwrap().system_ref();
+        let near = others[0];
+        place_star(&mut world, near, 3, 4);
+        settle_world(&mut world, near, 98, lea);
+        let due = GameMs(START.0 + spread_ms(&settings));
+        world.advance(&settings, GameMs(due.0 - 1));
+        assert_eq!(world.research.blights.len(), 1, "not before its time");
+        assert!(!grown(&world, home));
+        world.advance(&settings, due);
+        assert_eq!(world.research.blights.len(), 2, "{:?}", world.research.blights);
+        assert_eq!(world.research.blights[&near].since, due, "eats from the due moment");
+        assert_eq!(world.research.blights[&home].since, START);
+        assert!(grown(&world, home), "the old blight has spread");
+        assert!(!grown(&world, near), "the new one spreads later");
+    }
+
+    #[test]
+    fn the_astrophages_jump_to_the_nearest_star_by_its_straight_distance_ties_to_the_lowest_system() {
+        let (mut world, settings, lea, others) = plague();
+        let [first, second, third] = [others[0], others[1], others[2]];
+        // Straight distance: the second (2, 2) is nearer than (3, 0) and
+        // (0, 3), though not by the steps along the axes.
+        place_star(&mut world, first, 3, 0);
+        place_star(&mut world, second, 2, 2);
+        place_star(&mut world, third, 0, 3);
+        for system in [first, second, third] {
+            settle_world(&mut world, system, 98, lea);
+        }
+        let due = GameMs(START.0 + spread_ms(&settings));
+        world.advance(&settings, due);
+        assert!(
+            world.research.blights.contains_key(&second),
+            "{:?}",
+            world.research.blights
+        );
+        assert_eq!(world.research.blights.len(), 2);
+
+        let (mut world, settings, lea, others) = plague();
+        let [first, second, third] = [others[0], others[1], others[2]];
+        place_star(&mut world, first, 0, 4);
+        place_star(&mut world, third, 3, 0);
+        place_star(&mut world, second, 0, -3);
+        for system in [third, first, second] {
+            settle_world(&mut world, system, 98, lea);
+        }
+        world.advance(&settings, due);
+        assert!(
+            world.research.blights.contains_key(&second),
+            "a tie goes to the lower system: {:?}",
+            world.research.blights
+        );
+        assert_eq!(world.research.blights.len(), 2);
+    }
+
+    #[test]
+    fn the_distance_is_measured_from_the_star_that_spreads_not_from_the_map_corner() {
+        let (_, settings, _, _) = plague();
+        let due = GameMs(START.0 + spread_ms(&settings));
+        // The far star lies on one axis of the map corner, the near one at
+        // the side of the home: only a real difference tells them apart.
+        for (far, near) in [((0, 50), (50, 40)), ((50, 0), (40, 50))] {
+            let (mut world, settings, lea, others) = plague();
+            let home = world.players[&lea].capital.unwrap().system_ref();
+            place_star(&mut world, home, 50, 50);
+            place_star(&mut world, others[0], far.0, far.1);
+            place_star(&mut world, others[1], near.0, near.1);
+            for system in [others[0], others[1]] {
+                settle_world(&mut world, system, 98, lea);
+            }
+            world.advance(&settings, due);
+            assert!(
+                world.research.blights.contains_key(&others[1]),
+                "the star at the side of the home is the nearest: {:?}",
+                world.research.blights
+            );
+            assert_eq!(world.research.blights.len(), 2);
+        }
+    }
+
+    #[test]
+    fn a_long_advance_carries_the_astrophages_from_system_to_system() {
+        let (mut world, settings, lea, others) = plague();
+        let home = world.players[&lea].capital.unwrap().system_ref();
+        // A line of stars: from each the next is the nearest not eaten yet.
+        let line = [others[2], others[0], others[1]];
+        for (step, system) in (1..).zip(line) {
+            place_star(&mut world, system, step * 10, 0);
+            settle_world(&mut world, system, 98, lea);
+        }
+        let spread = spread_ms(&settings);
+        world.advance(&settings, GameMs(START.0 + 3 * spread));
+        let eaten: Vec<(SystemRef, GameMs)> = world
+            .research
+            .blights
+            .iter()
+            .map(|(system, blight)| (*system, blight.since))
+            .collect();
+        let mut wanted = vec![(home, START)];
+        for (step, system) in (1..).zip(line) {
+            wanted.push((system, GameMs(START.0 + step * spread)));
+        }
+        wanted.sort();
+        assert_eq!(eaten, wanted);
+        world.advance(&settings, GameMs(START.0 + 6 * spread));
+        let later: Vec<(SystemRef, GameMs)> = world
+            .research
+            .blights
+            .iter()
+            .map(|(system, blight)| (*system, blight.since))
+            .collect();
+        assert_eq!(later, wanted, "each system once, nothing eaten anew");
+        assert!(line.iter().all(|system| grown(&world, *system)));
+    }
+
+    #[test]
+    fn without_a_target_the_blight_has_spread_and_nothing_else_happens() {
+        let (mut world, settings, lea, _) = plague();
+        let home = world.players[&lea].capital.unwrap().system_ref();
+        let due = GameMs(START.0 + spread_ms(&settings));
+        world.advance(&settings, due);
+        assert_eq!(world.research.blights.len(), 1);
+        assert_eq!(world.research.blights[&home].since, START);
+        assert!(grown(&world, home), "spent even without a target");
+        assert_eq!(world.research.next_due(&settings, due), None, "nothing more is due");
+        world.advance(&settings, GameMs(due.0 + 3 * spread_ms(&settings)));
+        assert_eq!(world.research.blights.len(), 1);
+    }
+
+    #[test]
+    fn a_system_whose_owners_all_know_the_antidote_is_passed_over() {
+        let (mut world, settings, _, others) = plague();
+        let [shielded, mixed] = [others[0], others[1]];
+        let (nox, kaltmark) = (PlayerId(7), PlayerId(8));
+        world
+            .research
+            .realms
+            .entry(nox)
+            .or_default()
+            .done
+            .insert(Tech::Antidote);
+        place_star(&mut world, shielded, 1, 0);
+        settle_world(&mut world, shielded, 98, nox);
+        place_star(&mut world, mixed, 2, 0);
+        settle_world(&mut world, mixed, 98, nox);
+        settle_world(&mut world, mixed, 99, kaltmark);
+        world.advance(&settings, GameMs(START.0 + spread_ms(&settings)));
+        assert!(!world.research.blights.contains_key(&shielded), "protected");
+        assert!(
+            world.research.blights.contains_key(&mixed),
+            "Kaltmark lacks the antidote: {:?}",
+            world.research.blights
+        );
+    }
+
+    #[test]
+    fn the_admin_stops_the_spreading() {
+        let (mut world, mut settings, lea, others) = plague();
+        settings.change(Param::AstrophageSpread, 0, GameMs(0), true).unwrap();
+        place_star(&mut world, others[0], 1, 0);
+        settle_world(&mut world, others[0], 98, lea);
+        world.advance(&settings, GameMs(START.0 + 3 * spread_ms(&settings)));
+        assert_eq!(world.research.blights.len(), 1);
+        assert_eq!(world.research.next_due(&settings, START), None);
+    }
+
+    #[test]
+    fn a_switch_turned_off_before_the_due_moment_stops_a_blight_already_there() {
+        let (mut world, mut settings, lea, others) = plague();
+        place_star(&mut world, others[0], 1, 0);
+        settle_world(&mut world, others[0], 98, lea);
+        let spread = spread_ms(&settings);
+        let off = GameMs(START.0 + spread / 2);
+        settings.change(Param::AstrophageSpread, 0, off, true).unwrap();
+        assert_eq!(
+            world.research.next_due(&settings, START),
+            None,
+            "nothing is due any more"
+        );
+        world.advance(&settings, GameMs(START.0 + 3 * spread));
+        assert_eq!(world.research.blights.len(), 1, "the blight did not spread");
+    }
+
+    #[test]
+    fn the_spreading_is_due_for_research() {
+        let (mut world, settings, lea, others) = plague();
+        place_star(&mut world, others[0], 1, 0);
+        settle_world(&mut world, others[0], 98, lea);
+        place_star(&mut world, others[1], 2, 0);
+        settle_world(&mut world, others[1], 98, lea);
+        let spread = spread_ms(&settings);
+        assert_eq!(
+            world.research.next_due(&settings, START),
+            Some(GameMs(START.0 + spread))
+        );
+        world.advance(&settings, GameMs(START.0 + spread));
+        assert_eq!(
+            world.research.next_due(&settings, GameMs(START.0 + spread)),
+            Some(GameMs(START.0 + 2 * spread)),
+            "the new blight spreads next"
+        );
+    }
+
+    #[test]
+    fn a_newly_eaten_world_loses_its_light() {
+        let (mut world, settings, lea, others) = plague();
+        place_star(&mut world, others[0], 1, 0);
+        let place = settle_world(&mut world, others[0], 98, lea);
+        let due = GameMs(START.0 + spread_ms(&settings));
+        world.advance(&settings, GameMs(due.0 - 1));
+        assert_eq!(world.universe.planets[&place].light_permille, PER_MILLE);
+        world.advance(&settings, due);
+        let loss = settings.value(Param::AstrophageEnergyLossPermille, due);
+        assert_eq!(world.universe.planets[&place].light_permille, PER_MILLE - loss);
+    }
+
+    #[test]
+    fn a_stored_blight_keeps_whether_it_has_spread() {
+        let old: Blight = serde_json::from_str(r#"{"since":5}"#).unwrap();
+        assert_eq!(old.since, GameMs(5));
+        assert_ne!(
+            serde_json::to_value(old).unwrap().get("grown"),
+            Some(&serde_json::Value::Bool(true)),
+            "an old blight has not spread"
+        );
+        let spent: Blight = serde_json::from_str(r#"{"since":5,"grown":true}"#).unwrap();
+        assert_eq!(
+            serde_json::to_value(spent).unwrap().get("grown"),
+            Some(&serde_json::Value::Bool(true))
+        );
     }
 }
