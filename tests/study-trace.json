@@ -138,7 +138,7 @@
     },
     "§57": {
       "luecken": [
-        "Sternennetz: nur das Durchforschen des Ziels ist gebaut (Rust- und Fenstertests, kein e2e); Forschung von jeder Welt, Zahlung aus dem Reichslager und die Forschungsliste fehlen",
+        "Sternennetz: Durchforschen des Ziels und die Forschungsliste sind gebaut (Rust- und Fenstertests, kein e2e); Forschung von jeder Welt und Zahlung aus dem Reichslager fehlen (das Reichslager gehört zu §58)",
         "Kogitator-Doktrin: alle Stufen (Bauschleifen, Vorlagen, Nachschub, Daueraufträge, Statthalter) fehlen"
       ]
     },
