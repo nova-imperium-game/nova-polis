@@ -158,6 +158,31 @@
             "facilities": { "adamant-drill": 4, "sun-cathedral": 2, "vault": 1 }
         }
     ],
+    "hunger-und-lotse": [
+        {
+            "name": "Aurelia",
+            "capital": true,
+            "kind": "normal",
+            "slots": 5,
+            "stock": { "adamant": 184200, "psikristall": 96400, "promethium": 41900 },
+            "facilities": {
+                "adamant-drill": 12,
+                "psi-quarry": 8,
+                "promethium-refinery": 4,
+                "sun-cathedral": 18,
+                "vault": 4
+            },
+            "workshops": ["lenses"],
+            "wants": { "food": 10 }
+        },
+        {
+            "name": "Kestrel",
+            "kind": "gas",
+            "slots": 2,
+            "stock": { "adamant": 9000, "psikristall": 3100, "promethium": 30000 },
+            "facilities": { "promethium-refinery": 3, "sun-cathedral": 2 }
+        }
+    ],
     "eine-welt": [
         {
             "name": "Aurelia",

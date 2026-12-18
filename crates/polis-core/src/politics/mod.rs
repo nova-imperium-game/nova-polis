@@ -9,6 +9,7 @@
 //! setting it.
 
 pub mod court;
+pub mod hunger;
 pub mod laws;
 pub mod orders;
 pub mod sectors;
@@ -236,6 +237,11 @@ pub enum Cause {
     Monopoly,
     /// The wave of a won uprising on Ordal (§89).
     Ordal,
+    /// The world is fed under the line (`politics::hunger`): one memory per
+    /// world, deeper every week, never faded by time.
+    Hunger,
+    /// Food was brought to the world (the Lotse).
+    Fed,
 }
 
 impl Cause {
@@ -257,6 +263,8 @@ impl Cause {
             Cause::Heard => "Gehört aus dem Reich",
             Cause::Monopoly => "Fremdes Monopol",
             Cause::Ordal => "Welle aus Ordal: Stimmung",
+            Cause::Hunger => "Hunger",
+            Cause::Fed => "Nahrung gebracht",
         }
     }
 }
@@ -303,6 +311,23 @@ pub struct Polity {
     /// Who occupies the world, if anyone (§85).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub occupier: Option<PlayerId>,
+    /// The fed share in ‰ of the last week, while it was under the line
+    /// (the world hungers); `None` when it was fed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hunger_share: Option<i64>,
+    /// The weekly steps the world does not hunger (food brought by the Lotse).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub fed_weeks: i64,
+}
+
+#[expect(clippy::trivially_copy_pass_by_ref, reason = "the signature serde asks for")]
+fn is_zero(value: &i64) -> bool {
+    *value == 0
+}
+
+#[expect(clippy::trivially_copy_pass_by_ref, reason = "the signature serde asks for")]
+fn is_start(value: &GameMs) -> bool {
+    value.0 == 0
 }
 
 /// What develops on a world and asks for a stance (§55).
@@ -444,6 +469,9 @@ pub struct Politics {
     /// Each realm.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub realms: BTreeMap<PlayerId, Realm>,
+    /// The end of the last week of politics whose hunger was settled.
+    #[serde(default, skip_serializing_if = "is_start")]
+    pub hunger_settled: GameMs,
 }
 
 /// One line of the sum that makes a mood.
@@ -689,7 +717,12 @@ pub fn weight_now(settings: &Settings, moment: GameMs, traits: &[Trait], memory:
         .value(Param::PoliticsMemoryFadeWeeks, moment)
         .saturating_mul(settings.value(Param::PoliticsWeekMs, moment))
         .max(1);
-    let elapsed = (moment.0 - memory.since.0).max(0);
+    // Hunger leaves only by being fed, not with time.
+    let elapsed = if memory.cause == Cause::Hunger {
+        0
+    } else {
+        (moment.0 - memory.since.0).max(0)
+    };
     if elapsed >= fade {
         return 0;
     }
@@ -916,3 +949,6 @@ mod tests {
         assert!(unruly(&world, capital));
     }
 }
+
+#[cfg(test)]
+mod hunger_tests;

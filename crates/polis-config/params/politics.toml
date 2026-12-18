@@ -1182,3 +1182,51 @@ min = 1
 max = 20
 default = 3
 live = true
+[politics.hunger_fed_permille]
+label = "Hunger: Eine Welt, die weniger als so viel ihrer Nahrung bekommt (‰ der gewollten), hungert"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 900
+live = true
+[politics.hunger_bad_permille]
+label = "Hunger: Unter diesem Anteil (‰ der gewollten Nahrung) wird der Schritt größer"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+[politics.hunger_step]
+label = "Hunger: So viel Stimmung kostet jede Woche Hunger zusätzlich"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 3
+live = true
+[politics.hunger_step_bad]
+label = "Hunger: So viel Stimmung kostet jede Woche schwerer Hunger zusätzlich"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 6
+live = true
+[politics.hunger_floor]
+label = "Hunger: Die Erinnerung „Hunger“ wiegt höchstens so viel (Stimmung)"
+system = "politics"
+unit = "count"
+min = 0
+max = 100
+default = 20
+live = true
+[politics.hunger_recover_permille]
+label = "Hunger: So viel der Erinnerung „Hunger“ bleibt jede Woche, in der die Welt satt ist (‰)"
+system = "politics"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
