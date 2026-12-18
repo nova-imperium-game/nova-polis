@@ -704,6 +704,18 @@ impl World {
         }
     }
 
+    /// Whether every owner of a world in `system` knows the antidote: only
+    /// then the astrophages leave the sun (a co-owner who lacks it keeps
+    /// them there, the others are shielded by `relight`).
+    fn cured(&self, system: SystemRef) -> bool {
+        self.universe
+            .planets
+            .iter()
+            .filter(|(place, _)| place.system_ref() == system)
+            .filter_map(|(_, planet)| planet.owner)
+            .all(|owner| knows(self, owner, Tech::Antidote))
+    }
+
     fn finish(&mut self, settings: &Settings, moment: GameMs, player: PlayerId, project: Project) {
         let home = self.players.get(&player).and_then(|realm| realm.capital);
         let studies = self.research.realms.entry(player).or_default();
@@ -716,7 +728,10 @@ impl World {
                 }
                 if tech == Tech::Antidote {
                     for place in self.research.eaten_worlds(&self.universe, player) {
-                        self.research.blights.remove(&place.system_ref());
+                        let system = place.system_ref();
+                        if self.cured(system) {
+                            self.research.blights.remove(&system);
+                        }
                     }
                 }
             }
@@ -2188,6 +2203,59 @@ mod tests {
             world.research.blights.contains_key(&mixed),
             "Kaltmark lacks the antidote: {:?}",
             world.research.blights
+        );
+    }
+
+    #[test]
+    fn the_astrophages_do_not_dim_the_world_of_an_owner_who_knows_the_antidote() {
+        let (mut world, settings, _, others) = plague();
+        let infested = others[0];
+        let (nox, kaltmark) = (PlayerId(7), PlayerId(8));
+        crate::research::teach(&mut world, nox, Tech::Antidote);
+        let shielded = settle_world(&mut world, infested, 98, nox);
+        let eaten = settle_world(&mut world, infested, 99, kaltmark);
+        world.research.blights.insert(infested, Blight::new(START));
+        sky::relight(&mut world, &settings, START);
+        let loss = settings.value(Param::AstrophageEnergyLossPermille, START);
+        assert_eq!(
+            world.universe.planets[&shielded].light_permille, 1000,
+            "Nox knows the antidote"
+        );
+        assert_eq!(
+            world.universe.planets[&eaten].light_permille,
+            1000 - loss,
+            "Kaltmark lacks it"
+        );
+        assert!(world.research.blights.contains_key(&infested));
+    }
+
+    #[test]
+    fn learning_the_antidote_shields_the_learner_while_the_blight_stays_for_a_co_owner() {
+        let (mut world, settings, lea, _) = plague();
+        rich(&mut world, lea);
+        let capital = world.players[&lea].capital.unwrap();
+        let home = capital.system_ref();
+        let kaltmark = PlayerId(8);
+        let neighbour = settle_world(&mut world, home, 99, kaltmark);
+        let studies = world.research.realms.entry(lea).or_default();
+        studies.done.extend([Tech::Communication1, Tech::Communication2]);
+        let events = order(&mut world, &settings, START, start(lea, Project::Tech(Tech::Antidote))).unwrap();
+        let EventKind::Research(Happened::Started { finishes, .. }) = events.last().unwrap().kind else {
+            panic!("not started: {events:?}")
+        };
+        world.advance(&settings, finishes);
+        assert!(knows(&world, lea, Tech::Antidote));
+        assert!(
+            world.research.blights.contains_key(&home),
+            "Kaltmark lacks the antidote, the blight stays: {:?}",
+            world.research.blights
+        );
+        let loss = settings.value(Param::AstrophageEnergyLossPermille, START);
+        assert_eq!(world.universe.planets[&capital].light_permille, 1000, "Lea is shielded");
+        assert_eq!(
+            world.universe.planets[&neighbour].light_permille,
+            1000 - loss,
+            "Kaltmark is still eaten"
         );
     }
 
