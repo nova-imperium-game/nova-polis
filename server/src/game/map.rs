@@ -5,7 +5,7 @@
 //! the windows with the key `auswahl`.
 
 use polis_core::chart::{self, Chart, ChartObject, Kind};
-use polis_core::{Command, Param, PlayerId};
+use polis_core::{Command, Param, PlayerId, stages};
 use serde_json::{Value, json};
 
 use crate::game::Round;
@@ -26,6 +26,7 @@ pub const SELECTION_PARTS: &[PartFn] = &[
     crate::game::windows::outside::selection,
     crate::game::windows::monuments::selection,
     crate::game::windows::monuments::belt_selection,
+    crate::game::windows::void::selection,
     crate::game::windows::gates::selection_part,
     crate::game::windows::intel::selection,
     crate::game::windows::ground::selection,
@@ -36,7 +37,13 @@ pub const SELECTION_PARTS: &[PartFn] = &[
 /// the drawing (`chart.*`) are read at the last settled tick.
 #[must_use]
 pub fn chart_of(round: &Round, seat: Option<PlayerId>) -> Chart {
-    chart::chart(&round.world, &round.settings, round.world.settled, seat)
+    let moment = round.world.settled;
+    // The stage of the player at the last settled tick, as the map is drawn.
+    let stage = seat.map_or(stages::LAST, |player| {
+        let derived = stages::stage_of(&round.world, player, &round.settings, moment);
+        stages::with_floor(derived, round.settings.value(Param::StageFloor, round.game_time()))
+    });
+    chart::chart_at(&round.world, &round.settings, moment, seat, stage)
 }
 
 fn kind_label(kind: &Kind) -> &'static str {
@@ -60,9 +67,23 @@ fn view_with(parts: &[PartFn], viewer: Viewer<'_>, argument: Option<&str>) -> Op
     let chart = chart_of(viewer.round, Some(viewer.seat));
     let object = chart
         .objects
-        .into_iter()
-        .find(|object| object.path == path && art_of(&object.kind) == kind)?;
-    let parts: Vec<Value> = parts.iter().filter_map(|part| part(viewer, &object)).collect();
+        .iter()
+        .find(|object| object.path == path && art_of(&object.kind) == kind)?
+        .clone();
+    // A world or a system with a world the player does not know yet shows
+    // its header only: the parts look the real world up by its path and
+    // would name its holder (the first hours, okf/features/v3-first-hours.md).
+    let hides = !object.known && object.kind == Kind::Planet
+        || object.kind == Kind::System
+            && chart
+                .objects
+                .iter()
+                .any(|other| other.kind == Kind::Planet && !other.known && other.parent.as_deref() == Some(path));
+    let parts: Vec<Value> = if hides {
+        Vec::new()
+    } else {
+        parts.iter().filter_map(|part| part(viewer, &object)).collect()
+    };
     let moment = viewer.round.game_time();
     let most = usize::try_from(viewer.round.settings.value(Param::MapActionsMax, moment)).unwrap_or(usize::MAX);
     let actions = actions_of(&parts, most);

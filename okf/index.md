@@ -10,6 +10,7 @@ license: LicenseRef-UNLICENSED
 * [Overview and legend](/overview.md) - what nova-polis is, where it came from, legend of the markers (E/V/U)
 * [Open points](/open-points.md) - what the owner still decides or checks
 * [Working rules of nova-polis](/ops/working-rules.md) - How the study and the OKF are changed - language, markers, checks before a commit, publishing, tests per rule and coupling.
+* [Acceptance of a requirement](/ops/acceptance.md) - When a requirement counts as done - an Opus reviewer accepts it as a whole against the study, in its GitHub issue, every night; tests alone do not close it.
 * [How the work on Nova Polis is organised](/ops/way-of-working.md) - main task and new requirements, work loop, models, mutation run, conflict hotspots, nightly review, weekly pattern analysis, dependency updates, admin port, cost of permanent mechanics
 
 # The game Nova Polis

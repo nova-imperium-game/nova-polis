@@ -24,7 +24,7 @@ export function marksOf(shown: Shown[], scale: number, selected: string | null, 
             }
             place('star', 'star', body.object.known ? 'star' : 'fog', drawn, alpha);
         } else if (body.object.kind === 'planet') {
-            place('planet', 'body', body.object.owned ? 'own' : 'planet', drawn, alpha);
+            place('planet', 'body', !body.object.known ? 'fog' : body.object.owned ? 'own' : 'planet', drawn, alpha);
         } else {
             // an area (a pirate area) glows over its whole extent around its
             // place; the target itself may sit off it on its orbit

@@ -8,12 +8,12 @@
     },
     "§2": {
       "luecken": [
-        "Sterntypen mit Plus/Minus gebaut, aber per Admin-Schalter sky.stars_effect aus (sie kippten das Richtquarz-KPI, eigener PR sucht die Ursache); Galaxientypen, Schlund, Dunkle Materie, Aschenkrone, Routen und Anzeige fehlen"
+        "Sterntypen mit Plus/Minus gebaut, aber per Admin-Schalter sky.stars_effect aus (mit Sternen kippt die 5-Lauf-Kennzahl der Queue auf Median 4; die 31-Lauf-Messung im Volllauf zeigt keine Konzentration: Median 3 an wie aus); Galaxientypen (3), Kern-Schwarze-Löcher, Schlund und Aschenkrone sind Daten und Kartenmarken je nach Astronomie, der Dunkle-Materie-Strom steht bei den Toren; Routen (Kernpassage, Schlundpassage, Stromroute), Pulsarwind und Nebel-Flugzeit, Expeditionen und Dunkle Materie als Gut fehlen"
       ]
     },
     "§3": {
       "luecken": [
-        "Ausbreitung der Astrophagen, Suche des Gegenmittels per Expedition, Energie anderer stehlen: [U] in research-astronomy.md",
+        "Ausbreitung der Astrophagen von System zu System ist gebaut (Rust-Tests, kein e2e); Suche des Gegenmittels per Expedition und Energie anderer stehlen bleiben [U] in research-astronomy.md",
         "alte Dyson-Sphären in neuen Galaxien: Tiefer Raum hat keine Systeme"
       ]
     },
@@ -1171,6 +1171,19 @@
       ],
       "luecken": ["Option „alles zeigen“ fehlt"]
     },
+    "E/v3-first-hours/7": {
+      "tests": [
+        "e2e:einstieg-karte.spec.ts: Die erste Welt nimmt jede Werkstatt auf"
+      ],
+      "luecken": [
+        "Hindernisse gibt es im Spiel nicht: die Hürden sind die Art der Welt und die gezogenen Werkplätze; dass die zweite Welt sie behält, prüfen nur der Server- und der Unit-Test"
+      ]
+    },
+    "E/v3-first-hours/8": {
+      "tests": [
+        "e2e:einstieg-karte.spec.ts: Die Sternkarte beginnt im eigenen System, die anderen Welten sind grau"
+      ]
+    },
     "E/v3-first-hours/9": {
       "tests": [
         "e2e:guertel.spec.ts: Lea nimmt mit dem Bergungsschiff einen Asteroidengürtel und bekommt Adamant",
@@ -1178,7 +1191,7 @@
         "sim:belt-claims"
       ],
       "luecken": [
-        "Bergungsschiff, Befehl, Kartenziel und Fenster gebaut; Bots beanspruchen noch keine Gürtel (sim:belt-claims rot, Rundenlänge = Öffnungszeit); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
+        "Bergungsschiff, Befehl, Kartenziel, Fenster und Bots gebaut (sim:belt-claims grün); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
       ]
     },
     "E/v3-first-hours/10": {
@@ -1194,7 +1207,7 @@
         "sim:belt-claims"
       ],
       "luecken": [
-        "Bergungsschiff, Befehl, Kartenziel und Fenster gebaut; Bots beanspruchen noch keine Gürtel (sim:belt-claims rot, Rundenlänge = Öffnungszeit); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
+        "Bergungsschiff, Befehl, Kartenziel, Fenster und Bots gebaut (sim:belt-claims grün); Wohnen im Gürtel („lived in“) und Expeditionen fehlen"
       ]
     },
     "E/v3-principles/7": {

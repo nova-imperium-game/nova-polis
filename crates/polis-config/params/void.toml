@@ -1,0 +1,28 @@
+# The places in the void: the black holes in the cores of the galaxies and
+# between them, and the supernova remnant „Aschenkrone“
+# (okf/features/v3-study-ideas.md §2).
+
+[void.schlund_offset]
+label = "Abstand des Schlunds von der Mitte zwischen zwei Galaxien nach Süden (Karteneinheiten)"
+system = "void"
+unit = "map"
+min = 0
+max = 1000000
+default = 3000
+live = false
+[void.ash_east]
+label = "Abstand der Aschenkrone östlich der letzten Galaxie (Karteneinheiten)"
+system = "void"
+unit = "map"
+min = 0
+max = 1000000
+default = 8000
+live = false
+[void.ash_south]
+label = "Abstand der Aschenkrone südlich der Mitte der letzten Galaxie (Karteneinheiten)"
+system = "void"
+unit = "map"
+min = 0
+max = 1000000
+default = 2000
+live = false
