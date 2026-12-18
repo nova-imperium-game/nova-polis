@@ -1524,7 +1524,14 @@ mod tests {
 
     #[test]
     fn a_won_uprising_sends_a_wave_on_unhappy_worlds_and_a_sixth_house() {
-        let (mut world, settings) = held_by_lea();
+        let (mut world, mut settings) = held_by_lea();
+        for chance in [
+            Param::DirectorCalmChancePerDay,
+            Param::DirectorSteadyChancePerDay,
+            Param::DirectorHarshChancePerDay,
+        ] {
+            settings.change(chance, 0, GameMs(0), false).unwrap();
+        }
         crate::houses::settle(&mut world, &settings, GameMs(0));
         let gloomy = set_base(&mut world, LEA, 10);
         let high = set_base(&mut world, TOM, 90);

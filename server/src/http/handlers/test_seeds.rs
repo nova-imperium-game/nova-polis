@@ -120,7 +120,7 @@ pub async fn store(Valid(form): Valid<Situation>) -> laravel::Result<Json<serde_
             guilds(round, form.guild_members, form.guild_size).await?;
         }
         Kind::Watch | Kind::WatchCase => {
-            offers = account_watch(round, &mut logins, kind == Kind::WatchCase).await?;
+            offers = Box::pin(account_watch(round, &mut logins, kind == Kind::WatchCase)).await?;
         }
         Kind::TwoPlayers => {
             for (seat, name) in [("lea", "Lea"), ("tom", "Tom")] {

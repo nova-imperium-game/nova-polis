@@ -234,6 +234,8 @@ pub enum Cause {
     Heard,
     /// A foreign realm holds a monopoly on a good in the system (§91).
     Monopoly,
+    /// The event director struck the realm.
+    Director,
     /// The wave of a won uprising on Ordal (§89).
     Ordal,
 }
@@ -256,6 +258,7 @@ impl Cause {
             Cause::Overload => "Überlasteter Sektor",
             Cause::Heard => "Gehört aus dem Reich",
             Cause::Monopoly => "Fremdes Monopol",
+            Cause::Director => "Ereignis der Regie",
             Cause::Ordal => "Welle aus Ordal: Stimmung",
         }
     }

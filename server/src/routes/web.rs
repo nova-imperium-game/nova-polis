@@ -65,6 +65,7 @@ pub fn routes(route: &mut Router) {
     route.get("/admin/runden", rounds::index);
     route.post("/admin/runden/abschliessen", rounds::close);
     route.post("/admin/runden/neu", rounds::next);
+    route.post("/admin/runden/tempo", rounds::set_pace);
 
     route.fallback(async || laravel::abort(StatusCode::NOT_FOUND));
 }

@@ -10,6 +10,7 @@ use serde_json::Value;
 use crate::game::Round;
 
 pub mod battle;
+pub mod chronik;
 pub mod fleets;
 pub mod gates;
 pub mod ground;
