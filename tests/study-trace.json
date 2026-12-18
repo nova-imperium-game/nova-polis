@@ -1246,6 +1246,54 @@
     },
     "Sys/Überblick nach Frage": {
       "muster": ["e2e:ux-ueberblick.spec.ts: "]
+    },
+    "Kat/Q-08": {
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Anpassung an den Spieler (Schwerpunkt, Karriere) fehlt: nur die Stufe filtert"
+      ]
+    },
+    "Kat/S-16": {
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Nur Artikel je Fenster; Regeln, Eigenschaften, Gesetze, Anleitungen und Herleitung fehlen"
+      ]
+    },
+    "Kat/L-14": {
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Eigener Strang: Fenster ja; Artikel für Regeln, Mittel, Gesetze, Sitze und Ereignisse fehlen"
+      ]
+    },
+    "Gap/L11": {
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Ein Link unter der Stufe löst als Stummel auf, ist aber ungetestet: kein Link führt dorthin; Links in Texten und verschachtelte Tooltips fehlen"
+      ]
+    },
+    "Kat/A4": {
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Artikel je Fenster ja; Artikel je System und Wirkungsvertrag fehlen"
+      ]
+    },
+    "E/v3-lexicanum-concept/1": {
+      "tests": [
+        "e2e:einstieg-lexikon.spec.ts: Das Lexikon hat zu jedem Fenster einen Artikel, gesperrte sind Stummel"
+      ],
+      "luecken": [
+        "Drei Schichten, Artikeltypen, Generierung, Hinweise und Prüfungen fehlen; nur Stummel je Fenster"
+      ]
     }
   }
 }
