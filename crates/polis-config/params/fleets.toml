@@ -864,6 +864,14 @@ min = 1
 max = 1000
 default = 20
 live = true
+[fleets.ledger_rounds_kept]
+label = "Runden, die ein Kampfbericht im Einzelnen behält (ältere als eine Zeile)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 1000
+default = 12
+live = true
 [fleets.order_forward_damage]
 label = "Befehl „Vorgeschoben“: mehr Schaden (‰)"
 system = "fleets"

@@ -284,6 +284,9 @@ e2e:scenarios.spec.ts: Szenario ware-fehlt: Werkzeug fehlt
 e2e:scenarios.spec.ts: Szenario weg-zwischen-galaxien: Weg in eine andere Galaxie finden
 e2e:scenarios.spec.ts: Szenario werkstatt-bauen: Freien Werkplatz belegen
 e2e:scenarios.spec.ts: Szenario zeitleiste: Gildenabgabe wird fällig
+e2e:schlachtbuch.spec.ts: Schlacht: jede Flotte zeigt ihre Entwürfe mit Teilen und der letzten Runde
+e2e:schlachtbuch.spec.ts: Verlauf: der Bericht einer Schlacht spielt Runde für Runde ab
+e2e:ton.spec.ts: Ton: drei Kanäle, alle aus, Einstellung bleibt nach dem Neuladen
 e2e:ux-fenster.spec.ts: Barrierefreiheit archiv (Desktop): Rundenarchiv
 e2e:ux-fenster.spec.ts: Barrierefreiheit archiv (Handy): Rundenarchiv
 e2e:ux-fenster.spec.ts: Barrierefreiheit aufklaerung (Desktop): Aufklärung

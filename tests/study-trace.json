@@ -439,9 +439,9 @@
     },
     "Kat/S-15": {
       "tests": [
-        "e2e:scenarios.spec.ts: Szenario ton-leiser: Musik leiser stellen"
-      ],
-      "luecken": ["Lautstärke je Kanal: nur Musik geprüft"]
+        "e2e:scenarios.spec.ts: Szenario ton-leiser: Musik leiser stellen",
+        "e2e:ton.spec.ts: Ton: drei Kanäle, alle aus, Einstellung bleibt nach dem Neuladen"
+      ]
     },
     "Kat/L-01": {
       "tests": [
@@ -1246,6 +1246,31 @@
     },
     "Sys/Überblick nach Frage": {
       "muster": ["e2e:ux-ueberblick.spec.ts: "]
+    },
+    "§10": {
+      "tests": [
+        "e2e:ton.spec.ts: Ton: drei Kanäle, alle aus, Einstellung bleibt nach dem Neuladen"
+      ],
+      "luecken": [
+        "Orbitaldock: Schiffe der Schiffsschmiede steigen in den Orbit und werden im Dock gebaut (fehlt)",
+        "Schlachtmusik und Musik nach Lage (ruhig, Spannung, Schlacht) fehlen; Effekte der Schlacht sind noch nicht geprüft"
+      ]
+    },
+    "Gap/A4": {
+      "tests": [
+        "e2e:schlachtbuch.spec.ts: Verlauf: der Bericht einer Schlacht spielt Runde für Runde ab"
+      ],
+      "luecken": [
+        "Herold-Ausschnitt aus dem Schlachtbuch fehlt; wird nach dem Chronik-Rahmen von #765 angeschlossen (#433)"
+      ]
+    },
+    "E/v3-principles/4": {
+      "tests": [
+        "e2e:schlachtbuch.spec.ts: Schlacht: jede Flotte zeigt ihre Entwürfe mit Teilen und der letzten Runde"
+      ],
+      "luecken": [
+        "Zwei Entwürfe mit einem Teil Unterschied ergeben verschiedene Buchzeilen und einen anderen Ausgang: nur Kern-Test (polis-core fleets::ledger), kein e2e"
+      ]
     }
   }
 }

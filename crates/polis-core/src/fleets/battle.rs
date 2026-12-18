@@ -110,6 +110,17 @@ pub fn firepower(groups: &[Group]) -> i64 {
         .fold(0, i64::saturating_add)
 }
 
+/// What one group took of a round of fire.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Hit {
+    /// Damage the shields caught.
+    pub absorbed: i64,
+    /// Damage that went through to the structure.
+    pub taken: i64,
+    /// Targets destroyed.
+    pub lost: i64,
+}
+
 /// Fires `damage` at `targets` with the priority `focus` and the bonus
 /// `bonus` (‰) when the favoured class is there. Returns the losses per key;
 /// the wear of the groups is kept in `wear`.
@@ -120,16 +131,38 @@ pub fn fire(
     targets: &mut [Group],
     wear: &mut BTreeMap<String, i64>,
 ) -> BTreeMap<String, i64> {
+    fire_hits(damage, focus, bonus, targets, wear)
+        .into_iter()
+        .filter(|(_, blow)| blow.lost > 0)
+        .map(|(key, blow)| (key, blow.lost))
+        .collect()
+}
+
+/// The damage that lands when `damage` is fired at `targets` with the
+/// priority `focus`: the bonus `bonus` (‰) when the favoured class is there.
+#[must_use]
+pub fn boosted(damage: i64, focus: Focus, bonus: i64, targets: &[Group]) -> i64 {
     let favoured = focus.class();
-    let present = targets.iter().any(|group| group.class == favoured && group.count > 0);
-    let mut left = if present {
+    if targets.iter().any(|group| group.class == favoured && group.count > 0) {
         damage.saturating_mul(PER_MILLE + bonus) / PER_MILLE
     } else {
         damage
-    };
+    }
+}
+
+/// Like [`fire`], but returns what every hit group took.
+pub fn fire_hits(
+    damage: i64,
+    focus: Focus,
+    bonus: i64,
+    targets: &mut [Group],
+    wear: &mut BTreeMap<String, i64>,
+) -> BTreeMap<String, Hit> {
+    let favoured = focus.class();
+    let mut left = boosted(damage, focus, bonus, targets);
     let mut order: Vec<usize> = (0..targets.len()).collect();
     order.sort_by_key(|index| (targets[*index].class != favoured, targets[*index].class));
-    let mut losses = BTreeMap::new();
+    let mut hits = BTreeMap::new();
     for index in order {
         let group = &mut targets[index];
         if left <= 0 {
@@ -140,6 +173,8 @@ pub fn fire(
         }
         let shields = group.count.saturating_mul(group.shield);
         let through = left - shields;
+        let blow: &mut Hit = hits.entry(group.key.clone()).or_default();
+        blow.absorbed = left.min(shields);
         left = 0;
         if through <= 0 {
             continue;
@@ -152,15 +187,15 @@ pub fn fire(
         group.count -= lost;
         if group.count > 0 {
             wear.insert(group.key.clone(), pool - spent);
+            blow.taken = through;
         } else {
             wear.remove(&group.key);
             left = pool - spent;
+            blow.taken = (through - left).max(0);
         }
-        if lost > 0 {
-            losses.insert(group.key.clone(), lost);
-        }
+        blow.lost = lost;
     }
-    losses
+    hits
 }
 
 #[cfg(test)]
@@ -288,6 +323,15 @@ mod tests {
         let losses = fire(45, Focus::Small, 0, &mut targets, &mut wear);
         assert_eq!(losses, BTreeMap::from([("a".to_owned(), 2), ("b".to_owned(), 2)]));
         assert_eq!(wear, BTreeMap::from([("b".to_owned(), 5)]));
+    }
+
+    #[test]
+    fn a_wiped_group_took_only_what_it_could_hold() {
+        let mut wear = BTreeMap::new();
+        let mut targets = [group("a", Class::Small, 2, 0, 10), group("b", Class::Small, 5, 0, 10)];
+        let hits = fire_hits(45, Focus::Small, 0, &mut targets, &mut wear);
+        assert_eq!(hits["a"].taken, 20, "two ships of 10 hold 20, the rest goes on");
+        assert_eq!(hits["b"].taken, 25);
     }
 
     #[test]

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { runAction } from './actions';
 import { Band } from './Band';
 import { Menu } from './Menu';
+import { pressClick } from './sound';
 import type { Notice } from './notices';
 import type { MenuState, NextStep } from './stages';
 import { ShellContext, type OpenWindow, type Shell as ShellHandle } from './ShellContext';
@@ -78,7 +79,9 @@ export function Shell({ notices, menu, step, header, map, children }: Props) {
         <ShellContext.Provider value={shell}>
             <div
                 onClick={(event) => {
-                    if (event.target instanceof Element) runAction(event.target, shell);
+                    if (!(event.target instanceof Element)) return;
+                    runAction(event.target, shell);
+                    if (event.target.closest('button, [data-n]')) pressClick();
                 }}
             >
                 <header className="flex flex-wrap items-center gap-4">
