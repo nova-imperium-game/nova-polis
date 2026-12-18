@@ -4,7 +4,7 @@ title: Acceptance of a requirement
 description: When a requirement counts as done - an Opus reviewer accepts it as a whole against the study, in its GitHub issue, every night; tests alone do not close it.
 tags: [ops, rules, requirements, acceptance]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-17T04:30:00Z" }
+generated: { by: "agent:claude", at: "2026-12-18T01:15:00Z" }
 sources:
   - { id: nova-polis-179, resource: "https://github.com/nova-imperium-game/nova-polis/issues/179" }
   - { id: nova-polis-182, resource: "https://github.com/nova-imperium-game/nova-polis/issues/182" }
@@ -35,7 +35,7 @@ sources:
     finding, the issue closed as completed.
   * Rejected: label `status: abgelehnt` and a comment naming what is
     missing; the issue stays open and the work loop picks it up again.
-* „Green“ in the report means „not on `tests/red-list.txt`“ at that
+* „Green“ in the report means „not on `tests/red-list/`“ at that
   commit, not a fresh run; the reviewer runs the tests of the requirement
   before accepting.
 * A requirement that changes after its acceptance (a new decision of the owner, a reopened
