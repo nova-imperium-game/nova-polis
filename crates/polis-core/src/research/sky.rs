@@ -271,7 +271,11 @@ pub fn relight(world: &mut World, settings: &Settings, moment: GameMs) {
                 light -= value(Param::DysonShadowPermille).saturating_mul(swarm.level);
             }
         }
-        if research.blights.contains_key(&system) {
+        let shielded = research
+            .realms
+            .get(&owner)
+            .is_some_and(|studies| studies.knows(Tech::Antidote));
+        if research.blights.contains_key(&system) && !shielded {
             light -= value(Param::AstrophageEnergyLossPermille);
         }
         planet.light_permille = light.max(0);

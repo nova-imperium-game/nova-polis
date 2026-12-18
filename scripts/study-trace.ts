@@ -45,7 +45,6 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseDocument } from 'yaml';
 import { inheritTests, matrixOf, readFiles } from './requirements.ts';
@@ -53,7 +52,6 @@ import { INVENTORY, RED_LIST, readLists } from './test-lists.ts';
 
 export const MATRIX = 'tests/study-trace.json';
 /** The ratchet file of the bases before #179. */
-export const RATCHET = 'ratchets/study-open.txt';
 export const OWNER_LABEL = 'owner-review';
 const IDEAS = 'okf/features/v3-study-ideas.md';
 const CATALOG = 'anforderungen/v3-anforderungen.md';
@@ -444,7 +442,8 @@ export function ratchetFindings(
 
 /** The states on the base: its own script run in a worktree of it. */
 export function baseStates(ref: string): Map<string, State> | undefined {
-  const dir = mkdtempSync(path.join(tmpdir(), 'study-base-'));
+  // Inside the repository, so the base's scripts find its node_modules.
+  const dir = mkdtempSync(path.join(process.cwd(), '.study-base-'));
   try {
     execFileSync('git', ['worktree', 'add', '--detach', dir, ref], {
       stdio: 'ignore',
@@ -467,12 +466,6 @@ export function baseStates(ref: string): Map<string, State> | undefined {
       rmSync(dir, { recursive: true, force: true });
     }
   }
-}
-
-/** The ratchet before #179: a count in a file on the base. */
-export function parseRatchet(text: string): number | undefined {
-  const match = /^offen (\d+)$/m.exec(text);
-  return match ? Number(match[1]) : undefined;
 }
 
 const ORDER: State[] = [
@@ -541,17 +534,6 @@ export function report(
   return out.join('\n');
 }
 
-function gitShow(ref: string, file: string): string {
-  try {
-    return execFileSync('git', ['show', `${ref}:${file}`], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-  } catch {
-    return '';
-  }
-}
-
 function load(): Evaluation & {
   requirements: Requirement[];
   scenarios: Scenario[];
@@ -604,24 +586,7 @@ function main(args: string[]): number {
     const base = baseStates(argument);
     const findings = [...state.findings];
     if (base) findings.push(...ratchetFindings(state.states, base, labels));
-    else {
-      // The base predates #179: compare with the count it kept in a file,
-      // over the requirements its matrix knew (the new ones are open).
-      const before = parseRatchet(gitShow(argument, RATCHET));
-      const known = Object.keys(
-        (JSON.parse(gitShow(argument, MATRIX) || '{"entries":{}}') as Matrix)
-          .entries,
-      );
-      const open = known.filter((id) => state.states.get(id) === 'offen');
-      if (
-        before !== undefined &&
-        open.length > before &&
-        !labels.includes(OWNER_LABEL)
-      )
-        findings.push(
-          `offene Anforderungen ${before} → ${open.length}: nur der Eigentümer hebt die Ratsche (Label ${OWNER_LABEL})`,
-        );
-    }
+    else findings.push(`Basis ${argument} nicht auswertbar (git worktree)`);
     const tally = ORDER.map(
       (name) =>
         `${name} ${[...state.states.values()].filter((value) => value === name).length}`,
