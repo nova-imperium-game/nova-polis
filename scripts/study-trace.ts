@@ -5,13 +5,13 @@
 // file in okf/requirements/ (its content, hand state and fingerprint; see
 // scripts/requirements.ts), and the functions discussed with the owner
 // (okf/requirements/system/) are requirements too. tests/study-trace/
-// (one file per system) maps requirements to tests (code, outside okf/): `tests` (ids of
-// tests/inventory.txt: e2e, simulation, load), prefixes in `muster`, and
+// (one file per system) maps requirements to tests (code, outside okf/):
+// `tests` (ids of tests/inventory/: e2e, simulation, load), prefixes in `muster`, and
 // `luecken`. The scenarios of the study map themselves: a scenario names its
 // sections (`req` in studie-v3/metrik/szenarien.js), and its e2e test
 // `Szenario <id>: …` counts for each of them.
 //
-// The state of a requirement follows from its tests and tests/red-list.txt:
+// The state of a requirement follows from its tests and tests/red-list/:
 //   grün       every test is green, no gap is recorded, and the requirement
 //              is accepted (`geprueft`: only the report sets it, from the
 //              label `status: abgenommen` of its issue), because a test
@@ -23,7 +23,7 @@
 //
 // The check fails when
 //   * an entry names no requirement (the spec is merged on main first);
-//   * an entry names a test that is not in tests/inventory.txt;
+//   * an entry names a test that is not in tests/inventory/;
 //   * a hand status has no reason, or an unknown status;
 //   * the text of an [E] requirement no longer matches its source;
 //   * more of the requirements that exist on the base are open than on the
@@ -48,13 +48,11 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { parseDocument } from 'yaml';
 import { inheritTests, matrixOf, readFiles } from './requirements.ts';
+import { INVENTORY, RED_LIST, readLists } from './test-lists.ts';
 
 /** The test mapping: one file per system (tests/study-trace/<system>.json). */
 export const MATRIX = 'tests/study-trace';
-/** The ratchet file of the bases before #179. */
 export const OWNER_LABEL = 'owner-review';
-const INVENTORY = 'tests/inventory.txt';
-const RED_LIST = 'tests/red-list.txt';
 const IDEAS = 'okf/features/v3-study-ideas.md';
 const CATALOG = 'anforderungen/v3-anforderungen.md';
 const GAPS = 'okf/features/v3-gaps.md';
@@ -573,7 +571,7 @@ function load(): Evaluation & {
   inventory: string[];
 } {
   const { requirements, scenarios } = allRequirements();
-  const inventory = readList(read(INVENTORY));
+  const inventory = readLists(INVENTORY);
   const files = readFiles();
   const findings: string[] = [];
   const mapping = readMatrix(MATRIX, findings);
@@ -590,7 +588,7 @@ function load(): Evaluation & {
     scenarios,
     matrix,
     inventory,
-    readList(read(RED_LIST)),
+    readLists(RED_LIST),
   );
   return {
     ...evaluation,
@@ -635,7 +633,7 @@ function main(args: string[]): number {
       state.scenarios,
       state.matrix,
       state.inventory,
-      new Set(readList(read(RED_LIST))),
+      new Set(readLists(RED_LIST)),
       state.states,
     );
     if (argument) writeFileSync(argument, text);

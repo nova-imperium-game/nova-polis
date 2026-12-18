@@ -19,8 +19,8 @@ export const MAX_AGE_MS = 24 * 3_600_000;
 const NOT_COUNTED = [
   /(^|\/)Cargo\.lock$/,
   /(^|\/)package-lock\.json$/,
-  /^tests\/red-list\.txt$/,
-  /^tests\/study-trace\//,
+  /^tests\/(red-list|inventory)(\.txt$|\/)/,
+  /^tests\/study-trace(\.json$|\/)/,
   /^ratchets\//,
   /^okf\/log\//,
 ];
