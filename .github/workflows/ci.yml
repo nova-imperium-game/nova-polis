@@ -131,6 +131,20 @@ jobs:
     # scanning results of its head (rule code_scanning), else the pull request
     # never enters the queue; on main and daily as well.
     if: github.event_name != 'merge_group' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    # Code scanning compares the configurations (categories) of the head
+    # with those of main. main has two: this workflow on push and the daily
+    # run that calls it (daily.yml). A pull request that uploads only one
+    # stays „1 configuration not found“ and the ruleset keeps it out of the
+    # queue (2026-12-18..21, #173). So every run uploads both categories,
+    # named explicitly, whichever workflow called this one.
+    strategy:
+      fail-fast: false
+      matrix:
+        category:
+          [
+            '.github/workflows/ci.yml:codeql',
+            '.github/workflows/daily.yml:codeql',
+          ]
     runs-on: ubuntu-latest
     env:
       CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
@@ -149,6 +163,7 @@ jobs:
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           output: sarif
+          category: ${{ matrix.category }}
       - name: Findings of severity high or above block
         run: node .github/scripts/codeql-gate.mjs sarif
 
