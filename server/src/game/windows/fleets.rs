@@ -63,6 +63,12 @@ impl Look<'_> {
         }
     }
 
+    /// Whether the realm may build, draft and launch ships: space flight
+    /// begins with Kommunikation 1 (the same gate as the core's fleet orders).
+    pub(super) fn flies(&self) -> bool {
+        polis_core::research::knows(&self.world, self.seat, polis_core::research::Tech::Communication1)
+    }
+
     pub(super) fn rules(&self) -> Rules<'_> {
         Rules {
             settings: &self.round.settings,
@@ -225,7 +231,7 @@ fn yard_lines(look: &Look<'_>, place: Place) -> Vec<Line> {
             } else {
                 format!("{name} ({hull})")
             };
-            let affordable = planet.is_some_and(|planet| planet.affords(stats.price));
+            let affordable = look.flies() && planet.is_some_and(|planet| planet.affords(stats.price));
             Line {
                 text: format!(
                     "{title}: Angriff {}, Schild {}, Rumpf {}, Tempo {}",
@@ -273,13 +279,21 @@ fn order_lines(look: &Look<'_>, place: Place) -> Vec<Line> {
     }
 }
 
+/// Why the ship buttons are off before space flight, as the first line.
+fn grounded(look: &Look<'_>) -> Option<Line> {
+    (!look.flies()).then(|| Line {
+        warn: true,
+        ..line("Die Raumfahrt beginnt erst mit Kommunikation 1: bis dahin baut, entwirft und sendet dein Reich keine Schiffe.")
+    })
+}
+
 fn yard_view(look: &Look<'_>, handle: &str) -> Option<Value> {
     let place = look.own_place(handle)?;
     let name = look.world_name(place);
     let sections = vec![
         section(
             &format!("SCHIFFSBAU AUF {}", name.to_uppercase()),
-            yard_lines(look, place),
+            grounded(look).into_iter().chain(yard_lines(look, place)).collect(),
         ),
         section("IN DER WERFT", order_lines(look, place)),
         section(
@@ -309,7 +323,7 @@ fn kit_view(look: &Look<'_>) -> Value {
         .iter()
         .filter(|hull| **hull != Hull::Salvage)
         .map(|hull| Line {
-            buttons: vec![button("Neuer Entwurf", DRAFT, hull.code(), true)],
+            buttons: vec![button("Neuer Entwurf", DRAFT, hull.code(), look.flies())],
             ..noted(
                 format!("{} (Standard)", hull.label()),
                 "Der Standard kostet nichts. Ein geänderter Entwurf wird entwickelt.",
@@ -329,6 +343,7 @@ fn kit_view(look: &Look<'_>) -> Value {
             ..noted(found.hull.label(), state)
         });
     }
+    lines.splice(0..0, grounded(look));
     json!({ "title": "Flottenbaukasten", "sections": [section("ENTWÜRFE", lines)] })
 }
 
@@ -696,13 +711,14 @@ fn attack_view(look: &Look<'_>, target: Place) -> Option<Value> {
                     grouped(fuel)
                 )),
                 warn: false,
-                buttons: vec![button("Senden", SEND, id.to_string(), tank >= fuel)],
+                buttons: vec![button("Senden", SEND, id.to_string(), look.flies() && tank >= fuel)],
             }
         })
         .collect();
     if owned.is_empty() {
         owned.push(line("Keine Flotte steht bereit: 0 da."));
     }
+    owned.splice(0..0, grounded(look));
     Some(json!({
         "title": format!("Angriff auf {}", planet.name),
         "sections": [
@@ -786,7 +802,7 @@ fn threats(world: &World, place: Place, seat: PlayerId) -> Vec<(u32, &Fleet, i64
 }
 
 fn defence_view(look: &Look<'_>, handle: &str) -> Option<Value> {
-    let rules = look.rules();
+    let (rules, flies) = (look.rules(), look.flies());
     let navy = look.navy();
     let place = look.own_place(handle)?;
     let name = look.world_name(place);
@@ -873,10 +889,11 @@ fn defence_view(look: &Look<'_>, handle: &str) -> Option<Value> {
             warn: false,
             buttons: vec![Button {
                 amount: Some(1),
-                ..button("Bauen", ORDER, model.to_string(), planet.affords(stats.price))
+                ..button("Bauen", ORDER, model.to_string(), flies && planet.affords(stats.price))
             }],
         });
     }
+    build.splice(0..0, grounded(look));
     Some(json!({
         "title": format!("Abwehr von {name}"),
         "sections": [

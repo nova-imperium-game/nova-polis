@@ -68,7 +68,9 @@ fn fighters_of(world: &World, fleet: &Fleet) -> i64 {
 }
 
 /// The fighters of `player`: interceptors and hunters (standard or of an own
-/// design) of fleets standing idle.
+/// design) of fleets standing idle, anywhere: only the tests count them so;
+/// a raid takes those in range ([`readiness`]).
+#[cfg(test)]
 #[must_use]
 pub fn fighters(world: &World, player: PlayerId) -> i64 {
     world

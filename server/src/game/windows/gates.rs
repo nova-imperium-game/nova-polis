@@ -559,7 +559,7 @@ impl Look<'_> {
     /// The strike of the main guild, or the threat of one.
     fn strike_lines(&self) -> Vec<Line> {
         let mut lines = Vec::new();
-        if let Some(strike) = self.world.gates.strike {
+        if let Some(strike) = self.world.gates.strike_at(self.moment) {
             lines.push(Line {
                 text: format!(
                     "Die Raumfahrergilde streikt: Ihre Tore sind geschlossen, {}.",
@@ -632,7 +632,7 @@ impl Look<'_> {
 
     /// The flight order between two galaxies: the ways the seat may use.
     fn route_text(&self, first: u32, second: u32) -> String {
-        let ways = travel::ways(&self.world.gates, first, second, self.seat);
+        let ways = travel::ways(&self.world.gates, self.moment, first, second, self.seat);
         let named: Vec<String> = ways
             .iter()
             .filter_map(|step| match step {

@@ -34,8 +34,9 @@ fn variant(key: &str) -> String {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Not `params.toml`: Cargo reruns a build script on every build while a
+    // watched path is missing. The test `no_params_toml_is_left` guards it.
     println!("cargo::rerun-if-changed=params");
-    println!("cargo::rerun-if-changed=params.toml");
     if fs::metadata("params.toml").is_ok() {
         return Err("params.toml is split into params/<group>.toml (#173): move its sections there".into());
     }

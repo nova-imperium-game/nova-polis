@@ -162,6 +162,18 @@ pub fn astronomy_stage(settings: &Settings, moment: GameMs, level: i64) -> Optio
     })
 }
 
+/// The galaxy Astronomie shows next to the own one `home`: the next higher
+/// one, or the next lower one for a realm in the last galaxy.
+#[must_use]
+pub fn neighbour_galaxy(universe: &Universe, home: u32) -> Option<u32> {
+    universe
+        .galaxies
+        .keys()
+        .copied()
+        .find(|other| *other > home)
+        .or_else(|| universe.galaxies.keys().copied().rfind(|other| *other < home))
+}
+
 /// Lifts the fog for `player` as the level `level` shows it, around `home`.
 pub fn reveal(
     universe: &mut Universe,
@@ -187,12 +199,7 @@ pub fn reveal(
         Reach::Around(radius) => return universe.reveal_around(player, home, settings.value(radius, moment)),
         Reach::Galaxy => galaxy(universe, &|other| other == home.galaxy),
         Reach::NextGalaxy => {
-            let next = universe
-                .galaxies
-                .keys()
-                .copied()
-                .find(|other| *other > home.galaxy)
-                .or_else(|| universe.galaxies.keys().copied().rfind(|other| *other < home.galaxy));
+            let next = neighbour_galaxy(universe, home.galaxy);
             galaxy(universe, &|other| other == home.galaxy || Some(other) == next)
         }
         Reach::All => galaxy(universe, &|_| true),

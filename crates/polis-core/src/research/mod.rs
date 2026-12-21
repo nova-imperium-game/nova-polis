@@ -1075,6 +1075,17 @@ mod tests {
         world.research.realms.entry(lea).or_default().astronomy = 1;
         assert_eq!(stage(&world, lea, &settings, START), 1);
         assert_eq!(guide(&world, lea, &settings, START).unwrap().window, "research");
+        world.research.realms.entry(lea).or_default().running = Some(Running {
+            project: Project::Tech(Tech::Communication1),
+            started: START,
+            finishes: GameMs(START.0 + 1000),
+            auto: false,
+        });
+        assert!(
+            guide(&world, lea, &settings, START).unwrap().window.ends_with(":bauen"),
+            "while Kommunikation 1 is studied, build on"
+        );
+        world.research.realms.entry(lea).or_default().running = None;
         world
             .research
             .realms
@@ -1084,6 +1095,17 @@ mod tests {
             .insert(Tech::Communication1);
         assert_eq!(stage(&world, lea, &settings, START), 2);
         assert_eq!(guide(&world, lea, &settings, START), None);
+        world.research.realms.entry(lea).or_default().running = Some(Running {
+            project: Project::Astronomy(2),
+            started: START,
+            finishes: GameMs(START.0 + 1000),
+            auto: false,
+        });
+        assert_eq!(
+            guide(&world, lea, &settings, START),
+            None,
+            "a running study does not bring the guide back after the first flight"
+        );
         assert_eq!(ages::STAGES[stage(&world, lea, &settings, START)].epoch, Era::Cradle);
     }
 

@@ -464,7 +464,13 @@ impl Desk {
     }
 
     fn blight(&self) -> Vec<Line> {
-        let eaten = self.world.research.eaten_worlds(&self.world.universe, self.seat);
+        // A realm that knows the antidote is shielded: its worlds lose nothing.
+        let shielded = polis_core::research::knows(&self.world, self.seat, Tech::Antidote);
+        let eaten = if shielded {
+            Vec::new()
+        } else {
+            self.world.research.eaten_worlds(&self.world.universe, self.seat)
+        };
         let loss = percent(self.settings.value(Param::AstrophageEnergyLossPermille, self.moment));
         if eaten.is_empty() {
             return vec![noted(
@@ -675,10 +681,11 @@ pub fn notices(round: &Round, seat: PlayerId) -> Vec<Notice> {
             continue;
         }
         let star = star_name(world, seat, *system);
+        let shielded = polis_core::research::knows(world, seat, Tech::Antidote);
         let mine: Vec<String> = world
             .universe
             .worlds_of(seat)
-            .filter(|(place, _)| place.system_ref() == *system)
+            .filter(|(place, _)| !shielded && place.system_ref() == *system)
             .map(|(_, planet)| planet.name.clone())
             .collect();
         let stake = if mine.is_empty() {
@@ -1008,6 +1015,20 @@ mod tests {
         assert!(text.contains("Deine Sonne ist befallen"), "{text}");
         let rival = notices(&round, PlayerId(2));
         assert!(rival.iter().all(|notice| !notice.key.starts_with("astrophagen:")));
+    }
+
+    #[test]
+    fn a_realm_that_knows_the_antidote_is_not_told_its_worlds_lose() {
+        let mut round = round_of("schieber-universum");
+        polis_core::research::teach(&mut round.world, PlayerId(1), Tech::Antidote);
+        let found = notices(&round, PlayerId(1));
+        let blight = found
+            .iter()
+            .find(|notice| notice.key.starts_with("astrophagen:"))
+            .unwrap();
+        assert!(!blight.stake.starts_with("Deine Welten dort"), "{}", blight.stake);
+        let text = shown(&round, PlayerId(1), "astro");
+        assert!(!text.contains("Deine Sonne ist befallen"), "{text}");
     }
 
     #[test]
