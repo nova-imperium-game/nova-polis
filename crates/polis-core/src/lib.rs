@@ -7,6 +7,7 @@
 
 pub mod chart;
 pub mod clock;
+pub mod contacts;
 pub mod economy;
 pub mod fleets;
 pub mod friends;
@@ -26,9 +27,11 @@ pub mod republic;
 pub mod research;
 pub mod rewind;
 pub mod rng;
+pub mod stages;
 pub mod system;
 pub mod trade;
 pub mod universe;
+pub mod void;
 pub mod world;
 
 pub use economy::{Building, HomeWorld};

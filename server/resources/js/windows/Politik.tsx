@@ -3,7 +3,7 @@
 // proposals, demands and uprisings, „Das Reich“ with reports and sectors,
 // and the empire overview (`tabellen`). The server sends the German texts;
 // this file only draws them. Buttons carry `data-n`/`data-a`.
-import { useState } from 'react';
+import type { Shell } from '../shell/ShellContext';
 import type { WindowDef, WindowView } from './types';
 import { Sections } from './Welt';
 
@@ -54,35 +54,36 @@ interface Row {
     critical: boolean;
 }
 
-type Order = { key: string; up: boolean } | null;
-
-function sorted(rows: Row[], order: Order): Row[] {
-    if (!order) return rows;
-    const factor = order.up ? 1 : -1;
-    return [...rows].sort((left, right) => {
-        const first = left.cells[order.key] ?? '';
-        const second = right.cells[order.key] ?? '';
-        if (typeof first === 'number' && typeof second === 'number') return (first - second) * factor;
-        return String(first).localeCompare(String(second), 'de') * factor;
-    });
+interface Table {
+    columns: Column[];
+    rows: Row[];
+    page: number;
+    pages: number;
+    total: number;
+    sums: Record<string, number>;
+    sort: { key: string; up: boolean } | null;
 }
 
-function total(rows: Row[], column: Column): string {
-    const values = rows
-        .map((entry) => entry.cells[column.key])
-        .filter((cell): cell is number => typeof cell === 'number');
-    if (!column.sum || values.length === 0) return '';
-    const total = values.reduce((left, right) => left + right, 0);
-    return column.sum === 'mean' ? `Ø ${Math.round(total / values.length)}` : total.toLocaleString('de-DE');
+/** The argument of the window: the page and, when sorted, the column. */
+function argument(page: number, order: Table['sort']): string {
+    return order ? `seite:${page}:${order.key}:${order.up ? 'auf' : 'ab'}` : `seite:${page}`;
 }
 
-function Overview({ view }: { view: WindowView }) {
-    const data = view.table as { columns: Column[]; rows: Row[] } | undefined;
-    const [order, setOrder] = useState<Order>(null);
+function total(data: Table, column: Column): string {
+    const value = data.sums[column.key];
+    if (!column.sum || value === undefined) return '';
+    return column.sum === 'mean' ? `Ø ${value}` : value.toLocaleString('de-DE');
+}
+
+// One page of the worlds comes from the server, sorted there, with the sums
+// over every world (hundreds of worlds do not travel at once).
+function Overview({ view, shell }: { view: WindowView; shell: Shell }) {
+    const data = view.table as Table | undefined;
     if (!data) return null;
-    const next = (key: string): Order =>
+    const order = data.sort;
+    const show = (page: number, sort: Table['sort']) => shell.open('tabellen', argument(page, sort));
+    const next = (key: string): Table['sort'] =>
         order?.key !== key ? { key, up: true } : order.up ? { key, up: false } : null;
-    const rows = sorted(data.rows, order);
     return (
         <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -100,7 +101,7 @@ function Overview({ view }: { view: WindowView }) {
                                     <button
                                         type="button"
                                         className="btn-text uppercase"
-                                        onClick={() => setOrder(next(column.key))}
+                                        onClick={() => show(1, next(column.key))}
                                     >
                                         {column.label}
                                         {active ? (order.up ? ' ▲' : ' ▼') : ''}
@@ -111,7 +112,7 @@ function Overview({ view }: { view: WindowView }) {
                     </tr>
                 </thead>
                 <tbody>
-                    {rows.map((entry) => (
+                    {data.rows.map((entry) => (
                         <tr key={entry.name} className={entry.critical ? 'font-bold text-[#f0a080]' : ''}>
                             <td>
                                 <button type="button" className="btn-small" data-n="p6wgo" data-a={entry.open}>
@@ -131,15 +132,36 @@ function Overview({ view }: { view: WindowView }) {
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td>{rows.length} Welten</td>
+                        <td>{data.total} Welten</td>
                         {data.columns.map((column) => (
                             <td key={column.key} className="text-right">
-                                {total(rows, column)}
+                                {total(data, column)}
                             </td>
                         ))}
                     </tr>
                 </tfoot>
             </table>
+            <nav className="mt-2 flex items-center gap-2" aria-label="Seiten">
+                <button
+                    type="button"
+                    className="btn-small"
+                    disabled={data.page <= 1}
+                    onClick={() => show(data.page - 1, order)}
+                >
+                    Vorige Seite
+                </button>
+                <span>
+                    Seite {data.page} von {data.pages}
+                </span>
+                <button
+                    type="button"
+                    className="btn-small"
+                    disabled={data.page >= data.pages}
+                    onClick={() => show(data.page + 1, order)}
+                >
+                    Nächste Seite
+                </button>
+            </nav>
         </div>
     );
 }
@@ -169,6 +191,6 @@ export const politicsWindows: WindowDef[] = [
     {
         key: 'tabellen',
         title: titled('Reichsübersicht'),
-        render: (view) => <Overview view={view} />,
+        render: (view, shell) => <Overview view={view} shell={shell} />,
     },
 ];

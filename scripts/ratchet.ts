@@ -4,7 +4,7 @@
 // line says), no line may be higher than on the base of the change, and only
 // the owner raises a line (label `owner-review`). `write` lowers the files.
 //
-//   magic-numbers  every number of the game is data (params.toml, admin
+//   magic-numbers  every number of the game is data (crates/polis-config/params/, admin
 //                  panel); a numeric literal other than 0 and 1 in the
 //                  production code of the rules, the simulation, the server
 //                  or the frontend is a finding. Tests are not checked.

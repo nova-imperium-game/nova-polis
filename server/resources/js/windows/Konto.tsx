@@ -1,4 +1,8 @@
-// The window „Einstellungen und Konto“ (`konto`): the sound of this device.
+// The window „Einstellungen und Konto“ (`konto`): the sound of this device,
+// the second factor and logging out (issue #169).
+import { router, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import type { MenuState } from '../shell/stages';
 import { useNumbers, useSound, type Level, type SoundNumbers } from '../shell/sound';
 import type { WindowDef } from './types';
 
@@ -10,7 +14,7 @@ const LEVELS: [Level, string][] = [
 
 function Switch({ code, value }: { code: string; value: boolean }) {
     return (
-        <div className="flex gap-1">
+        <div className="flex gap-2">
             <button type="button" className="btn-small" data-n="ton" data-a={`${code}:1`} aria-pressed={value}>
                 An
             </button>
@@ -46,7 +50,7 @@ function Sound({ numbers }: { numbers: SoundNumbers }) {
                 <Switch code="sfx" value={sound.effects} />
             </SettingRow>
             <SettingRow title="Lautstärke" hint="Gilt für Musik und Effekte.">
-                <div className="flex gap-1">
+                <div className="flex gap-2">
                     {LEVELS.map(([level, title]) => (
                         <button
                             key={level}
@@ -69,10 +73,68 @@ function Sound({ numbers }: { numbers: SoundNumbers }) {
     );
 }
 
+function Account() {
+    return (
+        <div className="mt-4">
+            <h3 className="text-sm tracking-wide">KONTO</h3>
+            <SettingRow
+                title="Zweiter Faktor"
+                hint="Eine Authenticator-App schützt dein Konto zusätzlich zum Passwort."
+            >
+                <a href="/konto/zweiter-faktor" className="btn-small">
+                    Verwalten
+                </a>
+            </SettingRow>
+            <button type="button" className="btn-small mt-3" onClick={() => router.post('/abmelden')}>
+                Abmelden
+            </button>
+        </div>
+    );
+}
+
+/** „Alles zeigen“: every window of the menu, greyed out below its stage. */
+function ShowAll() {
+    const menu = (usePage().props as { menu?: MenuState | null }).menu;
+    const [on, setOn] = useState(menu?.show_all ?? false);
+    useEffect(() => setOn(menu?.show_all ?? false), [menu?.show_all]);
+    if (!menu) return null;
+    return (
+        <div>
+            <h3 className="text-sm tracking-wide">ANZEIGE</h3>
+            <SettingRow
+                title="Alles zeigen"
+                hint="Zeigt jedes Fenster; was noch nicht offen ist, ist grau und nennt den Grund."
+            >
+                <label className="btn-small flex items-center gap-2">
+                    <input
+                        type="checkbox"
+                        checked={on}
+                        onChange={(event) => {
+                            setOn(event.target.checked);
+                            router.post(
+                                '/konto/alles-zeigen',
+                                { zeigen: event.target.checked ? 'an' : 'aus' },
+                                { preserveState: true, preserveScroll: true },
+                            );
+                        }}
+                    />
+                    Alles zeigen
+                </label>
+            </SettingRow>
+        </div>
+    );
+}
+
 export const accountWindows: WindowDef[] = [
     {
         key: 'konto',
         title: () => 'Einstellungen und Konto',
-        render: (view) => <Sound numbers={(view.numbers ?? {}) as SoundNumbers} />,
+        render: (view) => (
+            <>
+                <ShowAll />
+                <Sound numbers={(view.numbers ?? {}) as SoundNumbers} />
+                <Account />
+            </>
+        ),
     },
 ];

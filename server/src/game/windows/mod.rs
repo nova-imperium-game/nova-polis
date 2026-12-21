@@ -29,6 +29,7 @@ pub mod trade;
 pub mod trade_map;
 pub mod trade_money;
 pub mod universe;
+pub mod void;
 
 /// Who looks: the round as it stands and the seat of the player.
 #[derive(Clone, Copy, Debug)]

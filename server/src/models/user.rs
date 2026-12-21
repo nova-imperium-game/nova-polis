@@ -1,5 +1,6 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
+use laravel::mail::Address;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
@@ -27,6 +28,8 @@ pub struct User {
     pub login_token: Option<String>,
     /// The realm a game master looks at, as its player sees it.
     pub viewing_seat: Option<i64>,
+    /// When the account confirmed its first second factor (issue #169).
+    pub second_factor_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -49,6 +52,19 @@ impl User {
     #[must_use]
     pub fn is_master(&self) -> bool {
         self.is_gm() || self.is_admin()
+    }
+
+    /// Whether the account must have a second factor: admins and game
+    /// masters always (issue #169), players may.
+    #[must_use]
+    pub fn needs_second_factor(&self) -> bool {
+        self.is_admin() || self.is_gm()
+    }
+}
+
+impl From<&User> for Address {
+    fn from(user: &User) -> Self {
+        Address::new(&user.email).with_name(&user.name)
     }
 }
 

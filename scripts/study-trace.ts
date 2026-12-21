@@ -1,45 +1,58 @@
 // The traceability matrix of the V3 study (owner, 2026-12-14, #141: the
 // whole study, checkable as a CI gate, so nothing is forgotten).
 //
-// Every requirement of the study is read from its source and must have an
-// entry in tests/study-trace.json. An entry names the tests that check it
-// (ids of tests/inventory.txt: e2e, simulation, load) or a status with a
-// reason. The scenarios of the study map themselves: a scenario names its
+// Every requirement is read from its source; since #179 each one also has a
+// file in okf/requirements/ (its content, hand state and fingerprint; see
+// scripts/requirements.ts), and the functions discussed with the owner
+// (okf/requirements/system/) are requirements too. tests/study-trace.json
+// maps requirements to tests (code, outside okf/): `tests` (ids of
+// tests/inventory/: e2e, simulation, load), prefixes in `muster`, and
+// `luecken`. The scenarios of the study map themselves: a scenario names its
 // sections (`req` in studie-v3/metrik/szenarien.js), and its e2e test
 // `Szenario <id>: …` counts for each of them.
 //
-// The state of an entry follows from its tests and tests/red-list.txt:
-//   grün       every test is green, no gap is recorded, and someone has
-//              compared the whole requirement with the game (`geprueft`:
-//              date and source), because a test checks only part of it
-//   teilweise  some tests are green, some red, or all green with a gap in
-//              `luecken` or without `geprueft`
+// The state of a requirement follows from its tests and tests/red-list/:
+//   grün       every test is green, no gap is recorded, and the requirement
+//              is accepted (`geprueft`: only the report sets it, from the
+//              label `status: abgenommen` of its issue), because a test
+//              checks only part of it
+//   teilweise  some tests are green, some red, or all green with a gap
 //   rot        tests exist, all red (written first, the system is missing)
-//   offen      no test yet
-//   verworfen / ersetzt / prozess   set by hand, with `grund`
+//   offen      no test yet, or no entry (not an error)
+//   verworfen / ersetzt / prozess   set by hand in the file, with a reason
 //
 // The check fails when
-//   * a requirement of the sources has no entry, or an entry no requirement;
-//   * an entry names a test that is not in tests/inventory.txt;
+//   * an entry names no requirement (the spec is merged on main first);
+//   * an entry names a test that is not in tests/inventory/;
 //   * a hand status has no reason, or an unknown status;
-//   * the text of an [E] entry no longer matches its source (the list moved);
-//   * ratchets/study-open.txt does not hold today's count of open entries
-//     (tight), or the count is higher than on the base and the pull request
-//     has no label `owner-review` (a ratchet: open may only shrink).
+//   * the text of an [E] requirement no longer matches its source;
+//   * more of the requirements that exist on the base are open than on the
+//     base and the pull request has no label `owner-review` (a ratchet: open
+//     may only shrink; the base is evaluated by its own script in a git
+//     worktree, so an okf/-only pull request never needs a file outside
+//     okf/).
 //
 //   node scripts/study-trace.ts check <base-ref>
-//   node scripts/study-trace.ts write            lowers the ratchet
+//   node scripts/study-trace.ts states           the states as JSON
 //   node scripts/study-trace.ts report [out.md]  the gap report per source
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { parseDocument } from 'yaml';
+import { inheritTests, matrixOf, readFiles } from './requirements.ts';
+import { INVENTORY, RED_LIST, readLists } from './test-lists.ts';
 
 export const MATRIX = 'tests/study-trace.json';
-export const RATCHET = 'ratchets/study-open.txt';
+/** The ratchet file of the bases before #179. */
 export const OWNER_LABEL = 'owner-review';
-const INVENTORY = 'tests/inventory.txt';
-const RED_LIST = 'tests/red-list.txt';
 const IDEAS = 'okf/features/v3-study-ideas.md';
 const CATALOG = 'anforderungen/v3-anforderungen.md';
 const GAPS = 'okf/features/v3-gaps.md';
@@ -48,6 +61,8 @@ const DESIGN = 'okf/design';
 const DESIGN_SYSTEM = 'okf/features/v3-design-system.md';
 const UX_CHECKS = 'okf/design/ux-checks.md';
 const METRIK = 'studie-v3/metrik';
+/** Requirements without a study source: the owner decided them later (#179). */
+const SYSTEM = 'okf/requirements/system';
 const SCENARIO_FILE = 'e2e:scenarios.spec.ts';
 /** The sections of the ideas that are split into their mechanics. */
 const SPLIT_SECTIONS: ReadonlySet<number> = new Set([90, 91]);
@@ -260,8 +275,31 @@ export function allRequirements(): {
       source: `${METRIK}/fragen.js`,
     })),
     ...features.flatMap((file) => decisionRequirements(read(file), file)),
+    ...systemRequirements(),
   ];
   return { requirements, scenarios };
+}
+
+/** The requirements of okf/requirements/system/: their file is the source. */
+export function systemRequirements(): Requirement[] {
+  if (!existsSync(SYSTEM)) return [];
+  return readdirSync(SYSTEM)
+    .filter((name) => name.endsWith('.md') && name !== 'index.md')
+    .sort()
+    .map((name) => {
+      const file = `${SYSTEM}/${name}`;
+      const raw = read(file);
+      const end = raw.indexOf('\n---\n', 3);
+      const fields = (parseDocument(raw.slice(4, end + 1)).toJS() ??
+        {}) as Record<string, unknown>;
+      const id = String(fields['x-polis-id'] ?? '');
+      return {
+        id,
+        group: 'Sys',
+        title: String(fields.title ?? id).replace(`${id} `, ''),
+        source: file,
+      };
+    });
 }
 
 /** The ids of a list file: one per line, `#` starts a comment. */
@@ -345,13 +383,8 @@ export function evaluate(
     if (ids.has(requirement.id))
       findings.push(`Anforderung doppelt in den Quellen: ${requirement.id}`);
     ids.add(requirement.id);
-    const entry = matrix.entries[requirement.id];
-    if (!entry) {
-      findings.push(
-        `Anforderung ohne Eintrag in ${MATRIX}: ${requirement.id} (${requirement.title})`,
-      );
-      continue;
-    }
+    // No entry: open, not an error (#179: a spec is merged before its tests).
+    const entry = matrix.entries[requirement.id] ?? {};
     if (requirement.text !== undefined && entry.text !== requirement.text)
       findings.push(
         `Text passt nicht mehr zur Quelle, die Liste hat sich verschoben: ${requirement.id} ist jetzt „${requirement.text}“`,
@@ -386,28 +419,53 @@ export function evaluate(
   return { findings, states, open };
 }
 
-/** The findings of the ratchet of open entries. */
+/**
+ * The ratchet of open requirements (#179): only the requirements that exist
+ * on the base count, so a spec merged on its own (an okf/-only pull request)
+ * never trips it. Among them no more may be open than on the base.
+ */
 export function ratchetFindings(
-  open: number,
-  file: number | undefined,
-  base: number | undefined,
+  states: Map<string, State>,
+  base: Map<string, State> | undefined,
   labels: readonly string[],
 ): string[] {
-  const findings: string[] = [];
-  if (file !== open)
-    findings.push(
-      `${RATCHET} sagt ${file ?? 'nichts'}, offen sind ${open}: node scripts/study-trace.ts write`,
-    );
-  if (base !== undefined && open > base && !labels.includes(OWNER_LABEL))
-    findings.push(
-      `offene Anforderungen ${base} → ${open}: eine neue Anforderung braucht einen Test (rot geschrieben) oder einen Status mit Grund; nur der Eigentümer hebt die Ratsche (Label ${OWNER_LABEL})`,
-    );
-  return findings;
+  if (!base) return [];
+  const common = [...base.keys()].filter((id) => states.has(id));
+  const before = common.filter((id) => base.get(id) === 'offen').length;
+  const now = common.filter((id) => states.get(id) === 'offen');
+  if (now.length <= before || labels.includes(OWNER_LABEL)) return [];
+  const reopened = now.filter((id) => base.get(id) !== 'offen');
+  return [
+    `offene Anforderungen ${before} → ${now.length} (wieder offen: ${reopened.join(', ')}): nur der Eigentümer hebt die Ratsche (Label ${OWNER_LABEL})`,
+  ];
 }
 
-export function parseRatchet(text: string): number | undefined {
-  const match = /^offen (\d+)$/m.exec(text);
-  return match ? Number(match[1]) : undefined;
+/** The states on the base: its own script run in a worktree of it. */
+export function baseStates(ref: string): Map<string, State> | undefined {
+  // Inside the repository, so the base's scripts find its node_modules.
+  const dir = mkdtempSync(path.join(process.cwd(), '.study-base-'));
+  try {
+    execFileSync('git', ['worktree', 'add', '--detach', dir, ref], {
+      stdio: 'ignore',
+    });
+    const raw = execFileSync('node', ['scripts/study-trace.ts', 'states'], {
+      cwd: dir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    return new Map(Object.entries(JSON.parse(raw) as Record<string, State>));
+  } catch {
+    return undefined;
+  } finally {
+    try {
+      execFileSync('git', ['worktree', 'remove', '--force', dir], {
+        stdio: 'ignore',
+      });
+    } catch {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
 }
 
 const ORDER: State[] = [
@@ -476,17 +534,6 @@ export function report(
   return out.join('\n');
 }
 
-function gitShow(ref: string, file: string): string {
-  try {
-    return execFileSync('git', ['show', `${ref}:${file}`], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-  } catch {
-    return '';
-  }
-}
-
 function load(): Evaluation & {
   requirements: Requirement[];
   scenarios: Scenario[];
@@ -494,16 +541,37 @@ function load(): Evaluation & {
   inventory: string[];
 } {
   const { requirements, scenarios } = allRequirements();
-  const matrix = JSON.parse(read(MATRIX)) as Matrix;
-  const inventory = readList(read(INVENTORY));
+  const inventory = readLists(INVENTORY);
+  const files = readFiles();
+  const findings: string[] = [];
+  const matrix = matrixOf(
+    requirements,
+    files,
+    JSON.parse(read(MATRIX)) as Matrix,
+    findings,
+  );
+  inheritTests(
+    matrix,
+    files,
+    scenarioTests(scenarios, inventory),
+    inventory,
+    findings,
+  );
   const evaluation = evaluate(
     requirements,
     scenarios,
     matrix,
     inventory,
-    readList(read(RED_LIST)),
+    readLists(RED_LIST),
   );
-  return { ...evaluation, requirements, scenarios, matrix, inventory };
+  return {
+    ...evaluation,
+    findings: [...findings, ...evaluation.findings],
+    requirements,
+    scenarios,
+    matrix,
+    inventory,
+  };
 }
 
 function main(args: string[]): number {
@@ -515,15 +583,10 @@ function main(args: string[]): number {
     }
     const state = load();
     const labels = (process.env.PR_LABELS ?? '').split(',');
-    const findings = [
-      ...state.findings,
-      ...ratchetFindings(
-        state.open,
-        parseRatchet(read(RATCHET)),
-        parseRatchet(gitShow(argument, RATCHET)),
-        labels,
-      ),
-    ];
+    const base = baseStates(argument);
+    const findings = [...state.findings];
+    if (base) findings.push(...ratchetFindings(state.states, base, labels));
+    else findings.push(`Basis ${argument} nicht auswertbar (git worktree)`);
     const tally = ORDER.map(
       (name) =>
         `${name} ${[...state.states.values()].filter((value) => value === name).length}`,
@@ -532,12 +595,9 @@ function main(args: string[]): number {
     for (const finding of findings) console.error(`::error::${finding}`);
     return findings.length ? 1 : 0;
   }
-  if (command === 'write') {
+  if (command === 'states') {
     const state = load();
-    writeFileSync(
-      RATCHET,
-      `# Offene Anforderungen der Studie (scripts/study-trace.ts); darf nur sinken.\noffen ${state.open}\n`,
-    );
+    console.log(JSON.stringify(Object.fromEntries(state.states)));
     return 0;
   }
   if (command === 'report') {
@@ -547,14 +607,14 @@ function main(args: string[]): number {
       state.scenarios,
       state.matrix,
       state.inventory,
-      new Set(readList(read(RED_LIST))),
+      new Set(readLists(RED_LIST)),
       state.states,
     );
     if (argument) writeFileSync(argument, text);
     else console.log(text);
     return 0;
   }
-  console.error('usage: study-trace.ts check|write|report …');
+  console.error('usage: study-trace.ts check|states|report …');
   return 2;
 }
 

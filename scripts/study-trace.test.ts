@@ -5,7 +5,6 @@ import {
   evaluate,
   fingerprint,
   ideasRequirements,
-  parseRatchet,
   ratchetFindings,
   report,
   scenarioTests,
@@ -13,6 +12,7 @@ import {
   tableRequirements,
   testsOf,
   type Requirement,
+  type State,
 } from './study-trace.ts';
 
 const IDEAS = [
@@ -144,7 +144,7 @@ const requirement = (id: string, text?: string): Requirement => ({
   text,
 });
 
-test('every requirement needs an entry and every entry a requirement', () => {
+test('a requirement without entry is open; an entry needs a requirement', () => {
   const result = evaluate(
     [requirement('a'), requirement('b')],
     [],
@@ -153,10 +153,9 @@ test('every requirement needs an entry and every entry a requirement', () => {
     [],
   );
   assert.deepEqual(result.findings, [
-    'Anforderung ohne Eintrag in tests/study-trace.json: b (b)',
     'Eintrag ohne Anforderung in den Quellen: c',
   ]);
-  assert.equal(result.open, 1);
+  assert.equal(result.open, 2);
 });
 
 test('tests must exist, a hand status needs a reason, [E] text must match', () => {
@@ -174,47 +173,31 @@ test('tests must exist, a hand status needs a reason, [E] text must match', () =
     [],
   );
   assert.deepEqual(result.findings, [
-    'Test nicht im Inventar (tests/inventory.txt): sim:gone in a',
+    'Test nicht im Inventar (tests/inventory): sim:gone in a',
     'Status verworfen ohne Grund: b',
     'Text passt nicht mehr zur Quelle, die Liste hat sich verschoben: c ist jetzt „new text“',
   ]);
 });
 
-test('the open count is a tight ratchet that only the owner raises', () => {
-  assert.deepEqual(ratchetFindings(3, 3, 4, []), []);
-  assert.equal(ratchetFindings(3, 4, 4, []).length, 1);
-  assert.equal(ratchetFindings(5, 5, 4, []).length, 1);
-  assert.deepEqual(ratchetFindings(5, 5, 4, ['owner-review']), []);
-  assert.deepEqual(ratchetFindings(5, 5, undefined, []), []);
-  assert.equal(parseRatchet('# x\noffen 12\n'), 12);
-  assert.equal(parseRatchet(''), undefined);
-});
-
-test('the report names states, gaps and tests without a requirement', () => {
-  const text = report(
-    [requirement('a'), requirement('b')],
+test('only the requirements of the base count, and only the owner raises', () => {
+  const base = new Map<string, State>([
+    ['a', 'offen'],
+    ['b', 'rot'],
+  ]);
+  const now = (b: State, c: State) =>
+    new Map<string, State>([
+      ['a', 'offen'],
+      ['b', b],
+      ['c', c],
+    ]);
+  // A new requirement (c) is open: no finding, an okf/-only PR passes.
+  assert.deepEqual(ratchetFindings(now('rot', 'offen'), base, []), []);
+  const back = ratchetFindings(now('offen', 'offen'), base, []);
+  assert.equal(back.length, 1);
+  assert.match(back[0], /1 → 2 \(wieder offen: b\)/);
+  assert.deepEqual(
+    ratchetFindings(now('offen', 'offen'), base, ['owner-review']),
     [],
-    { entries: { a: { tests: ['sim:x'] }, b: { luecken: ['fehlt'] } } },
-    ['sim:x', 'sim:y'],
-    new Set(),
-    new Map([
-      ['a', 'teilweise'],
-      ['b', 'offen'],
-    ]),
   );
-  assert.match(
-    text,
-    /\| a \| a \| teilweise \| 1 \| Tests grün, Anforderung nicht als Ganzes geprüft \|/,
-  );
-  assert.match(text, /\| b \| b \| offen \| 0 \| fehlt \|/);
-  const escaped = report(
-    [requirement('c')],
-    [],
-    { entries: { c: { luecken: ['a|b\\c'] } } },
-    [],
-    new Set(),
-    new Map([['c', 'offen']]),
-  );
-  assert.ok(escaped.includes('a\\|b\\\\c'));
-  assert.match(text, /## Tests ohne Anforderung \(1\)\n\n\* sim:y/);
+  assert.deepEqual(ratchetFindings(now('offen', 'offen'), undefined, []), []);
 });

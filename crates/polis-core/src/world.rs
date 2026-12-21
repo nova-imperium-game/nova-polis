@@ -15,7 +15,7 @@ use crate::ground::{Ground, GroundEvent, GroundOrder};
 use crate::intel::{Intel, IntelCommand, IntelEvent, IntelRefusal};
 use crate::system::System;
 use crate::trade::{self, Terms, Trade, TradeCommand, TradeEvent};
-use crate::universe::{Facility, Good, Place, Price, Rates, Universe};
+use crate::universe::{BeltError, Facility, Good, Place, Price, Rates, SystemRef, Universe};
 
 /// The seat of a player in the round (1, 2, …).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, serde::Serialize, serde::Deserialize)]
@@ -120,6 +120,14 @@ pub enum Command {
     Friends(crate::friends::Order),
     /// An intervention of the game master (`gm`).
     Gm(crate::gm::Order),
+    /// Claim the asteroid belt of a system: needs an own world and a
+    /// Bergungsschiff of the realm there (§12, E/v3-politics/6).
+    ClaimBelt {
+        /// Who claims.
+        player: PlayerId,
+        /// The system of the belt.
+        system: SystemRef,
+    },
     /// A command of a system.
     Act(Act),
 }
@@ -142,7 +150,7 @@ impl Command {
             Command::Research(_) => Some(System::Research),
             Command::Gates(_) => Some(System::Gates),
             Command::Ordal(_) => Some(System::Ordal),
-            Command::Fleet(_) => Some(System::Fleets),
+            Command::Fleet(_) | Command::ClaimBelt { .. } => Some(System::Fleets),
             Command::Act(act) => Some(act.system),
             Command::Join { .. }
             | Command::Gm(_)
@@ -264,6 +272,15 @@ pub enum EventKind {
     Friends(crate::friends::Happened),
     /// An intervention of the game master.
     Gm(crate::gm::Happened),
+    /// A realm claimed the asteroid belt of a system; from then on it yields
+    /// to the realm alone. The only way a belt is claimed, so a rebuild from
+    /// the stored commands claims it again.
+    BeltClaimed {
+        /// Who claimed.
+        player: PlayerId,
+        /// The system of the belt.
+        system: SystemRef,
+    },
 }
 
 /// An event with its place in the history.
@@ -410,6 +427,29 @@ pub enum Refusal {
     /// No escort ship is free.
     #[error("Kein Geleitschiff frei")]
     NoEscort,
+    /// The pirate area does not exist.
+    #[error("Dieses Piratengebiet gibt es nicht")]
+    UnknownArea,
+    /// Too few rested fighters stand idle in range of the nest.
+    #[error("Zum Ausheben braucht es {needed} Jäger in Reichweite des Nests, es stehen {have} bereit")]
+    FewFighters {
+        /// Needed.
+        needed: i64,
+        /// Idle fighters.
+        have: i64,
+    },
+    /// Too few rested fighters in range, but waiting for tired ones helps.
+    #[error(
+        "Zum Ausheben braucht es {needed} Jäger in Reichweite des Nests, es stehen {have} bereit, {tired} sind vom letzten Ausheben noch erschöpft"
+    )]
+    FleetsTired {
+        /// Needed.
+        needed: i64,
+        /// Rested fighters in range.
+        have: i64,
+        /// Fighters of tired fleets in range.
+        tired: i64,
+    },
     /// The toll is above the highest.
     #[error("Der Zoll darf höchstens {0} % sein")]
     TollTooHigh(i64),
@@ -461,6 +501,12 @@ pub enum Refusal {
     /// An intervention of the game master was refused.
     #[error(transparent)]
     Gm(#[from] crate::gm::Refusal),
+    /// The asteroid belt cannot be claimed.
+    #[error(transparent)]
+    Belt(#[from] BeltError),
+    /// No Bergungsschiff of the realm stands in the system of the belt.
+    #[error("Kein Bergungsschiff im System")]
+    NoSalvageShip,
     /// The ore does not reach.
     #[error("Zu wenig Erz: {cost} nötig, {stock} da")]
     TooExpensive {
@@ -531,6 +577,11 @@ pub struct World {
     /// The notices of the game master the realms keep.
     #[serde(default, skip_serializing_if = "crate::gm::Desk::is_empty")]
     pub gm: crate::gm::Desk,
+}
+
+/// The next line of a grid of `span` ms that lies after `moment`.
+fn next_grid_line(moment: GameMs, span: i64) -> i64 {
+    (moment.0 / span).saturating_add(1).saturating_mul(span)
 }
 
 impl World {
@@ -624,6 +675,7 @@ impl World {
                 crate::gm::keep(self, settings, moment, event.seq, &happened);
                 Ok(vec![event])
             }
+            Command::ClaimBelt { player, system } => self.claim_belt(settings, moment, *player, *system),
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
         }?;
         if settled.is_empty() {
@@ -642,14 +694,28 @@ impl World {
         if !self.players.contains_key(&order.player()) {
             return Err(Refusal::UnknownPlayer);
         }
+        if matches!(
+            order,
+            FleetCommand::Draft { .. } | FleetCommand::OrderShips { .. } | FleetCommand::Launch { .. }
+        ) && !crate::research::knows(self, order.player(), crate::research::Tech::Communication1)
+        {
+            return Err(Refusal::NotAllowed("Die Raumfahrt beginnt erst mit Kommunikation 1"));
+        }
         let capitals = self
             .players
             .iter()
             .filter_map(|(seat, player)| player.capital.map(|capital| (*seat, capital)))
             .collect();
+        // Only a launch needs it, and only for the player who gives it.
+        let pace = if matches!(order, FleetCommand::Launch { .. }) {
+            crate::politics::flight_pace(self, settings, moment, order.player())
+        } else {
+            crate::universe::PER_MILLE
+        };
         let mut stage = Stage {
             universe: &mut self.universe,
             capitals,
+            pace,
         };
         let done = self.navy.apply(&mut stage, Rules { settings, moment }, order)?;
         Ok(vec![self.event(settings, moment, EventKind::Fleet(done))])
@@ -736,7 +802,16 @@ impl World {
     fn advance_ticks(&mut self, settings: &Settings, until: GameMs) {
         loop {
             let tick = settings.value(Param::ClockTickMs, self.settled);
-            let ticks = ticks_between(self.settled, until, settings.next_change_after(self.settled), tick);
+            // A stretch ends at the next change of a number or at the next
+            // week of the clock (a fixed grid, so how often the world is
+            // advanced does not change it): what a world keeps of its output
+            // moves with loyalty and mood.
+            let span = settings.value(Param::PoliticsWeekMs, self.settled).max(tick);
+            let week = next_grid_line(self.settled, span);
+            let change = settings
+                .next_change_after(self.settled)
+                .map_or(GameMs(week), |next| GameMs(next.0.min(week)));
+            let ticks = ticks_between(self.settled, until, Some(change), tick);
             if ticks == 0 {
                 break;
             }
@@ -746,14 +821,27 @@ impl World {
             }
             let rates = Rates::valid_at(settings, self.settled);
             let houses = &self.houses;
-            for (_, planet) in self
+            let kept: Vec<(Place, i64)> = self
                 .universe
                 .planets
-                .iter_mut()
+                .iter()
                 .filter(|(place, planet)| planet.owner.is_some() && !houses.is_lost(planet.owner, **place))
-            {
-                planet.pass(&rates, ticks);
+                .map(|(place, _)| {
+                    (
+                        *place,
+                        crate::politics::output_share(self, settings, self.settled, *place),
+                    )
+                })
+                .collect();
+            for (place, share) in kept {
+                if let Some(planet) = self.universe.planets.get_mut(&place) {
+                    planet.pass(&rates.kept(share), ticks);
+                }
             }
+            self.universe
+                .yield_belts(settings, self.settled, &rates, ticks, |owner, place| {
+                    !self.houses.is_lost(Some(owner), place)
+                });
             self.settled = GameMs(self.settled.0 + ticks * tick);
             crate::gates::pass(self, settings, self.settled);
         }
@@ -894,7 +982,7 @@ impl World {
         good: Good,
     ) -> Result<Vec<Event>, Refusal> {
         let planet = self.own_world(player, world)?;
-        if !good.can_be_made_on(planet.kind) {
+        if !planet.may_make(good) {
             return Err(Refusal::WrongWorld(good.label()));
         }
         if planet.free_slots() <= 0 {
@@ -974,6 +1062,39 @@ impl World {
         )])
     }
 
+    /// Claims the asteroid belt of `system` for `player`
+    /// ([`Universe::claim_belt`]) when a Bergungsschiff of the realm stands
+    /// there, as the event [`EventKind::BeltClaimed`].
+    fn claim_belt(
+        &mut self,
+        settings: &Settings,
+        moment: GameMs,
+        player: PlayerId,
+        system: SystemRef,
+    ) -> Result<Vec<Event>, Refusal> {
+        if !self.players.contains_key(&player) {
+            return Err(Refusal::UnknownPlayer);
+        }
+        self.universe.claim_belt(settings, moment, player, system)?;
+        let kept = self
+            .universe
+            .worlds_of(player)
+            .any(|(place, _)| place.system_ref() == system && !self.houses.is_lost(Some(player), *place));
+        if !kept {
+            self.universe.belt_claims.remove(&system);
+            return Err(BeltError::NoWorldHere.into());
+        }
+        if !self.navy.salvage_in(player, system) {
+            self.universe.belt_claims.remove(&system);
+            return Err(Refusal::NoSalvageShip);
+        }
+        Ok(vec![self.event(
+            settings,
+            moment,
+            EventKind::BeltClaimed { player, system },
+        )])
+    }
+
     pub(crate) fn event(&mut self, settings: &Settings, moment: GameMs, kind: EventKind) -> Event {
         self.seq += 1;
         Event {
@@ -987,6 +1108,16 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_grid_line_after_a_moment_is_the_next_multiple_of_its_span() {
+        let line = |moment: i64| super::next_grid_line(GameMs(moment), 10);
+        assert_eq!(line(0), 10);
+        assert_eq!(line(9), 10);
+        assert_eq!(line(10), 20);
+        assert_eq!(line(15), 20);
+        assert_eq!(line(i64::MAX), i64::MAX, "the end of time does not overflow");
+    }
+
     use polis_config::Param;
 
     use super::*;
@@ -1308,6 +1439,98 @@ mod tests {
         );
     }
 
+    /// Enough Adamant for any number of workshops in a test.
+    const PLENTY: i64 = 1_000_000_000;
+
+    // Part 2 of „Einstieg und Tutorial“ (okf/features/v3-first-hours.md,
+    // E/v3-first-hours/7): the first world is easy, the second has the
+    // hurdles as they are drawn everywhere. Written red.
+
+    #[test]
+    fn a_new_realm_gets_an_easy_first_world() {
+        let mut world = World::default();
+        let settings = Settings::defaults();
+        let names = ["Lea", "Tom", "Ida", "Max", "Ole", "Pia", "Jan", "Eva"];
+        for name in names {
+            join(&mut world, &settings, name).unwrap();
+        }
+        let slots = settings.value(Param::WorldsCapitalSlots, GameMs(5));
+        for seat in 1..=u32::try_from(names.len()).unwrap() {
+            let player = PlayerId(seat);
+            let capital = world.players[&player].capital.unwrap();
+            let planet = &world.universe.planets[&capital];
+            assert!(planet.first_world, "the capital of {seat} is its first world");
+            assert_eq!(planet.slots, slots, "the small buildable part: worlds.capital_slots");
+            world
+                .universe
+                .planets
+                .get_mut(&capital)
+                .unwrap()
+                .stock
+                .insert(Good::Adamant, PLENTY);
+            for good in Good::ALL.iter().copied().filter(|good| !good.is_raw()) {
+                let place = Command::PlaceWorkshop {
+                    player,
+                    world: capital,
+                    good,
+                };
+                assert!(
+                    world.apply(&settings, GameMs(5), &place).is_ok(),
+                    "{good:?} on the first world of {seat} (kind {:?})",
+                    world.universe.planets[&capital].kind
+                );
+                let clear = Command::ClearWorkshop {
+                    player,
+                    world: capital,
+                    good,
+                };
+                world.apply(&settings, GameMs(5), &clear).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn the_second_world_keeps_the_hurdles_it_was_drawn_with() {
+        let (mut world, settings, capital) = realm();
+        let (second, drawn) = world
+            .universe
+            .planets
+            .iter()
+            .find(|(place, planet)| **place != capital && planet.owner.is_none())
+            .map(|(place, planet)| (*place, planet.clone()))
+            .unwrap();
+        assert!(world.universe.grant(second, Some(PlayerId(1))));
+        let planet = &world.universe.planets[&second];
+        assert!(!planet.first_world, "only the first world is easy");
+        assert_eq!(planet.slots, drawn.slots, "the slots as they were drawn");
+        assert_eq!(planet.kind, drawn.kind);
+        let low = settings.value(Param::WorldsSlotsMin, GameMs(5));
+        let high = settings.value(Param::WorldsSlotsMax, GameMs(5));
+        assert!((low..=high).contains(&planet.slots));
+        world
+            .universe
+            .planets
+            .get_mut(&second)
+            .unwrap()
+            .stock
+            .insert(Good::Adamant, PLENTY);
+        let barred = Good::ALL
+            .iter()
+            .copied()
+            .find(|good| !good.is_raw() && !good.can_be_made_on(drawn.kind))
+            .unwrap();
+        let place = Command::PlaceWorkshop {
+            player: PlayerId(1),
+            world: second,
+            good: barred,
+        };
+        assert_eq!(
+            world.apply(&settings, GameMs(5), &place),
+            Err(Refusal::WrongWorld(barred.label())),
+            "the kind of the second world is a hurdle"
+        );
+    }
+
     #[test]
     fn a_workshop_takes_a_slot_and_gives_it_back() {
         let (mut world, settings, capital) = realm();
@@ -1328,6 +1551,8 @@ mod tests {
             }
         );
         assert_eq!(world.universe.planets[&capital].stock_of(Good::Adamant), 18_000);
+        // the first world has no hurdle of its kind; a later world has
+        world.universe.planets.get_mut(&capital).unwrap().first_world = false;
         assert_eq!(
             world.apply(&settings, GameMs(5), &place(Good::Wine)),
             Err(Refusal::WrongWorld("Sternenwein"))
@@ -1378,6 +1603,8 @@ mod tests {
     #[test]
     fn owned_worlds_mine_with_the_clock() {
         let (mut world, settings, capital) = realm();
+        // The yield here is counted in whole levels: no star plus or minus.
+        world.universe.planets.get_mut(&capital).unwrap().star_mine_permille = 1000;
         let start = world.universe.planets[&capital].stock_of(Good::Adamant);
         let free = *world
             .universe

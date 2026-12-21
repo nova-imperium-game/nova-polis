@@ -10,6 +10,7 @@ license: LicenseRef-UNLICENSED
 * [Overview and legend](/overview.md) - what nova-polis is, where it came from, legend of the markers (E/V/U)
 * [Open points](/open-points.md) - what the owner still decides or checks
 * [Working rules of nova-polis](/ops/working-rules.md) - How the study and the OKF are changed - language, markers, checks before a commit, publishing, tests per rule and coupling.
+* [Acceptance of a requirement](/ops/acceptance.md) - When a requirement counts as done - an Opus reviewer accepts it as a whole against the study, in its GitHub issue, every night; tests alone do not close it.
 * [How the work on Nova Polis is organised](/ops/way-of-working.md) - main task and new requirements, work loop, models, mutation run, conflict hotspots, nightly review, weekly pattern analysis, dependency updates, admin port, cost of permanent mechanics
 
 # The game Nova Polis
@@ -33,11 +34,13 @@ license: LicenseRef-UNLICENSED
 * [Fleets, battle and ship building](/features/fleets-battle.md) - designs and their development, shipyards, fleets with stance and commander, defence ring, flights, battles in rounds, forecast
 * [Monuments on the map](/features/monuments.md) - a Dyson swarm is a target at its star and says who built it and where its energy goes; release to guild and friends, sale of shares
 * [Friends](/features/friends.md) - two realms name each other in „Soziales“; friends can get the energy of a swarm
+* [Multiple accounts](/features/account-watch.md) - switch, salted address hashes, contacts, hourly sweep, cases in „Mehrfachkonten“, no automatic suspension; scheduler, salt and proxy for the operator
 * [The map](/architecture/map.md) - React and WebGL2: seamless zoom, hand camera, hit test, rule D26, handles for the tests, fog, registers for marks and the window auswahl
 * [The shell of the game](/architecture/shell.md) - menu, windows, the band „Braucht dich“, the handles data-n/data-a and the registers a system joins with its own file
 * [Building the whole V3 study](/architecture/build-plan.md) - which system builds which scenarios, in which phase and thread
 * [Realtime](/architecture/realtime.md) - Sockudo as the websocket server of production, checked and wired; Reverb for local development
 * [Load and high availability](/architecture/ha.md) - command log, snapshots every N events, world leader with lease and failover, the load run with 2,000 players and its measured values
+* [Requirements](/requirements/index.md) - every requirement of the study and every function discussed with the owner as one file, by system, with its issue; generated
 * [Tests first](/architecture/testing.md) - e2e tests and simulation written red, the red list, the study scenarios as acceptance tests, the KPIs
 * [Code checks of the game](/ops/code-checks.md) - clippy, mutation tests, coverage floor, cargo-deny, ratchets, architecture tests
 * [Dependency updates](/ops/dependency-updates.md) - Renovate patch and minor updates merge by themselves through the merge queue, grouped once a week; majors by hand

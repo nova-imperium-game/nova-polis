@@ -8,7 +8,9 @@ name: CI
 # [E] and a clarified issue per pull request (scripts/source-check.ts).
 # Since #94 also the game: Rust, ratchets, architecture and mutation tests,
 # the simulation, the frontend and the e2e tests with the red list; since
-# #141 the matrix of the V3 study against the game (scripts/study-trace.ts).
+# #141 the matrix of the V3 study against the game (scripts/study-trace.ts),
+# since #179 with one OKF file per requirement (scripts/requirements.ts) and
+# its status in a GitHub issue.
 # "CI Gate" is the one required check of main.
 on:
   pull_request:
@@ -124,11 +126,11 @@ jobs:
 
   codeql:
     name: CodeQL
-    needs: changes
-    # Not in the merge queue (owner, 2026-12-16, #173); in the pull request
-    # still, because the ruleset of main needs code scanning results of its
-    # head (rule code_scanning); on main and daily as well.
-    if: needs.changes.outputs.code == 'true' && github.event_name != 'merge_group' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    # Not in the merge queue (owner, 2026-12-16, #173); in every pull request
+    # still, an okf-only one too, because the ruleset of main needs code
+    # scanning results of its head (rule code_scanning), else the pull request
+    # never enters the queue; on main and daily as well.
+    if: github.event_name != 'merge_group' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     env:
       CODEQL_ACTION_DIFF_INFORMED_QUERIES: 'false'
@@ -154,6 +156,10 @@ jobs:
     name: Format, update log and OKF v0.3
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -171,16 +177,51 @@ jobs:
         run: node scripts/okf-check.ts
       - name: Click limit of the study scenarios
         run: node studie-v3/metrik/klickgrenze.js
-      # Every requirement of the V3 study has an entry in
-      # tests/study-trace.json; the open ones may only shrink
-      # (ratchets/study-open.txt). The gap report goes to the summary.
+      # One OKF file per requirement (okf/requirements/, #179) with the
+      # number of its issue; the list okf/requirements/index.md is generated
+      # from them. Offline: the status in the issues is only a report.
+      - name: Requirements files and their list (scripts/requirements.ts)
+        run: node scripts/requirements.ts check
+      # The label owner-review of the pull request also in the merge queue
+      # and on the push to main, where the event carries no labels.
+      - name: Labels of the pull request
+        id: labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.event.merge_group.head_ref }}
+          SHA: ${{ github.sha }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          case "$EVENT" in
+            merge_group)
+              number=$(sed -E 's#.*/pr-([0-9]+)-.*#\1#' <<<"$HEAD_REF")
+              labels=$(gh api "repos/$REPO/issues/$number/labels" --jq 'map(.name) | join(",")') ;;
+            push)
+              labels=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq 'map(.labels[].name) | join(",")') ;;
+            *) labels="$PR_LABELS" ;;
+          esac
+          echo "labels=$labels" >> "$GITHUB_OUTPUT"
+      # tests/study-trace.json maps requirements to tests; among the
+      # requirements of the base the open ones may only shrink (the base is
+      # evaluated in a worktree). The gap report goes to the summary.
       - name: Study against the game (scripts/study-trace.ts)
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || 'HEAD^1' }}
-          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          PR_LABELS: ${{ steps.labels.outputs.labels }}
         run: |
           node scripts/study-trace.ts report "$GITHUB_STEP_SUMMARY"
           node scripts/study-trace.ts check "$BASE"
+      # The board of the requirements from their issues: a report, never a
+      # gate (#179), so a GitHub outage does not block a merge.
+      - name: Board of the requirements (report from the issues)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: node scripts/requirements.ts report
 
   # Every new or changed [E] in okf/ names its source, and every pull request
   # links an issue with a „Geklärt“ comment, except Renovate and the label
@@ -299,7 +340,7 @@ jobs:
       base: ${{ github.event.merge_group.base_sha }}
 
   # The headless simulation of whole rounds; a red KPI must be on
-  # tests/red-list.txt (scripts/red-list.ts).
+  # tests/red-list/ (scripts/red-list.ts).
   simulation:
     name: Simulation KPIs
     needs: changes
@@ -354,7 +395,7 @@ jobs:
 
   # The e2e tests against the real server, Postgres and the websocket server
   # of production (Sockudo, okf/architecture/realtime.md); a red test must be
-  # on tests/red-list.txt (scripts/red-list.ts). The three Sockudo values only
+  # on tests/red-list/ (scripts/red-list.ts). The three Sockudo values only
   # pair the service with the test server (e2e/playwright.config.ts).
   e2e:
     name: E2E tests
@@ -429,7 +470,7 @@ jobs:
   # The load run over the API (okf/architecture/ha.md): 2,000 players on two
   # web nodes of the release build, Sockudo for the pushes, two world leaders
   # of which the first is killed half-way; a red KPI must be on
-  # tests/red-list.txt (scripts/load.ts, scripts/red-list.ts).
+  # tests/red-list/ (scripts/load.ts, scripts/red-list.ts).
   load:
     name: Costs; load run and failover on main and daily
     needs: changes
@@ -567,8 +608,9 @@ jobs:
           for pair in "rust:$RUST" "simulation:$SIMULATION" "frontend:$FRONTEND" "e2e:$E2E" "load:$LOAD"; do
             [ "${pair#*:}" = "$heavy" ] || { echo "::error::${pair%%:*} must be $heavy (result: ${pair#*:})"; fail=1; }
           done
-          # CodeQL not in the merge queue (#173).
-          codeql=$heavy
+          # CodeQL in every run but the merge queue (#173), okf-only included,
+          # because the ruleset needs code scanning results of the head.
+          codeql=success
           if [ "$EVENT" = merge_group ]; then codeql=skipped; fi
           [ "$CODEQL" = "$codeql" ] || { echo "::error::codeql must be $codeql (result: $CODEQL)"; fail=1; }
           # The mutants run in the merge queue only (#173), and only for code.

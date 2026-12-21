@@ -237,3 +237,300 @@ test.describe('am Handy', () => {
     await expect(karte(page)).toHaveAttribute('data-auswahl', 'sys:1:5');
   });
 });
+
+// #386 (study §27): a click on a thing of the map offers what can happen
+// there, the usual action first; a right click shows the same rows as a menu
+// at the pointer with the digits 1 to 9; a long press does the same on touch.
+
+/** The card „Was kann ich hier tun?“ of the window `auswahl`. */
+function aktionen(page: Page) {
+  return page.locator('[data-window="auswahl"] [data-aktionen]');
+}
+
+function kartenmenue(page: Page) {
+  return page.locator('[data-kartenmenue]');
+}
+
+/** A system in the fog of the seed: the intel part offers „Erkunden“. */
+const FREMD = 'sys:1:5';
+
+/** Adds a locked action and one with a detail line to every view of
+ * `auswahl`, as a part would give them (no part of a seed locks one yet). */
+async function mitSperre(page: Page) {
+  await page.route('**/fenster/auswahl?*', async (route) => {
+    const response = await route.fetch();
+    const view = (await response.json()) as { actions?: unknown[] };
+    view.actions = [
+      ...(view.actions ?? []),
+      {
+        n: 'open',
+        a: 'astro',
+        label: 'Astronomie öffnen',
+        detail: 'Stufe 3 zeigt die Besitzer',
+        main: false,
+      },
+      {
+        n: 'spy',
+        a: '1:5:1',
+        label: 'Ausspähen',
+        lock: 'Erst das System erkunden',
+        main: false,
+      },
+    ];
+    await route.fulfill({ response, json: view });
+  });
+}
+
+/** Records whether the last `contextmenu` on the page was prevented. */
+async function horcheKontextmenue(page: Page) {
+  await page.evaluate(() => {
+    const record = window as unknown as { kontext?: boolean[] };
+    record.kontext = [];
+    window.addEventListener('contextmenu', (event) =>
+      record.kontext!.push(event.defaultPrevented),
+    );
+  });
+}
+
+async function kontextVerhindert(page: Page): Promise<boolean[]> {
+  return page.evaluate(
+    () => (window as unknown as { kontext: boolean[] }).kontext,
+  );
+}
+
+async function rechtsklick(page: Page, key: string) {
+  const centre = await punkt(page, key);
+  await page.mouse.click(centre.x, centre.y, { button: 'right' });
+  return centre;
+}
+
+test('Was kann ich hier tun: ein Klick zeigt die Aktionen, die übliche zuerst und hervorgehoben', async ({
+  page,
+  request,
+}) => {
+  await spielen(page, request);
+  await fliege(page, FREMD, 'galaxie');
+  await triff(page, FREMD);
+  const fenster = page.locator('[data-window="auswahl"]');
+  await expect(
+    fenster.getByRole('heading', { name: 'Was kann ich hier tun?' }),
+  ).toBeVisible();
+  const knoepfe = aktionen(page).locator('button');
+  await expect(knoepfe.first()).toHaveAttribute('data-n', 'sysscout');
+  await expect(knoepfe.first()).toHaveAttribute('data-a', '1:5');
+  await expect(knoepfe.first()).toContainText('Erkunden');
+  await expect(knoepfe.first()).toHaveAttribute('data-haupt', 'true');
+  await expect(fenster.locator('[data-haupt="true"]')).toHaveCount(1);
+  // D9: the actions are drawn once, in the card, not again in the parts
+  await expect(fenster.locator('[data-n]')).toHaveCount(await knoepfe.count());
+});
+
+test('Was kann ich hier tun: eine gesperrte Aktion bleibt sichtbar, grau und mit Grund', async ({
+  page,
+  request,
+}) => {
+  await mitSperre(page);
+  await spielen(page, request);
+  await fliege(page, FREMD, 'galaxie');
+  await triff(page, FREMD);
+  const gesperrt = aktionen(page).locator('button[data-n="spy"]');
+  await expect(gesperrt).toBeDisabled();
+  await expect(gesperrt).toHaveAttribute('aria-disabled', 'true');
+  await expect(gesperrt).not.toHaveAttribute('data-haupt', 'true');
+  await expect(aktionen(page).locator('[data-grund]')).toContainText(
+    'Erst das System erkunden',
+  );
+  // each row says cost, duration or effect in a second line
+  await expect(
+    aktionen(page).locator('button[data-n="open"][data-a="astro"]'),
+  ).toContainText('Stufe 3 zeigt die Besitzer');
+  await expect(
+    page.locator('[data-window="auswahl"] [data-haupt="true"]'),
+  ).toHaveCount(1);
+});
+
+test('Was kann ich hier tun: ohne Aktion steht, dass es nichts zu tun gibt', async ({
+  page,
+  request,
+}) => {
+  await spielen(page, request);
+  // a galaxy: no system has a part for it (its centre is drawn over by a
+  // system, so it is picked as in the keyboard test)
+  await ziel(page, 'gal:1').focus();
+  await page.keyboard.press('Enter');
+  await expect(karte(page)).toHaveAttribute('data-auswahl', 'gal:1');
+  await expect(
+    page.locator('[data-window="auswahl"] [data-keine-aktion]'),
+  ).toHaveText('Hier gibt es nichts zu tun.');
+  await expect(aktionen(page).locator('button')).toHaveCount(0);
+});
+
+test('Rechtsklick: Schnellaktionen am Zeiger mit denselben Zeilen und Ziffern', async ({
+  page,
+  request,
+}) => {
+  await spielen(page, request);
+  await fliege(page, FREMD, 'galaxie');
+  await horcheKontextmenue(page);
+  const centre = await rechtsklick(page, FREMD);
+  expect(await kontextVerhindert(page), 'kein Menü des Browsers').toEqual([
+    true,
+  ]);
+  // the right click selects like a left click
+  await expect(karte(page)).toHaveAttribute('data-auswahl', FREMD);
+  await expect(page.locator('[data-window="auswahl"]')).toBeVisible();
+  const menue = kartenmenue(page);
+  await expect(menue).toBeVisible();
+  await expect(menue).toHaveAttribute('role', 'menu');
+  expect(
+    Math.abs(Number(await menue.getAttribute('data-x')) - centre.x),
+  ).toBeLessThan(2);
+  expect(
+    Math.abs(Number(await menue.getAttribute('data-y')) - centre.y),
+  ).toBeLessThan(2);
+  const zeilen = menue.getByRole('menuitem');
+  const imFenster = aktionen(page).locator('button');
+  await expect(imFenster.first()).toBeVisible();
+  const fenster = await imFenster.evaluateAll((nodes) =>
+    nodes.map(
+      (node) => `${node.getAttribute('data-n')} ${node.getAttribute('data-a')}`,
+    ),
+  );
+  const menueZeilen = await zeilen.evaluateAll((nodes) =>
+    nodes.map(
+      (node) => `${node.getAttribute('data-n')} ${node.getAttribute('data-a')}`,
+    ),
+  );
+  expect(menueZeilen).toEqual(fenster);
+  await expect(zeilen.first()).toHaveText(/^1 Erkunden/);
+});
+
+test('Rechtsklick: eine Ziffer führt die Aktion aus, Escape schließt das Menü', async ({
+  page,
+  request,
+}) => {
+  await spielen(page, request);
+  await fliege(page, FREMD, 'galaxie');
+  await rechtsklick(page, FREMD);
+  await expect(kartenmenue(page)).toBeVisible();
+  const gesendet = page.waitForRequest(
+    (sent) =>
+      sent.method() === 'POST' && new URL(sent.url()).pathname === '/handeln',
+  );
+  await page.keyboard.press('1');
+  expect((await gesendet).postDataJSON()).toMatchObject({
+    window: 'auswahl',
+    name: 'sysscout',
+    argument: '1:5',
+  });
+  // again, then Escape: the menu closes and the map has the focus
+  await rechtsklick(page, FREMD);
+  await expect(kartenmenue(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(kartenmenue(page)).toHaveCount(0);
+  await expect(karte(page)).toBeFocused();
+  // a click elsewhere closes it too
+  await rechtsklick(page, FREMD);
+  await expect(kartenmenue(page)).toBeVisible();
+  await page.mouse.click(2, 2);
+  await expect(kartenmenue(page)).toHaveCount(0);
+});
+
+test('Rechtsklick: eine gesperrte Schnellaktion tut nichts', async ({
+  page,
+  request,
+}) => {
+  await mitSperre(page);
+  await spielen(page, request);
+  await fliege(page, FREMD, 'galaxie');
+  await rechtsklick(page, FREMD);
+  const gesperrt = kartenmenue(page).locator('[role="menuitem"][data-n="spy"]');
+  await expect(gesperrt).toHaveAttribute('aria-disabled', 'true');
+  await expect(gesperrt).toContainText('Erst das System erkunden');
+  const ziffer = (await gesperrt.textContent())!.trim().charAt(0);
+  expect(ziffer).toMatch(/[1-9]/);
+  const gesendet: string[] = [];
+  page.on('request', (sent) => {
+    if (sent.method() === 'POST' && new URL(sent.url()).pathname === '/handeln')
+      gesendet.push(sent.postData() ?? '');
+  });
+  await page.keyboard.press(ziffer);
+  await gesperrt.click({ force: true });
+  await page.waitForTimeout(500);
+  expect(gesendet).toEqual([]);
+});
+
+test('Rechtsklick ins Leere zeigt kein Menü', async ({ page, request }) => {
+  await spielen(page, request);
+  await horcheKontextmenue(page);
+  const box = (await karte(page).boundingBox())!;
+  await page.mouse.click(box.x + 3, box.y + 3, { button: 'right' });
+  expect(await kontextVerhindert(page), 'kein Menü des Browsers').toEqual([
+    true,
+  ]);
+  await page.waitForTimeout(300);
+  await expect(kartenmenue(page)).toHaveCount(0);
+  await expect(page.locator('[data-window="auswahl"]')).toHaveCount(0);
+});
+
+test.describe('lange gedrückt', () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
+
+  /** Holds a finger on the screen longer than `map.long_press_ms` (500). */
+  async function halte(
+    page: Page,
+    x: number,
+    y: number,
+    mitten?: () => Promise<void>,
+  ) {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x, y }],
+    });
+    await page.waitForTimeout(800);
+    if (mitten) await mitten();
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+  }
+
+  test('Langes Drücken öffnet die Schnellaktionen und wählt beim Loslassen nicht noch einmal', async ({
+    page,
+    request,
+  }) => {
+    await spielen(page, request);
+    await karte(page).scrollIntoViewIfNeeded();
+    await fliege(page, FREMD, 'galaxie');
+    let centre = await punkt(page, FREMD);
+    await halte(page, centre.x, centre.y, async () => {
+      // still held: the menu is open and the target selected
+      await expect(kartenmenue(page)).toBeVisible();
+      await expect(karte(page)).toHaveAttribute('data-auswahl', FREMD);
+      await expect(page.locator('[data-window="auswahl"]')).toBeVisible();
+    });
+    await expect(kartenmenue(page)).toBeVisible();
+    await expect(kartenmenue(page).getByRole('menuitem').first()).toHaveText(
+      /^1 Erkunden/,
+    );
+    await page.keyboard.press('Escape');
+    await expect(kartenmenue(page)).toHaveCount(0);
+    // the window is closed while the finger still lies: lifting it must
+    // not select the target again (that would open the window anew)
+    centre = await punkt(page, FREMD);
+    await halte(page, centre.x, centre.y, async () => {
+      await expect(kartenmenue(page)).toBeVisible();
+      await page
+        .locator('[data-window="auswahl"] [aria-label="Schließen"]')
+        .evaluate((button) => (button as HTMLButtonElement).click());
+      await expect(page.locator('[data-window="auswahl"]')).toHaveCount(0);
+    });
+    await page.waitForTimeout(300);
+    await expect(page.locator('[data-window="auswahl"]')).toHaveCount(0);
+  });
+});

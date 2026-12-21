@@ -23,6 +23,7 @@ pub const SCENARIOS: &[&str] = &[
     "runde-und-zeit",
     "freunde",
     "schwarm-anteil",
+    "kommunikation-gesperrt",
 ];
 
 const DATA: &str = include_str!("../../../seeds/research.json");
@@ -190,7 +191,7 @@ fn set_up(world: &mut World, player: PlayerId, wanted: &Situation, done: Vec<Tec
     }
     if wanted.blight {
         world.research.struck = true;
-        world.research.blights.insert(system, Blight { since: world.settled });
+        world.research.blights.insert(system, Blight::new(world.settled));
     }
     if let Some(swarm) = &wanted.rival_swarm
         && let Some(home) = world.players.get(&rival).and_then(|seat| seat.capital)

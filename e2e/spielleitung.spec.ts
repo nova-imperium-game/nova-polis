@@ -49,13 +49,25 @@ test('Der Admin lädt einen GM ein, der GM hat kein Reich', async ({
   const seeded = await seed(request, 'spielleitung');
   await enter(page, seeded, 'admin');
   await page.goto('/admin/einladungen');
-  await page.getByLabel('Name', { exact: true }).fill('Mara');
-  await page.getByLabel('Rolle').selectOption({ label: 'Spielleitung (GM)' });
-  await page.getByRole('button', { name: 'Einladen' }).click();
-  const row = page.getByRole('row', { name: /Mara/ });
+  const stamp = Date.now();
+  const invite = async (name: string, address: string, role: string) => {
+    await page.getByLabel('Name des Spielers').fill(name);
+    await page.getByLabel('E-Mail-Adresse').fill(address);
+    await page.getByLabel('Rolle').selectOption({ label: role });
+    await page.getByRole('button', { name: 'Einladen' }).click();
+  };
+  await invite('Nora', `nora-${stamp}@example.org`, 'Spielleitung (GM)');
+  const row = page.getByRole('row', { name: /Nora/ });
   await expect(row).toContainText('Spielleitung, ohne Reich');
-  const link = await row.getByRole('link').getAttribute('href');
-  await page.goto(link!);
+  await expect(row).toContainText('Link verschickt');
+  // a game master never shares the address of a player account
+  await invite('Ida', `ida-${stamp}@example.org`, 'Spieler');
+  await expect(page.getByRole('row', { name: /Ida/ })).toBeVisible();
+  await invite('Ida2', `IDA-${stamp}@example.org`, 'Spielleitung (GM)');
+  await expect(page.getByRole('alert')).toContainText(
+    'Diese E-Mail-Adresse nutzt schon ein Konto',
+  );
+  await enter(page, seeded, 'gm');
   await expect(page).toHaveURL(/\/gm\/reiche$/);
   await expect(page.getByRole('row', { name: /Lea/ })).toBeVisible();
   await page.goto('/');

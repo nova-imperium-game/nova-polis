@@ -4,6 +4,7 @@ import { MapSlot } from '../map/MapSlot';
 import type { Chart } from '../map/scene';
 import { useRound } from '../realtime';
 import type { Notice } from '../shell/notices';
+import type { MenuState, NextStep } from '../shell/stages';
 import { Shell } from '../shell/Shell';
 
 interface System {
@@ -32,6 +33,8 @@ interface Props {
     chart?: Chart;
     /** For a game master (#168): the realm it looks at, read-only. */
     master?: { viewing: { seat: number; name: string } | null } | null;
+    menu?: MenuState | null;
+    step?: NextStep | null;
 }
 
 /** The ore of the home world, counted on by tick between two reloads. */
@@ -129,17 +132,37 @@ function MasterBar({ name }: { name: string }) {
     );
 }
 
-export default function Spiel({ systems, round, player, home, feed, clock, notices, chart, master }: Props) {
+export default function Spiel({
+    systems,
+    round,
+    player,
+    home,
+    feed,
+    clock,
+    notices,
+    chart,
+    menu,
+    step,
+    master,
+}: Props) {
     const built = systems.filter((system) => system.built).length;
     const refusal = usePage().flash.refusal;
-    useRound(round, ['player', 'home', 'feed', 'clock', 'notices']);
+    useRound(round, ['player', 'home', 'feed', 'clock', 'notices', 'menu', 'step']);
     const header = (
         <>
             <h1 className="text-3xl">Nova Polis</h1>
-            {round && (
+            {round ? (
                 <nav aria-label="Spiel">
-                    <Link href="/archiv" className="underline">
-                        Rundenarchiv
+                    {menu?.header.archive !== false && (
+                        <Link href="/archiv" className="underline">
+                            Rundenarchiv
+                        </Link>
+                    )}
+                </nav>
+            ) : (
+                <nav aria-label="Konto">
+                    <Link href="/anmelden" className="underline">
+                        Anmelden
                     </Link>
                 </nav>
             )}
@@ -166,8 +189,10 @@ export default function Spiel({ systems, round, player, home, feed, clock, notic
         <main className="min-h-screen bg-[#0b0d12] p-8 text-[#e8e4d8]">
             <Shell
                 notices={notices ?? NO_NOTICES}
+                menu={menu}
+                step={step}
                 header={header}
-                map={chart && <MapSlot chart={chart} />}
+                map={chart && menu?.header.map !== false && <MapSlot chart={chart} />}
                 readOnly={Boolean(master)}
             >
                 {master && <MasterBar name={player.name} />}
@@ -177,7 +202,9 @@ export default function Spiel({ systems, round, player, home, feed, clock, notic
                     </p>
                 )}
                 <p className="mt-6 text-xl">Willkommen, {player.name}</p>
-                {home && <HomeWorld home={home} running={clock?.running ?? false} readOnly={Boolean(master)} />}
+                {home && menu?.header.home !== false && (
+                    <HomeWorld home={home} running={clock?.running ?? false} readOnly={Boolean(master)} />
+                )}
                 {feed && feed.length > 0 && (
                     <section className="mt-6" aria-label="Meldungen">
                         <h2 className="text-xl">Meldungen</h2>

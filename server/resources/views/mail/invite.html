@@ -1,0 +1,9 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>Willkommen bei Nova Polis, {{ name }}</h1>
+    <p>Du bist zu einer Runde von Nova Polis eingeladen. Setze über den Link dein Passwort, dann bist du im Spiel.</p>
+    {{ mail.button("Passwort setzen", link) }}
+    <p>Der Link gilt {{ hours }} Stunden und nur einmal. Wenn du keine Einladung erwartet hast, ignoriere diese Mail.</p>
+{% endblock %}

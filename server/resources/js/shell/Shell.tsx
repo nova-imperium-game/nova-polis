@@ -7,11 +7,32 @@ import { runAction } from './actions';
 import { Band } from './Band';
 import { Menu } from './Menu';
 import type { Notice } from './notices';
+import type { MenuState, NextStep } from './stages';
 import { ShellContext, type OpenWindow, type Shell as ShellHandle } from './ShellContext';
 import { WindowFrame } from './WindowFrame';
 
+/** The window of the Kommando; it shows the next step itself. */
+const COMMAND = 'cmd';
+
+/** The next good step above the windows, until the Kommando shows it. */
+function NextStrip({ step }: { step: NextStep }) {
+    return (
+        <p className="mt-2 flex flex-wrap items-center gap-2">
+            <span>
+                {step.what}
+                <small className="block opacity-80">{step.reason}</small>
+            </span>
+            <button type="button" className="btn-small" data-n="nextstep" data-a={step.window} data-next-step>
+                Öffnen
+            </button>
+        </p>
+    );
+}
+
 interface Props {
     notices: Notice[];
+    menu?: MenuState | null;
+    step?: NextStep | null;
     header: ReactNode;
     /** The map, once it is built (thread „Karte“). */
     map?: ReactNode;
@@ -20,7 +41,7 @@ interface Props {
     readOnly?: boolean;
 }
 
-export function Shell({ notices, header, map, children, readOnly = false }: Props) {
+export function Shell({ notices, menu, step, header, map, children, readOnly = false }: Props) {
     const [windows, setWindows] = useState<OpenWindow[]>([]);
     const [menuOpen, setMenuOpen] = useState(false);
     const [version, setVersion] = useState(0);
@@ -74,13 +95,18 @@ export function Shell({ notices, header, map, children, readOnly = false }: Prop
                     >
                         Menü
                     </button>
-                    <button type="button" className="btn-small" data-n="open" data-a="astro">
-                        Horizont
-                    </button>
+                    {menu?.header.astro !== false && (
+                        <button type="button" className="btn-small" data-n="open" data-a="astro">
+                            Horizont
+                        </button>
+                    )}
                     {header}
                 </header>
-                {menuOpen && <Menu />}
-                <Band notices={notices} />
+                {menuOpen && <Menu state={menu} />}
+                {step && !windows.some((window) => window.key === COMMAND) && <NextStrip step={step} />}
+                {(menu?.header.band !== false || notices.some((notice) => notice.decision)) && (
+                    <Band notices={notices} />
+                )}
                 <div data-map-slot>{map}</div>
                 {children}
                 <div data-windows>

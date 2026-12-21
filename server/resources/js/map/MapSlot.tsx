@@ -7,8 +7,9 @@ import { hiddenKinds, useFilters } from './filters';
 import Karte from './Karte';
 import { Kartenfilter } from './Kartenfilter';
 import type { Chart } from './scene';
+import { SELECTION } from './selection';
 
-export const SELECTION = 'auswahl';
+export { SELECTION };
 
 export function MapSlot({ chart }: { chart: Chart }) {
     const shell = useShell();

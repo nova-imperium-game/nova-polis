@@ -247,6 +247,47 @@ pub fn loss(influence: &Influence, settings: &Settings, moment: GameMs, corridor
     }
 }
 
+/// The trade routes of `player` to a world as corridors, derived from
+/// `World.trade.routes` on the fly and never stored: plundered while the
+/// route crosses a pirate area that takes anything and no detour flies round
+/// it, escorted with its escort. A closed route is gone with them.
+fn trade_lanes(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> Vec<Corridor> {
+    let terms = crate::trade::Terms::new(settings, moment);
+    world
+        .trade
+        .routes
+        .iter()
+        .filter(|(_, route)| route.owner == player)
+        .filter(|(_, route)| matches!(route.target, crate::trade::Target::World(_)))
+        .filter_map(|(_, route)| {
+            let until = crate::trade::routes::target_system(world, &route.target)?;
+            Some(Corridor {
+                owner: route.owner,
+                from: route.from.system_ref(),
+                until,
+                lane: Lane::Trade,
+                name: route.name.clone(),
+                plundered: crate::trade::routes::route_risk(world, &terms, route).0 > 0,
+                escorted: route.escorted,
+                torn: false,
+            })
+        })
+        .collect()
+}
+
+/// Every corridor of `player`: the stored ones and the trade routes.
+fn lanes_of(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> Vec<Corridor> {
+    let mut found: Vec<Corridor> = world
+        .influence
+        .corridors
+        .iter()
+        .filter(|corridor| corridor.owner == player)
+        .cloned()
+        .collect();
+    found.extend(trade_lanes(world, settings, moment, player));
+    found
+}
+
 /// How far the influence of `player` reaches, raw points by system.
 #[must_use]
 pub fn reach(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> BTreeMap<SystemRef, i64> {
@@ -255,11 +296,9 @@ pub fn reach(world: &World, settings: &Settings, moment: GameMs, player: PlayerI
         return points;
     };
     points.insert(home, settings.value(Param::InfluenceSource, moment));
-    let corridors: Vec<&Corridor> = world
-        .influence
-        .corridors
-        .iter()
-        .filter(|corridor| corridor.owner == player && !corridor.torn)
+    let corridors: Vec<Corridor> = lanes_of(world, settings, moment, player)
+        .into_iter()
+        .filter(|corridor| !corridor.torn)
         .collect();
     // every round raises some system by at least a point, below the source:
     // the relaxation ends
@@ -294,6 +333,22 @@ fn realms_in(world: &World, system: SystemRef) -> BTreeSet<PlayerId> {
         .filter(|corridor| corridor.touches(system))
         .map(|corridor| corridor.owner)
         .collect();
+    // the ends of the trade lanes, without weighing their danger
+    found.extend(
+        world
+            .trade
+            .routes
+            .values()
+            .filter(|route| matches!(route.target, crate::trade::Target::World(_)))
+            .filter(|route| {
+                [
+                    Some(route.from.system_ref()),
+                    crate::trade::routes::target_system(world, &route.target),
+                ]
+                .contains(&Some(system))
+            })
+            .map(|route| route.owner),
+    );
     found.extend(
         world
             .players
@@ -383,12 +438,7 @@ pub fn standing(world: &World, settings: &Settings, moment: GameMs, player: Play
 #[must_use]
 pub fn systems_of(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> Vec<SystemRef> {
     let mut found: BTreeSet<SystemRef> = reach(world, settings, moment, player).into_keys().collect();
-    for corridor in world
-        .influence
-        .corridors
-        .iter()
-        .filter(|corridor| corridor.owner == player)
-    {
+    for corridor in lanes_of(world, settings, moment, player) {
         found.insert(corridor.from);
         found.insert(corridor.until);
     }
