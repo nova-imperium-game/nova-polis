@@ -31,8 +31,8 @@ sources:
 
 # The red list **[V]**
 
-* `tests/red-list.txt` names every test that is expected to fail,
-  `tests/inventory.txt` every test there is. `scripts/red-list.ts` checks a
+* `tests/red-list/` names every test that is expected to fail,
+  `tests/inventory/` every test there is, one file per source (#173). `scripts/red-list.ts` checks a
   report of Playwright or of `polis-sim`:
   * a failing test that is not on the list fails the CI;
   * a test on the list that passes fails the CI until it is taken off
@@ -149,7 +149,7 @@ sources:
     `okf/design/` that opens
     with an E mark of the owner (`E/<page>/<n>`, with the start of its text, so a moved
     list is noticed).
-* An entry names tests of `tests/inventory.txt` (e2e, simulation, load),
+* An entry names tests of `tests/inventory/` (e2e, simulation, load),
   or prefixes in `muster` that take every test starting with them;
   a scenario of the study counts for the sections in its `req`. The state
   follows from the red list: offen (no test or no entry), rot, teilweise,

@@ -32,7 +32,7 @@ The general rules (language, markers, checks before a commit) stay in
 ## Work loop
 
 * **[E]** A work loop runs every 2 hours and works off the open requirements
-  of the V3 study (`ratchets/study-open.txt`, see
+  of the V3 study (the requirement files in `okf/requirements/`, see
   [Code checks](/ops/code-checks.md)). At most 4 threads build at the same
   time (owner, 2026-12-16).
 * **[E]** The order of the work comes from `node scripts/next-work.ts --json`.

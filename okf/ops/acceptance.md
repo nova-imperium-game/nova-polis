@@ -35,7 +35,7 @@ sources:
     finding, the issue closed as completed.
   * Rejected: label `status: abgelehnt` and a comment naming what is
     missing; the issue stays open and the work loop picks it up again.
-* „Green“ in the report means „not on `tests/red-list.txt`“ at that
+* „Green“ in the report means „not on `tests/red-list/`“ at that
   commit, not a fresh run; the reviewer runs the tests of the requirement
   before accepting.
 * A requirement that changes after its acceptance (a new decision of the owner, a reopened
