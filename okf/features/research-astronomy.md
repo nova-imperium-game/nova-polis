@@ -82,9 +82,13 @@ sources:
   realm whose bought share still runs; see
   [Monuments on the map](/features/monuments.md).
 * The astrophages come once a round at `astrophage.onset_ms` and eat the
-  sun of one capital, drawn from the seed. The antidote, researched by a
-  realm with a world there, ends them. Spreading to neighbours, the search
-  by expedition (B6) and stealing the energy of others are **[U]**.
+  sun of one capital, drawn from the seed. `astrophage.spread_ms` after a
+  blight arrived it infests the nearest system (by star distance) that has
+  an owned world, is not eaten yet and not fully protected; switch
+  `astrophage.spread`. A realm that knows the antidote is shielded: its
+  worlds keep their light in an infested system. The blight ends only when
+  every owner in the system knows the antidote (#830, #836, #831). The
+  search by expedition (B6) and stealing the energy of others are **[U]**.
 
 # Stages, eras and the star date **[V]**
 
