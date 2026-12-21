@@ -15,7 +15,7 @@ use laravel::inertia::Page;
 use laravel::validation::ValidRequest;
 
 use crate::auth::links::{self, Purpose};
-use crate::auth::{self, Numbers, factors, totp};
+use crate::auth::{self, CodeThrottle, Numbers, factors, totp};
 use crate::http::handlers::login::{self, NO_FACTOR, PENDING, SecondStep};
 use crate::models::User;
 
@@ -93,15 +93,14 @@ pub async fn store(auth: Auth<User>, session: Session, Valid(form): Valid<Second
         return Ok(Redirect::to("/anmelden"));
     };
     let numbers = Numbers::current().await?;
-    let limit = Limit::per_minute(numbers.limit(Param::AccountCodeFailuresPerMinute));
-    let throttle = format!("code:{}", user.id);
-    rate_limit::check(&throttle, limit).await??;
+    let throttle = CodeThrottle::for_account(&numbers, user.id);
+    throttle.check().await??;
     let skew = numbers.value(Param::AccountCodeSkewSteps);
     if !factors::confirm(&user, &form.code, skew).await? {
-        rate_limit::hit(&throttle, limit).await?;
+        throttle.count_wrong().await?;
         invalid!(code => "Der Code stimmt nicht; prüfe die Uhrzeit des Geräts");
     }
-    rate_limit::clear(&throttle).await?;
+    throttle.clear().await?;
     let codes = factors::issue_recovery(&user, numbers.value(Param::AccountRecoveryCodes)).await?;
     auth::record(&user, "factor.setup", "App").await?;
     if logging_in {

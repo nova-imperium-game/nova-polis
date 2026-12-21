@@ -12,7 +12,7 @@ use laravel::validation::{ValidRequest, invalid};
 use polis_core::Param;
 use serde::{Deserialize, Serialize};
 
-use crate::auth::{self, Numbers, factors, normalize_email, now_ms};
+use crate::auth::{self, CodeThrottle, Numbers, factors, normalize_email, now_ms};
 use crate::http::handlers::seats;
 use crate::models::User;
 
@@ -184,7 +184,8 @@ pub async fn show_code(session: Session) -> laravel::Result<Response> {
     Ok(inertia::render("Konto/Code", props! {}).into_response())
 }
 
-/// Takes a code of the app or a recovery code, throttled per account.
+/// Takes a code of the app or a recovery code, throttled per account by
+/// minute and by hour.
 ///
 /// # Errors
 ///
@@ -199,9 +200,8 @@ pub async fn store_code(
         return Ok(Redirect::to("/anmelden"));
     };
     let numbers = Numbers::current().await?;
-    let limit = Limit::per_minute(numbers.limit(Param::AccountCodeFailuresPerMinute));
-    let throttle = format!("code:{}", user.id);
-    rate_limit::check(&throttle, limit).await??;
+    let throttle = CodeThrottle::for_account(&numbers, user.id);
+    throttle.check().await??;
     let entered = form.code.trim();
     let skew = numbers.value(Param::AccountCodeSkewSteps);
     let action = if factors::verify(&user, entered, skew).await? {
@@ -209,11 +209,11 @@ pub async fn store_code(
     } else if factors::use_recovery(&user, entered).await? {
         "login.recovery"
     } else {
-        rate_limit::hit(&throttle, limit).await?;
+        throttle.count_wrong().await?;
         auth::record(&user, "login.code_failed", "").await?;
         invalid!(code => "Der Code stimmt nicht");
     };
-    rate_limit::clear(&throttle).await?;
+    throttle.clear().await?;
     session.forget(PENDING);
     enter(&auth, &user, action).await
 }

@@ -444,10 +444,19 @@ impl World {
         Ok(happened)
     }
 
+    /// The capital of `player`, while the realm still owns it: a lost
+    /// capital pays nothing with the conqueror's stock (nacht-review
+    /// 2026-12-18, #512).
     fn capital_of(&self, player: PlayerId) -> Result<Place, Denied> {
         self.players
             .get(&player)
             .and_then(|realm: &Player| realm.capital)
+            .filter(|capital| {
+                self.universe
+                    .planets
+                    .get(capital)
+                    .is_some_and(|planet| planet.owner == Some(player))
+            })
             .ok_or(Denied::NoCapital)
     }
 
@@ -843,6 +852,23 @@ mod tests {
         let later = world.as_of(&settings, finishes);
         assert!(knows(&later, lea, Tech::Communication1));
         assert_eq!(later.research.studies_of(lea).running, None);
+    }
+
+    #[test]
+    fn a_lost_capital_pays_no_research_with_the_conquerors_stock() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        let capital = world.players[&lea].capital.unwrap();
+        world.universe.planets.get_mut(&capital).unwrap().owner = Some(PlayerId(99));
+        let before = world.universe.planets[&capital].stock_of(crate::Good::Adamant);
+        let refused = order(
+            &mut world,
+            &settings,
+            START,
+            start(lea, Project::Tech(Tech::Communication1)),
+        );
+        assert_eq!(refused, Err(Refusal::Research(Denied::NoCapital)));
+        assert_eq!(world.universe.planets[&capital].stock_of(crate::Good::Adamant), before);
     }
 
     #[test]

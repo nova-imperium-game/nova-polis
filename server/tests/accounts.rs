@@ -514,6 +514,61 @@ async fn the_code_is_throttled(app: Application) {
         .assert_guest();
 }
 
+/// A leaked password must not let anyone try codes for days: past the
+/// hourly cap even the right code is refused until the hour is over
+/// (nacht-review 2026-12-18).
+#[laravel::test(app = test_instance)]
+async fn wrong_codes_are_capped_per_hour(app: Application) {
+    let outbox = mail::fake();
+    app.command("polis:start Ada ada@example.org").await;
+    let link = path_of(&outbox.sent::<InviteMail>()[0].mailable().link);
+    let set = set_password(&app, &link, PASSWORD.as_str()).await;
+    let setup = app.get("/konto/zweiter-faktor").with_cookies_from(&set).await;
+    let secret = setup
+        .assert_inertia()
+        .prop("secret")
+        .and_then(serde_json::Value::as_str)
+        .expect("the secret")
+        .to_owned();
+    app.freeze_second();
+    let code = totp::code(&secret, now_s()).expect("a code");
+    app.post("/konto/zweiter-faktor")
+        .with_cookies_from(&set)
+        .form([("code", code.as_str())])
+        .await;
+    app.travel(30.seconds());
+    let login = || {
+        app.post("/anmelden")
+            .form([("email", "ada@example.org"), ("password", PASSWORD.as_str())])
+    };
+    let pending = login().await;
+    // a wrong code every 13 s stays under the minute's limit; the hour's
+    // (20, one back every 3 minutes) is used up after 22
+    for _ in 0..22 {
+        app.travel(13.seconds());
+        app.post("/anmelden/code")
+            .with_cookies_from(&pending)
+            .form([("code", "000000")])
+            .await
+            .assert_guest();
+    }
+    let right = totp::code(&secret, now_s()).expect("a code");
+    app.post("/anmelden/code")
+        .with_cookies_from(&pending)
+        .form([("code", right.as_str())])
+        .await
+        .assert_status(StatusCode::TOO_MANY_REQUESTS)
+        .assert_guest();
+    app.travel(61.minutes());
+    let again = login().await;
+    let right = totp::code(&secret, now_s()).expect("a code");
+    app.post("/anmelden/code")
+        .with_cookies_from(&again)
+        .form([("code", right.as_str())])
+        .await
+        .assert_authenticated();
+}
+
 /// Sets up the authenticator app on the pending session of `pending` and returns its secret.
 async fn set_up_factor(app: &Application, pending: &TestResponse) -> (String, TestResponse) {
     let setup = app.get("/konto/zweiter-faktor").with_cookies_from(pending).await;

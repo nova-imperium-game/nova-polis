@@ -6,6 +6,7 @@ pub mod factors;
 pub mod links;
 pub mod totp;
 
+use laravel::rate_limit::{self, Limit, TooManyAttempts};
 use polis_core::Param;
 use sha2::{Digest, Sha256};
 
@@ -102,6 +103,7 @@ impl Numbers {
         Param::AccountPasswordMinChars,
         Param::AccountLoginFailuresPerMinute,
         Param::AccountCodeFailuresPerMinute,
+        Param::AccountCodeFailuresPerHour,
         Param::AccountMailsPerHour,
         Param::AccountPendingMinutes,
         Param::AccountRecoveryCodes,
@@ -139,6 +141,71 @@ impl Numbers {
     #[must_use]
     pub fn limit(&self, param: Param) -> u32 {
         u32::try_from(self.value(param)).unwrap_or(u32::MAX).max(1)
+    }
+}
+
+/// The limits on wrong codes of the second factor of one account: per
+/// minute, and per hour so a leaked password does not let anyone try codes
+/// for days (nacht-review 2026-12-18).
+#[derive(Clone, Debug)]
+pub struct CodeThrottle {
+    keys: Vec<(String, Limit)>,
+}
+
+impl CodeThrottle {
+    /// The limits of the account `user_id` with the numbers now.
+    #[must_use]
+    pub fn for_account(numbers: &Numbers, user_id: u64) -> Self {
+        Self {
+            keys: vec![
+                (
+                    format!("code:{user_id}"),
+                    Limit::per_minute(numbers.limit(Param::AccountCodeFailuresPerMinute)),
+                ),
+                (
+                    format!("code-hour:{user_id}"),
+                    Limit::per_hour(numbers.limit(Param::AccountCodeFailuresPerHour)),
+                ),
+            ],
+        }
+    }
+
+    /// Whether another code may be tried.
+    ///
+    /// # Errors
+    ///
+    /// The first limit that is used up; fails when the store does.
+    pub async fn check(&self) -> laravel::Result<Result<(), TooManyAttempts>> {
+        for (name, limit) in &self.keys {
+            if let Err(full) = rate_limit::check(name, *limit).await? {
+                return Ok(Err(full));
+            }
+        }
+        Ok(Ok(()))
+    }
+
+    /// Counts a wrong code against both limits.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the store does.
+    pub async fn count_wrong(&self) -> laravel::Result<()> {
+        for (name, limit) in &self.keys {
+            rate_limit::hit(name, *limit).await?;
+        }
+        Ok(())
+    }
+
+    /// Forgets the wrong codes after a right one.
+    ///
+    /// # Errors
+    ///
+    /// Fails when the store does.
+    pub async fn clear(&self) -> laravel::Result<()> {
+        for (name, _) in &self.keys {
+            rate_limit::clear(name).await?;
+        }
+        Ok(())
     }
 }
 

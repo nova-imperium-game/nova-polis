@@ -419,6 +419,47 @@ fn a_future_that_is_not_delivered_pays_the_buyer_back_and_the_margin_is_lost() {
 }
 
 #[test]
+fn a_lost_world_pays_no_future_to_the_conqueror() {
+    let (mut world, settings) = sample();
+    let spot = crate::ordal::spot_price(&world, &settings, GameMs(0));
+    let deal = offer(&mut world, &settings, 0, 1);
+    take(&mut world, &settings, 0, deal).unwrap();
+    world.ordal.stock.insert(LEA, 1500);
+    // Aurelia falls to Kaltmark; Lea's capital is now Kestrel
+    world.universe.planets.get_mut(&place(1)).unwrap().owner = Some(KALT);
+    world.players.get_mut(&LEA).unwrap().capital = Some(place(2));
+    let aurelia = stock(&world, 1, Good::Adamant);
+    let kestrel = stock(&world, 2, Good::Adamant);
+    world.advance(&settings, GameMs(value(&settings, Param::TradeFutureTermMs)));
+    assert!(!world.trade.deals.contains_key(&deal));
+    assert_eq!(stock(&world, 1, Good::Adamant), aurelia);
+    assert!(stock(&world, 2, Good::Adamant) > kestrel);
+    assert!(stock(&world, 2, Good::Adamant) <= kestrel + spot + deal_margin(&settings, spot));
+}
+
+#[test]
+fn a_realm_without_its_worlds_gets_nothing_of_a_withdrawn_future() {
+    let (mut world, settings) = sample();
+    let deal = offer(&mut world, &settings, 0, 1);
+    // Kaltmark takes Aurelia, Lea's capital and the world of the offer
+    world.universe.planets.get_mut(&place(1)).unwrap().owner = Some(KALT);
+    let aurelia = stock(&world, 1, Good::Adamant);
+    play(
+        &mut world,
+        &settings,
+        0,
+        TradeCommand::WithdrawFuture { player: LEA, deal },
+    )
+    .unwrap();
+    assert!(!world.trade.deals.contains_key(&deal));
+    assert_eq!(stock(&world, 1, Good::Adamant), aurelia);
+}
+
+fn deal_margin(settings: &Settings, spot: i64) -> i64 {
+    spot * value(settings, Param::TradeFutureMarginPermille) / 1000
+}
+
+#[test]
 fn the_herold_names_a_deal_of_the_holder_of_ordal() {
     let (mut world, settings) = sample();
     world.ordal.holder = Holder::Realm(LEA);
