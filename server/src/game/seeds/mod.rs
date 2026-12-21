@@ -19,6 +19,7 @@ pub mod houses;
 pub mod intel;
 pub mod missions;
 pub mod politics;
+pub mod pricing;
 pub mod research;
 pub mod shell;
 pub mod trade;

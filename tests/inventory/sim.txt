@@ -10,6 +10,7 @@ sim:no-runaway
 sim:richtquarz-concentration
 sim:sector-exceptions
 sim:sector-tick
+sim:standing-prices
 sim:systems-built
 sim:trade-loop-sink
 sim:uprisings

@@ -288,12 +288,20 @@ fn jump(
     }])
 }
 
-/// The price of one help: doubled for every `gates.help_doubling_weeks`
-/// weeks the gate went without Richtquarz or dark matter.
+/// The price of one help for `player`: doubled for every
+/// `gates.help_doubling_weeks` weeks the gate went without Richtquarz or dark
+/// matter; the Adamant scales with the economy (#167).
 #[must_use]
-pub fn help_price(settings: &Settings, moment: GameMs, gate: &Gate, good: Good) -> Option<Price> {
+pub fn help_price(
+    world: &World,
+    settings: &Settings,
+    moment: GameMs,
+    player: PlayerId,
+    gate: &Gate,
+    good: Good,
+) -> Option<Price> {
     let base = match good {
-        Good::Adamant => settings.value(Param::GatesHelpAdamant, moment),
+        Good::Adamant => crate::pricing::price(world, settings, moment, player, Param::GatesHelpAdamant),
         Good::Psikristall => settings.value(Param::GatesHelpPsikristall, moment),
         _ => return None,
     };
@@ -330,8 +338,8 @@ fn help(
     good: Good,
 ) -> Result<Vec<Happening>, Refusal> {
     let found = open_gate(world, id)?;
-    let price =
-        help_price(settings, moment, found, good).ok_or_else(|| refused("Helfen geht mit Adamant oder Psikristall"))?;
+    let price = help_price(world, settings, moment, player, found, good)
+        .ok_or_else(|| refused("Helfen geht mit Adamant oder Psikristall"))?;
     let kept = found.side(side).ok_or_else(|| refused("Diese Seite gibt es nicht"))?;
     let limit = settings.value(Param::GatesHelpPoints, moment);
     let full = milli(settings.value(Param::GatesFull, moment));
@@ -390,20 +398,22 @@ fn take_over(
     Ok(vec![Happening::TookOver { player, gate: id }])
 }
 
-/// What a new gate between `from` and `target` costs at `moment`: Adamant,
-/// the Richtquarz it needs (milli-units) and the dark matter of its anchors
-/// (milli-units).
+/// What a new gate between `from` and `target` costs `player` at `moment`:
+/// Adamant, the Richtquarz it needs (milli-units) and the dark matter of its
+/// anchors (milli-units). The base Adamant scales with the economy (#167);
+/// the Richtquarz has its own price.
 #[must_use]
 pub fn quote(
     world: &World,
     settings: &Settings,
     moment: GameMs,
-    from: SystemRef,
-    target: SystemRef,
+    player: PlayerId,
+    (from, target): (SystemRef, SystemRef),
 ) -> (i64, i64, i64) {
     let value = |param| settings.value(param, moment);
+    let base = |param| crate::pricing::price(world, settings, moment, player, param);
     if from.galaxy == target.galaxy {
-        return (value(Param::GatesInnerPrice), 0, milli(value(Param::GatesAnchorMatter)));
+        return (base(Param::GatesInnerPrice), 0, milli(value(Param::GatesAnchorMatter)));
     }
     let mut quartz = milli(value(Param::GatesBridgeQuartz));
     let pair = (from.galaxy.min(target.galaxy), from.galaxy.max(target.galaxy));
@@ -411,7 +421,7 @@ pub fn quote(
         quartz = share_of(quartz, PER_MILLE - value(Param::GatesConjunctionSaving));
     }
     let spot = crate::ordal::spot_price(world, settings, moment);
-    let price = value(Param::GatesBridgePrice).saturating_add(quartz.saturating_mul(spot) / PER_MILLE);
+    let price = base(Param::GatesBridgePrice).saturating_add(quartz.saturating_mul(spot) / PER_MILLE);
     (price, quartz, 0)
 }
 
@@ -499,7 +509,7 @@ fn commission(
         Span::Bridge
     };
     let full = milli(settings.value(Param::GatesFull, moment));
-    let quote = quote(world, settings, moment, from, target);
+    let quote = quote(world, settings, moment, player, (from, target));
     order_gate(
         world,
         settings,
@@ -544,7 +554,7 @@ fn exit(
     let near =
         |system: SystemRef| drift::distance(&world.universe, settings, moment, system, target).unwrap_or(i64::MAX);
     let from = if near(start) <= near(end) { start } else { end };
-    let (price, quartz, matter) = quote(world, settings, moment, from, target);
+    let (price, quartz, matter) = quote(world, settings, moment, player, (from, target));
     let cost = settings.value(Param::GatesExitCost, moment);
     let full = milli(settings.value(Param::GatesFull, moment));
     let gate = Gate::new(from, target, Span::Exit { bridge }, full, moment);
@@ -574,7 +584,7 @@ fn rebuild(
         return Err(refused("Dieses Tor gibt es nicht"));
     };
     let span = found.span;
-    let (price, quartz, matter) = quote(world, settings, moment, start, end);
+    let (price, quartz, matter) = quote(world, settings, moment, player, (start, end));
     let full = milli(settings.value(Param::GatesFull, moment));
     let happened = order_gate(
         world,

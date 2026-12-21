@@ -1,0 +1,66 @@
+# Prices of standing mechanics scale with the economy (issue #167,
+# okf/features/pricing.md): base × inflation index × realm factor, never
+# below the base. Every number here is a game-master knob during a round.
+
+[pricing.sample_ms]
+label = "Preisskalierung: Abstand der Messungen von Geldmenge und Einkommen (ms)"
+system = "pricing"
+unit = "ms"
+min = 60000
+max = 604800000
+default = 21600000
+live = true
+
+[pricing.smoothing_permille]
+label = "Preisskalierung: Gewicht einer neuen Messung in der Glättung (‰)"
+system = "pricing"
+unit = "permille"
+min = 1
+max = 1000
+default = 100
+live = true
+
+[pricing.index_weight_permille]
+label = "Preisskalierung: Wirkung des Inflationsindex (‰, 0 = aus, 1000 = voll)"
+system = "pricing"
+unit = "permille"
+min = 0
+max = 2000
+default = 1000
+live = true
+
+[pricing.index_max_permille]
+label = "Preisskalierung: höchster Inflationsindex (‰)"
+system = "pricing"
+unit = "permille"
+min = 1000
+max = 1000000
+default = 20000
+live = true
+
+[pricing.realm_weight_permille]
+label = "Preisskalierung: Wirkung des Reichsfaktors (‰, 0 = aus, 1000 = voll)"
+system = "pricing"
+unit = "permille"
+min = 0
+max = 2000
+default = 1000
+live = true
+
+[pricing.realm_min_permille]
+label = "Preisskalierung: kleinster Reichsfaktor (‰)"
+system = "pricing"
+unit = "permille"
+min = 0
+max = 1000
+default = 250
+live = true
+
+[pricing.realm_max_permille]
+label = "Preisskalierung: größter Reichsfaktor (‰)"
+system = "pricing"
+unit = "permille"
+min = 1000
+max = 100000
+default = 5000
+live = true

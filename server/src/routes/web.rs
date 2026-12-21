@@ -3,7 +3,7 @@
 use laravel::prelude::*;
 
 use crate::http::handlers::admin::{
-    accounts, clock, invitations, log, mehrfachkonten, numbers, overview, players, rounds, stages,
+    accounts, clock, invitations, log, mehrfachkonten, numbers, overview, players, prices, rounds, stages,
 };
 use crate::http::handlers::{archive, buildings, factor, game, konto, login, logins, password, seats, signup, windows};
 
@@ -45,6 +45,7 @@ pub fn routes(route: &mut Router) {
     route.post("/admin/mehrfachkonten/{id}/erledigt", mehrfachkonten::done);
     route.get("/admin/zahlen", numbers::index);
     route.put("/admin/zahlen/{code}", numbers::update);
+    route.get("/admin/preise", prices::index);
     route.get("/admin/protokoll", log::index);
     route.get("/admin/protokoll/export", log::export);
     route.get("/admin/spieler/{seat}", players::show);

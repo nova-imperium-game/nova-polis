@@ -1205,10 +1205,13 @@ pub(crate) mod tests {
         world.gates.guilds.get_mut(&MAIN).unwrap().quartz = 0;
         set_condition(&mut world, 2, 70_000);
         let gate = world.gates.gates[&GateId(2)].clone();
+        let help = |moment: i64, gate: &Gate, good: Good| {
+            orders::help_price(&World::default(), &settings, GameMs(moment), PlayerId(1), gate, good)
+        };
         let mut fed = gate.clone();
         fed.fed_at = GameMs(2 * WEEK);
         assert_eq!(
-            orders::help_price(&settings, GameMs(3 * WEEK), &fed, Good::Adamant),
+            help(3 * WEEK, &fed, Good::Adamant),
             Some(Price {
                 adamant: 50_000,
                 psikristall: 0
@@ -1216,27 +1219,27 @@ pub(crate) mod tests {
             "counted from the last feed"
         );
         assert_eq!(
-            orders::help_price(&settings, GameMs(2 * WEEK - 1), &gate, Good::Adamant),
+            help(2 * WEEK - 1, &gate, Good::Adamant),
             Some(Price {
                 adamant: 50_000,
                 psikristall: 0
             })
         );
         assert_eq!(
-            orders::help_price(&settings, GameMs(2 * WEEK), &gate, Good::Psikristall),
+            help(2 * WEEK, &gate, Good::Psikristall),
             Some(Price {
                 adamant: 0,
                 psikristall: 40_000
             })
         );
         assert_eq!(
-            orders::help_price(&settings, GameMs(4 * WEEK), &gate, Good::Adamant),
+            help(4 * WEEK, &gate, Good::Adamant),
             Some(Price {
                 adamant: 200_000,
                 psikristall: 0
             })
         );
-        assert_eq!(orders::help_price(&settings, GameMs(0), &gate, Good::Food), None);
+        assert_eq!(help(0, &gate, Good::Food), None);
         // let the time pass first: vassal houses may pay tribute meanwhile
         world.advance(&settings, GameMs(2 * WEEK));
         crate::houses::settle(&mut world, &settings, GameMs(2 * WEEK));
@@ -1797,11 +1800,14 @@ pub(crate) mod tests {
         let (world, settings) = fixture();
         let near = drift::conjunction(&world.universe, &settings, 1).unwrap();
         let (from, target) = (sys(near.first, 5), sys(near.second, 5));
-        assert_eq!(orders::quote(&world, &settings, GameMs(0), from, target).1, 10_000);
-        let during = orders::quote(&world, &settings, near.begins, from, target);
+        assert_eq!(
+            orders::quote(&world, &settings, GameMs(0), LEA, (from, target)).1,
+            10_000
+        );
+        let during = orders::quote(&world, &settings, near.begins, LEA, (from, target));
         assert_eq!(during.1, 5000);
         assert_eq!(
-            orders::quote(&world, &settings, GameMs(0), sys(1, 1), sys(1, 2)),
+            orders::quote(&world, &settings, GameMs(0), LEA, (sys(1, 1), sys(1, 2))),
             (120_000, 0, 20_000)
         );
     }

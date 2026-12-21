@@ -1,5 +1,5 @@
 //! The admin panel, its own surface (#170): overview, log, accounts,
-//! numbers, invitations, players, the game clock and the rounds. Only accounts
+//! numbers, prices, invitations, players, the game clock and the rounds. Only accounts
 //! with the role `admin` get in; every page they open is logged.
 
 pub mod accounts;
@@ -10,6 +10,7 @@ pub mod mehrfachkonten;
 pub mod numbers;
 pub mod overview;
 pub mod players;
+pub mod prices;
 pub mod rounds;
 pub mod stages;
 

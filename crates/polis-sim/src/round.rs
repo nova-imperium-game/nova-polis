@@ -62,6 +62,9 @@ pub struct RoundLog {
     /// What each seat of a loop bot put into round trips of trade and what
     /// came back (G14, `sim:trade-loop-sink`); empty while no loop bot plays.
     pub loop_ledgers: BTreeMap<PlayerId, LoopLedger>,
+    /// What an Abwehr, a standing mechanic, costs against the Adamant in
+    /// store (‰), the median of the realms at the end of each day (#167).
+    pub daily_guard_weight: Vec<i64>,
 }
 
 /// The finished round trips of one loop bot in a round, at the base worth of
@@ -230,6 +233,7 @@ pub fn play_with(spec: &RunSpec, seed: u64, seats: &[Strategy], settings: &Setti
             record.daily_scores.push(scores);
         }
         record.daily_quartz.push(quartz_shares(&world));
+        record.daily_guard_weight.push(guard_weight(&world, settings));
     }
     record.loop_ledgers = loopers.iter().map(|(player, bot)| (*player, bot.closed())).collect();
     record.uprisings = world
@@ -254,6 +258,28 @@ fn looper_command(
         record.seats.entry(player).or_default().idle += 1;
     }
     command
+}
+
+/// What an Abwehr costs each realm against its Adamant in store (‰), the
+/// median of the realms (#167).
+#[must_use]
+pub fn guard_weight(world: &World, settings: &Settings) -> i64 {
+    let moment = world.settled;
+    let mut weights: Vec<i64> = world
+        .players
+        .keys()
+        .map(|player| {
+            let store: i64 = world
+                .universe
+                .worlds_of(*player)
+                .map(|(_, planet)| planet.stock_of(polis_core::Good::Adamant))
+                .sum();
+            let price = polis_core::pricing::price(world, settings, moment, *player, Param::IntelGuardCostAdamant);
+            price.saturating_mul(PER_MILLE) / store.max(1)
+        })
+        .collect();
+    weights.sort_unstable();
+    weights.get(weights.len() / crate::kpi::HALVES).copied().unwrap_or(0)
 }
 
 /// Counts the reports filed since `seen`: caught probes, and probes that

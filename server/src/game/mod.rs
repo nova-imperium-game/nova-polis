@@ -208,6 +208,13 @@ impl Round {
         self.settings.value(param, self.game_time())
     }
 
+    /// What the standing mechanic `param` costs `seat` now in `world` (the
+    /// world of now): scaled with the economy (#167).
+    #[must_use]
+    pub fn price(&self, world: &World, seat: PlayerId, param: Param) -> i64 {
+        polis_core::pricing::price(world, &self.settings, self.game_time(), seat, param)
+    }
+
     /// A fresh round at game time 0 with the default numbers (every stage
     /// open, so the old tests see the whole menu and map), for tests.
     #[cfg(test)]
