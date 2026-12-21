@@ -4,9 +4,9 @@
 // Every requirement is read from its source; since #179 each one also has a
 // file in okf/requirements/ (its content, hand state and fingerprint; see
 // scripts/requirements.ts), and the functions discussed with the owner
-// (okf/requirements/system/) are requirements too. tests/study-trace.json
-// maps requirements to tests (code, outside okf/): `tests` (ids of
-// tests/inventory/: e2e, simulation, load), prefixes in `muster`, and
+// (okf/requirements/system/) are requirements too. tests/study-trace/
+// (one file per system) maps requirements to tests (code, outside okf/):
+// `tests` (ids of tests/inventory/: e2e, simulation, load), prefixes in `muster`, and
 // `luecken`. The scenarios of the study map themselves: a scenario names its
 // sections (`req` in studie-v3/metrik/szenarien.js), and its e2e test
 // `Szenario <id>: …` counts for each of them.
@@ -50,8 +50,8 @@ import { parseDocument } from 'yaml';
 import { inheritTests, matrixOf, readFiles } from './requirements.ts';
 import { INVENTORY, RED_LIST, readLists } from './test-lists.ts';
 
-export const MATRIX = 'tests/study-trace.json';
-/** The ratchet file of the bases before #179. */
+/** The test mapping: one file per system (tests/study-trace/<system>.json). */
+export const MATRIX = 'tests/study-trace';
 export const OWNER_LABEL = 'owner-review';
 const IDEAS = 'okf/features/v3-study-ideas.md';
 const CATALOG = 'anforderungen/v3-anforderungen.md';
@@ -97,6 +97,36 @@ export interface Entry {
 
 export interface Matrix {
   entries: Record<string, Entry>;
+}
+
+/** The test mapping with the file each entry stands in. */
+export interface Mapping {
+  matrix: Matrix;
+  placed: Map<string, string>;
+}
+
+/** Reads the mapping files of a folder; an id in two files is a finding. */
+export function readMatrix(dir: string, findings: string[]): Mapping {
+  const entries: Record<string, Entry> = {};
+  const placed = new Map<string, string>();
+  const names = existsSync(dir)
+    ? readdirSync(dir)
+        .filter((name) => name.endsWith('.json'))
+        .sort()
+    : [];
+  for (const name of names) {
+    const file = `${dir}/${name}`;
+    const own = (JSON.parse(readFileSync(file, 'utf8')) as Matrix).entries;
+    for (const [id, entry] of Object.entries(own)) {
+      const before = placed.get(id);
+      if (before) findings.push(`${id} steht in ${before} und ${file}`);
+      else {
+        entries[id] = entry;
+        placed.set(id, file);
+      }
+    }
+  }
+  return { matrix: { entries }, placed };
 }
 
 /** A scenario or question of the study with the sections it names. */
@@ -544,12 +574,8 @@ function load(): Evaluation & {
   const inventory = readLists(INVENTORY);
   const files = readFiles();
   const findings: string[] = [];
-  const matrix = matrixOf(
-    requirements,
-    files,
-    JSON.parse(read(MATRIX)) as Matrix,
-    findings,
-  );
+  const mapping = readMatrix(MATRIX, findings);
+  const matrix = matrixOf(requirements, files, mapping, findings);
   inheritTests(
     matrix,
     files,

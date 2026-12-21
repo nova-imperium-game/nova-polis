@@ -1,0 +1,10 @@
+{
+  "entries": {
+    "Kat/L-09": {
+      "tests": ["sim:catch-up"],
+      "luecken": [
+        "Raids mit Mindestgröße, Belagerungsschutz, NPC-Skalierung fehlen"
+      ]
+    }
+  }
+}

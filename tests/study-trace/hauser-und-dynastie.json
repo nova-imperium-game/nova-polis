@@ -1,0 +1,26 @@
+{
+  "entries": {
+    "§83": {
+      "luecken": [
+        "umstrittenes System kostet Stimmung wartet auf B4",
+        "frischere Berichte, billigere Konvois, weniger Piraten, treuere Statthalter wartet auf B1/B3/B4 (influence.md, Offen)"
+      ]
+    },
+    "§91/K8 Progress on the house": {
+      "tests": [
+        "e2e:hanse.spec.ts: Expertise in einer Ware überdauert den Herrscher"
+      ]
+    },
+    "§91/Republic of a world": {
+      "tests": [
+        "e2e:hanse.spec.ts: Eine Welt als Republik: die Häuser wählen den Statthalter",
+        "e2e:hanse.spec.ts: Eine Republik handelt besser: weniger Zoll, billigerer Handelsposten"
+      ]
+    },
+    "§91/Republic of the realm": {
+      "tests": [
+        "e2e:hanse.spec.ts: Unter dem Gesetz Republik wählen die Häuser den nächsten Herrscher"
+      ]
+    }
+  }
+}

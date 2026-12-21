@@ -1,0 +1,42 @@
+{
+  "entries": {
+    "§19": {
+      "luecken": [
+        "Auge des Universums, zweites (Täuschungs-)Signal, letzte Frage, alte Texte als handelbare Fragmente, verlöschende Sterne: nicht gebaut; nur Spurenkarte und Sternzeit"
+      ]
+    },
+    "§43": {
+      "luecken": [
+        "was die Macht erscheinen lässt, fallende Welten wartet auf B2",
+        "Auge auf der Gegenseite fehlt"
+      ]
+    },
+    "Kat/S-14": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario astrophagen: Astrophagen verdunkeln die Sonne",
+        "e2e:scenarios.spec.ts: Szenario sturm-von-aussen: Die Macht von außen auf der Karte",
+        "e2e:scenarios.spec.ts: Szenario weg-zwischen-galaxien: Weg in eine andere Galaxie finden"
+      ],
+      "luecken": ["Ende der Runde als Geschichte (§19) fehlt"]
+    },
+    "Kat/L-08": {
+      "tests": [
+        "e2e:round.spec.ts: „Runde abschließen“ archiviert die Runde, das Spiel läuft bis „Neue Runde“",
+        "e2e:round.spec.ts: „Neue Runde“ schließt die alte automatisch ab"
+      ],
+      "luecken": ["Epochen-Endphase, Chronik und „letzte Frage“ fehlen"]
+    },
+    "Gap/G9": {
+      "tests": [
+        "e2e:round.spec.ts: „Runde abschließen“ archiviert die Runde, das Spiel läuft bis „Neue Runde“"
+      ],
+      "luecken": ["Archiv hält keine Chronik der Fakten des Hauptbuchs"]
+    },
+    "Sys/Runden-Rewind, Rundenarchiv": {
+      "muster": ["e2e:round.spec.ts: "]
+    },
+    "Sys/Spieluhr, Takt, Vorspulen": {
+      "muster": ["e2e:clock.spec.ts: "]
+    }
+  }
+}

@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
 import {
   decisionRequirements,
   evaluate,
   fingerprint,
   ideasRequirements,
+  readMatrix,
   ratchetFindings,
   report,
   scenarioTests,
@@ -200,4 +204,30 @@ test('only the requirements of the base count, and only the owner raises', () =>
     [],
   );
   assert.deepEqual(ratchetFindings(now('offen', 'offen'), undefined, []), []);
+});
+
+test('the mapping is read from one file per system, an id only once', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'mapping-'));
+  try {
+    writeFileSync(
+      `${dir}/a.json`,
+      JSON.stringify({ entries: { '§1': { tests: ['e2e:a: A'] } } }),
+    );
+    writeFileSync(
+      `${dir}/b.json`,
+      JSON.stringify({ entries: { '§1': {}, '§2': { luecken: ['x'] } } }),
+    );
+    writeFileSync(`${dir}/notes.txt`, 'ignored');
+    const findings: string[] = [];
+    const { matrix, placed } = readMatrix(dir, findings);
+    assert.deepEqual(matrix.entries, {
+      '§1': { tests: ['e2e:a: A'] },
+      '§2': { luecken: ['x'] },
+    });
+    assert.equal(placed.get('§2'), `${dir}/b.json`);
+    assert.deepEqual(findings, [`§1 steht in ${dir}/a.json und ${dir}/b.json`]);
+    assert.deepEqual(readMatrix(`${dir}/none`, []).matrix.entries, {});
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
