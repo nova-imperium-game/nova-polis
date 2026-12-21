@@ -34,10 +34,12 @@ license: LicenseRef-UNLICENSED
 * [Fleets, battle and ship building](/features/fleets-battle.md) - designs and their development, shipyards, fleets with stance and commander, defence ring, flights, battles in rounds, forecast
 * [Monuments on the map](/features/monuments.md) - a Dyson swarm is a target at its star and says who built it and where its energy goes; release to guild and friends, sale of shares
 * [Friends](/features/friends.md) - two realms name each other in „Soziales“; friends can get the energy of a swarm
+* [Prices of standing mechanics](/features/pricing.md) - base × inflation index × realm factor, never below the base; measurement, smoothing, bounds, game-master knobs, the admin page „Preise“
 * [Multiple accounts](/features/account-watch.md) - switch, salted address hashes, contacts, hourly sweep, cases in „Mehrfachkonten“, no automatic suspension; scheduler, salt and proxy for the operator
 * [The map](/architecture/map.md) - React and WebGL2: seamless zoom, hand camera, hit test, rule D26, handles for the tests, fog, registers for marks and the window auswahl
 * [The shell of the game](/architecture/shell.md) - menu, windows, the band „Braucht dich“, the handles data-n/data-a and the registers a system joins with its own file
 * [Building the whole V3 study](/architecture/build-plan.md) - which system builds which scenarios, in which phase and thread
+* [Accounts, login and the second factor](/architecture/accounts.md) - email and password, invitations by mail, self sign-up behind a switch, reset, the second factor of admins and game masters, rate limits, audit
 * [Realtime](/architecture/realtime.md) - Sockudo as the websocket server of production, checked and wired; Reverb for local development
 * [Load and high availability](/architecture/ha.md) - command log, snapshots every N events, world leader with lease and failover, the load run with 2,000 players and its measured values
 * [Requirements](/requirements/index.md) - every requirement of the study and every function discussed with the owner as one file, by system, with its issue; generated

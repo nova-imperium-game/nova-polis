@@ -4,8 +4,9 @@ title: Tests first - e2e, simulation and the red list
 description: The e2e tests and the bot simulation written red before the systems, the red list that keeps the CI Gate green and may only shrink, the study scenarios as acceptance tests, and the KPIs (issue #94).
 tags: [tests, e2e, simulation, kpi, red-list]
 status: draft
-generated: { by: "agent:claude", at: "2026-12-17T15:00:00Z" }
+generated: { by: "agent:claude", at: "2026-12-18T01:15:00Z" }
 sources:
+  - { id: nova-polis-173, resource: "https://github.com/nova-imperium-game/nova-polis/issues/173" }
   - { id: nova-polis-94, resource: "https://github.com/nova-imperium-game/nova-polis/issues/94" }
   - { id: nova-polis-141, resource: "https://github.com/nova-imperium-game/nova-polis/issues/141" }
   - { id: nova-polis-182, resource: "https://github.com/nova-imperium-game/nova-polis/issues/182" }
@@ -31,8 +32,11 @@ sources:
 
 # The red list **[V]**
 
-* `tests/red-list.txt` names every test that is expected to fail,
-  `tests/inventory.txt` every test there is. `scripts/red-list.ts` checks a
+* `tests/red-list/` names every test that is expected to fail,
+  `tests/inventory/` every test there is; each is a folder with one generated
+  file per source (`e2e-<spec>.txt` per e2e spec, `sim.txt`, `load.txt`,
+  `cost.txt`), so pull requests of different systems touch different files
+  (`scripts/test-lists.ts`, #173). `scripts/red-list.ts` checks a
   report of Playwright or of `polis-sim`:
   * a failing test that is not on the list fails the CI;
   * a test on the list that passes fails the CI until it is taken off
@@ -149,7 +153,7 @@ sources:
     `okf/design/` that opens
     with an E mark of the owner (`E/<page>/<n>`, with the start of its text, so a moved
     list is noticed).
-* An entry names tests of `tests/inventory.txt` (e2e, simulation, load),
+* An entry names tests of `tests/inventory/` (e2e, simulation, load),
   or prefixes in `muster` that take every test starting with them;
   a scenario of the study counts for the sections in its `req`. The state
   follows from the red list: offen (no test or no entry), rot, teilweise,
