@@ -8,6 +8,7 @@ generated: { by: "agent:claude", at: "2026-12-12T15:11:11Z" }
 sources:
   - { id: nova-polis-100, resource: "https://github.com/nova-imperium-game/nova-polis/issues/100" }
   - { id: nova-polis-102, resource: "https://github.com/nova-imperium-game/nova-polis/issues/102" }
+  - { id: nova-polis-169, resource: "https://github.com/nova-imperium-game/nova-polis/issues/169" }
 ---
 
 # Decision of the owner
@@ -81,6 +82,9 @@ Entscheidungen. So das du den Durchstich schaffst.“).
   of a round comes from the console: `polis-server polis:start <name>`
   starts a round and prints the admin's login link. No passwords and no
   self sign-up in the slice; sign-up comes with the first open round.
+  Replaced 2026-12-16 by email, password, invitation by mail and the second
+  factor ([Accounts, login and the second factor](/architecture/accounts.md),
+  #169); the login link stays for the test seeds only.
 * **Websocket server.** Sockudo ([Realtime](/architecture/realtime.md)).
 * **Starting values.** The `economy.*` defaults stay as they are: 200 ore
   at the start, 2 ore per tick without a mine, 3 more per mine, the first
