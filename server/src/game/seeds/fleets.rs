@@ -8,7 +8,10 @@ use std::collections::BTreeMap;
 use laravel::time::SignedDuration;
 use polis_core::fleets::battle::Focus;
 use polis_core::fleets::design::{Design, Hull, Parts};
-use polis_core::fleets::{Battle, Commander, Fleet, Flight, Losses, Mission, Model, Ring, Sighting, Stance, Task};
+use polis_core::fleets::ledger::{Ledger, Line, Round, Side, Summary};
+use polis_core::fleets::{
+    Battle, Commander, Fleet, Flight, Losses, Mission, Model, Navy, Ring, Sighting, Stance, Task,
+};
 use polis_core::universe::{Good, PlanetKind, StarSystem};
 use polis_core::{Command, GameMs, Place, Planet, PlayerId, World};
 use serde::Deserialize;
@@ -28,10 +31,14 @@ pub const SCENARIOS: &[&str] = &[
     "ring-ausbauen",
     "schlacht-karte",
     "schlacht-befehl",
+    "schlachtbuch",
 ];
 
 /// The scenarios with a running battle at the world of an ally.
-const IN_BATTLE: &[&str] = &["schlacht-karte", "schlacht-befehl"];
+const IN_BATTLE: &[&str] = &["schlacht-karte", "schlacht-befehl", "schlachtbuch"];
+
+/// The scenarios in which the battle is fought to its end.
+const FOUGHT: &[&str] = &["schlachtbuch"];
 
 /// The scenarios with a hostile fleet on its way to Nox.
 const UNDER_ATTACK: &[&str] = &["angriff-abwehren", "tagesbeginn", "tagesbeginn-handy"];
@@ -86,6 +93,10 @@ struct FighterSpec {
     ships: BTreeMap<String, i64>,
     start: i64,
     focus: Focus,
+    /// The ships it lost in the whole battle, from its first design.
+    lost: i64,
+    /// Of those, the ships it lost in the last round.
+    last_lost: i64,
 }
 
 /// The running battle at the world of an ally.
@@ -317,10 +328,11 @@ pub(crate) fn battle(world: &mut World, player: PlayerId, enemy: PlayerId, ally:
     );
     let id = world.navy.take_id();
     let mut start = BTreeMap::new();
-    for (owner, fighter) in [
-        (enemy, &spec.attacker),
-        (ally, &spec.ally_fleet),
-        (player, &spec.own_fleet),
+    let mut fought = Vec::new();
+    for (owner, fighter, side) in [
+        (enemy, &spec.attacker, Side::Attacker),
+        (ally, &spec.ally_fleet, Side::Defender),
+        (player, &spec.own_fleet, Side::Defender),
     ] {
         let fleet = world.navy.add_fleet(Fleet {
             owner,
@@ -334,6 +346,7 @@ pub(crate) fn battle(world: &mut World, player: PlayerId, enemy: PlayerId, ally:
             task: Task::Battle(id),
         });
         start.insert(fleet, fighter.start);
+        fought.push((side, fleet, fighter));
     }
     let minute = i64::try_from(SignedDuration::from_mins(1).as_millis()).unwrap_or(i64::MAX);
     let settings = polis_core::Settings::defaults();
@@ -356,8 +369,139 @@ pub(crate) fn battle(world: &mut World, player: PlayerId, enemy: PlayerId, ally:
             wear: BTreeMap::new(),
             lost: spec.lost,
             orders: BTreeMap::new(),
+            ledger: ledger(&world.navy, rules, &fought, lances, spec.round),
         },
     );
+}
+
+/// The lines of one fleet: its designs at the start of a stretch of
+/// `rounds` rounds, in which its first design lost `gone.1` of the `gone.0`
+/// ships it lacks now. Damage and
+/// shields follow from the designs, the structure damage from the losses.
+fn fleet_lines(
+    navy: &Navy,
+    rules: polis_core::fleets::design::Rules<'_>,
+    side: Side,
+    fleet: u32,
+    gone: (i64, i64),
+    rounds: i64,
+) -> Vec<Line> {
+    let Some(found) = navy.fleets.get(&fleet) else {
+        return Vec::new();
+    };
+    found
+        .ships
+        .iter()
+        .enumerate()
+        .map(|(index, (model, many))| {
+            let (before, lost) = if index == 0 { gone } else { (0, 0) };
+            let ships = many + before;
+            let stats = navy.stats(*model, rules);
+            let dealt = ships * stats.attack * rounds;
+            Line {
+                side,
+                fleet,
+                model: Some(*model),
+                ships,
+                dealt,
+                absorbed: (ships * stats.shield * rounds).min(dealt),
+                taken: lost * stats.structure,
+                lost,
+            }
+        })
+        .collect()
+}
+
+/// The ledger of the running battle: the rounds before the last one as one
+/// summary, the last round in detail; the ships lost add up to
+/// [`Battle::lost`].
+fn ledger(
+    navy: &Navy,
+    rules: polis_core::fleets::design::Rules<'_>,
+    fought: &[(Side, u32, &FighterSpec)],
+    lances: i64,
+    round: i64,
+) -> Ledger {
+    let ring = |rounds: i64| Line {
+        side: Side::Defender,
+        fleet: 0,
+        model: None,
+        ships: lances,
+        dealt: lances * rules.value(polis_core::Param::FleetsRingLanceDamage) * rounds,
+        absorbed: 0,
+        taken: 0,
+        lost: 0,
+    };
+    let mut earlier = vec![ring(round - 1)];
+    let mut last = vec![ring(1)];
+    for (side, fleet, fighter) in fought {
+        earlier.extend(fleet_lines(
+            navy,
+            rules,
+            *side,
+            *fleet,
+            (fighter.lost, fighter.lost - fighter.last_lost),
+            round - 1,
+        ));
+        last.extend(fleet_lines(
+            navy,
+            rules,
+            *side,
+            *fleet,
+            (fighter.last_lost, fighter.last_lost),
+            1,
+        ));
+    }
+    Ledger {
+        earlier: Some(Summary {
+            first: 1,
+            last: round - 1,
+            lines: earlier,
+            retreats: Vec::new(),
+        }),
+        rounds: vec![Round {
+            number: round,
+            lines: last,
+            orders: BTreeMap::new(),
+            retreats: Vec::new(),
+        }],
+    }
+}
+
+/// Starts the battle afresh, the attacker fighting to the bitter end, and
+/// fights it to its end by `moment`: the report and its ledger are the
+/// rounds as the rules play them.
+fn fight_out(world: &mut World, settings: &polis_core::Settings, moment: GameMs, attacker: PlayerId) {
+    let rules = polis_core::fleets::design::Rules { settings, moment };
+    let Some(id) = world.navy.battles.keys().next().copied() else {
+        return;
+    };
+    let sizes: BTreeMap<u32, i64> = world
+        .navy
+        .fleets
+        .iter()
+        .filter(|(_, fleet)| fleet.task == Task::Battle(id))
+        .map(|(fleet, found)| (*fleet, found.size()))
+        .collect();
+    let rounds = rules.value(polis_core::Param::FleetsBattleRounds);
+    let span = (rounds - 1) * rules.value(polis_core::Param::FleetsBattleRoundMs);
+    let Some(fight) = world.navy.battles.get_mut(&id) else {
+        return;
+    };
+    fight.round = 0;
+    fight.lost = Losses::default();
+    fight.start = sizes;
+    fight.begun = GameMs(moment.0 - span);
+    fight.next = fight.begun;
+    fight.orders.insert(
+        attacker,
+        polis_core::fleets::orders::Sheet {
+            from: 1,
+            hold: true,
+            ..polis_core::fleets::orders::Sheet::default()
+        },
+    );
+    world.advance(settings, moment);
 }
 
 async fn join(seed: &Seed, name: &str) -> laravel::Result<PlayerId> {
@@ -389,10 +533,14 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
     };
     let player = seed.player;
     let attacked = UNDER_ATTACK.contains(&scenario);
-    Box::pin(seed.edit(move |world| {
+    let ended = FOUGHT.contains(&scenario);
+    Box::pin(seed.edit_with(move |world, settings, moment| {
         stage(world, player, enemy, &data, attacked);
         if let Some(ally) = ally {
             battle(world, player, enemy, ally, &data);
+            if ended {
+                fight_out(world, settings, moment, enemy);
+            }
         }
     }))
     .await?;

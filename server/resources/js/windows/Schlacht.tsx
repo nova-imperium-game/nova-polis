@@ -111,4 +111,11 @@ export const battleWindows: WindowDef[] = [
         title: (_key, view) => (typeof view?.title === 'string' ? view.title : 'Schlacht'),
         render: (view) => <Battle view={view} />,
     },
+    {
+        // The report of a finished battle: „Ergebnis“ and the step-by-step „Verlauf“.
+        key: 'schlachtbericht:',
+        prefix: true,
+        title: (_key, view) => (typeof view?.title === 'string' ? view.title : 'Schlachtbericht'),
+        render: (view) => <Battle view={view} />,
+    },
 ];

@@ -3,13 +3,21 @@
 import { router, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import type { MenuState } from '../shell/stages';
-import { useNumbers, useSound, type Level, type SoundNumbers } from '../shell/sound';
+import { useNumbers, useSound, type Channel, type Level, type SoundNumbers } from '../shell/sound';
+import { CODES } from '../shell/sound-state';
 import type { WindowDef } from './types';
 
 const LEVELS: [Level, string][] = [
     ['leise', 'Leise'],
     ['mittel', 'Mittel'],
     ['laut', 'Laut'],
+];
+
+/** The channels in the order of the window: title and what it does. */
+const ROWS: [Channel, string, string][] = [
+    ['musik', 'Musik', 'Leise Hintergrundmusik, im Gerät erzeugt.'],
+    ['effekte', 'Effekte', 'Soundeffekte: Geschütze, Einschläge und Schilde in der Schlacht.'],
+    ['oberflaeche', 'Oberfläche', 'Ein kurzer Klick bei jedem Knopfdruck.'],
 ];
 
 function Switch({ code, value }: { code: string; value: boolean }) {
@@ -21,6 +29,25 @@ function Switch({ code, value }: { code: string; value: boolean }) {
             <button type="button" className="btn-small" data-n="ton" data-a={`${code}:0`} aria-pressed={!value}>
                 Aus
             </button>
+        </div>
+    );
+}
+
+function Levels({ code, value }: { code: string; value: Level }) {
+    return (
+        <div className="flex gap-2">
+            {LEVELS.map(([level, title]) => (
+                <button
+                    key={level}
+                    type="button"
+                    className="btn-small"
+                    data-n="ton"
+                    data-a={`${code}:${level}`}
+                    aria-pressed={value === level}
+                >
+                    {title}
+                </button>
+            ))}
         </div>
     );
 }
@@ -43,28 +70,17 @@ function Sound({ numbers }: { numbers: SoundNumbers }) {
     return (
         <div>
             <h3 className="text-sm tracking-wide">TON</h3>
-            <SettingRow title="Musik" hint="Leise Hintergrundmusik, im Gerät erzeugt.">
-                <Switch code="mus" value={sound.music} />
-            </SettingRow>
-            <SettingRow title="Soundeffekte" hint="Geschütze, Einschläge und Schilde in der Schlacht.">
-                <Switch code="sfx" value={sound.effects} />
-            </SettingRow>
-            <SettingRow title="Lautstärke" hint="Gilt für Musik und Effekte.">
-                <div className="flex gap-2">
-                    {LEVELS.map(([level, title]) => (
-                        <button
-                            key={level}
-                            type="button"
-                            className="btn-small"
-                            data-n="ton"
-                            data-a={`vol:${level}`}
-                            aria-pressed={sound.level === level}
-                        >
-                            {title}
-                        </button>
-                    ))}
-                </div>
-            </SettingRow>
+            <p className="text-sm opacity-80">
+                Jeder Kanal hat seinen Schalter und seine Lautstärke; alle sind zuerst aus.
+            </p>
+            {ROWS.map(([channel, title, hint]) => (
+                <SettingRow key={channel} title={title} hint={hint}>
+                    <div className="flex flex-wrap gap-2">
+                        <Switch code={CODES[channel]} value={sound[channel].on} />
+                        <Levels code={CODES[channel]} value={sound[channel].level} />
+                    </div>
+                </SettingRow>
+            ))}
             <button type="button" className="btn-small mt-3" data-n="ton" data-a="all:0">
                 Alles stumm schalten
             </button>

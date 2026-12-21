@@ -354,6 +354,7 @@ mod tests {
                 wear: BTreeMap::new(),
                 lost: polis_core::fleets::Losses::default(),
                 orders: BTreeMap::new(),
+                ledger: polis_core::fleets::ledger::Ledger::default(),
             },
         );
         let mut random = Rng::new(6);
