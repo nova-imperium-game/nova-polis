@@ -55,7 +55,9 @@ jobs:
         run: |
           code=true
           if [ "$EVENT" = pull_request ] || [ "$EVENT" = merge_group ]; then
-            files=$(git diff --name-only "$BASE" HEAD)
+            # --no-renames: a file moved into okf/ also counts with its old
+            # path, so a move out of the code is not okf-only (nacht-review 2026-12-18)
+            files=$(git diff --no-renames --name-only "$BASE" HEAD)
             if [ -n "$files" ] && ! grep -qv '^okf/' <<< "$files"; then
               code=false
               echo "::notice title=Only okf/::The heavy jobs are skipped (#173)."

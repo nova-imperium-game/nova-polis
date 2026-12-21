@@ -206,8 +206,27 @@ fn pass_on(world: &mut World, terms: &Terms<'_>, credit: &Credit, paid: i64) {
     let Some(giver) = credit.lender else {
         return;
     };
-    if let Some(home) = world.players.get(&giver).and_then(|seat| seat.capital) {
+    if let Some(home) = home_of(world, giver, None) {
         unload(world, terms, home, Good::Adamant, paid);
+    }
+}
+
+/// Where Adamant owed to `player` lands: on `place` while the realm owns
+/// it, else on its capital while it owns that; a realm that lost both gets
+/// nothing, so a conqueror never takes in what was owed to another realm
+/// (nacht-review 2026-12-18, #512).
+fn home_of(world: &World, player: PlayerId, place: Option<Place>) -> Option<Place> {
+    let capital = world.players.get(&player).and_then(|seat| seat.capital);
+    place
+        .into_iter()
+        .chain(capital)
+        .find(|candidate| owned_by(world, player, *candidate).is_ok())
+}
+
+/// Pays `amount` Adamant owed to `player` towards `place` (see [`home_of`]).
+fn pay_home(world: &mut World, terms: &Terms<'_>, player: PlayerId, place: Place, amount: i64) {
+    if let Some(home) = home_of(world, player, Some(place)) {
+        unload(world, terms, home, Good::Adamant, amount);
     }
 }
 
@@ -400,7 +419,7 @@ pub fn withdraw(world: &mut World, terms: &Terms<'_>, player: PlayerId, id: u32)
         return Err(refused("Ein angenommenes Termingeschäft gilt bis zur Lieferung"));
     }
     if let Some(deal) = world.trade.deals.remove(&id) {
-        unload(world, terms, deal.origin, Good::Adamant, deal.margin);
+        pay_home(world, terms, player, deal.origin, deal.margin);
     }
     Ok(())
 }
@@ -456,14 +475,14 @@ pub fn settle(world: &mut World, terms: &Terms<'_>) {
 fn deliver(world: &mut World, terms: &Terms<'_>, deal: &Deal) {
     let (Some(buyer), Some(destination)) = (deal.buyer, deal.destination) else {
         // nobody took it: the margin comes back
-        unload(world, terms, deal.origin, Good::Adamant, deal.margin);
+        pay_home(world, terms, deal.seller, deal.origin, deal.margin);
         return;
     };
     if ordal::transfer(world, deal.seller, buyer, deal.amount).is_ok() {
-        unload(world, terms, deal.origin, Good::Adamant, deal.total() + deal.margin);
+        pay_home(world, terms, deal.seller, deal.origin, deal.total() + deal.margin);
     } else {
         // not delivered: the buyer gets his Adamant back, the margin goes to
         // the Hanse
-        unload(world, terms, destination, Good::Adamant, deal.total());
+        pay_home(world, terms, buyer, destination, deal.total());
     }
 }

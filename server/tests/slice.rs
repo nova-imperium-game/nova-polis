@@ -166,7 +166,7 @@ async fn the_admin_changes_a_number_from_now_on(app: Application) {
         .await
         .assert_inertia()
         .component("Admin/Zahlen")
-        .equals("rows.0.code", "account.code_failures_per_minute");
+        .equals("rows.0.code", "account.code_failures_per_hour");
     app.put("/admin/zahlen/clock.tick_ms")
         .acting_as(&admin)
         .form([("value", "500")])

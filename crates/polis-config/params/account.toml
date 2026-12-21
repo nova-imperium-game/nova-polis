@@ -57,6 +57,14 @@ min = 1
 max = 100
 default = 5
 live = true
+[account.code_failures_per_hour]
+label = "Falsche Codes des zweiten Faktors je Stunde und Konto"
+system = "account"
+unit = "count"
+min = 1
+max = 100
+default = 20
+live = true
 [account.mails_per_hour]
 label = "Mails (Registrierung, Passwort vergessen) je Stunde und IP"
 system = "account"

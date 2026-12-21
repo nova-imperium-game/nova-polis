@@ -85,7 +85,9 @@ function main(args: string[]): number {
   const mergeBase = git(['merge-base', base, head]).trim();
   let lines = 0;
   const files: string[] = [];
-  for (const row of git(['diff', '--numstat', mergeBase, head]).split('\n')) {
+  // --no-renames: a move from the code into okf/ lists both paths, so it
+  // counts as mixed (nacht-review 2026-12-18).
+  for (const row of git(['diff', '--no-renames', '--numstat', mergeBase, head]).split('\n')) {
     const name = row.split('\t')[2];
     if (name) files.push(name);
     const [added, deleted, file] = row.split('\t');
