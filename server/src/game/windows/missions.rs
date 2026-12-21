@@ -4,7 +4,7 @@
 //! German and carry what the player needs for the decision.
 
 use polis_core::guilds::guild_of;
-use polis_core::missions::{self, Effect, Happened, Journal, Next, Order, cost, current_step, possible};
+use polis_core::missions::{self, Effect, Happened, Journal, Next, Order, closed, cost, current_step, possible};
 use polis_core::{Command, GameMs, PlayerId, World};
 use serde_json::{Value, json};
 
@@ -168,6 +168,15 @@ fn stakes(round: &Round, choice: &missions::Choice) -> String {
                 "{}: {title}, {text}",
                 if *harmful { "Risiko" } else { "Folge" }
             )),
+            Effect::GuildStanding(param) => Some(format!(
+                "Ansehen bei der Raumfahrergilde +{}",
+                round.settings.value(*param, moment)
+            )),
+            Effect::Feed { mood, weeks } => Some(format!(
+                "Die hungernde Welt wird satt: Stimmung +{}, {} Wochen kein Hunger",
+                round.settings.value(*mood, moment),
+                round.settings.value(*weeks, moment)
+            )),
             Effect::Flag(_) | Effect::Wake(_) => None,
         })
         .collect();
@@ -231,13 +240,10 @@ fn detail(world: &World, round: &Round, seat: PlayerId, code: &str) -> Option<Va
             .map(|(index, choice)| {
                 let able = possible(world, &round.settings, moment, seat, choice);
                 let price = cost(choice, &round.settings, moment);
-                let reason_note = if able {
-                    String::new()
-                } else {
-                    choice.needs.map_or_else(
-                        || format!(" · Zu wenig Adamant: {} nötig", grouped(price)),
-                        |(_, reason)| format!(" · {reason}"),
-                    )
+                let reason_note = match closed(world, &round.settings, moment, seat, choice) {
+                    Some(reason) => format!(" · {reason}"),
+                    None if able => String::new(),
+                    None => format!(" · Zu wenig Adamant: {} nötig", grouped(price)),
                 };
                 Line {
                     buttons: vec![press(choice.label, CHOOSE, index.to_string(), able)],

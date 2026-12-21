@@ -49,10 +49,24 @@ pub struct Choice {
     pub next: Next,
     /// The choice the speaker takes when the deadline passes.
     pub safe: bool,
-    /// A flag the choice needs, and why it is closed without it.
-    pub needs: Option<(&'static str, &'static str)>,
+    /// What the choice needs, and why it is closed without it.
+    pub needs: Option<Condition>,
     /// What the choice does.
     pub effects: &'static [Effect],
+}
+
+/// What a choice needs to be open. A condition is data, not code of one
+/// mission (decided in issue #331).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Condition {
+    /// A flag of the journal, and why the choice is closed without it.
+    Flag(&'static str, &'static str),
+    /// A standing with the main guild of the gates (the Raumfahrergilde) of
+    /// at least this number.
+    GuildStanding(Param),
+    /// An own world hungers; the text says why the choice is closed while
+    /// none does.
+    Hunger(&'static str),
 }
 
 /// What follows a choice.
@@ -77,6 +91,17 @@ pub enum Effect {
     Item(&'static str),
     /// Standing in the own guild, up.
     Standing(Param),
+    /// The standing with the main guild of the gates (the Raumfahrergilde),
+    /// up.
+    GuildStanding(Param),
+    /// Food for the hungriest own world: it loses its Hunger memory, remembers
+    /// food with this mood and does not hunger for this many weeks.
+    Feed {
+        /// The mood of the memory of the food.
+        mood: Param,
+        /// The weeks without hunger.
+        weeks: Param,
+    },
     /// Offers another mission.
     Wake(&'static str),
     /// A consequence that stays: title, text, whether it is bad.
@@ -140,7 +165,10 @@ pub static MISSIONS: &[Mission] = &[
                 text: "Unter dem Eis liegt eine Sonde, älter als jede bekannte Ruine. Sie läuft noch.",
                 choices: &[
                     Choice {
-                        needs: Some(("eis-bohr", "Dafür brauchst du Leute vor Ort: den Bohrtrupp.")),
+                        needs: Some(Condition::Flag(
+                            "eis-bohr",
+                            "Dafür brauchst du Leute vor Ort: den Bohrtrupp.",
+                        )),
                         effects: &[
                             Effect::Flag("eis-zerlegt"),
                             Effect::Item("kern"),
@@ -286,7 +314,7 @@ pub static MISSIONS: &[Mission] = &[
             text: "Am Ort, den die Sonde genannt hat, antwortet etwas. Es kennt deinen Namen.",
             choices: &[
                 Choice {
-                    needs: Some(("eis-zerlegt", "Du hast keinen Kern.")),
+                    needs: Some(Condition::Flag("eis-zerlegt", "Du hast keinen Kern.")),
                     effects: &[Effect::Mark(
                         "Leuchtfeuer",
                         "Wer das Signal anpeilt, findet deine Hauptwelt.",
@@ -299,7 +327,7 @@ pub static MISSIONS: &[Mission] = &[
                     )
                 },
                 Choice {
-                    needs: Some(("eis-gehoert", "Du hast der Sonde nicht zugehört.")),
+                    needs: Some(Condition::Flag("eis-gehoert", "Du hast der Sonde nicht zugehört.")),
                     effects: &[Effect::Mark(
                         "Bruchstück II: Die Antwort",
                         "Ein zweiter Ort, weit draußen. Eine Expedition dorthin ist möglich.",
@@ -366,6 +394,36 @@ pub static MISSIONS: &[Mission] = &[
                             "Der Raumfahrergilde ausliefern",
                             "Ihr Dank: halbe Zölle. Er nennt dich beim Abführen einen Feigling.",
                             Next::End("Du hast ihn ausgeliefert."),
+                        )
+                    },
+                    Choice {
+                        needs: Some(Condition::GuildStanding(Param::MissionsLotseAskStanding)),
+                        effects: &[
+                            Effect::GuildStanding(Param::MissionsLotseAskGain),
+                            Effect::Mark(
+                                "Gesegnete Route",
+                                "Die Raumfahrergilde kennt die Route und duldet sie.",
+                                false,
+                            ),
+                        ],
+                        ..choice(
+                            "Die Raumfahrergilde vorher fragen",
+                            "Mehr Ansehen bei der Raumfahrergilde, und sie segnet die Route. Sie fragt nur den, den sie schätzt.",
+                            Next::End("Die Gilde segnet die Route."),
+                        )
+                    },
+                    Choice {
+                        needs: Some(Condition::Hunger(
+                            "Keine deiner Welten hungert gerade. Der Lotse fliegt Nahrung nur dorthin, wo sie fehlt.",
+                        )),
+                        effects: &[Effect::Feed {
+                            mood: Param::MissionsLotseFoodMood,
+                            weeks: Param::MissionsLotseFoodWeeks,
+                        }],
+                        ..choice(
+                            "Ihn Nahrung fliegen lassen",
+                            "Die am stärksten hungernde Welt wird satt und hungert eine Weile nicht. Die Route bleibt unbesprochen.",
+                            Next::End("Der Lotse bringt Nahrung."),
                         )
                     },
                 ],
@@ -474,7 +532,7 @@ mod tests {
         ("eis", "c2", &[(3, false), (3, false)]),
         ("eis", "c3", &[(1, false)]),
         ("stimme", "a", &[(1, true), (1, true), (1, false)]),
-        ("lotse", "a", &[(1, false), (1, false)]),
+        ("lotse", "a", &[(1, false), (1, false), (2, true), (1, true)]),
         ("lotse", "b", &[(1, false), (1, false), (1, false)]),
     ];
 
