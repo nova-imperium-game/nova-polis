@@ -726,7 +726,7 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft im Median 23 Tage (Reich 5), je Lauf: 11, 18, 25, 24, 23",
+                "längste Vorherrschaft im Median 23 Tage (Reich 5), je Lauf: 11, 18, 25, 25, 23",
             ),
             (
                 "sim:sector-exceptions",
@@ -1298,7 +1298,7 @@ mod tests {
         assert_eq!(one[1].stars_on, by_hand(&with_stars, 10));
         let off: Vec<Option<i64>> = one.iter().map(|result| result.stars_off).collect();
         let on: Vec<Option<i64>> = one.iter().map(|result| result.stars_on).collect();
-        assert_eq!(off, vec![Some(28), Some(25), Some(28)]);
+        assert_eq!(off, vec![Some(28), Some(28), Some(26)]);
         assert_eq!(on, off);
         assert_eq!(stars_comparison(&plan, 0, 150, 2).unwrap().len(), 0);
     }

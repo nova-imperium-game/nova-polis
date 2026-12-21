@@ -2,7 +2,7 @@
 //! pass laws and hold feasts (mood and politics) or heed the council (court).
 
 use polis_config::GameMs;
-use polis_core::politics::{Answer, Law, Measure, Office, Order, Situation, orders, polity};
+use polis_core::politics::{Answer, Law, Measure, Office, Order, Situation, orders, polity, realm};
 use polis_core::rng::Rng;
 use polis_core::{Command, PlayerId, Settings, System, World};
 
@@ -38,11 +38,23 @@ pub fn order(
         return pick(random, answers).map(|answer| Order::Answer { world: *place, answer });
     }
     if system == System::Court {
-        let office = pick(random, Office::ALL)?;
-        if orders::proposal(world, settings, moment, player, office).is_some() {
+        // heed a seat that proposes something, else fill an empty seat; a
+        // taken seat is never appointed again (testrunde #843)
+        let proposing: Vec<Office> = Office::ALL
+            .iter()
+            .copied()
+            .filter(|office| orders::proposal(world, settings, moment, player, *office).is_some())
+            .collect();
+        if let Some(office) = pick(random, &proposing) {
             return Some(Order::Follow { office });
         }
-        return Some(Order::Appoint { office });
+        let council = realm(world, player).council;
+        let empty: Vec<Office> = Office::ALL
+            .iter()
+            .copied()
+            .filter(|office| !council.contains_key(office))
+            .collect();
+        return pick(random, &empty).map(|office| Order::Appoint { office });
     }
     // one more choice than there are laws: the last one is a feast
     let choice = usize::try_from(random.below(Law::ALL.len() as u64 + 1)).unwrap_or_default();
@@ -53,7 +65,11 @@ pub fn order(
             measure: Measure::Feast,
         });
     };
-    let option = usize::try_from(random.below(statute.options().len() as u64)).unwrap_or_default();
+    // any option but the one in force (testrunde #843: „… gilt schon“)
+    let others = statute.options().len().checked_sub(1).filter(|count| *count > 0)?;
+    let drawn = usize::try_from(random.below(others as u64)).unwrap_or_default();
+    let current = realm(world, player).option_of(statute);
+    let option = if drawn >= current { drawn + 1 } else { drawn };
     Some(Order::Enact { statute, option })
 }
 
@@ -134,9 +150,43 @@ mod tests {
 
     #[test]
     fn the_court_follows_or_appoints() {
-        let (world, settings, player) = joined();
+        let (mut world, settings, player) = joined();
+        polis_core::politics::realm_mut(&mut world, player)
+            .council
+            .remove(&Office::ALL[0]);
         let mut random = Rng::new(7);
         let order = order(&world, &settings, GameMs(0), player, System::Court, &mut random);
         assert!(matches!(order, Some(Order::Follow { .. } | Order::Appoint { .. })));
+        if let Some(Order::Appoint { office }) = order {
+            assert_eq!(office, Office::ALL[0]);
+        }
+    }
+
+    #[test]
+    fn the_court_never_appoints_to_a_taken_seat() {
+        let (world, settings, player) = joined();
+        let council = polis_core::politics::realm(&world, player).council;
+        for seed in 0..200 {
+            let mut random = Rng::new(seed);
+            if let Some(Order::Appoint { office }) =
+                order(&world, &settings, GameMs(0), player, System::Court, &mut random)
+            {
+                assert!(!council.contains_key(&office), "{office:?} is taken");
+            }
+        }
+    }
+
+    #[test]
+    fn a_law_is_never_enacted_with_the_option_in_force() {
+        let (world, settings, player) = joined();
+        let stored = polis_core::politics::realm(&world, player);
+        for seed in 0..400 {
+            let mut random = Rng::new(seed);
+            if let Some(Order::Enact { statute, option }) =
+                order(&world, &settings, GameMs(0), player, System::MoodPolitics, &mut random)
+            {
+                assert_ne!(stored.option_of(statute), option, "{statute:?} already in force");
+            }
+        }
     }
 }
