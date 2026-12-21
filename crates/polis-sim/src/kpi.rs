@@ -1,14 +1,14 @@
 //! The KPIs of a run, with their limits from `kpis.toml`. A KPI whose facts do
 //! not exist yet fails with the reason, so it stays red until they do.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use polis_config::{GameMs, Param, Settings};
 use polis_core::ground::{GroundEvent, Tactic};
 use polis_core::{EventKind, PlayerId, System};
 
 use crate::bots::Strategy;
-use crate::round::{RoundLog, RunSpec, play, play_seated, play_with};
+use crate::round::{DAY_MS, PACES, RoundLog, RunSpec, play, play_paced, play_seated, play_with};
 
 /// The file `kpis.toml`.
 #[derive(Debug, serde::Deserialize)]
@@ -121,6 +121,9 @@ fn judge(name: &str, spec: &KpiSpec, plan: &RunSpec, logs: &[RoundLog]) -> Resul
         "belt-claims" => belt_claims(spec, logs),
         "trade-loop-sink" => trade_loop_sink(spec, &play_all_with_loopers(plan)),
         "richtquarz-concentration" => richtquarz_concentration(spec, &runs_of(spec, plan, logs)?),
+        "director-determinism" => director_determinism(&play(plan, plan.seed), logs),
+        "director-pace" => director_pace(spec, logs, |rounds| paced_runs(plan, rounds)),
+        "no-fact-spiral" => no_fact_spiral(spec, logs),
         "sector-tick" => sector_tick(spec, plan),
         "sector-exceptions" => sector_exceptions(spec, plan),
         _ => Err(KpiError::NotMeasurable("unbekannte Kennzahl")),
@@ -311,6 +314,205 @@ fn richtquarz_concentration(spec: &KpiSpec, runs: &[Vec<RoundLog>]) -> Result<(b
             median.0,
             median.1,
             each.join(", ")
+        ),
+    ))
+}
+
+/// Why the director KPIs cannot be judged yet.
+const NO_DIRECTOR: &str = "die Regie schreibt noch keine Ereignisse";
+
+/// The director is seeded per round and reproducible: replaying the first
+/// round gives the same events, and the rounds (other seeds) differ
+/// (okf/features/v3-systemic-interplay.md, section 4).
+fn director_determinism(replayed: &RoundLog, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    if logs.iter().all(|round| round.director.is_empty()) {
+        return Err(KpiError::NotMeasurable(NO_DIRECTOR));
+    }
+    let same = logs.first().is_some_and(|first| first.director == replayed.director);
+    let varied = logs
+        .windows(HALVES)
+        .any(|pair| matches!(pair, [left, right] if left.director != right.director));
+    Ok((
+        same && varied,
+        format!(
+            "Wiederholung {}, Runden {}",
+            if same { "gleich" } else { "verschieden" },
+            if varied { "verschieden" } else { "alle gleich" }
+        ),
+    ))
+}
+
+/// Plays `rounds` rounds at each pace of the director, calm first.
+fn paced_runs(plan: &RunSpec, rounds: u32) -> Vec<Vec<RoundLog>> {
+    PACES
+        .iter()
+        .map(|pace| {
+            (0..rounds)
+                .map(|round| play_paced(plan, plan.seed + u64::from(round), pace))
+                .collect()
+        })
+        .collect()
+}
+
+/// The major events of a run.
+fn majors(logs: &[RoundLog]) -> usize {
+    logs.iter()
+        .map(|round| round.director.iter().filter(|mark| mark.major).count())
+        .sum()
+}
+
+/// The days on which a realm met more than `per_day_max` major events.
+fn crowded_days(per_day_max: i64, logs: &[RoundLog]) -> usize {
+    logs.iter()
+        .map(|round| {
+            let mut per_day: BTreeMap<(PlayerId, i64), i64> = BTreeMap::new();
+            for mark in round.director.iter().filter(|mark| mark.major) {
+                *per_day.entry((mark.realm, mark.moment.0 / DAY_MS)).or_default() += 1;
+            }
+            per_day.values().filter(|count| **count > per_day_max).count()
+        })
+        .sum()
+}
+
+/// The major events that struck a realm during the rest after a bad one.
+fn rest_breaches(logs: &[RoundLog]) -> usize {
+    logs.iter()
+        .map(|round| {
+            round
+                .director
+                .iter()
+                .filter(|mark| {
+                    mark.major
+                        && round.director.iter().any(|blow| {
+                            blow.realm == mark.realm
+                                && blow
+                                    .rest_until
+                                    .is_some_and(|until| blow.moment < mark.moment && mark.moment < until)
+                        })
+                })
+                .count()
+        })
+        .sum()
+}
+
+/// The threat follows the state, not the clock: of the pairs of events in a
+/// round where one realm was at least as weak and its group at most as
+/// strong as the other's (and not both equal), the pairs where it still met
+/// the harder threat; and whether the threat ever differed.
+fn scaling(logs: &[RoundLog]) -> (usize, usize, bool) {
+    let (mut violating, mut compared) = (0, 0);
+    let mut threats = BTreeSet::new();
+    for round in logs {
+        for milder in &round.director {
+            threats.insert(milder.threat);
+            for other in &round.director {
+                let weaker = milder.weakness >= other.weakness && milder.group <= other.group;
+                if weaker && (milder.weakness, milder.group) != (other.weakness, other.group) {
+                    compared += 1;
+                    violating += usize::from(milder.threat > other.threat);
+                }
+            }
+        }
+    }
+    (violating, compared, threats.len() > 1)
+}
+
+/// The pace of the director (okf/features/v3-systemic-interplay.md,
+/// section 4; okf/features/v3-gaps.md, G3 and A2): at most
+/// `major_per_day_max` major events per realm and game day, none in the rest
+/// after a bad one, the threat by weakness and group (at most
+/// `scaling_violations_max` ‰ of the comparisons against it), and calm,
+/// steady, harsh bring ever more major events over `pace_rounds` rounds.
+fn director_pace(
+    spec: &KpiSpec,
+    logs: &[RoundLog],
+    paced: impl Fn(u32) -> Vec<Vec<RoundLog>>,
+) -> Result<(bool, String), KpiError> {
+    let per_day_max = spec.limit("major_per_day_max")?;
+    let violations_max = spec.limit("scaling_violations_max")?;
+    let pace_rounds = u32::try_from(spec.limit("pace_rounds")?).unwrap_or_default();
+    if logs.iter().all(|round| round.director.is_empty()) {
+        return Err(KpiError::NotMeasurable(NO_DIRECTOR));
+    }
+    let crowded = crowded_days(per_day_max, logs);
+    let restless = rest_breaches(logs);
+    let (violating, compared, varies) = scaling(logs);
+    let violations = share(violating, compared);
+    let per_pace: Vec<usize> = paced(pace_rounds).iter().map(|logs| majors(logs)).collect();
+    let ordered = per_pace.len() == PACES.len()
+        && per_pace
+            .windows(HALVES)
+            .all(|pair| matches!(pair, [calmer, harsher] if calmer < harsher));
+    let passed = crowded == 0 && restless == 0 && violations <= violations_max && varies && ordered;
+    let counts: Vec<String> = per_pace.iter().map(ToString::to_string).collect();
+    Ok((
+        passed,
+        format!(
+            "{crowded} Tage mit zu vielen großen Ereignissen, {restless} in der Ruhe, {violations} ‰ gegen die Lage, Bedrohung {}, große Ereignisse ruhig/stetig/hart: {}",
+            if varies { "wechselt" } else { "immer gleich" },
+            counts.join("/")
+        ),
+    ))
+}
+
+/// Whether the facts of the second half of a round exceed `growth_max` ‰ of
+/// those of the first half: a flood that feeds itself.
+fn floods(growth_max: i64, days: &[u64]) -> bool {
+    let (early, late) = days.split_at(days.len() / HALVES);
+    let early: u64 = early.iter().sum();
+    let late: u64 = late.iter().sum();
+    let wide = |count: u64| u128::from(count);
+    let limit = u128::try_from(growth_max).unwrap_or_default();
+    wide(late) * u128::try_from(PER_MILLE).unwrap_or_default() > wide(early.max(1)) * limit
+}
+
+/// The facts a rule wrote about a subject before its cooldown ran out.
+fn cooldown_breaches(logs: &[RoundLog]) -> usize {
+    let mut hasty = 0;
+    for round in logs {
+        let mut writes: Vec<_> = round.rule_writes.iter().collect();
+        writes.sort_by_key(|write| write.moment);
+        let mut last: BTreeMap<(&str, &str), GameMs> = BTreeMap::new();
+        for write in writes {
+            if let Some(before) = last.insert((write.rule.as_str(), write.subject.as_str()), write.moment)
+                && write.moment.0.saturating_sub(before.0) < write.cooldown_ms
+            {
+                hasty += 1;
+            }
+        }
+    }
+    hasty
+}
+
+/// Facts that write facts do not spiral (okf/features/v3-systemic-interplay.md,
+/// section 6; okf/features/v3-gaps.md, L13): no subject holds more facts
+/// than its cap, no rule that reads its own facts writes inside its
+/// cooldown, and at most `spiral_rounds_max` ‰ of the rounds write more than
+/// `growth_max` ‰ as many facts in their second half as in their first.
+fn no_fact_spiral(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), KpiError> {
+    let growth_max = spec.limit("growth_max")?;
+    let spiral_rounds_max = spec.limit("spiral_rounds_max")?;
+    if logs
+        .iter()
+        .all(|round| round.daily_facts.iter().all(|count| *count == 0))
+    {
+        return Err(KpiError::NotMeasurable("die Runde schreibt noch keine Fakten"));
+    }
+    let over_cap = logs
+        .iter()
+        .filter(|round| round.subject_peak > round.subject_cap)
+        .count();
+    let hasty = cooldown_breaches(logs);
+    let flooded = share(
+        logs.iter()
+            .filter(|round| floods(growth_max, &round.daily_facts))
+            .count(),
+        logs.len(),
+    );
+    Ok((
+        over_cap == 0 && hasty == 0 && flooded <= spiral_rounds_max,
+        format!(
+            "{over_cap} Runden über dem Deckel je Gegenstand, {hasty} Fakten vor der Abklingzeit ihrer Regel, {flooded} ‰ der Runden mit wachsender Flut"
         ),
     ))
 }
@@ -623,6 +825,7 @@ fn ground_tactics(spec: &KpiSpec, logs: &[RoundLog]) -> Result<(bool, String), K
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::round::{DirectorMark, RuleWrite};
 
     fn file(rounds: u32) -> KpiFile {
         toml::from_str(&format!(
@@ -710,6 +913,16 @@ mod tests {
             ("sim:belt-claims", true, "1000 ‰ der Runden mit Gürtelanspruch"),
             ("sim:catch-up", false, points),
             ("sim:determinism", true, "zwei Läufe gleich"),
+            (
+                "sim:director-determinism",
+                true,
+                "Wiederholung gleich, Runden verschieden",
+            ),
+            (
+                "sim:director-pace",
+                true,
+                "0 Tage mit zu vielen großen Ereignissen, 0 in der Ruhe, 0 ‰ gegen die Lage, Bedrohung wechselt, große Ereignisse ruhig/stetig/hart: 180/523/1380",
+            ),
             ("sim:ground-conquests", false, "0 ‰ der Runden mit Eroberung"),
             (
                 "sim:ground-tactics",
@@ -722,6 +935,11 @@ mod tests {
                 "nicht messbar: kein Späher erreichte eine bewachte Welt",
             ),
             ("sim:no-dead-strategy", false, points),
+            (
+                "sim:no-fact-spiral",
+                true,
+                "0 Runden über dem Deckel je Gegenstand, 0 Fakten vor der Abklingzeit ihrer Regel, 0 ‰ der Runden mit wachsender Flut",
+            ),
             ("sim:no-runaway", false, points),
             (
                 "sim:richtquarz-concentration",
@@ -1249,6 +1467,288 @@ mod tests {
             uprisings(&spec(&[]), &rounds(&[1])),
             Err(KpiError::MissingLimit("per_round_min".to_owned()))
         );
+    }
+
+    fn mark(day: i64, realm: u32, major: bool, threat: i64, weakness: i64, group: i64) -> DirectorMark {
+        DirectorMark {
+            moment: GameMs(day * DAY_MS),
+            realm: PlayerId(realm),
+            major,
+            rest_until: None,
+            threat,
+            weakness,
+            group,
+            rule: "raubzug".to_owned(),
+        }
+    }
+
+    fn directed(marks: Vec<DirectorMark>) -> RoundLog {
+        RoundLog {
+            director: marks,
+            ..RoundLog::default()
+        }
+    }
+
+    #[test]
+    fn the_director_must_repeat_its_round_and_differ_between_rounds() {
+        let first = directed(vec![mark(1, 1, true, 5, 0, 0)]);
+        let second = directed(vec![mark(2, 1, true, 5, 0, 0)]);
+        let logs = [first.clone(), second.clone()];
+        assert_eq!(
+            director_determinism(&first, &logs),
+            Ok((true, "Wiederholung gleich, Runden verschieden".to_owned()))
+        );
+        assert_eq!(
+            director_determinism(&second, &logs),
+            Ok((false, "Wiederholung verschieden, Runden verschieden".to_owned()))
+        );
+        assert_eq!(
+            director_determinism(&first, &[first.clone(), first.clone()]),
+            Ok((false, "Wiederholung gleich, Runden alle gleich".to_owned()))
+        );
+        assert_eq!(
+            director_determinism(&first, std::slice::from_ref(&first)),
+            Ok((false, "Wiederholung gleich, Runden alle gleich".to_owned()))
+        );
+        assert_eq!(
+            director_determinism(&first, &[RoundLog::default(), RoundLog::default()]),
+            Err(KpiError::NotMeasurable(NO_DIRECTOR))
+        );
+        assert_eq!(
+            director_determinism(&first, &[RoundLog::default(), first.clone()]),
+            Ok((false, "Wiederholung verschieden, Runden verschieden".to_owned()))
+        );
+    }
+
+    #[test]
+    fn crowded_days_group_the_majors_of_one_realm_by_game_day() {
+        let at = |day: i64, offset: i64| {
+            let mut one = mark(day, 1, true, 1, 0, 0);
+            one.moment = GameMs(day * DAY_MS + offset);
+            one
+        };
+        let same_day = directed(vec![at(2, 0), at(2, 1000)]);
+        assert_eq!(crowded_days(1, &[same_day]), 1);
+        let two_days = directed(vec![at(2, 0), at(3, 1000)]);
+        assert_eq!(crowded_days(1, &[two_days]), 0);
+    }
+
+    fn pace_limits() -> KpiSpec {
+        spec(&[
+            ("major_per_day_max", 1),
+            ("scaling_violations_max", 0),
+            ("pace_rounds", 2),
+        ])
+    }
+
+    /// Runs per pace with 1, 2, 3 major events: calm < steady < harsh.
+    fn rising(rounds: u32) -> Vec<Vec<RoundLog>> {
+        assert_eq!(rounds, 2);
+        (1..=3)
+            .map(|count| vec![directed((0..count).map(|day| mark(day, 1, true, 1, 0, 0)).collect())])
+            .collect()
+    }
+
+    fn calm_round() -> RoundLog {
+        directed(vec![
+            mark(0, 1, true, 3, 100, 10),
+            mark(1, 1, true, 5, 100, 20),
+            mark(1, 2, false, 5, 100, 20),
+        ])
+    }
+
+    #[test]
+    fn a_calm_director_meets_its_pace() {
+        let (passed, detail) = director_pace(&pace_limits(), &[calm_round()], rising).unwrap();
+        assert!(passed, "{detail}");
+        assert_eq!(
+            detail,
+            "0 Tage mit zu vielen großen Ereignissen, 0 in der Ruhe, 0 ‰ gegen die Lage, Bedrohung wechselt, große Ereignisse ruhig/stetig/hart: 1/2/3"
+        );
+        assert_eq!(
+            director_pace(&pace_limits(), &[RoundLog::default()], rising),
+            Err(KpiError::NotMeasurable(NO_DIRECTOR))
+        );
+        assert_eq!(
+            director_pace(&spec(&[("major_per_day_max", 1)]), &[calm_round()], rising),
+            Err(KpiError::MissingLimit("scaling_violations_max".to_owned()))
+        );
+    }
+
+    #[test]
+    fn two_major_events_on_one_day_crowd_it() {
+        let mut round = calm_round();
+        round.director.push(mark(1, 1, true, 5, 100, 20));
+        let (passed, detail) = director_pace(&pace_limits(), &[round.clone()], rising).unwrap();
+        assert!(!passed);
+        assert!(detail.starts_with("1 Tage mit zu vielen"), "{detail}");
+        let roomy = spec(&[
+            ("major_per_day_max", 2),
+            ("scaling_violations_max", 0),
+            ("pace_rounds", 2),
+        ]);
+        assert!(director_pace(&roomy, &[round], rising).unwrap().0);
+        let other_realm = directed(vec![mark(1, 1, true, 3, 100, 10), mark(1, 2, true, 5, 100, 20)]);
+        assert!(director_pace(&pace_limits(), &[other_realm], rising).unwrap().0);
+    }
+
+    #[test]
+    fn no_major_event_strikes_in_the_rest() {
+        let mut bad = mark(0, 1, true, 3, 100, 10);
+        bad.rest_until = Some(GameMs(3 * DAY_MS));
+        let inside = mark(2, 1, true, 5, 100, 20);
+        let round = directed(vec![bad.clone(), inside.clone()]);
+        let (passed, detail) = director_pace(&pace_limits(), &[round], rising).unwrap();
+        assert!(!passed);
+        assert!(detail.contains(", 1 in der Ruhe,"), "{detail}");
+        let at_end = directed(vec![bad.clone(), mark(3, 1, true, 5, 100, 20)]);
+        assert!(director_pace(&pace_limits(), &[at_end], rising).unwrap().0);
+        let minor = directed(vec![
+            bad.clone(),
+            mark(2, 1, false, 5, 100, 20),
+            mark(4, 1, true, 6, 90, 20),
+        ]);
+        assert!(director_pace(&pace_limits(), &[minor], rising).unwrap().0);
+        let elsewhere = directed(vec![bad.clone(), mark(2, 2, true, 5, 100, 20)]);
+        assert!(director_pace(&pace_limits(), &[elsewhere], rising).unwrap().0);
+        let mut before = mark(0, 1, true, 5, 100, 20);
+        before.moment = GameMs(0);
+        bad.moment = GameMs(DAY_MS);
+        assert_eq!(rest_breaches(&[directed(vec![before, bad])]), 0);
+    }
+
+    #[test]
+    fn the_threat_follows_weakness_and_group() {
+        assert_eq!(scaling(&[calm_round()]), (0, 2, true));
+        let harder_on_the_weak = directed(vec![mark(0, 1, true, 9, 200, 10), mark(1, 1, true, 5, 100, 10)]);
+        assert_eq!(scaling(std::slice::from_ref(&harder_on_the_weak)), (1, 1, true));
+        let (passed, detail) = director_pace(&pace_limits(), &[harder_on_the_weak], rising).unwrap();
+        assert!(!passed);
+        assert!(detail.contains("1000 ‰ gegen die Lage"), "{detail}");
+        let equal = directed(vec![mark(0, 1, true, 5, 200, 10), mark(1, 1, true, 5, 100, 10)]);
+        assert_eq!(scaling(&[equal]), (0, 1, false));
+        let same_state = directed(vec![mark(0, 1, true, 9, 100, 10), mark(1, 1, true, 5, 100, 10)]);
+        assert_eq!(scaling(&[same_state]), (0, 0, true));
+        let crossed = directed(vec![mark(0, 1, true, 9, 200, 30), mark(1, 1, true, 5, 100, 10)]);
+        assert_eq!(scaling(&[crossed]), (0, 0, true));
+        let flat = directed(vec![mark(0, 1, true, 5, 100, 10), mark(1, 1, true, 5, 100, 20)]);
+        let (passed, detail) = director_pace(&pace_limits(), &[flat], rising).unwrap();
+        assert!(!passed);
+        assert!(detail.contains("Bedrohung immer gleich"), "{detail}");
+    }
+
+    #[test]
+    fn a_harsher_pace_brings_more_major_events() {
+        let same = |_: u32| vec![vec![calm_round()], vec![calm_round()], vec![calm_round()]];
+        let (passed, detail) = director_pace(&pace_limits(), &[calm_round()], same).unwrap();
+        assert!(!passed);
+        assert!(detail.ends_with("2/2/2"), "{detail}");
+        let two = |_: u32| vec![vec![directed(vec![])], vec![calm_round()]];
+        assert!(!director_pace(&pace_limits(), &[calm_round()], two).unwrap().0);
+        let falling = |rounds| rising(rounds).into_iter().rev().collect();
+        assert!(!director_pace(&pace_limits(), &[calm_round()], falling).unwrap().0);
+    }
+
+    #[test]
+    fn every_pace_plays_its_rounds() {
+        let plan = file(1).run;
+        let runs = paced_runs(&plan, 2);
+        assert_eq!(runs.len(), PACES.len());
+        for (run, pace) in runs.iter().zip(PACES) {
+            assert_eq!(*run, vec![play_paced(&plan, 1, pace), play_paced(&plan, 2, pace)]);
+        }
+        assert_ne!(
+            runs[0][0].director, runs[2][0].director,
+            "the pace reaches the director"
+        );
+        assert_eq!(majors(&[calm_round(), calm_round()]), 4);
+    }
+
+    fn ledger(days: Vec<u64>, peak: u64, writes: Vec<(&str, &str, i64)>) -> RoundLog {
+        RoundLog {
+            daily_facts: days,
+            subject_peak: peak,
+            subject_cap: 200,
+            rule_writes: writes
+                .into_iter()
+                .map(|(rule, subject, moment)| RuleWrite {
+                    rule: rule.to_owned(),
+                    subject: subject.to_owned(),
+                    moment: GameMs(moment),
+                    cooldown_ms: 10,
+                })
+                .collect(),
+            ..RoundLog::default()
+        }
+    }
+
+    fn spiral_limits() -> KpiSpec {
+        spec(&[("growth_max", 2000), ("spiral_rounds_max", 0)])
+    }
+
+    #[test]
+    fn a_damped_ledger_has_no_spiral() {
+        let calm = ledger(
+            vec![10, 10, 20, 20],
+            200,
+            vec![("neid", "aur", 0), ("neid", "aur", 10), ("neid", "bor", 15)],
+        );
+        assert_eq!(
+            no_fact_spiral(&spiral_limits(), &[calm]),
+            Ok((
+                true,
+                "0 Runden über dem Deckel je Gegenstand, 0 Fakten vor der Abklingzeit ihrer Regel, 0 ‰ der Runden mit wachsender Flut".to_owned()
+            ))
+        );
+        assert_eq!(
+            no_fact_spiral(&spiral_limits(), &[ledger(vec![0, 0], 0, vec![]), RoundLog::default()]),
+            Err(KpiError::NotMeasurable("die Runde schreibt noch keine Fakten"))
+        );
+        assert_eq!(
+            no_fact_spiral(&spec(&[("growth_max", 2000)]), &[]),
+            Err(KpiError::MissingLimit("spiral_rounds_max".to_owned()))
+        );
+    }
+
+    #[test]
+    fn a_subject_over_its_cap_fails() {
+        let (passed, detail) = no_fact_spiral(&spiral_limits(), &[ledger(vec![1, 1], 201, vec![])]).unwrap();
+        assert!(!passed);
+        assert!(detail.starts_with("1 Runden über dem Deckel"), "{detail}");
+    }
+
+    #[test]
+    fn a_rule_inside_its_cooldown_fails() {
+        let hasty = ledger(
+            vec![1, 1],
+            1,
+            vec![("neid", "aur", 20), ("neid", "aur", 11), ("neid", "aur", 2)],
+        );
+        let (passed, detail) = no_fact_spiral(&spiral_limits(), &[hasty]).unwrap();
+        assert!(!passed);
+        assert!(detail.contains(", 2 Fakten vor der Abklingzeit"), "{detail}");
+        let other_rule = ledger(vec![1, 1], 1, vec![("neid", "aur", 0), ("gram", "aur", 1)]);
+        assert_eq!(cooldown_breaches(&[other_rule]), 0);
+        let rounds = [
+            ledger(vec![1], 1, vec![("neid", "aur", 0)]),
+            ledger(vec![1], 1, vec![("neid", "aur", 1)]),
+        ];
+        assert_eq!(cooldown_breaches(&rounds), 0, "a round starts afresh");
+    }
+
+    #[test]
+    fn a_flood_that_feeds_itself_fails() {
+        assert!(!floods(2000, &[10, 10, 20, 20]));
+        assert!(floods(2000, &[10, 10, 20, 21]));
+        assert!(floods(2000, &[0, 0, 0, 3]), "an empty first half counts as one");
+        assert!(!floods(2000, &[0, 0, 1, 1]));
+        assert!(!floods(2000, &[]));
+        let rounds = [ledger(vec![1, 9], 1, vec![]), ledger(vec![1, 1], 1, vec![])];
+        let (passed, detail) = no_fact_spiral(&spiral_limits(), &rounds).unwrap();
+        assert!(!passed);
+        assert!(detail.ends_with("500 ‰ der Runden mit wachsender Flut"), "{detail}");
+        let tolerant = spec(&[("growth_max", 2000), ("spiral_rounds_max", 500)]);
+        assert!(no_fact_spiral(&tolerant, &rounds).unwrap().0);
     }
 
     #[test]

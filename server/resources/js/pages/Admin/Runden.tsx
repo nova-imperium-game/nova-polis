@@ -13,6 +13,7 @@ interface Props {
     rounds: Row[];
     current: number;
     closable: boolean;
+    pace: string;
 }
 
 type Asked = 'close' | 'next' | null;
@@ -20,8 +21,9 @@ type Asked = 'close' | 'next' | null;
 const BUTTON = 'rounded bg-[#c9a227] px-3 py-1 text-[#0b0d12]';
 
 /** The rounds of the line, „Runde abschließen“ and „Neue Runde“ with a confirmation each. */
-export default function Runden({ rounds, current, closable }: Props) {
+export default function Runden({ rounds, current, closable, pace }: Props) {
     const [asked, setAsked] = useState<Asked>(null);
+    const [chosen, setChosen] = useState(pace);
     const send = (url: string) => {
         router.post(url, {}, { onFinish: () => setAsked(null) });
     };
@@ -37,6 +39,23 @@ export default function Runden({ rounds, current, closable }: Props) {
                     Neue Runde
                 </button>
             </div>
+            <form
+                className="mt-4 flex items-center gap-2"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    router.post('/admin/runden/tempo', { pace: chosen });
+                }}
+            >
+                <label htmlFor="tempo">Tempo der Regie</label>
+                <select id="tempo" value={chosen} onChange={(event) => setChosen(event.target.value)}>
+                    <option value="calm">ruhig</option>
+                    <option value="steady">stetig</option>
+                    <option value="harsh">hart</option>
+                </select>
+                <button type="submit" className={BUTTON}>
+                    Tempo speichern
+                </button>
+            </form>
             {asked === 'close' && (
                 <section className="mt-4 rounded border border-[#c9a227]/40 p-4" aria-label="Bestätigen">
                     <p>

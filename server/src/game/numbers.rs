@@ -28,6 +28,22 @@ pub enum Outcome {
 ///
 /// Fails when the store does.
 pub async fn change(admin: &User, round_id: i64, param: Param, value: i64) -> laravel::Result<Outcome> {
+    change_named(admin, round_id, param, value, |number| number.to_string()).await
+}
+
+/// Like [`change`], with the values written as `name` writes them in the
+/// log: the pace of the director as „stetig → hart“.
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn change_named(
+    admin: &User,
+    round_id: i64,
+    param: Param,
+    value: i64,
+    name: impl Fn(i64) -> String + Send,
+) -> laravel::Result<Outcome> {
     let outcome = db::transaction(async |transaction| {
         let mut round: Round = lock(transaction, round_id).await?;
         let moment = round.game_time();
@@ -45,7 +61,7 @@ pub async fn change(admin: &User, round_id: i64, param: Param, value: i64) -> la
     })
     .await?;
     if let Outcome::Applied { before, from } = &outcome {
-        let detail = format!("{before} → {value} ab Spielzeit {from}");
+        let detail = format!("{} → {} ab Spielzeit {from}", name(*before), name(value));
         audit::record(round_id, admin, "settings.change", param.spec().code, &detail).await?;
         announce(round_id, None).await?;
     }

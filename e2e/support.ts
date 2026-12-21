@@ -11,6 +11,12 @@ export interface Seeded {
  * only the situation; the numbers are test data, not server code). */
 const NUMBERS: Record<string, Record<string, number>> = {
   'zahl-geaendert': { 'clock.tick_ms': 500 },
+  // The director strikes every day it may and rests two days after a bad
+  // event (e2e/regie.spec.ts).
+  'szenario-regie-ruhe': {
+    'director.steady.chance_per_day': 1000,
+    'director.steady.rest_ms': 172_800_000,
+  },
 };
 
 /** Builds the named situation on the server and returns its logins. */

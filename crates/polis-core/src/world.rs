@@ -562,6 +562,9 @@ pub struct World {
     /// Who has named whom as a friend.
     #[serde(default)]
     pub friends: crate::friends::Friends,
+    /// The facts of every realm and the state of the event director.
+    #[serde(default)]
+    pub ledger: crate::ledger::Ledger,
     /// The fleets, shipyards, rings and battles (B2). Boxed: the world is
     /// held in the server futures, which `clippy::large_futures` caps.
     #[serde(default)]
@@ -712,6 +715,8 @@ impl World {
             crate::missions::next_due(self, settings),
             crate::guilds::next_due(self, settings),
             self.research.next_due(settings, self.settled),
+            crate::director::next_due(self, settings),
+            self.intel.next_due(settings, self.settled),
         ]
         .into_iter()
         .flatten()
@@ -722,7 +727,7 @@ impl World {
     /// Lets every tick that ends by `until` yield and every rule that falls
     /// due by then act, in the order of time, so that how often the world is
     /// advanced does not change it. Neither is an event: both follow from
-    /// the time. Probes due by `until` land first (okf/features/intel.md).
+    /// the time. Probes land in the same order of time (okf/features/intel.md).
     pub fn advance(&mut self, settings: &Settings, until: GameMs) {
         if !self.ground.fronts.is_empty() {
             let lords = self
@@ -733,16 +738,18 @@ impl World {
                 .collect();
             self.ground.advance(settings, until, &lords);
         }
-        crate::intel::settle(self, settings, until);
         crate::research::sky::relight(self, settings, self.settled);
+        crate::director::start(self, settings);
         while let Some(moment) = self.next_rule(settings, until) {
             let research_due = self.research.next_due(settings, self.settled) == Some(moment);
+            crate::intel::settle(self, settings, moment);
             self.pass_time(settings, moment);
             if research_due {
                 self.settle_research(settings, moment);
             }
             crate::missions::settle(self, settings, moment);
             crate::guilds::settle(self, settings, moment);
+            crate::director::settle(self, settings, moment);
             if self.next_rule(settings, until) == Some(moment) {
                 break;
             }
@@ -1033,6 +1040,7 @@ impl World {
         home.ore -= cost;
         home.raise(building);
         let level = home.level(building);
+        crate::ledger::note_build(self, settings, moment, player, building.label(), level);
         Ok(vec![self.event(
             settings,
             moment,

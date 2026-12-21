@@ -3,6 +3,8 @@
 use std::collections::BTreeMap;
 
 use polis_config::{GameMs, Param, Settings};
+use polis_core::director::{self, Pace};
+use polis_core::ledger::Actor;
 use polis_core::research::{Tech, teach};
 use polis_core::rng::Rng;
 use polis_core::universe::PER_MILLE;
@@ -55,6 +57,19 @@ pub struct RoundLog {
     /// The uprisings of the round: Ordal's miners and the worlds that broke
     /// out against their realm (okf/features/politics.md).
     pub uprisings: u32,
+    /// Every event of the director, in order (okf/features/v3-systemic-interplay.md,
+    /// section 4). Empty until the director exists.
+    pub director: Vec<DirectorMark>,
+    /// The facts written to the ledger on each day. Empty until the ledger
+    /// exists.
+    pub daily_facts: Vec<u64>,
+    /// The most facts one subject held at any moment of the round.
+    pub subject_peak: u64,
+    /// The cap of facts per subject in the round (`ledger.facts_per_subject`).
+    pub subject_cap: u64,
+    /// Every fact written by a rule about a subject whose facts that rule
+    /// reads itself (the rules that need a cooldown, section 6 there).
+    pub rule_writes: Vec<RuleWrite>,
     /// What each seat did, for the report of a play-test (`crate::playtest`).
     pub seats: BTreeMap<PlayerId, SeatLog>,
     /// How often the rules refused a command, by system and reason.
@@ -77,6 +92,57 @@ pub struct LoopLedger {
     /// Homecomings of a route between two steps of the bot: their proceeds
     /// went by unbooked, so the ledger cannot show a loss.
     pub unseen: u32,
+}
+
+/// One event of the director as the simulation judges it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DirectorMark {
+    /// When it struck.
+    pub moment: GameMs,
+    /// The realm it struck.
+    pub realm: PlayerId,
+    /// Whether it was a major event (at most one per realm and game day).
+    pub major: bool,
+    /// The end of the rest after a bad event, during which no major event
+    /// may strike the realm; none after a good one.
+    pub rest_until: Option<GameMs>,
+    /// How hard it struck.
+    pub threat: i64,
+    /// The (smoothed) weakness of the realm the director read, ‰.
+    pub weakness: i64,
+    /// The strength of the realm's group (guild, friends) the director read.
+    pub group: i64,
+    /// The named rule that chose it, its cause in the ledger.
+    pub rule: String,
+}
+
+/// A fact that a rule wrote about a subject whose facts it reads.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RuleWrite {
+    /// The named rule.
+    pub rule: String,
+    /// The subject of the fact.
+    pub subject: String,
+    /// When it was written.
+    pub moment: GameMs,
+    /// The cooldown of the rule at that moment (from params.toml).
+    pub cooldown_ms: i64,
+}
+
+/// The paces of the director, a round setting (okf/features/v3-gaps.md, A2):
+/// ruhig, stetig, hart.
+pub const PACES: &[&str] = &["calm", "steady", "harsh"];
+
+/// Plays one round as `play` does, with the director at `pace` (one of
+/// [`PACES`]; an unknown name plays the default pace).
+#[must_use]
+pub fn play_paced(spec: &RunSpec, seed: u64, pace: &str) -> RoundLog {
+    let mut settings = Settings::defaults();
+    if let Some(pace) = Pace::ALL.iter().find(|candidate| candidate.code() == pace) {
+        // A round setting before the round starts: refused only for a value out of range.
+        let _ = settings.change(Param::DirectorPace, pace.value(), GameMs::default(), false);
+    }
+    play_with(spec, seed, Strategy::ALL, &settings)
 }
 
 /// What one seat did in a round.
@@ -137,6 +203,7 @@ pub fn play_seated(spec: &RunSpec, seed: u64, seats: &[Strategy]) -> RoundLog {
 #[must_use]
 pub fn play_with(spec: &RunSpec, seed: u64, seats: &[Strategy], settings: &Settings) -> RoundLog {
     let mut world = World::default();
+    world.ledger.seed = seed;
     let mut random = Rng::new(seed);
     let mut record = RoundLog::default();
     let start = GameMs::default();
@@ -160,6 +227,7 @@ pub fn play_with(spec: &RunSpec, seed: u64, seats: &[Strategy], settings: &Setti
     let step_ms = DAY_MS / i64::from(spec.steps_per_day.max(1));
     let mut broken_out = std::collections::BTreeSet::new();
     let mut seen_reports = 0;
+    let mut written = 0;
     let mut loopers: BTreeMap<PlayerId, crate::looper::LoopBot> = record
         .strategies
         .iter()
@@ -221,22 +289,40 @@ pub fn play_with(spec: &RunSpec, seed: u64, seats: &[Strategy], settings: &Setti
             }
         }
         count_intel(&world, &mut record, &mut seen_reports);
-        let scores: Option<BTreeMap<_, _>> = record
-            .strategies
-            .keys()
-            .map(|player| world.score(*player).map(|score| (*player, score)))
-            .collect();
-        if let Some(scores) = scores {
-            record.daily_scores.push(scores);
-        }
+        note_day(&world, &mut record, &mut written);
         record.daily_quartz.push(quartz_shares(&world));
     }
+    note_director(&world, settings, &mut record);
     record.loop_ledgers = loopers.iter().map(|(player, bot)| (*player, bot.closed())).collect();
     record.uprisings = world
         .ordal
         .uprisings
         .saturating_add(u32::try_from(broken_out.len()).unwrap_or(u32::MAX));
     record
+}
+
+/// Notes the end of a game day: the peak of facts of one realm, the facts
+/// written that day and the scores of the realms.
+fn note_day(world: &World, record: &mut RoundLog, written: &mut u64) {
+    record.subject_peak = record.subject_peak.max(
+        world
+            .ledger
+            .facts
+            .values()
+            .map(|facts| u64::try_from(facts.len()).unwrap_or(u64::MAX))
+            .max()
+            .unwrap_or_default(),
+    );
+    record.daily_facts.push(world.ledger.next.saturating_sub(*written));
+    *written = world.ledger.next;
+    let scores: Option<BTreeMap<_, _>> = record
+        .strategies
+        .keys()
+        .map(|player| world.score(*player).map(|score| (*player, score)))
+        .collect();
+    if let Some(scores) = scores {
+        record.daily_scores.push(scores);
+    }
 }
 
 /// The command of a loop bot this step; a step without one counts as idle.
@@ -275,6 +361,39 @@ fn count_intel(world: &World, record: &mut RoundLog, seen: &mut u64) {
         }
     }
     *seen = world.intel.last_id.max(*seen);
+}
+
+/// Copies what the ledger and the director did into the log: every event of
+/// the director with what it read, the most facts one realm held, the cap,
+/// and the writes of the rule of the director (its rest is its cooldown).
+fn note_director(world: &World, settings: &Settings, record: &mut RoundLog) {
+    let moment = record.last_moment;
+    record.subject_cap = u64::try_from(settings.value(Param::LedgerFactsPerSubject, moment)).unwrap_or_default();
+    for (seat, facts) in &world.ledger.facts {
+        for fact in facts.iter().filter(|fact| fact.actor == Actor::Director) {
+            let rest = director::rest_ms(settings, fact.time);
+            let inputs = fact
+                .inputs
+                .unwrap_or(polis_core::ledger::Inputs { weakness: 0, group: 0 });
+            record.director.push(DirectorMark {
+                moment: fact.time,
+                realm: *seat,
+                major: fact.major,
+                rest_until: Some(GameMs(fact.time.0.saturating_add(rest))),
+                threat: fact.weight.saturating_neg(),
+                weakness: inputs.weakness,
+                group: inputs.group,
+                rule: director::RULE.to_owned(),
+            });
+            record.rule_writes.push(RuleWrite {
+                rule: director::RULE.to_owned(),
+                subject: seat.0.to_string(),
+                moment: fact.time,
+                cooldown_ms: rest,
+            });
+        }
+    }
+    record.director.sort_by_key(|mark| (mark.moment, mark.realm));
 }
 
 #[cfg(test)]

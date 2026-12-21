@@ -5,8 +5,11 @@ use laravel::auth::Auth;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
+use polis_core::Param;
+use polis_core::director::{self, Pace};
+
 use super::{admin, read};
-use crate::game::{self, rounds};
+use crate::game::{self, numbers, rounds};
 use crate::models::User;
 
 /// Lists the rounds of the line.
@@ -32,7 +35,12 @@ pub async fn index(auth: Auth<User>) -> laravel::Result<Page> {
         .collect();
     Ok(inertia::render(
         "Admin/Runden",
-        props! { rounds => rows, current => round.number, closable => !round.is_archived() },
+        props! {
+            rounds => rows,
+            current => round.number,
+            closable => !round.is_archived(),
+            pace => director::pace(&round.settings, round.game_time()).code(),
+        },
     ))
 }
 
@@ -58,6 +66,34 @@ pub async fn next(auth: Auth<User>) -> laravel::Result<Redirect> {
     let (user, round) = admin(&auth).await?;
     if let Err(refusal) = Box::pin(rounds::next(&user, round)).await? {
         inertia::flash("refused", refusal)?;
+    }
+    Ok(Redirect::to("/admin/runden"))
+}
+
+/// The form of „Tempo speichern“.
+#[laravel::input]
+#[validate(authenticated)]
+pub struct NewPace {
+    #[validate(required)]
+    pub pace: String,
+}
+
+/// „Tempo speichern“: the pace of the director for the round, from now on.
+///
+/// # Errors
+///
+/// 403 for anyone but an admin, 422 for an unknown pace; fails when the store does.
+pub async fn set_pace(auth: Auth<User>, Valid(form): Valid<NewPace>) -> laravel::Result<Redirect> {
+    let (user, round) = admin(&auth).await?;
+    let pace = Pace::ALL
+        .iter()
+        .find(|pace| pace.code() == form.pace)
+        .ok_or_else(|| laravel::abort(StatusCode::UNPROCESSABLE_ENTITY))?;
+    let named = |value: i64| Pace::of_value(value).label().to_owned();
+    if let numbers::Outcome::Refused(message) =
+        numbers::change_named(&user, round, Param::DirectorPace, pace.value(), named).await?
+    {
+        inertia::flash("refused", message)?;
     }
     Ok(Redirect::to("/admin/runden"))
 }
