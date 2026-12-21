@@ -121,7 +121,13 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
         furnish(world, player, &specs);
         set_up(world, player, &wanted, done, goal);
     })
-    .await
+    .await?;
+    // The council of the study (fixed traits), so a test that wears a seat
+    // down does not depend on drawn traits.
+    if scenario == "forschung" {
+        Box::pin(super::politics::seed("flut-leer", seed)).await?;
+    }
+    Ok(())
 }
 
 fn set_up(world: &mut World, player: PlayerId, wanted: &Situation, done: Vec<Tech>, goal: Option<Tech>) {
