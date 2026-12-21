@@ -395,7 +395,13 @@ pub async fn seed(scenario: &str, seed: &Seed) -> laravel::Result<()> {
             battle(world, player, enemy, ally, &data);
         }
     }))
-    .await
+    .await?;
+    // The council of the study (fixed traits), so a test that wears a seat
+    // down does not depend on drawn traits.
+    if scenario == "angreifen" {
+        Box::pin(super::politics::seed("flut-leer", seed)).await?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]
