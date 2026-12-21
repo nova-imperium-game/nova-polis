@@ -41,9 +41,10 @@ fn object(style: &str, path: String, name: String, spot: (i64, i64), radius: i64
 }
 
 /// Whether Astronomie of `level` shows the galaxy `number` below the
-/// Galaxienhaufen: the own galaxy from its level, the next one a level later.
-fn reaches(level: i64, home: u32, number: u32) -> bool {
-    (number == home && level >= galaxy_level()) || (number == home.saturating_add(1) && level >= neighbour_level())
+/// Galaxienhaufen: the own galaxy from its level, its neighbour
+/// ([`astronomy::neighbour_galaxy`]) a level later.
+fn reaches(level: i64, home: u32, neighbour: Option<u32>, number: u32) -> bool {
+    (number == home && level >= galaxy_level()) || (Some(number) == neighbour && level >= neighbour_level())
 }
 
 /// The places in the void `viewer` sees, by what its Astronomie shows.
@@ -62,6 +63,7 @@ pub fn marks(world: &World, settings: &Settings, moment: GameMs, viewer: Option<
         .get(&player)
         .and_then(|realm| realm.capital)
         .map(|capital| capital.galaxy);
+    let neighbour = home.and_then(|home| astronomy::neighbour_galaxy(universe, home));
     let mut objects = Vec::new();
     let mut centres = Vec::new();
     for (number, galaxy) in &universe.galaxies {
@@ -69,7 +71,7 @@ pub fn marks(world: &World, settings: &Settings, moment: GameMs, viewer: Option<
             continue;
         };
         centres.push((*number, middle, galaxy.width));
-        if everything || home.is_some_and(|home| reaches(level, home, *number)) {
+        if everything || home.is_some_and(|home| reaches(level, home, neighbour, *number)) {
             objects.push(object(
                 CORE_ART,
                 format!("{CORE_ART}:{number}"),
@@ -251,6 +253,24 @@ mod tests {
         assert_eq!(paths(&world), vec![format!("kern:{home}")]);
         world.players.get_mut(&LEA).unwrap().capital = None;
         assert_eq!(paths(&world), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_capital_in_the_last_galaxy_sees_the_core_of_the_one_before() {
+        let (mut world, settings) = world_at(neighbour_level());
+        let last = *world.universe.galaxies.keys().last().unwrap();
+        let before = *world.universe.galaxies.keys().rev().nth(1).unwrap();
+        let capital = world.players[&LEA].capital.unwrap();
+        world.players.get_mut(&LEA).unwrap().capital = Some(crate::universe::Place {
+            galaxy: last,
+            ..capital
+        });
+        let paths: Vec<String> = marks(&world, &settings, GameMs(0), Some(LEA))
+            .into_iter()
+            .map(|object| object.path)
+            .collect();
+        assert_eq!(paths, vec![format!("kern:{before}"), format!("kern:{last}")]);
+        assert_eq!(astronomy::neighbour_galaxy(&world.universe, last), Some(before));
     }
 
     #[test]

@@ -212,7 +212,8 @@ pub fn guide(world: &World, player: PlayerId, settings: &Settings, moment: GameM
         });
     }
     let coordinates = settings.value(Param::StageCoordinatesAstronomy, moment);
-    if running {
+    let flies = studies.astronomy >= coordinates && studies.knows(Tech::Communication1);
+    if running && !flies {
         return Some(Step {
             what: format!("Baue derweil auf der Erzader von {} weiter aus", planet.name),
             reason: "Deine Forschung läuft; mehr Adamant verkürzt die nächste.",

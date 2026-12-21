@@ -306,7 +306,8 @@ pub enum Deed {
         /// Whether he rebelled.
         rebelled: bool,
         /// Whether he went over to the enemy (every advisor but the treasurer
-        /// who does not rebel).
+        /// who does not rebel). Default for events stored before it existed.
+        #[serde(default)]
         defected: bool,
     },
     /// A sector was cut.
@@ -1350,6 +1351,23 @@ mod tests {
     use crate::politics::{Polity, Trait};
 
     const LEA: PlayerId = PlayerId(1);
+
+    #[test]
+    fn a_left_deed_stored_before_defection_still_loads() {
+        let deed = Deed::Left {
+            office: Office::Marshal,
+            name: "Varo".to_owned(),
+            rebelled: true,
+            defected: false,
+        };
+        let mut stored = serde_json::to_value(&deed).unwrap();
+        let fields = stored
+            .get_mut("left")
+            .and_then(serde_json::Value::as_object_mut)
+            .unwrap();
+        assert!(fields.remove("defected").is_some());
+        assert_eq!(serde_json::from_value::<Deed>(stored).unwrap(), deed);
+    }
 
     struct Realm3 {
         world: World,

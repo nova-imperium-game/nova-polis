@@ -169,9 +169,14 @@ fn chart_at_with(
         .into_iter()
         .map(|index| drawn.objects[index].path.clone())
         .collect();
+    // A front's mark carries the world in its own path (`<g:s:p>:front`).
+    let on_hidden = |path: &str| {
+        hidden.iter().any(|world| world == path)
+            || crate::ground::marks::place_of(path).is_some_and(|place| hidden.contains(&place.to_string()))
+    };
     drawn
         .objects
-        .retain(|object| !matches!(object.kind, Kind::Mark(_)) || !hidden.contains(&object.path));
+        .retain(|object| !matches!(object.kind, Kind::Mark(_)) || !on_hidden(&object.path));
     // The outermost worlds ask a question, like Pluto; the others are unknown.
     let mut grey = unknown_worlds(&drawn.objects);
     grey.sort_by_key(|index| std::cmp::Reverse(drawn.objects[*index].orbit));
@@ -541,6 +546,40 @@ mod tests {
                 known: true,
             })
             .collect()
+    }
+
+    /// The mark of a front on another world of the system of Lea.
+    fn front_on_a_neighbour(
+        world: &World,
+        settings: &Settings,
+        moment: GameMs,
+        viewer: Option<PlayerId>,
+    ) -> Vec<ChartObject> {
+        mark_on_a_neighbour(world, settings, moment, viewer)
+            .into_iter()
+            .map(|mark| {
+                let place: crate::universe::Place = mark.path.parse().unwrap();
+                ChartObject {
+                    kind: Kind::Mark(crate::ground::marks::FRONT.to_owned()),
+                    path: crate::ground::marks::path_of(place),
+                    ..mark
+                }
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_front_on_a_world_not_known_yet_is_not_drawn() {
+        let (world, settings, _, _) = own_system();
+        let marked = |stage| {
+            chart_at_with(&[front_on_a_neighbour], &world, &settings, GameMs(0), Some(LEA), stage)
+                .objects
+                .iter()
+                .filter(|object| object.kind == Kind::Mark(crate::ground::marks::FRONT.to_owned()))
+                .count()
+        };
+        assert_eq!(marked(COORDINATES), 0, "its name would name the world");
+        assert!(marked(FLIGHT) > 0, "after the first flight the worlds are known");
     }
 
     #[test]

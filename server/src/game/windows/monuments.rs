@@ -62,7 +62,7 @@ pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, 
 /// `polis_core::monuments::BELT_ART`): „Asteroidengürtel“, „Frei“ or
 /// „Vergeben an <Reich>“, and the button „Gürtel beanspruchen“ (`guertel`),
 /// enabled only for a realm with a world and a Bergungsschiff in the system
-/// while the belt is free.
+/// while the belt is free and the belts are open (`sky.belt_open_ms`).
 #[must_use]
 pub fn belt_selection(viewer: Viewer<'_>, object: &ChartObject) -> Option<Value> {
     if object.kind != Kind::Mark(monuments::BELT_ART.to_owned()) {
@@ -80,7 +80,9 @@ pub fn belt_selection(viewer: Viewer<'_>, object: &ChartObject) -> Option<Value>
         .universe
         .worlds_of(viewer.seat)
         .any(|(place, _)| place.system_ref() == system && !world.houses.is_lost(Some(viewer.seat), *place));
-    let ready = holder.is_none() && settled && world.navy.salvage_in(viewer.seat, system);
+    let moment = round.game_time();
+    let open = moment.0 >= round.settings.value(Param::SkyBeltOpenMs, moment);
+    let ready = open && holder.is_none() && settled && world.navy.salvage_in(viewer.seat, system);
     let lines = vec![
         status,
         "Ein Bergungsschiff holt hier Adamant; ein Gürtel gehört nur einem Reich.".to_owned(),
@@ -519,6 +521,20 @@ mod tests {
             Some((capital.system_ref().to_string(), false)),
             "no Bergungsschiff of Lea there"
         );
+    }
+
+    #[test]
+    fn before_the_belts_open_the_button_is_off() {
+        let (mut round, capital) = round_with_belt();
+        round
+            .settings
+            .change(Param::SkyBeltOpenMs, 1, GameMs(0), false)
+            .unwrap();
+        let lea = belt_part(&round, 1).unwrap();
+        assert_eq!(claim_button(&lea), Some((capital.system_ref().to_string(), false)));
+        round.clock.frozen = Some(GameMs(1));
+        let lea = belt_part(&round, 1).unwrap();
+        assert_eq!(claim_button(&lea), Some((capital.system_ref().to_string(), true)));
     }
 
     #[test]

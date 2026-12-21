@@ -257,6 +257,14 @@ pub struct Gates {
 }
 
 impl Gates {
+    /// The strike of the main guild that still shuts its gates at `moment`:
+    /// one whose end has passed no longer counts, even before the next
+    /// Ordal pulse clears it.
+    #[must_use]
+    pub fn strike_at(&self, moment: GameMs) -> Option<Strike> {
+        self.strike.filter(|strike| strike.ends > moment)
+    }
+
     /// The next free number of a gate.
     #[must_use]
     pub fn next_id(&self) -> GateId {
@@ -1485,8 +1493,12 @@ pub(crate) mod tests {
             play(&mut world, &settings, 1000, jump.clone()).is_ok(),
             "other guilds go on"
         );
-        world.gates.strike = None;
         world.gates.gates.get_mut(&GateId(1)).unwrap().keeper = guild::MAIN;
+        assert!(
+            play(&mut world, &settings, 2000, jump.clone()).is_ok(),
+            "the gates open at the end of the strike, before the pulse clears it"
+        );
+        world.gates.strike = None;
         assert!(play(&mut world, &settings, 1000, jump).is_ok());
     }
 

@@ -97,13 +97,13 @@ pub enum Way {
 /// open bridges (a locked one only for its guild or after a hack) and streams
 /// that still carry; a collapsed bridge or a dry stream is no way.
 #[must_use]
-pub fn ways(gates: &Gates, first: u32, second: u32, player: PlayerId) -> Vec<Way> {
+pub fn ways(gates: &Gates, moment: GameMs, first: u32, second: u32, player: PlayerId) -> Vec<Way> {
     let pair = (first.min(second), first.max(second));
     let mut found: Vec<Way> = gates
         .gates
         .iter()
         .filter(|(_, gate)| gate.span.needs_quartz() && gate.is_open() && gate.galaxies() == pair)
-        .filter(|(_, gate)| gates.strike.is_none() || gate.keeper != guild::MAIN)
+        .filter(|(_, gate)| gates.strike_at(moment).is_none() || gate.keeper != guild::MAIN)
         .filter_map(|(id, gate)| {
             let member = gates
                 .guilds
@@ -147,49 +147,64 @@ mod tests {
             .map(|(id, gate)| (*id, gate.galaxies()))
             .unwrap();
         let (id, (first, second)) = bridge;
-        assert!(ways(&world.gates, first, second, LEA).contains(&Way::Bridge {
-            gate: id,
-            hacked: false
-        }));
         assert!(
-            ways(&world.gates, first, 3, LEA)
+            ways(&world.gates, GameMs(0), first, second, LEA).contains(&Way::Bridge {
+                gate: id,
+                hacked: false
+            })
+        );
+        assert!(
+            ways(&world.gates, GameMs(0), first, 3, LEA)
                 .iter()
                 .all(|step| !matches!(step, Way::Bridge { .. })),
             "a bridge between other galaxies is no way"
         );
         world.gates.gates.get_mut(&id).unwrap().locked = true;
-        assert!(!ways(&world.gates, first, second, LEA).contains(&Way::Bridge {
-            gate: id,
-            hacked: false
-        }));
+        assert!(
+            !ways(&world.gates, GameMs(0), first, second, LEA).contains(&Way::Bridge {
+                gate: id,
+                hacked: false
+            })
+        );
         world.gates.gates.get_mut(&id).unwrap().hackers.insert(TOM);
-        assert!(ways(&world.gates, second, first, TOM).contains(&Way::Bridge { gate: id, hacked: true }));
+        assert!(ways(&world.gates, GameMs(0), second, first, TOM).contains(&Way::Bridge { gate: id, hacked: true }));
         world.gates.gates.get_mut(&id).unwrap().locked = false;
-        assert!(ways(&world.gates, first, second, TOM).contains(&Way::Bridge {
-            gate: id,
-            hacked: false
-        }));
+        assert!(
+            ways(&world.gates, GameMs(0), first, second, TOM).contains(&Way::Bridge {
+                gate: id,
+                hacked: false
+            })
+        );
         world.gates.strike = Some(crate::gates::Strike {
             ends: GameMs(1),
             voted: 1,
             members: 1,
         });
         assert!(
-            ways(&world.gates, first, second, TOM)
+            ways(&world.gates, GameMs(0), first, second, TOM)
                 .iter()
                 .all(|step| !matches!(step, Way::Bridge { .. })),
             "no bridge of the main guild during a strike"
         );
+        assert!(
+            ways(&world.gates, GameMs(1), first, second, TOM).contains(&Way::Bridge {
+                gate: id,
+                hacked: false
+            }),
+            "the strike is over at its end"
+        );
         world.gates.gates.get_mut(&id).unwrap().keeper = guild::PILOTS;
-        assert!(ways(&world.gates, first, second, TOM).contains(&Way::Bridge {
-            gate: id,
-            hacked: false
-        }));
+        assert!(
+            ways(&world.gates, GameMs(0), first, second, TOM).contains(&Way::Bridge {
+                gate: id,
+                hacked: false
+            })
+        );
         world.gates.gates.get_mut(&id).unwrap().keeper = guild::MAIN;
         world.gates.strike = None;
         world.gates.gates.get_mut(&id).unwrap().stage = crate::gates::Stage::Wreck;
         assert!(
-            ways(&world.gates, first, second, TOM)
+            ways(&world.gates, GameMs(0), first, second, TOM)
                 .iter()
                 .all(|way| !matches!(way, Way::Bridge { .. }))
         );
@@ -198,8 +213,11 @@ mod tests {
             second: 3,
             matter: 1,
         });
-        assert_eq!(ways(&world.gates, 3, 1, LEA), vec![Way::Stream { first: 1, second: 3 }]);
+        assert_eq!(
+            ways(&world.gates, GameMs(0), 3, 1, LEA),
+            vec![Way::Stream { first: 1, second: 3 }]
+        );
         world.gates.streams[0].matter = 0;
-        assert_eq!(ways(&world.gates, 1, 3, LEA), Vec::new());
+        assert_eq!(ways(&world.gates, GameMs(0), 1, 3, LEA), Vec::new());
     }
 }

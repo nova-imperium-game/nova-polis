@@ -127,12 +127,17 @@ fn belt(
             return Some(Command::ClaimBelt { player, system });
         }
     }
-    let owns_one = world.navy.fleets_of(player).any(|(_, fleet)| {
-        fleet
-            .ships
-            .keys()
-            .any(|model| world.navy.hull(*model) == Some(Hull::Salvage))
-    });
+    let salvage = |model: &Model| world.navy.hull(*model) == Some(Hull::Salvage);
+    let owns_one = world
+        .navy
+        .fleets_of(player)
+        .any(|(_, fleet)| fleet.ships.iter().any(|(model, count)| *count > 0 && salvage(model)));
+    let in_the_yard = world
+        .navy
+        .orders
+        .iter()
+        .any(|order| order.owner == player && order.delivered < order.count && salvage(&order.model));
+    let owns_one = owns_one || in_the_yard;
     if !owns_one && free(&capital.system_ref()) {
         return Some(Command::Fleet(FleetCommand::OrderShips {
             player,
@@ -433,6 +438,49 @@ mod tests {
                 system
             })
         );
+    }
+
+    fn orders_salvage(command: Option<&Command>) -> bool {
+        matches!(
+            command,
+            Some(Command::Fleet(FleetCommand::OrderShips {
+                model: Model::Standard(Hull::Salvage),
+                ..
+            }))
+        )
+    }
+
+    #[test]
+    fn a_bot_orders_no_second_salvage_ship_while_one_is_in_the_yard_but_again_after_a_loss() {
+        let (mut world, settings) = two();
+        with_belt(&mut world, PlayerId(1));
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        let mut random = Rng::new(1);
+        world.navy.orders.push(polis_core::fleets::Order {
+            owner: PlayerId(1),
+            world: capital,
+            model: Model::Standard(Hull::Salvage),
+            count: 1,
+            delivered: 0,
+            start: GameMs(0),
+            each_ms: 1000,
+        });
+        let waiting = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
+        assert!(!orders_salvage(waiting.as_ref()), "one is in the yard: {waiting:?}");
+        world.navy.orders[0].delivered = 1;
+        world.navy.add_fleet(polis_core::fleets::Fleet {
+            owner: PlayerId(1),
+            name: "Bergung".to_owned(),
+            home: capital,
+            place: capital,
+            ships: BTreeMap::from([(Model::Standard(Hull::Salvage), 0)]),
+            stance: polis_core::fleets::Stance::Hold,
+            focus: polis_core::fleets::battle::Focus::Small,
+            commander: None,
+            task: Task::Idle,
+        });
+        let lost = decide(&world, &settings, GameMs(0), PlayerId(1), &mut random);
+        assert!(orders_salvage(lost.as_ref()), "the ship was lost: {lost:?}");
     }
 
     #[test]

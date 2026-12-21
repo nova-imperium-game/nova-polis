@@ -496,6 +496,7 @@ pub fn pulse(world: &mut World, settings: &Settings, moment: GameMs) {
             ordal.rising = None;
             ordal.holder = Holder::Bund;
             ordal.contract = None;
+            ordal.delivered = None;
             ordal.counter = None;
             ordal.siege = None;
             ordal.elders = false;
@@ -635,6 +636,7 @@ fn take(world: &mut World, settings: &Settings, moment: GameMs, player: PlayerId
     ordal.holder = Holder::Realm(player);
     ordal.siege = None;
     ordal.contract = None;
+    ordal.delivered = None;
     ordal.counter = None;
     ordal.rising = None;
     ordal.unrest = (ordal.unrest + milli(value(Param::OrdalOccupyUnrest))).min(milli(value(Param::GatesFull)));
@@ -1152,10 +1154,15 @@ mod tests {
         assert!(world.ordal.stock[&LEA] < stock, "no mining while they rise");
         world.advance(&settings, GameMs(2 * DAY + 3 * WEEK - DAY));
         assert_eq!(world.ordal.holder, Holder::Realm(LEA));
+        world.ordal.delivered = Some((1000, 20_000));
         world.advance(&settings, GameMs(2 * DAY + 3 * WEEK));
         assert_eq!(world.ordal.holder, Holder::Bund);
         assert_eq!(world.ordal.rising, None);
         assert_eq!(world.ordal.contract, None);
+        assert_eq!(
+            world.ordal.delivered, None,
+            "the old holder's delivery is not told to the Bund"
+        );
         assert_eq!(world.ordal.unrest, 30_000);
         assert_eq!(told(&world).last(), Some(&What::Won));
         assert_eq!(world.ordal.uprisings, 1);
@@ -1589,7 +1596,12 @@ mod tests {
             });
             houses.get_mut(&house).unwrap().standing = standing;
         }
+        world.ordal.delivered = Some((1000, 20_000));
         take(&mut world, &settings, GameMs(0), LEA);
+        assert_eq!(
+            world.ordal.delivered, None,
+            "a new holder starts without the old delivery"
+        );
         let loss = settings.value(Param::OrdalRetakeStanding, GameMs(0));
         let houses = &world.houses.realms[&LEA].houses;
         assert_eq!(houses[&crate::houses::HouseId::Veyr].standing, 50 - loss);

@@ -226,6 +226,15 @@ impl Settings {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn no_params_toml_is_left() {
+        let left = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("params.toml");
+        assert!(
+            !left.exists(),
+            "params.toml is split into params/<group>.toml (#173): move its sections there"
+        );
+    }
+
+    #[test]
     fn a_new_round_starts_at_the_landing_whatever_the_floor_was() {
         let mut settings = Settings::defaults();
         settings.change(Param::StageFloor, 4, GameMs(0), true).unwrap();
