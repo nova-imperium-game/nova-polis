@@ -8,7 +8,7 @@
 //
 //   node scripts/ux-score.ts check <report.json>
 //   node scripts/ux-score.ts write <report.json>
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 export const RATCHET = 'ratchets/ux-mean.txt';
 const PREFIX = 'Entscheidungsreife ';
@@ -89,9 +89,12 @@ function main(args: string[]): number {
   const all = scores(readFileSync(report, 'utf8'));
   const measured = mean(all.values());
   if (command === 'write') {
-    const file = existsSync(RATCHET)
-      ? parse(readFileSync(RATCHET, 'utf8'))
-      : undefined;
+    let file: number | undefined;
+    try {
+      file = parse(readFileSync(RATCHET, 'utf8'));
+    } catch {
+      file = undefined;
+    }
     const kept = raised(measured, file);
     if (kept > measured)
       console.error(
