@@ -8,6 +8,7 @@ import {
   inheritTests,
   indexOf,
   listOf,
+  mappingOf,
   matrixOf,
   rowsOf,
   split,
@@ -52,6 +53,14 @@ test('a requirement has one file, named after its id, in the folder of its group
     fileOf('Sys/Ehen und Dynastien – groß'),
     'okf/requirements/system/sys-ehen-und-dynastien-gross.md',
   );
+  assert.equal(
+    mappingOf('Tore, Gilde der Navigatoren, Ordal'),
+    'tests/study-trace/tore-gilde-der-navigatoren-ordal.json',
+  );
+  assert.equal(
+    mappingOf('Häuser und Dynastie'),
+    'tests/study-trace/hauser-und-dynastie.json',
+  );
 });
 
 test('the file gives hand state and fingerprint, the matrix the tests', () => {
@@ -73,11 +82,18 @@ test('the file gives hand state and fingerprint, the matrix the tests', () => {
     ],
     [file('§1', 'Karte', { entry })],
     {
-      entries: {
-        '§1': { tests: ['e2e:a: A'], luecken: ['no 3D'] },
-        '§2': { status: 'prozess', grund: 'x' },
-        '§9': { tests: ['e2e:a: A'] },
+      matrix: {
+        entries: {
+          '§1': { tests: ['e2e:a: A'], luecken: ['no 3D'] },
+          '§2': { status: 'prozess', grund: 'x' },
+          '§9': { tests: ['e2e:a: A'] },
+        },
       },
+      placed: new Map([
+        ['§1', 'tests/study-trace/forschung.json'],
+        ['§2', 'tests/study-trace/karte.json'],
+        ['§9', 'tests/study-trace/karte.json'],
+      ]),
     },
     findings,
   );
@@ -90,9 +106,14 @@ test('the file gives hand state and fingerprint, the matrix the tests', () => {
   });
   // §2 keeps no hand state from the matrix: it belongs into the file.
   assert.deepEqual(matrix.entries['§2'], {});
-  assert.equal(findings.length, 3);
-  assert.match(findings[0], /§2 hat „status“/);
-  assert.match(findings[2], /ohne Anforderung: §9/);
+  assert.equal(findings.length, 4);
+  // §1 belongs to Karte, so its entry stands in the file of that system.
+  assert.match(
+    findings[0],
+    /§1 steht in tests\/study-trace\/forschung.json, gehört nach tests\/study-trace\/karte.json/,
+  );
+  assert.match(findings[1], /§2 hat „status“/);
+  assert.match(findings[3], /ohne Anforderung: §9/);
 });
 
 test('a requirement without tests counts the tests of those it rests on', () => {

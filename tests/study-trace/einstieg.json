@@ -1,0 +1,88 @@
+{
+  "entries": {
+    "§7": {
+      "luecken": [
+        "Sektoren mit Fokus wartet auf B4",
+        "Missionsketten wartet auf B6",
+        "NPC-Mächte, Wandel des Universums (Schlund leer, Galaxien verschmelzen), Hunderte Galaxien (Vorgabe 3 Galaxien), erzeugte Inhalte: nicht gebaut"
+      ]
+    },
+    "§52": {
+      "luecken": [
+        "Rundgang springt nicht durch die Zeit und fragt keine Entscheidung je Stufe; kein Rückblick am Ende"
+      ]
+    },
+    "Kat/Q-02": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten",
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt"
+      ],
+      "luecken": [
+        "Freischaltung nach Schwerpunkt (Herrscher, Kriegsherr, Erforscher, Händler, Nomade) fehlt; Teil 1 schaltet nur nach Forschung, Größe und Ereignis"
+      ]
+    },
+    "Kat/S-01": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario erster-schritt: Neuer Spieler: erster Schritt",
+        "e2e:scenarios.spec.ts: Szenario forschung: Forschung wählen",
+        "e2e:scenarios.spec.ts: Szenario astronomie: Dyson-Schwarm: nächste Stufe bauen"
+      ],
+      "luecken": [
+        "Option „alles zeigen“ und Admin-Sprung zwischen Stufen fehlen"
+      ]
+    },
+    "Kat/L-01": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten"
+      ],
+      "luecken": [
+        "Schwerpunkt sortiert, sperrt nie: nur in den Unit-Tests von polis_core::stages, der Schwerpunkt selbst fehlt"
+      ]
+    },
+    "Kat/A1": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt",
+        "e2e:einstieg.spec.ts: Der nächste Schritt führt mit einem Knopf zu seinem Fenster"
+      ]
+    },
+    "Kat/A3": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Alles zeigen: ein gesperrter Menüpunkt ist grau und nennt den Grund"
+      ]
+    },
+    "E/v3-first-hours/4": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt",
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten"
+      ],
+      "luecken": ["Lexikanum nur mit dem Wesentlichen fehlt"]
+    },
+    "E/v3-first-hours/5": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Alles zeigen: ein gesperrter Menüpunkt ist grau und nennt den Grund"
+      ],
+      "luecken": ["Option „alles zeigen“ fehlt"]
+    },
+    "E/v3-first-hours/7": {
+      "tests": [
+        "e2e:einstieg-karte.spec.ts: Die erste Welt nimmt jede Werkstatt auf"
+      ],
+      "luecken": [
+        "Hindernisse gibt es im Spiel nicht: die Hürden sind die Art der Welt und die gezogenen Werkplätze; dass die zweite Welt sie behält, prüfen nur der Server- und der Unit-Test"
+      ]
+    },
+    "E/v3-first-hours/8": {
+      "tests": [
+        "e2e:einstieg-karte.spec.ts: Die Sternkarte beginnt im eigenen System, die anderen Welten sind grau"
+      ]
+    },
+    "E/v3-progressive-disclosure/1": {
+      "tests": [
+        "e2e:einstieg.spec.ts: Beim ersten Start höchstens fünf Bedienelemente und genau ein nächster Schritt",
+        "e2e:einstieg.spec.ts: Alles zeigen: ein gesperrter Menüpunkt ist grau und nennt den Grund",
+        "e2e:einstieg.spec.ts: Astronomie 1 öffnet die Menüpunkte der Koordinaten"
+      ],
+      "luecken": ["Tiefe Glance/Manage/Master nach Schwerpunkt fehlt"]
+    }
+  }
+}

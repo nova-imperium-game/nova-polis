@@ -1,0 +1,23 @@
+{
+  "entries": {
+    "Kat/Q-11": {
+      "tests": ["sim:determinism"],
+      "luecken": ["Freigabe generierter Inhalte (L-13) fehlt"]
+    },
+    "Kat/L-11": {
+      "tests": [
+        "sim:no-runaway",
+        "sim:catch-up",
+        "sim:no-dead-strategy",
+        "sim:uprisings"
+      ],
+      "luecken": ["Balancing-Bericht je Epoche fehlt"]
+    },
+    "Gap/G12": {
+      "tests": ["sim:determinism", "sim:systems-built", "sim:no-runaway"]
+    },
+    "Sys/Migration, Seuchen und Quarantäne, Nachrichtenverzögerung": {
+      "luecken": ["zurückgestellt bis zur Simulation (Peter 2026-12-12, §90)"]
+    }
+  }
+}

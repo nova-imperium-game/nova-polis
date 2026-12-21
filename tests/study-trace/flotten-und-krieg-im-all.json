@@ -1,0 +1,25 @@
+{
+  "entries": {
+    "§91/Mercenary cap": {
+      "tests": ["e2e:hanse.spec.ts: Freie Kapitäne sind je Reich begrenzt"],
+      "luecken": ["wartet auf freie Kapitäne (§90) und Flotten (B2)"]
+    },
+    "Kat/S-10": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario schlacht-karte: Laufende Schlacht auf der Karte: zusehen oder verstärken",
+        "e2e:scenarios.spec.ts: Szenario schlacht-befehl: Befehl für die nächste Runde der Schlacht"
+      ]
+    },
+    "Kat/S-11": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario mutterschiff: Mutterschiff verlegen"
+      ]
+    },
+    "Kat/S-15": {
+      "tests": [
+        "e2e:scenarios.spec.ts: Szenario ton-leiser: Musik leiser stellen"
+      ],
+      "luecken": ["Lautstärke je Kanal: nur Musik geprüft"]
+    }
+  }
+}

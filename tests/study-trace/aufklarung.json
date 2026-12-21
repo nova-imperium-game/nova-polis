@@ -1,0 +1,13 @@
+{
+  "entries": {
+    "§13": {
+      "luecken": [
+        "Kartenlegende und gestrichelte, verblassende Zeichnung auf der Karte fehlen (Karte hat noch keine Flottenzeichen)"
+      ]
+    },
+    "§90/Counter-espionage": {
+      "tests": ["sim:intel-intercepts"],
+      "luecken": ["Abwehr ist noch kein Sitz am Hof (intel.md [U])"]
+    }
+  }
+}
