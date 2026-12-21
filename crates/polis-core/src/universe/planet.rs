@@ -497,6 +497,27 @@ impl Planet {
         }
     }
 
+    /// The Adamant and Psikristall all built levels of all facilities cost:
+    /// the price of every level from the first up to the one standing, each
+    /// at the prices of `moment` (the score, `crate::score`).
+    #[must_use]
+    pub fn invested(&self, settings: &Settings, moment: GameMs) -> Price {
+        let growth = settings.value(Param::WorldsFacilityCostGrowth, moment);
+        let base_adamant = settings.value(Param::WorldsFacilityCostAdamant, moment);
+        let base_psikristall = settings.value(Param::WorldsFacilityCostPsikristall, moment);
+        let mut price = Price::default();
+        for level in self.facilities.values() {
+            let (mut adamant, mut psikristall) = (base_adamant, base_psikristall);
+            for _ in 0..*level {
+                price.adamant = price.adamant.saturating_add(adamant);
+                price.psikristall = price.psikristall.saturating_add(psikristall);
+                adamant = adamant.saturating_mul(PER_MILLE.saturating_add(growth)) / PER_MILLE;
+                psikristall = psikristall.saturating_mul(PER_MILLE.saturating_add(growth)) / PER_MILLE;
+            }
+        }
+        price
+    }
+
     /// Whether the stock pays `price`.
     #[must_use]
     pub fn affords(&self, price: Price) -> bool {

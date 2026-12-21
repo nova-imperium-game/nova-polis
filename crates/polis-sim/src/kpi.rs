@@ -671,12 +671,14 @@ mod tests {
         assert!(built.detail.contains("Energy"));
         assert!(!built.detail.contains("Fleets"));
         assert!(!built.detail.contains("Trade"));
-        let runaway = result(&results, "sim:no-runaway");
-        assert!(!runaway.passed);
-        assert_eq!(runaway.detail, "nicht messbar: die Regeln kennen noch keine Punkte");
         assert!(!result(&results, "sim:uprisings").passed);
-        assert!(!result(&results, "sim:catch-up").passed);
-        assert!(!result(&results, "sim:no-dead-strategy").passed);
+        for id in ["sim:no-runaway", "sim:catch-up", "sim:no-dead-strategy"] {
+            assert!(
+                !result(&results, id).detail.starts_with("nicht messbar"),
+                "{id} is measured once the rules know points: {}",
+                result(&results, id).detail
+            );
+        }
     }
 
     #[test]
@@ -700,15 +702,20 @@ mod tests {
         // real time: only its form is fixed
         let tick = result(&results, "sim:sector-tick");
         assert!(tick.detail.starts_with("ein Spieltag: 300 Welten "), "{}", tick.detail);
-        let details: Vec<(String, bool, String)> = results
+        // the KPIs of the points depend on the balance of the score; here
+        // they only have to be measured, their verdict is the red list's
+        let scored = ["sim:catch-up", "sim:no-dead-strategy", "sim:no-runaway"];
+        let (by_points, details): (Vec<_>, Vec<_>) = results
             .into_iter()
             .filter(|result| result.id != "sim:sector-tick")
             .map(|result| (result.id, result.passed, result.detail))
-            .collect();
-        let points = "nicht messbar: die Regeln kennen noch keine Punkte";
+            .partition(|(id, _, _)| scored.contains(&id.as_str()));
+        assert_eq!(by_points.len(), scored.len());
+        for (id, _, detail) in &by_points {
+            assert!(!detail.starts_with("nicht messbar"), "{id}: {detail}");
+        }
         let expected = [
             ("sim:belt-claims", true, "1000 ‰ der Runden mit Gürtelanspruch"),
-            ("sim:catch-up", false, points),
             ("sim:determinism", true, "zwei Läufe gleich"),
             ("sim:ground-conquests", false, "0 ‰ der Runden mit Eroberung"),
             (
@@ -721,8 +728,6 @@ mod tests {
                 false,
                 "nicht messbar: kein Späher erreichte eine bewachte Welt",
             ),
-            ("sim:no-dead-strategy", false, points),
-            ("sim:no-runaway", false, points),
             (
                 "sim:richtquarz-concentration",
                 false,
