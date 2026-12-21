@@ -10,6 +10,7 @@
 //! After the commit the browsers of the round are told over the websocket.
 
 pub mod account;
+pub mod account_watch;
 pub mod accounts;
 pub mod audit;
 pub mod clock;
@@ -17,6 +18,7 @@ pub mod fleets;
 pub mod intel;
 pub mod leader;
 pub mod map;
+pub mod menu;
 pub mod notices;
 pub mod numbers;
 pub mod overview;
@@ -137,6 +139,16 @@ pub fn forget_worlds() {
     WORLDS.lock().unwrap_or_else(PoisonError::into_inner).clear();
 }
 
+/// The default numbers with the stage floor on the last stage: the tests of
+/// the systems play the whole game, not the first hours.
+#[cfg(test)]
+fn every_stage_open() -> Settings {
+    let mut settings = Settings::defaults();
+    let last = i64::try_from(polis_core::stages::LAST).unwrap_or_default();
+    let _ = settings.change(Param::StageFloor, last, GameMs(0), false);
+    settings
+}
+
 impl Round {
     /// Whether the game goes on in the round: running, or closed but not yet
     /// followed by a new round (numbers that are not live wait).
@@ -196,7 +208,8 @@ impl Round {
         self.settings.value(param, self.game_time())
     }
 
-    /// A fresh round at game time 0 with the default numbers, for tests.
+    /// A fresh round at game time 0 with the default numbers (every stage
+    /// open, so the old tests see the whole menu and map), for tests.
     #[cfg(test)]
     #[must_use]
     pub fn for_tests() -> Self {
@@ -209,7 +222,8 @@ impl Round {
             closed_ms: None,
             clock: GameClock::default(),
             world: World::default(),
-            settings: Settings::defaults(),
+            // every stage open, as the old scenarios of the tests play
+            settings: every_stage_open(),
             world_key: String::new(),
             version: 0,
             last_event: 0,
@@ -321,6 +335,20 @@ pub async fn load(id: i64) -> laravel::Result<Round> {
     .await?;
     keep(&rebuilt.world_key, rebuilt.version, &rebuilt.world);
     Ok(rebuilt)
+}
+
+/// The newest running round without its world: enough for its numbers
+/// (the login reads them before it knows an account, issue #169).
+///
+/// # Errors
+///
+/// Fails when the store does.
+pub async fn newest_running() -> laravel::Result<Option<Round>> {
+    let state = RUNNING;
+    let record = db::query!("SELECT id, state, started_ms, realm_id, number, closed_ms, clock, settings, version, seq, snapshot_version, snapshot_seq, world_key FROM rounds WHERE state = {state} ORDER BY id DESC LIMIT 1")
+        .select_one()
+        .await?;
+    record.as_ref().map(decode).transpose()
 }
 
 /// Reads a round and locks its record until the transaction ends.
@@ -521,11 +549,15 @@ async fn play_boxed(round_id: i64, command: Command) -> laravel::Result<Result<V
     let outcome = db::transaction(async |transaction| {
         let mut round = lock(transaction, round_id).await?;
         let moment = round.game_time();
+        let reached = polis_core::contacts::contact(&round.world, &command);
         let events = match round.world.apply(&round.settings, moment, &command) {
             Ok(events) => events,
             Err(refusal) => return Ok(Err(refusal)),
         };
         record(transaction, &mut round, moment, &command).await?;
+        if let Some(contact) = reached {
+            account_watch::record_contact(transaction, round_id, contact).await?;
+        }
         for event in &events {
             append(transaction, &round, event).await?;
         }
@@ -644,6 +676,13 @@ pub fn describe(round: &Round, event: &Event) -> (&'static str, String) {
         EventKind::Influence(happened) => crate::game::windows::influence::describe(round, happened),
         EventKind::Fleet(done) => fleets::describe(round, done),
         EventKind::Friends(happened) => windows::social::describe(round, happened),
+        EventKind::BeltClaimed { player, system } => (
+            "Gürtel",
+            format!(
+                "{} beansprucht den Asteroidengürtel in {system}",
+                round.name_of(*player)
+            ),
+        ),
         _ => ("Ereignis", format!("Ereignis {}", event.seq)),
     }
 }
@@ -656,6 +695,13 @@ fn trade_sentence(round: &Round, happened: &TradeEvent) -> String {
             format!("{who} zieht die Route {name} mit {cargo} {} je Fahrt", good.label())
         }
         TradeEvent::RouteClosed { route, .. } => format!("{who} schließt die Route {route}"),
+        TradeEvent::NestRaided { patron, .. } => match patron {
+            Some(holder) => format!(
+                "{who} hebt ein Piratennest aus; {} nimmt es übel",
+                round.name_of(*holder)
+            ),
+            None => format!("{who} hebt ein Piratennest aus"),
+        },
         TradeEvent::RouteChanged {
             route, what, active, ..
         } => {
@@ -737,6 +783,7 @@ fn actor_of(round: &Round, event: &Event) -> String {
     match &event.kind {
         EventKind::Joined { name, .. } => name.clone(),
         EventKind::Built { player, .. }
+        | EventKind::BeltClaimed { player, .. }
         | EventKind::Standing { player, .. }
         | EventKind::Founded { player, .. }
         | EventKind::Raised { player, .. }

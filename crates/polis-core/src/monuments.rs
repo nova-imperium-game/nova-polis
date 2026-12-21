@@ -12,6 +12,10 @@ use crate::world::{PlayerId, World};
 /// The art of a monument's mark; its path is the system `<g>:<s>`.
 pub const ART: &str = "monument";
 
+/// The art of the mark of an asteroid belt; its path is the system `<g>:<s>`
+/// (§12, E/v3-politics/6, belts part 2).
+pub const BELT_ART: &str = "gurtel";
+
 /// What a swarm does to one owned world of its system.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Yield {
@@ -97,6 +101,45 @@ pub fn marks(world: &World, settings: &Settings, moment: GameMs, viewer: Option<
                 angle_step: 0,
                 name: format!("Dyson-Schwarm, Stufe {}", swarm.level),
                 owned: swarm.owner == player,
+                known: true,
+            })
+        })
+        .collect()
+}
+
+/// The asteroid belts `viewer` sees, as targets beside their stars: every
+/// belt of a system it knows ([`crate::universe::Universe::knows`]) and every
+/// belt it holds; named „Asteroidengürtel“, `owned` when the viewer holds
+/// the claim.
+#[must_use]
+pub fn belt_marks(world: &World, settings: &Settings, moment: GameMs, viewer: Option<PlayerId>) -> Vec<ChartObject> {
+    let Some(player) = viewer else {
+        return Vec::new();
+    };
+    let radius = settings.value(Param::SkyBeltMapRadius, moment);
+    let offset = settings.value(Param::SkyBeltMarkOffset, moment);
+    world
+        .universe
+        .sky
+        .iter()
+        .filter(|(_, entry)| entry.belt)
+        .filter(|(system, _)| {
+            world.universe.belt_claims.get(*system) == Some(&player) || world.universe.knows(player, **system)
+        })
+        .filter_map(|(system, _)| {
+            let star = world.universe.systems.get(system)?;
+            Some(ChartObject {
+                kind: Kind::Mark(BELT_ART.to_owned()),
+                path: system.to_string(),
+                parent: Some(system.to_string()),
+                pos_x: star.east,
+                pos_y: star.south.saturating_add(offset),
+                radius,
+                extent: radius,
+                orbit: 0,
+                angle_step: 0,
+                name: "Asteroidengürtel".to_owned(),
+                owned: world.universe.belt_claims.get(system) == Some(&player),
                 known: true,
             })
         })
@@ -258,6 +301,109 @@ mod tests {
                 .iter()
                 .any(|object| object.kind == Kind::Mark(ART.to_owned())
                     && object.path == capital.system_ref().to_string())
+        );
+    }
+
+    // Belts part 2 (red until built): a belt is a target `gurtel` beside
+    // its star for whoever knows the system or holds the belt.
+
+    use crate::universe::{StarKind, SystemSky};
+
+    /// [`shared_star`] with an asteroid belt at Lea's capital.
+    fn belted_star() -> (World, Settings, SystemRef) {
+        let (mut world, settings, capital, _) = shared_star();
+        world.research.swarms.clear();
+        let system = capital.system_ref();
+        for entry in world.universe.sky.values_mut() {
+            entry.belt = false;
+        }
+        world.universe.sky.insert(
+            system,
+            SystemSky {
+                kind: StarKind::YellowDwarf,
+                belt: true,
+            },
+        );
+        (world, settings, system)
+    }
+
+    fn belts_seen(world: &World, settings: &Settings, viewer: Option<PlayerId>) -> Vec<ChartObject> {
+        belt_marks(world, settings, GameMs(0), viewer)
+    }
+
+    #[test]
+    fn a_known_belt_is_a_target_beside_its_star() {
+        let (world, settings, system) = belted_star();
+        let marks = belts_seen(&world, &settings, Some(PlayerId(1)));
+        assert_eq!(marks.len(), 1, "{marks:?}");
+        let mark = &marks[0];
+        assert_eq!(mark.kind, Kind::Mark(BELT_ART.to_owned()));
+        assert_eq!(mark.path, system.to_string());
+        assert_eq!(mark.parent, Some(system.to_string()));
+        assert_eq!(mark.name, "Asteroidengürtel");
+        assert!(mark.known);
+        assert!(!mark.owned, "nobody holds it yet");
+        assert!(mark.radius > 0);
+        let star = &world.universe.systems[&system];
+        assert_ne!(
+            (mark.pos_x, mark.pos_y),
+            (star.east, star.south),
+            "beside the star, so a click picks the belt and not the star"
+        );
+        assert_eq!(belts_seen(&world, &settings, None).len(), 0, "no viewer");
+    }
+
+    #[test]
+    fn a_belt_in_the_fog_is_not_shown() {
+        let (mut world, settings, system) = belted_star();
+        let mira = PlayerId(1 + 1);
+        world.universe.knowledge.entry(mira).or_default().remove(&system);
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        world.universe.grant(
+            Place {
+                position: 98,
+                ..capital
+            },
+            None,
+        );
+        assert_eq!(belts_seen(&world, &settings, Some(mira)).len(), 0);
+        world.universe.knowledge.entry(mira).or_default().insert(system);
+        assert_eq!(belts_seen(&world, &settings, Some(mira)).len(), 1);
+        world.universe.sky.get_mut(&system).unwrap().belt = false;
+        assert!(
+            belts_seen(&world, &settings, Some(PlayerId(1))).is_empty(),
+            "no belt, no mark"
+        );
+    }
+
+    #[test]
+    fn the_holder_owns_the_mark_and_always_sees_it() {
+        let (mut world, settings, system) = belted_star();
+        world.universe.belt_claims.insert(system, PlayerId(1));
+        let lea = belts_seen(&world, &settings, Some(PlayerId(1)));
+        assert_eq!(lea.len(), 1);
+        assert!(lea[0].owned);
+        let mira = PlayerId(1 + 1);
+        world.universe.knowledge.entry(mira).or_default().insert(system);
+        let seen = belts_seen(&world, &settings, Some(mira));
+        assert_eq!(seen.len(), 1);
+        assert!(!seen[0].owned, "Mira does not hold it");
+        world.universe.knowledge.entry(PlayerId(1)).or_default().remove(&system);
+        assert_eq!(
+            belts_seen(&world, &settings, Some(PlayerId(1))).len(),
+            1,
+            "the holder sees it"
+        );
+    }
+
+    #[test]
+    fn the_map_carries_the_belt() {
+        let (world, settings, system) = belted_star();
+        let map = crate::chart::chart(&world, &settings, GameMs(0), Some(PlayerId(1)));
+        assert!(
+            map.objects
+                .iter()
+                .any(|object| object.kind == Kind::Mark(BELT_ART.to_owned()) && object.path == system.to_string())
         );
     }
 }

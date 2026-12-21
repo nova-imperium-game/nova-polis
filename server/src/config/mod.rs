@@ -2,4 +2,6 @@
 
 mod cors;
 mod database;
+mod mail;
 pub mod polis;
+pub mod smtp;

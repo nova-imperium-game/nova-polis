@@ -5,6 +5,7 @@
 
 use polis_core::chart::{ChartObject, Kind};
 use polis_core::trade::marks::{self, CONVOY, FLIGHT_CONVOY, FLOW, PIRATES, ROUTE_CONVOY};
+use polis_core::trade::raid;
 use polis_core::trade::routes::{self, route_risk, target_name};
 use polis_core::trade::{Errand, Leg, PirateArea, Route, Terms};
 use polis_core::universe::PER_MILLE;
@@ -12,7 +13,7 @@ use polis_core::{Param, PlayerId, World};
 use serde_json::{Value, json};
 
 use super::Viewer;
-use super::trade::{DETOUR, ESCORT, RECALL, percent};
+use super::trade::{DETOUR, ESCORT, RAID, RECALL, percent};
 use crate::game::Round;
 use crate::game::notices::left_label;
 
@@ -149,16 +150,43 @@ impl Seen<'_> {
                 &format!("„{}“ umlegen", route.name),
             ));
         }
-        let fighters = if area.pressure >= self.round.value(Param::TradeRaidStrongPermille) {
-            self.round.value(Param::TradeRaidFightersHigh)
+        let fighters = raid::fighters_needed(self.terms, area.pressure);
+        let (have, tired) = raid::ready(self.world, self.terms, self.seat, id);
+        let worn = if tired > 0 {
+            format!(", {tired} erschöpft vom letzten Ausheben")
         } else {
-            self.round.value(Param::TradeRaidFightersLow)
+            String::new()
         };
         lines.push(format!(
-            "Nest ausheben braucht {fighters} Jäger; danach ist das Gebiet fort."
+            "Nest ausheben braucht {fighters} Jäger in Reichweite des Nests (bereit: {have}{worn}); danach ist das Gebiet fort."
         ));
+        lines.extend(self.raid_consequence(area));
+        actions.push(action(RAID, &id.to_string(), "Nest ausheben"));
         lines.push("Einfluss in der Nähe senkt die Überfälle hier nicht; Geleit, Umweg und Jäger helfen.".to_owned());
         part("Piratengebiet", &lines, &actions)
+    }
+
+    /// What raiding the nest does to the regard of its patron and to the
+    /// standing with the guild of the gates.
+    fn raid_consequence(&self, area: &PirateArea) -> Vec<String> {
+        let thanks = self.round.value(Param::TradeRaidGuildStanding);
+        let (settings, moment) = (&self.round.settings, self.round.game_time());
+        match area.patron.filter(|patron| *patron != self.seat) {
+            Some(patron) => {
+                let name = self.round.name_of(patron);
+                let before = raid::regard(self.world, settings, moment, patron, self.seat);
+                let later = (before - self.round.value(Param::TradeRaidPatronRegard)).max(0);
+                vec![
+                    format!("Schutzherr: {name} · dein Ansehen dort: {before} von {}", raid::FULL),
+                    format!(
+                        "Folge: Ansehen bei {name} sinkt von {before} auf {later}, bei der Raumfahrergilde +{thanks}"
+                    ),
+                ]
+            }
+            None => vec![format!(
+                "Folge: Ansehen bei der Raumfahrergilde +{thanks}, sonst nimmt es niemand übel"
+            )],
+        }
     }
 
     fn world_name(&self, place: polis_core::Place) -> String {

@@ -38,7 +38,7 @@ sources:
 
 | Crate | Folder | Role |
 |---|---|---|
-| `polis-config` | `crates/polis-config` | Every tunable number: `params.toml`, the typed `Param`, ranges, changes by game time ([Numbers](/architecture/config.md)) |
+| `polis-config` | `crates/polis-config` | Every tunable number: `params/`, the typed `Param`, ranges, changes by game time ([Numbers](/architecture/config.md)) |
 | `polis-core` | `crates/polis-core` | The rules: world, commands, events, game clock, seeded chance. Pure and deterministic |
 | `polis-sim` | `crates/polis-sim` | Bots that play whole rounds against `polis-core`, and the KPIs ([Tests](/architecture/testing.md)) |
 | `polis-arch` | `crates/polis-arch` | Architecture tests: crate boundaries and determinism |

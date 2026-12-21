@@ -90,11 +90,11 @@ const LAYERS = ['galaxy', 'orbit', 'star', 'planet', 'mark', 'select'];
 
 // ---------------------------------------------------------------- numbers
 
-/** The defaults of every `[map.*]` number in params.toml. */
+/** The defaults of every `[map.*]` number in crates/polis-config/params/map.toml. */
 function mapDefaults(): Record<string, number> {
   const values: Record<string, number> = {};
   let section: string | null = null;
-  for (const line of read('crates/polis-config/params.toml').split('\n')) {
+  for (const line of read('crates/polis-config/params/map.toml').split('\n')) {
     const head = /^\[([^\]]+)\]/.exec(line);
     if (head) {
       section = head[1]!.startsWith('map.') ? head[1]! : null;
@@ -106,9 +106,9 @@ function mapDefaults(): Record<string, number> {
   return values;
 }
 
-/** The section `[map.<code>]` of params.toml as key → raw value. */
+/** The section `[map.<code>]` of params/map.toml as key → raw value. */
 function paramSection(code: string): Record<string, string> | null {
-  const text = read('crates/polis-config/params.toml');
+  const text = read('crates/polis-config/params/map.toml');
   const start = text.indexOf(`[map.${code}]\n`);
   if (start < 0) return null;
   const rest = text.slice(start).split('\n').slice(1);
@@ -366,7 +366,7 @@ test('L-24/D13: map.context_permille ist eine Zahl des Admins (350, 0 bis 1000, 
   const section = paramSection('context_permille');
   assert.ok(
     section,
-    '[map.context_permille] in crates/polis-config/params.toml',
+    '[map.context_permille] in crates/polis-config/params/map.toml',
   );
   assert.equal(section.default, '350');
   assert.equal(section.min, '0');

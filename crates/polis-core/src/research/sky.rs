@@ -204,6 +204,32 @@ impl<'world> Bonds<'world> {
 pub struct Blight {
     /// Since when they eat the light.
     pub since: GameMs,
+    /// Whether they have spread from here (once, `astrophage.spread_ms`
+    /// after they came).
+    #[serde(default)]
+    pub grown: bool,
+}
+
+impl Blight {
+    /// Astrophages that have just come to a sun.
+    #[must_use]
+    pub fn new(since: GameMs) -> Self {
+        Self { since, grown: false }
+    }
+
+    /// When they spread, if they still can.
+    #[must_use]
+    pub fn spreads_at(&self, settings: &Settings) -> Option<GameMs> {
+        if self.grown {
+            return None;
+        }
+        let when = GameMs(
+            self.since
+                .0
+                .saturating_add(settings.value(Param::AstrophageSpreadMs, self.since)),
+        );
+        (settings.value(Param::AstrophageSpread, when) != 0).then_some(when)
+    }
 }
 
 /// The light of each owned world in ‰: full light, more with Machina-Energetik
@@ -245,7 +271,11 @@ pub fn relight(world: &mut World, settings: &Settings, moment: GameMs) {
                 light -= value(Param::DysonShadowPermille).saturating_mul(swarm.level);
             }
         }
-        if research.blights.contains_key(&system) {
+        let shielded = research
+            .realms
+            .get(&owner)
+            .is_some_and(|studies| studies.knows(Tech::Antidote));
+        if research.blights.contains_key(&system) && !shielded {
             light -= value(Param::AstrophageEnergyLossPermille);
         }
         planet.light_permille = light.max(0);
@@ -265,6 +295,63 @@ pub(crate) fn strike(world: &mut World, settings: &Settings, moment: GameMs) {
     let mut random = Rng::new(seed.wrapping_add(u64::try_from(moment.0).unwrap_or(0)));
     let pick = usize::try_from(random.below(u64::try_from(capitals.len()).unwrap_or(0))).unwrap_or(0);
     if let Some(system) = capitals.get(pick) {
-        world.research.blights.insert(*system, Blight { since: moment });
+        world.research.blights.insert(*system, Blight::new(moment));
     }
+}
+
+/// The astrophages spread: every blight whose time has come infests the
+/// nearest system with an owned world that is not eaten yet and not
+/// protected (all its owners know the antidote), at the moment its time came.
+/// The new blight spreads again after the same time; the old one only once.
+pub(crate) fn spread(world: &mut World, settings: &Settings, moment: GameMs) {
+    loop {
+        let soonest = world
+            .research
+            .blights
+            .iter()
+            .filter_map(|(system, blight)| blight.spreads_at(settings).map(|when| (when, *system)))
+            .filter(|(when, _)| *when <= moment)
+            .min();
+        let Some((when, from)) = soonest else {
+            return;
+        };
+        let target = target_of(world, from);
+        if let Some(blight) = world.research.blights.get_mut(&from) {
+            blight.grown = true;
+        }
+        if let Some(system) = target {
+            world.research.blights.insert(system, Blight::new(when));
+        }
+    }
+}
+
+fn target_of(world: &World, from: SystemRef) -> Option<SystemRef> {
+    let spot = |system: SystemRef| world.universe.systems.get(&system).map(|star| (star.east, star.south));
+    let (east, south) = spot(from)?;
+    let reach = |system: SystemRef| {
+        spot(system).map(|(across, down)| {
+            let (gap_east, gap_south) = (across - east, down - south);
+            gap_east
+                .saturating_mul(gap_east)
+                .saturating_add(gap_south.saturating_mul(gap_south))
+        })
+    };
+    let mut open: BTreeMap<SystemRef, bool> = BTreeMap::new();
+    for (place, planet) in &world.universe.planets {
+        let Some(owner) = planet.owner else {
+            continue;
+        };
+        let unprotected = !world
+            .research
+            .realms
+            .get(&owner)
+            .is_some_and(|studies| studies.knows(Tech::Antidote));
+        let system = place.system_ref();
+        *open.entry(system).or_insert(false) |= unprotected;
+    }
+    open.into_iter()
+        .filter(|(system, unprotected)| *unprotected && !world.research.blights.contains_key(system))
+        .filter_map(|(system, _)| reach(system).map(|span| (span, system)))
+        .min()
+        .map(|(_, system)| system)
 }

@@ -20,7 +20,7 @@ pub use astronomy::{AstroStage, astronomy_stage, deepest};
 pub use sky::{Blight, Group, Swarm};
 pub use tree::{Kind, Node, TREE, Tech};
 
-use crate::universe::{Good, Place, Price, SystemRef, Universe};
+use crate::universe::{Good, PER_MILLE, Place, Price, SystemRef, Universe};
 use crate::world::{Player, PlayerId, World};
 
 /// What a realm researches: a research of the tree or the next level of
@@ -57,6 +57,22 @@ pub struct Running {
     pub started: GameMs,
     /// When it is done.
     pub finishes: GameMs,
+    /// Whether the scholars' network started it by itself (§57).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub auto: bool,
+}
+
+/// Why the goal does not go on by itself (§57): the step that waits and
+/// what keeps it from starting.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Wait {
+    /// The research that waits.
+    pub tech: Tech,
+    /// What the capital lacks for it, with the surcharge.
+    pub missing: Price,
+    /// The rule against it when it is not a matter of stock.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blocked: Option<String>,
 }
 
 /// What one realm knows.
@@ -74,6 +90,9 @@ pub struct Studies {
     /// The goal the tree leads to (§67).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub goal: Option<Tech>,
+    /// Why the goal waits for a hand (§57); cleared by the next start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub waits: Option<Wait>,
 }
 
 impl Studies {
@@ -286,6 +305,13 @@ pub fn astronomy(world: &World, player: PlayerId) -> i64 {
         .map_or(0, |studies| studies.astronomy)
 }
 
+/// Lets a player know a research without the wait: for rounds that start past
+/// the first hours (the simulation's bots) and for the tests of systems that
+/// need an opened door (guilds, the first flight).
+pub fn teach(world: &mut World, player: PlayerId, tech: Tech) {
+    world.research.realms.entry(player).or_default().done.insert(tech);
+}
+
 /// Whether `player` has researched `tech`: what other systems ask before
 /// they offer a ship, a building or a guild.
 #[must_use]
@@ -372,7 +398,8 @@ impl Research {
         let swarms = self.swarms.values().filter_map(|swarm| swarm.building);
         let onset = (!self.struck).then(|| GameMs(settings.value(Param::AstrophageOnsetMs, after)));
         let shares = self.sold.values().flat_map(|buyers| buyers.values().copied());
-        running.chain(swarms).chain(onset).chain(shares).min()
+        let spreads = self.blights.values().filter_map(|blight| blight.spreads_at(settings));
+        running.chain(swarms).chain(onset).chain(shares).chain(spreads).min()
     }
 }
 
@@ -387,7 +414,9 @@ impl World {
         let happened = match *order {
             Order::Start { player, project } => self.start(settings, moment, player, project)?,
             Order::Goal { player, tech } => {
-                self.research.realms.entry(player).or_default().goal = tech;
+                let studies = self.research.realms.entry(player).or_default();
+                studies.goal = tech;
+                studies.waits = None;
                 Happened::GoalSet { player, tech }
             }
             Order::RaiseSwarm { player } => self.raise_swarm(settings, moment, player)?,
@@ -458,11 +487,16 @@ impl World {
             }
         };
         self.pay_from(capital, price)?;
+        let pace = crate::politics::research_pace(self, settings, moment, player);
+        let duration = duration.saturating_mul(pace) / crate::universe::PER_MILLE;
         let finishes = GameMs(moment.0.saturating_add(duration));
-        self.research.realms.entry(player).or_default().running = Some(Running {
+        let studies = self.research.realms.entry(player).or_default();
+        studies.waits = None;
+        studies.running = Some(Running {
             project,
             started: moment,
             finishes,
+            auto: false,
         });
         Ok(Happened::Started {
             player,
@@ -560,7 +594,7 @@ impl World {
     /// Settles what research has due by `moment`: researches done, swarms
     /// grown, the astrophages come; then the light of every world.
     pub(crate) fn settle_research(&mut self, settings: &Settings, moment: GameMs) {
-        let finished: Vec<(PlayerId, Project)> = self
+        let finished: Vec<(PlayerId, Project, GameMs)> = self
             .research
             .realms
             .iter()
@@ -568,11 +602,12 @@ impl World {
                 studies
                     .running
                     .filter(|running| running.finishes <= moment)
-                    .map(|running| (*player, running.project))
+                    .map(|running| (*player, running.project, running.finishes))
             })
             .collect();
-        for (player, project) in finished {
+        for (player, project, ended) in finished {
             self.finish(settings, moment, player, project);
+            self.go_on(settings, ended, player);
         }
         for swarm in self.research.swarms.values_mut() {
             if swarm.building.is_some_and(|done| done <= moment) {
@@ -583,11 +618,102 @@ impl World {
         if !self.research.struck && settings.value(Param::AstrophageOnsetMs, moment) <= moment.0 {
             sky::strike(self, settings, moment);
         }
+        sky::spread(self, settings, moment);
         for buyers in self.research.sold.values_mut() {
             buyers.retain(|_, until| *until > moment);
         }
         self.research.sold.retain(|_, buyers| !buyers.is_empty());
         sky::relight(self, settings, moment);
+    }
+
+    /// The scholars' network goes on with the goal (§57): the next step on
+    /// the way starts at the moment the last one ended, for the price plus
+    /// the surcharge (the hand is never worse). What keeps it from starting
+    /// is kept in `waits` and shown in the window.
+    fn go_on(&mut self, settings: &Settings, ended: GameMs, player: PlayerId) {
+        let studies = self.research.studies_of(player);
+        let goal = studies.goal.filter(|goal| !studies.knows(*goal));
+        let (true, true, Some(goal)) = (
+            settings.value(Param::ResearchAutoGoal, ended) != 0,
+            studies.knows(Tech::StarNet),
+            goal,
+        ) else {
+            self.research.realms.entry(player).or_default().waits = None;
+            return;
+        };
+        let path = self.research.path(player, goal);
+        let step = path
+            .iter()
+            .copied()
+            .find(|tech| self.research.ready(&self.universe, player, *tech).is_ok());
+        let Some(tech) = step else {
+            let blocked = path
+                .first()
+                .and_then(|first| self.research.ready(&self.universe, player, *first).err())
+                .map(|reason| reason.to_string());
+            self.research.realms.entry(player).or_default().waits = Some(Wait {
+                tech: path.first().copied().unwrap_or(goal),
+                missing: Price::default(),
+                blocked,
+            });
+            return;
+        };
+        let plain = tech.price(settings, ended);
+        let surcharge = settings.value(Param::ResearchAutoSurchargePermille, ended);
+        let dearer = |amount: i64| {
+            amount
+                .saturating_mul(PER_MILLE.saturating_add(surcharge))
+                .saturating_add(PER_MILLE - 1)
+                / PER_MILLE
+        };
+        let price = Price {
+            adamant: dearer(plain.adamant),
+            psikristall: dearer(plain.psikristall),
+        };
+        let pace = crate::politics::research_pace(self, settings, ended, player);
+        let duration = tech.duration(settings, ended).saturating_mul(pace) / PER_MILLE;
+        let Ok(capital) = self.capital_of(player) else {
+            return;
+        };
+        let Some(planet) = self.universe.planets.get_mut(&capital) else {
+            return;
+        };
+        let affords = planet.affords(price);
+        let (adamant, psikristall) = (planet.stock_of(Good::Adamant), planet.stock_of(Good::Psikristall));
+        if affords {
+            planet.pay_price(price);
+        }
+        let studies = self.research.realms.entry(player).or_default();
+        if affords {
+            studies.waits = None;
+            studies.running = Some(Running {
+                project: Project::Tech(tech),
+                started: ended,
+                finishes: GameMs(ended.0.saturating_add(duration)),
+                auto: true,
+            });
+        } else {
+            studies.waits = Some(Wait {
+                tech,
+                missing: Price {
+                    adamant: (price.adamant - adamant).max(0),
+                    psikristall: (price.psikristall - psikristall).max(0),
+                },
+                blocked: None,
+            });
+        }
+    }
+
+    /// Whether every owner of a world in `system` knows the antidote: only
+    /// then the astrophages leave the sun (a co-owner who lacks it keeps
+    /// them there, the others are shielded by `relight`).
+    fn cured(&self, system: SystemRef) -> bool {
+        self.universe
+            .planets
+            .iter()
+            .filter(|(place, _)| place.system_ref() == system)
+            .filter_map(|(_, planet)| planet.owner)
+            .all(|owner| knows(self, owner, Tech::Antidote))
     }
 
     fn finish(&mut self, settings: &Settings, moment: GameMs, player: PlayerId, project: Project) {
@@ -602,7 +728,10 @@ impl World {
                 }
                 if tech == Tech::Antidote {
                     for place in self.research.eaten_worlds(&self.universe, player) {
-                        self.research.blights.remove(&place.system_ref());
+                        let system = place.system_ref();
+                        if self.cured(system) {
+                            self.research.blights.remove(&system);
+                        }
                     }
                 }
             }
@@ -652,6 +781,37 @@ mod tests {
 
     fn start(player: PlayerId, project: Project) -> Order {
         Order::Start { player, project }
+    }
+
+    #[test]
+    fn a_grumbling_astronomer_makes_research_last_longer() {
+        let lasts = |loyalty: i64| {
+            let (mut world, settings, lea) = round();
+            let advisor = crate::politics::realm_mut(&mut world, lea)
+                .council
+                .get_mut(&crate::politics::Office::Astronomer)
+                .unwrap();
+            advisor.loyalty = loyalty;
+            let events = order(
+                &mut world,
+                &settings,
+                START,
+                start(lea, Project::Tech(Tech::Communication1)),
+            )
+            .unwrap();
+            let EventKind::Research(Happened::Started { finishes, .. }) = events.last().unwrap().kind else {
+                panic!("not started: {events:?}")
+            };
+            finishes.0 - START.0
+        };
+        let (_, settings, _) = round();
+        let usual = Tech::Communication1.duration(&settings, START);
+        let grumbling = settings.value(Param::PoliticsLoyaltyOutput, START) - 1;
+        assert_eq!(lasts(settings.value(Param::PoliticsLoyaltyOutput, START)), usual);
+        assert_eq!(
+            lasts(grumbling),
+            usual + usual * settings.value(Param::PoliticsOutputMalus, START) / crate::universe::PER_MILLE
+        );
     }
 
     #[test]
@@ -1055,6 +1215,366 @@ mod tests {
         assert_eq!(world.research.studies_of(lea).goal, None);
     }
 
+    // §57 slice 1: the Sternennetz der Gelehrten researches a goal through.
+
+    /// `price` with the surcharge of `permille` on each good, rounded up.
+    fn surcharged(price: Price, permille: i64) -> Price {
+        let raised = |amount: i64| (amount * (1000 + permille) + 999) / 1000;
+        Price {
+            adamant: raised(price.adamant),
+            psikristall: raised(price.psikristall),
+        }
+    }
+
+    fn stock_of(world: &World, player: PlayerId) -> Price {
+        let planet = &world.universe.planets[&world.players[&player].capital.unwrap()];
+        Price {
+            adamant: planet.stock_of(crate::Good::Adamant),
+            psikristall: planet.stock_of(crate::Good::Psikristall),
+        }
+    }
+
+    /// Lea, rich, with `goal` set and `first` started by hand at `START`;
+    /// with the Sternennetz when `star_net`. Returns when `first` ends.
+    fn on_the_way(
+        world: &mut World,
+        settings: &Settings,
+        lea: PlayerId,
+        star_net: bool,
+        goal: Tech,
+        first: Project,
+    ) -> GameMs {
+        if star_net {
+            teach(world, lea, Tech::StarNet);
+        }
+        order(
+            world,
+            settings,
+            START,
+            Order::Goal {
+                player: lea,
+                tech: Some(goal),
+            },
+        )
+        .unwrap();
+        let events = order(world, settings, START, start(lea, first)).unwrap();
+        let EventKind::Research(Happened::Started { finishes, .. }) = events.last().unwrap().kind else {
+            panic!("not started: {events:?}")
+        };
+        finishes
+    }
+
+    fn without_auto_goal() -> Settings {
+        let mut settings = Settings::defaults();
+        settings.change(Param::ResearchAutoGoal, 0, GameMs(0), true).unwrap();
+        settings
+    }
+
+    #[test]
+    fn the_star_net_starts_the_next_step_of_the_goal_when_a_research_ends() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        let ended = on_the_way(
+            &mut world,
+            &settings,
+            lea,
+            true,
+            Tech::Communication2,
+            Project::Tech(Tech::Communication1),
+        );
+        let mut plain = world.clone();
+        let later = GameMs(ended.0 + 1);
+        world.advance(&settings, later);
+        plain.advance(&without_auto_goal(), later);
+        let running = world.research.studies_of(lea).running;
+        assert_eq!(
+            running,
+            Some(Running {
+                project: Project::Tech(Tech::Communication2),
+                started: ended,
+                finishes: GameMs(ended.0 + Tech::Communication2.duration(&settings, ended)),
+                auto: true,
+            }),
+            "starts by itself at the moment the last one ended"
+        );
+        assert!(knows(&world, lea, Tech::Communication1));
+        assert_eq!(world.research.studies_of(lea).goal, Some(Tech::Communication2));
+        let permille = settings.value(Param::ResearchAutoSurchargePermille, ended);
+        assert_eq!(permille, 30, "the default surcharge");
+        let price = surcharged(Tech::Communication2.price(&settings, ended), permille);
+        assert!(price.adamant > Tech::Communication2.price(&settings, ended).adamant);
+        let (kept, paid) = (stock_of(&world, lea), stock_of(&plain, lea));
+        assert_eq!(
+            (paid.adamant - kept.adamant, paid.psikristall - kept.psikristall),
+            (price.adamant, price.psikristall),
+            "paid from the capital with the surcharge"
+        );
+    }
+
+    #[test]
+    fn the_star_net_researches_the_goal_through_and_stops_when_it_is_reached() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        let ended = on_the_way(
+            &mut world,
+            &settings,
+            lea,
+            true,
+            Tech::Communication3,
+            Project::Tech(Tech::Communication1),
+        );
+        let steps = Tech::Communication2.duration(&settings, ended) + Tech::Communication3.duration(&settings, ended);
+        world.advance(&settings, GameMs(ended.0 + steps + 1));
+        let studies = world.research.studies_of(lea);
+        assert!(studies.knows(Tech::Communication2), "{studies:?}");
+        assert!(studies.knows(Tech::Communication3), "{studies:?}");
+        assert_eq!(studies.goal, None);
+        assert_eq!(studies.running, None, "nothing more starts once the goal is reached");
+    }
+
+    #[test]
+    fn a_goal_reached_by_hand_starts_nothing_more() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        let ended = on_the_way(
+            &mut world,
+            &settings,
+            lea,
+            true,
+            Tech::Communication1,
+            Project::Tech(Tech::Communication1),
+        );
+        world.advance(&settings, GameMs(ended.0 + 1));
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.goal, None);
+        assert_eq!(studies.running, None);
+    }
+
+    #[test]
+    fn an_ended_astronomy_also_lets_the_star_net_go_on_with_the_goal() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        let ended = on_the_way(
+            &mut world,
+            &settings,
+            lea,
+            true,
+            Tech::Communication1,
+            Project::Astronomy(1),
+        );
+        world.advance(&settings, GameMs(ended.0 + 1));
+        let running = world
+            .research
+            .studies_of(lea)
+            .running
+            .expect("the goal goes on by itself");
+        assert_eq!(running.project, Project::Tech(Tech::Communication1));
+        assert_eq!(running.started, ended);
+    }
+
+    #[test]
+    fn without_the_star_net_the_goal_stays_a_plan() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        let ended = on_the_way(
+            &mut world,
+            &settings,
+            lea,
+            false,
+            Tech::Communication2,
+            Project::Tech(Tech::Communication1),
+        );
+        world.advance(&settings, GameMs(ended.0 + 1));
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.running, None);
+        assert_eq!(studies.goal, Some(Tech::Communication2));
+    }
+
+    #[test]
+    fn with_the_auto_goal_off_the_star_net_starts_nothing() {
+        let (mut world, _, lea) = round();
+        let settings = without_auto_goal();
+        rich(&mut world, lea);
+        let ended = on_the_way(
+            &mut world,
+            &settings,
+            lea,
+            true,
+            Tech::Communication2,
+            Project::Tech(Tech::Communication1),
+        );
+        world.advance(&settings, GameMs(ended.0 + 1));
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.running, None);
+        assert_eq!(studies.goal, Some(Tech::Communication2));
+    }
+
+    #[test]
+    fn setting_a_goal_starts_nothing_by_itself() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        teach(&mut world, lea, Tech::StarNet);
+        order(
+            &mut world,
+            &settings,
+            START,
+            Order::Goal {
+                player: lea,
+                tech: Some(Tech::Communication2),
+            },
+        )
+        .unwrap();
+        world.advance(&settings, GameMs(START.0 + 1));
+        assert_eq!(world.research.studies_of(lea).running, None);
+    }
+
+    #[test]
+    fn the_wait_names_what_is_missing_of_each_good() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        let ended = on_the_way(
+            &mut world,
+            &settings,
+            lea,
+            true,
+            Tech::Communication2,
+            Project::Tech(Tech::Communication1),
+        );
+        let capital = world.players[&lea].capital.unwrap();
+        for good in [crate::Good::Adamant, crate::Good::Psikristall] {
+            world.universe.planets.get_mut(&capital).unwrap().stock.insert(good, 0);
+        }
+        let gained = stock_of(&world.as_of(&without_auto_goal(), ended), lea);
+        let plain = Tech::Communication2.price(&settings, ended);
+        let short = 5;
+        let planet = world.universe.planets.get_mut(&capital).unwrap();
+        planet
+            .stock
+            .insert(crate::Good::Adamant, plain.adamant - gained.adamant);
+        planet
+            .stock
+            .insert(crate::Good::Psikristall, plain.psikristall - gained.psikristall - short);
+        world.advance(&settings, GameMs(ended.0 + 1));
+        let dearer = |amount: i64| (amount * 1030 + 999) / 1000;
+        let wait = world.research.studies_of(lea).waits.expect("the goal waits");
+        assert_eq!(wait.tech, Tech::Communication2);
+        assert_eq!(wait.blocked, None);
+        assert_eq!(wait.missing.adamant, dearer(plain.adamant) - plain.adamant);
+        assert_eq!(
+            wait.missing.psikristall,
+            dearer(plain.psikristall) - plain.psikristall + short
+        );
+    }
+
+    #[test]
+    fn a_wait_is_dropped_when_the_goal_changes_or_the_net_is_off() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        let ended = on_the_way(
+            &mut world,
+            &settings,
+            lea,
+            true,
+            Tech::Communication2,
+            Project::Tech(Tech::Communication1),
+        );
+        let capital = world.players[&lea].capital.unwrap();
+        for good in [crate::Good::Adamant, crate::Good::Psikristall] {
+            world.universe.planets.get_mut(&capital).unwrap().stock.insert(good, 0);
+        }
+        world.advance(&settings, GameMs(ended.0 + 1));
+        assert!(world.research.studies_of(lea).waits.is_some(), "the goal waits");
+        order(
+            &mut world,
+            &settings,
+            ended,
+            Order::Goal {
+                player: lea,
+                tech: None,
+            },
+        )
+        .unwrap();
+        assert_eq!(world.research.studies_of(lea).waits, None, "no goal, no wait");
+    }
+
+    #[test]
+    fn a_realm_that_cannot_pay_the_surcharge_waits_and_pays_nothing() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        let ended = on_the_way(
+            &mut world,
+            &settings,
+            lea,
+            true,
+            Tech::Communication2,
+            Project::Tech(Tech::Communication1),
+        );
+        let capital = world.players[&lea].capital.unwrap();
+        world
+            .universe
+            .planets
+            .get_mut(&capital)
+            .unwrap()
+            .stock
+            .insert(crate::Good::Adamant, 0);
+        // What production brings until the end, then exactly the plain price:
+        // enough by hand, too little with the surcharge.
+        let gained = stock_of(&world.as_of(&without_auto_goal(), ended), lea).adamant;
+        let plain_price = Tech::Communication2.price(&settings, ended);
+        world
+            .universe
+            .planets
+            .get_mut(&capital)
+            .unwrap()
+            .stock
+            .insert(crate::Good::Adamant, plain_price.adamant - gained);
+        let mut plain = world.clone();
+        let later = GameMs(ended.0 + 1);
+        world.advance(&settings, later);
+        plain.advance(&without_auto_goal(), later);
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.running, None, "nothing starts that cannot be paid");
+        assert_eq!(studies.goal, Some(Tech::Communication2));
+        assert_eq!(stock_of(&world, lea), stock_of(&plain, lea), "nothing is paid");
+        let events = order(
+            &mut world,
+            &settings,
+            later,
+            start(lea, Project::Tech(Tech::Communication2)),
+        );
+        assert!(events.is_ok(), "by hand the plain price is enough: {events:?}");
+    }
+
+    #[test]
+    fn without_a_surcharge_the_star_net_pays_the_plain_price() {
+        let (mut world, mut settings, lea) = round();
+        settings
+            .change(Param::ResearchAutoSurchargePermille, 0, GameMs(0), true)
+            .unwrap();
+        rich(&mut world, lea);
+        let ended = on_the_way(
+            &mut world,
+            &settings,
+            lea,
+            true,
+            Tech::Communication2,
+            Project::Tech(Tech::Communication1),
+        );
+        let mut plain = world.clone();
+        let later = GameMs(ended.0 + 1);
+        world.advance(&settings, later);
+        let mut manual = settings.clone();
+        manual.change(Param::ResearchAutoGoal, 0, GameMs(0), true).unwrap();
+        plain.advance(&manual, later);
+        assert!(world.research.studies_of(lea).running.is_some(), "started by itself");
+        let price = Tech::Communication2.price(&settings, ended);
+        let (kept, paid) = (stock_of(&world, lea), stock_of(&plain, lea));
+        assert_eq!(
+            (paid.adamant - kept.adamant, paid.psikristall - kept.psikristall),
+            (price.adamant, price.psikristall)
+        );
+    }
+
     fn galaxies_known(world: &World, player: PlayerId) -> std::collections::BTreeSet<u32> {
         world.universe.knowledge[&player]
             .iter()
@@ -1168,10 +1688,7 @@ mod tests {
         assert_eq!(at(&world), "Zwischen den Galaxien", "one world short of a sector");
         world.universe.grant(*last, Some(lea));
         assert_eq!(at(&world), "Sektoren");
-        world
-            .research
-            .blights
-            .insert(capital.system_ref(), Blight { since: START });
+        world.research.blights.insert(capital.system_ref(), Blight::new(START));
         assert_eq!(at(&world), "Zeichen");
     }
 
@@ -1249,6 +1766,9 @@ mod tests {
     }
 
     fn guild(world: &mut World, settings: &Settings, order: crate::guilds::Order) {
+        for seat in world.players.keys().copied().collect::<Vec<_>>() {
+            teach(world, seat, Tech::Communication3);
+        }
         world.apply(settings, START, &Command::Guild(order)).unwrap();
     }
 
@@ -1462,5 +1982,357 @@ mod tests {
         assert_eq!(dim["light_permille"], 850);
         let back: crate::Planet = serde_json::from_value(full).unwrap();
         assert_eq!(back.light_permille, 1000);
+    }
+
+    /// Lea alone whose capital the astrophages eat since `START` (they have
+    /// come); every star lies far away, the capital's at the centre. Gives
+    /// the other systems of the capital's galaxy, lowest reference first.
+    fn plague() -> (World, Settings, PlayerId, Vec<SystemRef>) {
+        let (mut world, settings, lea) = round();
+        let home = world.players[&lea].capital.unwrap().system_ref();
+        world.research.struck = true;
+        let fresh: Blight = serde_json::from_value(serde_json::json!({ "since": START })).unwrap();
+        world.research.blights.insert(home, fresh);
+        for (system, star) in &mut world.universe.systems {
+            *star = if *system == home {
+                crate::universe::StarSystem { east: 0, south: 0 }
+            } else {
+                crate::universe::StarSystem {
+                    east: 1_000_000_000,
+                    south: 1_000_000_000,
+                }
+            };
+        }
+        let others = world
+            .universe
+            .systems
+            .keys()
+            .copied()
+            .filter(|system| *system != home && system.galaxy == home.galaxy)
+            .collect();
+        (world, settings, lea, others)
+    }
+
+    /// Puts the star of `system` at `east`/`south` of the map.
+    fn place_star(world: &mut World, system: SystemRef, east: i64, south: i64) {
+        world
+            .universe
+            .systems
+            .insert(system, crate::universe::StarSystem { east, south });
+    }
+
+    /// A new world of `owner` in `system`, in orbit `orbit`.
+    fn settle_world(world: &mut World, system: SystemRef, orbit: u32, owner: PlayerId) -> Place {
+        let place = Place {
+            galaxy: system.galaxy,
+            system: system.system,
+            position: orbit,
+        };
+        world.universe.planets.insert(
+            place,
+            crate::Planet::unclaimed("Brandstatt".to_owned(), crate::universe::PlanetKind::Normal, 0, 0),
+        );
+        world.universe.grant(place, Some(owner));
+        place
+    }
+
+    fn spread_ms(settings: &Settings) -> i64 {
+        settings.value(Param::AstrophageSpreadMs, START)
+    }
+
+    /// Whether the blight in `system` has spread already (read through
+    /// serde, the field is new).
+    fn grown(world: &World, system: SystemRef) -> bool {
+        serde_json::to_value(world.research.blights[&system])
+            .unwrap()
+            .get("grown")
+            == Some(&serde_json::Value::Bool(true))
+    }
+
+    #[test]
+    fn the_astrophages_spread_once_to_the_nearest_owned_system_when_their_time_has_come() {
+        let (mut world, settings, lea, others) = plague();
+        let home = world.players[&lea].capital.unwrap().system_ref();
+        let near = others[0];
+        place_star(&mut world, near, 3, 4);
+        settle_world(&mut world, near, 98, lea);
+        let due = GameMs(START.0 + spread_ms(&settings));
+        world.advance(&settings, GameMs(due.0 - 1));
+        assert_eq!(world.research.blights.len(), 1, "not before its time");
+        assert!(!grown(&world, home));
+        world.advance(&settings, due);
+        assert_eq!(world.research.blights.len(), 2, "{:?}", world.research.blights);
+        assert_eq!(world.research.blights[&near].since, due, "eats from the due moment");
+        assert_eq!(world.research.blights[&home].since, START);
+        assert!(grown(&world, home), "the old blight has spread");
+        assert!(!grown(&world, near), "the new one spreads later");
+    }
+
+    #[test]
+    fn the_astrophages_jump_to_the_nearest_star_by_its_straight_distance_ties_to_the_lowest_system() {
+        let (mut world, settings, lea, others) = plague();
+        let [first, second, third] = [others[0], others[1], others[2]];
+        // Straight distance: the second (2, 2) is nearer than (3, 0) and
+        // (0, 3), though not by the steps along the axes.
+        place_star(&mut world, first, 3, 0);
+        place_star(&mut world, second, 2, 2);
+        place_star(&mut world, third, 0, 3);
+        for system in [first, second, third] {
+            settle_world(&mut world, system, 98, lea);
+        }
+        let due = GameMs(START.0 + spread_ms(&settings));
+        world.advance(&settings, due);
+        assert!(
+            world.research.blights.contains_key(&second),
+            "{:?}",
+            world.research.blights
+        );
+        assert_eq!(world.research.blights.len(), 2);
+
+        let (mut world, settings, lea, others) = plague();
+        let [first, second, third] = [others[0], others[1], others[2]];
+        place_star(&mut world, first, 0, 4);
+        place_star(&mut world, third, 3, 0);
+        place_star(&mut world, second, 0, -3);
+        for system in [third, first, second] {
+            settle_world(&mut world, system, 98, lea);
+        }
+        world.advance(&settings, due);
+        assert!(
+            world.research.blights.contains_key(&second),
+            "a tie goes to the lower system: {:?}",
+            world.research.blights
+        );
+        assert_eq!(world.research.blights.len(), 2);
+    }
+
+    #[test]
+    fn the_distance_is_measured_from_the_star_that_spreads_not_from_the_map_corner() {
+        let (_, settings, _, _) = plague();
+        let due = GameMs(START.0 + spread_ms(&settings));
+        // The far star lies on one axis of the map corner, the near one at
+        // the side of the home: only a real difference tells them apart.
+        for (far, near) in [((0, 50), (50, 40)), ((50, 0), (40, 50))] {
+            let (mut world, settings, lea, others) = plague();
+            let home = world.players[&lea].capital.unwrap().system_ref();
+            place_star(&mut world, home, 50, 50);
+            place_star(&mut world, others[0], far.0, far.1);
+            place_star(&mut world, others[1], near.0, near.1);
+            for system in [others[0], others[1]] {
+                settle_world(&mut world, system, 98, lea);
+            }
+            world.advance(&settings, due);
+            assert!(
+                world.research.blights.contains_key(&others[1]),
+                "the star at the side of the home is the nearest: {:?}",
+                world.research.blights
+            );
+            assert_eq!(world.research.blights.len(), 2);
+        }
+    }
+
+    #[test]
+    fn a_long_advance_carries_the_astrophages_from_system_to_system() {
+        let (mut world, settings, lea, others) = plague();
+        let home = world.players[&lea].capital.unwrap().system_ref();
+        // A line of stars: from each the next is the nearest not eaten yet.
+        let line = [others[2], others[0], others[1]];
+        for (step, system) in (1..).zip(line) {
+            place_star(&mut world, system, step * 10, 0);
+            settle_world(&mut world, system, 98, lea);
+        }
+        let spread = spread_ms(&settings);
+        world.advance(&settings, GameMs(START.0 + 3 * spread));
+        let eaten: Vec<(SystemRef, GameMs)> = world
+            .research
+            .blights
+            .iter()
+            .map(|(system, blight)| (*system, blight.since))
+            .collect();
+        let mut wanted = vec![(home, START)];
+        for (step, system) in (1..).zip(line) {
+            wanted.push((system, GameMs(START.0 + step * spread)));
+        }
+        wanted.sort();
+        assert_eq!(eaten, wanted);
+        world.advance(&settings, GameMs(START.0 + 6 * spread));
+        let later: Vec<(SystemRef, GameMs)> = world
+            .research
+            .blights
+            .iter()
+            .map(|(system, blight)| (*system, blight.since))
+            .collect();
+        assert_eq!(later, wanted, "each system once, nothing eaten anew");
+        assert!(line.iter().all(|system| grown(&world, *system)));
+    }
+
+    #[test]
+    fn without_a_target_the_blight_has_spread_and_nothing_else_happens() {
+        let (mut world, settings, lea, _) = plague();
+        let home = world.players[&lea].capital.unwrap().system_ref();
+        let due = GameMs(START.0 + spread_ms(&settings));
+        world.advance(&settings, due);
+        assert_eq!(world.research.blights.len(), 1);
+        assert_eq!(world.research.blights[&home].since, START);
+        assert!(grown(&world, home), "spent even without a target");
+        assert_eq!(world.research.next_due(&settings, due), None, "nothing more is due");
+        world.advance(&settings, GameMs(due.0 + 3 * spread_ms(&settings)));
+        assert_eq!(world.research.blights.len(), 1);
+    }
+
+    #[test]
+    fn a_system_whose_owners_all_know_the_antidote_is_passed_over() {
+        let (mut world, settings, _, others) = plague();
+        let [shielded, mixed] = [others[0], others[1]];
+        let (nox, kaltmark) = (PlayerId(7), PlayerId(8));
+        world
+            .research
+            .realms
+            .entry(nox)
+            .or_default()
+            .done
+            .insert(Tech::Antidote);
+        place_star(&mut world, shielded, 1, 0);
+        settle_world(&mut world, shielded, 98, nox);
+        place_star(&mut world, mixed, 2, 0);
+        settle_world(&mut world, mixed, 98, nox);
+        settle_world(&mut world, mixed, 99, kaltmark);
+        world.advance(&settings, GameMs(START.0 + spread_ms(&settings)));
+        assert!(!world.research.blights.contains_key(&shielded), "protected");
+        assert!(
+            world.research.blights.contains_key(&mixed),
+            "Kaltmark lacks the antidote: {:?}",
+            world.research.blights
+        );
+    }
+
+    #[test]
+    fn the_astrophages_do_not_dim_the_world_of_an_owner_who_knows_the_antidote() {
+        let (mut world, settings, _, others) = plague();
+        let infested = others[0];
+        let (nox, kaltmark) = (PlayerId(7), PlayerId(8));
+        crate::research::teach(&mut world, nox, Tech::Antidote);
+        let shielded = settle_world(&mut world, infested, 98, nox);
+        let eaten = settle_world(&mut world, infested, 99, kaltmark);
+        world.research.blights.insert(infested, Blight::new(START));
+        sky::relight(&mut world, &settings, START);
+        let loss = settings.value(Param::AstrophageEnergyLossPermille, START);
+        assert_eq!(
+            world.universe.planets[&shielded].light_permille, 1000,
+            "Nox knows the antidote"
+        );
+        assert_eq!(
+            world.universe.planets[&eaten].light_permille,
+            1000 - loss,
+            "Kaltmark lacks it"
+        );
+        assert!(world.research.blights.contains_key(&infested));
+    }
+
+    #[test]
+    fn learning_the_antidote_shields_the_learner_while_the_blight_stays_for_a_co_owner() {
+        let (mut world, settings, lea, _) = plague();
+        rich(&mut world, lea);
+        let capital = world.players[&lea].capital.unwrap();
+        let home = capital.system_ref();
+        let kaltmark = PlayerId(8);
+        let neighbour = settle_world(&mut world, home, 99, kaltmark);
+        let studies = world.research.realms.entry(lea).or_default();
+        studies.done.extend([Tech::Communication1, Tech::Communication2]);
+        let events = order(&mut world, &settings, START, start(lea, Project::Tech(Tech::Antidote))).unwrap();
+        let EventKind::Research(Happened::Started { finishes, .. }) = events.last().unwrap().kind else {
+            panic!("not started: {events:?}")
+        };
+        world.advance(&settings, finishes);
+        assert!(knows(&world, lea, Tech::Antidote));
+        assert!(
+            world.research.blights.contains_key(&home),
+            "Kaltmark lacks the antidote, the blight stays: {:?}",
+            world.research.blights
+        );
+        let loss = settings.value(Param::AstrophageEnergyLossPermille, START);
+        assert_eq!(world.universe.planets[&capital].light_permille, 1000, "Lea is shielded");
+        assert_eq!(
+            world.universe.planets[&neighbour].light_permille,
+            1000 - loss,
+            "Kaltmark is still eaten"
+        );
+    }
+
+    #[test]
+    fn the_admin_stops_the_spreading() {
+        let (mut world, mut settings, lea, others) = plague();
+        settings.change(Param::AstrophageSpread, 0, GameMs(0), true).unwrap();
+        place_star(&mut world, others[0], 1, 0);
+        settle_world(&mut world, others[0], 98, lea);
+        world.advance(&settings, GameMs(START.0 + 3 * spread_ms(&settings)));
+        assert_eq!(world.research.blights.len(), 1);
+        assert_eq!(world.research.next_due(&settings, START), None);
+    }
+
+    #[test]
+    fn a_switch_turned_off_before_the_due_moment_stops_a_blight_already_there() {
+        let (mut world, mut settings, lea, others) = plague();
+        place_star(&mut world, others[0], 1, 0);
+        settle_world(&mut world, others[0], 98, lea);
+        let spread = spread_ms(&settings);
+        let off = GameMs(START.0 + spread / 2);
+        settings.change(Param::AstrophageSpread, 0, off, true).unwrap();
+        assert_eq!(
+            world.research.next_due(&settings, START),
+            None,
+            "nothing is due any more"
+        );
+        world.advance(&settings, GameMs(START.0 + 3 * spread));
+        assert_eq!(world.research.blights.len(), 1, "the blight did not spread");
+    }
+
+    #[test]
+    fn the_spreading_is_due_for_research() {
+        let (mut world, settings, lea, others) = plague();
+        place_star(&mut world, others[0], 1, 0);
+        settle_world(&mut world, others[0], 98, lea);
+        place_star(&mut world, others[1], 2, 0);
+        settle_world(&mut world, others[1], 98, lea);
+        let spread = spread_ms(&settings);
+        assert_eq!(
+            world.research.next_due(&settings, START),
+            Some(GameMs(START.0 + spread))
+        );
+        world.advance(&settings, GameMs(START.0 + spread));
+        assert_eq!(
+            world.research.next_due(&settings, GameMs(START.0 + spread)),
+            Some(GameMs(START.0 + 2 * spread)),
+            "the new blight spreads next"
+        );
+    }
+
+    #[test]
+    fn a_newly_eaten_world_loses_its_light() {
+        let (mut world, settings, lea, others) = plague();
+        place_star(&mut world, others[0], 1, 0);
+        let place = settle_world(&mut world, others[0], 98, lea);
+        let due = GameMs(START.0 + spread_ms(&settings));
+        world.advance(&settings, GameMs(due.0 - 1));
+        assert_eq!(world.universe.planets[&place].light_permille, PER_MILLE);
+        world.advance(&settings, due);
+        let loss = settings.value(Param::AstrophageEnergyLossPermille, due);
+        assert_eq!(world.universe.planets[&place].light_permille, PER_MILLE - loss);
+    }
+
+    #[test]
+    fn a_stored_blight_keeps_whether_it_has_spread() {
+        let old: Blight = serde_json::from_str(r#"{"since":5}"#).unwrap();
+        assert_eq!(old.since, GameMs(5));
+        assert_ne!(
+            serde_json::to_value(old).unwrap().get("grown"),
+            Some(&serde_json::Value::Bool(true)),
+            "an old blight has not spread"
+        );
+        let spent: Blight = serde_json::from_str(r#"{"since":5,"grown":true}"#).unwrap();
+        assert_eq!(
+            serde_json::to_value(spent).unwrap().get("grown"),
+            Some(&serde_json::Value::Bool(true))
+        );
     }
 }

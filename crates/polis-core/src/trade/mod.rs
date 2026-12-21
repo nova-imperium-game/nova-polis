@@ -26,9 +26,11 @@ pub mod hanse;
 pub mod league;
 pub mod marks;
 pub mod money;
+pub mod raid;
 pub mod routes;
 
 pub use command::{TradeCommand, TradeEvent};
+pub use raid::regard;
 
 /// One hundred: the unit of tolls and shown shares in %.
 pub const PERCENT: i64 = 100;
@@ -66,6 +68,14 @@ pub struct Trade {
     /// The futures on Richtquarz by number.
     #[serde(default)]
     pub deals: BTreeMap<u32, money::Deal>,
+    /// How a realm regards another, 0–100, where it was moved (by raiding
+    /// the nest it protects); else `trade.regard_start`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub regard: BTreeMap<PlayerId, BTreeMap<PlayerId, i64>>,
+    /// Until when a fleet that raided a nest is tired (by fleet number); a
+    /// fleet is rested again at that moment.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub tired: BTreeMap<u32, GameMs>,
     /// The last number given to a route, flight, offer or area.
     #[serde(default)]
     pub last_id: u32,

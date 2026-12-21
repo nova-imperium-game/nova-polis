@@ -93,6 +93,26 @@ pub fn galaxy_level() -> i64 {
         .unwrap_or_else(deepest)
 }
 
+/// The level of Astronomie that shows the next galaxy as well.
+#[must_use]
+pub fn neighbour_level() -> i64 {
+    level_of(Reach::NextGalaxy)
+}
+
+/// The level of Astronomie that shows every galaxy (the Galaxienhaufen).
+#[must_use]
+pub fn cluster_level() -> i64 {
+    level_of(Reach::All)
+}
+
+fn level_of(reach: Reach) -> i64 {
+    LADDER
+        .iter()
+        .position(|level| level.reach == reach)
+        .and_then(|index| i64::try_from(index).ok())
+        .unwrap_or_else(deepest)
+}
+
 /// A level of Astronomie with its price and time.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct AstroStage {

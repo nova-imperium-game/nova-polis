@@ -5,6 +5,7 @@
 
 pub mod goods;
 pub mod planet;
+pub mod sky;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -16,6 +17,7 @@ use crate::rng::Rng;
 use crate::world::PlayerId;
 pub use goods::{Estate, Good, PlanetKind};
 pub use planet::{Energy, Facility, Planet, Price, Rates, Tick};
+pub use sky::{BeltError, GalaxyKind, StarKind, SystemSky};
 
 /// One thousand: the unit of shares in ‰.
 pub const PER_MILLE: i64 = 1000;
@@ -168,6 +170,12 @@ pub struct Universe {
     pub planets: BTreeMap<Place, Planet>,
     /// The systems each realm knows; the rest lies in the fog.
     pub knowledge: BTreeMap<PlayerId, BTreeSet<SystemRef>>,
+    /// The star kind and the asteroid belt of each system (`sky.*`).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub sky: BTreeMap<SystemRef, SystemSky>,
+    /// Who mines each claimed asteroid belt.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub belt_claims: BTreeMap<SystemRef, PlayerId>,
 }
 
 /// The letters of a handle.
@@ -185,7 +193,7 @@ fn count(value: i64) -> u32 {
     u32::try_from(value.max(0)).unwrap_or(u32::MAX)
 }
 
-fn draw(random: &mut Rng, bound: i64) -> i64 {
+pub(crate) fn draw(random: &mut Rng, bound: i64) -> i64 {
     i64::try_from(random.below(u64::try_from(bound.max(0)).unwrap_or(0))).unwrap_or(0)
 }
 
@@ -243,6 +251,7 @@ impl Universe {
                 }
             }
         }
+        universe.draw_sky(settings, moment);
         universe
     }
 
@@ -300,6 +309,7 @@ impl Universe {
         let planet = self.planets.get_mut(&home)?;
         planet.owner = Some(player);
         planet.slots = value(Param::WorldsCapitalSlots);
+        planet.first_world = true;
         planet.stock = [
             (Good::Adamant, value(Param::WorldsStartAdamant)),
             (Good::Psikristall, value(Param::WorldsStartPsikristall)),
@@ -325,6 +335,10 @@ impl Universe {
         let Some(planet) = self.planets.get_mut(&place) else {
             return false;
         };
+        if planet.owner != owner {
+            // the first-hours rule belongs to the first owner, not to the world
+            planet.first_world = false;
+        }
         planet.owner = owner;
         if let Some(player) = owner {
             self.reveal(player, place.system_ref());
@@ -377,6 +391,18 @@ mod tests {
             .change(Param::UniverseSystemsPerGalaxy, 10, GameMs(0), false)
             .unwrap();
         settings
+    }
+
+    #[test]
+    fn the_first_world_is_free_of_hurdles_for_its_first_owner_only() {
+        let settings = small();
+        let mut universe = Universe::generate(&settings, GameMs(0));
+        let home = universe.found_realm(&settings, GameMs(0), PlayerId(1)).unwrap();
+        assert!(universe.planets[&home].first_world);
+        assert!(universe.grant(home, Some(PlayerId(1))));
+        assert!(universe.planets[&home].first_world, "the same owner keeps it");
+        assert!(universe.grant(home, Some(PlayerId(2))));
+        assert!(!universe.planets[&home].first_world, "a conqueror gets no such grace");
     }
 
     #[test]
