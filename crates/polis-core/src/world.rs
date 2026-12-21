@@ -118,6 +118,8 @@ pub enum Command {
     Fleet(FleetCommand),
     /// A realm names a friend or ends a friendship.
     Friends(crate::friends::Order),
+    /// An intervention of the game master (`gm`).
+    Gm(crate::gm::Order),
     /// Claim the asteroid belt of a system: needs an own world and a
     /// Bergungsschiff of the realm there (§12, E/v3-politics/6).
     ClaimBelt {
@@ -151,6 +153,7 @@ impl Command {
             Command::Fleet(_) | Command::ClaimBelt { .. } => Some(System::Fleets),
             Command::Act(act) => Some(act.system),
             Command::Join { .. }
+            | Command::Gm(_)
             | Command::Build { .. }
             | Command::Raise { .. }
             | Command::PlaceWorkshop { .. }
@@ -267,6 +270,8 @@ pub enum EventKind {
     Fleet(FleetEvent),
     /// A friend named or a friendship ended.
     Friends(crate::friends::Happened),
+    /// An intervention of the game master.
+    Gm(crate::gm::Happened),
     /// A realm claimed the asteroid belt of a system; from then on it yields
     /// to the realm alone. The only way a belt is claimed, so a rebuild from
     /// the stored commands claims it again.
@@ -493,6 +498,9 @@ pub enum Refusal {
     /// Friends refused.
     #[error(transparent)]
     Friends(#[from] crate::friends::Refusal),
+    /// An intervention of the game master was refused.
+    #[error(transparent)]
+    Gm(#[from] crate::gm::Refusal),
     /// The asteroid belt cannot be claimed.
     #[error(transparent)]
     Belt(#[from] BeltError),
@@ -566,6 +574,9 @@ pub struct World {
     /// held in the server futures, which `clippy::large_futures` caps.
     #[serde(default)]
     pub navy: Box<Navy>,
+    /// The notices of the game master the realms keep.
+    #[serde(default, skip_serializing_if = "crate::gm::Desk::is_empty")]
+    pub gm: crate::gm::Desk,
 }
 
 /// The next line of a grid of `span` ms that lies after `moment`.
@@ -657,6 +668,12 @@ impl World {
                 let happened = crate::friends::apply(self, *order)?;
                 crate::research::sky::relight(self, settings, moment);
                 Ok(vec![self.event(settings, moment, EventKind::Friends(happened))])
+            }
+            Command::Gm(order) => {
+                let happened = crate::gm::apply(self, settings, moment, order)?;
+                let event = self.event(settings, moment, EventKind::Gm(happened.clone()));
+                crate::gm::keep(self, settings, moment, event.seq, &happened);
+                Ok(vec![event])
             }
             Command::ClaimBelt { player, system } => self.claim_belt(settings, moment, *player, *system),
             Command::Act(act) => Err(Refusal::NotBuilt(act.system)),
