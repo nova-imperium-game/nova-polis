@@ -290,8 +290,13 @@ export function systemRequirements(): Requirement[] {
       const file = `${SYSTEM}/${name}`;
       const raw = read(file);
       const end = raw.indexOf('\n---\n', 3);
-      const fields = (parseDocument(raw.slice(4, end + 1)).toJS() ??
-        {}) as Record<string, unknown>;
+      // without closed front matter the file has no id here; the check of
+      // requirements.ts names the file
+      const fields = (
+        raw.startsWith('---\n') && end >= 0
+          ? (parseDocument(raw.slice(4, end + 1)).toJS() ?? {})
+          : {}
+      ) as Record<string, unknown>;
       const id = String(fields['x-polis-id'] ?? '');
       return {
         id,
@@ -446,16 +451,19 @@ export function baseStates(ref: string): Map<string, State> | undefined {
   const dir = mkdtempSync(path.join(process.cwd(), '.study-base-'));
   try {
     execFileSync('git', ['worktree', 'add', '--detach', dir, ref], {
-      stdio: 'ignore',
+      stdio: ['ignore', 'ignore', 'pipe'],
     });
     const raw = execFileSync('node', ['scripts/study-trace.ts', 'states'], {
       cwd: dir,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: ['ignore', 'pipe', 'pipe'],
       maxBuffer: 64 * 1024 * 1024,
     });
     return new Map(Object.entries(JSON.parse(raw) as Record<string, State>));
-  } catch {
+  } catch (error) {
+    // the cause goes to the log; the finding only points there
+    const stderr = (error as { stderr?: Buffer | string }).stderr;
+    console.error(String(stderr?.length ? stderr : error));
     return undefined;
   } finally {
     try {
@@ -586,7 +594,7 @@ function main(args: string[]): number {
     const base = baseStates(argument);
     const findings = [...state.findings];
     if (base) findings.push(...ratchetFindings(state.states, base, labels));
-    else findings.push(`Basis ${argument} nicht auswertbar (git worktree)`);
+    else findings.push(`Basis ${argument} nicht auswertbar (Ursache im Log)`);
     const tally = ORDER.map(
       (name) =>
         `${name} ${[...state.states.values()].filter((value) => value === name).length}`,

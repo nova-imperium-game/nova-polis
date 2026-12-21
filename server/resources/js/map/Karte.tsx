@@ -170,13 +170,15 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
             const targets = shown.filter((entry) => entry.hit > 0);
             // the main object of the view always keeps its button
             const main = mainObject(shown, camera.view());
-            const listed = [
-                ...(main ? [main] : []),
-                ...targets.filter((entry) => !BASE_KINDS.has(entry.body.object.kind)),
-                ...targets.filter((entry) => BASE_KINDS.has(entry.body.object.kind)),
-            ]
-                .filter((entry, index, all) => all.indexOf(entry) === index)
-                .slice(0, numbers.get('targets_max'));
+            // one pass, stopped at the limit: thousands of targets may be in view
+            const limit = numbers.get('targets_max');
+            const listed = main ? [main].slice(0, limit) : [];
+            for (const base of [false, true]) {
+                for (const entry of targets) {
+                    if (listed.length >= limit) break;
+                    if (entry !== main && BASE_KINDS.has(entry.body.object.kind) === base) listed.push(entry);
+                }
+            }
             const keep = new Set<string>();
             for (const entry of listed) {
                 const target = entry.body.target;
@@ -406,7 +408,8 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                     press.moved = true;
                     window.clearTimeout(longTimer);
                 }
-                if (press.moved) camera.panBy(point.screenX - press.lastX, point.screenY - press.lastY);
+                // an open long-press menu holds the map under it
+                if (press.moved && !press.long) camera.panBy(point.screenX - press.lastX, point.screenY - press.lastY);
                 press.lastX = point.screenX;
                 press.lastY = point.screenY;
                 press.samples.push({ time: event.timeStamp, ...point });
@@ -530,7 +533,7 @@ export default function Karte({ chart, hidden = NOTHING_HIDDEN, selected, onSele
                     className="pointer-events-none absolute inset-0"
                 />
             </div>
-            {menu && <Schnellmenue at={menu} onClose={closeMenu} />}
+            {menu && <Schnellmenue key={menu.target} at={menu} onClose={closeMenu} />}
             <div className="flex gap-2 py-2">
                 <button
                     type="button"

@@ -125,6 +125,32 @@ test('a requirement without tests counts the tests of those it rests on', () => 
   assert.match(findings[0], /unbekannte Anforderung §9/);
 });
 
+test('a file whose id is in no source does not stop the inheritance', () => {
+  const matrix: Matrix = { entries: { '§1': { tests: ['e2e:x: A'] } } };
+  const findings: string[] = [];
+  inheritTests(
+    matrix,
+    [file('Sys/Weg', 'Karte', { related: ['§1'] })],
+    new Map(),
+    ['e2e:x: A'],
+    findings,
+  );
+  assert.deepEqual(findings, []);
+  assert.equal(matrix.entries['Sys/Weg'], undefined);
+});
+
+test('front matter without its closing line or with CRLF gives no fields', () => {
+  for (const raw of [
+    '---\nx-polis-id: §1\n# §1\n',
+    '---\r\nx-polis-id: §1\r\n---\r\n# §1\r\n',
+  ]) {
+    const { fields, front, body } = split(raw);
+    assert.deepEqual(fields, {});
+    assert.equal(front, '');
+    assert.equal(body, raw);
+  }
+});
+
 test('the column follows the tests and the issue; grün needs the acceptance', () => {
   const issue = (...labels: string[]) => ({ open: true, labels });
   assert.equal(columnOf('offen'), 'Offen');

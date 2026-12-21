@@ -27,7 +27,7 @@
 // (#N)") is its entry, read by historyEntries(). okf/log keeps the entries of
 // the specification.
 //
-// The website (website/lib/log.mjs) renders the page with logMarkdown().
+// `page` renders the whole log with logMarkdown().
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';

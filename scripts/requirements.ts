@@ -171,6 +171,7 @@ export function split(raw: string): {
 } {
   if (!raw.startsWith('---\n')) return { fields: {}, front: '', body: raw };
   const end = raw.indexOf('\n---\n', 3);
+  if (end < 0) return { fields: {}, front: '', body: raw };
   const front = raw.slice(4, end + 1);
   const parsed = parseDocument(front).toJS() as Record<string, unknown> | null;
   return { fields: parsed ?? {}, front, body: raw.slice(end + 5) };
@@ -368,6 +369,8 @@ export function inheritTests(
         findings.push(
           `${f.file}: ${X}related nennt unbekannte Anforderung ${id}`,
         );
+    // a file whose id is in no source has no entry; generate() names it
+    if (!entry) continue;
     if (entry.tests?.length || entry.muster?.length || entry.status) continue;
     const tests = [
       ...new Set(
@@ -393,6 +396,12 @@ export function generate(): {
   const seen = new Set<string>();
   const issues = new Set<number>();
   for (const f of files) {
+    if (!f.front) {
+      findings.push(
+        `${f.file}: Kopfdaten ohne Abschluss (--- am Anfang und am Ende, Zeilenende LF)`,
+      );
+      continue;
+    }
     if (!f.id) findings.push(`${f.file}: ohne ${X}id`);
     else if (seen.has(f.id)) findings.push(`${f.file}: ${f.id} doppelt`);
     seen.add(f.id);
