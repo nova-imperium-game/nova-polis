@@ -11,3 +11,5 @@ reports/
 mutants.out*
 
 server/storage/app/address-salt
+# Base worktree of scripts/study-trace.ts check (removed after the run)
+.study-base-*/
