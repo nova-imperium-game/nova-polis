@@ -44,6 +44,7 @@ license: LicenseRef-UNLICENSED
 * [Tests first](/architecture/testing.md) - e2e tests and simulation written red, the red list, the study scenarios as acceptance tests, the KPIs
 * [Code checks of the game](/ops/code-checks.md) - clippy, mutation tests, coverage floor, cargo-deny, ratchets, architecture tests
 * [Dependency updates](/ops/dependency-updates.md) - Renovate patch and minor updates merge by themselves through the merge queue, grouped once a week; majors by hand
+* [Nightly reviews](/reports/nacht-review/index.md) - security and quality review of each day's merged PRs, findings, issues and fixes
 
 # Concept and study of V3
 
