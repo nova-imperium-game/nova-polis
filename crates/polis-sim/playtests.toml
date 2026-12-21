@@ -48,3 +48,9 @@ title = "Große Runde"
 question = "Was ändert sich mit 200 Sitzen statt 20?"
 seats = []
 run = { rounds = 5, players = 200, steps_per_day = 6, seed = 20261221 }
+
+[focus.nur-baumeister]
+title = "Nur Baumeister"
+question = "Lösen viele Gesetze und Feste allein Aufstände aus, ohne Ordal und Krieg?"
+seats = ["builder"]
+run = { rounds = 20, players = 10, steps_per_day = 24, seed = 20261222 }

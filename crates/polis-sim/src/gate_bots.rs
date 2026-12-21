@@ -120,7 +120,9 @@ pub fn ordal_order(
 ) -> Option<Command> {
     world.ordal.place?;
     if world.ordal.holder != Holder::Realm(player) {
-        return Some(Command::Ordal(OrdalOrder::Occupy { player }));
+        // only one siege at a time: wait instead of asking again (testrunde #843)
+        let besieged = world.ordal.holder != Holder::Free && world.ordal.siege.is_some();
+        return (!besieged).then_some(Command::Ordal(OrdalOrder::Occupy { player }));
     }
     let mut options: Vec<OrdalOrder> = Pace::ALL
         .iter()
@@ -330,6 +332,27 @@ mod tests {
             None
         );
         assert_eq!(draw::<i64>(&mut Rng::new(1), &[]), None);
+    }
+
+    #[test]
+    fn an_ordal_bot_does_not_besiege_a_besieged_ordal() {
+        let (mut world, settings) = joined(&["Lea", "Ben", "Cem"]);
+        world.ordal.holder = Holder::Realm(PlayerId(2));
+        world.ordal.siege = Some(polis_core::ordal::Siege {
+            player: PlayerId(3),
+            ends: GameMs(1_000),
+        });
+        for seed in 0..16 {
+            assert_eq!(
+                ordal_order(&world, &settings, GameMs(0), PlayerId(1), &mut Rng::new(seed)),
+                None
+            );
+        }
+        world.ordal.siege = None;
+        assert_eq!(
+            ordal_order(&world, &settings, GameMs(0), PlayerId(1), &mut Rng::new(1)),
+            Some(Command::Ordal(OrdalOrder::Occupy { player: PlayerId(1) }))
+        );
     }
 
     #[test]
