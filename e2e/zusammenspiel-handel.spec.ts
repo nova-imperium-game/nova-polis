@@ -5,7 +5,8 @@
 // (server/src/game/seeds/trade.rs): Lea's Aschenweg from Aurelia to
 // Eisenfall, plundered by Kaltmark's Aschennest (70 %), the Kartell holds
 // 44 % in the market of Eisenfall, Lea has 6 Abfangjäger and 6 Jagdkreuzer
-// standing at home. Written red first (tests/red-list.txt).
+// standing at home. Written red first
+// (tests/red-list/e2e-zusammenspiel-handel.txt).
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { enter, openWindow, seed } from './support';
 import { fliege, triff } from './karte';

@@ -1,7 +1,8 @@
 // The flood of laws, the council and the form of the seat (ideas section 87,
 // couplings Z27 to Z44 of studie-v3/metrik/zusammenspiel.js), ported as a
 // player sees them: seed a realm, pass laws through „Hof und Politik“, read
-// the numbers the windows show. Written red first (tests/red-list.txt).
+// the numbers the windows show. Written red first
+// (tests/red-list/e2e-gesetzesflut.txt).
 import {
   expect,
   test,

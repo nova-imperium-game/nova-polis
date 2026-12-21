@@ -2,7 +2,7 @@
 // markets per system, one competitiveness, binary rights, contracts with a
 // term, one of three, expertise on the realm, the league, the trading house,
 // the republic, the festival and the cap on free captains. Written red first
-// (tests/red-list.txt); each turns green with its part of the game.
+// (tests/red-list/e2e-hanse.txt); each turns green with its part of the game.
 import { expect, test, type Page } from '@playwright/test';
 import { enter, openWindow, seed } from './support';
 

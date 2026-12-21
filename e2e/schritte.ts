@@ -52,6 +52,7 @@ const MAP_TARGETS: Record<string, string> = {
   ausspaehen: 'planet:1:29:7',
   'eigene-welt-karte': 'heim',
   'grenze-des-bekannten': 'astro:grenze',
+  handelswege: 'piraten',
   piratengebiet: 'piraten',
 };
 

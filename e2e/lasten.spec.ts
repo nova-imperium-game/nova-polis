@@ -1,6 +1,6 @@
 // Kat/L-16 of the study (issue #19): loads with hundreds of worlds (tick,
 // network, display). The seed `szenario-hunderte-welten` (politics, written
-// red first: tests/red-list.txt) gives Lea a realm of WORLDS worlds: the
+// red first: tests/red-list/) gives Lea a realm of WORLDS worlds: the
 // seat, three worlds outside every sector, and the rest in SECTORS sectors of
 // at most politics.sector_max_worlds worlds, every sector under a governor
 // with a free hand. Every world but the seat lies under the line of demands

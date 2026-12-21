@@ -193,13 +193,16 @@ jobs:
           HEAD_REF: ${{ github.event.merge_group.head_ref }}
           SHA: ${{ github.sha }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        # labels only grant exemptions: without them every check stays strict
         run: |
           case "$EVENT" in
             merge_group)
-              number=$(sed -E 's#.*/pr-([0-9]+)-.*#\1#' <<<"$HEAD_REF")
-              labels=$(gh api "repos/$REPO/issues/$number/labels" --jq 'map(.name) | join(",")') ;;
+              number=$(sed -nE 's#.*/pr-([0-9]+)-.*#\1#p' <<<"$HEAD_REF")
+              labels=$(gh api "repos/$REPO/issues/$number/labels" --jq 'map(.name) | join(",")') \
+                || { echo "::warning::labels of PR '$number' unavailable"; labels=""; } ;;
             push)
-              labels=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq 'map(.labels[].name) | join(",")') ;;
+              labels=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq 'map(.labels[].name) | join(",")') \
+                || { echo "::warning::labels of $SHA unavailable"; labels=""; } ;;
             *) labels="$PR_LABELS" ;;
           esac
           echo "labels=$labels" >> "$GITHUB_OUTPUT"
