@@ -340,7 +340,7 @@ jobs:
       base: ${{ github.event.merge_group.base_sha }}
 
   # The headless simulation of whole rounds; a red KPI must be on
-  # tests/red-list.txt (scripts/red-list.ts).
+  # tests/red-list/ (scripts/red-list.ts).
   simulation:
     name: Simulation KPIs
     needs: changes
@@ -395,7 +395,7 @@ jobs:
 
   # The e2e tests against the real server, Postgres and the websocket server
   # of production (Sockudo, okf/architecture/realtime.md); a red test must be
-  # on tests/red-list.txt (scripts/red-list.ts). The three Sockudo values only
+  # on tests/red-list/ (scripts/red-list.ts). The three Sockudo values only
   # pair the service with the test server (e2e/playwright.config.ts).
   e2e:
     name: E2E tests
@@ -470,7 +470,7 @@ jobs:
   # The load run over the API (okf/architecture/ha.md): 2,000 players on two
   # web nodes of the release build, Sockudo for the pushes, two world leaders
   # of which the first is killed half-way; a red KPI must be on
-  # tests/red-list.txt (scripts/load.ts, scripts/red-list.ts).
+  # tests/red-list/ (scripts/load.ts, scripts/red-list.ts).
   load:
     name: Costs; load run and failover on main and daily
     needs: changes

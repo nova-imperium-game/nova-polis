@@ -5,7 +5,6 @@ import {
   evaluate,
   fingerprint,
   ideasRequirements,
-  parseRatchet,
   ratchetFindings,
   report,
   scenarioTests,
@@ -174,7 +173,7 @@ test('tests must exist, a hand status needs a reason, [E] text must match', () =
     [],
   );
   assert.deepEqual(result.findings, [
-    'Test nicht im Inventar (tests/inventory.txt): sim:gone in a',
+    'Test nicht im Inventar (tests/inventory): sim:gone in a',
     'Status verworfen ohne Grund: b',
     'Text passt nicht mehr zur Quelle, die Liste hat sich verschoben: c ist jetzt „new text“',
   ]);
@@ -201,6 +200,4 @@ test('only the requirements of the base count, and only the owner raises', () =>
     [],
   );
   assert.deepEqual(ratchetFindings(now('offen', 'offen'), undefined, []), []);
-  assert.equal(parseRatchet('# x\noffen 12\n'), 12);
-  assert.equal(parseRatchet(''), undefined);
 });
