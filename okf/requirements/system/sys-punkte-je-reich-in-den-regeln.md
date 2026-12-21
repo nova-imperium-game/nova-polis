@@ -17,3 +17,5 @@ System: Runde und Ende. Found by the weekly bot play-tests #731 and #843 (#182):
 1. The rules compute a score for every realm at any moment, deterministically from the state of the world.
 2. Every weight is an admin number.
 3. What the score is made of is open: the owner decides or the study gives it; it is the base of Highscore, Erfolge (#672).
+
+Built in pull request #794 (part of #453, Gap G8: score from built resources, research and ships); no second build.
