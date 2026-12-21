@@ -944,3 +944,237 @@ min = 0
 max = 1000000
 default = 24
 live = true
+
+[fleets.union_players_max]
+label = "Verband: höchstens so viele Spieler"
+system = "fleets"
+unit = "count"
+min = 2
+max = 32
+default = 5
+live = true
+
+[fleets.union_fleets_max]
+label = "Verband: höchstens so viele Flotten"
+system = "fleets"
+unit = "count"
+min = 1
+max = 256
+default = 16
+live = true
+
+[fleets.mother_salvage]
+label = "Mutterschiff: Bergungsschiffe bei Indienststellung"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000
+default = 4
+live = true
+
+[fleets.mother_freighters]
+label = "Mutterschiff: Frachter bei Indienststellung"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000
+default = 2
+live = true
+
+[fleets.mother_freighter_price]
+label = "Mutterschiff: Preis eines Frachters (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 6000
+live = true
+
+[fleets.mother_freighter_load]
+label = "Mutterschiff: was ein Frachter je Lieferung heimbringt"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 12000
+live = true
+
+[fleets.mother_travel_ms]
+label = "Mutterschiff: Flugzeit zu jedem Ort (ms)"
+system = "fleets"
+unit = "ms"
+min = 60000
+max = 2592000000
+default = 172800000
+live = true
+
+[fleets.mother_delivery_ms]
+label = "Mutterschiff: Abstand der Lieferungen (ms)"
+system = "fleets"
+unit = "ms"
+min = 60000
+max = 2592000000
+default = 86400000
+live = true
+
+[fleets.mother_rate_belt]
+label = "Asteroidengürtel: Ertrag je Bergungsschiff und Lieferung (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 3750
+live = true
+
+[fleets.mother_rate_strom]
+label = "Dunkle-Materie-Strom: Ertrag je Bergungsschiff und Lieferung (Psikristall)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 3000
+live = true
+
+[fleets.mother_rate_aschenkrone]
+label = "Aschenkrone: Ertrag je Bergungsschiff und Lieferung (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 6500
+live = true
+
+[fleets.mother_rate_schlund]
+label = "Der Schlund: Ertrag je Bergungsschiff und Lieferung (Promethium)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 100000000
+default = 2250
+live = true
+
+[fleets.mother_astronomy_strom]
+label = "Dunkle-Materie-Strom: nötige Stufe der Astronomie"
+system = "fleets"
+unit = "count"
+min = 0
+max = 6
+default = 4
+live = true
+
+[fleets.mother_astronomy_deep]
+label = "Aschenkrone und Schlund: nötige Stufe der Astronomie"
+system = "fleets"
+unit = "count"
+min = 0
+max = 6
+default = 5
+live = true
+
+[fleets.marque_letters_max]
+label = "Kaperbriefe: höchstens je Reich zugleich"
+system = "fleets"
+unit = "count"
+min = 0
+max = 20
+default = 2
+live = true
+
+[fleets.marque_price]
+label = "Kaperbrief: Preis (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000000
+default = 3000
+live = true
+
+[fleets.marque_term_ms]
+label = "Kaperbrief: Laufzeit (ms)"
+system = "fleets"
+unit = "ms"
+min = 60000
+max = 7776000000
+default = 1209600000
+live = true
+
+[fleets.marque_raid_permille]
+label = "Kaperbrief: Anteil der Ladung, den die Kaperfahrer nehmen (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 150
+live = true
+
+[fleets.marque_min_size_permille]
+label = "Kaperbrief: Ziel braucht mindestens diesen Anteil der Welten des Ausstellers (‰)"
+system = "fleets"
+unit = "permille"
+min = 0
+max = 1000
+default = 500
+live = true
+
+[fleets.captains_pool]
+label = "Freie Kapitäne: so viele bieten sich an"
+system = "fleets"
+unit = "count"
+min = 0
+max = 50
+default = 6
+live = true
+
+[fleets.captains_max]
+label = "Freie Kapitäne: höchstens je Reich (Verträge und Gebote)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 20
+default = 2
+live = true
+
+[fleets.captain_frigates]
+label = "Freier Kapitän: Fregatten zu Beginn"
+system = "fleets"
+unit = "count"
+min = 0
+max = 500
+default = 12
+live = true
+
+[fleets.captain_hunters]
+label = "Freier Kapitän: Jagdkreuzer zu Beginn"
+system = "fleets"
+unit = "count"
+min = 0
+max = 500
+default = 4
+live = true
+
+[fleets.captain_wage]
+label = "Freier Kapitän: Sold je Vertrag (Adamant)"
+system = "fleets"
+unit = "count"
+min = 0
+max = 1000000
+default = 6000
+live = true
+
+[fleets.captain_bid_step]
+label = "Freier Kapitän: ein Gebot liegt so viel über dem Sold (Adamant)"
+system = "fleets"
+unit = "count"
+min = 1
+max = 1000000
+default = 1000
+live = true
+
+[fleets.captain_term_ms]
+label = "Freier Kapitän: Laufzeit eines Vertrags (ms)"
+system = "fleets"
+unit = "ms"
+min = 60000
+max = 7776000000
+default = 2419200000
+live = true

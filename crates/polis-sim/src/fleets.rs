@@ -32,7 +32,7 @@ pub fn decide(
         {
             Some(battle)
         }
-        Task::Battle(_) | Task::Idle | Task::Flight(_) => None,
+        Task::Battle(_) | Task::Idle | Task::Flight(_) | Task::Carried(_) => None,
     });
     if let Some(battle) = unordered {
         return Some(Command::Fleet(FleetCommand::OrderBattle {
@@ -57,7 +57,7 @@ pub fn decide(
         {
             Some(flight.target)
         }
-        Task::Idle | Task::Battle(_) | Task::Flight(_) => None,
+        Task::Idle | Task::Battle(_) | Task::Flight(_) | Task::Carried(_) => None,
     });
     if let Some(place) = threatened {
         return Some(Command::Fleet(FleetCommand::RaiseRing { player, world: place }));
@@ -86,11 +86,12 @@ pub fn decide(
             }));
         }
     }
-    // The Bergungsschiff only mines belts; no bot builds it yet.
+    // Warships only: the Bergungsschiff only mines belts, and a mother ship
+    // is a base, not a fighter; no bot builds them yet.
     let warships: Vec<Hull> = Hull::ALL
         .iter()
         .copied()
-        .filter(|hull| *hull != Hull::Salvage)
+        .filter(|hull| *hull != Hull::Salvage && *hull != Hull::Mothership)
         .collect();
     let hull = warships[usize::try_from(random.below(warships.len() as u64)).unwrap_or_default()];
     Some(Command::Fleet(FleetCommand::OrderShips {
@@ -354,6 +355,7 @@ mod tests {
                 wear: BTreeMap::new(),
                 lost: polis_core::fleets::Losses::default(),
                 orders: BTreeMap::new(),
+                allies: std::collections::BTreeSet::new(),
             },
         );
         let mut random = Rng::new(6);

@@ -15,14 +15,10 @@ e2e:ux-fenster.spec.ts: Barrierefreiheit lagebild (Desktop): Was dich braucht
 e2e:ux-fenster.spec.ts: Barrierefreiheit lagebild (Handy): Was dich braucht
 e2e:ux-fenster.spec.ts: Barrierefreiheit lex (Desktop): Lexikon
 e2e:ux-fenster.spec.ts: Barrierefreiheit lex (Handy): Lexikon
-e2e:ux-fenster.spec.ts: Barrierefreiheit mutter (Desktop): Mutterschiffe
-e2e:ux-fenster.spec.ts: Barrierefreiheit mutter (Handy): Mutterschiffe
 e2e:ux-fenster.spec.ts: Barrierefreiheit news (Desktop): Neuigkeiten
 e2e:ux-fenster.spec.ts: Barrierefreiheit news (Handy): Neuigkeiten
 e2e:ux-fenster.spec.ts: Barrierefreiheit profil (Desktop): Profil und Logo
 e2e:ux-fenster.spec.ts: Barrierefreiheit profil (Handy): Profil und Logo
-e2e:ux-fenster.spec.ts: Barrierefreiheit verband (Desktop): Verbandsangriff
-e2e:ux-fenster.spec.ts: Barrierefreiheit verband (Handy): Verbandsangriff
 e2e:ux-fenster.spec.ts: Barrierefreiheit waren (Desktop): Waren und Bedarf
 e2e:ux-fenster.spec.ts: Barrierefreiheit waren (Handy): Waren und Bedarf
 e2e:ux-fenster.spec.ts: Designregeln archiv (Desktop): Rundenarchiv
@@ -49,18 +45,12 @@ e2e:ux-fenster.spec.ts: Designregeln lagebild (Tablet): Was dich braucht
 e2e:ux-fenster.spec.ts: Designregeln lex (Desktop): Lexikon
 e2e:ux-fenster.spec.ts: Designregeln lex (Handy): Lexikon
 e2e:ux-fenster.spec.ts: Designregeln lex (Tablet): Lexikon
-e2e:ux-fenster.spec.ts: Designregeln mutter (Desktop): Mutterschiffe
-e2e:ux-fenster.spec.ts: Designregeln mutter (Handy): Mutterschiffe
-e2e:ux-fenster.spec.ts: Designregeln mutter (Tablet): Mutterschiffe
 e2e:ux-fenster.spec.ts: Designregeln news (Desktop): Neuigkeiten
 e2e:ux-fenster.spec.ts: Designregeln news (Handy): Neuigkeiten
 e2e:ux-fenster.spec.ts: Designregeln news (Tablet): Neuigkeiten
 e2e:ux-fenster.spec.ts: Designregeln profil (Desktop): Profil und Logo
 e2e:ux-fenster.spec.ts: Designregeln profil (Handy): Profil und Logo
 e2e:ux-fenster.spec.ts: Designregeln profil (Tablet): Profil und Logo
-e2e:ux-fenster.spec.ts: Designregeln verband (Desktop): Verbandsangriff
-e2e:ux-fenster.spec.ts: Designregeln verband (Handy): Verbandsangriff
-e2e:ux-fenster.spec.ts: Designregeln verband (Tablet): Verbandsangriff
 e2e:ux-fenster.spec.ts: Designregeln waren (Desktop): Waren und Bedarf
 e2e:ux-fenster.spec.ts: Designregeln waren (Handy): Waren und Bedarf
 e2e:ux-fenster.spec.ts: Designregeln waren (Tablet): Waren und Bedarf

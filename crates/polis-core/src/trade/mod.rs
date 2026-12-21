@@ -159,6 +159,12 @@ pub struct Trip {
     /// Whether an exclusive right of another realm kept it from selling.
     #[serde(default)]
     pub barred: bool,
+    /// What the captains of a letter of marque took (B2).
+    #[serde(default)]
+    pub seized: i64,
+    /// The realm whose letter of marque raided it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub privateer: Option<PlayerId>,
     /// What the market did not buy because of an embargo.
     #[serde(default)]
     pub unsold: i64,
