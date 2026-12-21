@@ -22,6 +22,10 @@ pub const KEYS: &[&str] = &["research", "astro", "cmd", "rundgang"];
 pub const RESEARCH: &str = "erforschen";
 /// Make a research the goal (`data-a` = its code).
 pub const GOAL: &str = "ziel";
+/// Put a research on the list after the goal (`data-a` = its code).
+pub const QUEUE: &str = "vormerken";
+/// Empty the research list.
+pub const QUEUE_CLEAR: &str = "liste-leeren";
 /// Start the next level of Astronomie (`data-a` = the level).
 pub const ASTRONOMY: &str = "astro-erforschen";
 /// Build the next level of the swarm.
@@ -228,6 +232,15 @@ impl Desk {
                 "Kein Ziel. Klicke eine Forschung an: was bereit ist, startet; alles andere wird dein Ziel.",
             )),
         }
+        if !self.studies.list.is_empty() {
+            let names: Vec<&str> = self.studies.list.iter().map(|tech| tech.name()).collect();
+            head_lines.push(Line {
+                text: format!("Danach: {}", names.join(", ")),
+                buttons: vec![button("Liste leeren", QUEUE_CLEAR, "", true)],
+                ..Line::default()
+            });
+        }
+        let can_plan = self.studies.knows(Tech::StarNet);
         let tree = TREE
             .iter()
             .map(|node| {
@@ -238,7 +251,7 @@ impl Desk {
                     .studies
                     .running
                     .is_some_and(|running| running.project == Project::Tech(tech));
-                let (state, buttons) = if self.studies.knows(tech) {
+                let (state, mut buttons) = if self.studies.knows(tech) {
                     ("erforscht".to_owned(), Vec::new())
                 } else if running {
                     ("läuft".to_owned(), Vec::new())
@@ -253,6 +266,14 @@ impl Desk {
                         vec![button("Als Ziel", GOAL, tech.code(), true)],
                     )
                 };
+                let plannable = can_plan
+                    && !running
+                    && !self.studies.knows(tech)
+                    && self.studies.goal != Some(tech)
+                    && !self.studies.list.contains(&tech);
+                if plannable {
+                    buttons.push(button("Vormerken", QUEUE, tech.code(), true));
+                }
                 Line {
                     text: format!("{} ({}) · {state}", node.name, node.kind.label()),
                     note: Some(format!(
@@ -606,6 +627,11 @@ pub fn action(viewer: Viewer<'_>, action: Action<'_>) -> Option<Result<Command, 
             player,
             tech: Some(tech),
         }),
+        QUEUE => tech().map(|tech| Order::Queue {
+            player,
+            tech: Some(tech),
+        }),
+        QUEUE_CLEAR => Ok(Order::Queue { player, tech: None }),
         ASTRONOMY => action
             .argument
             .parse()
@@ -762,6 +788,13 @@ pub fn describe(round: &Round, happened: &Happened) -> (&'static str, String) {
             tech.map_or_else(
                 || format!("{actor} löscht das Forschungsziel"),
                 |tech| format!("{actor} setzt das Forschungsziel {}", tech.name()),
+            ),
+        ),
+        Happened::Queued { tech, .. } => (
+            "Forschung",
+            tech.map_or_else(
+                || format!("{actor} leert die Forschungsliste"),
+                |tech| format!("{actor} merkt {} vor", tech.name()),
             ),
         ),
         Happened::SwarmRaising {
@@ -1148,6 +1181,82 @@ mod tests {
             "a start by hand clears the wait: {text}"
         );
         assert!(!text.contains("vom Sternennetz gestartet"), "{text}");
+    }
+
+    // §57 slice 2: the list of goals after the goal.
+
+    /// The text of the line that starts with `head`, if the window shows one.
+    fn line_of(text: &str, head: &str) -> Option<String> {
+        text.split('"').find(|part| part.starts_with(head)).map(str::to_owned)
+    }
+
+    #[test]
+    fn the_list_actions_have_their_names() {
+        assert_eq!(QUEUE, "vormerken");
+        assert_eq!(QUEUE_CLEAR, "liste-leeren");
+    }
+
+    #[test]
+    fn the_list_actions_give_their_orders() {
+        let round = round_of("forschung");
+        assert_eq!(
+            pressed(&round, QUEUE, "kommunikation-2"),
+            Some(Ok(Command::Research(Order::Queue {
+                player: PlayerId(1),
+                tech: Some(Tech::Communication2),
+            })))
+        );
+        assert!(pressed(&round, QUEUE, "gibt-es-nicht").unwrap().is_err());
+        assert_eq!(
+            pressed(&round, QUEUE_CLEAR, ""),
+            Some(Ok(Command::Research(Order::Queue {
+                player: PlayerId(1),
+                tech: None,
+            })))
+        );
+    }
+
+    #[test]
+    fn the_window_shows_what_comes_after_the_goal() {
+        let mut round = round_of("forschung");
+        research::teach(&mut round.world, PlayerId(1), Tech::StarNet);
+        let text = shown(&round, PlayerId(1), "research");
+        assert_eq!(line_of(&text, "Danach:"), None, "an empty list shows nothing: {text}");
+        let first = play(&mut round, QUEUE, "kommunikation-2");
+        assert_eq!(first, "Forschung: Lea merkt Kommunikation 2 vor");
+        play(&mut round, QUEUE, "schildkuppel");
+        let text = shown(&round, PlayerId(1), "research");
+        assert_eq!(
+            line_of(&text, "Danach:").as_deref(),
+            Some("Danach: Kommunikation 2, Schildkuppel"),
+            "{text}"
+        );
+        let cleared = play(&mut round, QUEUE_CLEAR, "");
+        assert_eq!(cleared, "Forschung: Lea leert die Forschungsliste");
+        let text = shown(&round, PlayerId(1), "research");
+        assert_eq!(line_of(&text, "Danach:"), None, "{text}");
+        assert!(text.contains("Ziel: Plasma-Lehre"), "the goal stays: {text}");
+    }
+
+    #[test]
+    fn the_log_names_what_is_planned_and_the_clearing() {
+        let round = round_of("forschung");
+        let planned = Happened::Queued {
+            player: PlayerId(1),
+            tech: Some(Tech::IonLore),
+        };
+        assert_eq!(
+            describe(&round, &planned),
+            ("Forschung", "Lea merkt Ionen-Lehre vor".to_owned())
+        );
+        let cleared = Happened::Queued {
+            player: PlayerId(1),
+            tech: None,
+        };
+        assert_eq!(
+            describe(&round, &cleared),
+            ("Forschung", "Lea leert die Forschungsliste".to_owned())
+        );
     }
 
     #[test]

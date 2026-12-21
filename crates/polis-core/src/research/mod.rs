@@ -93,6 +93,9 @@ pub struct Studies {
     /// Why the goal waits for a hand (§57); cleared by the next start.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub waits: Option<Wait>,
+    /// The goals that follow the goal (§57, the research list).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub list: Vec<Tech>,
 }
 
 impl Studies {
@@ -141,6 +144,13 @@ pub enum Order {
         /// The goal.
         tech: Option<Tech>,
     },
+    /// Add a research to the list of goals, or empty the list (§57).
+    Queue {
+        /// Who.
+        player: PlayerId,
+        /// The research, or `None` to empty the list.
+        tech: Option<Tech>,
+    },
     /// Build the next level of the Dyson swarm around the own sun.
     RaiseSwarm {
         /// Who.
@@ -171,6 +181,7 @@ impl Order {
         match self {
             Order::Start { player, .. }
             | Order::Goal { player, .. }
+            | Order::Queue { player, .. }
             | Order::RaiseSwarm { player }
             | Order::Share { player, .. }
             | Order::Buy { player, .. } => *player,
@@ -198,6 +209,13 @@ pub enum Happened {
         /// Who.
         player: PlayerId,
         /// The goal.
+        tech: Option<Tech>,
+    },
+    /// The research list changed.
+    Queued {
+        /// Who.
+        player: PlayerId,
+        /// What was added, or `None` when the list was emptied.
         tech: Option<Tech>,
     },
     /// The next level of a swarm is being built.
@@ -244,6 +262,7 @@ impl Happened {
         match self {
             Happened::Started { player, .. }
             | Happened::GoalSet { player, .. }
+            | Happened::Queued { player, .. }
             | Happened::SwarmRaising { player, .. }
             | Happened::Shared { player, .. }
             | Happened::Bought { player, .. } => *player,
@@ -257,6 +276,15 @@ pub enum Denied {
     /// The realm has no capital to pay from.
     #[error("Dein Reich hat keine Hauptwelt")]
     NoCapital,
+    /// The list belongs to the Sternennetz der Gelehrten.
+    #[error("Die Forschungsliste gehört zum Sternennetz der Gelehrten")]
+    NeedsStarNet,
+    /// The list holds as many as it may.
+    #[error("Die Forschungsliste ist voll")]
+    ListFull,
+    /// Already the goal or on the list.
+    #[error("Schon vorgemerkt")]
+    Planned,
     /// Something runs already.
     #[error("Es läuft schon eine Forschung: {0}")]
     Busy(String),
@@ -419,6 +447,7 @@ impl World {
                 studies.waits = None;
                 Happened::GoalSet { player, tech }
             }
+            Order::Queue { player, tech } => self.queue(settings, moment, player, tech)?,
             Order::RaiseSwarm { player } => self.raise_swarm(settings, moment, player)?,
             Order::Buy { player, system } => self.buy_share(settings, moment, player, system)?,
             Order::Share {
@@ -626,6 +655,46 @@ impl World {
         sky::relight(self, settings, moment);
     }
 
+    /// The research list (§57): adds `tech` after the goal, or becomes the
+    /// goal when there is none; `None` empties the list.
+    fn queue(
+        &mut self,
+        settings: &Settings,
+        moment: GameMs,
+        player: PlayerId,
+        tech: Option<Tech>,
+    ) -> Result<Happened, Denied> {
+        let studies = self.research.realms.entry(player).or_default();
+        let Some(tech) = tech else {
+            studies.list.clear();
+            return Ok(Happened::Queued { player, tech });
+        };
+        if !studies.knows(Tech::StarNet) {
+            return Err(Denied::NeedsStarNet);
+        }
+        if studies.knows(tech) {
+            return Err(Denied::Done);
+        }
+        if studies.goal == Some(tech) || studies.list.contains(&tech) {
+            return Err(Denied::Planned);
+        }
+        let open_goal = studies.goal.filter(|goal| !studies.knows(*goal));
+        if open_goal.is_none() {
+            studies.goal = Some(tech);
+            studies.waits = None;
+        } else {
+            let room = usize::try_from(settings.value(Param::ResearchListMax, moment)).unwrap_or_default();
+            if studies.list.len() >= room {
+                return Err(Denied::ListFull);
+            }
+            studies.list.push(tech);
+        }
+        Ok(Happened::Queued {
+            player,
+            tech: Some(tech),
+        })
+    }
+
     /// The scholars' network goes on with the goal (§57): the next step on
     /// the way starts at the moment the last one ended, for the price plus
     /// the surcharge (the hand is never worse). What keeps it from starting
@@ -725,6 +794,11 @@ impl World {
                 studies.done.insert(tech);
                 if studies.goal == Some(tech) {
                     studies.goal = None;
+                    let known = studies.done.clone();
+                    studies.list.retain(|listed| !known.contains(listed));
+                    if !studies.list.is_empty() {
+                        studies.goal = Some(studies.list.remove(0));
+                    }
                 }
                 if tech == Tech::Antidote {
                     for place in self.research.eaten_worlds(&self.universe, player) {
@@ -2334,5 +2408,337 @@ mod tests {
             serde_json::to_value(spent).unwrap().get("grown"),
             Some(&serde_json::Value::Bool(true))
         );
+    }
+
+    // §57 slice 2: the Sternennetz keeps a list of goals after the goal.
+
+    fn queue(
+        world: &mut World,
+        settings: &Settings,
+        moment: GameMs,
+        lea: PlayerId,
+        tech: Option<Tech>,
+    ) -> Result<Vec<crate::Event>, Refusal> {
+        order(world, settings, moment, Order::Queue { player: lea, tech })
+    }
+
+    fn set_goal(world: &mut World, settings: &Settings, lea: PlayerId, tech: Option<Tech>) {
+        order(world, settings, START, Order::Goal { player: lea, tech }).unwrap();
+    }
+
+    /// Lea with the Sternennetz, goal `Kommunikation 1` started by hand at
+    /// `START` and `list` appended; returns when the goal ends.
+    fn listed(world: &mut World, settings: &Settings, lea: PlayerId, list: &[Tech]) -> GameMs {
+        rich(world, lea);
+        let ended = on_the_way(
+            world,
+            settings,
+            lea,
+            true,
+            Tech::Communication1,
+            Project::Tech(Tech::Communication1),
+        );
+        for tech in list {
+            queue(world, settings, START, lea, Some(*tech)).unwrap();
+        }
+        ended
+    }
+
+    #[test]
+    fn the_list_max_is_a_live_number_from_one_to_twenty() {
+        let spec = Param::ResearchListMax.spec();
+        assert_eq!(spec.code, "research.list_max");
+        assert_eq!((spec.lowest, spec.highest, spec.default), (1, 20, 5));
+        assert!(spec.live);
+        assert_eq!(Settings::defaults().value(Param::ResearchListMax, START), 5);
+    }
+
+    #[test]
+    fn the_list_needs_the_star_net() {
+        let (mut world, settings, lea) = round();
+        set_goal(&mut world, &settings, lea, Some(Tech::Communication2));
+        let refused = queue(&mut world, &settings, START, lea, Some(Tech::Communication3));
+        assert_eq!(refused, Err(Refusal::Research(Denied::NeedsStarNet)));
+        assert_eq!(world.research.studies_of(lea).list, Vec::<Tech>::new());
+        teach(&mut world, lea, Tech::StarNet);
+        let events = queue(&mut world, &settings, START, lea, Some(Tech::Communication3)).unwrap();
+        assert_eq!(
+            events.last().unwrap().kind,
+            EventKind::Research(Happened::Queued {
+                player: lea,
+                tech: Some(Tech::Communication3),
+            })
+        );
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.list, vec![Tech::Communication3]);
+        assert_eq!(studies.goal, Some(Tech::Communication2), "the goal stays");
+    }
+
+    #[test]
+    fn entries_are_appended_at_the_end_until_the_list_is_full() {
+        let (mut world, mut settings, lea) = round();
+        settings.change(Param::ResearchListMax, 2, GameMs(0), true).unwrap();
+        teach(&mut world, lea, Tech::StarNet);
+        set_goal(&mut world, &settings, lea, Some(Tech::Communication1));
+        queue(&mut world, &settings, START, lea, Some(Tech::Energetics)).unwrap();
+        queue(&mut world, &settings, START, lea, Some(Tech::LanceLore)).unwrap();
+        assert_eq!(
+            world.research.studies_of(lea).list,
+            vec![Tech::Energetics, Tech::LanceLore],
+            "in the order given"
+        );
+        let refused = queue(&mut world, &settings, START, lea, Some(Tech::WarpTheory));
+        assert_eq!(refused, Err(Refusal::Research(Denied::ListFull)));
+        assert_eq!(
+            world.research.studies_of(lea).list,
+            vec![Tech::Energetics, Tech::LanceLore],
+            "a full list stays as it is"
+        );
+    }
+
+    #[test]
+    fn the_list_max_counts_the_entries_not_the_goal() {
+        let (mut world, mut settings, lea) = round();
+        settings.change(Param::ResearchListMax, 1, GameMs(0), true).unwrap();
+        teach(&mut world, lea, Tech::StarNet);
+        set_goal(&mut world, &settings, lea, Some(Tech::Communication1));
+        queue(&mut world, &settings, START, lea, Some(Tech::Energetics)).unwrap();
+        let refused = queue(&mut world, &settings, START, lea, Some(Tech::LanceLore));
+        assert_eq!(refused, Err(Refusal::Research(Denied::ListFull)));
+        assert_eq!(world.research.studies_of(lea).list, vec![Tech::Energetics]);
+    }
+
+    #[test]
+    fn a_tech_already_planned_is_refused() {
+        let (mut world, settings, lea) = round();
+        teach(&mut world, lea, Tech::StarNet);
+        set_goal(&mut world, &settings, lea, Some(Tech::Communication2));
+        let goal = queue(&mut world, &settings, START, lea, Some(Tech::Communication2));
+        assert_eq!(goal, Err(Refusal::Research(Denied::Planned)), "the goal itself");
+        queue(&mut world, &settings, START, lea, Some(Tech::Communication3)).unwrap();
+        let twice = queue(&mut world, &settings, START, lea, Some(Tech::Communication3));
+        assert_eq!(twice, Err(Refusal::Research(Denied::Planned)), "already in the list");
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.list, vec![Tech::Communication3]);
+        assert_eq!(studies.goal, Some(Tech::Communication2));
+    }
+
+    #[test]
+    fn a_known_tech_cannot_be_planned() {
+        let (mut world, settings, lea) = round();
+        teach(&mut world, lea, Tech::StarNet);
+        teach(&mut world, lea, Tech::Communication1);
+        let alone = queue(&mut world, &settings, START, lea, Some(Tech::Communication1));
+        assert_eq!(alone, Err(Refusal::Research(Denied::Done)), "without a goal");
+        assert_eq!(world.research.studies_of(lea).goal, None, "a known tech is no goal");
+        set_goal(&mut world, &settings, lea, Some(Tech::Communication3));
+        let after = queue(&mut world, &settings, START, lea, Some(Tech::Communication1));
+        assert_eq!(after, Err(Refusal::Research(Denied::Done)), "after a goal");
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.list, Vec::<Tech>::new());
+        assert_eq!(studies.goal, Some(Tech::Communication3));
+    }
+
+    #[test]
+    fn without_a_goal_the_planned_tech_becomes_the_goal() {
+        let (mut world, settings, lea) = round();
+        teach(&mut world, lea, Tech::StarNet);
+        let events = queue(&mut world, &settings, START, lea, Some(Tech::Communication2)).unwrap();
+        assert_eq!(
+            events.last().unwrap().kind,
+            EventKind::Research(Happened::Queued {
+                player: lea,
+                tech: Some(Tech::Communication2),
+            })
+        );
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.goal, Some(Tech::Communication2));
+        assert_eq!(studies.list, Vec::<Tech>::new());
+    }
+
+    #[test]
+    fn a_goal_already_known_is_replaced_by_the_planned_tech() {
+        let (mut world, settings, lea) = round();
+        teach(&mut world, lea, Tech::StarNet);
+        set_goal(&mut world, &settings, lea, Some(Tech::Communication1));
+        teach(&mut world, lea, Tech::Communication1);
+        queue(&mut world, &settings, START, lea, Some(Tech::Communication3)).unwrap();
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.goal, Some(Tech::Communication3));
+        assert_eq!(studies.list, Vec::<Tech>::new());
+    }
+
+    #[test]
+    fn the_star_net_goes_on_with_the_list_in_its_order() {
+        let (mut world, settings, lea) = round();
+        let ended = listed(&mut world, &settings, lea, &[Tech::Energetics, Tech::Communication2]);
+        world.advance(&settings, GameMs(ended.0 + 1));
+        let studies = world.research.studies_of(lea);
+        assert!(studies.knows(Tech::Communication1));
+        assert_eq!(studies.goal, Some(Tech::Energetics), "the first entry is the next goal");
+        assert_eq!(studies.list, vec![Tech::Communication2]);
+        assert_eq!(
+            studies.running,
+            Some(Running {
+                project: Project::Tech(Tech::Energetics),
+                started: ended,
+                finishes: GameMs(ended.0 + Tech::Energetics.duration(&settings, ended)),
+                auto: true,
+            }),
+            "starts by itself at the moment the goal was reached"
+        );
+        let second = studies.running.unwrap().finishes;
+        world.advance(&settings, second);
+        let studies = world.research.studies_of(lea);
+        assert!(studies.knows(Tech::Energetics));
+        assert_eq!(studies.goal, Some(Tech::Communication2));
+        assert_eq!(studies.list, Vec::<Tech>::new());
+        let running = studies.running.expect("the last entry goes on by itself");
+        assert_eq!(running.project, Project::Tech(Tech::Communication2));
+        assert_eq!(running.started, second);
+        assert!(running.auto);
+        world.advance(&settings, running.finishes);
+        let studies = world.research.studies_of(lea);
+        assert!(studies.knows(Tech::Communication2));
+        assert_eq!(studies.goal, None, "an empty list leaves no goal");
+        assert_eq!(studies.running, None);
+    }
+
+    #[test]
+    fn entries_known_by_then_are_dropped() {
+        let (mut world, settings, lea) = round();
+        let ended = listed(
+            &mut world,
+            &settings,
+            lea,
+            &[Tech::Energetics, Tech::LanceLore, Tech::Communication2],
+        );
+        teach(&mut world, lea, Tech::Energetics);
+        teach(&mut world, lea, Tech::LanceLore);
+        world.advance(&settings, GameMs(ended.0 + 1));
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.goal, Some(Tech::Communication2));
+        assert_eq!(studies.list, Vec::<Tech>::new(), "the known entries are gone");
+        let running = studies.running.expect("the star net goes on");
+        assert_eq!(running.project, Project::Tech(Tech::Communication2));
+    }
+
+    #[test]
+    fn an_entry_reached_on_the_way_is_passed_over() {
+        let (mut world, settings, lea) = round();
+        let ended = listed(
+            &mut world,
+            &settings,
+            lea,
+            &[Tech::Communication3, Tech::Communication2, Tech::Energetics],
+        );
+        world.advance(&settings, GameMs(ended.0 + 1));
+        assert_eq!(world.research.studies_of(lea).goal, Some(Tech::Communication3));
+        assert_eq!(
+            world.research.studies_of(lea).list,
+            vec![Tech::Communication2, Tech::Energetics]
+        );
+        // Kommunikation 2 on the way, then the goal Kommunikation 3.
+        for _step in 0..2 {
+            let finishes = world.research.studies_of(lea).running.unwrap().finishes;
+            world.advance(&settings, finishes);
+        }
+        let studies = world.research.studies_of(lea);
+        assert!(studies.knows(Tech::Communication3));
+        assert_eq!(
+            studies.goal,
+            Some(Tech::Energetics),
+            "Kommunikation 2 came on the way and is skipped"
+        );
+        assert_eq!(studies.list, Vec::<Tech>::new());
+        assert_eq!(
+            studies.running.map(|running| running.project),
+            Some(Project::Tech(Tech::Energetics))
+        );
+    }
+
+    #[test]
+    fn a_goal_reached_by_hand_also_takes_the_next_entry() {
+        let (mut world, _, lea) = round();
+        let settings = without_auto_goal();
+        let ended = listed(&mut world, &settings, lea, &[Tech::Energetics, Tech::Communication2]);
+        world.advance(&settings, GameMs(ended.0 + 1));
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.goal, Some(Tech::Energetics));
+        assert_eq!(studies.list, vec![Tech::Communication2]);
+        assert_eq!(studies.running, None, "with the auto goal off nothing starts");
+    }
+
+    #[test]
+    fn a_research_that_is_not_the_goal_leaves_the_list() {
+        let (mut world, settings, lea) = round();
+        rich(&mut world, lea);
+        let ended = on_the_way(
+            &mut world,
+            &settings,
+            lea,
+            true,
+            Tech::Communication2,
+            Project::Tech(Tech::Communication1),
+        );
+        queue(&mut world, &settings, START, lea, Some(Tech::Energetics)).unwrap();
+        world.advance(&settings, GameMs(ended.0 + 1));
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.goal, Some(Tech::Communication2));
+        assert_eq!(studies.list, vec![Tech::Energetics]);
+    }
+
+    #[test]
+    fn clearing_the_list_is_never_refused() {
+        let (mut world, settings, lea) = round();
+        let events = queue(&mut world, &settings, START, lea, None).unwrap();
+        assert_eq!(
+            events.last().unwrap().kind,
+            EventKind::Research(Happened::Queued {
+                player: lea,
+                tech: None
+            }),
+            "even without the star net"
+        );
+        teach(&mut world, lea, Tech::StarNet);
+        set_goal(&mut world, &settings, lea, Some(Tech::Communication1));
+        queue(&mut world, &settings, START, lea, Some(Tech::Energetics)).unwrap();
+        queue(&mut world, &settings, START, lea, Some(Tech::Communication2)).unwrap();
+        world.research.realms.get_mut(&lea).unwrap().done.remove(&Tech::StarNet);
+        queue(&mut world, &settings, START, lea, None).unwrap();
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.list, Vec::<Tech>::new());
+        assert_eq!(studies.goal, Some(Tech::Communication1), "the goal stays");
+    }
+
+    #[test]
+    fn a_goal_changed_by_hand_leaves_the_list() {
+        let (mut world, settings, lea) = round();
+        teach(&mut world, lea, Tech::StarNet);
+        set_goal(&mut world, &settings, lea, Some(Tech::Communication1));
+        queue(&mut world, &settings, START, lea, Some(Tech::Energetics)).unwrap();
+        queue(&mut world, &settings, START, lea, Some(Tech::Communication2)).unwrap();
+        let list = vec![Tech::Energetics, Tech::Communication2];
+        set_goal(&mut world, &settings, lea, Some(Tech::LanceLore));
+        assert_eq!(world.research.studies_of(lea).list, list);
+        set_goal(&mut world, &settings, lea, None);
+        let studies = world.research.studies_of(lea);
+        assert_eq!(studies.goal, None);
+        assert_eq!(studies.list, list);
+    }
+
+    #[test]
+    fn an_empty_list_is_not_stored_and_a_full_one_is_kept() {
+        let empty = serde_json::to_value(Studies::default()).unwrap();
+        assert_eq!(empty.get("list"), None);
+        let old: Studies = serde_json::from_str("{}").unwrap();
+        assert_eq!(old.list, Vec::<Tech>::new());
+        let studies = Studies {
+            list: vec![Tech::Energetics, Tech::Communication2],
+            ..Studies::default()
+        };
+        let stored = serde_json::to_string(&studies).unwrap();
+        let back: Studies = serde_json::from_str(&stored).unwrap();
+        assert_eq!(back.list, studies.list);
     }
 }
