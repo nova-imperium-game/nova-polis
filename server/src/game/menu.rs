@@ -59,6 +59,7 @@ pub const ENTRIES: &[(&str, usize)] = &[
     ("spuren", COLONIES),
     ("tore", SHIELD),
     ("verband", SHIELD),
+    ("kaperbriefe", SHIELD),
     ("landkrieg", SHIELD),
     ("mutter", BETWEEN),
     ("ord", BETWEEN),

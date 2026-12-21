@@ -10,6 +10,7 @@ use serde_json::Value;
 use crate::game::Round;
 
 pub mod battle;
+pub mod captains;
 pub mod fleets;
 pub mod gates;
 pub mod ground;
@@ -18,8 +19,10 @@ pub mod hanse;
 pub mod houses;
 pub mod influence;
 pub mod intel;
+pub mod marque;
 pub mod missions;
 pub mod monuments;
+pub mod mother;
 pub mod outside;
 pub mod politics;
 pub mod research;
@@ -27,6 +30,7 @@ pub mod social;
 pub mod trade;
 pub mod trade_map;
 pub mod trade_money;
+pub mod union;
 pub mod universe;
 pub mod void;
 

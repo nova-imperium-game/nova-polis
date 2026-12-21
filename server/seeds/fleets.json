@@ -106,5 +106,26 @@
             "start": 15,
             "focus": "small"
         }
+    },
+    "union": {
+        "ally": "Gorrim",
+        "lead": { "name": "Sturmgeschwader", "ships": { "fr": 50, "aj": 300 } },
+        "ally_fleet": { "name": "Speerspitze Gorrim", "ships": { "fr": 20 } }
+    },
+    "mothers": [
+        { "name": "Mutterschiff „Amboss“", "site": "orbit", "salvage": 4, "freighters": 2, "carries": null },
+        {
+            "name": "Mutterschiff „Geduld“",
+            "site": "aschenkrone",
+            "salvage": 6,
+            "freighters": 3,
+            "carries": { "name": "Wachgeschwader", "ships": { "fr": 40 } }
+        }
+    ],
+    "captains": { "own": [0, 1], "enemy": [2] },
+    "marque": {
+        "free": { "name": "Aschennest", "radius": 100, "pressure": 300 },
+        "hostile": { "name": "Rostgürtel", "radius": 100, "pressure": 200, "taken": 840 },
+        "route": { "name": "Eisenweg", "load": 4000, "freighters": 2, "hours": 5 }
     }
 }

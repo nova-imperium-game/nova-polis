@@ -726,7 +726,7 @@ mod tests {
             (
                 "sim:richtquarz-concentration",
                 false,
-                "längste Vorherrschaft im Median 23 Tage (Reich 5), je Lauf: 11, 18, 25, 24, 23",
+                "längste Vorherrschaft im Median 22 Tage (Reich 5), je Lauf: 11, 18, 22, 23, 23",
             ),
             (
                 "sim:sector-exceptions",
