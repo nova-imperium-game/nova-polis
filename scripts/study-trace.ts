@@ -51,7 +51,7 @@ import { inheritTests, matrixOf, readFiles } from './requirements.ts';
 import { INVENTORY, RED_LIST, readLists } from './test-lists.ts';
 
 export const MATRIX = 'tests/study-trace.json';
-/** The ratchet file of the bases before #179. */
+/** The label with which the owner allows a requirement to open again. */
 export const OWNER_LABEL = 'owner-review';
 const IDEAS = 'okf/features/v3-study-ideas.md';
 const CATALOG = 'anforderungen/v3-anforderungen.md';
@@ -302,14 +302,6 @@ export function systemRequirements(): Requirement[] {
     });
 }
 
-/** The ids of a list file: one per line, `#` starts a comment. */
-export function readList(text: string): string[] {
-  return text
-    .split('\n')
-    .map((line) => line.replace(/\s+#.*$/, '').trim())
-    .filter((line) => line && !line.startsWith('#'));
-}
-
 /** The e2e tests of the scenarios that name a section. */
 export function scenarioTests(
   scenarios: readonly Scenario[],
@@ -445,17 +437,21 @@ export function baseStates(ref: string): Map<string, State> | undefined {
   // Inside the repository, so the base's scripts find its node_modules.
   const dir = mkdtempSync(path.join(process.cwd(), '.study-base-'));
   try {
+    // stderr stays visible, so a failing base names its cause in CI.
     execFileSync('git', ['worktree', 'add', '--detach', dir, ref], {
-      stdio: 'ignore',
+      stdio: ['ignore', 'ignore', 'inherit'],
     });
     const raw = execFileSync('node', ['scripts/study-trace.ts', 'states'], {
       cwd: dir,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
+      stdio: ['ignore', 'pipe', 'inherit'],
       maxBuffer: 64 * 1024 * 1024,
     });
     return new Map(Object.entries(JSON.parse(raw) as Record<string, State>));
-  } catch {
+  } catch (error) {
+    console.error(
+      `Basis ${ref}: ${error instanceof Error ? error.message : String(error)}`,
+    );
     return undefined;
   } finally {
     try {

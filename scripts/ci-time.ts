@@ -39,6 +39,21 @@ export function runnerMinutes(jobs: readonly Job[]): number {
   return jobs.reduce((sum, job) => sum + minutes(job), 0);
 }
 
+/** The job every code run has; okf-only runs skip it (and the heavy jobs). */
+export const CODE_JOB = 'Rust, ratchets and architecture tests';
+
+/** Whether a run checked code, so its minutes count against the budget. */
+export function checkedCode(jobs: readonly Job[]): boolean {
+  return jobs.some(
+    (job) => job.name === CODE_JOB && job.conclusion !== 'skipped',
+  );
+}
+
+/** One name for all shards of a job: `Mutation tests / Shard 3` → `… / Shard *`. */
+export function jobKey(name: string): string {
+  return name.replace(/\b(shard) \d+/i, '$1 *');
+}
+
 export function median(values: readonly number[]): number {
   if (!values.length) return Number.NaN;
   const sorted = [...values].sort((left, right) => left - right);
@@ -107,9 +122,10 @@ function main(args: string[]): number {
       const { jobs } = api<{ jobs: Job[] }>(
         `repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`,
       );
+      if (!checkedCode(jobs)) continue;
       values.push(runnerMinutes(jobs));
       for (const job of jobs) {
-        const name = job.name.replace(/\(shard \d+\)/, '(shard *)');
+        const name = jobKey(job.name);
         perJob.set(name, [...(perJob.get(name) ?? []), minutes(job)]);
       }
     }

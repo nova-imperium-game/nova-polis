@@ -166,6 +166,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_loop_run_seats_every_scoring_strategy_then_the_looper() {
+        let (looper, scoring) = Strategy::WITH_LOOPER.split_last().expect("not empty");
+        assert_eq!(scoring, Strategy::ALL);
+        assert_eq!(*looper, Strategy::Looper);
+    }
+
+    #[test]
     fn every_system_has_a_strategy_that_uses_it() {
         for system in System::ALL {
             assert!(
