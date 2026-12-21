@@ -862,10 +862,11 @@ impl World {
         events
     }
 
-    /// The score of a player, once the systems that make it exist.
+    /// The score of a player at `moment` (`crate::score`); `None` for a
+    /// player not in the round.
     #[must_use]
-    pub fn score(&self, _player: PlayerId) -> Option<i64> {
-        None
+    pub fn score(&self, settings: &Settings, moment: GameMs, player: PlayerId) -> Option<i64> {
+        crate::score::points(self, settings, moment, player).map(|points| points.total)
     }
 
     fn join(&mut self, settings: &Settings, moment: GameMs, name: &str) -> Result<Vec<Event>, Refusal> {
@@ -1341,7 +1342,40 @@ mod tests {
             world.apply(&Settings::defaults(), GameMs(0), &Command::Act(act)),
             Err(Refusal::NotBuilt(System::Trade))
         );
-        assert_eq!(world.score(PlayerId(1)), None);
+        assert_eq!(
+            world.score(&Settings::defaults(), GameMs(0), PlayerId(1)),
+            None,
+            "no such player"
+        );
+    }
+
+    #[test]
+    fn a_realm_scores_what_it_builds() {
+        let mut settings = Settings::defaults();
+        settings
+            .change(Param::WorldsStartExtractorLevel, 0, GameMs(0), false)
+            .unwrap();
+        settings
+            .change(Param::WorldsStartCathedralLevel, 0, GameMs(0), false)
+            .unwrap();
+        let mut world = World::default();
+        join(&mut world, &settings, "Lea").unwrap();
+        assert_eq!(
+            world.score(&settings, GameMs(5), PlayerId(1)),
+            Some(0),
+            "nothing built yet"
+        );
+        let capital = world.players[&PlayerId(1)].capital.unwrap();
+        let raise = Command::Raise {
+            player: PlayerId(1),
+            world: capital,
+            facility: Facility::AdamantDrill,
+        };
+        world.apply(&settings, GameMs(5), &raise).unwrap();
+        assert!(
+            world.score(&settings, GameMs(5), PlayerId(1)) > Some(0),
+            "a mine level scores"
+        );
     }
 
     fn realm() -> (World, Settings, Place) {

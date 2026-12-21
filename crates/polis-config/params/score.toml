@@ -1,0 +1,26 @@
+# The score of a realm (okf/architecture/round-and-clock.md). All [V].
+
+[score.resources_per_point]
+label = "Wertung: verbaute Rohstoffe (Adamant und Psikristall) je Punkt"
+system = "score"
+unit = "count"
+min = 1
+max = 100000000
+default = 1000
+live = true
+[score.per_research_level]
+label = "Wertung: Punkte je Forschungsstufe (Forschung und Astronomie)"
+system = "score"
+unit = "count"
+min = 0
+max = 1000000
+default = 1
+live = true
+[score.per_ship]
+label = "Wertung: Punkte je Schiff"
+system = "score"
+unit = "count"
+min = 0
+max = 1000000
+default = 1
+live = true
