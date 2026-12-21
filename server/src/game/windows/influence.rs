@@ -135,7 +135,7 @@ impl Sight<'_> {
     }
 
     fn beacon_line(&self, system: SystemRef, kind: BeaconKind, seen: &Standing) -> Line {
-        let price = kind.price(&self.round.settings, self.moment);
+        let price = kind.price(&self.world, &self.round.settings, self.moment, self.seat);
         let changes = preview(&self.world, &self.round.settings, self.moment, self.seat, |state| {
             state
                 .beacons

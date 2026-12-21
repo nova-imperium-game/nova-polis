@@ -209,21 +209,22 @@ impl Measure {
         }
     }
 
-    /// The price, paid from the seat world.
+    /// The price `player` pays from the seat world; the Adamant scales
+    /// with the economy (#167).
     #[must_use]
-    pub fn price(self, settings: &Settings, moment: GameMs) -> Price {
-        let value = |param| settings.value(param, moment);
+    pub fn price(self, world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> Price {
+        let adamant = |param| crate::pricing::price(world, settings, moment, player, param);
         match self {
             Measure::Feast => Price {
                 adamant: 0,
-                psikristall: value(Param::PoliticsFeastCost),
+                psikristall: settings.value(Param::PoliticsFeastCost, moment),
             },
             Measure::TaxGift => Price {
-                adamant: value(Param::PoliticsTaxgiftCost),
+                adamant: adamant(Param::PoliticsTaxgiftCost),
                 psikristall: 0,
             },
             Measure::Garrison => Price {
-                adamant: value(Param::PoliticsGarrisonCost),
+                adamant: adamant(Param::PoliticsGarrisonCost),
                 psikristall: 0,
             },
         }
@@ -705,11 +706,12 @@ pub fn seat_locked_until(world: &World, settings: &Settings, moment: GameMs, pla
     (until > moment).then_some(until)
 }
 
-/// The price of moving the seat.
+/// The price of moving the seat for `player`; the Adamant scales with the
+/// economy (#167).
 #[must_use]
-pub fn seat_price(settings: &Settings, moment: GameMs) -> Price {
+pub fn seat_price(world: &World, settings: &Settings, moment: GameMs, player: PlayerId) -> Price {
     Price {
-        adamant: settings.value(Param::PoliticsSeatCostAdamant, moment),
+        adamant: crate::pricing::price(world, settings, moment, player, Param::PoliticsSeatCostAdamant),
         psikristall: settings.value(Param::PoliticsSeatCostPsikristall, moment),
     }
 }
@@ -732,7 +734,8 @@ fn move_seat(
     if polity(world, from).occupier.is_some() {
         return Err(refuse("Ohne Zustimmung des Besatzers zieht der Herrschersitz nicht um"));
     }
-    pay_from_seat(world, player, seat_price(settings, moment))?;
+    let price = seat_price(world, settings, moment, player);
+    pay_from_seat(world, player, price)?;
     let entry = world.politics.make_mut().realms.entry(player).or_default();
     entry.seat = Some(target);
     entry.seat_moved = Some(moment);
@@ -766,7 +769,8 @@ fn take_measure(
     place: Place,
     measure: Measure,
 ) -> Result<Deed, Refusal> {
-    pay_from_seat(world, player, measure.price(settings, moment))?;
+    let price = measure.price(world, settings, moment, player);
+    pay_from_seat(world, player, price)?;
     let value = |param| settings.value(param, moment);
     match measure {
         Measure::Feast => {
@@ -1631,7 +1635,7 @@ mod tests {
                     .remove(&Office::Herald);
             }
             let (kestrel, capital) = (realm.kestrel, realm.aurelia);
-            let price = Measure::Feast.price(&realm.settings, GameMs(0));
+            let price = Measure::Feast.price(&realm.world, &realm.settings, GameMs(0), LEA);
             realm
                 .world
                 .universe

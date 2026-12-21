@@ -7,4 +7,6 @@ exclude_globs = ["crates/polis-sim/src/main.rs"]
 # (`> until` turned into `==` or `<`) loops without end. The test would only
 # time out, but the growing list of events eats the memory of the runner and
 # kills the whole job. The `>=` mutant of each stop is still tested.
-exclude_re = ["Settings::defaults", "replace > with (==|<) in (reign|envoys|tribute)"]
+# World::produce stops at `until` the same way (#167): a mutated stop lets
+# game time run away without end and killed a shard's runner (2026-12-17).
+exclude_re = ["Settings::defaults", "replace > with (==|<) in (reign|envoys|tribute)", "replace > with (==|<) in World::produce"]

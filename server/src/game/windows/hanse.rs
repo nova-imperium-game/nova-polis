@@ -238,7 +238,13 @@ impl Part<'_> {
 
     /// Own posts and the markets a post could stand in, one of three.
     fn posts(&self, terms: &Terms<'_>) -> Vec<Line> {
-        let full = terms.value(Param::TradePostCostAdamant);
+        let full = polis_core::pricing::price(
+            self.world,
+            terms.settings(),
+            terms.moment(),
+            self.seat,
+            Param::TradePostCostAdamant,
+        );
         let stock = self
             .world
             .universe
@@ -267,7 +273,7 @@ impl Part<'_> {
             if hanse::post(self.world, self.seat, market).is_some() {
                 continue;
             }
-            let cost = hanse::post_cost(self.world, terms, market);
+            let cost = hanse::post_cost(self.world, terms, self.seat, market);
             let cheaper = if cost < full {
                 format!(" (Republik: statt {})", grouped(full))
             } else {

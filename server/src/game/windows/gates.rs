@@ -292,18 +292,24 @@ impl Look<'_> {
         let mut lines = vec![noted(
             format!(
                 "Ein Tor in einer Galaxie kostet {} Adamant; die Raumfahrergilde setzt {} Dunkle Materie als Anker und baut es in {}.",
-                grouped(self.value(Param::GatesInnerPrice)),
+                grouped(self.round.price(&self.world, self.seat, Param::GatesInnerPrice)),
                 self.value(Param::GatesAnchorMatter),
                 days_label(self.value(Param::GatesBuildMs))
             ),
             format!(
                 "Eine Brücke in eine andere Galaxie kostet {} Adamant und {} Richtquarz, den die Gilde beschafft und einpreist.",
-                grouped(self.value(Param::GatesBridgePrice)),
+                grouped(self.round.price(&self.world, self.seat, Param::GatesBridgePrice)),
                 self.value(Param::GatesBridgeQuartz)
             ),
         )];
         if let Some((from, target)) = self.suggestion() {
-            let (price, _, _) = orders::quote(&self.world, &self.round.settings, self.moment, from, target);
+            let (price, _, _) = orders::quote(
+                &self.world,
+                &self.round.settings,
+                self.moment,
+                self.seat,
+                (from, target),
+            );
             let standing = gates.standing(&self.round.settings, self.moment, MAIN, self.seat);
             let enabled = standing >= self.value(Param::GatesStandingNeeded);
             lines.push(Line {
@@ -394,8 +400,8 @@ impl Look<'_> {
             });
             return lines;
         }
-        let help = orders::help_price(&self.round.settings, self.moment, gate, Good::Adamant);
-        let help_crystal = orders::help_price(&self.round.settings, self.moment, gate, Good::Psikristall);
+        let help_of = |good| orders::help_price(&self.world, &self.round.settings, self.moment, self.seat, gate, good);
+        let (help, help_crystal) = (help_of(Good::Adamant), help_of(Good::Psikristall));
         let full = self.value(Param::GatesFull);
         for side in &gate.sides {
             let Some(toward) = gate.other_end(side.from) else {

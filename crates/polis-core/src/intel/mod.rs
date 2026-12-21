@@ -576,7 +576,7 @@ fn send(
     }
     let flight =
         flight_ms(world, settings, moment, from.system_ref(), target.system()).ok_or(IntelRefusal::UnknownSystem)?;
-    let cost = settings.value(Param::IntelProbeCostAdamant, moment);
+    let cost = crate::pricing::price(world, settings, moment, player, Param::IntelProbeCostAdamant);
     pay_adamant(world, from, cost)?;
     let probe = world.intel.next_id();
     let arrives = GameMs(moment.0.saturating_add(flight));
@@ -612,7 +612,7 @@ fn set_guard(
     let cost = if guard == Guard::Off {
         0
     } else {
-        settings.value(Param::IntelGuardCostAdamant, moment)
+        crate::pricing::price(world, settings, moment, player, Param::IntelGuardCostAdamant)
     };
     pay_adamant(world, from, cost)?;
     world.intel.guards.insert(player, guard);

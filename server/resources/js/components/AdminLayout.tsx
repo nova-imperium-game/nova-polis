@@ -21,6 +21,7 @@ const GROUPS: { heading: string; entries: Entry[] }[] = [
         heading: 'Runde',
         entries: [
             { href: '/admin/zahlen', label: 'Zahlen' },
+            { href: '/admin/preise', label: 'Preise' },
             { href: '/admin/einladungen', label: 'Einladungen' },
             { href: '/admin/uhr', label: 'Uhr' },
             { href: '/admin/stufen', label: 'Stufen' },

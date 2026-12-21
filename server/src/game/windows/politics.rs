@@ -183,6 +183,11 @@ struct Court<'view> {
 }
 
 impl Court<'_> {
+    /// What a standing mechanic costs the viewer now (#167).
+    fn price(&self, param: Param) -> i64 {
+        polis_core::pricing::price(&self.world, self.settings, self.moment, self.player, param)
+    }
+
     fn name(&self, place: Place) -> String {
         self.world
             .universe
@@ -722,7 +727,7 @@ fn worlds_page(court: &Court<'_>) -> Vec<Section> {
         return Vec::new();
     };
     let seat_name = court.name(seat_place);
-    let price = orders::seat_price(court.settings, court.moment);
+    let price = orders::seat_price(&court.world, court.settings, court.moment, court.player);
     let bonus = court.value(Param::PoliticsSeatBonus);
     let lock = court.value(Param::PoliticsSeatLockWeeks);
     let locked = orders::seat_locked_until(&court.world, court.settings, court.moment, court.player);
@@ -856,7 +861,7 @@ fn measures_line(court: &Court<'_>, handle: &str, name: &str, seat_place: Place)
     let measures = Measure::ALL
         .iter()
         .map(|measure| {
-            let cost = measure.price(court.settings, court.moment);
+            let cost = measure.price(&court.world, court.settings, court.moment, court.player);
             let affordable = court
                 .world
                 .universe
@@ -884,10 +889,10 @@ fn measures_line(court: &Court<'_>, handle: &str, name: &str, seat_place: Place)
             grouped(court.value(Param::PoliticsFeastCost)),
             signed(court.value(Param::PoliticsFeastMood) * court.value(Param::PoliticsRepublicFeastShare) / PER_MILLE),
             signed(court.value(Param::PoliticsTaxgiftMood)),
-            grouped(court.value(Param::PoliticsTaxgiftCost)),
+            grouped(court.price(Param::PoliticsTaxgiftCost)),
             signed(court.value(Param::PoliticsTaxgiftEnvy)),
             grouped(court.value(Param::PoliticsGarrisonStrength)),
-            grouped(court.value(Param::PoliticsGarrisonCost)),
+            grouped(court.price(Param::PoliticsGarrisonCost)),
             signed(court.value(Param::PoliticsGarrisonMood)),
         )),
         measures,
@@ -1112,7 +1117,7 @@ fn proposal_texts(court: &Court<'_>, proposal: Proposal) -> (String, String, Str
                 grouped(court.value(Param::PoliticsGarrisonStrength)),
                 signed(court.value(Param::PoliticsGarrisonMood))
             ),
-            format!("Kostet {} Adamant.", grouped(court.value(Param::PoliticsGarrisonCost))),
+            format!("Kostet {} Adamant.", grouped(court.price(Param::PoliticsGarrisonCost))),
             "Garnison verstärken",
         ),
         Proposed::Estates => (

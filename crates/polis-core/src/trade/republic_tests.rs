@@ -44,14 +44,18 @@ fn a_trading_post_in_the_market_of_a_republic_costs_less() {
     let (mut world, settings) = three();
     let terms = Terms::new(&settings, GameMs(0));
     let full = settings.value(Param::TradePostCostAdamant, GameMs(0));
-    assert_eq!(hanse::post_cost(&world, &terms, system(3)), full);
+    assert_eq!(hanse::post_cost(&world, &terms, PlayerId(1), system(3)), full);
     assert_eq!(hanse::seat(&world, system(3)), Some(place(3)));
     republic(&mut world, place(3));
     let share = settings.value(Param::TradeRepublicPostCostPermille, GameMs(0));
     let cheaper = scaled(full, share);
     assert!(cheaper < full);
-    assert_eq!(hanse::post_cost(&world, &terms, system(3)), cheaper);
-    assert_eq!(hanse::post_cost(&world, &terms, system(4)), full, "another market");
+    assert_eq!(hanse::post_cost(&world, &terms, PlayerId(1), system(3)), cheaper);
+    assert_eq!(
+        hanse::post_cost(&world, &terms, PlayerId(1), system(4)),
+        full,
+        "another market"
+    );
     set_stock(&mut world, 1, Good::Adamant, cheaper);
     hanse(
         &mut world,
