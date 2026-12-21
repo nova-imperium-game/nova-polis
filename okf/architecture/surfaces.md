@@ -87,7 +87,11 @@ The proxy only points each subdomain at a port; nothing is rewritten.
    `http://<server>:8001`, SSL with „Force SSL“. Extra protection is up to
    the operator here, such as an access list (allowed IP addresses or a
    basic-auth login) in „Access List“.
-4. Do not expose port 8001 directly; only the proxy reaches it.
+4. Do not expose port 8001 directly; only the proxy reaches it. The port
+   listens on `POLIS_ADMIN_HOST`, by default `127.0.0.1` (nightly review
+   2026-12-17, #748). If the proxy runs on another machine or in its own
+   container, set it to an address only the proxy reaches, such as the
+   Docker bridge address.
 
 # Open **[U]**
 
