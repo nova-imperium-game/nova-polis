@@ -87,7 +87,13 @@ function main(args: string[]): number {
   const files: string[] = [];
   // --no-renames: a move from the code into okf/ lists both paths, so it
   // counts as mixed (nacht-review 2026-12-18).
-  for (const row of git(['diff', '--no-renames', '--numstat', mergeBase, head]).split('\n')) {
+  for (const row of git([
+    'diff',
+    '--no-renames',
+    '--numstat',
+    mergeBase,
+    head,
+  ]).split('\n')) {
     const name = row.split('\t')[2];
     if (name) files.push(name);
     const [added, deleted, file] = row.split('\t');
