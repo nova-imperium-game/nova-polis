@@ -37,6 +37,15 @@ file is `design/tokens.tokens.json` in this repository.
    uses `color.action.primary`); not in the file until the study is
    built from tokens.
 
+## The colours of the map **[V]**
+
+The group `color.map` holds the tones of the map canvas: `galaxy`, `star`,
+`planet`, `own`, `orbit`, `selected`, `focus`, `fog`, `mark` and the label
+tones `label` and `label-own`. `server/resources/css/app.css` carries the
+same values as `--map-*`; the renderer and the names of the map read those
+variables, so the canvas has no colour of its own (requirement #28). A test
+(`scripts/map-zoom.test.ts`) holds the file and the CSS equal.
+
 ## Values
 
 The 19 colours of the `:root` custom properties of the study, the two
