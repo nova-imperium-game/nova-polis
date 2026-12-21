@@ -2,9 +2,38 @@
 //! the feed (okf/features/fleets-battle.md).
 
 use polis_core::fleets::{FleetEvent, Mission};
+use polis_core::{GameMs, Place};
 
 use super::{Round, describe_world};
 use crate::game::notices::largest_unit;
+
+/// The chronicle line of a launch.
+fn launch_line(
+    round: &Round,
+    actor: &str,
+    (fleet, target, mission): (&str, Place, Mission),
+    (arrive, fuel): (GameMs, i64),
+) -> String {
+    let direction = match mission {
+        Mission::Assault => "zum Angriff auf",
+        Mission::Station | Mission::Return => "nach",
+    };
+    format!(
+        "{actor} schickt {fleet} {direction} {} ({target}), Ankunft {}, {fuel} Promethium",
+        describe_world(round, target),
+        largest_unit(arrive.0 - round.world.settled.0)
+    )
+}
+
+/// The chronicle line of a passage.
+fn passage_line(actor: &str, fleet: &str, route: polis_core::passage::Route, lost: i64) -> String {
+    let outcome = if lost == 0 {
+        "keine Verluste".to_owned()
+    } else {
+        format!("{lost} Schiffe verloren")
+    };
+    format!("{actor} fliegt mit {fleet} die {}: {outcome}", route.label())
+}
 
 /// The action and the sentence of an event of the fleets.
 #[must_use]
@@ -73,17 +102,11 @@ pub fn describe(round: &Round, event: &FleetEvent) -> (&'static str, String) {
             ..
         } => (
             "Flug",
-            format!(
-                "{actor} schickt {} {} {} ({target}), Ankunft {}, {fuel} Promethium",
-                fleet_name(fleet),
-                match mission {
-                    Mission::Assault => "zum Angriff auf",
-                    Mission::Station | Mission::Return => "nach",
-                },
-                describe_world(round, *target),
-                largest_unit(arrive.0 - round.world.settled.0)
-            ),
+            launch_line(round, &actor, (&fleet_name(fleet), *target, *mission), (*arrive, *fuel)),
         ),
+        FleetEvent::Passed { fleet, route, lost, .. } => {
+            ("Flug", passage_line(&actor, &fleet_name(fleet), *route, *lost))
+        }
         FleetEvent::Recalled { fleet, .. } => ("Flug", format!("{actor} ruft {} zurück", fleet_name(fleet))),
         FleetEvent::RingRaising {
             world, level, price, ..
@@ -261,6 +284,24 @@ mod tests {
                     fuel: 1,
                 },
                 format!("Lea schickt Flotte 7 zum Angriff auf {name} ({world}), Ankunft 1 Min, 1 Promethium"),
+            ),
+            (
+                FleetEvent::Passed {
+                    player,
+                    fleet: 7,
+                    route: polis_core::passage::Route::Core,
+                    lost: 3,
+                },
+                "Lea fliegt mit Flotte 7 die Kernpassage: 3 Schiffe verloren".to_owned(),
+            ),
+            (
+                FleetEvent::Passed {
+                    player,
+                    fleet: 7,
+                    route: polis_core::passage::Route::Stream,
+                    lost: 0,
+                },
+                "Lea fliegt mit Flotte 7 die Stromroute: keine Verluste".to_owned(),
             ),
             (
                 FleetEvent::Recalled {

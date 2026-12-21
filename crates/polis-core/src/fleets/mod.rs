@@ -677,6 +677,17 @@ pub enum FleetEvent {
         /// The Promethium it burnt.
         fuel: i64,
     },
+    /// A fleet took a passage and lost ships on it.
+    Passed {
+        /// Who.
+        player: PlayerId,
+        /// The fleet.
+        fleet: u32,
+        /// The route.
+        route: crate::passage::Route,
+        /// The ships lost on the way.
+        lost: i64,
+    },
     /// A flight turned back.
     Recalled {
         /// Who.
@@ -722,6 +733,7 @@ impl FleetEvent {
             | FleetEvent::StanceSet { player, .. }
             | FleetEvent::FocusSet { player, .. }
             | FleetEvent::Launched { player, .. }
+            | FleetEvent::Passed { player, .. }
             | FleetEvent::Recalled { player, .. }
             | FleetEvent::RingRaising { player, .. }
             | FleetEvent::BattleOrdered { player, .. } => *player,
@@ -788,6 +800,11 @@ pub struct Stage<'world> {
     /// How long a flight of the commanding player takes, in ‰ of the usual
     /// time (the marshal's loyalty, §87).
     pub pace: i64,
+    /// How long the flight takes on the route chosen, in ‰ of the usual
+    /// time ([`crate::passage`]); the usual flight is [`PER_MILLE`].
+    pub time: i64,
+    /// How much Promethium the flight burns on the route chosen, in ‰.
+    pub burn: i64,
 }
 
 impl Navy {
@@ -1227,6 +1244,8 @@ impl Navy {
         }
         let (span, fuel) = self.flight(found, target, stage.universe, rules);
         let span = span.saturating_mul(stage.pace) / PER_MILLE;
+        let span = span.saturating_mul(stage.time) / PER_MILLE;
+        let fuel = fuel.saturating_mul(stage.burn) / PER_MILLE;
         let tank = [found.place, found.home]
             .into_iter()
             .find(|place| {
