@@ -306,7 +306,9 @@ pub enum Deed {
         /// Whether he rebelled.
         rebelled: bool,
         /// Whether he went over to the enemy (every advisor but the treasurer
-        /// who does not rebel).
+        /// who does not rebel). Departures logged before this field existed
+        /// read as not defected.
+        #[serde(default)]
         defected: bool,
     },
     /// A sector was cut.
@@ -1350,6 +1352,33 @@ mod tests {
     use crate::politics::{Polity, Trait};
 
     const LEA: PlayerId = PlayerId(1);
+
+    #[test]
+    fn a_departure_logged_before_defection_existed_still_reads() {
+        let mut old = serde_json::to_value(Deed::Left {
+            office: Office::Marshal,
+            name: "Vara".to_owned(),
+            rebelled: false,
+            defected: true,
+        })
+        .expect("a deed serializes");
+        let fields = old
+            .as_object_mut()
+            .and_then(|deed| deed.values_mut().next())
+            .and_then(serde_json::Value::as_object_mut)
+            .expect("an externally tagged variant");
+        assert!(fields.remove("defected").is_some());
+        let read: Deed = serde_json::from_value(old).expect("an old departure reads");
+        assert_eq!(
+            read,
+            Deed::Left {
+                office: Office::Marshal,
+                name: "Vara".to_owned(),
+                rebelled: false,
+                defected: false,
+            }
+        );
+    }
 
     struct Realm3 {
         world: World,

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type Job, judge, median, runnerMinutes } from './ci-time.ts';
+import {
+  checkedCode,
+  CODE_JOB,
+  type Job,
+  jobKey,
+  judge,
+  median,
+  runnerMinutes,
+} from './ci-time.ts';
 
 const job = (start: string, end: string, conclusion = 'success'): Job => ({
   name: 'x',
@@ -69,4 +77,20 @@ test('too few runs say so and do not judge', () => {
   );
   assert.equal(lines[0]!.passed, true);
   assert.match(lines[0]!.text, /zu wenige/);
+});
+
+test('okf-only runs, which skip the code jobs, do not count', () => {
+  const rust = (conclusion: string): Job => ({
+    ...job('10:00', '10:20', conclusion),
+    name: CODE_JOB,
+  });
+  assert.equal(checkedCode([job('10:00', '10:02'), rust('success')]), true);
+  assert.equal(checkedCode([job('10:00', '10:02'), rust('skipped')]), false);
+  assert.equal(checkedCode([job('10:00', '10:02')]), false);
+});
+
+test('the shards of a job are one entry', () => {
+  assert.equal(jobKey('Mutation tests / Shard 3'), 'Mutation tests / Shard *');
+  assert.equal(jobKey('Mutation tests (shard 12)'), 'Mutation tests (shard *)');
+  assert.equal(jobKey('E2E'), 'E2E');
 });

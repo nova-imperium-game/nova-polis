@@ -277,6 +277,12 @@ fn wall_ms() -> i64 {
     laravel::now().timestamp().as_millisecond()
 }
 
+/// The start of the minute (of `step` ms) that holds `reading`, read from one
+/// clock reading so a boundary between two readings cannot shift it.
+fn minute_of(reading: i64, step: i64) -> i64 {
+    reading - reading.rem_euclid(step.max(1))
+}
+
 /// Notes that `account` acted from `address` in this minute, one mark per
 /// account, minute and address; only while the detection is on. Refused
 /// actions count, too. The store keeps the salted hash, never the address.
@@ -287,7 +293,7 @@ fn wall_ms() -> i64 {
 pub async fn mark(account: i64, address: &str) -> laravel::Result<()> {
     let hash = address_hash(&salt()?, address);
     let step = minute_ms();
-    let minute = wall_ms() - wall_ms() % step;
+    let minute = minute_of(wall_ms(), step);
     let (name, on) = (SWITCH, ON);
     db::query!(
         "INSERT INTO account_marks (user_id, minute_ms, address)
@@ -636,4 +642,21 @@ pub async fn close(admin: &User, round: i64, case: i64) -> laravel::Result<Optio
     let detail = format!("Erledigt: {} und {}", names.0, names.1);
     audit::record(round, admin, ADMIN_ACTION, KIND, &detail).await?;
     Ok(Some(names))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::minute_of;
+
+    #[test]
+    fn a_mark_falls_on_the_start_of_its_minute() {
+        assert_eq!(minute_of(59_999, 60_000), 0);
+        assert_eq!(minute_of(60_000, 60_000), 60_000);
+        assert_eq!(minute_of(125_500, 60_000), 120_000);
+    }
+
+    #[test]
+    fn a_broken_step_counts_every_millisecond() {
+        assert_eq!(minute_of(125_500, 0), 125_500);
+    }
 }

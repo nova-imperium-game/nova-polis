@@ -8,6 +8,8 @@ server/storage/framework/sessions/
 test-results/
 playwright-report/
 reports/
+# The nightly review reports are part of the OKF bundle.
+!/okf/reports/
 mutants.out*
 
 server/storage/app/address-salt

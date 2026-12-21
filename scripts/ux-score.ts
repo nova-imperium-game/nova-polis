@@ -8,7 +8,7 @@
 //
 //   node scripts/ux-score.ts check <report.json>
 //   node scripts/ux-score.ts write <report.json>
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 export const RATCHET = 'ratchets/ux-mean.txt';
 const PREFIX = 'Entscheidungsreife ';
@@ -75,6 +75,11 @@ export function findings(measured: number, file: number | undefined): string[] {
   return [];
 }
 
+/** The value `write` keeps: the measured mean, but never below the ratchet. */
+export function raised(measured: number, file: number | undefined): number {
+  return file === undefined ? measured : Math.max(measured, file);
+}
+
 function main(args: string[]): number {
   const [command, report] = args;
   if ((command !== 'check' && command !== 'write') || !report) {
@@ -84,9 +89,17 @@ function main(args: string[]): number {
   const all = scores(readFileSync(report, 'utf8'));
   const measured = mean(all.values());
   if (command === 'write') {
+    const file = existsSync(RATCHET)
+      ? parse(readFileSync(RATCHET, 'utf8'))
+      : undefined;
+    const kept = raised(measured, file);
+    if (kept > measured)
+      console.error(
+        `Entscheidungsreife im Mittel ${measured} unter der Ratsche ${kept}: sie bleibt.`,
+      );
     writeFileSync(
       RATCHET,
-      `# Entscheidungsreife der Szenarien im Mittel (scripts/ux-score.ts); darf nicht sinken.\nmittel ${measured}\n`,
+      `# Entscheidungsreife der Szenarien im Mittel (scripts/ux-score.ts); darf nicht sinken.\nmittel ${kept}\n`,
     );
     return 0;
   }

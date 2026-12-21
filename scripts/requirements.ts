@@ -41,7 +41,6 @@ import {
   allRequirements,
   evaluate,
   MATRIX,
-  readList,
   scenarioTests,
   testsOf,
   type Entry,

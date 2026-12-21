@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findings, mean, parse, scores } from './ux-score.ts';
+import { findings, mean, parse, raised, scores } from './ux-score.ts';
 
 const report = {
   suites: [
@@ -50,4 +50,10 @@ test('the mean may not sink, and a gain must be written', () => {
   assert.equal(findings(40.1, 40).length, 1);
   assert.equal(findings(40, undefined).length, 1);
   assert.equal(parse('# x\nmittel 41.5\n'), 41.5);
+});
+
+test('write raises the ratchet and never lowers it', () => {
+  assert.equal(raised(41, 40), 41);
+  assert.equal(raised(39, 40), 40);
+  assert.equal(raised(39, undefined), 39);
 });

@@ -582,8 +582,9 @@ impl Look<'_> {
                 lines.push(Line {
                     text: format!("Streik droht: Der Richtquarz-Preis liegt seit {weeks} Wochen unter dem gerechten"),
                     note: Some(format!(
-                        "Ab {} Wochen kann die Gilde ihre Tore schließen, wenn die Mehrheit ihrer Mitglieder zustimmt.",
-                        self.value(Param::OrdalStrikeWeeks)
+                        "Ab {} Wochen kann die Gilde ihre Tore schließen, wenn mindestens {} ihrer Mitglieder zustimmen.",
+                        self.value(Param::OrdalStrikeWeeks),
+                        percent(self.value(Param::GatesStrikeQuorum))
                     )),
                     warn: true,
                     buttons: Vec::new(),
@@ -1728,6 +1729,21 @@ mod tests {
         for means in Means::ALL {
             assert_eq!(means_of(means_code(*means)), Some(*means));
         }
+    }
+
+    #[test]
+    fn the_strike_threat_names_the_configured_quorum() {
+        let mut round = round("kopplung-streik");
+        round
+            .settings
+            .change(Param::GatesStrikeQuorum, 750, GameMs(0), false)
+            .unwrap();
+        let text = shown(&round, GATES, None);
+        assert!(text.contains("Streik droht"), "{text}");
+        assert!(
+            text.contains("wenn mindestens 75 % ihrer Mitglieder zustimmen"),
+            "{text}"
+        );
     }
 
     #[test]
